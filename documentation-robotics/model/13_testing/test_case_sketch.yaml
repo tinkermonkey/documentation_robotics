@@ -934,6 +934,24 @@ testing.testcasesketch.a-call-through-the-tool-surface-that-sends-an-argument-th
     created_at: 2026-12-24T12:51:34.799Z
     updated_at: 2026-12-24T12:51:34.799Z
     version: 1
+testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0:
+  id: d7df50e9-dbac-44ab-8642-63c514d19aee
+  path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/rolled-up-calls.test.ts
+        symbol: "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them:
   id: a4b680c9-c76a-42cd-bd0f-a09d22d28308
   path: testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-counts-the-calls-and-the-elements-that-make-them
@@ -1497,6 +1515,96 @@ testing.testcasesketch.a-fresh-clone-is-flagged-by-the-upgrade-scan-and-clears-o
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40:
+  id: 58500f95-a3c5-45ef-a307-b659b10b87e1
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee:
+  id: a6b4f383-0dc0-4228-882a-fef73de28d96
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab:
+  id: 05261e5a-b44e-4b49-a14c-09809dcb245a
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5:
+  id: 1d0a2ec5-a450-4a59-a155-57665406fa8b
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34:
+  id: 6e33b4cf-9b6b-4eb3-a611-d3976b993eff
+  path: testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/helper-groups.test.ts
+        symbol: a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
     version: 1
 testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946:
   id: c33231a1-d1f3-489a-b489-2ba9b2316947
@@ -2183,6 +2291,60 @@ testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-pl
     created_at: 2026-12-28T15:39:49.879Z
     updated_at: 2026-12-28T15:39:49.879Z
     version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-counts-a-location-a-later-update-put-back-as-the-plans-7e0500c4:
+  id: 2784488b-4dcd-4580-bbae-21c4c445dfb3
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-counts-a-location-a-later-update-put-back-as-the-plans-7e0500c4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > counts a location a later update put back as the plan's, not removed
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-is-not-offered-back:
+  id: 515a5f66-90ff-4dfd-973f-8f5c53f9c034
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-is-not-offered-back
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > is not offered back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > is not offered back
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-location-the-plans-own-update-removes-2685-leaves-the-other-locations-the-plan-lacks-on-offer:
+  id: 2df317d2-1bf3-4ff0-a3dc-6b4dd0f958ce
+  path: testing.testcasesketch.a-location-the-plans-own-update-removes-2685-leaves-the-other-locations-the-plan-lacks-on-offer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a location the plan's own update removes (#2685) > leaves the other locations the plan lacks on offer
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
 testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
   id: 323bca37-44e6-4370-89a8-90153bf1a4ec
   path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
@@ -2704,6 +2866,186 @@ testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-is-recognised-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone:
+  id: 1c5a5c27-4029-4441-9f96-7bde3f4c5f88
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-excuse-code-that-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > does not excuse code that is gone
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-say-a-symbol-the-range-removed-e8c99979:
+  id: 648c2311-865f-47e1-af00-f9c42eceb2f7
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-does-not-say-a-symbol-the-range-removed-e8c99979
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > does not say a symbol the range removed is declared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > does not say a symbol the range removed is declared
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-finds-what-stopped-a-card-a-decision-by-da86a8b2:
+  id: e00a24f6-6c58-43a7-a3e2-f7295dce75b0
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-finds-what-stopped-a-card-a-decision-by-da86a8b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: "a planned add whose card a recorded rejection stopped (#2684) > finds what stopped a card: a decision (by member name too) or a rule; not a dropped unstage"
+  metadata:
+    created_at: 2026-12-28T18:56:03.700Z
+    updated_at: 2026-12-28T18:56:03.700Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-is-what-plan-coverage-says-of-a-planned-473ecabc:
+  id: cab7964b-cb8c-4b38-acd9-1f4df4ee41ba
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-is-what-plan-coverage-says-of-a-planned-473ecabc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > is what planCoverage says of a planned symbol with no card
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-names-the-rejection-the-changeset-and-14a2fc6f:
+  id: 49a13a84-e032-4492-bb8d-b0eb1dc4b860
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-names-the-rejection-the-changeset-and-14a2fc6f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > names the rejection, the changeset and clearRejected, never 'unchanged in the range'
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-members-424aa2ba:
+  id: dfd32ed7-31eb-425d-8744-14a0fd880d94
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-members-424aa2ba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a member's rejection when the plan names the bare name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a member's rejection when the plan names the bare name
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63:
+  id: e01451cf-6708-4e9e-8ff1-e7f7568d94a4
+  path: testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-says-unchanged-only-of-a-file-the-range-53dd4e63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned add whose card a recorded rejection stopped (#2684) > says 'unchanged' only of a file the range left alone
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17:
+  id: dd7f7767-88b8-4f9f-a13b-214084bbfd24
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > is listed to check, with the file to read, and counted as neither missing nor not done
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-not-done-when-the-as-built-record-8702b44a:
+  id: fc16568b-17bd-425c-8654-0dfed873757f
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-not-done-when-the-as-built-record-8702b44a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > is not done when the as-built record stages the link again
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269:
+  id: 1a92e51e-db91-44b5-87d6-e4575531f6ea
+  path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a planned relationship delete the built side still has (#2400) > says so when the code graph still joins the ends
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
     version: 1
 testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285:
   id: 732756ce-5c7c-4ad7-96e8-b6dbeeb2af39
@@ -4344,6 +4686,186 @@ testing.testcasesketch.a-symbol-beside-an-element-of-its-type-in-one-file-2089-2
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928:
+  id: 676bac7e-6e8f-4376-9aba-bf0b7b3f6942
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > does not call absent a JavaScript name that is only in what reads as a comment
+  metadata:
+    created_at: 2026-12-28T19:52:43.712Z
+    updated_at: 2026-12-28T19:52:43.712Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-take-a-routes-path-segment-for-the-route-which-73696c13:
+  id: b50e4935-fef8-4b9e-8206-bee83479ab8a
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-take-a-routes-path-segment-for-the-route-which-73696c13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > does not take a route's path segment for the route, which may be another method's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > does not take a route's path segment for the route, which may be another method's
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:52:40.808Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-finds-c-declarations-with-a-two-word-type-or-an-f746aac3:
+  id: 2ceeb2a7-9f9d-4722-ace4-acb0b0c59c89
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-finds-c-declarations-with-a-two-word-type-or-an-f746aac3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > finds C declarations with a two-word type or an attribute before the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > finds C declarations with a two-word type or an attribute before the name
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-elsewhere-when-the-file-only-mentions-it-and-the-d5a08f7f:
+  id: f54124f2-12bb-4451-813d-d85fe0fc97a9
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-elsewhere-when-the-file-only-mentions-it-and-the-d5a08f7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is elsewhere when the file only mentions it and the graph has the name in another file
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-found-as-text-against-an-as-built-record-when-it-is-a-0b83bde6:
+  id: 8339efc5-367d-4b35-8688-2ea91001b15e
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-found-as-text-against-an-as-built-record-when-it-is-a-0b83bde6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is found as text against an as-built record when it is a C declaration
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked-when-its-file-names-it-and-absent-only-3dfb23b7:
+  id: bcca552b-eaab-4d37-9c3a-703826081b55
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-is-not-checked-when-its-file-names-it-and-absent-only-3dfb23b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > is not checked when its file names it, and absent only when the file was read and lacks it
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path:
+  id: d21d6916-f41c-4985-bdc4-695cb29de881
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > leaves a link from or to it not checked, never 'no path'
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-reads-the-file-declares-names-lacks-or-gone-comments-3229ddff:
+  id: 00234a62-684c-4a02-bf2b-c68e05ee80f2
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-reads-the-file-declares-names-lacks-or-gone-comments-3229ddff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: "a symbol the code graph does not hold (#2371) > reads the file: declares, names, lacks or gone, comments aside"
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-finds-a-declaration-after-a-regex-literal-or-jsx-134b3a9d:
+  id: ce7f2c3b-53af-4a8d-842e-1177eff61ccb
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-finds-a-declaration-after-a-regex-literal-or-jsx-134b3a9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > still finds a declaration after a regex literal, or JSX text, that holds '/*'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > still finds a declaration after a regex literal, or JSX text, that holds '/*'
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
+testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds:
+  id: e7dffbef-d9da-457b-96ca-2cbeccee0de4
+  path: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-unseen-code.test.ts
+        symbol: a symbol the code graph does not hold (#2371) > still reads 'no path' between two symbols the graph holds
+  metadata:
+    created_at: 2026-12-28T18:56:03.701Z
+    updated_at: 2026-12-28T18:56:03.701Z
     version: 1
 testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-does-not-compare-a-card-that-has-63aeb4e7:
   id: ddbe4952-6be8-4831-a466-29f97254d034
@@ -16394,6 +16916,24 @@ testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-names-the-recorded-rejection-that-kept-19e667d8:
+  id: cecc6381-f6f7-44f6-a45f-cc6245d1f018
+  path: testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-names-the-recorded-rejection-that-kept-19e667d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against an extracted as-built changeset (D1) > names the recorded rejection that kept a planned symbol out of the as-built side (#2684)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify against an extracted as-built changeset (D1) > names the recorded rejection that kept a planned symbol out of the as-built side (#2684)
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-reports-what-extraction-cant-see-as-3e11efc0:
   id: 2adb69d0-95bb-47b6-9660-7600676f7c63
   path: testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-d1-reports-what-extraction-cant-see-as-3e11efc0
@@ -21198,6 +21738,24 @@ testing.testcasesketch.codebase-extract-a-decide-item-whose-attribute-value-is-i
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b:
+  id: 8e8f643e-15ee-422c-8fd0-24e43361f6ad
+  path: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a decision is planned from the saved run (#2670) > says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > says in planCoverage when a recorded rejection stopped a planned symbol's card (#2684)"
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
     version: 1
 testing.testcasesketch.codebase-extract-a-list-read-moves-on-and-takes-back-the-keys-it-hands-out-2595-2596-hands-out-keys-e4b0ac16:
   id: 50dc85df-eefc-4aec-ae68-2abdc545eb51
@@ -39933,6 +40491,24 @@ testing.testcasesketch.edge-and-facts-indexes-2425-a-jsx-call-between-tsx-files-
     created_at: 2026-12-21T23:35:33.332Z
     updated_at: 2026-12-21T23:35:33.332Z
     version: 1
+testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b:
+  id: 58811d7e-b122-42d6-85aa-6fb23aa8be3a
+  path: testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cards.test.ts
+        symbol: "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from:
   id: 141eec45-ee84-4393-b9e3-08a147a40207
   path: testing.testcasesketch.element-locations-2351-gives-a-location-in-a-renamed-file-at-the-new-path-with-where-it-came-from
@@ -45627,6 +46203,150 @@ testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-r
   metadata:
     created_at: 2026-12-14T02:27:36.708Z
     updated_at: 2026-12-14T02:27:36.708Z
+    version: 1
+testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3:
+  id: d93b0c5c-9f02-4f40-b253-27945b2735a0
+  path: testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike"
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth:
+  id: f75944d0-e131-451c-8d86-ecb6d9f591cc
+  path: testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > follows an imported file, a folder, and what index files pass on, to any depth
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > follows an imported file, a folder, and what index files pass on, to any depth
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0:
+  id: 2116b324-0dff-4b3f-8bfd-6de173f88111
+  path: testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing:
+  id: c3c8e500-a5ad-4096-a762-b06727186416
+  path: testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > goes only to the index of a folder whose index imports nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > goes only to the index of a folder whose index imports nothing
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other:
+  id: 9f53f478-23d1-489d-aeff-2b379d8d300f
+  path: testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > stops at index files that import each other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > stops at index files that import each other
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it:
+  id: de6dd856-0e80-4aac-990b-96c915cfa19c
+  path: testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > takes a call as resolved only when types, imports or scope resolved it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > takes a call as resolved only when types, imports or scope resolved it
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
+testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets:
+  id: 2e564c23-12ad-43c5-8858-95bcc1cca3c1
+  path: testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > takes a JVM package across source sets
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > takes a JVM package across source sets
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2:
+  id: beba9fe7-64db-435c-bbc8-fc30811eb3f6
+  path: testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
     version: 1
 testing.testcasesketch.files-changed-between-1697-names-the-files-two-commits-differ-in-and-says-nothing-when-git-cant-49e14a61:
   id: b6dd8b1f-fcad-4b50-85a5-cfee14ec1a1e
@@ -75115,6 +75835,24 @@ testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-ev
     created_at: 2026-12-23T18:50:55.226Z
     updated_at: 2026-12-23T18:50:55.226Z
     version: 1
+testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50:
+  id: ec00cb85-8f2f-41ec-92aa-e14d3fd13930
+  path: testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
+    version: 1
 testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397:
   id: dc6ca055-954a-4cd6-bb42-cec904939878
   path: testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397
@@ -78434,6 +79172,132 @@ testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-th
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others:
+  id: 1c5128d5-0846-4afd-8200-eeb250bf9159
+  path: testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > fails the block with a failing test, and passes the others
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > fails the block with a failing test, and passes the others
+  metadata:
+    created_at: 2026-12-28T19:33:52.966Z
+    updated_at: 2026-12-28T19:33:52.966Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703:
+  id: 264385ea-1494-4d50-9282-8aa535892d81
+  path: testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title
+  metadata:
+    created_at: 2026-12-28T19:51:45.494Z
+    updated_at: 2026-12-28T19:51:45.494Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix:
+  id: e0cd978b-ce8f-47bb-99bb-8ce278f98dfa
+  path: testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > lists the block names as JSON for the CI matrix
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > lists the block names as JSON for the CI matrix
+  metadata:
+    created_at: 2026-12-28T19:33:52.966Z
+    updated_at: 2026-12-28T19:33:52.966Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied:
+  id: 962ace47-9fc3-474c-8d12-516d7807ea6a
+  path: testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included:
+  id: 6f512732-e01f-4a5c-85c0-cfae1f6a9a69
+  path: testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > refuses a block it doesn't have, an empty name included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > refuses a block it doesn't have, an empty name included
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it:
+  id: a56749f9-55e4-414e-99a5-9441a76efe34
+  path: testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > stops every command on a test file no block runs, and names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > stops every command on a test file no block runs, and names it
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run:
+  id: c42cbdae-f37f-4373-8cf6-85f5be97b219
+  path: testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
     version: 1
 testing.testcasesketch.test-case-lines-in-2607-asks-the-graph-for-no-edges-and-no-imports-only-what-the-test-cases-lines-c78f6b7d:
   id: ee0d054a-d971-4050-a3fb-2d151e609699
@@ -83009,6 +83873,96 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
     version: 1
+testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5:
+  id: c6d8e659-fdc1-41ad-9af9-d5b72610ffeb
+  path: testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow"
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests:
+  id: 473665ce-5a81-4de8-a0bf-0c576e3fa4d5
+  path: testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-ci-installs-the-codebase-memory-mcp-version-the-release-gate-does:
+  id: fba8f132-58f0-4cdd-996f-142559997953
+  path: testing.testcasesketch.the-unit-suites-blocks-ci-installs-the-codebase-memory-mcp-version-the-release-gate-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter:
+  id: 626f70cf-e89f-40d3-b68c-a38d1441e4f4
+  path: testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > give bun each path with ./, so none is read as a name filter
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > give bun each path with ./, so none is read as a name filter
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone:
+  id: a253a131-d018-4ed1-809b-6bb44a55b05c
+  path: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > run every test file under tests/, and name none that is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > run every test file under tests/, and name none that is gone
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
 testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with:
   id: 4fb994cb-96c8-462e-857c-7ee6ed92fb9b
   path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with
@@ -84412,6 +85366,24 @@ testing.testcasesketch.unreferenced-planned-adds-with-updates-2070-lists-an-upda
   metadata:
     created_at: 2026-12-21T18:58:38.406Z
     updated_at: 2026-12-21T18:58:38.406Z
+    version: 1
+testing.testcasesketch.unverifiable-classification-classifies-a-planned-add-whose-code-existed-before-the-range-1371:
+  id: 267c605f-681c-4708-8918-2d1083475782
+  path: testing.testcasesketch.unverifiable-classification-classifies-a-planned-add-whose-code-existed-before-the-range-1371
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: unverifiable classification > classifies a planned add whose code existed before the range (#1371)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/unverifiable-classification.test.ts
+        symbol: unverifiable classification > classifies a planned add whose code existed before the range (#1371)
+  metadata:
+    created_at: 2026-12-28T19:41:25.910Z
+    updated_at: 2026-12-28T19:41:25.910Z
     version: 1
 testing.testcasesketch.unverifiable-classification-does-not-take-a-chained-call-for-a-header-and-finds-a-header-with-24a87268:
   id: e94f0117-e49d-4632-b924-b237e9594160
@@ -89186,6 +90158,42 @@ testing.testcasesketch.viewer-url-url-encodes-names-so-a-name-cant-change-the-ro
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f:
+  id: f51c270a-55b3-4970-a9ab-2ec1b47aaa3f
+  path: testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested"
+  metadata:
+    created_at: 2026-12-28T19:30:13.621Z
+    updated_at: 2026-12-28T19:30:13.621Z
+    version: 1
+testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b:
+  id: 73abd91f-7492-4eac-aff2-0c55c7fc6d51
+  path: testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/triage-rules.test.ts
+        symbol: "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class"
+  metadata:
+    created_at: 2026-12-28T18:55:36.587Z
+    updated_at: 2026-12-28T18:55:36.587Z
     version: 1
 testing.testcasesketch.visibility-read-from-the-declaration-finds-an-export-on-another-line-of-the-file:
   id: bbd9472f-cd9c-4541-b90a-5c29ca1b645b

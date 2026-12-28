@@ -324,13 +324,13 @@ describe('ModelLayerReportGenerator', () => {
 
     it('should populate cardinality and strength with real values from spec', () => {
       // Use a relationship that exists in the spec
-      // api.callback aggregates api.pathitem has cardinality: many-to-many, strength: medium
+      // api.callback composes api.pathitem has cardinality: many-to-many, strength: medium
       const callback = createMockElement('api.callback.order-created', 'Order Created Callback', 'callback');
       const pathitem = createMockElement('api.pathitem.order-status', 'Order Status Path', 'pathitem');
 
       const interRel = createMockRelationship(
         'api.callback.order-created',
-        'aggregates',
+        'composes',
         'api.pathitem.order-status',
         'api',
         'api'
@@ -351,7 +351,7 @@ describe('ModelLayerReportGenerator', () => {
       expect(output).toContain('medium');
 
       // Should use the spec relationship ID format
-      expect(output).toContain('api.callback.aggregates.api.pathitem');
+      expect(output).toContain('api.callback.composes.api.pathitem');
     });
   });
 

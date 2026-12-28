@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdir, realpath, rm } from "node:fs/promises";
+import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -145,6 +145,32 @@ describe("changeset_verify against the code, on an index stale in some files (#2
     const error: any = await codeEvidenceAnswer(callArgs(), staleDeps([], null)).catch((e: Error) => e);
     expect(error.message).toContain("stale");
     expect(error.suggestions.join(" ")).toContain("codebase_index with wait: 30");
+  }, 120_000);
+});
+
+describe("changeset_verify against the code, a symbol the index doesn't hold (#2371)", () => {
+  beforeEach(() => newProject({ indexed: true }));
+
+  it("reads the plan's file under the project: a declared constant is not checked, a name the file lacks is absent", async () => {
+    await mkdir(join(rootPath, "src"), { recursive: true });
+    await writeFile(join(rootPath, "src/limits.ts"), "export const MAX_RETRIES = 3;\n");
+    const fn = (name: string, sourceSymbol: string) => ({
+      layer: "application",
+      type: "applicationfunction",
+      name,
+      sourceFile: "src/limits.ts",
+      sourceSymbol,
+      sourceProvenance: "extracted",
+      rootPath,
+    });
+    ok(await changesetCreateHandler({ name: "plan", description: "Two constants.", rootPath }));
+    ok(await modelAddHandler(fn("max-retries", "MAX_RETRIES") as any));
+    ok(await modelAddHandler(fn("max-delay", "MAX_DELAY") as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    clearModelCache();
+    const answer: any = await codeEvidenceAnswer({ ...callArgs(), detail: "full" }, staleDeps([]));
+    expect(answer.elementsNotChecked).toEqual([expect.objectContaining({ planned: "application.applicationfunction.max-retries", kind: "notIndexed" })]);
+    expect(answer.elements).toEqual([expect.objectContaining({ planned: "application.applicationfunction.max-delay", found: "absent" })]);
   }, 120_000);
 });
 
