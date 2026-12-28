@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
+
+### Fixed
+
+- **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
+
+- **`codebase_extract` says when it has not read a file that changed after the index was taken (#2672):** new or edited uncommitted files the index had not seen gave no card, and the run answered that nothing in the range is observable, with the reason only in `warning`. Such a file is now in `scope.notRead.staleIndex`, and `message` and the first step in `next` give the `codebase_index` call. `detectChangesFallback.next` no longer says nothing needs doing in that case.
+
 ## [0.24.0] - 2026-12-26
 
 One tool contract: the dr MCP tools take the same names for the same things (`changeset`, `id`, `base`, `detail`, `sections`, `limit`), every list answers (empty if need be), every hint or next step is a call its tool accepts, and every answer stays within a 15 KB compact budget, folding what is over to counts and the exact call that pages the rest. A contract test and a size-budget test hold every tool to this, and neither has exceptions left. A tool refuses only when it isn't ready or the input is wrong, and then in one error shape that says what to do; `codebase_verify`, `codebase_extract`, `changeset_verify` and `codebase_query` answer on an index that is stale in only some files, holding those files out as not checked. `project_status` and the drift check read the index, sibling plans and changesets as they are. **Upgrading:** `project_status` drops the deprecated `spec.cli` (read `spec.bundledSpec`, and `server.version` for the CLI's own); `project_status` and `model_trace` answer compact by default (pass `detail: "full"` or `sections` for more); `changeset_verify`'s `unreferencedChangedFiles` entries are objects (`{file, reading}`), not strings.

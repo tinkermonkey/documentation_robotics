@@ -21,7 +21,7 @@ import { FILE_BY_FILE_SEARCH, collectExtraction, searchLabel } from "../../../sr
 import { cbmCardGraph, sharedEdgeRead } from "../../../src/analyzers/cards/graph.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
 import type { CodeChangesResult } from "../../../src/analyzers/code-changes.js";
-import { rangeCoverage } from "../../../src/analyzers/range-coverage.js";
+import { accountForRangeFiles } from "../../../src/analyzers/range-coverage.js";
 import { CONFIG, CONTROLLER_FILE, HELPERS_FILE, P, SERVICE_FILE, fakeGraph, springProject, type FakeProject } from "../../helpers/fake-cbm-graph.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
@@ -117,20 +117,37 @@ describe("incrementalRerun", () => {
   });
 });
 
-describe("rangeCoverage with carried files", () => {
-  it("lists the earlier run's files with no graph nodes that this run didn't read again", () => {
-    const out = rangeCoverage({
-      rangeChanged: new Set(["a.ts", "gone.ts", "reread.ts"]),
-      read: new Set(["a.ts", "reread.ts"]),
-      graphFiles: new Set(["a.ts", "reread.ts"]),
-      asked: new Set(["a.ts", "reread.ts"]),
+describe("accountForRangeFiles with an earlier run's account", () => {
+  it("keeps the earlier run's entry for a file this pass didn't read again, its open cards counted now", () => {
+    const out = accountForRangeFiles({
+      changed: new Set(["a.ts", "b.ts", "gone.ts", "reread.ts", "now-code.sql"]),
+      deleted: new Map(),
+      read: new Set(["reread.ts"]),
+      graphFiles: new Set(["reread.ts"]),
+      symbols: new Map([["reread.ts", 1]]),
+      cards: new Map([["b.ts", 2]]),
       isCode: () => true,
+      isVendored: () => false,
       modelElements: new Map([["gone.ts", 2]]),
-      cbmignored: new Set(["gone.ts"]),
-      // reread.ts had no nodes before and has them now: read again, it is not carried.
-      carriedNoNodes: new Set(["gone.ts", "reread.ts"]),
+      cbmignored: (files) => new Set(files.filter((f) => f === "gone.ts")),
+      earlier: [
+        // Its one card was decided since; b.ts keeps two of its three.
+        { file: "a.ts", status: "carded", symbols: 4, cards: 1 },
+        { file: "b.ts", status: "carded", symbols: 5, cards: 3 },
+        { file: "gone.ts", status: "noGraphNodes" },
+        // Read again, or never read by the earlier run: worked out from this pass.
+        { file: "reread.ts", status: "noGraphNodes" },
+        { file: "now-code.sql", status: "notCode" },
+        { file: "left-the-range.ts", status: "read", symbols: 1 },
+      ],
     });
-    expect(out?.noGraphNodes?.files).toEqual([{ file: "gone.ts", cbmignored: true, modelElements: 2 }]);
+    expect(out).toEqual([
+      { file: "gone.ts", status: "noGraphNodes", modelElements: 2, cbmignored: true },
+      { file: "now-code.sql", status: "outsidePass" },
+      { file: "b.ts", status: "carded", symbols: 5, cards: 2 },
+      { file: "a.ts", status: "read", symbols: 4 },
+      { file: "reread.ts", status: "read", symbols: 1 },
+    ]);
   });
 });
 
@@ -382,6 +399,10 @@ describe("codebase_extract: an incremental since re-run (#2565)", () => {
     expect(new Set(h.readFiles[0] ?? [])).toEqual(new Set([SERVICE_FILE, HELPERS_FILE]));
     const wholeRecord = JSON.parse(await readFile(PENDING(), "utf-8"));
     expect(cardSet(incremental)).toEqual(cardSet(wholeRecord));
+    // So is its account of the range's files, the one it didn't read again included (#2632).
+    expect(incremental.lists.rangeFiles.map((f: any) => f.file).sort()).toEqual([HELPERS_FILE, SERVICE_FILE].sort());
+    expect(incremental.lists.rangeFiles).toEqual(wholeRecord.lists.rangeFiles);
+    expect(rerun.scope).toMatchObject({ changedFiles: 2, files: whole.scope.files });
   });
 
   it("reads the whole range, and says why, when git can't list what the commits changed", async () => {

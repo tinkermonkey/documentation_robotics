@@ -221,9 +221,9 @@ describe("a detect_changes fallback is said first, with what to do next (#1991)"
     expect(cut.effect).toContain("impacted");
     expect(cut.next).toContain(".cbmignore");
     expect(detectionFallbackNotice("2 source file(s) have uncommitted edits the index hasn't seen, so its symbols' lines there are out of date")!.next).toContain("codebase_index");
-    expect(detectionFallbackNotice("the analyzer has no detect_changes")!.next).toContain("nothing needs doing");
+    expect(detectionFallbackNotice("the analyzer has no detect_changes")!.next).toContain("the cards don't depend on it");
     expect(detectionFallbackNotice("detect_changes diffed from def4567, not the range's merge base abc123")!.next).toContain("force: true");
-    expect(detectionFallbackNotice("something else")!.next).toContain("Nothing needs doing");
+    expect(detectionFallbackNotice("something else")!.next).toContain("The cards don't depend on it");
   });
 });
 

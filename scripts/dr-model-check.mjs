@@ -404,7 +404,7 @@ export const FIX = (config = CONFIG) =>
     "the run reads 0 only once every card is decided. Read the code behind each card. A card that is a model element is a",
     "reason to land a changeset (option 1). A card that is not one is yours to decide: reject it with a reason",
     "(codebase_extract reject: [{card, reason}], or decide with as: none), run codebase_extract with the same since again,",
-    "and record the run that reads 0 cards.",
+    "and record the run that reads 0 cards. The changed files the run read nothing from (scope.notRead) are yours to read in the diff.",
   ].join("\n");
 
 /**
