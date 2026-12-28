@@ -12,6 +12,7 @@ import { readdir } from "node:fs/promises";
 import path from "node:path";
 import type { Change, Changeset } from "../../core/changeset.js";
 import { fieldsOf, sameField } from "../../core/landing-merge.js";
+import { countStagedChanges } from "../../core/changeset-summary.js";
 import { readStagedSourceReference } from "../../core/staged-source-reference.js";
 import { typeToSnakeStem, type Model } from "../../core/model.js";
 import { CANONICAL_LAYER_NAMES } from "../../core/layers.js";
@@ -178,7 +179,7 @@ export async function alreadyLandedResult(
 
 /** What `compareWithBase` checked, for the answer that says a landing is all in the base. */
 export interface ComparedWithBase {
-  /** Changes compared with the base. */
+  /** Elements and links compared with the base, each counted once (countStagedChanges, #2697). */
   changes: number;
   added: number;
   /** Elements whose updates were compared (one per element, however many updates it had). */
@@ -216,8 +217,8 @@ function fieldsChangedBy(change: Change): Map<string, unknown> {
  * element existing is not enough: a landing lost in a merge leaves the old element behind), a
  * delete whose element still is, a relationship add whose link is not there, a relationship delete
  * whose link still is. `missing` is empty when the landing is all in the base; `compared` says what
- * was checked. Several updates to one element compare as one: the last value each field was given
- * stands. A change made undone by a later change reads as missing too; the answer that lists them says so.
+ * was checked. Each element and link is compared once: several updates to one element compare as
+ * one (the last value each field was given stands), and a link by its last change. A change made undone by a later change reads as missing too; the answer that lists them says so.
  */
 export function compareWithBase(model: Model, changeset: Changeset): { missing: string[]; compared: ComparedWithBase } {
   const ordered = changeset.changes
@@ -228,12 +229,13 @@ export function compareWithBase(model: Model, changeset: Changeset): { missing: 
         ((b.change as { sequenceNumber?: number }).sequenceNumber ?? b.index)
     )
     .map(({ change }) => change);
-  // The last change that names each element: an update is read once, there, with every field set so far.
+  // The last change that names each element or link: it is read once, there, an update with every field set so far.
   const lastIndex = new Map<string, number>();
   const expected = new Map<string, Map<string, unknown>>();
   ordered.forEach((change, index) => {
-    if (change.type === "relationship-add" || change.type === "relationship-delete") return;
+    // A link's elementId is its triple (source::predicate::target), so the two never collide.
     lastIndex.set(change.elementId, index);
+    if (change.type === "relationship-add" || change.type === "relationship-delete") return;
     if (change.type === "update" && change.after) {
       const fields = expected.get(change.elementId) ?? new Map<string, unknown>();
       for (const [name, value] of fieldsChangedBy(change)) fields.set(name, value);
@@ -244,21 +246,21 @@ export function compareWithBase(model: Model, changeset: Changeset): { missing: 
   });
 
   const missing: string[] = [];
+  const { byOperation, total } = countStagedChanges(changeset.changes);
   const compared: ComparedWithBase = {
-    changes: changeset.changes.length,
-    added: 0,
-    updated: 0,
-    deleted: 0,
-    relationshipsAdded: 0,
-    relationshipsDeleted: 0,
+    changes: total,
+    added: byOperation.add ?? 0,
+    updated: byOperation.update ?? 0,
+    deleted: byOperation.delete ?? 0,
+    relationshipsAdded: byOperation["relationship-add"] ?? 0,
+    relationshipsDeleted: byOperation["relationship-delete"] ?? 0,
     updates: [],
   };
   ordered.forEach((change, index) => {
     if (change.type === "relationship-add" || change.type === "relationship-delete") {
+      if (lastIndex.get(change.elementId) !== index) return;
       const [source, predicate, target] = change.elementId.split("::");
       const there = model.relationships.find(source, target, predicate).length > 0;
-      if (change.type === "relationship-add") compared.relationshipsAdded++;
-      else compared.relationshipsDeleted++;
       if (there !== (change.type === "relationship-add")) missing.push(`${change.type} ${change.elementId}`);
       return;
     }
@@ -266,7 +268,6 @@ export function compareWithBase(model: Model, changeset: Changeset): { missing: 
     if (change.type === "update") {
       // Only the last change to the element reads it: earlier updates' fields are in `expected`.
       if (lastIndex.get(change.elementId) !== index) return;
-      compared.updated++;
       if (!element) {
         missing.push(`update ${change.elementId} (element not in the base)`);
         return;
@@ -278,8 +279,6 @@ export function compareWithBase(model: Model, changeset: Changeset): { missing: 
       if (differing.length > 0) missing.push(`update ${change.elementId} (${differing.join(", ")})`);
       return;
     }
-    if (change.type === "add") compared.added++;
-    else compared.deleted++;
     // Only the last change that names an element says whether it is there: a delete a later add undid, or an add
     // a later delete removed, is not missing. A later update reads the element itself.
     if (lastIndex.get(change.elementId) !== index) return;
@@ -295,13 +294,14 @@ export function changesMissingFromBase(model: Model, changeset: Changeset): stri
 
 /** The answer for a committed changeset whose changes are not all in the base: what is missing and how to land it again. */
 export function notInBaseResult(changeset: Changeset, missing: string[], listed = 10) {
+  const { total } = countStagedChanges(changeset.changes);
   return {
     id: changeset.id!,
     name: changeset.name,
     status: "landed-not-in-base" as const,
-    missing: { total: missing.length, of: changeset.changes.length, changes: missing.slice(0, listed) },
+    missing: { total: missing.length, of: total, changes: missing.slice(0, listed) },
     note:
-      `'${changeset.name}' is marked landed, but ${missing.length} of its ${changeset.changes.length} change(s) are not in the base model ` +
+      `'${changeset.name}' is marked landed, but ${missing.length} of its ${total} change(s) are not in the base model ` +
       "(a landing lost in a merge or reset of the model files, or later changes that undid them: a field of an update edited since counts). Nothing was changed.",
     next:
       `If they should be there, changeset_commit with changeset: "${changeset.name}" and reland: true sets it back to staged ` +

@@ -4558,7 +4558,7 @@ data-model.objectschema.checkout-disagreement:
   type: objectschema
   layer_id: data-model
   name: CheckoutDisagreement
-  description: "What a session knows when its folders disagree about the checkout: the one served, the others its folders are in (none when the server was started in no checkout), and why, as a sentence."
+  description: "What a session knows when a call that names no rootPath could mean another checkout: the one served, the others to choose from (the session folders' checkouts and the repository's worktrees; none when the server was started in no checkout), what stands in the way of a write, and the sentence a read's note gives."
   attributes:
     type: object
   source_reference:
@@ -4568,8 +4568,8 @@ data-model.objectschema.checkout-disagreement:
         symbol: CheckoutDisagreement
   metadata:
     created_at: 2026-12-28T16:23:56.401Z
-    updated_at: 2026-12-28T16:23:56.401Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 data-model.objectschema.checkout-ref:
   id: d76626b1-f519-4255-bc92-fa469b0667a7
   path: data-model.objectschema.checkout-ref
@@ -12487,7 +12487,7 @@ data-model.objectschema.known-checkout:
   type: objectschema
   layer_id: data-model
   name: KnownCheckout
-  description: "A checkout a session knows of (one of its folders is in it, it is the default served, or it is under the folder the server started in): the rootPath that names it, where the session has it from and, when the registry knows it, what it is."
+  description: "A checkout a session knows of (one of its folders is in it, it is the default served, it is under the folder the server started in, or it is a worktree of the served repository): the rootPath that names it, what it is when known, and either where the session has it from, when that is a folder of the session, or that a worktree has no DR model yet."
   attributes:
     type: object
   source_reference:
@@ -12497,8 +12497,8 @@ data-model.objectschema.known-checkout:
         symbol: KnownCheckout
   metadata:
     created_at: 2026-12-28T16:52:00.096Z
-    updated_at: 2026-12-28T16:52:00.096Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 data-model.objectschema.label-decision:
   id: 6c043de6-0431-4036-8c3c-4cabf5b0ad7d
   path: data-model.objectschema.label-decision
@@ -14237,7 +14237,7 @@ data-model.objectschema.mcp-tool-definition:
   type: objectschema
   layer_id: data-model
   name: McpToolDefinition
-  description: "One MCP tool: its name, description, input schema and handler, and `writes`, which says for a call's arguments whether it writes, stages or indexes in the checkout it runs in. The dispatch reads it to refuse a write that names no rootPath when the session's folders disagree about the checkout."
+  description: "One MCP tool: its name, description, input schema and handler, and `writes`, which says for a call's arguments whether it writes, stages or indexes in the checkout it runs in. The dispatch reads it to refuse a write that names no rootPath when it could mean another checkout."
   attributes:
     type: object
   source_reference:
@@ -14247,8 +14247,8 @@ data-model.objectschema.mcp-tool-definition:
         symbol: McpToolDefinition
   metadata:
     created_at: 2026-11-20T15:06:23.131Z
-    updated_at: 2026-12-28T18:15:28.477Z
-    version: 2
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 3
 data-model.objectschema.mention-row:
   id: 3bbb5377-25b9-4e16-ab03-f7dcaeaf077b
   path: data-model.objectschema.mention-row
@@ -25090,7 +25090,7 @@ data-model.objectschema.update-outcome:
   type: objectschema
   layer_id: data-model
   name: UpdateOutcome
-  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted."
+  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted. resolvedConflicts names the fields a restated value settles, with the base's value (#2711)."
   attributes:
     type: object
   source_reference:
@@ -25100,8 +25100,8 @@ data-model.objectschema.update-outcome:
         symbol: UpdateOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.896Z
+    version: 3
 data-model.objectschema.upgrade-action:
   id: 950ae787-bf69-4ab2-acc4-6b6423b649c3
   path: data-model.objectschema.upgrade-action
@@ -26216,6 +26216,25 @@ data-model.objectschema.working-change:
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
+    version: 1
+data-model.objectschema.worktree-record:
+  id: e8006cd9-152b-416e-8b4a-511feff3f193
+  path: data-model.objectschema.worktree-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WorktreeRecord
+  description: One record of `git worktree list --porcelain`. The first is the main worktree, or the bare repository itself.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-worktrees.ts
+        symbol: WorktreeRecord
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
     version: 1
 data-model.objectschema.worktree-snapshot:
   id: 13073798-d3ea-46ca-804f-6156572b3846

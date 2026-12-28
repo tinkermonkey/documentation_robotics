@@ -12,6 +12,7 @@
 import type { ChangesetOrigin, ChangesetReview } from "./changeset-review.js";
 import type { ChangesetPurpose, VerificationScope } from "./changeset-purpose.js";
 import { resolveModel } from "../analyzers/classifier/decision-model/registry.js";
+import { countStagedChanges } from "./changeset-summary.js";
 
 /**
  * Who decided a staged change (docs/analyzers/TIER1_DESIGN.md section 7): codebase_extract sets it
@@ -427,7 +428,7 @@ export class Changeset {
   review: ChangesetReview = { decisions: {} };
 
   /**
-   * Get statistics derived from changes array.
+   * Get statistics derived from changes array, each element and link counted once (#2697).
    * Computed on-demand to ensure always accurate regardless of how changes were added.
    *
    * @returns Statistics object with count of additions, modifications, deletions
@@ -438,11 +439,14 @@ export class Changeset {
     deletions: number;
   } {
     // Compute stats from changes array on-demand (never stale)
-    const additions = this.changes.filter((c) => c.type === "add" || c.type === "relationship-add").length;
-    const modifications = this.changes.filter((c) => c.type === "update").length;
-    const deletions = this.changes.filter((c) => c.type === "delete" || c.type === "relationship-delete").length;
+    const { byOperation } = countStagedChanges(this.changes);
+    const count = (...operations: Array<keyof typeof byOperation>) => operations.reduce((sum, op) => sum + (byOperation[op] ?? 0), 0);
 
-    return { additions, modifications, deletions };
+    return {
+      additions: count("add", "relationship-add"),
+      modifications: count("update"),
+      deletions: count("delete", "relationship-delete"),
+    };
   }
 
   /**

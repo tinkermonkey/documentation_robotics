@@ -34,8 +34,8 @@ skill installed, walks this loop. `dr claude install` installs both.
 ## Tools
 
 All tools are on `dr mcp` (stdio and HTTP) and take an optional `rootPath`. A call
-that writes, stages or indexes needs it when the session's folders are in different checkouts, and is
-refused without it (`writes` on each tool's definition says which calls those are). Mutation tools stage
+that writes, stages or indexes needs it when the repository has more than one worktree or the session's
+folders are in different checkouts, and is refused without it (`writes` on each tool's definition says which calls those are). Mutation tools stage
 into the active changeset when there is one and write the base model when there isn't, the same as
 the CLI. Planning a change therefore always starts with `changeset_create`. In changeset-only mode
 (`DR_CHANGESET_ONLY=true`, or `1`/`yes`/`on`, which DrBot sets unless the viewer is `--read-only`) a write with no active changeset
@@ -338,8 +338,13 @@ supposed to confirm it, and git already shows everything that changed.
   (name, description, type, source reference, ...) and each key of `attributes` on its own; a value
   below that is one field. It is refused, before anything is written, only when both sides changed
   the same field to different values; the refusal names the element and the fields, and neither `force` nor
-  a yes lands it: restage the plan's change to those fields on the base's (`model_show`, then
-  `model_update`). An update that recorded no `before` has nothing to merge against and lands whole.
+  a yes lands it: read the element as the base has it (`model_show` with `base: true`), then send each
+  named field again (`model_update`, or `dr update`) with the value that should stand, the plan's own
+  included. Send it whole: `description`, not `descriptionPatch`, and for a source reference
+  `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
+  is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
+  plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
+  holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole.
   The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:
 refused-on-conflict`) say which; the result's `merged` lists what landed from the plan and what stayed
   the base's. The result gives the true count of staged changes the base
@@ -1562,8 +1567,11 @@ writes itself proves little: a copy of the plan matches by definition.
   (`cli/src/mcp/tools/changeset-adopt-unplanned.ts`) takes them in one call, with the same `changeset` and
   `against`: without `confirm` it previews (counts, elements with their files, what `files`, `types`,
   `layers` and `ids` leave out, descriptions that end in an ellipsis), with `confirm: true` it stages one
-  `model_add` batch and one `relationship_add` batch (a link goes with the elements taken) and, with
-  `deletes: true`, the deletes. The agent still decides what belongs. For a change with no plan (a review fix
+  `model_add` batch and one `relationship_add` batch (a link goes with the elements taken), the fields
+  the as-built record updated as one `model_update` batch and, with `deletes: true`, the element and link
+  deletes. What it won't take by itself is listed in `notTaken` with the calls that do: a delete without
+  `deletes`, a field the plan gave a value of its own, an accepted gap, a field no call sets. The agent
+  still decides what belongs. For a change with no plan (a review fix
   after a landing), `changeset_create` the plan, `codebase_extract` with `since`, then this tool.
 
 ## Iterating on a plan

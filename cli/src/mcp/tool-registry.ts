@@ -458,8 +458,9 @@ export class McpToolRegistry {
                 ) ??
                 inputRefusalOf(args) ??
                 (await rootPathRefusal(rootPath));
-              // With no rootPath in a session whose folders disagree about the checkout, a call that
-              // writes, stages or indexes is refused and a read says which checkout it read (#2341).
+              // With no rootPath, when the call could mean another checkout (the session's folders
+              // disagree, #2341, or the repository has more than one worktree, #2701), a call that
+              // writes, stages or indexes is refused and a read says which checkout it read.
               const disagreement = !unusable && rootPath === undefined ? await currentMcpSession().checkoutDisagreement() : undefined;
               const unnamed = disagreement && tool.writes(args) ? unnamedCheckoutRefusal(tool.name, disagreement) : undefined;
               const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
