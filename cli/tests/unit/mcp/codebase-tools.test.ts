@@ -1032,7 +1032,7 @@ describe("codebase_verify wording (D6)", () => {
     const report = ok(await createCodebaseVerifyHandler(h.deps)({ rootPath }));
     expect(report.scope).toContain("checks the api, data-store, technology, testing layers");
     expect(report.scope).toContain("not_indexed");
-    expect(report.scope).toContain("A layer that was not checked is not in step");
+    expect(report.scope).toContain("A partial or unchecked layer is not in step");
     expect(report.note).toContain("not as drift");
 
     const tool = codebaseVerifyTool;
