@@ -457,9 +457,10 @@ export class MigrationRegistry {
         // additive, and protocol's closed list and required flag are gone, so every 0.15.0 model is
         // valid as it is. The reshape's DR-side follow-up rewrites the values the spec now writes
         // another way: protocol REST and HTTPS become HTTP (or MCP, GraphQL or gRPC where the name
-        // or description plainly says so, reported for a person to check), and every interface with
-        // a protocol gets an interfaceType (see interface-protocol.ts). An interfaceType already set is kept, so a
-        // model a development CLI already stamped 0.16.0 can run it again unchanged.
+        // or description plainly says so, reported for a person to check), and a protocol that says
+        // the kind of channel sets interfaceType. HTTP, HTTPS and REST don't, so those are listed for
+        // review with the type left empty (see interface-protocol.ts). An interfaceType already set
+        // is kept.
         const result = await migrateInterfaceProtocols(model);
         return {
           migrationsApplied: 1,
@@ -919,47 +920,71 @@ async function migrateObjectSchemaRequiredFiles(
   return { filesModified, errors };
 }
 
-/** One application interface the 0.16.0 migration changes (or, in a preview, would change), with the values it writes. */
+/**
+ * One application interface the 0.16.0 migration changes (or, in a preview, would change) or leaves
+ * for review, with the values it writes.
+ */
 export interface InterfaceChange {
   id: string;
-  /** The attribute values written, as `protocol: HTTP, interfaceType: api`. */
+  /** The attribute values written, as `protocol: REST -> HTTP, interfaceType: api`; `nothing` when none is. */
   writes: string;
-  /** What for a person to check: a defaulted interfaceType, a protocol read from words. */
+  /** What for a person to check: an interfaceType left empty, a protocol read from words. */
   check?: string;
   migration: InterfaceMigration;
 }
 
 function describeInterfaceChange(id: string, migration: InterfaceMigration): InterfaceChange {
-  const writes = [
-    ...(migration.protocolChanged ? [`protocol: ${migration.protocolChanged.from} -> ${migration.protocolChanged.to}`] : []),
-    ...(migration.interfaceTypeSet ? [`interfaceType: ${migration.interfaceTypeSet}`] : []),
-  ].join(", ");
+  const writes =
+    [
+      ...(migration.protocolChanged ? [`protocol: ${migration.protocolChanged.from} -> ${migration.protocolChanged.to}`] : []),
+      ...(migration.interfaceTypeSet ? [`interfaceType: ${migration.interfaceTypeSet}`] : []),
+    ].join(", ") || "nothing";
   const check = [
     ...(migration.protocolReadFrom ? [`protocol read from words, not from the old value (${migration.protocolReadFrom})`] : []),
-    ...(migration.interfaceTypeDefaulted ? ["interfaceType defaulted to api for an HTTP interface: user-interface if it serves pages"] : []),
+    ...(migration.interfaceTypeForReview ? ["interfaceType left empty for review"] : []),
   ].join("; ");
   return { id, writes, ...(check ? { check } : {}), migration };
 }
 
+/** One changed or for-review application interface, as the upgrade report lists it */
+export function interfaceChangeLine(change: Pick<InterfaceChange, "id" | "writes" | "check">): string {
+  return `${change.id}: ${change.writes}${change.check ? ` (check: ${change.check})` : ""}`;
+}
+
+/** Whether the migration writes the element, rather than only listing it for review. */
+function writesInterface(migration: InterfaceMigration): boolean {
+  return Boolean(migration.protocolChanged || migration.interfaceTypeSet);
+}
+
 /** What the migration says it did, claiming only what each change wrote. */
 export function summarizeInterfaceChanges(changes: InterfaceChange[], verb: "wrote" | "would write" = "wrote"): string {
+  if (changes.length === 0) return "no application interface needed a change";
+  const written = changes.filter((c) => writesInterface(c.migration)).length;
   const typed = changes.filter((c) => c.migration.interfaceTypeSet).length;
   const rewritten = changes.filter((c) => c.migration.protocolChanged && !c.migration.protocolReadFrom).length;
   const read = changes.filter((c) => c.migration.protocolReadFrom).length;
-  const check = changes.filter((c) => c.check).length;
-  if (changes.length === 0) return "no application interface needed a change";
-  return (
-    `${changes.length} application interface(s) ${verb === "wrote" ? "changed" : "to change"}: ${verb} interfaceType on ${typed}, ` +
-    `HTTP for REST or HTTPS on ${rewritten}, a protocol read from the name or description on ${read}` +
-    (check > 0 ? `; ${check} for a person to check (see details.applicationInterfaces)` : "")
-  );
+  const review = changes.filter((c) => c.migration.interfaceTypeForReview).length;
+  return [
+    written === 0
+      ? `no application interface ${verb === "wrote" ? "changed" : "to change"}`
+      : `${written} application interface(s) ${verb === "wrote" ? "changed" : "to change"}: ${verb} interfaceType on ${typed}, ` +
+        `HTTP for REST or HTTPS on ${rewritten}, a protocol read from the name or description on ${read} (check those)`,
+    ...(review > 0
+      ? [
+          `${review} left without an interfaceType for review, since HTTP, HTTPS and REST don't say it: read the code and ` +
+            "set api, message-channel, in-process, command-line, user-interface or file-exchange",
+        ]
+      : []),
+  ].join("; ");
 }
 
 /**
  * Spec v0.16.0: rewrites each application interface's protocol and interfaceType as
  * migrateInterface says, in 05_application/*.yaml and in the application layer when the
  * model has it loaded (`dr upgrade` saves the loaded layers after migrating, which would otherwise
- * write the old values back over the rewritten files). With dryRun nothing is written or changed.
+ * write the old values back over the rewritten files). `changes` also holds the interfaces only
+ * listed for review, which are not written; elementIds and elementsChanged count the written ones.
+ * With dryRun nothing is written or changed.
  */
 export async function migrateInterfaceProtocols(
   model: Model,
@@ -997,10 +1022,11 @@ export async function migrateInterfaceProtocols(
         if (!attributes || typeof attributes !== "object") continue;
         const migration = migrateInterface(record as { name?: unknown; description?: unknown }, attributes as Record<string, unknown>);
         if (!migration) continue;
-        record.attributes = migration.attributes;
-        modified = true;
         const id = typeof record.path === "string" ? record.path : key;
         changes.set(id, describeInterfaceChange(id, migration));
+        if (!writesInterface(migration)) continue;
+        record.attributes = migration.attributes;
+        modified = true;
       }
       if (modified && !options.dryRun) {
         await fs.writeFile(filePath, layerFileText(content, doc, filePath), "utf-8");
@@ -1020,12 +1046,13 @@ export async function migrateInterfaceProtocols(
       if (!migration) continue;
       const id = element.path || element.id;
       if (!changes.has(id)) changes.set(id, describeInterfaceChange(id, migration));
-      if (options.dryRun) continue;
+      if (options.dryRun || !writesInterface(migration)) continue;
       element.attributes = migration.attributes;
       layer.updateElement(element);
     }
   }
 
   const sorted = [...changes.values()].sort((a, b) => a.id.localeCompare(b.id));
-  return { filesModified, elementsChanged: sorted.length, elementIds: sorted.map((c) => c.id), changes: sorted, errors };
+  const elementIds = sorted.filter((c) => writesInterface(c.migration)).map((c) => c.id);
+  return { filesModified, elementsChanged: elementIds.length, elementIds, changes: sorted, errors };
 }

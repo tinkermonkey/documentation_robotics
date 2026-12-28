@@ -10,51 +10,59 @@ const attrsOf = (name: string | undefined, attributes: Record<string, unknown>, 
   migrateInterface({ name, description }, attributes)?.attributes ?? null;
 
 describe("migrateInterface", () => {
-  it("writes REST as HTTP and calls it an api", () => {
-    expect(attrsOf("x", { protocol: "REST" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
+  it("writes REST and HTTPS as HTTP and leaves interfaceType empty, for review (#2453)", () => {
+    for (const protocol of ["REST", "HTTPS"]) {
+      const migration = migrateInterface({ name: "x" }, { protocol })!;
+      expect(migration.attributes).toEqual({ protocol: "HTTP" });
+      expect(migration.interfaceTypeForReview).toBe(true);
+      expect(migration.interfaceTypeSet).toBeUndefined();
+    }
   });
 
-  it("writes HTTPS as HTTP and gives every HTTP interface an interfaceType, marked as a default to check", () => {
-    expect(attrsOf("x", { protocol: "HTTPS" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
-    const plain = migrateInterface({ name: "x" }, { protocol: "HTTP" })!;
-    expect(plain.attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
-    expect(plain.interfaceTypeDefaulted).toBe(true);
-    expect(plain.protocolChanged).toBeUndefined();
+  it("changes nothing on a plain HTTP interface with no interfaceType, and lists it for review (#2453)", () => {
+    for (const interfaceType of [undefined, null, ""]) {
+      const attributes = interfaceType === undefined ? { protocol: "HTTP" } : { protocol: "HTTP", interfaceType };
+      const migration = migrateInterface({ name: "x" }, attributes)!;
+      expect(migration.attributes).toEqual(attributes);
+      expect(migration.interfaceTypeForReview).toBe(true);
+      expect(migration.protocolChanged).toBeUndefined();
+    }
   });
 
   it("sets interfaceType from the protocols that say it, keeping the protocol", () => {
-    for (const protocol of ["gRPC", "GraphQL", "SOAP", "WebSocket", "MCP", "JSON-RPC"]) {
+    for (const protocol of ["gRPC", "GraphQL", "SOAP", "WebSocket", "SSE", "MCP", "JSON-RPC"]) {
       expect(attrsOf("x", { protocol })).toEqual({ protocol, interfaceType: "api" });
     }
     for (const protocol of ["AMQP", "Kafka", "MQTT", "NATS"]) {
       expect(attrsOf("x", { protocol })).toEqual({ protocol, interfaceType: "message-channel" });
     }
-    expect(migrateInterface({ name: "x" }, { protocol: "gRPC" })!.interfaceTypeDefaulted).toBeUndefined();
+    expect(migrateInterface({ name: "x" }, { protocol: "gRPC" })!.interfaceTypeForReview).toBeUndefined();
   });
 
-  it("maps an HTTP-family interface to MCP, GraphQL or gRPC where its name or description plainly says so, and says it read the words", () => {
+  it("maps a REST or HTTPS interface to MCP, GraphQL or gRPC where its name or description plainly says so, and types neither from the words", () => {
     const mcp = migrateInterface({ name: "house-mcp", description: "MCP over streamable HTTP" }, { protocol: "HTTPS" })!;
-    expect(mcp.attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
+    expect(mcp.attributes).toEqual({ protocol: "MCP" });
     expect(mcp.protocolChanged).toEqual({ from: "HTTPS", to: "MCP" });
     expect(mcp.protocolReadFrom).toContain("MCP");
-    expect(attrsOf("graphql-endpoint", { protocol: "REST" })).toEqual({ protocol: "GraphQL", interfaceType: "api" });
-    expect(attrsOf("x", { protocol: "REST", documentation: "Served over gRPC" })).toEqual({ protocol: "gRPC", interfaceType: "api", documentation: "Served over gRPC" });
+    expect(mcp.interfaceTypeForReview).toBe(true);
+    expect(attrsOf("graphql-endpoint", { protocol: "REST" })).toEqual({ protocol: "GraphQL" });
+    expect(attrsOf("x", { protocol: "REST", documentation: "Served over gRPC" })).toEqual({ protocol: "gRPC", documentation: "Served over gRPC" });
   });
 
   it("never overwrites an explicit HTTP with a protocol its description only mentions (#1888)", () => {
     const description =
       "Local-only HTTP endpoint at /__stagecraft/edit on the player's dev server, through which edit mode calls the MCP edit tools.";
     const migration = migrateInterface({ name: "Viewer edit channel (HTTP)", description }, { protocol: "HTTP" })!;
-    expect(migration.attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
+    expect(migration.attributes).toEqual({ protocol: "HTTP" });
     expect(migration.protocolChanged).toBeUndefined();
     expect(migration.protocolReadFrom).toBeUndefined();
     // The words still apply where the migration has to rewrite the value anyway
-    expect(attrsOf("Viewer edit channel", { protocol: "HTTPS" }, description)).toEqual({ protocol: "MCP", interfaceType: "api" });
+    expect(attrsOf("Viewer edit channel", { protocol: "HTTPS" }, description)).toEqual({ protocol: "MCP" });
   });
 
   it("leaves the protocol alone where the words name two protocols, or an interfaceType is already set", () => {
-    expect(attrsOf("mcp-and-graphql", { protocol: "HTTPS" })).toEqual({ protocol: "HTTP", interfaceType: "api" });
-    expect(attrsOf("house-mcp", { protocol: "HTTP", interfaceType: "api" })).toBeNull();
+    expect(attrsOf("mcp-and-graphql", { protocol: "HTTPS" })).toEqual({ protocol: "HTTP" });
+    expect(migrateInterface({ name: "house-mcp" }, { protocol: "HTTP", interfaceType: "api" })).toBeNull();
   });
 
   it("keeps an interfaceType already set and the other attributes, so running it again changes nothing", () => {
@@ -63,7 +71,7 @@ describe("migrateInterface", () => {
       interfaceType: "user-interface",
       version: "v2",
     });
-    const once = attrsOf("x", { protocol: "REST" })!;
+    const once = attrsOf("x", { protocol: "REST", interfaceType: "api" })!;
     expect(attrsOf("x", once)).toBeNull();
   });
 

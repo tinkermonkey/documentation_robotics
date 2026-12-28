@@ -159,6 +159,11 @@ function trackedUnderDotDr(projectRoot: string): string[] {
     .filter(Boolean);
 }
 
+/** The files git tracks under `.dr/`; none outside a git work tree (or with no git installed). */
+export function gitTrackedDotDrFiles(projectRoot: string): string[] {
+  return inGitWorkTree(projectRoot) ? trackedUnderDotDr(projectRoot) : [];
+}
+
 /** The path a `.gitignore` pattern names, without its negation, anchors or a trailing slash. */
 function patternPath(line: string): string {
   return line.replace(/^!/, "").replace(/^\/+/, "").replace(/\/+$/, "");

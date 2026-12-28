@@ -81,7 +81,7 @@ import {
 } from "../../core/model-upgrade.js";
 import { formatRoutes, type UpgradeDropRecord } from "../../core/upgrade-drop-record.js";
 import type { Model } from "../../core/model.js";
-import { installSpecReference } from "../../utils/spec-installer.js";
+import { installSpecReference, specReferenceWrites, type SpecReferenceWrites } from "../../utils/spec-installer.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
 import { getCliVersion } from "../../utils/spec-version.js";
 import { ClaudeIntegrationManager } from "../../integrations/claude-manager.js";
@@ -317,7 +317,7 @@ const upgradeInputSchema = {
     .enum(["untrack", "keep-tracked", "skip"])
     .optional()
     .describe(
-      "Only with apply: true, and only the user's choice. When git tracks files under .dr/ (the preview's gitignore.wouldIgnoreTracked), an ignore rule alone leaves them tracked and unstageable, so nothing is changed until this is passed: untrack removes them from git's index and ignores .dr/; keep-tracked ignores the rest of .dr/ and keeps them tracked; skip leaves .gitignore and the index as they are."
+      "Only with apply: true, and only the user's choice. When git tracks files under .dr/ (the preview's gitignore.wouldIgnoreTracked), an ignore rule alone leaves them tracked and unstageable, so .gitignore and git's index are left alone until this is passed: untrack removes them from git's index and ignores .dr/; keep-tracked ignores the rest of .dr/ and keeps them tracked; skip leaves .gitignore and the index as they are."
     ),
   detail: detailField()
     .describe(
@@ -327,10 +327,12 @@ const upgradeInputSchema = {
     .boolean()
     .optional()
     .describe(
-      "Upgrade the model and the per-checkout spec reference and nothing else, previewed and applied alike: no .gitignore or " +
-        ".prettierignore lines, no merge driver or .gitattributes, no generated reports removed, and no new changeset (the " +
+      "Upgrade the model and the .dr/ spec reference and nothing else, previewed and applied alike: no .gitignore or " +
+        ".prettierignore lines, no change to git's index (gitignore has no effect), no merge driver or .gitattributes, no " +
+        "generated reports removed, and no new changeset (the " +
         "dropped relationships and the values left empty are in the answer instead of a drop record and a fills changeset). " +
-        "Staged changesets in step with the model are still re-baselined (their metadata.yaml)."
+        "Staged changesets in step with the model are still re-baselined (their metadata.yaml). Where git tracks files under " +
+        ".dr/, installing the spec reference rewrites them: the preview names them (outsideModel.specReferenceInGit)."
     ),
   relayoutOnly: z
     .boolean()
@@ -807,7 +809,7 @@ function gitignoreDecision(ignore: DotDrIgnoreResult, projectRoot: string) {
     ...rest,
     alreadyIgnored: decision.alreadyIgnored,
     options: decision.options,
-    note: 'Nothing changes until the user chooses. Put the options to them, then call project_upgrade with apply: true and gitignore: "untrack", "keep-tracked" or "skip".',
+    note: 'Neither .gitignore nor the index of git changes until the user chooses. Put the options to them, then call project_upgrade with apply: true and gitignore: "untrack", "keep-tracked" or "skip".',
   };
 }
 
@@ -1086,6 +1088,16 @@ function dropRecordReport(record: UpgradeDropRecord | undefined, written: boolea
   };
 }
 
+/** One application interface as the 0.16.0 step reports it */
+type InterfaceListing = { id: string; writes: string; check?: string };
+
+/** Every application interface the 0.16.0 migration changed or left for review. */
+function interfaceReport(interfaces: InterfaceListing[]) {
+  if (interfaces.length === 0) return {};
+  const { items, rest } = capped(interfaces);
+  return { applicationInterfaces: { count: interfaces.length, interfaces: items, ...rest } };
+}
+
 function actionSummary(action: UpgradeAction) {
   return {
     type: action.type,
@@ -1175,15 +1187,17 @@ async function legacyMarkerReport(
   };
 }
 
-async function outsideModelReport(projectRoot: string, scan: UpgradeScan) {
+async function outsideModelReport(projectRoot: string, scan: UpgradeScan, modelOnly: boolean) {
   const outside = await scanOutsideModel(projectRoot, scan);
   let decision: ReturnType<typeof gitignoreDecision> | undefined;
-  if (outside.gitignore?.decision) {
+  // modelOnly takes no gitignore choice, so it asks for none
+  if (outside.gitignore?.decision && !modelOnly) {
     const ignore = await ensureDotDrIgnored(projectRoot, { dryRun: true });
     if (ignore.decision) decision = gitignoreDecision(ignore, projectRoot);
   }
   const groups = {
     ...(outside.specReference ? { specReference: outside.specReference.description } : {}),
+    ...(outside.specReference?.inGit ? { specReferenceInGit: outside.specReference.inGit } : {}),
     ...(outside.gitignore && !outside.gitignore.decision
       ? {
           gitignore: {
@@ -1207,11 +1221,13 @@ async function outsideModelReport(projectRoot: string, scan: UpgradeScan) {
   };
   return {
     // Top level, where the up-to-date answer and the applied result put it too
-    ...(await legacyMarkerReport(projectRoot, outside, false)),
+    ...(modelOnly ? {} : await legacyMarkerReport(projectRoot, outside, false)),
     ...(Object.keys(groups).length > 0
       ? {
           outsideModel: {
-            note: "What applying also writes outside documentation-robotics/model/. modelOnly: true (with apply) skips all of it except the spec reference.",
+            note: modelOnly
+              ? "modelOnly (with apply) writes nothing outside documentation-robotics/model/ but the spec reference (specReference); it leaves the other entries here alone."
+              : "What applying also writes outside documentation-robotics/model/. modelOnly: true (with apply) skips all of it except the spec reference.",
             ...groups,
           },
         }
@@ -1436,7 +1452,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
                 },
               }
             : {}),
-          ...(await outsideModelReport(projectRoot, scan)),
+          ...(await outsideModelReport(projectRoot, scan, args.modelOnly === true)),
           ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
           next:
             rehearsal.migration?.kind === "manifest-only"
@@ -1456,6 +1472,9 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
     let changesets: ChangesetRebaselineResult | undefined;
     let dropRecord: UpgradeDropRecord | undefined;
     let modelResult: ModelUpgradeResult | undefined;
+    // What the spec reference install did to files git tracks: read just before it writes
+    let specReferenceInGit: SpecReferenceWrites | null = null;
+    const interfaces: InterfaceListing[] = [];
     try {
       // One tracked write: the server's other calls don't read the model while it is half migrated.
       // Checked once against the installed CLI before anything is written, and never during it, so a
@@ -1464,6 +1483,10 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
         trackModelWrite(projectRoot, undefined, async () => {
           for (const action of scan.actions) {
             if (action.type === "spec") {
+              specReferenceInGit = await specReferenceWrites(projectRoot).catch((error) => {
+                console.error(`[mcp] project_upgrade: could not check what git tracks under .dr/: ${getErrorMessage(error)}`);
+                return null;
+              });
               await installSpecReference(projectRoot, true);
               applied.push(actionSummary(action));
             } else if (action.type === "manifest") {
@@ -1500,6 +1523,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
                 details.stagedRetiredAttributeChanges.push(...(stepDetails?.stagedRetiredAttributeChanges ?? []));
                 details.relationshipChanges.push(...(stepDetails?.relationshipChanges ?? []));
                 details.stagedRelationshipChanges.push(...(stepDetails?.stagedRelationshipChanges ?? []));
+                interfaces.push(...((step.changes?.details?.applicationInterfaces as InterfaceListing[] | undefined) ?? []));
               }
             }
           }
@@ -1531,6 +1555,8 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
       to: targetSpecVersion,
       applied,
       ...filesChanged(modelFilesBefore, await hashFiles(projectRoot, "documentation-robotics")),
+      ...(specReferenceInGit ? { specReferenceInGit } : {}),
+      ...interfaceReport(interfaces),
       ...rewrites,
       ...(cannotMigrate.length > 0 ? { dropped: cannotMigrate } : {}),
       ...dropRecordReport(dropRecord, true),
@@ -1539,6 +1565,9 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
       ...(changesets ? { changesets: changesetSummary(changesets) } : {}),
     };
     const warnings = [...checkErrors];
+    if (args.modelOnly && args.gitignore) {
+      warnings.push(`gitignore: "${args.gitignore}" was not applied: modelOnly leaves .gitignore and git's index alone.`);
+    }
 
     // Outside the model: .dr/ kept out of git (files git already tracks there are the user's
     // choice, #1185) and prettier kept off the files dr writes (#1155, #1246). Not with modelOnly.
@@ -1622,7 +1651,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
 export const projectUpgradeTool: McpToolDefinition<typeof upgradeInputSchema> = {
   name: "project_upgrade",
   description:
-    "Move the model to the spec version this dr carries. Previews by default: the version path, element type renames, retired attributes removed (retiredAttributes, stagedRetiredAttributes), relationship rewrites, anything it can't migrate (the dropped relationships counted by predicate and source and target type in droppedByType), the staged changeset the dropped relationships would be recorded in (dropRecord, with the relationship types the catalog still has between the same element types in routes), the elements the dropped relationships would leave orphaned (wouldOrphan), and, from running the migration on a copy, the model files it would write (wouldWrite), the values it would derive for required attributes (derivedValues) and the required attributes it would leave empty (unfilledRequired). It also lists what applying writes outside the model (outsideModel: spec reference, .gitignore and .prettierignore lines, and mergeDriver: the model's merge=dr-model attribute and the driver in this clone's .git/config, flagged when the attribute is there and the driver is not), the active-changeset marker left in its old place (legacyMarker: documentation-robotics/changesets/.active, which apply removes, making the changeset it names active in .dr/ only when that is still staged; even when the model is current), the per-project integration files a project still has from dr claude install or dr copilot install (integrations: for each, whether an older dr installed it and what its upgrade would change, and for .claude/ which installed files the dr plugin also carries, inPlugin, and which only the files carry, notInPlugin; upgradeIntegrations: true with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is current) and what the repository's commit hooks would do to a commit of dr's files (commitHooks: a large-file hook that would refuse one, a prettier hook that still receives them). apply: true runs the migration, writes the drop record when it dropped any (an upgrade-record changeset: it never lands; the user restores from it by hand), stages the derived values in a changeset, upgrade-fills-<spec version>, for the user to review and land (never written to the base model), then reloads and validates the base model; force: true (with apply) stamps the version when no migration leads to it; modelOnly: true (with apply) writes nothing outside the model but the spec reference. The applied result lists the model files written (files) apart from the others (otherFiles), the warnings dr validate reports, and the required attributes still empty (validation.unfilledRequired), per element. When git tracks files under .dr/, the result carries gitignore.options and changes nothing there: put them to the user and pass their choice as gitignore with apply: true. migration.kind is manifest-only when the migration writes nothing in the model but spec_version in the manifest: tell the user so, and what else applying writes (migration.alsoWrites: relationships.yaml rewritten, generated reports removed). relayout: true also sorts the element files not in id order and lays out the ones an earlier dr wrote, data unchanged, as a step of its own; without it the result only counts them (relayout, with unsorted for the ones out of order). A landing never does either to a whole file. Long lists hold their first items and say so (shown, omitted, more) beside the true count; detail: \"full\" returns every item.",
+    "Move the model to the spec version this dr carries. Previews by default: the version path, element type renames, retired attributes removed (retiredAttributes, stagedRetiredAttributes), relationship rewrites, the application interfaces the 0.16.0 step changes or leaves without an interfaceType (in the model action's details; applicationInterfaces in the applied result), anything it can't migrate (the dropped relationships counted by predicate and source and target type in droppedByType), the staged changeset the dropped relationships would be recorded in (dropRecord, with the relationship types the catalog still has between the same element types in routes), the elements the dropped relationships would leave orphaned (wouldOrphan), and, from running the migration on a copy, the model files it would write (wouldWrite), the values it would derive for required attributes (derivedValues) and the required attributes it would leave empty (unfilledRequired). It also lists what applying writes outside the model (outsideModel: spec reference, with specReferenceInGit naming the files installing it rewrites, removes or adds when git tracks files under .dr/, .gitignore and .prettierignore lines, and mergeDriver: the model's merge=dr-model attribute and the driver in this clone's .git/config, flagged when the attribute is there and the driver is not), the active-changeset marker left in its old place (legacyMarker: documentation-robotics/changesets/.active, which apply removes, making the changeset it names active in .dr/ only when that is still staged; even when the model is current), the per-project integration files a project still has from dr claude install or dr copilot install (integrations: for each, whether an older dr installed it and what its upgrade would change, and for .claude/ which installed files the dr plugin also carries, inPlugin, and which only the files carry, notInPlugin; upgradeIntegrations: true with apply upgrades the ones an older dr installed, as dr upgrade does, even when the model is current) and what the repository's commit hooks would do to a commit of dr's files (commitHooks: a large-file hook that would refuse one, a prettier hook that still receives them). apply: true runs the migration, writes the drop record when it dropped any (an upgrade-record changeset: it never lands; the user restores from it by hand), stages the derived values in a changeset, upgrade-fills-<spec version>, for the user to review and land (never written to the base model), then reloads and validates the base model; force: true (with apply) stamps the version when no migration leads to it; modelOnly: true (with apply) writes nothing outside the model but the spec reference, and takes no gitignore choice. The applied result lists the model files written (files) apart from the others (otherFiles), the warnings dr validate reports, and the required attributes still empty (validation.unfilledRequired), per element. When git tracks files under .dr/, the result carries gitignore.options and leaves .gitignore and git's index as they are: put them to the user and pass their choice as gitignore with apply: true. migration.kind is manifest-only when the migration writes nothing in the model but spec_version in the manifest: tell the user so, and what else applying writes (migration.alsoWrites: relationships.yaml rewritten, generated reports removed). relayout: true also sorts the element files not in id order and lays out the ones an earlier dr wrote, data unchanged, as a step of its own; without it the result only counts them (relayout, with unsorted for the ones out of order). A landing never does either to a whole file. Long lists hold their first items and say so (shown, omitted, more) beside the true count; detail: \"full\" returns every item.",
   inputSchema: upgradeInputSchema,
   handler: projectUpgradeHandler,
 };
