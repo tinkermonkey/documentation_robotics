@@ -2,7 +2,8 @@ id: changeset-1798497753825-vlxdlpcou
 name: write-to-a-named-changeset-2249-as-built
 description: "As-built record of PR 2740 (#2249): what the branch built since origin/main, read from the code, to verify the plan write-to-a-named-changeset-2249."
 created: 2026-12-28T22:42:33.890Z
-status: staged
+modified: 2026-12-28T23:36:47.934Z
+status: recorded
 baseSnapshot: v2:sha256:841937f6a2a70d13f3865e27723c88dc18ae71d6f951fe122c4b72f9c6ce8819
 origin:
   kind: extract

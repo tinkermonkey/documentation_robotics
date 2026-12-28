@@ -11,7 +11,8 @@ description: |-
   - calls to different changesets at the same time don't mix;
   - a call with no `changeset` behaves as before.
 created: 2026-12-28T22:12:36.825Z
-status: staged
+modified: 2026-12-28T23:36:47.723Z
+status: committed
 baseSnapshot: v2:sha256:0cb232c5e544eaa7345028129252aa699ae31e61f99bb83e86a4917564b0b904
 origin:
   kind: plan
