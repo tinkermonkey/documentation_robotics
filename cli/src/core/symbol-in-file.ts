@@ -65,7 +65,7 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
   if (anywhere.route) return { ...anywhere, inComment: anywhere.route.segment };
   // The part to read for: a member's owner may be the only part in a comment, while the member is in the code.
   const parts = /\s/.test(symbol) ? [symbol] : symbol.split(/[.#:/]+/).filter(Boolean);
-  const hidden = parts.find((p) => !wholeWord(p).test(code)) ?? symbol;
+  const hidden = parts.find((p) => !wholeWord(p).test(code) && wholeWord(p).test(text)) ?? parts.at(-1) ?? symbol;
   const at = wholeWord(hidden).exec(text)?.index;
   return { ...anywhere, ...(at === undefined ? {} : { line: lineAt(text, at) }), declares: false, inComment: hidden };
 }

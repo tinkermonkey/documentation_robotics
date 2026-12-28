@@ -152,6 +152,8 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(readSymbolInFile(root, "member.ts", "Order.cancel")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
     expect(readSymbolInFile(root, "page.tsx", "Z")).toMatchObject({ state: "names", declares: true });
     expect(readSymbolInFile(root, "a.c", "gone_table")).toEqual({ state: "lacks" });
+    // An owner the file has nowhere (`my-mod`) is not the part that is said.
+    expect(readSymbolInFile(root, "member.ts", "my-mod.Order")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
     const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "page.tsx", "LIMIT")])), probe(root, []));
     expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 1 });
     expect(report.elementsNotChecked[0].reason).toContain('names "LIMIT" only in what reads as a comment (line 2)');
