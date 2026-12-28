@@ -1179,6 +1179,25 @@ data-model.objectschema.ask-result:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.at-base-mark:
+  id: 50738d56-3978-4ff7-bb18-df8f3291242a
+  path: data-model.objectschema.at-base-mark
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AtBaseMark
+  description: "The mark a drift entry carries under since: difference_at_base (absent, present or unknown), and why when it is unknown for a reason of its own."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: AtBaseMark
+  metadata:
+    created_at: 2026-12-28T21:38:43.411Z
+    updated_at: 2026-12-28T21:38:43.411Z
+    version: 1
 data-model.objectschema.attribute-constraint:
   id: e27b3a08-c8ca-44a9-b58e-701b140c3b90
   path: data-model.objectschema.attribute-constraint
@@ -7746,6 +7765,44 @@ data-model.objectschema.diff-formatter-options:
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
+    version: 1
+data-model.objectschema.difference-at-base:
+  id: 983610f8-25ac-4052-b95e-121b6ba27185
+  path: data-model.objectschema.difference-at-base
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DifferenceAtBase
+  description: "The comparison one call holds: the mark for a drift entry of a compared list, and why the base couldn't be read when it couldn't."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: DifferenceAtBase
+  metadata:
+    created_at: 2026-12-28T22:12:31.506Z
+    updated_at: 2026-12-28T22:12:31.506Z
+    version: 1
+data-model.objectschema.difference-at-base-input:
+  id: ccf80947-c218-4d5e-a665-bd04ccc410fe
+  path: data-model.objectschema.difference-at-base-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DifferenceAtBaseInput
+  description: "What the comparison reads: the range's changes with the base's files, the project and codebase roots, the elements the report compared, and how to read the model at the base."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: DifferenceAtBaseInput
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
     version: 1
 data-model.objectschema.differential-analysis:
   id: 6e817a2b-13c6-4a4d-8e45-d058570e8cca
@@ -25742,7 +25799,7 @@ data-model.objectschema.verify-scope-options:
   type: objectschema
   layer_id: data-model
   name: VerifyScopeOptions
-  description: What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince).
+  description: What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince) and, under since, the comparison with its base (analyzers/difference-at-base.ts readDifferenceAtBase).
   attributes:
     type: object
   source_reference:
@@ -25752,8 +25809,8 @@ data-model.objectschema.verify-scope-options:
         symbol: VerifyScopeOptions
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.667Z
+    version: 2
 data-model.objectschema.verify-sections-report:
   id: 9a9f9e58-f8fa-412b-95d3-09140fe8eabe
   path: data-model.objectschema.verify-sections-report
