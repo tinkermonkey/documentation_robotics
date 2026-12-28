@@ -1,0 +1,6 @@
+version: 1
+against: landing-says-what-it-was-checked-against-as-built
+at: 2026-12-28T15:23:56.084Z
+built: 19
+missing: 1
+unverifiable: 23
