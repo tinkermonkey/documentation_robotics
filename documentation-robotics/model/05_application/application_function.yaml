@@ -1403,7 +1403,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, every item of the call that decides symbols (a typed item, a none item whatever it names: files, a label, a visibility) covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file is a standing rule that still covers every symbol. A rule's visibility condition takes none for a card with no visibility (#2182). Reports what each rule decided, overrode and held."
+  description: "Applies a project's rules to the extracted symbols before cards are made: a rule that says none first (a symbol Tier 0 decided as an element only with overrideTier0; otherwise held for Tier 0 and counted), then Tier 0, then a rule that names a type, with its attributes, for what Tier 0 left open. In a since run, every item of the call that decides symbols (a typed item, a none item whatever it names: files, a label, a visibility) covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file is a standing rule that still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and reports them; a none rule kept in the rules file still covers them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). Reports what each rule decided, overrode and held."
   source_reference:
     provenance: extracted
     locations:
@@ -1411,8 +1411,8 @@ application.applicationfunction.apply-project-rules:
         symbol: applyProjectRules
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-11-20T16:56:25.765Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.124Z
+    version: 2
 application.applicationfunction.apply-recovery:
   id: ceb0101b-f57a-40dc-9edc-a98e7c85b119
   path: application.applicationfunction.apply-recovery
@@ -5134,6 +5134,23 @@ application.applicationfunction.changed-in-range:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.changed-since-run:
+  id: d721b665-33e9-4ff3-b69f-7ace5e3f3b3a
+  path: application.applicationfunction.changed-since-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changedSinceRun
+  description: "Which files are no longer what the saved run read (#2670): changed by the commits since, or by uncommitted edits made, changed or undone since, each compared by content, and the files the run's index was behind on or that were edited while the run read the code. Decisions on those files wait. Says so when git can't list the changes, so the run isn't planned from."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: changedSinceRun
+  metadata:
+    created_at: 2026-12-28T14:52:58.075Z
+    updated_at: 2026-12-28T16:59:34.701Z
+    version: 1
 application.applicationfunction.changes-at-revision:
   id: 5b960ace-9710-439c-b8fb-7b62b1449d76
   path: application.applicationfunction.changes-at-revision
@@ -7791,7 +7808,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565)."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670)."
   source_reference:
     provenance: extracted
     locations:
@@ -7799,8 +7816,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-24T03:16:14.191Z
-    version: 2
+    updated_at: 2026-12-28T18:30:44.133Z
+    version: 3
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -18201,7 +18218,7 @@ application.applicationfunction.incremental-rerun:
   type: applicationfunction
   layer_id: application
   name: incrementalRerun
-  description: "Decides whether a codebase_extract since re-run can carry an earlier run of the same range read at an older commit, and which files it must read again: the files the commits since changed, files uncommitted then or now, and files with a decision undone since. The earlier run's basis must match: the analyzer and its version; the project's rules, Tier 1, DR's own version and the .cbmignore text; the base model; history that only moved forward; and the routes with no file of their own that the range's files reach, since such a route's card takes its handler's file. Otherwise the run reads the whole range and says why. Carried cards keep the cross-file evidence the earlier run read; the files the graph has no nodes in are carried in the basis."
+  description: "Decides whether a codebase_extract since re-run can take the unchanged files from an earlier run of the same range at an older commit, and which files it must read again: the files the commits since changed, files uncommitted then or now, and files with a decision undone since. What the run was read with must match: the analyzer and its version, DR's version and .cbmignore; the range's base commit and the base model (a changeset landed since reads whole); history that only moved forward; and the routes with no file of their own that the range's files reach. Otherwise the run reads the whole range and says why. An earlier run of another base commit or other layers is not a candidate, and nothing is said of it. The project's rules, Tier 1 and the plan are no reason to: the whole range is planned again with them read fresh (#2670)."
   source_reference:
     provenance: manual
     locations:
@@ -18209,8 +18226,8 @@ application.applicationfunction.incremental-rerun:
         symbol: incrementalRerun
   metadata:
     created_at: 2026-12-24T02:39:11.143Z
-    updated_at: 2026-12-24T03:41:23.311Z
-    version: 2
+    updated_at: 2026-12-28T18:30:44.123Z
+    version: 3
 application.applicationfunction.index-existing:
   id: 3e261028-934c-4a05-bbf3-26516edde102
   path: application.applicationfunction.index-existing
@@ -21515,6 +21532,23 @@ application.applicationfunction.load-relationship-schemas:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.load-run:
+  id: a045bd9c-d333-4dc5-b73b-da109778e9dc
+  path: application.applicationfunction.load-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: loadRun
+  description: Reads the saved run a record names (#2670). A missing or unreadable file, or one another DR version, saved-run format, card version or analyzer wrote, is answered with the reason; savedRunFor decides whether the call is refused or reads the code.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: loadRun
+  metadata:
+    created_at: 2026-12-28T14:52:58.074Z
+    updated_at: 2026-12-28T14:52:58.074Z
+    version: 1
 application.applicationfunction.load-spec-criteria:
   id: 45b2f8da-304a-4e15-8178-a0bb1c9906f4
   path: application.applicationfunction.load-spec-criteria
@@ -22505,7 +22539,7 @@ application.applicationfunction.merge-run-lists:
   type: applicationfunction
   layer_id: application
   name: mergeRunLists
-  description: "An incremental re-run's lists (#2565): this pass's items, and the earlier run's items it didn't read again. An earlier item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins)."
+  description: "The lists of a pass over some of a run's files (files or forAdded), merged with the run's: this pass's items, and the run's items it didn't read again. An earlier item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins). A since re-run after a commit no longer needs it: its lists come from planning the whole range again (#2670)."
   source_reference:
     provenance: extracted
     locations:
@@ -22513,8 +22547,8 @@ application.applicationfunction.merge-run-lists:
         symbol: mergeRunLists
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.126Z
+    version: 2
 application.applicationfunction.merge-staged-update:
   id: f60b5de9-db38-4d51-b85d-0dcd36781574
   path: application.applicationfunction.merge-staged-update
@@ -27092,7 +27126,7 @@ application.applicationfunction.plan-elements:
   type: applicationfunction
   layer_id: application
   name: planElements
-  description: Plan the element changes.
+  description: Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670).
   source_reference:
     provenance: extracted
     locations:
@@ -27100,8 +27134,8 @@ application.applicationfunction.plan-elements:
         symbol: planElements
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 2
 application.applicationfunction.plan-fetch:
   id: a6ef9427-c5a7-4638-af4a-6b6a35f0ae02
   path: application.applicationfunction.plan-fetch
@@ -28603,6 +28637,23 @@ application.applicationfunction.provider-names:
   metadata:
     created_at: 2026-11-20T15:08:20.626Z
     updated_at: 2026-11-20T15:08:20.626Z
+    version: 1
+application.applicationfunction.prune-runs:
+  id: 707822c7-0029-460a-8e5b-608382673c6c
+  path: application.applicationfunction.prune-runs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: pruneRuns
+  description: "Removes the saved runs no record names, once they are an hour old (#2670): a call may still be reading a younger one, or about to name it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: pruneRuns
+  metadata:
+    created_at: 2026-12-28T17:24:25.248Z
+    updated_at: 2026-12-28T17:24:25.248Z
     version: 1
 application.applicationfunction.publish-checkout-event:
   id: e35c24e2-8ff8-4d5d-b44d-007c6fb6ff6a
@@ -34211,6 +34262,40 @@ application.applicationfunction.save-project-rule:
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
     updated_at: 2026-11-20T16:56:25.765Z
+    version: 1
+application.applicationfunction.save-run:
+  id: b07d5e42-740e-40bf-8ae9-8c527aced962
+  path: application.applicationfunction.save-run
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: saveRun
+  description: Writes a saved run compressed, named by a hash of its content, to a temporary file it then renames, so a run cut short leaves nothing half written and no run replaces another (#2670). The same content gets the same name. A run that can't be saved is a note in the answer, not a failure.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: saveRun
+  metadata:
+    created_at: 2026-12-28T14:52:58.074Z
+    updated_at: 2026-12-28T14:52:58.074Z
+    version: 1
+application.applicationfunction.saved-run-for:
+  id: 7f2a1f07-87ea-4f45-9875-7ab72df88733
+  path: application.applicationfunction.saved-run-for
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: savedRunFor
+  description: The saved run a codebase_extract call plans from, or none when the call reads the code (#2670). A call that decides, accepts, rejects or previews plans from the run of the changeset it names, or of the active or waiting extraction it belongs to, whatever was committed since; or of the staged extraction at this commit it belongs to (the one named for its range, or for a reject the only one); otherwise from a run of the same range at this commit with nothing changed since. A plain run, another range, acceptTier1, clusters the run didn't read, a plain preview of a run something changed since, a record that names no run and a checkout git can't list the changes of read the code. A decision or a rejected card whose named run can't be loaded is refused, with the call that reads the code again. The caller looks at the record again under the lock, and refuses when it names another run. The model, the plan, the rules and the recorded decisions are read fresh by the caller.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: savedRunFor
+  metadata:
+    created_at: 2026-12-28T14:52:58.075Z
+    updated_at: 2026-12-28T16:59:35.066Z
     version: 1
 application.applicationfunction.say:
   id: 9b2e27de-b90b-44af-b5eb-fc4db8bb134a
@@ -42713,7 +42798,7 @@ application.applicationfunction.why-not-indexed-first:
   type: applicationfunction
   layer_id: application
   name: whyNotIndexedFirst
-  description: "What a refused call is told about indexing (#1867, #1879, #2538, #2565): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it; the message names the fast call that does, a view with the run's changeset, since and layers, which indexes and re-reads only the files changed since the run."
+  description: "What a refused call is told about indexing (#1867, #1879, #2538, #2565): a preview or reject-only call (and autoIndex: false) does not index first, so a stale index refuses it, unless it is planned from a saved run, which asks nothing of the index (#2670); the message names the fast call that does, a view with the run's changeset, since and layers, which indexes and re-reads only the files changed since the run."
   source_reference:
     provenance: extracted
     locations:
@@ -42721,8 +42806,8 @@ application.applicationfunction.why-not-indexed-first:
         symbol: whyNotIndexedFirst
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-24T03:16:14.191Z
-    version: 3
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 4
 application.applicationfunction.wilson:
   id: 23fe47d2-b86a-4f5b-8964-bc1232de2328
   path: application.applicationfunction.wilson

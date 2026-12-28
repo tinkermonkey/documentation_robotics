@@ -83,7 +83,9 @@ code that is gone) and update those elements with `model_update`.
 
 ## 4. Decide every card
 
-Read the code behind the cards, then:
+Read the code behind the cards, then decide. A decision is planned from what the run saved, so it is quick and
+reads no code. When a file changed since the run, the decisions on it wait (`waiting` in the answer): make the
+call it names, read those cards again, and send the decisions again. The call's other decisions have applied.
 
 - **Accept the suggestions you agree with, in bulk**: `decide` with `as: "suggestion"` and a
   `where` that covers them. Tier 1's accept band is likewise a suggestion; `acceptTier1: true` is

@@ -1000,7 +1000,7 @@ data-model.objectschema.applied-rules:
   type: objectschema
   layer_id: data-model
   name: AppliedRules
-  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch."
+  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch, and symbols an item of the call covers whose file changed since the saved run, which wait (#2670)."
   attributes:
     type: object
   source_reference:
@@ -1010,8 +1010,8 @@ data-model.objectschema.applied-rules:
         symbol: AppliedRules
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 2
 data-model.objectschema.apply-migrations-result:
   id: d861e00c-0194-4036-af79-d0b0ae7efd0c
   path: data-model.objectschema.apply-migrations-result
@@ -7101,7 +7101,7 @@ data-model.objectschema.decide-result:
   type: objectschema
   layer_id: data-model
   name: DecideResult
-  description: "How one decide item fared (the batch result shape of batch-result.ts). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
+  description: "How one decide item fared (the batch result shape of batch-result.ts), waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
   attributes:
     type: object
   source_reference:
@@ -7111,8 +7111,8 @@ data-model.objectschema.decide-result:
         symbol: DecideResult
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.124Z
+    version: 2
 data-model.objectschema.decision:
   id: a53bb7c4-3ef2-48e3-ba60-1e1a8fd11fe6
   path: data-model.objectschema.decision
@@ -10333,6 +10333,30 @@ data-model.objectschema.file-element-mapping:
     created_at: 2026-11-20T15:04:08.351Z
     updated_at: 2026-11-20T15:04:08.351Z
     version: 1
+data-model.objectschema.file-facts:
+  id: 84dee401-16ee-4e34-883a-b2fa673e77c0
+  path: data-model.objectschema.file-facts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FileFacts
+  description: "One file as a saved run read it (#2670): its text, or null when it was not there. Held for the files of the run's range (for a whole-codebase run, the files elements name and the ones routes are in). The text is a copy of the checkout's own code, uncommitted code included, so it stays in the checkout's .dr/, which git ignores."
+  attributes:
+    type: object
+    required:
+      - text
+    properties:
+      text:
+        type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: FileFacts
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 data-model.objectschema.file-kinds:
   id: 592a3dd7-d599-4076-a6e9-cfbedb308a3b
   path: data-model.objectschema.file-kinds
@@ -11532,7 +11556,7 @@ data-model.objectschema.incremental-basis:
   type: objectschema
   layer_id: data-model
   name: IncrementalBasis
-  description: "What a run's cards depend on beyond its files' code: recorded with the run, compared by a later one. The files the graph had no nodes in are in the run's account of its range (the rangeFiles list), not here (#2632)."
+  description: "What a run was read with beyond its files' code: the analyzer, a hash of DR's version and .cbmignore, the routes the range reaches and the decisions then recorded per file, so a file with one undone since is read again. Not the rules or Tier 1, which planning reads fresh (#2670). The files the graph had no nodes in are in the run's account of its range (the rangeFiles list), not here (#2632)."
   attributes:
     type: object
   source_reference:
@@ -11542,8 +11566,8 @@ data-model.objectschema.incremental-basis:
         symbol: IncrementalBasis
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-28T15:40:32.514Z
-    version: 2
+    updated_at: 2026-12-28T18:30:44.134Z
+    version: 3
 data-model.objectschema.incremental-plan:
   id: c73e6ed2-5ac7-4b4c-9d2b-bfd65e12a70a
   path: data-model.objectschema.incremental-plan
@@ -20010,6 +20034,98 @@ data-model.objectschema.same-file-element:
     created_at: 2026-12-21T18:02:11.275Z
     updated_at: 2026-12-21T18:02:11.275Z
     version: 1
+data-model.objectschema.saved-run:
+  id: 635f97b2-217f-44e6-bda9-6e6911e92340
+  path: data-model.objectschema.saved-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SavedRun
+  description: "What a codebase_extract run read (#2670): the range (since, base and head commit), what it was read with (DR, card and analyzer version, .cbmignore), the index's state, the code graph, the changed lines, the text of the files, the lists it scanned files for (store, route and client candidates), the uncommitted files' hashes and the files edited while it read. since, base, readFiles, changes, detection, scans, rangeSize and dirty are null when the run had none. It holds no decision, rule outcome or Tier 1 answer: those are read fresh."
+  attributes:
+    type: object
+    required:
+      - format
+      - dr
+      - cardVersion
+      - analyzer
+      - readWith
+      - head
+      - since
+      - base
+      - index
+      - readFiles
+      - checkedFiles
+      - graph
+      - clusters
+      - changes
+      - detection
+      - files
+      - baseFiles
+      - scans
+      - rangeSize
+      - cbmignored
+      - uncommitted
+      - dirty
+      - editedDuringRead
+    properties:
+      dr:
+        type: string
+      analyzer:
+        type: string
+      readWith:
+        type: string
+      head:
+        type: string
+      since:
+        type: string
+      base:
+        type: string
+      format:
+        type: integer
+      cardVersion:
+        type: integer
+      readFiles:
+        type: array
+      checkedFiles:
+        type: array
+      routes:
+        type: array
+      cbmignored:
+        type: array
+      editedDuringRead:
+        type: array
+      index:
+        type: object
+      graph:
+        type: object
+      changes:
+        type: object
+      detection:
+        type: object
+      files:
+        type: object
+      baseFiles:
+        type: object
+      scans:
+        type: object
+      rangeSize:
+        type: object
+      uncommitted:
+        type: object
+      dirty:
+        type: object
+      clusters:
+        type: boolean
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: SavedRun
+  metadata:
+    created_at: 2026-12-28T14:52:58.075Z
+    updated_at: 2026-12-28T14:52:58.075Z
+    version: 1
 data-model.objectschema.schema-completeness-issue:
   id: 0ef041be-8129-49c4-9d50-663160f8a2de
   path: data-model.objectschema.schema-completeness-issue
@@ -22460,7 +22576,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: The last run on a changeset
+  description: "The last run on a changeset: its range, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670)."
   attributes:
     type: object
   source_reference:
@@ -22470,8 +22586,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T18:30:44.123Z
+    version: 2
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
@@ -24169,6 +24285,41 @@ data-model.objectschema.unfilled-required:
     created_at: 2026-11-20T15:04:41.103Z
     updated_at: 2026-11-20T15:04:41.103Z
     version: 1
+data-model.objectschema.unjudged-element:
+  id: 3b651932-17c0-4f89-a299-ee8604b0a383
+  path: data-model.objectschema.unjudged-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnjudgedElement
+  description: "An element whose code a call planned from a saved run could not judge, because the run did not read its file (#2670): neither missing nor drift, listed for the agent to check."
+  attributes:
+    type: object
+    required:
+      - id
+      - layer
+      - type
+      - file
+    properties:
+      id:
+        type: string
+      layer:
+        type: string
+      type:
+        type: string
+      file:
+        type: string
+      symbol:
+        type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: UnjudgedElement
+  metadata:
+    created_at: 2026-12-28T17:24:25.248Z
+    updated_at: 2026-12-28T17:24:25.248Z
+    version: 1
 data-model.objectschema.unmodelled-call:
   id: 675dfecd-b8ec-49e8-abb2-3f18e8dd1b47
   path: data-model.objectschema.unmodelled-call
@@ -25550,6 +25701,39 @@ data-model.objectschema.visualize-options:
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
     updated_at: 2026-11-20T15:07:38.103Z
+    version: 1
+data-model.objectschema.waiting-decision:
+  id: e3ae6a87-804a-490c-8044-93e1faec1cf0
+  path: data-model.objectschema.waiting-decision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WaitingDecision
+  description: "An item of a codebase_extract call that waits for its files to be read again (#2670): which list of the call it is in and its place there, and the cards and files it waits for. The answer gives the next call once for all of them."
+  attributes:
+    type: object
+    required:
+      - in
+      - index
+      - cards
+      - files
+    properties:
+      in:
+        type: string
+      index:
+        type: integer
+      cards:
+        type: array
+      files:
+        type: array
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: WaitingDecision
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
     version: 1
 data-model.objectschema.weak-call-pair:
   id: 20c6dd78-6254-4a2b-b9b8-179ca3f02cb7

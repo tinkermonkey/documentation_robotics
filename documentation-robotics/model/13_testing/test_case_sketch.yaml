@@ -1276,6 +1276,48 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T16:57:27.182Z
     version: 2
+testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
+  id: d029b083-cf4d-4075-9d12-b453f616cd9b
+  path: testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A decision on a changed file waits and the others apply
+  description: "A commit, an uncommitted edit or an edit made while the run read the code: decisions, links, deletes and rejects on those files wait, naming the file and the next call, and the call's others apply. After a pass over an edited file, its folder or a glob, a decision on it applies."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits after a commit, says which, and applies the call's others"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits on an uncommitted edit, asking for a new index, and not once it is undone"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision on a file that changed since the run waits (#2670) > waits with a link whose end changed"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a changed file whose name isn't ASCII"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a file edited while the run read the code, though it is as it was left"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a decision that names no changeset, on the cards a run left waiting"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > an accepted delete"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a reject by files, alone and beside a decision"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a decision by where on an element the model has, with an update suggested or not"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a file edited after the index was checked and before the graph was read"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a call that names no changeset, when the as-built it belongs to is not active"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > applies a decision on an edited file a pass over it has read: %s"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
   path: testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first
@@ -2285,6 +2327,34 @@ testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-pyth
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
     version: 1
+testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read:
+  id: fbaf2136-8fe7-4dc7-bee3-bb29c9a97c2f
+  path: testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A merged run gives the same cards as a full read
+  description: "Commits that edit, add, delete and rename files, and one whose new class an unchanged file's call resolves to: merged cards, links and candidate deletes equal a full read's. With the saved run gone, the whole range is read with the reason."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > gives the cards of a full read after a commit that adds, deletes and renames files"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads only the changed file and gives the cards of a full read, whatever else changed"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads the whole range when the saved run is gone"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads the whole range when .cbmignore changed, also after a decision planned from the saved run"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a run after a commit is merged with the saved one (#2670) > reads a file again whose uncommitted edit, which the run read, was undone"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1743-a-changeset-that-exists-still-loads-6a9f4db6:
   id: dc3b3965-48c8-4278-b6ac-9dc13da513d0
   path: testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1743-a-changeset-that-exists-still-loads-6a9f4db6
@@ -2320,6 +2390,32 @@ testing.testcasesketch.a-missing-changeset-is-refused-before-the-model-is-read-1
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run:
+  id: 35082aa9-ef17-4d23-b66c-4d23c46548bb
+  path: testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A missing or older saved run asks for a new run
+  description: A deleted, truncated or other-version file is answered with the call to make, and no code is read; so is a reject whose run is lost, and a decision whose run another call replaced while it waited for the lock. A decision whose record names no run (a pass over some files at a newer commit, or an earlier DR) reads the code and applies.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > asks for a new run when the changeset's run is missing or of another version, and stages nothing"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > a reject whose run is lost records nothing, and asks for a new run"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > refuses a decision whose run another call replaced while it waited for the lock"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > reads the code for a decision whose record names no run: a pass over some files at a newer commit, or an earlier DR"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.a-model-behind-the-spec-fails-naming-the-manifest-the-version-it-has-and-the-one-it-needs-2229:
   id: e92d8f85-6b35-4b11-9128-bf246c8c49ed
@@ -3436,6 +3532,26 @@ testing.testcasesketch.a-save-removes-or-replaces-only-files-whose-every-entry-t
   metadata:
     created_at: 2026-12-15T17:55:02.937Z
     updated_at: 2026-12-15T17:55:02.937Z
+    version: 1
+testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour:
+  id: a18f89af-2aa4-4cbf-ae9e-cbee16ea5f0a
+  path: testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A saved run no record names is removed after an hour
+  description: A run replaced by a later one stays while it is young, and is removed by the next run once it is over an hour old; the run a record names stays.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: saved runs on disk (#2670) > removes a run no record names, once it is an hour old
+  metadata:
+    created_at: 2026-12-28T17:24:25.249Z
+    updated_at: 2026-12-28T17:24:25.249Z
     version: 1
 testing.testcasesketch.a-session-claude-code-already-has-resumes-when-an-earlier-failed-send-left-the-session-file-on-disk:
   id: 3c77c8eb-fc52-4a86-aa3d-cbb1a6bbae4f
@@ -5578,6 +5694,26 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged:
+  id: fe966c67-2c0b-45fb-8a4d-70fb317bee95
+  path: testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: An element whose file the saved run did not read is unjudged
+  description: An element added to the model since a whole-codebase run, naming a file that run did not ask about, is listed in unjudged and is no candidate delete.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > says which elements it could not judge: those whose file the run did not read"
+  metadata:
+    created_at: 2026-12-28T17:24:25.249Z
+    updated_at: 2026-12-28T17:24:25.249Z
     version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791:
   id: b9b2bd76-eee6-49b2-9aa9-eab288eb28ab
@@ -31498,6 +31634,32 @@ testing.testcasesketch.decided-rules-say-whether-they-were-saved-1940-a-preview-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code:
+  id: 92121981-2535-44c7-a193-eda3c281812d
+  path: testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Decision link and preview are planned without reading code
+  description: After a run, a decide, an acceptLinks, a reject and a preview are answered with an analyzer and file reader that throw when called.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > plans a decision, an accepted link, a reject and a preview without reading code"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > accepts a link from the saved run and stages it"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > answers a decision as a call that reads the code would"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: every item of a call waits when its code changed (#2670) > applies decisions sent at once on the same run"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.decisions-kept-per-worktree-2104-keeps-the-checkouts-own-file-outside-git:
   id: 71b37d78-8c72-4be9-a460-c46b154cdeb4
@@ -72792,6 +72954,28 @@ testing.testcasesketch.rule-3-forbidden-stays-forbidden-one-plain-dr-command-not
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh:
+  id: c6845aab-073d-4837-aee2-4b2519352815
+  path: testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Rules plan model and rejections are read fresh
+  description: Changing each between two calls changes the plan made from the same saved run.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > reads the rules file, the plan, the model and the recorded rejections fresh"
+      - file: cli/tests/unit/mcp/codebase-extract-saved-run.test.ts
+        symbol: "codebase_extract: a decision is planned from the saved run (#2670) > reads a plan changed since the run fresh"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.run-as-cli-answers-a-missing-model-with-the-clis-suggestions-over-the-cli-and-the-mcp-ones-over-mcp:
   id: 4ed34aff-72c7-4091-8544-aa99be5dab77
