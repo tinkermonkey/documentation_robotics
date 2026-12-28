@@ -3999,7 +3999,7 @@ data-model.objectschema.changeset-summary:
   type: objectschema
   layer_id: data-model
   name: ChangesetSummary
-  description: "changeset_show's summary: staged changes by operation, with totals that gain updatedElements, the distinct elements the updates name, beside the raw update count (#2053)."
+  description: "changeset_show's summary: staged changes by operation, with totals that count each element and link once (`stagedEntries` beside them when the changeset has stacked several on one, #2319) and updatedElements, which equals update (#2053)."
   attributes:
     type: object
   source_reference:
@@ -4009,8 +4009,8 @@ data-model.objectschema.changeset-summary:
         symbol: ChangesetSummary
   metadata:
     created_at: 2026-11-20T15:08:11.170Z
-    updated_at: 2026-11-20T15:08:11.170Z
-    version: 1
+    updated_at: 2026-12-28T19:39:21.237Z
+    version: 2
 data-model.objectschema.changeset-unstage-args:
   id: 06f14f76-b2b4-47ed-80a4-1d34e34935be
   path: data-model.objectschema.changeset-unstage-args
@@ -21938,6 +21938,25 @@ data-model.objectschema.staged-changeset-data:
   metadata:
     created_at: 2026-11-20T15:04:08.350Z
     updated_at: 2026-11-20T15:04:08.350Z
+    version: 1
+data-model.objectschema.staged-counts:
+  id: 9cc15376-fe13-48aa-b481-2df13b7f72cc
+  path: data-model.objectschema.staged-counts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StagedCounts
+  description: "What a changeset changes, counted once each: one per element and per link, however many entries it has staged. A changeset staged by an older version can hold several updates of one element; the last one takes effect, so it is one update here (#2319)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-summary.ts
+        symbol: StagedCounts
+  metadata:
+    created_at: 2026-12-28T17:58:39.153Z
+    updated_at: 2026-12-28T17:58:39.153Z
     version: 1
 data-model.objectschema.staged-earlier:
   id: a55d6abc-b614-4741-8587-1112002e1dd0

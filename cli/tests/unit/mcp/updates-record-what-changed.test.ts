@@ -152,8 +152,10 @@ describe("repeat updates to one base element are one staged update (#2053)", () 
       { type: "update", elementId: SERVICE, layerName: "application", before: { name: "a" }, after: { name: "b" }, timestamp: "t", sequenceNumber: 1 },
       { type: "update", elementId: SERVICE, layerName: "application", before: { name: "b" }, after: { name: "c" }, timestamp: "t", sequenceNumber: 2 },
     ] as any);
-    expect(summary.totals.update).toBe(2);
+    // One element is one update, however many entries an older version staged (#2319).
+    expect(summary.totals.update).toBe(1);
     expect(summary.totals.updatedElements).toBe(1);
+    expect(summary.totals.stagedEntries).toBe(2);
   });
 });
 

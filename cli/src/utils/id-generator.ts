@@ -255,6 +255,16 @@ export function generateElementId(layer: string, elementType: string, name: stri
   return deriveElementId(layer, elementType, name).id;
 }
 
+/**
+ * The id a too-long id is stored as (rule 5 of {@link deriveElementId}): `layer.type.slug` whose slug
+ * is over {@link MAX_ID_SLUG}, cut as deriveElementId cuts it. Undefined for any other string, so a
+ * caller can offer it every reference it was given (#2248).
+ */
+export function shortenedElementId(ref: string): string | undefined {
+  const match = /^([a-z][a-z-]*\.[a-z][a-z0-9-]*\.)([a-z0-9-]+)$/.exec(ref);
+  return match && match[2].length > MAX_ID_SLUG ? `${match[1]}${cutSlug(match[2])}` : undefined;
+}
+
 /** A slug longer than {@link MAX_ID_SLUG}, cut at a word break and ended with a hash of the whole. */
 function cutSlug(slug: string): string {
   const hash = crypto.createHash("sha1").update(slug).digest("hex").slice(0, 8);
