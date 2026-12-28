@@ -148,6 +148,19 @@ describe("a worktree of a registered checkout (#2457)", () => {
     expect(stats.json).toMatchObject({ checkout: "feature", branch: "branch-feature", project: { name: "Named Folder Model" } });
   });
 
+  it("is named for a call with no rootPath once the session's folder is registered", async () => {
+    const worktree = await farm.addWorktree("feature");
+    const registry = await farm.openRegistry(farm.project);
+    await registry.listProjects();
+    // A client with no roots: the session serves its working directory, unregistered at start.
+    const session = new McpSession({ resolver: registryCheckoutResolver(registry), fallback: worktree, env: {} });
+    expect(await session.checkoutFor(undefined)).toBeNull();
+
+    await farm.register();
+
+    expect(await session.checkoutFor(undefined)).toMatchObject({ project: "project", checkout: "feature" });
+  });
+
   it("in an unregistered repository, the answer names the command that registers the repository", async () => {
     const worktree = await farm.addWorktree("feature");
     // The session's own root is no repository, so nothing has registered the project.

@@ -136,8 +136,9 @@ export class McpSession {
     }
     await this.root.whenSettled();
     const served = this.root.get();
-    if (!served.checkout) return null;
     const fresh = (await this.resolver?.resolve(served.root, { register: false }).catch(() => null)) ?? null;
+    // None when the session started: its repository may have been registered since (#2457).
+    if (!served.checkout) return fresh ? { ...fresh.ref, branch: fresh.checkout.branch } : null;
     // Unresolvable now (removed, not a repository): the branch is unknown, so it is left out (null means detached).
     return fresh ? { ...served.checkout, branch: fresh.checkout.branch } : { ...served.checkout };
   }
