@@ -29,7 +29,7 @@ afterEach(() => {
     fs.rmSync(tree, { recursive: true, force: true });
 });
 
-/** A cli/ with the two runner scripts and one passing test file for every entry of every unit block. */
+/** A cli/ with the two runner scripts and one passing test file for every entry of every block. */
 function scratchCli(): {
   dir: string;
   add: (file: string, passes?: boolean) => void;
@@ -51,7 +51,7 @@ function scratchCli(): {
       path.join(dir, "scripts", script)
     );
   }
-  for (const entry of UNIT_BLOCKS.flatMap((block) => block.paths)) {
+  for (const entry of ALL_BLOCKS.flatMap((block) => block.paths)) {
     if (entry.endsWith(".test.ts")) add(entry.replace("*", "sample"));
     else add(`${entry}sample.test.ts`);
   }
@@ -77,7 +77,7 @@ function run(
 }
 
 describe("the unit suite's blocks", () => {
-  it("run every test file under tests/unit, and name none that is gone", () => {
+  it("run every test file under tests/, and name none that is gone", () => {
     expect(coverageProblems(cliDir)).toEqual({ uncovered: [], missing: [] });
   });
 
@@ -146,15 +146,47 @@ describe("test-blocks.mjs", () => {
     }
   });
 
-  it("names a block entry with no test file behind it", () => {
+  it("stops on a test folder outside tests/unit that npm test doesn't run", () => {
+    const { dir, add } = scratchCli();
+    add("tests/performance/bench.test.ts");
+    add("tests/fixtures/project/sample.test.ts");
+    expect(run(dir, "list").status).toBe(0);
+
+    add("tests/contract/a.test.ts");
+    const { status, output } = run(dir, "list");
+
+    expect(status).toBe(1);
+    expect(output).toContain("no block runs tests/contract/a.test.ts");
+    expect(output).not.toContain("performance");
+  });
+
+  it("names a block entry with no test file behind it, the folder gone or emptied", () => {
     const { dir } = scratchCli();
     fs.rmSync(path.join(dir, "tests/unit/mcp"), { recursive: true });
+    fs.rmSync(path.join(dir, "tests/unit/spec/sample.test.ts"));
 
     const { status, output } = run(dir, "list");
 
     expect(status).toBe(1);
     expect(output).toContain("no test file at tests/unit/mcp/");
+    expect(output).toContain("no test file at tests/unit/spec/");
   });
+
+  it("leaves the unsafe file out of the concurrent block by name, not the tests that share its title", () => {
+    const { dir } = scratchCli();
+    fs.writeFileSync(
+      path.join(dir, "tests/unit/core/titled.test.ts"),
+      `import { expect, it } from "bun:test";\nit("BaseIntegrationManager, elsewhere", () => expect(false).toBe(true));\n`
+    );
+    const args = blockArgs(dir, UNIT_BLOCKS);
+    const core = args.slice(0, args.indexOf("::"));
+    expect(core).not.toContain(
+      "./tests/unit/integrations/base-manager.test.ts"
+    );
+    expect(core).not.toContain("./tests/unit/integrations/");
+
+    expect(run(dir, "unit", "core").status).toBe(1);
+  }, 60000);
 
   it("lists the block names as JSON for the CI matrix", () => {
     const { status, output } = run(scratchCli().dir, "list");
@@ -174,10 +206,12 @@ describe("test-blocks.mjs", () => {
     expect(whole.output).toContain("1 of 4 test blocks failed");
   }, 60000);
 
-  it("refuses a block it doesn't have", () => {
-    const { status, output } = run(scratchCli().dir, "unit", "nope");
-
-    expect(status).toBe(2);
-    expect(output).toContain("no unit block named 'nope'");
+  it("refuses a block it doesn't have, an empty name included", () => {
+    const { dir } = scratchCli();
+    for (const name of ["nope", ""]) {
+      const { status, output } = run(dir, "unit", name);
+      expect(status).toBe(2);
+      expect(output).toContain(`no unit block named '${name}'`);
+    }
   });
 });

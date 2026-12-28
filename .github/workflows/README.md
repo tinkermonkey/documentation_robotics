@@ -14,7 +14,7 @@ to a pull request cancels the run in progress.
 
 - **Unit Tests (`<block>`)**: the whole unit suite, one job per block, side by side. The blocks
   are defined in `cli/scripts/test-blocks.mjs`, which **List Unit Test Blocks** reads; it fails on a
-  test file under `cli/tests/unit` that no block runs. Each job installs `codebase-memory-mcp` at
+  test file under `cli/tests` that no block runs. Each job installs `codebase-memory-mcp` at
   `release.yml`'s version.
 - **Unit Tests**: green only when every block's job passed. The one check to require or look for.
 - **Build & Smoke Tests**: installs the CLI, builds it, runs lint and the curated smoke suite
@@ -23,7 +23,8 @@ to a pull request cancels the run in progress.
   schema, markdown lint, and the check that `cli/src/schemas/bundled/` matches `spec/dist/`.
 - **Comprehensive Tests**: visualization and performance suites; runs on manual dispatch only.
 
-The integration and compatibility tests are not run here: run them locally (`npm test` in `cli/`,
+Beyond the smoke suite's files, the integration tests are not run here, nor are the compatibility
+tests: run them locally (`npm test` in `cli/`,
 which the release gate also runs). See `CLAUDE.md`, "Testing".
 
 ## Other workflows

@@ -268,7 +268,7 @@ Do NOT manually edit files in `spec/dist/` or `cli/src/schemas/bundled/` — the
 
 ### Testing
 
-**What CI runs** (`.github/workflows/cli-tests.yml`, on every pull request against `main` and every push to it): the whole unit suite, one job per block (`Unit Tests (<block>)`, with `Unit Tests` green only when all of them are), and the smoke suite. The integration, compatibility and performance tests don't run there: run them locally. The release gate (`release.yml`) runs `npm test`.
+**What CI runs** (`.github/workflows/cli-tests.yml`, on every pull request against `main` and every push to it): the whole unit suite, one job per block (`Unit Tests (<block>)`, with `Unit Tests` green only when all of them are), and the smoke suite. Beyond the smoke suite's files, the integration tests don't run there, nor do the compatibility and performance tests: run them locally. The release gate (`release.yml`) runs `npm test`.
 
 **Test Commands:**
 
@@ -277,14 +277,14 @@ npm run test                       # Unit + integration regression suite (run be
 npm run test:unit                  # Unit tests only
 npm run test:unit -- mcp           # One block of them, as its CI job runs it
 npm run test:integration           # Integration tests only
-npm run test:smoke                 # Smoke suite (~22 files, CI's Build & Smoke Tests job)
+npm run test:smoke                 # Smoke suite (CI's Build & Smoke Tests job)
 npm run test:fs-compatibility      # CLI golden-data compatibility tests (all priorities)
 npm run test:fs-compatibility:high # High-priority compatibility tests only (faster)
 npm run test:perf                  # Performance benchmarks
 ```
 
 - `npm test` is authoritative for daily development — run before pushing
-- The blocks of `test:unit` and `test`, and CI's jobs, are defined once, in `cli/scripts/test-blocks.mjs`. A test file under `cli/tests/unit` that no block runs (a new folder, say) stops all three and is named: add it to a block there
+- The blocks of `test:unit` and `test`, and CI's jobs, are defined once, in `cli/scripts/test-blocks.mjs`. A test file under `cli/tests` that no block runs (a new folder, say) stops all three and is named: add it to a block there
 - `test`, `test:unit`, `test:all` and `test:coverage*` run several `bun test` blocks through `cli/scripts/run-test-blocks.sh`: every block runs even after one fails, and the script exits 1 if any block failed (so a failure in the first, `--concurrent` block fails `npm test`, the release gate). Scroll up for an earlier block's counts; the last lines list the failed blocks
 - `npm run test:smoke` is a quick local check of the built CLI
 - Smoke test manifest: `cli/tests/ci-smoke.manifest.ts`
