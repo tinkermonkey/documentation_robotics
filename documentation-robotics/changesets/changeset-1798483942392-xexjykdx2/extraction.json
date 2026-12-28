@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798483942392-xexjykdx2",
+  "changesetName": "extract-87a2304..38fce13",
+  "gitHead": "38fce13274451cba30bfbe79638c9529c59e44c0",
+  "since": "origin/main",
+  "base": "87a2304a99d1a1ed92955575fba7ccfd13c5c305",
+  "layers": null,
+  "writtenAt": "2026-12-28T18:54:47.875Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.file-reach",
+      "file": "cli/src/analyzers/call-evidence.ts",
+      "symbol": "fileReach",
+      "name": "fileReach",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resolved-to-definition",
+      "file": "cli/src/analyzers/call-evidence.ts",
+      "symbol": "resolvedToDefinition",
+      "name": "resolvedToDefinition",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unconfirmed-use-of",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "unconfirmedUseOf",
+      "name": "unconfirmedUseOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unconfirmed-use",
+      "file": "cli/src/analyzers/shared-use.ts",
+      "symbol": "UnconfirmedUse",
+      "name": "UnconfirmedUse",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > follows an imported file, a folder, and what index files pass on, to any depth",
+      "name": "fileReach > follows an imported file, a folder, and what index files pass on, to any depth",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-stops-at-index-files-that-import-each-other",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > stops at index files that import each other",
+      "name": "fileReach > stops at index files that import each other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-takes-a-call-as-resolved-only-when-types-imports-or-scope-resolved-it",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > takes a call as resolved only when types, imports or scope resolved it",
+      "name": "fileReach > takes a call as resolved only when types, imports or scope resolved it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-ties-files-of-one-package-or-namespace-folder-in-go-c-and-the-jvm-and-an-import-of-ccddbea2",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it",
+      "name": "fileReach > ties files of one package or namespace folder in Go, C# and the JVM, and an import of another file of it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.edge-and-facts-indexes-2430-a-usage-edge-counts-as-use-only-when-an-import-or-a-resolved-call-ties-3b50f25b",
+      "file": "cli/tests/unit/analyzers/cards.test.ts",
+      "symbol": "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition",
+      "name": "edge and facts indexes > #2430: a USAGE edge counts as use only when an import or a resolved call ties it to the definition",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name",
+      "name": "shared use on a card (#2362) > #2430: says the graph can't tell, and claims no shared use, when other files only share the name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-goes-by-the-element-72fd1e40",
+      "file": "cli/tests/unit/analyzers/helper-groups.test.ts",
+      "symbol": "a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other",
+      "name": "a function nested in another, and an element that only also cites the file (#2233) > goes by the element the enclosing card names, and by a whole-file element when the file has no other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-groups-it-under-the-67ecf1ee",
+      "file": "cli/tests/unit/analyzers/helper-groups.test.ts",
+      "symbol": "a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element",
+      "name": "a function nested in another, and an element that only also cites the file (#2233) > groups it under the element of the function that encloses it, the innermost one that has an element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-holds-no-helper-or-59d514ab",
+      "file": "cli/tests/unit/analyzers/helper-groups.test.ts",
+      "symbol": "a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location",
+      "name": "a function nested in another, and an element that only also cites the file (#2233) > holds no helper or test under an element that cites the file only through a secondary location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-4d5aa8d5",
+      "file": "cli/tests/unit/analyzers/helper-groups.test.ts",
+      "symbol": "a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file",
+      "name": "a function nested in another, and an element that only also cites the file (#2233) > never groups a nested function under the element of another symbol that shares the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-to-a-symbol-no-element-names-2019-2430-says-how-many-calls-only-a-name-matches-lists-those-51630fc0",
+      "file": "cli/tests/unit/analyzers/rolled-up-calls.test.ts",
+      "symbol": "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out",
+      "name": "a call to a symbol no element names (#2019) > #2430: says how many calls only a name matches, lists those callees last, and leaves builtins out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.visibility-read-from-the-declaration-2233-names-what-encloses-a-nested-function-innermost-first-a-e911486b",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class",
+      "name": "visibility read from the declaration > #2233: names what encloses a nested function, innermost first, a method with its class",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}
