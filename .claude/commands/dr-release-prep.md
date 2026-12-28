@@ -189,6 +189,7 @@ For reference, its suites are the CLAUDE.md ones:
 
 The tag's release workflow runs the full `npm test` on Linux (ubuntu, Bun) and a fresh
 `npm install -g` of the packed tarball before it publishes, so a failure there stops the publish.
+It then publishes that tarball itself, after checking its checksum, rather than building again (#2641).
 The macOS suites don't catch Linux-only failures: in 0.4.0 the preflight cleared on the Mac and the
 tag's run failed on Linux (a Bun `fs.watch` test and a colour-output test, fixed in #1073). That is
 what the Linux run is for.
@@ -234,7 +235,7 @@ MERGE=$(gh pr view <release-pr> --json mergeCommit --jq .mergeCommit.oid)  # or 
 git tag spec-v<spec-version> "$MERGE"  # spec bump only
 git push origin spec-v<spec-version>   # spec GitHub release (schemas tarball)
 git tag cli-v<cli-version> "$MERGE"
-git push origin cli-v<cli-version>     # test gate, then npm publish and GitHub release
+git push origin cli-v<cli-version>     # test gate, then npm publish of the gate's tarball and GitHub release
 ```
 
 Then:
