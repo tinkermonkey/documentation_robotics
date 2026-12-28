@@ -342,14 +342,44 @@ describe("the testing layer's findings per test file (#2449)", () => {
     expect(testing.test_files.groups).toHaveLength(2);
     expect(testing.test_files.groups[1]).toEqual({
       file: "tests/b.test.ts",
-      suggested_to_check: 2
+      suggested_to_check: 2,
+      call: {
+        tool: "codebase_extract",
+        arguments: {
+          layers: ["testing"],
+          decide: [
+            {
+              where: {
+                file: "tests/b.test.ts",
+                suggestedAs: "testing.testcasesketch"
+              },
+              as: "suggestion",
+              reason: expect.stringContaining("<")
+            }
+          ],
+          rootPath
+        }
+      }
     });
+    expect(testing.test_files.note).toContain("confirm: true");
     expect(answer.page.totals["testing.test_files"]).toBe(3);
     expect(answer.page.nextOffset).toBe(2);
     // The other lists are counted, not listed.
     expect(testing.buckets.matched).toEqual([]);
     expect(testing.relationships.tests_to_check).toEqual([]);
     expect(answer.page.totals["testing.relationships.tests_to_check"]).toBe(2);
+  });
+
+  it("leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)", async () => {
+    const answer = ok(
+      await createCodebaseVerifyHandler(deps(testingLayer()))({
+        layers: ["testing"],
+        rootPath
+      })
+    );
+    const testing = answer.layers.find((l: any) => l.layer === "testing");
+    expect(testing.test_files.groups.filter((g: any) => g.call)).toEqual([]);
+    expect(testing.test_files.note).toContain('sections: ["test_files"]');
   });
 
   it("keeps the counts, not the rows, in the summary answer", async () => {

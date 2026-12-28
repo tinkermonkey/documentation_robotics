@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798473112686-8083tqsjc",
+  "changesetName": "extract-3e4e83a..96f4170",
+  "gitHead": "96f4170aa7b4535c698d06ad6cf7fab36b8b0790",
+  "since": "origin/main",
+  "base": "3e4e83a0a8ba1147d27ee1fc929cb0c7f82b90c2",
+  "layers": null,
+  "writtenAt": "2026-12-28T15:55:13.538Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.apply-description-patch",
+      "file": "cli/src/utils/description-patch.ts",
+      "symbol": "applyDescriptionPatch",
+      "name": "applyDescriptionPatch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.description-edit",
+      "file": "cli/src/utils/description-patch.ts",
+      "symbol": "DescriptionEdit",
+      "name": "DescriptionEdit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb",
+      "file": "cli/tests/integration/cli-writes-match-tools.test.ts",
+      "symbol": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)",
+      "name": "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > is refused beside description",
+      "name": "model_update descriptionPatch (#2442) > is refused beside description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > patches the description the plan already changed",
+      "name": "model_update descriptionPatch (#2442) > patches the description the plan already changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why",
+      "name": "model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? \"staged\" : \"written\"})",
+      "name": "model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? \"staged\" : \"written\"})",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there",
+      "name": "model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order",
+      "name": "model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967",
+      "file": "cli/tests/unit/mcp/model-update-description-patch.test.ts",
+      "symbol": "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText",
+      "name": "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045",
+      "file": "cli/tests/unit/mcp/model-update-rename.test.ts",
+      "symbol": "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element",
+      "name": "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a",
+      "file": "cli/tests/unit/mcp/model-update-rename.test.ts",
+      "symbol": "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id",
+      "name": "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b",
+      "file": "cli/tests/unit/mcp/model-update-rename.test.ts",
+      "symbol": "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way",
+      "name": "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)",
+      "name": "model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce",
+      "file": "cli/tests/unit/mcp/model-update-source-locations.test.ts",
+      "symbol": "model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files",
+      "name": "model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

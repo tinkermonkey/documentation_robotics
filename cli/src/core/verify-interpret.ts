@@ -206,7 +206,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
   const notChecked = layers.filter((l) => l.status === "not_checked").length;
   return {
     rule:
-      "You judge whether the model and the code agree; DR compares what the analyzer found with what the model holds and lists the differences as evidence. in_step and drifted summarise the lists, they do not rule. " +
+      "You judge whether the model and the code agree; DR compares what the analyzer found with what the model holds and lists the differences as evidence. in_step, partial and drifted summarise the lists, they do not rule. " +
       "A symbol a Tier 0 rule, the node mapping or its label's default type suggests is an element is listed under suggested_to_check (in codebase_verify's answer grouped by rule and kind as suggested_to_check_groups, counted, with a sample) with its suggestion, source and confidence, never as a gap or drift; a matched element whose type differs from a suggestion carries it too. In the other layers in_graph_only holds only what your own decision (a kept project rule) says is an element. Nothing was staged, edited or accepted for you.",
     evidence: [
       {
@@ -241,7 +241,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
             `The index is stale in ${report.stale.files} source file(s): ${report.stale.items} item(s) in them were held out of the comparison (kind staleIndex; staleIndex.held counts them, each layer's not_checked lists the model's elements). They are neither missing nor drift: the graph can't say what is there now. Call staleIndex.refresh, then codebase_verify again, or read the files.`,
           ]
         : []),
-      "Read status first, then each layer's not_checked: a layer that was not checked is not in step.",
+      "Read status first, then each layer's not_checked: a partial or not_checked layer is not in step.",
       "Read suggestionDrift: symbols whose suggestion moved between the last two full classify runs are leads, and not_checked says why it could not compare (it never means no drift). Read the code before you act on either.",
       "Take suggested_to_check and in_graph_only: read the code for each entry. Model it (model_add, or codebase_extract and decide), or record it as not an element, as your own decision.",
       "Take in_model_only: read the code at its source file. Is the element drifted, moved, renamed, or in code the analyzer cannot see? Fix the model only on what you read: model_delete on each page of in_model_only is a ready call with the full ids, for the ones you find gone.",

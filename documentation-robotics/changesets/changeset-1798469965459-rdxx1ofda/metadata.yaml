@@ -1,0 +1,17 @@
+id: changeset-1798469965459-rdxx1ofda
+name: codebase-verify-says-how-much-it-checked
+description: |-
+  `codebase_verify` says how much it checked (#2633, #2471).
+
+  **In scope:**
+  - A new layer status, `partial`: nothing differs among what was compared, but some elements (or entries held for a stale index) were not. No percentage threshold; `not_checked` still means nothing compared. Every reader of the status handles it (CLI text and markdown reports, interpret block, tool description, server instructions, `dr_verify` skill).
+  - One ready `codebase_extract` call per test file that has suggested test cases, offered on the testing layer's `test_files` rows. No "checked" mark: `tests_to_check` stays until the model changes.
+
+  **Done when:** a layer with 1 of 144 elements checked and no differences reads `partial`; sending a row's call stages that file's sketches.
+created: 2026-12-28T14:59:25.523Z
+modified: 2026-12-28T18:00:45.199Z
+status: committed
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan
