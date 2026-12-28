@@ -74,6 +74,25 @@ async function folderFarm(tmp: string): Promise<{ location: FarmLocation; regist
   return { location, registry: ProjectRegistry.fromManifest(location, await FarmManifest.load(file)) };
 }
 
+describe("registering at once (#2457)", () => {
+  it("keeps every project, though each registration reads farm.yaml again", async () => {
+    const tmp = await scratch();
+    const { location, registry } = await folderFarm(tmp);
+    const repos = await Promise.all(["one", "two", "three", "four"].map((name) => createRepo(path.join(tmp, name))));
+
+    await Promise.all(
+      repos.map(async (repo, index) => {
+        await new Promise((resolve) => setTimeout(resolve, index * 3));
+        await registry.reload();
+        await registry.registerProject(repo);
+      })
+    );
+
+    const saved = await FarmManifest.load(location.file);
+    expect(saved.getAllProjects().map((p) => p.name).sort()).toEqual(["four", "one", "three", "two"]);
+  });
+});
+
 describe("resolveFarm", () => {
   it("uses DR_FARM_PATH first", async () => {
     const tmp = await scratch();

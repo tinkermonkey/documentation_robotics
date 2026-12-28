@@ -181,11 +181,7 @@ export function registryCheckoutResolver(registry: {
     },
     async resolve(target, { register }) {
       try {
-        if (register) {
-          // Read first: registering over a stale read would save the farm without what was added since.
-          await reread();
-          return await registry.resolveOrRegister(target);
-        }
+        if (register) return await registry.resolveOrRegister(target);
         const found = await registry.resolvePath(target);
         if (found) return found;
         await reread();

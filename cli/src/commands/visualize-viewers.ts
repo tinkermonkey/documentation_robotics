@@ -363,7 +363,8 @@ export async function selectViewersToStop(viewers: RunningViewer[], options: Sto
     let projectRoot: string | null = null;
     if (options.project) {
       const named = resolve(options.cwd ?? process.cwd(), options.project);
-      projectRoot = canonicalProjectRoot((await findProjectRoot(named)) ?? named);
+      // A folder that is gone names its own viewer, not the parent project's (#2312).
+      projectRoot = canonicalProjectRoot((await findProjectRoot(named, { withinCheckout: true })) ?? named);
     } else if (port === undefined) {
       const found = await findProjectRoot(options.cwd ?? process.cwd());
       if (!found) {

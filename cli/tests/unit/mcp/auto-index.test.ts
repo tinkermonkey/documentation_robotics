@@ -85,6 +85,17 @@ describe("automatic indexing of a checkout with no code index (#1982)", () => {
     expect(JSON.parse(text).ignoreFile).toMatchObject({ path: join(rootPath, ".cbmignore"), created: true });
     const status = await projectStatus({ rootPath });
     expect(status.indexing.ignoreFile).toMatchObject({ added: expect.arrayContaining(["/documentation-robotics/"]) });
+    // The next run a caller asks for finds the file complete: its answer still says DR wrote it,
+    // beside the job, and the run after that says nothing more.
+    const rerun = async () => {
+      const result = await createCodebaseIndexHandler({ ...deps(), kill: () => {} })({ rootPath, force: true });
+      return JSON.parse((result.content[0] as { text: string }).text);
+    };
+    const next = await rerun();
+    expect(next.started).toBe(true);
+    expect(next.ignoreFile).toMatchObject({ created: true });
+    expect(next.job.ignoreFile).toBeUndefined();
+    expect((await rerun()).ignoreFile).toBeUndefined();
   });
 
   it("does nothing when an index exists", async () => {

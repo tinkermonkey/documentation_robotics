@@ -497,6 +497,8 @@ export class ProjectRegistry {
   /** The listing under way, shared by every caller that asks while it runs (#1436). */
   private listing: Promise<ProjectListEntry[]> | null = null;
   private readonly projectListings = new Map<string, Promise<ProjectListEntry | null>>();
+  /** The last read or change of the manifest queued (see `inOrder`). */
+  private manifestQueue: Promise<unknown> = Promise.resolve();
 
   private constructor(farm: FarmLocation, manifest: FarmManifest) {
     this.farm = farm;
@@ -524,6 +526,20 @@ export class ProjectRegistry {
    * what was read last time, nothing changes, and the repositories already resolved are kept.
    */
   async reload(): Promise<void> {
+    return this.inOrder(() => this.readFarmFile());
+  }
+
+  /**
+   * One read or change of the manifest at a time: a re-read in the middle of a registration would
+   * swap out the manifest holding the new project before, or while, it is saved (#2457).
+   */
+  private inOrder<T>(task: () => Promise<T>): Promise<T> {
+    const run = this.manifestQueue.then(task);
+    this.manifestQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async readFarmFile(): Promise<void> {
     let text: string | null = null;
     try {
       text = await readFile(this.farm.file, "utf-8");
@@ -1071,9 +1087,16 @@ export class ProjectRegistry {
    * Add the project that owns `target` to the farm (`application.applicationfunction.register-project`),
    * or return the project that already owns it. A worktree path registers (or finds) its
    * repository's project, never a project per worktree. Saves the farm (creating the user farm
-   * on first use).
+   * on first use), over what farm.yaml holds now, so a stale read never drops a project.
    */
   async registerProject(target: string, options: RegisterProjectOptions = {}): Promise<RegisterProjectResult> {
+    return this.inOrder(async () => {
+      await this.readFarmFile();
+      return this.addToFarm(target, options);
+    });
+  }
+
+  private async addToFarm(target: string, options: RegisterProjectOptions): Promise<RegisterProjectResult> {
     if (this.manifest.isLegacy()) {
       throw new ProjectRegistrationRefused(this.manifest.legacyNotice() ?? "Farm is dr-farm-v1; run 'dr farm migrate'");
     }
