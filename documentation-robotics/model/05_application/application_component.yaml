@@ -1324,7 +1324,7 @@ application.applicationcomponent.mcp-session-root:
   type: applicationcomponent
   layer_id: application
   name: McpSessionRoot
-  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925)."
+  description: "Which directory and checkout an MCP session serves: a pinned root (DR_MCP_ROOT_PATH) wins, else the client's roots, else the fallback; resolved through the project registry. A client root that holds no model but contains the checkout the session's working directory is in resolves to that checkout (#1925). It also says when the session's folders disagree about the checkout (#2341), so the dispatch can refuse a write that names none."
   attributes:
     type: internal
   source_reference:
@@ -1334,8 +1334,8 @@ application.applicationcomponent.mcp-session-root:
         symbol: McpSessionRoot
   metadata:
     created_at: 2026-11-24T21:43:21.601Z
-    updated_at: 2026-11-24T21:43:21.601Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationcomponent.mcp-stdio-bridge:
   id: 52f4d23b-c35e-4534-af59-0d45fbb6f173
   path: application.applicationcomponent.mcp-stdio-bridge

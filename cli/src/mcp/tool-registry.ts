@@ -95,7 +95,15 @@ import { changesetOnlyRefusal } from "./changeset-only.js";
 import { CHAT_PROJECT_ROOT_ENV, chatToolRefusal } from "../coding-agents/chat-guard.js";
 import { DR_MCP_CHANGESET_TOOLS, DR_MCP_READ_TOOLS } from "../coding-agents/drbot-mcp.js";
 import { autoIndexIfMissing } from "./auto-index.js";
-import { currentProjectRoot, rootPathRefusal, runInMcpSession, whenProjectRootSettled } from "./project-root.js";
+import {
+  currentMcpSession,
+  currentProjectRoot,
+  disagreementNote,
+  rootPathRefusal,
+  runInMcpSession,
+  unnamedCheckoutRefusal,
+  whenProjectRootSettled,
+} from "./project-root.js";
 import { currentWriter, runAsWriter } from "../core/changeset-write-activity.js";
 import type { McpSession } from "./mcp-session.js";
 import { runWithSessionEnv, sessionEnv } from "../core/session-env.js";
@@ -439,7 +447,7 @@ export class McpToolRegistry {
               // rootPath go on: where they act is the session's root.
               const rootPath = (args as { rootPath?: string }).rootPath;
               const env = sessionEnv();
-              const refusal =
+              const unusable =
                 chatToolRefusal(
                   tool.name,
                   rootPath,
@@ -448,19 +456,33 @@ export class McpToolRegistry {
                   env
                 ) ??
                 inputRefusalOf(args) ??
-                (await rootPathRefusal(rootPath)) ??
-                (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+                (await rootPathRefusal(rootPath));
+              // With no rootPath in a session whose folders disagree about the checkout, a call that
+              // writes, stages or indexes is refused and a read says which checkout it read (#2341).
+              const disagreement = !unusable && rootPath === undefined ? await currentMcpSession().checkoutDisagreement() : undefined;
+              const unnamed = disagreement && tool.writes(args) ? unnamedCheckoutRefusal(tool.name, disagreement) : undefined;
+              const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
               // A checkout with a model and no code index (a new worktree) starts its index job,
-              // without waiting for it (mcp/auto-index.ts). codebase_index does its own.
-              if (!refusal && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
+              // without waiting for it (mcp/auto-index.ts). codebase_index does its own. Never in a
+              // checkout the session can't be sure of: an index is a write (#2341).
+              if (!refusal && !disagreement && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
               const handled = refusal
                 ? errorResult(refusal)
                 : await withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }));
               const noted = withArgumentNotes(handled, argumentNotesOf(args));
               let result = noted;
               if (session) {
-                const ref = await session.checkoutFor(rootPath);
-                result = withResultCheckout(noted, ref, ref ? undefined : await session.registrationNote(rootPath));
+                let ref = await session.checkoutFor(rootPath);
+                let unregistered = ref ? undefined : await session.registrationNote(rootPath);
+                if (ref && unnamed) {
+                  // The refusal says it all; the session's note is about a call that ran.
+                  ref = { ...ref, warning: undefined, note: undefined };
+                } else if (disagreement && !unnamed) {
+                  const note = disagreementNote(disagreement);
+                  if (!ref) unregistered = unregistered ? `${note} ${unregistered}` : note;
+                  else if (!ref.warning && !ref.note) ref = { ...ref, note };
+                }
+                result = withResultCheckout(noted, ref, unregistered);
               }
               if (isTelemetryEnabled && result?.isError) {
                 const firstContent = result.content?.[0];

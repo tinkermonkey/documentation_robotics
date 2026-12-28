@@ -92,5 +92,7 @@ export const tier1StatusTool: McpToolDefinition<typeof inputSchema> = {
     "this month's spend against the cap and by source, and the answer cache. probe: true tests the configuration with one synthetic " +
     "card (no project code; its small cost is recorded). Never changes the configuration: the user does that with dr analyzer tier1.",
   inputSchema,
+  // The probe's cost is recorded.
+  writes: (args) => args.probe === true,
   handler: tier1StatusHandler,
 };

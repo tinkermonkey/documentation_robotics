@@ -80,5 +80,7 @@ export const chatLaunchTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "Send a single prompt to an installed AI coding agent (Claude Code or GitHub Copilot) in run-to-completion mode and return its full response.",
   inputSchema,
+  // The agent it launches works in this checkout.
+  writes: () => true,
   handler: chatLaunchHandler,
 };

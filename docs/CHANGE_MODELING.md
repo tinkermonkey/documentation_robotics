@@ -33,7 +33,9 @@ skill installed, walks this loop. `dr claude install` installs both.
 
 ## Tools
 
-All tools are on `dr mcp` (stdio and HTTP) and take an optional `rootPath`. Mutation tools stage
+All tools are on `dr mcp` (stdio and HTTP) and take an optional `rootPath`. A call
+that writes, stages or indexes needs it when the session's folders are in different checkouts, and is
+refused without it (`writes` on each tool's definition says which calls those are). Mutation tools stage
 into the active changeset when there is one and write the base model when there isn't, the same as
 the CLI. Planning a change therefore always starts with `changeset_create`. In changeset-only mode
 (`DR_CHANGESET_ONLY=true`, or `1`/`yes`/`on`, which DrBot sets unless the viewer is `--read-only`) a write with no active changeset
