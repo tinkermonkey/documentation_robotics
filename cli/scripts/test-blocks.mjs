@@ -146,10 +146,12 @@ export function coverageProblems(
     );
   const unit = run(unitBlocks);
   const all = run(allBlocks);
-  const uncovered = testFiles(cliDir, TEST_ROOT).filter((file) =>
-    file.startsWith(UNIT_ROOT)
-      ? !runs(unit, file)
-      : !runs(NOT_RUN, file) && !runs(all, file)
+  const uncovered = testFiles(cliDir, TEST_ROOT).filter(
+    (file) =>
+      !runs(NOT_RUN, file) &&
+      // bun walks past a dot-folder, so a folder entry doesn't run what is in one.
+      (file.includes("/.") ||
+        !runs(file.startsWith(UNIT_ROOT) ? unit : all, file))
   );
   const entries = new Set(
     [...unitBlocks, ...allBlocks].flatMap((block) => block.paths)

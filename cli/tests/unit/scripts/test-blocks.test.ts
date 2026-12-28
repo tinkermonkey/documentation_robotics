@@ -135,6 +135,7 @@ describe("test-blocks.mjs", () => {
     const { dir, add } = scratchCli();
     add("tests/unit/newfolder/thing.test.ts");
     add("tests/unit/stray.spec.ts");
+    add("tests/unit/core/.hidden/thing.test.ts");
 
     for (const command of ["list", "unit", "all"]) {
       const { status, output } = run(dir, command);
@@ -143,6 +144,9 @@ describe("test-blocks.mjs", () => {
         "no block runs tests/unit/newfolder/thing.test.ts"
       );
       expect(output).toContain("no block runs tests/unit/stray.spec.ts");
+      expect(output).toContain(
+        "no block runs tests/unit/core/.hidden/thing.test.ts"
+      );
     }
   });
 

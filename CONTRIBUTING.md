@@ -236,7 +236,7 @@ npm run lint
 CI runs the unit tests and a smoke suite on every pull request against `main`. Run the integration
 tests locally.
 The test blocks are listed in `cli/scripts/test-blocks.mjs`: a new folder under `cli/tests` goes in
-one of them.
+one of them (the benchmarks and test fixtures apart).
 
 ## Commit Messages
 

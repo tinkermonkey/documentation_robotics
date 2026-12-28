@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   # The unit suite's blocks are defined in cli/scripts/test-blocks.mjs, which also fails here when a
-  # test file under cli/tests/unit belongs to none. Each block gets a job of its own below.
+  # test file under cli/tests belongs to none. Each block gets a job of its own below.
   unit-blocks:
     name: List Unit Test Blocks
     runs-on: ubuntu-latest

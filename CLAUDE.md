@@ -284,7 +284,7 @@ npm run test:perf                  # Performance benchmarks
 ```
 
 - `npm test` is authoritative for daily development — run before pushing
-- The blocks of `test:unit` and `test`, and CI's jobs, are defined once, in `cli/scripts/test-blocks.mjs`. A test file under `cli/tests` that no block runs (a new folder, say) stops all three and is named: add it to a block there
+- The blocks of `test:unit` and `test`, and CI's jobs, are defined once, in `cli/scripts/test-blocks.mjs`. A test file under `cli/tests` that no block runs (a new folder, say) stops all three and is named: add it to a block there (`tests/performance/` and `tests/fixtures/` are left out on purpose)
 - `test`, `test:unit`, `test:all` and `test:coverage*` run several `bun test` blocks through `cli/scripts/run-test-blocks.sh`: every block runs even after one fails, and the script exits 1 if any block failed (so a failure in the first, `--concurrent` block fails `npm test`, the release gate). Scroll up for an earlier block's counts; the last lines list the failed blocks
 - `npm run test:smoke` is a quick local check of the built CLI
 - Smoke test manifest: `cli/tests/ci-smoke.manifest.ts`
