@@ -124,12 +124,12 @@ data-model.schemacomposition.decisions:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: Decisions
   metadata:
     created_at: 2026-11-20T15:07:42.637Z
-    updated_at: 2026-11-20T15:07:42.637Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.schemacomposition.detection-result:
   id: 47d074e7-a5f5-4e20-beb4-223afd97d32f
   path: data-model.schemacomposition.detection-result
@@ -158,12 +158,12 @@ data-model.schemacomposition.earlier-card:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: EarlierCard
   metadata:
     created_at: 2026-11-20T15:07:42.637Z
-    updated_at: 2026-11-20T15:07:42.637Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.schemacomposition.endpoint:
   id: c7a2dba3-f1d1-4ebd-8725-6d99a099807c
   path: data-model.schemacomposition.endpoint

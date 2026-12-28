@@ -66,13 +66,11 @@
  * predicate, files, confidence or id), and what it accepts carries origin agent with `suggestedBy`.
  */
 
-import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
 import { recordedRejections } from "../../analyzers/recorded-rejections.js";
-import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { ignoreRecordBaseIndex } from "../../core/changeset-base-index.js";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
-import { mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import { changesetArgument, countLimitArgument, sinceArgument } from "../argument-vocabulary.js";
@@ -132,7 +130,6 @@ import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
   decisionKey,
-  parseRouteReference,
   ownerTypeResolver,
   impactedElements,
   weakCallKeys,
@@ -146,7 +143,6 @@ import {
   linkTouchesRange,
   planRelationships,
   sortUndecided,
-  sameFileNote,
   sourceSymbolOf,
   symbolChangedInRange,
   type ElementPlan,
@@ -163,12 +159,11 @@ import { assertAgentDecided, Changeset, type ChangeOrigin, type StagedChange } f
 import { ChangesetGraph, changesetRevisionToken } from "../../core/changeset-graph.js";
 import { splitByAcceptedGaps } from "../../core/accepted-gaps-verify.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
-import { stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { Element } from "../../core/element.js";
 import type { Model } from "../../core/model.js";
-import { setStagedSourceReference, stagedSourceReference } from "../../core/staged-source-reference.js";
+import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
-import { builtFromGraph, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
+import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
 import { TraceDirection } from "../../core/dependency-tracker.js";
@@ -197,7 +192,6 @@ import { getValidRelationships } from "../../generated/relationship-index.js";
 import type { SourceReference } from "../../types/source-reference.js";
 import { CLIError, ErrorCategory, formatValidOptions } from "../../utils/errors.js";
 import { FileLock } from "../../utils/file-lock.js";
-import { atomicWrite } from "../../utils/file-io.js";
 import { detailField, acquireProjectWriteLock, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { changesetUnstageHandler } from "./changeset-editing.js";
 import {
@@ -228,8 +222,6 @@ import { runningFill } from "../../analyzers/index-job.js";
 import {
   PROJECT_RULES_FILE,
   PROJECT_RULE_PREFIX,
-  applyProjectRules,
-  filesMatcher,
   isProjectRule,
   loadProjectRules,
   relationshipRuleFor,
@@ -265,16 +257,10 @@ import {
   decideItemSchema,
   ruleReport,
   ruleWarnings,
-  ruleNameNote,
-  cardsBeyondView,
-  heldMessage,
   cardRuleName,
-  withCardDecisions,
   type CardRef,
   type DecideItem,
-  type DecideResult,
   type RuleReport,
-  type RuleSaved,
   RULE_SAVED_NOTE,
 } from "./codebase-extract-decide.js";
 import { loadSpecCriteria } from "../../analyzers/classifier/criteria.js";
@@ -296,6 +282,66 @@ import {
 import { indexFirst, indexFirstDeadline } from "./codebase-index.js";
 import { holdStaleInPlan, type HeldForStaleIndexPlan } from "../../analyzers/extract-stale.js";
 import { STALE_INDEX_KIND } from "../../analyzers/verify-stale.js";
+import {
+  MAX_LISTED,
+  type StoredCards,
+  type EarlierCard,
+  type StagedBySymbol,
+  stagedAs,
+  DESCRIPTIONS_FILE,
+  type NotElementDecision,
+  type NotRelationshipDecision,
+  relationshipKey,
+  PREVIEW_FILE,
+  PENDING_FILE,
+  LAST_RUN_FILE,
+  SHOWN_FILE,
+  KEEP_FILES,
+  extractDir,
+  writeCardsRecord,
+  cardsPath,
+  emptyChangeset,
+  readJson,
+  readDecisions,
+  writeDecisions,
+  pruneOrphanedRelationshipDecisions,
+  unstagedRelationships,
+  recordLandedUnstages,
+  clearDecisions,
+  type RelationshipRef,
+  stagedRelationshipAdds,
+} from "./codebase-extract-records.js";
+import {
+  rejectItemSchema,
+  notElementsResult,
+  changesetRejectables,
+  stagedExtractedCards,
+  otherOwnersOfSymbol,
+  cardsToReject,
+  type RejectItem,
+  type RejectProblem,
+  splitRejects,
+  type FilesRef,
+  type FilesSkipped,
+  filesReject,
+  notElementRecord,
+  unkeepable,
+  modelledKeys,
+  plannedKeys,
+  exactly,
+  relationshipsToReject,
+  relationshipsInFiles,
+  notRelationshipItems,
+  notRelationshipsResult,
+  leftOutNote,
+  leftOutOfRange,
+  ownersOfSymbols,
+} from "./codebase-extract-reject.js";
+import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
+export { besideWarning } from "./codebase-extract-decide-results.js";
+import { decisionTarget, separateTests } from "./codebase-extract-target.js";
+import { applyDecisions, type AppliedDecisions } from "./codebase-extract-apply.js";
+export { relationshipRefOf } from "./codebase-extract-reject.js";
 
 const DEFAULT_PAGE_SIZE = 25;
 /**
@@ -312,7 +358,6 @@ export const COMPACT_BUDGET_BYTES = COMPACT_ANSWER_BYTES;
 const RESPONSE_BUDGET_BYTES = COMPACT_BUDGET_BYTES;
 /** What an answer the agent asked for with detail: "full" may weigh: the whole report, within one tool result (0.24.0). */
 const FULL_BUDGET_BYTES = DEFAULT_ANSWER_BYTES;
-const MAX_LISTED = 100;
 /** Groups of cards a response lists by default. */
 const DEFAULT_GROUPS = 50;
 /** A candidate delete this run staged as a delete. */
@@ -328,76 +373,6 @@ interface StagedDelete {
 
 /** Layers that hold intent, not code: a planned element there has no declaration for extraction to find. */
 const INTENT_LAYERS: ReadonlySet<string> = new Set(["motivation", "business", "product"]);
-
-/** The two forms a reject's relationship takes, for its description and the refusal of a shape that is neither (#2596). */
-const RELATIONSHIP_FORMS = 'the key "source::predicate::target" (as a suggested link\'s key) or {source, predicate, target}';
-
-const rejectItemSchema = strictItem("A reject[] item", {
-        card: z
-          .string()
-          .min(1)
-          .optional()
-          .describe(
-            "The card's cardId, its symbol (or file#symbol), the id of an element this extraction staged, or a route in the code only that codebase_verify lists, as file#METHOD /path (file:METHOD /path is read as it): a route needs no card."
-          ),
-        files: z
-          .string()
-          .min(1)
-          .optional()
-          .describe(
-            "A file, a folder or a glob relative to the codebase root (docs/**, scripts/, src/test-pages/**/*.tsx): every undecided card of the last run in matching files."
-          ),
-        relationship: z
-          .union(
-            [
-              strictItem("A reject[] item's relationship", {
-                source: z.string().min(1).describe("The source element id."),
-                predicate: z.string().min(1).describe("The predicate, e.g. depends-on."),
-                target: z.string().min(1).describe("The target element id."),
-              }),
-              z.string().min(1),
-            ],
-            {
-              // Every refusal names both forms: an object with a key it doesn't take says which, and then the key form too (#2596).
-              error: (issue) => {
-                if (issue.code !== "invalid_union") return undefined;
-                const unknownKeys = (issue.errors ?? []).flat().find((e) => e.code === "unrecognized_keys" && e.message);
-                if (unknownKeys) return `${unknownKeys.message} A relationship is ${RELATIONSHIP_FORMS}.`;
-                return `'reject[].relationship' is not one of its forms: pass ${RELATIONSHIP_FORMS}. Got ${JSON.stringify(issue.input)}.`;
-              },
-            }
-          )
-          .optional()
-          .describe(
-            `A relationship extraction staged (or would stage) that the code doesn't have: ${RELATIONSHIP_FORMS}. The key is the one a suggested link, a recorded not-a-relationship decision and clearRejected carry.`
-          ),
-        predicate: z
-          .string()
-          .min(1)
-          .optional()
-          .describe(
-            "With files: not the cards in those files but the relationships with this predicate whose source element is sourced there, as a group (files plus predicate \"tests\" is every test link of a test file or folder)."
-          ),
-        except: z
-          .array(z.string().min(1))
-          .optional()
-          .describe("With files: cards to leave out of it (cardId, symbol or file#symbol), such as the ones you will model."),
-        untouched: z
-          .boolean()
-          .optional()
-          .describe(
-            "With files, in a since run: also record the symbols the range did not touch in those files (undecided.untouched). Without it, files covers the cards the range changed, " +
-              "the ones you were shown, and leaves the untouched symbols alone (counted per item as untouched)."
-          ),
-        keep: z
-          .boolean()
-          .optional()
-          .describe(
-            "true: write it as a rule to documentation-robotics/extraction-rules.yaml (commit that file) instead of recording it for this worktree, " +
-              "so other checkouts leave it out too. A card becomes a rule on its file and symbol; files a rule on the pattern (not with except); a relationship a relationship rule."
-          ),
-        reason: z.string().min(1).describe("Why it is not a model element (or relationship), in a few words."),
-      });
 
 /**
  * The lists `list` reads from a run's record. Every shortened list's hint names one of these
@@ -624,8 +599,8 @@ const inputSchema = {
     .optional()
     .describe(
       "Apply decide items that reach beyond the cards you were shown. A where item that covers cards no answer of this run listed to you (a folder, a label, a visibility, a suggestion rule: " +
-        "any sweep) is held: nothing is applied, and the answer gives each item's count and the symbols it covers (limit and offset page them). Check them, narrow the item or send the same call with " +
-        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown). A typed item whose cards a none item of the same call takes is held the same way."
+        "any sweep) is held, alone: the answer gives its count and the symbols it covers (limit and offset page them), and the call's other items apply, its reject items included. Check them, then narrow the item or send it again with " +
+        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown)."
     ),
   clusters: z
     .boolean()
@@ -683,16 +658,16 @@ const inputSchema = {
     .optional()
     .describe(
       "Decide cards in bulk, by a stated rule: each item names where (files, file, label, visibility, nested, name, symbol, declaration, ownerType), " +
-        "or one card, or a relationship, and says as (a layer.type, none, or suggestion) with a reason. The run applies them ahead of the project's " +
-        "rules file: a typed item stages every card it covers as that type, named from the card as Tier 0 names them (in a since run, only " +
+        "or one card, or a relationship, and says as (a layer.type, none, or suggestion) with a reason. A typed item stages every card it covers as that type, named from the card as Tier 0 names them (in a since run, only " +
         "the symbols the range changed, with the item's attributes for what the type requires and the code can't give); none records them as not elements; " +
         "suggestion takes each covered card's own suggestion (its type, or none) as your decision, which is how you accept suggestions in bulk: pick them with " +
         "where.suggestedBy (the suggesting rule, a regular expression), suggestedAs (api.operation, none) and confidence, or by files, label and the other conditions (it can't be kept). " +
-        "Nothing is staged for a suggestion until an item or model_add decides it; ruleWarnings, at the top of the answer, says how many suggested elements a none item overrode. " +
+        "Nothing is staged for a suggestion until an item or model_add decides it; ruleWarnings, at the top of the answer, says how many suggested elements a none item overrode, and which cards kept rules disagree on. " +
         "where.name matches the bare name (_copy_grooves), where.symbol the card's symbol (Assembly._copy_grooves). " +
-        "A none item applies ahead of every typed item of the call, but your explicit decision beats a suggestion kept as a rule: a typed item with where.files (or file), " +
-        "or one card item, wins over a none rule kept in the rules file for the cards it names, and the answer lists the cards it took from the rule; a broad where without files that reaches a card only " +
-        "through the rule is still taken by the rule. On a card item, name is the staged element's name (its id is that name kebab-cased); attributes also go with as: suggestion, for each card's suggested type. " +
+        "When several cover one card: an item that names the card wins; among groups, the one whose cards are a part of the other's wins, none or typed, sent or kept in the rules file, whatever the order. " +
+        "Two that disagree and only partly overlap, or cover the same cards, leave the shared cards open (over a kept rule with the same cards, your item wins). " +
+        "Each result's skipped lists the cards it matched and did not decide, by reason, with what to do. On a card item, name is the staged element's name (its id is that name kebab-cased); attributes also go with as: suggestion, for each card's suggested type. " +
+        "On a card item, element says which element of the plan or the model the card is, instead of as, and description is the element's. " +
         "A card item stages an 'ambiguous' card (its name matches an element another symbol took) as its own element. " +
         "With preview: true nothing is written and each item's count " +
         "and a sample come back, which is the step to review before applying. A where item that covers cards no answer of this run listed to you is held until you send it with confirm: true (it answers with the count and the symbols); " +
@@ -862,167 +837,6 @@ export function normalizeAcceptDeletes(value: RawCodebaseExtractArgs["acceptDele
 }
 
 /**
- * The last run on a changeset: its undecided cards, for paging, the arguments and model they came
- * from, and the changeset that was active before the first run.
- */
-interface StoredCards {
-  /** The saved run (codebase-extract-run.ts) its cards came from: what a decision is planned from, without reading the code again (#2670). */
-  run?: string;
-  changesetId: string;
-  changesetName: string;
-  gitHead: string;
-  since: string | null;
-  /** With `since`: the merge base of `since` and HEAD the run read from, so a later verify can say the record's base moved (#2090). */
-  base?: string;
-  layers: string[] | null;
-  /** The base model's manifest timestamp when the cards were read. */
-  baseModified?: string;
-  /** A since run: what its cards were read with, so a later run of the range can carry them for files the commits since left alone (#2565). */
-  basis?: IncrementalBasis;
-  previousActive?: { id: string; name: string } | null;
-  /** The run named its plan (`plan`), so previousActive is that plan and the run left the active changeset alone (#1352). */
-  planNamed?: boolean;
-  /** The purpose the run declared, and for a verification record the plan it verifies (core/changeset-purpose.ts). */
-  purpose?: ChangesetPurpose;
-  verifies?: string;
-  /** Source files with uncommitted changes when the run read the code (#1330): what it modelled may exist in no commit. */
-  uncommitted?: Record<string, string | null>;
-  createdAt: string;
-  cards: UndecidedCard[];
-  /** The elements extraction staged into this changeset, by the symbol they came from. */
-  staged?: StagedBySymbol[];
-  /**
-   * Cards earlier runs returned that are no longer undecided (the agent modelled them), so a
-   * `reject` can still name them by cardId, e.g. after unstaging the element it added for one.
-   */
-  earlierCards?: EarlierCard[];
-  /**
-   * A run that staged nothing and so made no changeset (`changesetId` is empty): its cards, kept
-   * in {@link PENDING_FILE} for paging and `reject`, and adopted by the changeset of that name
-   * once it exists.
-   */
-  pending?: true;
-  /**
-   * Updates extraction itself staged into this changeset, with the fields it changed (an update
-   * folded into an add this changeset stages included), accumulated across runs. An entry goes
-   * when its change is unstaged or the element is rejected.
-   */
-  updated?: Array<{
-    id: string;
-    fields: string[];
-    /**
-     * The value extraction wrote for each field, keyed as in `fields`: a top-level field by its
-     * on-disk name (`description`, `name`, `source_reference`), an attribute as
-     * `attributes.<key>` (`attributes.http_path`). The latest run's value wins.
-     */
-    values?: Record<string, unknown>;
-  }>;
-  /** Ids extraction listed as candidate deletes for this changeset, accumulated across runs. */
-  candidateDeletes?: string[];
-  /** The relationships the last run suggested (`source::predicate::target`), none staged: the agent decides them. */
-  suggestedLinks?: Array<{ key: string; files?: string[] }>;
-  /** The deletions the last run suggested and nobody accepted (ids): the agent decides them. */
-  suggestedDeletes?: string[];
-  /** A since run whose changed lines were known: the default pile is the cards the range changed. */
-  rangeOnly?: boolean;
-  /**
-   * The last run's lists in full, by the name `list` reads them under (candidateDeletes, updated,
-   * retyped, impacted, sharedHelpers, planCoverage, unwiredTests, ruleDecided:<rule>, ...), so a
-   * list the response shortened is still reachable.
-   */
-  lists?: Record<string, unknown[]>;
-  /**
-   * The relationships extraction staged into this changeset (`source::predicate::target`), while
-   * they are staged. One that goes while both its ends stay was unstaged: a not-a-relationship
-   * decision ({@link NotRelationshipDecision}).
-   */
-  stagedRelationships?: string[];
-}
-
-/** A card of an earlier run, as the card was (older records kept only the identifying fields). */
-type EarlierCard = Pick<UndecidedCard, "cardId" | "file" | "symbol" | "label" | "qualifiedName"> & Partial<UndecidedCard>;
-
-interface StagedBySymbol {
-  id: string;
-  file: string | null;
-  symbol: string;
-  label: string;
-  /** The element name it was staged with. */
-  name?: string;
-  /** The attributes it was staged with, when it had any. */
-  attributes?: Record<string, unknown>;
-  /** Attributes whose staged value is a placeholder extraction made up, not read from the code (changeset_verify doesn't compare them). */
-  defaulted?: string[];
-  /**
-   * Who decided it: the origin of the add extraction staged (Tier 0's rule, or Tier 1's decision
-   * with its model and probabilities), or `agent` for a card the agent staged. Absent in older records.
-   */
-  origin?: ChangeOrigin;
-}
-
-/** An element's name and attributes for its {@link StagedBySymbol} entry. */
-function stagedAs(name: string | undefined, attributes: Record<string, unknown> | undefined): Pick<StagedBySymbol, "name" | "attributes"> {
-  return { ...(name ? { name } : {}), ...(attributes && Object.keys(attributes).length ? { attributes: structuredClone(attributes) } : {}) };
-}
-
-/** Descriptions extraction wrote from docstrings, by element id (see PlanOptions.extractedDescriptions). */
-const DESCRIPTIONS_FILE = "descriptions.json";
-
-/** "Not an element" decisions, by {@link decisionKey}. */
-const DECISIONS_FILE = "decisions.json";
-
-interface NotElementDecision {
-  file: string | null;
-  symbol: string;
-  label?: string;
-  reason: string;
-  /** `rejected`: the agent passed it in `reject`. `unstaged`: extraction staged it and it was unstaged. */
-  how: "rejected" | "unstaged";
-  changeset: string;
-  /**
-   * The changeset it came from. An `unstaged` decision lasts while that changeset is staged or
-   * landed (landing it without the element confirms the unstage); discarding it drops the
-   * decision. A `rejected` one lasts until cleared. Keyed by file and symbol, not element id, so a
-   * renamed element doesn't orphan it.
-   */
-  changesetId?: string;
-  at: string;
-}
-
-/** A relationship that is not in the code, by {@link relationshipKey}. */
-interface NotRelationshipDecision {
-  source: string;
-  predicate: string;
-  target: string;
-  reason: string;
-  /** `rejected`: the agent passed it in `reject`. `unstaged`: extraction staged it and it was unstaged. */
-  how: "rejected" | "unstaged";
-  changeset: string;
-  /**
-   * The changeset it came from. An `unstaged` decision lasts while that changeset is staged or
-   * landed (landing it without the relationship confirms the unstage); discarding it drops the
-   * decision. A `rejected` one lasts until cleared.
-   */
-  changesetId?: string;
-  at: string;
-}
-
-interface DecisionsFile {
-  version: 1;
-  notElements: Record<string, NotElementDecision>;
-  /** Absent in files written before relationships could be decided. */
-  notRelationships?: Record<string, NotRelationshipDecision>;
-}
-
-/** A relationship's key, as extraction stages it (the staged change's elementId). */
-function relationshipKey(r: { source: string; predicate: string; target: string }): string {
-  return `${r.source}::${r.predicate}::${r.target}`;
-}
-
-/** The last preview's cards and lists, read by a later call with preview: true and view or list. */
-const PREVIEW_FILE = "preview.json";
-
-/**
  * A preview's response, with every call it names for the rest (a `more`, a `next` step's view or
  * list call) made a read of the preview's own record: `preview: true` added.
  */
@@ -1038,26 +852,6 @@ function asPreviewReads<T>(preview: boolean, value: T): T {
   };
   return fix(value) as T;
 }
-
-/** How many symbols of a held decide item one answer lists. */
-const DEFAULT_HELD_SYMBOLS = 50;
-
-/** The cards of the last run that staged nothing, so made no changeset ({@link StoredCards.pending}). */
-const PENDING_FILE = "pending.json";
-
-/**
- * The record of the last run that staged nothing and left nothing to wait for (no cards, links, updates or content changes), so made
- * no changeset and has no waiting cards (#2054): `view` and `list` read it, and answer that run's empty lists, instead of being refused.
- * It is replaced by the next run and never adopted by a changeset.
- */
-const LAST_RUN_FILE = "last-run.json";
-
-/**
- * The cards the answers of a run listed one by one, kept across its re-runs: what a decide item may cover without `confirm` (#1941, #2617).
- * The answer that groups a pile, or answers compactly, lists none and leaves the record as it was, so an agent that has only read
- * groups confirms what it sweeps, and one that read a page keeps it.
- */
-const SHOWN_FILE = "shown.json";
 
 interface ShownCards {
   changesetName: string;
@@ -1125,25 +919,6 @@ export async function writeShown(
 /** How many content-change folders a compact answer lists: enough to see what changed, with the rest one `list` call away (#2433). */
 const COMPACT_CONTENT_CHANGES = 20;
 
-const KEEP_FILES = new Set([DESCRIPTIONS_FILE, DECISIONS_FILE, PENDING_FILE, LAST_RUN_FILE, PREVIEW_FILE, SHOWN_FILE]);
-
-function extractDir(projectRoot: string): string {
-  return path.join(projectRoot, ".dr", "analyzers", "extract");
-}
-
-/**
- * Writes a changeset's extraction record (`.dr/`, ignored by git) and, beside the changeset itself,
- * the small summary of it that travels with the changeset (core/extraction-summary.ts, #1431).
- */
-async function writeCardsRecord(projectRoot: string, changesetId: string, record: StoredCards): Promise<void> {
-  await atomicWrite(cardsPath(projectRoot, changesetId), JSON.stringify(record));
-  await writeExtractionSummary(projectRoot, record);
-}
-
-function cardsPath(projectRoot: string, changesetId: string): string {
-  return path.join(extractDir(projectRoot), `${changesetId.replace(/[^\w.-]/g, "_")}.json`);
-}
-
 /**
  * Whether a changeset is one codebase_extract stages into: it has the extraction's record (its
  * cards file, which a run or a reject writes, adopted waiting cards included), or, given its name,
@@ -1162,11 +937,6 @@ function hasTriple(id: string): boolean {
   const parts = id.split(".");
   if (parts.length !== 5) return false;
   return getValidRelationships(`${parts[0]}.${parts[1]}`, parts[2], `${parts[3]}.${parts[4]}`).length > 0;
-}
-
-function emptyChangeset(): Changeset {
-  const now = new Date().toISOString();
-  return new Changeset({ id: "extract-preview", name: "extract", created: now, modified: now, status: "staged", baseSnapshot: "", changes: [] });
 }
 
 function page<T>(items: T[], pageNumber: number, pageSize: number) {
@@ -1488,28 +1258,6 @@ function cutInstruction(p: CardPage, shown: number, prefix = ""): string {
 
 /** The card fields of an answer's undecided section: a card's own notes stay when the answer's reading notes are left out. */
 const CARD_FIELDS = new Set(["items", "byFolder", "byFile", "candidateLists"]);
-
-/**
- * The staged elements that sit beside one of their type in the same file, each set of neighbours said once (#2589): elements
- * beside the same ones are listed together, five groups at most, and a group names its first three neighbours and counts the rest.
- */
-export function besideWarning(adds: ReadonlyArray<{ id: string; sameFile?: ReadonlyArray<{ id: string }> }>): string {
-  const groups = new Map<string, { ids: string[]; beside: string[] }>();
-  for (const a of adds) {
-    const beside = (a.sameFile ?? []).map((n) => n.id);
-    const key = beside.join("\n");
-    const group = groups.get(key) ?? groups.set(key, { ids: [], beside }).get(key)!;
-    group.ids.push(a.id);
-  }
-  const all = [...groups.values()];
-  const named = (ids: string[], at: number) => (ids.length > at ? `${ids.slice(0, at).join(", ")} and ${ids.length - at} more` : ids.join(", "));
-  return (
-    all
-      .slice(0, 5)
-      .map((g) => `${named(g.ids, 5)} (beside ${named(g.beside, 3)})`)
-      .join("; ") + (all.length > 5 ? `; and ${all.length - 5} more set(s) of neighbours` : "")
-  );
-}
 
 /** What an answer that left its reading notes out says (#2589). */
 const NOTES_LEFT_OUT =
@@ -2448,45 +2196,6 @@ function documentationResult(plan: ElementPlan, describe: DescribeItem[], error:
   };
 }
 
-/**
- * What a call recorded, as counts (#1182): the decisions the caller asked for are counted, not
- * echoed; the ones this tool inferred (an element or relationship it staged that was unstaged) are
- * listed, since nobody sent them. `verbose` lists every one.
- */
-function recordedSummary<T extends { how: "rejected" | "unstaged" }>(recorded: T[], verbose: boolean | undefined) {
-  const inferred = recorded.filter((r) => r.how === "unstaged");
-  const listed = verbose ? recorded : inferred;
-  return {
-    total: recorded.length,
-    rejected: recorded.length - inferred.length,
-    unstaged: inferred.length,
-    // Never shortened: an inferred decision is one nobody sent, so each is shown.
-    ...(listed.length ? { items: listed } : {}),
-    ...(!verbose && recorded.length > inferred.length ? { note: "The rejected ones are counted, not listed; verbose: true lists every one." } : {}),
-  };
-}
-
-function notElementsResult(
-  decisions: DecisionsFile,
-  skipped: number,
-  recorded: Array<{ symbol: string; file: string | null; how: NotElementDecision["how"] }>,
-  cleared: number,
-  _listLimit = MAX_LISTED,
-  verbose?: boolean
-) {
-  const total = Object.keys(decisions.notElements).length;
-  if (!total && !skipped && !recorded.length && !cleared) return {};
-  return {
-    notElements: {
-      total,
-      skipped,
-      ...(recorded.length ? { recorded: recordedSummary(recorded, verbose) } : {}),
-      ...(cleared ? { cleared } : {}),
-      note: 'Symbols decided not to be elements (rejected, or unstaged after this tool staged them). Runs leave them out; clearRejected forgets them; list: "notElements" lists them.',
-    },
-  };
-}
-
 /** Verify mode, the card step: stage cards as the code names them, never as the plan does. */
 function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false): string {
   return (
@@ -2494,17 +2203,6 @@ function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false
     'a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint, sourceFile = file, sourceSymbol = symbol, sourceProvenance: "extracted". ' +
     `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows (sourceProvenance: "manual"). ` +
     `Ask the user about cards you can't place, in one short list. ${readFurther(undecidedPages, readOn, grouped)}`
-  );
-}
-
-/** Verify mode, after verify: the plan lands, not the as-built changeset. */
-/** What a decision that beat a kept none rule says: the cards it took from the rule (#1896), the first few named. */
-function overrodeNoneNote(o: { by: string; cards: string[] } | undefined): string | null {
-  if (!o?.cards.length) return null;
-  const shown = o.cards.slice(0, 10).join(", ");
-  return (
-    `${o.cards.length} card(s) the kept none rule '${o.by}' covers were decided by this item instead (an explicit decision on named cards or files beats a kept none rule): ${shown}` +
-    `${o.cards.length > 10 ? `, and ${o.cards.length - 10} more` : ""}. The rule still holds every other card it covers.`
   );
 }
 
@@ -3238,14 +2936,6 @@ function sameLayers(a: string[] | null, b: string[] | null): boolean {
   return JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(b ?? [])].sort());
 }
 
-async function readJson<T>(file: string): Promise<T | null> {
-  try {
-    return JSON.parse(await readFile(file, "utf-8")) as T;
-  } catch {
-    return null;
-  }
-}
-
 /** Drop the cards files of changesets that are no longer staged. */
 async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager): Promise<void> {
   const dir = extractDir(projectRoot);
@@ -3476,6 +3166,50 @@ async function isAsBuiltRecord(projectRoot: string, changeset: Changeset): Promi
   return (changeset.changes?.length ?? 0) === 0 && /as[-\s]?built/i.test(`${changeset.name} ${changeset.description ?? ""}`);
 }
 
+/**
+ * The refusal of a decision that names no since and would leave the range its as-built record was made with (#2675): read without it, the
+ * call covers the whole repository, and a rule that listed a few cards of the range decides every match in it. Null when the call has a range,
+ * or the last run had none.
+ */
+async function rangeLeftOut(call: {
+  projectRoot: string;
+  manager: StagingAreaManager;
+  head: string;
+  changeset: Changeset | null;
+  stored: StoredCards | null;
+  named: boolean;
+  latest: StoredCards | null;
+}): Promise<CLIError | null> {
+  const { projectRoot, manager, changeset, stored } = call;
+  if (stored) return null;
+  if (changeset) {
+    // Its run's record is gone from this worktree (or it is another checkout's): only a since run verifies or reconciles.
+    if (changeset.purpose !== "verification" && changeset.purpose !== "reconcile") return null;
+    return new CLIError(
+      `'${changeset.name}' was made with since, and this worktree has no record of its run: a decision without since would cover the whole repository. Nothing was read, staged or recorded`,
+      ErrorCategory.USER,
+      [`Call codebase_extract with changeset: "${changeset.name}" and since (the ref the work started from) to read its range here, then decide`]
+    );
+  }
+  if (call.named) return null;
+  const empty = await readJson<StoredCards>(path.join(extractDir(projectRoot), LAST_RUN_FILE));
+  const runs = [call.latest, empty].filter((r): r is StoredCards => r?.gitHead === call.head);
+  for (const c of await runsAt(projectRoot, manager, call.head)) {
+    const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id!));
+    if (record) runs.push(record);
+  }
+  const last = runs.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  if (!last?.since) return null;
+  return new CLIError(
+    `The last run here read a range (since: ${last.since}, '${last.changesetName}'): a decision that names no since and no changeset would cover the whole repository instead. Nothing was read, staged or recorded`,
+    ErrorCategory.USER,
+    [
+      `To decide in that run, repeat the call with ${runCallArgs({ changeset: last.changesetName, since: last.since })}`,
+      "For the whole repository, run codebase_extract with no since and no decisions first, then decide on its cards",
+    ]
+  );
+}
+
 /** The staged changesets with an extraction run at this commit. */
 async function runsAt(projectRoot: string, manager: StagingAreaManager, head: string): Promise<Changeset[]> {
   let entries: string[];
@@ -3493,721 +3227,6 @@ async function runsAt(projectRoot: string, manager: StagingAreaManager, head: st
     if (changeset?.status === "staged") out.push(changeset);
   }
   return out;
-}
-
-/** The decisions as read: both kinds present. */
-type Decisions = DecisionsFile & { notRelationships: Record<string, NotRelationshipDecision> };
-
-async function readDecisions(projectRoot: string): Promise<Decisions> {
-  const { text } = await readDecisionsText(projectRoot);
-  let stored: DecisionsFile | null = null;
-  try {
-    stored = text === null ? null : (JSON.parse(text) as DecisionsFile);
-  } catch {
-    stored = null;
-  }
-  return {
-    version: 1,
-    notElements: stored?.notElements && typeof stored.notElements === "object" ? stored.notElements : {},
-    notRelationships: stored?.notRelationships && typeof stored.notRelationships === "object" ? stored.notRelationships : {},
-  };
-}
-
-async function writeDecisions(projectRoot: string, decisions: DecisionsFile): Promise<void> {
-  const { notRelationships, ...rest } = decisions;
-  const out: DecisionsFile = { ...rest, ...(notRelationships && Object.keys(notRelationships).length ? { notRelationships } : {}) };
-  await writeDecisionsText(projectRoot, JSON.stringify(out, null, 2));
-}
-
-/**
- * Drops `unstaged` relationship decisions whose end is known to be gone: their changeset landed (so
- * both ends were in the base model then, as recording requires them live), and an end is now in
- * neither the base model (as on disk now: the caller passes loadModel's, reread after a landing
- * made outside this process) nor any staged changeset's adds (one may stage it again). A `rejected`
- * decision is never dropped: it lasts until clearRejected. Nor is one whose changeset is still
- * staged (an end unstaged and staged again keeps it) or a cross-model end (`@model/…`). Returns how
- * many went.
- */
-async function pruneOrphanedRelationshipDecisions(
-  decisions: Decisions,
-  model: Model,
-  changesets: () => Promise<Changeset[]>,
-  landedIds: Set<string | undefined>
-): Promise<number> {
-  const candidates = Object.entries(decisions.notRelationships).filter(
-    ([, d]) => d.how === "unstaged" && !!d.changesetId && landedIds.has(d.changesetId)
-  );
-  if (!candidates.length) return 0;
-  const known = new Set<string>();
-  const base = await ChangesetGraph.build(model, emptyChangeset());
-  for (const e of base.elements.values()) {
-    known.add(e.id);
-    if (e.uuid) known.add(e.uuid);
-  }
-  for (const c of await changesets()) {
-    if (c.status !== "staged") continue;
-    for (const change of c.changes ?? []) {
-      if (change.type !== "add" && change.type !== "update") continue;
-      known.add(change.elementId);
-      for (const field of ["path", "id"] as const) {
-        const value = change.after?.[field];
-        if (typeof value === "string" && value) known.add(value);
-      }
-    }
-  }
-  const gone = (id: string) => !id.startsWith("@") && !known.has(id);
-  let dropped = 0;
-  for (const [key, d] of candidates) {
-    if (gone(d.source) || gone(d.target)) {
-      delete decisions.notRelationships[key];
-      dropped++;
-    }
-  }
-  return dropped;
-}
-
-/**
- * Relationships extraction staged into a changeset (its record's `stagedRelationships`) that the
- * changeset no longer stages: unstaged, or (when an end is gone with them) dropped with an element.
- * Returns the ones still staged and those unstaged while both ends are elements: a not-a-relationship
- * decision each. `live` says whether an element id is in the model as the changeset leaves it.
- */
-function unstagedRelationships(
-  record: StoredCards | null,
-  changeset: Changeset | null,
-  live: (id: string) => boolean
-): { still: string[]; unstaged: Array<{ source: string; predicate: string; target: string; key: string }> } {
-  const still: string[] = [];
-  const unstaged: Array<{ source: string; predicate: string; target: string; key: string }> = [];
-  if (!record?.stagedRelationships?.length || !changeset) return { still, unstaged };
-  const staged = stagedRelationshipAdds(changeset);
-  for (const key of record.stagedRelationships) {
-    if (staged.has(key)) {
-      still.push(key);
-      continue;
-    }
-    const [source, predicate, target] = key.split("::");
-    if (source && predicate && target && live(source) && live(target)) unstaged.push({ source, predicate, target, key });
-  }
-  return { still, unstaged };
-}
-
-/**
- * Elements extraction staged into a changeset (its record's `staged`) that the changeset no longer
- * adds, while neither the element nor any element naming its symbol is in the model as the
- * changeset leaves it: unstaged. `liveKey` says whether an element names a {@link decisionKey}.
- */
-function unstagedElements(
-  record: StoredCards | null,
-  changeset: Changeset | null,
-  live: (id: string) => boolean,
-  liveKey: (key: string) => boolean
-): StagedBySymbol[] {
-  if (!record?.staged?.length || !changeset) return [];
-  const added = new Set<string>();
-  for (const c of changeset.changes ?? []) {
-    if (c.type !== "add") continue;
-    added.add(c.elementId);
-    const p = c.after?.path;
-    if (typeof p === "string" && p) added.add(p);
-  }
-  return record.staged.filter((st) => !added.has(st.id) && !live(st.id) && !liveKey(decisionKey(st.file, st.symbol)));
-}
-
-/**
- * Records, as `unstaged` decisions, the elements and relationships extraction staged into a
- * changeset that landed without them (an unstage with no run between it and the landing). Runs
- * before the landed changeset's record is pruned; the record loses its `staged` and
- * `stagedRelationships` once read, so a decision cleared later isn't recorded again. Returns what
- * it recorded.
- */
-async function recordLandedUnstages(
-  projectRoot: string,
-  manager: StagingAreaManager,
-  decisions: Decisions,
-  live: (id: string) => boolean,
-  liveKey: (key: string) => boolean
-): Promise<{
-  elements: Array<{ symbol: string; file: string | null; how: "unstaged" }>;
-  relationships: Array<{ source: string; predicate: string; target: string; how: "unstaged" }>;
-}> {
-  const recorded: Array<{ source: string; predicate: string; target: string; how: "unstaged" }> = [];
-  const recordedElements: Array<{ symbol: string; file: string | null; how: "unstaged" }> = [];
-  const result = { elements: recordedElements, relationships: recorded };
-  let entries: string[];
-  try {
-    entries = await readdir(extractDir(projectRoot));
-  } catch {
-    return result;
-  }
-  for (const entry of entries) {
-    if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
-    const file = path.join(extractDir(projectRoot), entry);
-    const record = await readJson<StoredCards>(file);
-    if (!record || !record.changesetId || record.pending) continue;
-    if (!record.stagedRelationships?.length && !record.staged?.length) continue;
-    const landed = await manager.load(record.changesetId);
-    if (landed?.status !== "committed") continue;
-    for (const st of unstagedElements(record, landed, live, liveKey)) {
-      const key = decisionKey(st.file, st.symbol);
-      if (decisions.notElements[key]) continue;
-      decisions.notElements[key] = {
-        file: st.file,
-        symbol: st.symbol,
-        ...(st.label ? { label: st.label } : {}),
-        reason: `${st.id} was staged by codebase_extract, unstaged, and '${landed.name}' landed without it`,
-        how: "unstaged",
-        changeset: landed.name,
-        changesetId: landed.id!,
-        at: new Date().toISOString(),
-      };
-      recordedElements.push({ symbol: st.symbol, file: st.file, how: "unstaged" });
-    }
-    for (const r of unstagedRelationships(record, landed, live).unstaged) {
-      if (decisions.notRelationships[r.key]) continue;
-      decisions.notRelationships[r.key] = {
-        source: r.source,
-        predicate: r.predicate,
-        target: r.target,
-        reason: `staged by codebase_extract, unstaged, and '${landed.name}' landed without it`,
-        how: "unstaged",
-        changeset: landed.name,
-        changesetId: landed.id!,
-        at: new Date().toISOString(),
-      };
-      recorded.push({ source: r.source, predicate: r.predicate, target: r.target, how: "unstaged" });
-    }
-    const { stagedRelationships: _read, staged: _readElements, ...rest } = record;
-    await writeFile(file, JSON.stringify(rest), "utf-8");
-  }
-  return result;
-}
-
-/**
- * A piece of code a `reject` may name: a card of this extraction (this run's or an earlier one's),
- * a symbol it staged, or an element of its changeset that names code (staged now, or unstaged).
- */
-interface Rejectable {
-  file: string | null;
-  symbol: string;
-  label?: string;
-  cardId?: string;
-  qualifiedName?: string;
-  elementId?: string;
-}
-
-/**
- * The code an extraction changeset's own extracted elements name: its staged adds, and the adds
- * unstaged from it. Only `extracted` provenance: an element someone wrote by hand (a planned one,
- * with a manual reference) is never a rejection target.
- */
-function changesetRejectables(changeset: Changeset | null, graph: ChangesetGraph | null): Rejectable[] {
-  const out: Rejectable[] = [];
-  for (const e of graph?.elements.values() ?? []) {
-    if (e.status !== "added" || e.sourceReference?.provenance !== "extracted") continue;
-    for (const l of e.sourceReference.locations ?? []) {
-      if (l.symbol) out.push({ file: normFile(l.file), symbol: l.symbol, elementId: e.id });
-    }
-  }
-  for (const t of changeset?.unstaged ?? []) {
-    if (t.rewritten || t.change.type !== "add") continue;
-    const ref = stagedSourceReference(t.change.after as Record<string, unknown> | undefined);
-    if (ref?.provenance !== "extracted") continue;
-    for (const l of ref.locations ?? []) {
-      if (l.symbol) out.push({ file: normFile(l.file), symbol: l.symbol, elementId: t.change.elementId });
-    }
-  }
-  return out;
-}
-
-/**
- * The extracted elements this extraction staged (not the unstaged ones), one per symbol they name,
- * as cards a `reject` with `files` can match by file: the element id is the card id, which
- * `cardsToReject` reads as the element to unstage. Only adds that carry an origin, which codebase_extract
- * writes: an element the agent staged with model_add has none, and a files reject leaves it alone (#1461).
- */
-function stagedExtractedCards(graph: ChangesetGraph | null, changeset: Changeset | null): UndecidedCard[] {
-  const fromExtraction = new Set(
-    ((changeset?.changes ?? []) as StagedChange[]).filter((c) => c.type === "add" && c.origin).map((c) => c.elementId)
-  );
-  const out: UndecidedCard[] = [];
-  for (const e of graph?.elements.values() ?? []) {
-    if (e.status !== "added" || e.sourceReference?.provenance !== "extracted" || !fromExtraction.has(e.id)) continue;
-    for (const l of e.sourceReference.locations ?? []) {
-      if (l.symbol) out.push({ cardId: e.id, file: normFile(l.file), symbol: l.symbol, label: e.name } as unknown as UndecidedCard);
-    }
-  }
-  return out;
-}
-
-/**
- * The other live elements of the graph that name a symbol (`file#symbol`), besides the one a reject
- * names by id: rejecting an element by its id unstages that element only, and the symbol stays an
- * element's when another still names it (#1255: a planned sketch pointed at the test the duplicate
- * was staged for).
- */
-function otherOwnersOfSymbol(graph: ChangesetGraph | null, key: string, exceptId: string): string[] {
-  const owners: string[] = [];
-  for (const e of graph?.elements.values() ?? []) {
-    if (e.id === exceptId || e.status === "deleted") continue;
-    if ((e.sourceReference?.locations ?? []).some((l) => l.symbol && decisionKey(normFile(l.file), l.symbol) === key)) owners.push(e.id);
-  }
-  return owners;
-}
-
-/**
- * What a `reject` names, one symbol per entry, and the entries it can't place ({@link RejectProblem}).
- * An entry may be a cardId (of the last run, or an earlier run's card the agent has modelled
- * since), an element id the extraction staged, or a symbol (bare, file#symbol or qualified name)
- * that only one of those has.
- */
-function cardsToReject(
-  stored: StoredCards | null,
-  fromChangeset: Rejectable[],
-  changesetName: string,
-  refs: Array<{ card: string; reason: string; index: number }>
-): { found: Array<{ file: string | null; symbol: string; label?: string; reason: string; index: number; elementId?: string }>; problems: RejectProblem[] } {
-  const known: Rejectable[] = [
-    ...(stored?.cards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
-    ...(stored?.earlierCards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
-    ...(stored?.staged ?? []).map((s) => ({ file: s.file, symbol: s.symbol, label: s.label, elementId: s.id })),
-    ...fromChangeset,
-  ];
-  const found: Array<{ file: string | null; symbol: string; label?: string; reason: string; index: number; elementId?: string }> = [];
-  const problems: RejectProblem[] = [];
-  // The same symbol can be known several ways (a card, then the element staged for it).
-  const distinctSymbols = (matches: Rejectable[]): Rejectable[] => {
-    const bySymbol = new Map<string, Rejectable>();
-    for (const m of matches) {
-      const key = decisionKey(m.file, m.symbol);
-      const seen = bySymbol.get(key);
-      if (!seen || (!seen.label && m.label)) bySymbol.set(key, m);
-    }
-    return [...bySymbol.values()];
-  };
-  const noRun = !stored?.cards?.length && !stored?.earlierCards?.length;
-  for (const ref of refs) {
-    // An element id names the element: every symbol it names (one per source location).
-    const ofElement = known.filter((k) => k.elementId === ref.card);
-    if (ofElement.length) {
-      for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, reason: ref.reason, index: ref.index, elementId: ref.card });
-      continue;
-    }
-    const byCard = known.filter((k) => k.cardId === ref.card);
-    const matches = byCard.length
-      ? byCard
-      : known.filter((k) => namesCode(k, ref.card));
-    const distinct = distinctSymbols(matches);
-    if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, reason: ref.reason, index: ref.index });
-    else if (distinct.length > 1) {
-      problems.push({
-        index: ref.index,
-        item: `card: ${ref.card}`,
-        status: "ambiguous",
-        message: `names more than one card: ${distinct.map((d) => d.cardId ?? `${d.file ?? ""}#${d.symbol}`).join(", ")}`,
-      });
-    } else if (parseRouteReference(ref.card)) {
-      // A route has no card unless a run shows one: codebase_verify lists the routes in the code only, each as file#METHOD /path, and this
-      // records that route as named (#2189). The agent's own decision, as a card named as file#symbol is.
-      const route = parseRouteReference(ref.card)!;
-      found.push({ file: normFile(route.file), symbol: route.symbol, label: "Route", reason: ref.reason, index: ref.index });
-    } else if (noRun) {
-      // No run in this worktree has shown cards: a card named as file#symbol is the agent's own decision, so it is recorded as named.
-      const hash = ref.card.indexOf("#");
-      if (hash > 0 && hash < ref.card.length - 1 && !/\s/.test(ref.card)) {
-        found.push({ file: normFile(ref.card.slice(0, hash)), symbol: ref.card.slice(hash + 1), reason: ref.reason, index: ref.index });
-      } else {
-        problems.push({
-          index: ref.index,
-          item: `card: ${ref.card}`,
-          status: "unknown",
-          message:
-            `no cards recorded for '${changesetName}' in this worktree to reject from: cards are kept per worktree, so a run in another checkout does not count. ` +
-            "Run codebase_extract with since (the base commit) here first, or name the code as file#symbol.",
-        });
-      }
-    } else {
-      problems.push({ index: ref.index, item: `card: ${ref.card}`, status: "unknown", message: `not among the cards or staged symbols of '${changesetName}'` });
-    }
-  }
-  return { found, problems };
-}
-
-/**
- * Drop decisions: all, or the element decisions whose key, symbol or file#symbol is listed and the
- * relationship decisions whose source::predicate::target is. Returns how many of each.
- */
-function clearDecisions(decisions: Decisions, which: true | string[]): { elements: number; relationships: number } {
-  let elements = 0;
-  for (const [key, d] of Object.entries(decisions.notElements)) {
-    if (which === true || which.some((w) => w === key || w === d.symbol || w === `${d.file ?? ""}#${d.symbol}`)) {
-      delete decisions.notElements[key];
-      elements++;
-    }
-  }
-  let relationships = 0;
-  for (const key of Object.keys(decisions.notRelationships)) {
-    if (which === true || which.includes(key)) {
-      delete decisions.notRelationships[key];
-      relationships++;
-    }
-  }
-  return { elements, relationships };
-}
-
-type RejectItem = NonNullable<CodebaseExtractArgs["reject"]>[number];
-type RelationshipRef = { source: string; predicate: string; target: string };
-
-/**
- * A `reject` item that was not applied: it is malformed, or names nothing this extraction has. The
- * other items of the call are still recorded (#1213).
- */
-interface RejectProblem {
-  /** The item's place in the call's `reject` list, from 0. */
-  index: number;
-  /** What the item named, as sent (`files: docs/**`). */
-  item: string;
-  status: "malformed" | "no-match" | "unknown" | "ambiguous" | "decided" | "waiting";
-  message: string;
-}
-
-/**
- * A reject item's relationship (#2596): the object, or the key `source::predicate::target` that a suggested link, a recorded decision and
- * clearRejected carry. A string that is not three parts of that form is no relationship (undefined): the item is a problem naming both forms.
- */
-export function relationshipRefOf(given: string | RelationshipRef): RelationshipRef | undefined {
-  if (typeof given !== "string") return given;
-  const [source, predicate, target, ...rest] = given.split("::").map((part) => part.trim());
-  return source && predicate && target && !rest.length ? { source, predicate, target } : undefined;
-}
-
-/** A reject's items by what they name; an item that doesn't name exactly one of card, files and relationship is a problem. */
-function splitRejects(items: RejectItem[]) {
-  const cards: Array<{ card: string; reason: string; index: number }> = [];
-  const files: FilesRef[] = [];
-  const relationships: Array<{ relationship: RelationshipRef; reason: string; index: number }> = [];
-  /** `files` plus `predicate`: every relationship with the predicate whose source is sourced in those files. */
-  const groups: Array<{ files: string; predicate: string; reason: string; index: number }> = [];
-  const problems: RejectProblem[] = [];
-  items.forEach((item, index) => {
-    if (item.predicate !== undefined) {
-      if (item.files === undefined || item.card !== undefined || item.relationship !== undefined || item.except !== undefined || item.keep) {
-        problems.push({ index, item: `predicate: ${item.predicate}`, status: "malformed", message: "predicate goes with files alone (no card, relationship, except or keep): files plus predicate rejects the relationships of that predicate staged now, in this worktree" });
-      } else groups.push({ files: item.files, predicate: item.predicate, reason: item.reason, index });
-      return;
-    }
-    const named = (["card", "files", "relationship"] as const).filter((k) => item[k] !== undefined);
-    if (named.length !== 1) {
-      problems.push({
-        index,
-        item: named.length ? named.join(" and ") : "(nothing)",
-        status: "malformed",
-        message: `names ${named.length ? named.join(" and ") : "none of card, files and relationship"}: each item names exactly one of them`,
-      });
-    } else if (item.except !== undefined && item.files === undefined) {
-      problems.push({
-        index,
-        item: "card or relationship with except",
-        status: "malformed",
-        message: "except goes with files: it leaves cards out of a files item",
-      });
-    } else if (item.untouched !== undefined && item.files === undefined) {
-      problems.push({
-        index,
-        item: "card or relationship with untouched",
-        status: "malformed",
-        message: "untouched goes with files: it says a files item also covers the symbols a since run's range did not touch",
-      });
-    } else if (item.keep && item.except?.length) {
-      problems.push({
-        index,
-        item: `files: ${item.files}`,
-        status: "malformed",
-        message: "keep can't carry except: a kept rule covers its whole pattern. Keep a narrower pattern, or decide with a where",
-      });
-    } else if (item.card !== undefined) cards.push({ card: item.card, reason: item.reason, index });
-    else if (item.files !== undefined) files.push({ files: item.files, reason: item.reason, index, ...(item.except ? { except: item.except } : {}), ...(item.untouched ? { untouched: true } : {}) });
-    else {
-      const relationship = relationshipRefOf(item.relationship!);
-      if (relationship) relationships.push({ relationship, reason: item.reason, index });
-      else {
-        problems.push({
-          index,
-          item: `relationship: ${JSON.stringify(item.relationship)}`,
-          status: "malformed",
-          message: `is not a relationship: give ${RELATIONSHIP_FORMS}`,
-        });
-      }
-    }
-  });
-  return { cards, files, relationships, groups, problems };
-}
-
-/** A `files` reject item: the pattern, and the cards it must leave out (`except`). */
-type FilesRef = { files: string; reason: string; index: number; except?: string[]; untouched?: boolean };
-
-/** Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, except names it, or its file changed since the run (#2670). */
-type FilesSkip = "modelled" | "planned" | "decided" | "staged" | "excepted" | "untouched" | "waiting";
-type FilesSkipped = Partial<Record<FilesSkip, number>>;
-
-/**
- * The one files reject (#1254, #1394): the cards given (the last run's, or the ones a run's decide
- * items left) in matching files, as card refs (the first reason wins for a card two patterns match),
- * less the cards it must leave out. `skip` says why a card is left out (an element or the plan names
- * it, or this call's decide items decided it); the item's `except` names more. Each left-out card is
- * counted under its reason. A pattern no card is in, or an `except` entry that names none of its
- * cards, is a problem: that item records nothing, so a typo never records the card it meant to keep,
- * and the other items still apply.
- */
-function filesReject(
-  cards: readonly UndecidedCard[],
-  refs: FilesRef[],
-  changesetName: string,
-  skip: (card: UndecidedCard) => Exclude<FilesSkip, "excepted" | "untouched"> | null,
-  /** Whether an `except` entry names a card this call's decide items already took: satisfied, not a typo (#1692). */
-  namesDecided: (entry: string) => boolean = () => false,
-  /**
-   * Whether a card is a symbol a since run's range did not touch (#1648): the record holds those too,
-   * and a files item leaves them alone unless it says `untouched`.
-   */
-  untouchedCard: (card: UndecidedCard) => boolean = () => false,
-  /**
-   * The code (`file#symbol` keys) of the staged element an `except` entry names by its id, in the extraction changeset or on the active plan, or null
-   * when it names no such element (#1994): the entry is satisfied, and every card of that code is left out.
-   */
-  elementCode: (entry: string) => string[] | null = () => null
-): { refs: Array<{ card: string; reason: string; index: number }>; problems: RejectProblem[]; skipped: Map<number, FilesSkipped>; waiting: Map<number, UndecidedCard[]> } {
-  /** Per item, the cards it left out because their files changed since the run was read (#2670). */
-  const waiting = new Map<number, UndecidedCard[]>();
-  const out = new Map<string, { reason: string; index: number }>();
-  const problems: RejectProblem[] = [];
-  const skipped = new Map<number, FilesSkipped>();
-  for (const ref of refs) {
-    const match = filesMatcher(ref.files);
-    const hits = cards.filter((c) => {
-      const file = normFile(c.file);
-      return !!file && match(file);
-    });
-    if (!hits.length) {
-      problems.push({
-        index: ref.index,
-        item: `files: ${ref.files}`,
-        status: "no-match",
-        message: cards.length
-          ? `no undecided card of '${changesetName}' is in '${ref.files}'`
-          : `no cards of '${changesetName}' to reject from: no run in this worktree, and no preview at this commit and range, has shown cards. ` +
-            "Run codebase_extract with since (the base commit) and no reject first (or with preview: true and no reject, to see the cards without staging), then reject",
-      });
-      continue;
-    }
-    const unmatched = (ref.except ?? []).filter((x) => !cardsNamed(hits, x).length && !namesDecided(x) && !elementCode(x));
-    if (unmatched.length) {
-      problems.push({
-        index: ref.index,
-        item: `files: ${ref.files}`,
-        status: "no-match",
-        message:
-          `except names no card in '${ref.files}': ${unmatched.join(", ")}. Nothing was recorded for this item, so no card meant to be kept was taken; ` +
-          "send it again with the cardId, symbol or file#symbol the cards list",
-      });
-      continue;
-    }
-    const exceptedCode = new Set((ref.except ?? []).flatMap((x) => elementCode(x) ?? []));
-    const excepted = new Set([
-      ...(ref.except ?? []).flatMap((x) => cardsNamed(hits, x).map((c) => c.cardId)),
-      ...hits.filter((c) => exceptedCode.has(decisionKey(normFile(c.file), c.symbol))).map((c) => c.cardId),
-    ]);
-    const counts: FilesSkipped = {};
-    for (const c of hits) {
-      const why: FilesSkip | null = excepted.has(c.cardId)
-        ? "excepted"
-        : !ref.untouched && untouchedCard(c)
-          ? "untouched"
-          : skip(c);
-      if (why) counts[why] = (counts[why] ?? 0) + 1;
-      if (why === "waiting") waiting.set(ref.index, [...(waiting.get(ref.index) ?? []), c]);
-      else if (why) continue;
-      else if (!out.has(c.cardId)) out.set(c.cardId, { reason: ref.reason, index: ref.index });
-    }
-    if (Object.keys(counts).length) skipped.set(ref.index, counts);
-  }
-  return { refs: [...out].map(([card, { reason, index }]) => ({ card, reason, index })), problems, skipped, waiting };
-}
-
-/** A "not an element" decision for one symbol, as every path that records one writes it. */
-function notElementRecord(
-  card: { file: string | null; symbol: string; label?: string },
-  reason: string,
-  how: NotElementDecision["how"],
-  changeset: { name: string; id?: string | null },
-  at: string
-): NotElementDecision {
-  return {
-    file: card.file,
-    symbol: card.symbol,
-    ...(card.label ? { label: card.label } : {}),
-    reason,
-    how,
-    changeset: changeset.name,
-    ...(changeset.id ? { changesetId: changeset.id } : {}),
-    at,
-  };
-}
-
-/**
- * Why a rejected card can't be kept as a rule, so it is recorded in this checkout instead (#1332):
- * a decision record's card (rules decide code symbols; decision records are planned apart), or a card
- * with no file (a rule on its symbol alone would hide that symbol in every file). Null when it can.
- */
-function unkeepable(card: { file: string | null; label?: string }): string | null {
-  if (card.label === "ADR") return "a decision record's card: a kept rule covers code symbols; a decision record is modelled apart, from what it states";
-  if (!card.file) return "it has no file, and a rule on its symbol alone would match that symbol in every file";
-  return null;
-}
-
-/** The `file#symbol` keys ({@link decisionKey}) the live elements of a graph name: code an element models. */
-function modelledKeys(graph: ChangesetGraph, into = new Set<string>()): Set<string> {
-  for (const e of graph.elements.values()) {
-    if (e.status === "deleted") continue;
-    for (const l of e.sourceReference?.locations ?? []) if (l.symbol) into.add(decisionKey(normFile(l.file), l.symbol));
-  }
-  return into;
-}
-
-/**
- * The code a plan's elements name, by {@link decisionKey}, with the planned element's id: the
- * source references of the elements it adds or updates.
- */
-function plannedKeys(plan: Changeset | null): Map<string, string> {
-  const out = new Map<string, string>();
-  for (const c of (plan?.changes ?? []) as StagedChange[]) {
-    if ((c.type !== "add" && c.type !== "update") || !c.after) continue;
-    const after = c.after as Record<string, unknown>;
-    const id = typeof after.path === "string" && after.path ? after.path : c.elementId;
-    for (const l of stagedSourceReference(after)?.locations ?? []) {
-      if (!l.symbol || !l.file) continue;
-      const key = decisionKey(normFile(l.file), l.symbol);
-      if (!out.has(key)) out.set(key, id);
-    }
-  }
-  return out;
-}
-
-/** A regular expression that matches exactly this text. */
-function exactly(text: string): string {
-  return `^${text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`;
-}
-
-/** A relationship with both ends as the graph names them (a UUID becomes its dotted id). */
-function resolvedTriple(r: RelationshipRef, graph?: ChangesetGraph | null): RelationshipRef {
-  return graph ? { source: graph.resolve(r.source), predicate: r.predicate, target: graph.resolve(r.target) } : r;
-}
-
-/** The relationship adds a changeset stages, by {@link relationshipKey}, ends resolved through `graph` when given. */
-function stagedRelationshipAdds(changeset: Changeset | null, graph?: ChangesetGraph | null): Set<string> {
-  const keys = new Set<string>();
-  for (const c of (changeset?.changes ?? []) as StagedChange[]) {
-    if (c.type !== "relationship-add") continue;
-    const triple = stagedRelationshipTriple(c);
-    if (triple) keys.add(relationshipKey(resolvedTriple(triple, graph)));
-  }
-  return keys;
-}
-
-/**
- * The relationships a reject names, each one extraction staged into this changeset (staged now or
- * unstaged since), one the changeset or the base model has, or one a decision already names; the
- * others are problems, so a mistyped one records nothing. Ends are resolved through the graph (a
- * UUID becomes its dotted id), so the decision is keyed as runs and unstaging key it.
- */
-function relationshipsToReject(
-  refs: Array<{ relationship: RelationshipRef; reason: string; index: number }>,
-  stored: StoredCards | null,
-  changeset: Changeset | null,
-  graph: ChangesetGraph,
-  decisions: Decisions,
-  changesetName: string
-): { found: Array<RelationshipRef & { key: string; reason: string; index: number }>; problems: RejectProblem[] } {
-  const known = new Set([
-    ...(stored?.stagedRelationships ?? []).map((k) => {
-      const [source, predicate, target] = k.split("::");
-      return source && predicate && target ? relationshipKey(resolvedTriple({ source, predicate, target }, graph)) : k;
-    }),
-    ...stagedRelationshipAdds(changeset, graph),
-    // What the last run suggested: rejecting one is the agent's decision that it is not in the code.
-    ...(stored?.suggestedLinks ?? []).map((l) => {
-      const [source, predicate, target] = l.key.split("::");
-      return source && predicate && target ? relationshipKey(resolvedTriple({ source, predicate, target }, graph)) : l.key;
-    }),
-  ]);
-  for (const t of changeset?.unstaged ?? []) {
-    if (t.change.type !== "relationship-add") continue;
-    const triple = stagedRelationshipTriple(t.change as StagedChange);
-    if (triple) known.add(relationshipKey(resolvedTriple(triple, graph)));
-  }
-  const found: Array<RelationshipRef & { key: string; reason: string; index: number }> = [];
-  const problems: RejectProblem[] = [];
-  for (const { relationship: given, reason, index } of refs) {
-    const r = resolvedTriple(given, graph);
-    const key = relationshipKey(r);
-    // A link between two elements the model has is a decision the agent can record as wrong even when no run
-    // staged or suggested it: codebase_verify lists tests links the code shows only by inference (#2178).
-    const bothEnds = !!graph.getElement(r.source) && !!graph.getElement(r.target);
-    if (known.has(key) || bothEnds || graph.getRelationship(r.source, r.predicate, r.target) || decisions.notRelationships[key]) {
-      found.push({ source: r.source, predicate: r.predicate, target: r.target, key, reason, index });
-    } else {
-      problems.push({
-        index,
-        item: `relationship: ${key}`,
-        status: "unknown",
-        message: `not a relationship '${changesetName}' stages or staged, nor one between two elements the model has`,
-      });
-    }
-  }
-  return { found, problems };
-}
-
-/**
- * The live relationships with `predicate` whose source element names code in `files` (a path or
- * glob): a file's test links as a group (#1412).
- */
-function relationshipsInFiles(graph: ChangesetGraph, files: string, predicate: string): RelationshipRef[] {
-  const match = filesMatcher(files);
-  const out: RelationshipRef[] = [];
-  for (const r of graph.relationships()) {
-    // Links the base model already has (wired by hand, or landed) are not extraction's to reject as a group.
-    if (r.predicate !== predicate || r.status === "deleted" || r.status === "unchanged") continue;
-    const source = graph.getElement(r.source);
-    const hit = (source?.sourceReference?.locations ?? []).some((l) => typeof l.file === "string" && match(normFile(l.file) ?? ""));
-    if (hit) out.push({ source: r.source, predicate: r.predicate, target: r.target });
-  }
-  return out;
-}
-
-/** The recorded not-a-relationship decisions as `list: "notRelationships"` lists them. */
-function notRelationshipItems(decisions: Pick<Decisions, "notRelationships">) {
-  return Object.entries(decisions.notRelationships).map(([key, d]) => ({ key, source: d.source, predicate: d.predicate, target: d.target, how: d.how, reason: d.reason, changeset: d.changeset, at: d.at }));
-}
-
-function notRelationshipsResult(
-  decisions: Decisions,
-  skipped: number,
-  recorded: Array<RelationshipRef & { how: NotRelationshipDecision["how"] }>,
-  cleared: number,
-  _listLimit = MAX_LISTED,
-  verbose?: boolean
-) {
-  const total = Object.keys(decisions.notRelationships).length;
-  if (!total && !skipped && !recorded.length && !cleared) return {};
-  return {
-    notRelationships: {
-      total,
-      skipped,
-      ...(recorded.length ? { recorded: recordedSummary(recorded, verbose) } : {}),
-      ...(cleared ? { cleared } : {}),
-      note: 'Relationships decided not to be in the code (rejected, or unstaged after this tool staged them). Runs don\'t stage them; clearRejected with source::predicate::target forgets one. list: "notRelationships" lists them with their reasons.',
-    },
-  };
 }
 
 // ---------------------------------------------------------------------------
@@ -4592,16 +3611,6 @@ async function savedRunFor(call: {
   return null;
 }
 
-/** A decision of the call that waits: its files changed since the run was read, so what it decided on may no longer be the code (#2670). */
-interface WaitingDecision {
-  /** Which list of the call it is in, and its place there. */
-  in: "decide" | "acceptLinks" | "acceptDeletes" | "reject";
-  index: number;
-  /** The cards (or links, or elements) of the item that wait; the item's others apply. */
-  cards: string[];
-  files: string[];
-}
-
 /** How many cards and files each waiting decision names in the answer; the rest are counted. */
 const WAITING_SHOWN = 10;
 
@@ -4865,6 +3874,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             );
           }
         }
+      }
+
+      // A decision stays inside the range its as-built record was made with (#2675).
+      if ((decideItems.length || acceptsInRun) && args.since === undefined && !paging && !decisionsOnly) {
+        const outside = await rangeLeftOut({ projectRoot, manager, head, changeset, stored, named: args.changeset !== undefined, latest: pending });
+        if (outside) throw outside;
       }
 
       // A changeset's purpose is fixed when it is made (#1685), also when its run's record is gone.
@@ -5172,12 +4187,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let cleared = 0;
         let clearedRelationships = 0;
         if (args.clearRejected) ({ elements: cleared, relationships: clearedRelationships } = clearDecisions(decisions, args.clearRejected));
+        const decidedBefore = { ...decisions.notElements };
         // What a reject names that is staged in the extraction changeset now: unstaged below, after
         // recording. Only a changeset this extraction stages into (it has cards, or adopted the
         // waiting ones) is touched, and in it only extracted elements.
         const toUnstage = new Map<string, string>();
         /** A reject item's element-id symbols that another element names too: reject item index → those elements (#1255). */
         const symbolKeptFor = new Map<number, string[]>();
+        /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
+        const outsideCards = new Map<number, { key: string; found: boolean }>();
         const inBase: string[] = [];
         const keptElements: Array<{ id: string; alsoNames: string[] }> = [];
         const relationshipsToUnstage: Array<RelationshipRef & { key: string }> = [];
@@ -5193,6 +4211,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const notKept = new Map<number, { cards: number; why: string }>();
         /** Rules the kept reject items write, once the call's checks pass (none in a preview). */
         const rulesToKeep: ProjectRule[] = [];
+        /** Whether this call changed the rules file, by a kept decide or reject item. */
+        let rulesFileWritten = false;
+        const keepRejectRule = async (rule: ProjectRule) => {
+          const saved = await saveProjectRule(projectRoot, rule);
+          rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
+          keptUnder(rule.name, saved.duplicateOf);
+        };
         const rejectedAt = new Date().toISOString();
         const keepAt = (index: number) => rejectItems[index]?.keep === true;
         // A files item in a call with decide waits for the run: decide applies first, and the item
@@ -5230,10 +4255,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           for (const f of items) {
             if (!keepAt(f.index) || rejectProblems.some((p) => p.index === f.index)) continue;
             const skipped = skippedPerItem.get(f.index);
-            if (skipped?.planned || skipped?.decided) {
+            if (skipped?.planned || skipped?.decided || skipped?.held) {
               const what = [
                 ...(skipped.planned ? [`${skipped.planned} card(s) the plan names`] : []),
                 ...(skipped.decided ? [`${skipped.decided} card(s) this call's decide items decided`] : []),
+                ...(skipped.held ? [`${skipped.held} card(s) a held decide item covers`] : []),
               ].join(" and ");
               refusedFiles.set(f.index, `its pattern also covers ${what}, which a rule on it would take from the next run on`);
               continue;
@@ -5305,6 +4331,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const active = activeId && activeId !== changeset?.id ? await manager.load(activeId) : null;
             if (active?.status === "staged") exceptGraphs.push(await ChangesetGraph.build(model, active));
           }
+          // Whose a file#symbol no run showed is: the model's, this extraction's or the plan's (#2378). Built only when an item names one that way.
+          const symbolOwners = async (extraction: ChangesetGraph | null): Promise<(key: string) => string[]> => {
+            if (!rejects.cards.some((c) => c.card.includes("#"))) return () => [];
+            const graphs = [extraction ?? (await ChangesetGraph.build(model, changeset ?? emptyChangeset()))];
+            for (const id of new Set([await manager.getActiveId(), stored?.previousActive?.id])) {
+              const plan = id && id !== changeset?.id ? await manager.load(id) : null;
+              if (plan?.status === "staged") graphs.push(await ChangesetGraph.build(model, plan));
+            }
+            return ownersOfSymbols(graphs);
+          };
           elementCodeResolver = (entry: string): string[] | null => {
             for (const g of exceptGraphs) {
               const e = g.elements.get(entry);
@@ -5340,7 +4376,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
           const fromCards = cardRefs.length
-            ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs)
+            ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
+                owners: await symbolOwners(graph),
+                read: (file, symbol) => (path.relative(codebaseRoot, path.resolve(codebaseRoot, file)).startsWith("..") || !existsSync(path.resolve(codebaseRoot, file)) ? "no-file" : fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found"),
+              })
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
           // A card (or an element's code) that changed since the run was read waits (#2670); the call's other rejects apply.
@@ -5445,8 +4484,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               continue;
             }
             rejectedKeys.set(key, card.symbol);
+            if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file" });
             if (keepAt(card.index)) {
-              const why = unkeepable(card);
+              const why = card.outsideCards === "not-found" ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
@@ -5493,7 +4533,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         // Kept reject items go in the project's rules file (a preview writes nothing), and a run applies them.
         if (!preview && rulesToKeep.length) {
-          for (const rule of rulesToKeep) keptUnder(rule.name, (await saveProjectRule(projectRoot, rule)).duplicateOf);
+          for (const rule of rulesToKeep) await keepRejectRule(rule);
           if (!paging && !decisionsOnly) fileRules = await loadProjectRules(projectRoot);
         }
         if (!preview && (pruned || cleared || clearedRelationships || recordedNow.length || recordedRelationshipsNow.length)) {
@@ -5576,8 +4616,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               notes: [`${item.card} is unstaged and its symbol is not recorded as a non-element: ${owners.join(", ")} name${owners.length === 1 ? "s" : ""} it too.`],
             };
           }
+          const outside = outsideCards.get(index);
           return {
             index,
+            ...(outside
+              ? outside.found
+                ? { notes: [`No run showed ${outside.key} as a card; its file has it. ${preview ? "It would be recorded" : "Recorded"} as you named it.`] }
+                : {
+                    warnings: [
+                      `${outside.key}: the file is there but its text does not have that symbol${/[.]/.test(outside.key.slice(outside.key.indexOf("#"))) ? "" : " (a method is named Class.method)"}. ` +
+                        `${preview ? "It would be recorded" : "Recorded"} as you named it${preview ? "" : `; if the name is wrong, undo it with clearRejected: ["${outside.key}"]`}.`,
+                    ],
+                  }
+              : {}),
             status: kept ? (preview ? "would-keep" : "kept") : preview ? "would-record" : "recorded",
             ...(kept ? { rule: kept } : {}),
             ...(item.files !== undefined ? { recorded: rejectedPerItem.get(index) ?? 0 } : {}),
@@ -5595,7 +4646,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const rejectSection = () => {
           const results = rejectItems.map((_, index) => rejectItemResult(index));
           const recordedLocally = !preview && results.some((r) => r.status === "recorded" || r.recordedLocally);
-          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0) + (r.staged ?? 0) + (r.untouched ?? 0) + (r.waiting ?? 0), 0);
+          const skippedModelled = results.reduce((n, r) => n + (r.modelled ?? 0) + (r.planned ?? 0) + (r.decided ?? 0) + (r.staged ?? 0) + (r.untouched ?? 0) + (r.waiting ?? 0) + (r.held ?? 0), 0);
           return {
             ...(rejectItems.length
               ? {
@@ -5606,14 +4657,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ? {
                           leftOut:
                             `${skippedModelled} card(s) in the files named were left out, counted per item: modelled (an element names the symbol now), ` +
-                            "planned (an element of the plan names it: stage it as the plan's type), waiting (its file changed since the run was read), decided (this call's decide items decided it), staged (an element this extraction already staged for it: reject its id or its card to unstage it) or untouched (a symbol a since run's range did not touch: " +
+                            "planned (an element of the plan names it: stage it as the plan's type), waiting (its file changed since the run was read), decided (this call's decide items decided it), held (a decide item held for confirm covers it), staged (an element this extraction already staged for it: reject its id or its card to unstage it) or untouched (a symbol a since run's range did not touch: " +
                             "files covers the cards the range changed; add untouched: true to the item to record those too).",
                         }
                       : {}),
                     ...(recordedLocally
                       ? {
                           local:
-                            "Recorded in the decisions file the repository's checkouts share (every checkout leaves them out; git does not track it). keep: true on an item writes it " +
+                            "Recorded for this worktree only: later runs here leave them out (git does not track the record; clearRejected forgets one). keep: true on an item writes it " +
                             `as a rule to documentation-robotics/${PROJECT_RULES_FILE} instead (commit that file), and decide with keep: true retires the recorded decisions its rule covers.`,
                         }
                       : {}),
@@ -6299,7 +5350,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
-        // The call's decide items, as rules ahead of the project's file, and decisions on single cards.
+        // The call's decide items, as rules beside the project's, and decisions on single cards.
         // Cards a decide item may name: the last run's, else the waiting ones, else the last preview's at this commit.
         const lastPreview = decideItems.some((d) => d.card !== undefined) && !storedBefore?.cards && !pendingFor(name)?.cards
           ? await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE))
@@ -6315,16 +5366,28 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               qualifiedName: s.card.qualified_name,
             }))
           : [];
+        // An item may name an element of the plan (element): the plan named, the active one, or the one the run into this changeset replaced.
+        const activeBefore = await manager.getActiveId();
+        const targetPlanId = namedPlan?.id ?? (activeBefore && activeBefore !== changeset?.id ? activeBefore : storedBefore?.previousActive?.id);
+        const targetPlanChangeset = targetPlanId && decideItems.some((d) => d.element !== undefined) ? await manager.load(targetPlanId) : null;
+        const targetPlan = targetPlanChangeset?.status === "staged" ? await ChangesetGraph.build(model, targetPlanChangeset) : null;
+        const ownersBefore = ownersOfSymbols([before]);
         const decided = compileDecide(
           decideItems,
           storedBefore?.cards ?? pendingFor(name)?.cards ?? previewCards,
           new Set(fileRules.map((r) => r.rule.name)),
-          runCards
+          runCards,
+          {
+            owners: (card) => ownersBefore(decisionKey(normFile(card.file), card.symbol)),
+            find: (id) => decisionTarget(id, before, targetPlan),
+            separateTests: (target, card) => separateTests(target, card, extraction.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)),
+          }
         );
         // A decision on a card whose file changed since the run was read waits (#2670); the call's other decisions apply.
         for (const [cardId, d] of [...decided.byCard]) {
           if (!hasChanged(d.card.file)) continue;
           decided.byCard.delete(cardId);
+          decided.refusedCards.add(cardId);
           waitingDecisions.push({ in: "decide", index: d.index, cards: [`${d.card.file}#${d.card.symbol}`], files: [normFile(d.card.file)!] });
           decided.problems.push({
             index: d.index,
@@ -6333,49 +5396,44 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             reason: `${d.card.symbol} waits: ${d.card.file} changed since the run it is a card of was read`,
           });
         }
-        const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules];
+        // A kept item that has a kept rule's name replaces it: the old rule has no say in this run.
+        const replaced = new Set(decided.rules.map((r) => r.compiled.rule.name));
+        const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules.filter((r) => !replaced.has(r.rule.name))];
         // A member's owner for ownerType: the element the model (or this changeset) has for its class.
         const ownerTypeOf = ownerTypeResolver(before, extraction.project);
         // With a range whose changed lines are known, a rule that names a type stages only what the range changed.
         // Without the changed lines (git couldn't give them) nothing says which symbols the range touched: every card is listed.
         const rangeChanged = changes && changes.hunks && !changes.hunksError ? changes : null;
-        let ruleUntouched = new Map<string, number>();
-        let ruleOverrode = new Map<string, { decided: number; rejected: number; types?: Record<string, number> }>();
-        let ruleShadowed = new Map<string, { by: string; count: number }>();
-        let ruleOverrodeNone = new Map<string, { by: string; cards: string[] }>();
-        let ruleWaiting = new Map<string, ExtractedSymbol[]>();
-        /** The cards each project rule decided in this plan (a rule's name to card ids). */
-        let ruleCovered = new Map<string, Set<string>>();
+        // What decisions recorded before this call left out of the range's cards: a run with no card says why (#2378). Unknown without the changed lines.
+        const leftOut = rangeChanged
+          ? leftOutOfRange(
+              extraction.symbols.map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) })),
+              decidedBefore
+            )
+          : null;
+        // The cards the agent was shown: a where item that reaches others is held for confirm, alone (#1941, #2660).
+        const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
+        const holds = !preview && !args.confirm;
+        // Only a symbol that is a card of this run counts: one already recorded as not an element, or one an element names (staged or in the model), is never listed in an answer.
+        const named = modelledKeys(before);
+        const isCard = (s: ExtractedSymbol) => {
+          const key = decisionKey(s.card.file_path ?? null, sourceSymbolOf(s));
+          return !notElementKeys.has(key) && !named.has(key);
+        };
+        /** What the call's decisions and the kept rules did, as last planned. */
+        let applied!: AppliedDecisions;
         const planFrom = (graph: ExtractionGraph) => {
-          const applied = applyProjectRules(withCardDecisions(graph, decided.byCard), rules, {
-            decidedCards: new Set(decided.byCard.keys()),
-            cardRules: new Map([...decided.byCard].map(([id, d]) => [id, cardRuleName(d.index)] as const)),
-            callRules: new Set(decided.rules.map((r) => r.compiled.rule.name)),
+          applied = applyDecisions(graph, decided, rules, {
             ownerTypeOf,
+            isCard,
             ...(rangeChanged ? { changed: (s) => symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) } : {}),
             ...(saved?.changed.size ? { waits: (s) => hasChanged(s.card.file_path) } : {}),
+            ...(holds ? { shown: shownIds } : {}),
           });
-          ruleWaiting = applied.waiting;
-          ruleUntouched = applied.untouched;
-          ruleOverrode = applied.overrode;
-          ruleShadowed = applied.shadowed;
-          ruleOverrodeNone = applied.overrodeNone;
-          ruleCovered = new Map();
-          // Only a symbol that is a card of this run counts: one already recorded as not an element, or one an element names (staged or in the model), is never listed in an answer.
-          const named = modelledKeys(before);
-          for (const s of applied.extraction.symbols) {
-            const rule = s.tier0?.rule;
-            if (!rule?.startsWith(PROJECT_RULE_PREFIX)) continue;
-            const key = decisionKey(s.card.file_path ?? null, sourceSymbolOf(s));
-            if (notElementKeys.has(key) || named.has(key)) continue;
-            const name = rule.slice(PROJECT_RULE_PREFIX.length);
-            (ruleCovered.get(name) ?? ruleCovered.set(name, new Set()).get(name)!).add(s.card.id);
-          }
           return planWith(applied.extraction);
         };
         // With a plan named or active before a since run: the code its elements name, so a card the plan names pairs with the element it updates (#2190).
-        const activeNow = await manager.getActiveId();
-        const planForCards = since ? (namedPlan?.id ?? (activeNow && activeNow !== changeset?.id ? activeNow : storedBefore?.previousActive?.id)) : undefined;
+        const planForCards = since ? targetPlanId : undefined;
         const plannedAt = planForCards ? plannedKeys(await manager.load(planForCards)) : new Map<string, string>();
         // The spec's own "Use X instead when" guidance, for a card whose symbol several files use (#2362); a spec that can't be read leaves the card's usage without alternatives.
         const alternativesOf = await (deps.tier1Spec ? Promise.resolve(deps.tier1Spec) : loadSpecCriteria()).then(alternativesFrom, () => undefined);
@@ -6557,8 +5615,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...decided.rules.map((r) => `${PROJECT_RULE_PREFIX}${r.compiled.rule.name}`),
               ...[...decided.byCard.values()].map((d) => d.rule),
             ]);
+            const heldCards = new Set([...applied.held].flatMap((rule) => [...(applied.covered.get(rule) ?? [])]));
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
-              decided.byCard.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : c.planned ? "planned" : null,
+              decided.byCard.has(c.cardId) || decided.refusedCards.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : heldCards.has(c.cardId) ? "held" : c.planned ? "planned" : null,
               (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
               (c) => !!rangeChanged && !c.changedInRange,
               elementCodeResolver
@@ -6779,14 +5838,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
         // What each rule decided, and how each decide item of this call fared.
         // Every rule, one that decided nothing included: a rule that matches nothing may be mistyped.
-        const ruleReports: RuleReport[] = rules.map((r) => ruleReport(r.rule, plan, ruleUntouched, relationshipsByRule, undefined, ruleOverrode));
-        const reportedSomething = (r: RuleReport) => r.notElements + r.staged + (r.updated ?? 0) + (r.relationships ?? 0) + (r.untouched ?? 0) > 0;
+        const ruleReports: RuleReport[] = rules.filter((r) => !applied.held.has(r.rule.name)).map((r) => ruleReport(r.rule, plan, applied.untouched, relationshipsByRule, undefined, applied.overrode));
         // A kept none item covers symbols already recorded as not elements: the rule holds them now,
         // so those records are retired (#1332).
         const retiredByRule = new Map<string, string[]>();
         for (const d of decided.rules) {
           const r = d.compiled;
-          if (!d.keep || r.decision.kind !== "none" || !r.rule.where) continue;
+          if (!d.keep || r.decision.kind !== "none" || !r.rule.where || applied.held.has(r.rule.name)) continue;
           const keys: string[] = [];
           for (const s of extraction.symbols) {
             const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
@@ -6795,253 +5853,44 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           if (keys.length) retiredByRule.set(r.rule.name, keys);
         }
-        const decideResults: DecideResult[] = [...decided.problems];
-        // The cards the agent was shown: a where item that covers others is held for confirm (#1941).
-        const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
-        const symbolOfCard = new Map(extraction.symbols.map((x) => [x.card.id, `${x.card.file_path ?? ""}#${sourceSymbolOf(x)}`] as const));
-        /** The decide items held: what they cover beyond the agent's view, or what a none item of the call takes from them. */
-        const heldItems = new Map<number, { why: "beyond-view" | "shadowed"; symbols: string[] }>();
-        const callRuleNames = new Set(decided.rules.map((r) => r.compiled.rule.name));
-        // What a type requires, and the item's attributes: what a needs-attributes card lacks (#1380).
-        const NEEDS = (n: number, as: string) =>
-          `${n} card(s) it covers need attributes the code can't give for ${as}: they are needs-attributes cards, not staged. ` +
-          "Send the item again with attributes (requiredAttributes says what the type requires and the values each takes).";
-        const required = (as: string) => {
-          const attrs = requiredAttributesFor([as]);
-          return Object.keys(attrs).length ? { requiredAttributes: attrs } : {};
-        };
-        const updatable = new Set(plan.suggestedUpdates.map((u) => decisionKey(u.symbol.card.file_path ?? null, sourceSymbolOf(u.symbol))));
-        for (const d of decided.rules) {
-          const r = d.compiled.rule;
-          const found = ruleReports.find((x) => x.rule === r.name);
-          const report = found && reportedSomething(found) ? found : undefined;
-          const needs = needsAttributesByRule.get(r.name) ?? 0;
-          const retired = retiredByRule.get(r.name)?.length ?? 0;
-          // The open cards it covers whose files changed since the run was read: they wait, and its others apply (#2670).
-          // A symbol an element names waits when the run had an update to suggest for it, or when the item covers nothing else.
-          const waitingOf = (counts: (key: string) => boolean) => (ruleWaiting.get(r.name) ?? []).flatMap((x) => {
-            const key = decisionKey(x.card.file_path ?? null, sourceSymbolOf(x));
-            return notElementKeys.has(key) || !counts(key) ? [] : [{ card: `${x.card.file_path}#${sourceSymbolOf(x)}`, file: normFile(x.card.file_path)! }];
-          });
-          let waitingCards = waitingOf((key) => !liveKeys.has(key) || updatable.has(key));
-          if (!waitingCards.length && !report && !needs && !retired) waitingCards = waitingOf(() => true);
-          if (waitingCards.length) waitingDecisions.push({ in: "decide", index: d.index, cards: waitingCards.map((w) => w.card), files: [...new Set(waitingCards.map((w) => w.file))].sort() });
-          if (!report && !needs && !retired && waitingCards.length) {
-            decideResults.push({
-              index: d.index,
-              status: "waiting",
-              rule: r.name,
-              as: r.as,
-              waiting: waitingCards.length,
-              reason: `${waitingCards.length} card(s) it covers wait: their files changed since the run they are cards of was read`,
-              ...(d.keep ? { kept: !preview } : {}),
-            });
-            continue;
-          }
-          // A none item applies ahead of every typed item, whatever the order sent (#1741): say so when it took cards a typed item covers.
-          const shadow = ruleShadowed.get(r.name);
-          const shadowNote = shadow
-            ? `${shadow.count} card(s) it covers were taken by the none item '${shadow.by}': a none item applies ahead of every typed item, whatever the order. ` +
-              "Narrow the none item (where.files a smaller folder), name the card with `card`, or give the typed item where.files: an item that names files beats a none rule kept in the rules file (not a none item of this call)."
-            : null;
-          // A typed item that names files, or a card item, beat a kept none rule (#1896): list the cards it took from it.
-          const overrodeKept = overrodeNoneNote(ruleOverrodeNone.get(r.name));
-          // A typed item whose cards a none item of this call takes is held, though nothing is left for it to decide (#1977).
-          const shadowedBy = shadow && callRuleNames.has(shadow.by) ? shadow : undefined;
-          if (shadowedBy) heldItems.set(d.index, { why: "shadowed", symbols: [] });
-          if (!report && !needs && !retired) {
-            decideResults.push({
-              index: d.index,
-              status: "no-match",
-              rule: r.name,
-              as: r.as,
-              reason: r.relationship
-                ? "covers no relationship this run would stage or has staged"
-                : shadowNote ?? "covers no undecided card and no update to an element the model has",
-              // A kept item is a rule, whatever it matched (#2097): the file holds it for the code it covers in later runs.
-              ...(d.keep
-                ? {
-                    kept: !preview,
-                    notes: [
-                      `${preview ? "Would be kept" : "Kept"}: it matched nothing in this run, so nothing was staged or recorded; ${PROJECT_RULES_FILE} holds the rule for the code it covers in later runs. ` +
-                        "Check it is spelled as you mean: a rule that matches nothing may be mistyped.",
-                    ],
-                  }
-                : {}),
-            });
-            continue;
-          }
-          // A where item that covers cards no answer of this run listed, or a typed one a none item of this call takes cards from, is held (#1941, #1977).
-          const beyond = r.where ? cardsBeyondView(ruleCovered.get(r.name) ?? [], shownIds) : [];
-          if (!shadowedBy && beyond.length) heldItems.set(d.index, { why: "beyond-view", symbols: beyond.map((id) => symbolOfCard.get(id) ?? id).sort() });
-          const stagedHere = new Set(plan.byRule.get(r.name)?.staged ?? []);
-          const besideOthers = plan.adds.filter((a) => stagedHere.has(a.id) && a.sameFile?.length);
-          const sameFileWarn = besideOthers.length
-            ? `${besideOthers.length} element(s) it staged sit beside an element of their type in the same file: ${besideWarning(besideOthers)}. ` +
-              "If one is another location of that element, model_update it with the symbol (sourceFile, sourceSymbol) and unstage the add; two elements in one file are legitimate."
-            : null;
-          const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
-          // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
-          const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
-          const onlyUntouched = !matchedNow && !report?.relationships && (report?.untouched ?? 0) > 0 && !needs && !retired;
-          decideResults.push({
-            index: d.index,
-            status: onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
-            rule: r.name,
-            as: r.as,
-            ...(onlyUntouched
-              ? {
-                  reason:
-                    `matched ${report!.untouched} symbol(s) the range did not touch and nothing it changed: nothing was staged or recorded. ` +
-                    (d.keep
-                      ? `The rule is kept, so ${PROJECT_RULES_FILE} applies it to those symbols in a run without since. `
-                      : `keep: true writes it to ${PROJECT_RULES_FILE}, which applies it to every symbol. `) +
-                    "To take them now, run without since, or decide the cards with view: {changed: false}.",
-                }
-              : {}),
-            ...(beyond.length ? { beyondView: beyond.length, inView: Math.max((ruleCovered.get(r.name)?.size ?? 0) - beyond.length, 0) } : {}),
-            matched: matchedNow,
-            ...(report?.updated ? { updated: report.updated } : {}),
-            staged: report?.staged ?? 0,
-            notElements: report?.notElements ?? 0,
-            ...(waitingCards.length ? { waiting: waitingCards.length } : {}),
-            ...(report?.relationships ? { relationships: report.relationships } : {}),
-            ...(report?.untouched ? { untouched: report.untouched } : {}),
-            ...(found?.overrodeTier0?.decided ? { tier0Overridden: found.overrodeTier0.decided } : {}),
-            ...(retired ? { retired } : {}),
-            sample: report?.sample ?? [],
-            ...(needs || shadowNote || overrodeKept || nameNote || sameFileWarn
-              ? {
-                  warnings: [
-                    ...(sameFileWarn ? [sameFileWarn] : []),
-                    ...(needs ? [NEEDS(needs, r.as)] : []),
-                    ...(shadowNote ? [shadowNote] : []),
-                    ...(overrodeKept ? [overrodeKept] : []),
-                    ...(nameNote ? [nameNote] : []),
-                  ],
-                }
-              : {}),
-            ...(needs ? required(r.as) : {}),
-            ...(d.keep && !preview ? { kept: true } : {}),
-          });
-        }
-        const stillUndecided = new Map(plan.undecided.map((c) => [c.cardId, c.kind] as const));
-        for (const d of decided.byCard.values()) {
-          const got = plan.byRule.get(cardRuleName(d.index));
-          const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
-          const sentBad = sentInvalidByRule.get(cardRuleName(d.index)) ?? [];
-          const done = (got?.staged.length ?? 0) + (got?.none.length ?? 0);
-          // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
-          const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
-          decideResults.push({
-            index: d.index,
-            status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
-            as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
-            ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : {}),
-            ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
-            ...(got?.none.length ? { notElements: 1 } : {}),
-            ...(done && (ruleOverrodeNone.get(cardRuleName(d.index)) || sameFileAdd)
-              ? {
-                  warnings: [
-                    ...(ruleOverrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(ruleOverrodeNone.get(cardRuleName(d.index)))!] : []),
-                    ...(sameFileAdd ? [sameFileNote(sourceSymbolOf(sameFileAdd.symbol), sameFileAdd.symbol.card.file_path!, sameFileAdd.sameFile!)] : []),
-                  ],
-                }
-              : {}),
-            ...(done
-              ? {}
-              : {
-                  reason: sentBad.length
-                    ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
-                      "(requiredAttributes says what the type requires and the values each takes)"
-                    : needs
-                    ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
-                      "(requiredAttributes says what the type requires and the values each takes)"
-                    : stillUndecided.has(d.card.cardId)
-                    ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)}) but this item did not decide it: the type is in a layer this run does not cover, or the range did not change it. ` +
-                      "Run without layers (or with its layer), or leave since out, and send the item again"
-                    : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
-                  ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
-                }),
-          });
-        }
-        decideResults.sort((a, b) => a.index - b.index);
-
-        // Where every rule lives (#1940): in the rules file, or applied to this run only. A kept item is written below
-        // (once a call is not a preview and not held for warming; those say would-save), whatever it matched: a kept item is a rule (#2097).
+        const heldPage = { offset: args.offset ?? 0, limit: args.limit ?? DEFAULT_HELD_SYMBOLS };
+        const { decideResults, heldItems, waitingDecisions: decisionsThatWait } = decideResultsOf({
+          decided,
+          plan,
+          fileRules,
+          ruleReports,
+          needsAttributesByRule,
+          sentInvalidByRule,
+          retiredByRule,
+          applied,
+          invalidCards: new Set(invalid.map((c) => c.cardId)),
+          symbols: extraction.symbols,
+          plannedAt,
+          notElementKeys,
+          liveKeys,
+          shownIds,
+          preview: !!preview,
+          heldForWarming,
+          page: heldPage,
+        });
+        waitingDecisions.push(...decisionsThatWait);
         // Rules the file already held under another name: saved, but not by this call.
-        const heldAlready = new Set<string>();
-        const savedByRule = new Map<string, RuleSaved>(fileRules.map((f) => [f.rule.name, "rules-file" as const]));
-        for (const d of decided.rules) {
-          const result = decideResults.find((x) => x.index === d.index && x.rule === d.compiled.rule.name);
-          const keeps = d.keep && result !== undefined;
-          const saved: RuleSaved = keeps ? (preview || heldForWarming ? "would-save" : "rules-file") : savedByRule.get(d.compiled.rule.name) ?? "this-run";
-          savedByRule.set(d.compiled.rule.name, saved);
-          if (result && result.status !== "invalid") result.saved = saved;
-        }
-        for (const report of ruleReports) report.saved = savedByRule.get(report.rule) ?? "this-run";
+        const heldAlready = new Map<string, string>();
 
-        // A decide that covers more than the agent was shown, or a typed item a none item of the call swallows, applies nothing until the agent confirms (#1941, #1977).
-        if (!preview && !args.confirm && heldItems.size) {
-          const offset = args.offset ?? 0;
-          const limit = args.limit ?? DEFAULT_HELD_SYMBOLS;
-          const results = decideResults.map((r) => {
-            const held = heldItems.get(r.index);
-            const written = r.status === "applied" || r.status === "kept";
-            if (!held) return written ? { ...r, status: r.status === "kept" ? "would-keep" : "would-apply", saved: r.status === "kept" ? "would-save" : "this-run" } : r;
-            const { sample: _sample, saved: _saved, ...rest } = r;
-            return {
-              ...rest,
-              status: "held",
-              hold: held.why,
-              ...(held.symbols.length
-                ? {
-                    symbols: held.symbols.slice(offset, offset + limit),
-                    symbolsPage: { total: held.symbols.length, offset, returned: Math.min(limit, Math.max(0, held.symbols.length - offset)) },
-                  }
-                : {}),
-            };
-          });
-          const heldList = [...heldItems].map(([index, h]) => ({ index, why: h.why }));
-          // The held items with more symbols than this answer lists, and the call that reads on (#2028).
-          const heldMore = [...heldItems].flatMap(([index, h]) =>
-            h.symbols.length > offset + limit
-              ? [
-                  {
-                    index,
-                    total: h.symbols.length,
-                    // limit: 0 lists none: the call that lists them names a page size, so reading on always moves on (#2595).
-                    next: limit
-                      ? `Call codebase_extract with the same arguments and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
-                      : `Call codebase_extract with the same arguments and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
-                  },
-                ]
-              : []
-          );
-          // Reject items of the call that name a card, a relationship or an element were recorded before the decide could be held; a files item waits for the decide.
-          const waiting = new Set(deferredFiles.map((f) => f.index));
-          const recordedNow = rejectItems.flatMap((_, i) => (waiting.has(i) || problemAt.has(i) ? [] : [i]));
-          const rejectNote =
-            rejectItems.length && (recordedNow.length || waiting.size || rejectProblems.length)
-              ? {
-                  recorded: recordedNow,
-                  ...(waiting.size ? { waiting: [...waiting], waitingNote: "a files item covers only the cards the decide items leave, so it waits for them: send it again with the decide" } : {}),
-                  ...(rejectProblems.length ? { problems: rejectProblems.map((p) => ({ index: p.index, item: p.item, reason: p.message })) } : {}),
-                }
-              : null;
+        // A where item that covers more than the agent was shown waits for confirm, and only it (#1941, #2552). With nothing else to apply, the answer says just that.
+        const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
+        const heldAnswer = heldSection(heldItems, shownIds.size, heldPage, othersApplied);
+        if (heldItems.size && !othersApplied) {
           return jsonResult(
             {
               changeset: changeset ? { id: changeset.id, name: changeset.name } : null,
-              held: {
-                items: heldList.length,
-                message: heldMessage(heldList, shownIds.size),
-              },
+              ...heldAnswer,
               // limit and offset page the held symbols, not the report: the report keeps its own default page (#2028).
-              decide: batchReport(results as DecideResult[], { verbose: args.verbose, written: ["would-apply", "would-keep"] }),
-              ...(heldMore.length ? { heldSymbols: heldMore } : {}),
-              ...(rejectNote ? { reject: rejectNote } : {}),
+              decide: batchReport(decideResults, { verbose: args.verbose, written: ["applied", "kept"] }),
+              ...rejectSection(),
+              ...waitingSection(),
               next: [
-                `${rejectNote ? "No decide item was applied. " : "Nothing was staged or recorded. "}Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items${rejectNote ? ", and leave out the reject items recorded above (they would find nothing a second time)" : ""}.`,
+                "Nothing was staged or recorded. Read the held items' counts and symbols, then call codebase_extract again with the same decide items and confirm: true to apply them, or with narrower items.",
               ],
             },
             { compact: true }
@@ -7278,15 +6127,20 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               wrote = true;
             }
           };
+          const statusOf = (index: number) => decideResults.find((x) => x.index === index)?.status ?? "";
+          const toKeep = new Set(decided.rules.filter((d) => d.keep && !UNAPPLIED.has(statusOf(d.index))).map((d) => d.compiled.rule.name));
           for (const d of decided.rules) {
             const r = d.compiled.rule;
-            if (!d.keep && decideResults.find((x) => x.index === d.index)?.status === "no-match") continue;
+            const status = statusOf(d.index);
+            toKeep.delete(r.name);
+            if (UNAPPLIED.has(status) || (!d.keep && status === "no-match")) continue;
             if (d.keep) {
-              const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } });
+              const saved = await saveProjectRule(projectRoot, { ...r, decided: { at: now, changeset: decidedIn } }, toKeep);
+              rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
               if (saved.duplicateOf) {
-                heldAlready.add(r.name);
+                heldAlready.set(r.name, saved.duplicateOf);
                 const result = decideResults.find((x) => x.index === d.index);
-                if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again.`];
+                if (result) result.notes = [...(result.notes ?? []), `The rules file already holds this rule as '${saved.duplicateOf}': not written again${saved.replaced ? `, and '${r.name}' as it was is gone` : ""}.`];
               }
               // The records the kept rule now holds go: the rule decides those symbols on every checkout.
               for (const key of retiredByRule.get(r.name) ?? []) {
@@ -7313,7 +6167,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               wrote = true;
             }
           }
-          for (const d of decided.byCard.values()) if (d.decision.kind === "none") recordNone(cardRuleName(d.index), d.reason);
+          for (const d of decided.byCard.values()) recordNone(cardRuleName(d.index), d.reason);
           if (wrote) await writeDecisions(projectRoot, decisions);
         }
         // The files rejects that waited for this call's decide items: recorded now, or kept as rules.
@@ -7331,7 +6185,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (wrote) await writeDecisions(projectRoot, decisions);
         }
         if (!preview && !heldForWarming) {
-          for (const rule of rulesToKeep.slice(keptBeforeDeferred)) keptUnder(rule.name, (await saveProjectRule(projectRoot, rule)).duplicateOf);
+          for (const rule of rulesToKeep.slice(keptBeforeDeferred)) await keepRejectRule(rule);
         }
 
         // How far a since range reaches (git can't say: just the counts), and the few folders that
@@ -7388,7 +6242,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           },
           byKind,
         });
-        const savedByThisCall = ruleReports.filter((r) => r.saved === "rules-file" && !heldAlready.has(r.rule) && !fileRules.some((f) => f.rule.name === r.rule)).map((r) => r.rule);
+        const savedByThisCall = decided.rules.map((d) => d.compiled.rule.name).filter((rule, i) => decideResults.some((r) => r.index === decided.rules[i].index && r.saved === "rules-file") && !heldAlready.has(rule));
         const rulesSection = (listLimit?: number) =>
           fileRules.length || ruleReports.length
             ? {
@@ -7421,7 +6275,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           ...(untouchedCards ? { untouched: untouchedCards } : {}),
           ...(t.untouched ? { untouchedTests: t.untouched } : {}),
         };
-        const overrodeTotals = [...ruleOverrode.values()].reduce((o, x) => ({ decided: o.decided + x.decided, rejected: o.rejected + x.rejected }), { decided: 0, rejected: 0 });
+        const overrodeTotals = [...applied.overrode.values()].reduce((o, x) => ({ decided: o.decided + x.decided, rejected: o.rejected + x.rejected }), { decided: 0, rejected: 0 });
         const budgetSection = {
           budget: {
             symbols:
@@ -7443,25 +6297,27 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               "and open: the cards left for you (needs-attributes cards included). The parts sum to symbols. Cards with a suggestion are in open: nothing is staged for a suggestion until you decide. rulesOverrodeTier0 counts what your rules decided differently from Tier 0's or the node mapping's suggestions (per rule in rules.decided).",
           },
         };
-        // A none item that was not kept is recorded in this checkout's .dr/, never in documentation-robotics/extraction-rules.yaml (#1994).
-        const keptNone = decideResults.filter((r) => r.status === "kept" && r.as === "none").length;
-        const recordedNone = decideResults.filter((r) => r.status === "applied" && r.as === "none" && r.rule).length;
         const decideSection = decideItems.length
           ? {
               decide: {
-                ...shortened(batchReport(decideResults, { verbose: args.verbose, limit: args.limit ?? (args.detail === "full" ? undefined : COMPACT_ATTENTION), written: ["applied", "kept", "would-apply"] })),
-                ...(recordedNone && !preview
-                  ? {
-                      rulesFile:
-                        `${recordedNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${keptNone ? "written for the kept ones only" : "not changed"}. ` +
-                        "keep: true on an item writes it to that file for every later run and checkout.",
-                    }
-                  : {}),
+                ...shortened(
+                  batchReport(decideResults, {
+                    verbose: args.verbose,
+                    // With an item held, limit pages its symbols (#2028).
+                    limit: (heldItems.size ? undefined : args.limit) ?? (args.detail === "full" ? undefined : COMPACT_ATTENTION),
+                    written: ["applied", "kept", "would-apply"],
+                    writtenNeedsAttention: decisionNeedsAttention,
+                  })
+                ),
+                ...(preview || heldForWarming ? {} : whatWasRecorded(decided, decideResults, heldAlready, rulesFileWritten)),
               },
             }
           : {};
         // What a rule did to Tier 0's suggestions, where the answer starts, never only as a nested count (#1424).
-        const warnings = ruleWarnings(ruleReports, preview || heldForWarming);
+        const warnings = [
+          ...ruleWarnings(ruleReports, preview || heldForWarming),
+          ...keptRuleConflicts(applied, decided, new Set(plan.undecided.map((c) => c.cardId)), extraction.symbols),
+        ];
         // detect_changes did not answer and git's changed lines stood in: said first, with what to do (#1991).
         const fallbackNotice = detection?.method === "git-hunks" ? detectionFallbackNotice(detection.fallback) : undefined;
         const helpersSection = (listLimit?: number) =>
@@ -7690,7 +6546,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           }
           const would =
             `A run with these arguments would stage ${summary.adds} add(s), ${summary.updates} update(s)${summary.deletes ? `, ${summary.deletes} delete(s)` : ""} ` +
-            `and ${summary.relationships} relationship(s) into '${target}', and leave ${summary.cards} card(s) and ${summary.candidateDeletes} candidate delete(s).`;
+            `and ${summary.relationships} relationship(s) into '${target}', and leave ${summary.cards} card(s) and ${summary.candidateDeletes} candidate delete(s).${summary.cards ? "" : leftOutNote(leftOut)}`;
           return jsonResult(
             asPreviewReads(preview, {
               ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
@@ -7767,7 +6623,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...rejectSection(),
               ...helpersSection(),
               ...(ignore ? { ignoreCandidates: ignore } : {}),
-              ...notElementsResult(onDisk, plan.skipped, [], 0),
+              ...notElementsResult(onDisk, plan.skipped, [], 0, MAX_LISTED, undefined, leftOut),
               ...notRelationshipsResult(onDisk, relationshipsSkipped, [], 0),
               next: [
                 ...(preview
@@ -8254,7 +7110,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const sketchesNote = plan.sketchesToCheck.length
           ? ` ${plan.sketchesToCheck.length} test case sketch(es) were not judged because their file still quotes the title though no test the reader found has it: sketchesToCheck lists them for you to check (not deletes, not drift).`
           : "";
-        const message = baseMessage ? `${baseMessage}${unseenStep ? ` ${unseenStep}` : ""}${!hasWork ? `${outsideNote}${notReadNote}` : ""}${sketchesNote}${contentNote}` : baseMessage;
+        const message = baseMessage ? `${baseMessage}${unseenStep ? ` ${unseenStep}` : ""}${!hasWork ? `${outsideNote}${notReadNote}` : ""}${shown.length ? "" : leftOutNote(leftOut)}${sketchesNote}${contentNote}` : baseMessage;
         // The cards left to decide: a since run's untouched symbols are not cards of this run (budget.untouched counts them), so every count of the open cards is this one (#2160, #2226).
         const interpret = interpretBlock(
           shown,
@@ -8286,6 +7142,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(namedPlan ? { stillActive } : {}),
             ...(extension ? { extended: extendedAnswer(extension, changedDecided) } : {}),
             ...(message ? { message } : {}),
+            ...heldAnswer,
             ...waitingSection(),
             ...(runNotSaved ? { runNotSaved } : {}),
             // No changeset yet (nothing staged): say how the purpose gets onto one, since changeset_create takes no purpose argument (#1731).
@@ -8618,7 +7475,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   },
                 }
               : {}),
-            ...notElementsResult(decisions, plan.skipped, recordedNow, cleared, bulk, args.verbose),
+            ...notElementsResult(decisions, plan.skipped, recordedNow, cleared, bulk, args.verbose, leftOut),
             ...notRelationshipsResult(decisions, relationshipsSkipped, recordedRelationshipsNow, 0, bulk, args.verbose),
             ...(range?.long ? { range } : {}),
             ...(ignore ? { ignoreCandidates: ignore } : {}),
