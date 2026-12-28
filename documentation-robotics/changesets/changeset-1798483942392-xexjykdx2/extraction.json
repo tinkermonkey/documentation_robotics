@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798483942392-xexjykdx2",
   "changesetName": "extract-87a2304..38fce13",
-  "gitHead": "38fce13274451cba30bfbe79638c9529c59e44c0",
+  "gitHead": "d95504b4c1b9639c2ddc684ae5980651bfacd568",
   "since": "origin/main",
-  "base": "87a2304a99d1a1ed92955575fba7ccfd13c5c305",
+  "base": "e98cd981f3e49e49e8c29cf4718b67b8110a2bc1",
   "layers": null,
-  "writtenAt": "2026-12-28T18:54:47.875Z",
+  "writtenAt": "2026-12-28T19:29:54.586Z",
   "staged": [
     {
       "id": "application.applicationfunction.file-reach",
@@ -151,12 +151,73 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike",
+      "name": "fileReach > #2430: reaches a component whose import ends at its stylesheet, which the analyzer names alike",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached",
+      "name": "fileReach > goes only through what a JS or TS folder's index passes on, so a test file in the folder is not reached",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > takes a JVM package across source sets",
+      "name": "fileReach > takes a JVM package across source sets",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34",
+      "file": "cli/tests/unit/analyzers/helper-groups.test.ts",
+      "symbol": "a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element",
+      "name": "a function nested in another, and an element that only also cites the file (#2233) > never groups a function held by a variable under another symbol's element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested",
+      "name": "visibility read from the declaration > #2233: names the exported variable whose declaration holds a function, without calling it nested",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing",
+      "file": "cli/tests/unit/analyzers/call-evidence-reach.test.ts",
+      "symbol": "fileReach > goes only to the index of a folder whose index imports nothing",
+      "name": "fileReach > goes only to the index of a folder whose index imports nothing",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
-    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-also-cites-the-file-2233-never-groups-a-f8715a34::tests::application.applicationfunction.fold-helper-cards",
+    "testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3::tests::application.applicationfunction.file-reach",
+    "testing.testcasesketch.file-reach-goes-only-through-what-a-js-or-ts-folders-index-passes-on-so-a-test-file-in-the-folder-fc889cd0::tests::application.applicationfunction.file-reach",
+    "testing.testcasesketch.file-reach-goes-only-to-the-index-of-a-folder-whose-index-imports-nothing::tests::application.applicationfunction.file-reach",
+    "testing.testcasesketch.file-reach-takes-a-jvm-package-across-source-sets::tests::application.applicationfunction.file-reach",
+    "testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f::tests::application.applicationfunction.card-facts",
+    "testing.testcasesketch.visibility-read-from-the-declaration-2233-names-the-exported-variable-whose-declaration-holds-a-c51f935f::tests::application.applicationfunction.nested-cards"
   ],
   "suggestedDeletes": []
 }

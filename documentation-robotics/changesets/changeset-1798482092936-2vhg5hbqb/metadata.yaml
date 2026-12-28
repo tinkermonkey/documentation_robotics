@@ -4,8 +4,8 @@ description: |-
   `codebase_extract` groups a helper with the code that owns it, and counts shared use only for real uses (#2233, #2430).
 
   **In scope:**
-  - A function declared inside another is folded only under the enclosing function's element, and its card says `nestedIn`. An element that cites a file only through a secondary location holds none of its helpers or tests (`foldHelperCards`, `nestedCards`).
-  - A use of a symbol counts as shared use only when the graph ties it to that definition: an import of its file (through index files), the same package, or a type- or scope-resolved call. Name-only uses are listed apart as `unconfirmedUse` (`buildFactsIndex`, `sharedUseOf`).
+  - A function declared inside another function, or inside an exported variable's declaration, is folded only under what encloses it, and its card says `nestedIn`. An element that cites a file through a secondary location takes a helper of it only when that location names what encloses the helper (`foldHelperCards`, `nestedCards`).
+  - A use of a symbol counts as shared use only when the graph ties it to that definition: an import of its file (through index files), the same package, or a type- or scope-resolved call. Where name matches would make the difference they are listed apart as `unconfirmedUse` (`buildFactsIndex`, `fileReach`, `unconfirmedUseOf`).
   - `unmodelledCalls` says how many calls matched by name alone, and leaves out builtins (`planRelationships`).
 
   **Done when:** the cases in both issues are reproduced by tests and pass, and nothing new is staged, hidden or decided.
