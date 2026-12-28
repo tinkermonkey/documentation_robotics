@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798480522183-1ligrtew7",
   "changesetName": "as-built-staged-edits",
-  "gitHead": "0d18fff3dc80af4cde7970072b411dfb101a3db6",
+  "gitHead": "1b05e30210866a4e19c10039ed95360ed8c0642b",
   "since": "origin/main",
-  "base": "68bc9c0989240f6d0e964d36d742faa4484172ce",
+  "base": "ff08b2515bec0da9cf50318d6b3db6248d988aab",
   "layers": null,
-  "writtenAt": "2026-12-28T17:56:59.180Z",
+  "writtenAt": "2026-12-28T18:23:05.012Z",
   "staged": [
     {
       "id": "application.applicationfunction.count-staged-changes",
@@ -184,6 +184,60 @@
       "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
       "symbol": "the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id",
       "name": "the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-changeset-tools-changeset-show-includes-the-revision-origin-and-the-reviewers-verdicts-with-9b0a2ced",
+      "file": "cli/tests/unit/mcp/changeset-tools.test.ts",
+      "symbol": "MCP changeset tools > changeset_show > includes the revision, origin and the reviewer's verdicts with their notes",
+      "name": "MCP changeset tools > changeset_show > includes the revision, origin and the reviewer's verdicts with their notes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-already-contradicted-8d7d360d",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is already contradicted: the step has one that way",
+      "name": "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is already contradicted: the step has one that way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-counts-a-delete-and-then-an-add-of-one-element-once-and-says-why-5a11b231",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > counts a delete and then an add of one element once, and says why there are more entries",
+      "name": "one element is counted once (#2319) > counts a delete and then an add of one element once, and says why there are more entries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-discards-stacked-updates-as-one-change",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > discards stacked updates as one change",
+      "name": "one element is counted once (#2319) > discards stacked updates as one change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-element-is-counted-once-2319-keeps-the-source-reference-an-earlier-stacked-update-set-when-it-ce5d91c8",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "one element is counted once (#2319) > keeps the source reference an earlier stacked update set when it folds them",
+      "name": "one element is counted once (#2319) > keeps the source reference an earlier stacked update set when it folds them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-an-element-holds-the-untruncated-id-itself",
+      "file": "cli/tests/unit/mcp/staged-edits-read-back.test.ts",
+      "symbol": "the untruncated id of a long name (#2248) > stays as sent when an element holds the untruncated id itself",
+      "name": "the untruncated id of a long name (#2248) > stays as sent when an element holds the untruncated id itself",
       "origin": {
         "by": "agent"
       }

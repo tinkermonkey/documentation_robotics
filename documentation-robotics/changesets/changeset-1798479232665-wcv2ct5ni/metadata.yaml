@@ -4,8 +4,8 @@ description: |-
   A staged edit reads back as written: one entry per element and one revision in every tool (#2248, #2319, #2323, #2343).
 
   **In scope:**
-  - The untruncated id of a name too long for an id is read as the stored id by every MCP tool, and `model_add` answers the map from requested name to stored id (#2248).
-  - Staged updates an older version stacked are folded on the next update; plan change counts are of distinct elements and links (#2319).
+  - The untruncated id of a name too long for an id is read as the stored id by every MCP tool, and `model_add` answers `shortenedIds`, each such name with its id (#2248).
+  - Staged updates an older version stacked are folded on the next update; plan change counts are of distinct elements and links, with `stagedEntries` where there are more (#2319).
   - `changeset_show` reports the same revision as `changeset_brief` (#2323).
   - Placing a workflow step does not stage a `flows-to` that would contradict a neighbour's accepted gap, and says how to add it (#2343).
 
