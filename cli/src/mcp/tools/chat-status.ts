@@ -35,5 +35,6 @@ export const chatStatusTool: McpToolDefinition<typeof inputSchema> = {
   name: "chat_status",
   description: "Report which AI coding agents (Claude Code, GitHub Copilot) are installed and available.",
   inputSchema,
+  writes: () => false,
   handler: chatStatusHandler,
 };

@@ -179,6 +179,7 @@ export const changesetImpactTool: McpToolDefinition<typeof impactInputSchema> = 
     "not walked through unless expandHubs is set. A plan that stages no change has nothing to walk: the answer says so " +
     "(emptyPlan) and names the check, codebase_extract with since=<the PR's base>.",
   inputSchema: impactInputSchema,
+  writes: () => false,
   handler: changesetImpactHandler,
 };
 
@@ -555,6 +556,7 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "where 0 cards means the change adds nothing to the model that extraction can read (the files scope.notRead names are yours to read in the diff). " +
     "milestone (one or several) narrows the sections to the changed elements scheduled for it and what the plan has that realizes, serves or composes them.",
   inputSchema: briefInputSchema,
+  writes: () => false,
   handler: changesetBriefHandler,
 };
 
@@ -857,5 +859,6 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "and detail: \"full\" lists every compared plan. " +
     "Default: every staged plan here and in the project's other checkouts (the plans changeset_create counts as siblingPlans and project_status lists with list: \"siblingPlans\", landed ones left out and listed); changesets names some, by id or name, from any checkout (inOtherCheckouts says where each lives).",
   inputSchema: overlapsInputSchema,
+  writes: () => false,
   handler: changesetOverlapsHandler,
 };

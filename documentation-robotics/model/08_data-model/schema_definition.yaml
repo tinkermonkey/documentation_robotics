@@ -1645,6 +1645,10 @@ data-model.schemadefinition.status-list:
       - landedSince
       - changedSinceIndex
       - uncommittedEdits
+      - otherCheckouts
+      - siblingPlans
+      - siblingPlansNotRead
+      - recordedNotInModel
   source_reference:
     provenance: extracted
     locations:
@@ -1652,8 +1656,8 @@ data-model.schemadefinition.status-list:
         symbol: StatusList
   metadata:
     created_at: 2026-11-20T16:49:54.902Z
-    updated_at: 2026-11-20T16:49:54.902Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 2
 data-model.schemadefinition.stop-outcome:
   id: 7b41bba2-b9a8-44e7-855d-541c159ef1da
   path: data-model.schemadefinition.stop-outcome

@@ -440,5 +440,6 @@ export const modelSearchTool: McpToolDefinition<typeof inputSchema> = {
     `leave layers and types out. Compact entries, ${SEARCH_LIMITS.compact} a page (limit, offset): count is the true ` +
     "total, milestone (one or several) lists the elements scheduled for it and what realizes, serves or composes them (scopeVia says why each is in), byLayer counts every match by layer and type when there is more than one page, and more names the next call.",
   inputSchema,
+  writes: () => false,
   handler: modelSearchHandler,
 };

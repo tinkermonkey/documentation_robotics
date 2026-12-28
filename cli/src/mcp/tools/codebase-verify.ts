@@ -931,5 +931,6 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "says is not an element is listed under ignored with the rule, and rules says how many rules were read and applied. It doesn't check other layers. Needs an index: with none, while a run is in flight, or when the index is stale as a whole (no git HEAD, another analyzer's), it says so and names the codebase_index call. " +
     "An index stale in only some source files still answers: what the graph holds of those files is left out of the comparison (staleIndex names them and counts what each layer held out), the model's elements in them are listed under not_checked (kind staleIndex, never missing or drift) with the exact codebase_index call that refreshes it, and everything else is compared as always. Read-only.",
   inputSchema,
+  writes: () => false,
   handler: codebaseVerifyHandler,
 };

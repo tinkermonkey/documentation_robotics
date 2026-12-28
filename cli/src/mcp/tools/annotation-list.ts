@@ -35,5 +35,6 @@ export const annotationListTool: McpToolDefinition<typeof inputSchema> = {
   description:
     "List annotations on model elements, optionally filtered to a single element. The active (or named) changeset's staged annotations are listed with the base's, each marked `staged`.",
   inputSchema,
+  writes: () => false,
   handler: annotationListHandler,
 };

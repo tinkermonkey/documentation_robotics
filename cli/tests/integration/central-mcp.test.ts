@@ -217,6 +217,20 @@ describe("MCP on the central process", () => {
     const info = await call(plain, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "main"]);
     expect(info.warning).toBeUndefined();
+    expect(info.note).toContain(`Read ${alpha}, the DR process's default`);
+    // It did not choose that checkout, so a write there names it (#2341).
+    const refused = await plain.client.callTool({ name: "changeset_create", arguments: { name: "stray" } });
+    expect(refused.isError).toBe(true);
+    expect(JSON.stringify(refused.content)).toContain(`rootPath ${alpha}: `);
+    expect(JSON.stringify(await call(plain, "changeset_list"))).not.toContain("stray");
+  }, 30_000);
+
+  it("refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)", async () => {
+    const session = await connect({ bridged: true, cwd: alpha, roots: [feature] });
+    const refused = await session.client.callTool({ name: "changeset_create", arguments: { name: "roots-plan" } });
+    expect(refused.isError).toBe(true);
+    expect(JSON.stringify(refused.content)).toContain(`rootPath ${feature}: worktree feature of alpha`);
+    expect((await call(session, "changeset_create", { name: "roots-plan", rootPath: feature })).checkout).toBe("feature");
   }, 30_000);
 
   it("serves the client's roots over the working directory, and says in one line which checkout it used (#1584, #1868)", async () => {

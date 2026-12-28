@@ -3809,12 +3809,22 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.not-in-model-text
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
   target: application.applicationfunction.plan-covered-files
   predicate: assigned-to
   layer: application
   category: structural
 - source: application.applicationcomponent.dr-model-check
   target: application.applicationfunction.reconcile-baseline
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationfunction.recorded-changes
   predicate: assigned-to
   layer: application
   category: structural
@@ -3830,11 +3840,6 @@
   category: structural
 - source: application.applicationcomponent.dr-model-check
   target: application.applicationfunction.stamp-commit
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.dr-model-check
-  target: application.applicationfunction.version-only-change
   predicate: assigned-to
   layer: application
   category: structural
@@ -4506,6 +4511,11 @@
   category: structural
 - source: application.applicationcomponent.mcp-session-root
   target: application.applicationfunction.describe-checkout
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-session-root
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: assigned-to
   layer: application
   category: structural
@@ -13402,6 +13412,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changed-file-leads
+  target: application.applicationfunction.model-elements
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changed-file-leads
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
@@ -15863,6 +15878,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: data-model.objectschema.recorded-not-in-model-section
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: data-model.objectschema.status-context
   predicate: accesses
   layer: application
@@ -15885,17 +15906,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.count-drift-commits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.drift-baseline-candidates
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
-  target: application.applicationfunction.drift-commits
+  target: application.applicationfunction.drift-log-args
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
-  target: application.applicationfunction.drift-log-args
+  target: application.applicationfunction.files-not-credited
   predicate: depends-on
   layer: application
   category: structural
@@ -15920,12 +15946,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
-  target: application.applicationfunction.parse-drift-log
+  target: application.applicationfunction.model-index
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
-  target: application.applicationfunction.reconciled-through
+  target: application.applicationfunction.parse-drift-log
   predicate: depends-on
   layer: application
   category: structural
@@ -15935,12 +15961,27 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.uncommitted-version-bump
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.verified-plan-coverage
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.version-only-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
   target: application.applicationfunction.whole-file-none-rules
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-code-drift
+  target: application.applicationfunction.without-version-bumps
   predicate: depends-on
   layer: application
   category: structural
@@ -18168,6 +18209,28 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.count-drift-commits
+  target: data-model.objectschema.drift-commit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-drift-commits
+  target: application.applicationfunction.drift-commits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-drift-commits
+  target: application.applicationfunction.reconciled-through
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-drift-commits
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.count-dropped-relationships
   target: data-model.objectschema.dropped-relationship-count
   predicate: accesses
@@ -18291,6 +18354,57 @@
   target: application.applicationfunction.create-percentage
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: data-model.objectschema.model-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: data-model.objectschema.plan-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: data-model.objectschema.plan-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: data-model.objectschema.records-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: application.applicationfunction.elements-not-in-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: application.applicationfunction.files-not-credited
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: application.applicationfunction.plan-covers
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.covered-by-records
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.covers-corpora
   target: data-model.objectschema.experiment-configuration
@@ -19876,6 +19990,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.disagreement-note
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.disagreement-note
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.discover-checkouts
   target: data-model.objectschema.checkout
   predicate: accesses
@@ -20810,6 +20936,56 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: data-model.objectschema.model-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: data-model.objectschema.plan-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: data-model.objectschema.recorded-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: data-model.objectschema.recorded-not-in-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: application.applicationfunction.has-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: application.applicationfunction.index-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: application.applicationfunction.locations-at
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: application.applicationfunction.taken-out
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-not-in-model
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.elements-without-recorded-base
   target: application.applicationfunction.changeset-graph-resolve
@@ -22222,6 +22398,18 @@
   category: structural
 - source: application.applicationfunction.files-changed-since
   target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.files-not-credited
+  target: data-model.objectschema.recorded-not-in-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.files-not-credited
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -23931,6 +24119,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.git-checkout-top
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.gold-cards
   target: application.applicationfunction.ranking-points
   predicate: depends-on
@@ -25040,6 +25234,18 @@
   category: structural
 - source: application.applicationfunction.index-holds-no-code
   target: data-model.objectschema.index-meta
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-model
+  target: data-model.objectschema.model-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-model
+  target: data-model.objectschema.recorded-element
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -27907,6 +28113,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.locations-at
+  target: application.applicationfunction.yaml-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.locations-at
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.log-debug
   target: application.applicationfunction.is-debug
   predicate: depends-on
@@ -28323,6 +28540,60 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.known-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.session-checkout-resolver
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.describe-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.find-project-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.git-checkout-top
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.mcp-session-root-checkouts-under
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.nearest-checkouts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.served-root-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.mcp-session-root-conflicting-roots
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -28367,12 +28638,27 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.changeset-only-refusal
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.current-mcp-session
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.deferred-input-schema
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.disagreement-note
   predicate: depends-on
   layer: application
   category: structural
@@ -28393,6 +28679,11 @@
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.mcp-session-registration-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: depends-on
   layer: application
   category: structural
@@ -28427,6 +28718,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.when-project-root-settled
   predicate: depends-on
   layer: application
@@ -28441,8 +28737,24 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.measure-drift
-  target: application.applicationfunction.drift-commits
+  target: application.applicationfunction.count-drift-commits
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.drift-log-args
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.parse-drift-log
   predicate: depends-on
   layer: application
   category: structural
@@ -28453,6 +28765,16 @@
   category: structural
 - source: application.applicationfunction.measure-drift
   target: application.applicationfunction.reconcile-baseline
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.version-only-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.measure-drift
+  target: application.applicationfunction.without-version-bumps
   predicate: depends-on
   layer: application
   category: structural
@@ -29272,6 +29594,11 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.model-elements
+  target: application.applicationfunction.yaml-locations
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.model-get-base-layer
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
@@ -29330,6 +29657,17 @@
 - source: application.applicationfunction.model-get-layer
   target: application.applicationservice.model-update-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-index
+  target: data-model.objectschema.model-index
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.model-index
+  target: application.applicationfunction.index-model
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.model-init
@@ -31272,6 +31610,35 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.not-in-model-sentence
+  target: data-model.objectschema.recorded-not-in-model-section
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-in-model-sentence
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-in-model-sentence
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.not-in-model-text
+  target: data-model.objectschema.recorded-not-in-model
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-in-model-text
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.not-installed-error
   target: data-model.schemadefinition.error-category
   predicate: accesses
@@ -32414,7 +32781,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.pick-baseline
-  target: application.applicationfunction.baseline-candidates
+  target: application.applicationfunction.drift-baseline-candidates
   predicate: depends-on
   layer: application
   category: structural
@@ -32590,7 +32957,49 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-covered-files
+  target: data-model.objectschema.plan-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: data-model.objectschema.records-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.covered-by-records
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
   target: application.applicationfunction.first-landed
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.index-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.landing-log-args
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.model-elements
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.parse-drift-log
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-covered-files
+  target: application.applicationfunction.recorded-changes
   predicate: depends-on
   layer: application
   category: structural
@@ -35867,6 +36276,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.reconcile-call
+  target: application.applicationfunction.not-in-model-sentence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.reconcile-call
   target: application.applicationfunction.project-status
   predicate: depends-on
   layer: application
@@ -36059,6 +36473,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.recorded-changes
+  target: application.applicationfunction.yaml-locations
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.recorded-purpose
   target: data-model.objectschema.extraction-purpose-decision
@@ -38907,7 +39326,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-check
-  target: application.applicationfunction.version-only-change
+  target: application.applicationfunction.version-only-files
   predicate: depends-on
   layer: application
   category: structural
@@ -44818,6 +45237,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.suggest-next-step
+  target: application.applicationfunction.not-in-model-sentence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggest-next-step
   target: application.applicationfunction.project-status
   predicate: depends-on
   layer: application
@@ -45463,6 +45887,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.taken-out
+  target: motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.telemetry-middleware
   target: data-model.objectschema.checkout-ref
@@ -46335,6 +46765,22 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.uncommitted-version-bump
+  target: application.applicationfunction.is-versioned-manifest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.uncommitted-version-bump
+  target: application.applicationfunction.only-version-differs
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.uncommitted-version-bump
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.undecided-section
   target: data-model.objectschema.card-page
   predicate: accesses
@@ -46416,6 +46862,24 @@
   target: application.applicationfunction.load-dependency-chain
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.unreferenced-elements
   target: data-model.objectschema.changeset-brief
@@ -47248,10 +47712,27 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verified-plan-coverage
-  target: data-model.objectschema.plan-coverage
+  target: data-model.objectschema.model-index
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: data-model.objectschema.plan-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: data-model.objectschema.records-coverage
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verified-plan-coverage
+  target: application.applicationfunction.covered-by-records
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.verified-plan-coverage
   target: application.applicationfunction.first-landed
@@ -47270,11 +47751,6 @@
   category: structural
 - source: application.applicationfunction.verified-plan-coverage
   target: application.applicationfunction.parse-drift-log
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.verified-plan-coverage
-  target: application.applicationfunction.plan-covers
   predicate: depends-on
   layer: application
   category: structural
@@ -48158,7 +48634,40 @@
   layer: application
   category: structural
 - source: application.applicationfunction.version-only-change
+  target: application.applicationfunction.is-versioned-manifest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.version-only-change
+  target: application.applicationfunction.only-version-differs
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.version-only-change
   target: motivation.requirement.a-code-change-carries-its-model-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.version-only-change
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.version-only-files
+  target: application.applicationfunction.version-only-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.version-only-files
+  target: motivation.requirement.a-code-change-carries-its-model-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.version-only-files
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -49017,6 +49526,28 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.without-version-bumps
+  target: data-model.objectschema.drift-commit
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.without-version-bumps
+  target: application.applicationfunction.is-versioned-manifest
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.without-version-bumps
+  target: application.applicationfunction.version-only-files
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.without-version-bumps
+  target: motivation.requirement.drift-counts-only-what-is-unreconciled
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.would-orphan
   target: application.dataobject.layer
   predicate: accesses
@@ -49422,6 +49953,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.yaml-locations
+  target: application.applicationfunction.yaml-scalar
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationinterface.central-server-http-api
   target: application.applicationservice.viewer-api
@@ -52385,6 +52921,11 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.checkout-disagreement
+  target: data-model.objectschema.known-checkout
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.codebase-extract-args
   target: data-model.objectschema.link-filter
   predicate: references
@@ -53079,6 +53620,11 @@
   category: structural
 - source: motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out
   target: motivation.principle.no-unseen-limits
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  target: motivation.goal.one-dr-per-user
   predicate: realizes
   layer: motivation
   category: structural
@@ -54199,6 +54745,12 @@
   category: structural
 - source: product.feature.mcp-server
   target: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.mcp-server
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -56847,6 +57399,90 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb
+  target: application.applicationfunction.mcp-tool-registry-register-all
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b
   target: application.applicationfunction.plan-relationships
   predicate: tests
@@ -57687,6 +58323,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
+  target: application.applicationfunction.recorded-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5
   target: application.applicationfunction.argument-refusal
   predicate: tests
@@ -57743,6 +58385,24 @@
   category: structural
 - source: testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit-still-wants-the-check-for-the-edit-2285
   target: application.applicationfunction.run-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6
+  target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6
+  target: application.applicationfunction.version-only-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6
+  target: application.applicationfunction.without-version-bumps
   predicate: tests
   layer: testing
   targetLayer: application
@@ -58301,6 +58961,12 @@
   category: structural
 - source: testing.testcasesketch.a-staged-relationship-that-names-an-end-by-an-id-only-the-removed-element-could-resolve-is-an-7d38a510
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
+  target: application.applicationfunction.measure-drift
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89505,42 +90171,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.changeset-graph-build
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.clear-model-cache
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.load-extraction-coverage
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.verify-layers
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationservice.model-add-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
   target: application.applicationfunction.verify-layers
   predicate: tests
@@ -89614,6 +90244,42 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-not-checked-with-why-676f8f92
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.changeset-graph-build
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.clear-model-cache
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.load-extraction-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
@@ -89999,6 +90665,12 @@
   category: structural
 - source: testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002
   target: application.applicationcomponent.dr-model-check
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.leads-elements-sourced-to-a-changed-file-the-pr-leaves-alone-and-changed-files-no-element-35fe2002
+  target: application.applicationfunction.model-elements
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91372,7 +92044,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
   target: application.applicationfunction.encode-session-env
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.unnamed-checkout-refusal
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91433,6 +92123,12 @@
   category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99
   target: application.applicationcomponent.central-mcp-endpoint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613
+  target: application.applicationfunction.unnamed-checkout-refusal
   predicate: tests
   layer: testing
   targetLayer: application
@@ -94113,44 +94809,38 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.drift-commits
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.covered-by-records
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.drift-log-args
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.elements-not-in-model
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.first-landed
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.measure-drift
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.landing-log-args
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.model-index
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.parse-drift-log
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.plan-covered-files
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.plan-covers
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
-  target: application.applicationfunction.reconciled-through
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
+  target: application.applicationfunction.verified-plan-coverage
   predicate: tests
   layer: testing
   targetLayer: application
@@ -94168,13 +94858,73 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2
+  target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2
   target: application.applicationfunction.parse-drift-log
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2
+  target: application.applicationfunction.plan-covered-files
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2
   target: application.applicationfunction.verified-plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54
+  target: application.applicationfunction.plan-covered-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54
+  target: application.applicationfunction.taken-out
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54
+  target: application.applicationfunction.verified-plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  target: application.applicationfunction.drift-commits
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  target: application.applicationfunction.first-landed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  target: application.applicationfunction.parse-drift-log
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  target: application.applicationfunction.plan-covers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  target: application.applicationfunction.reconciled-through
   predicate: tests
   layer: testing
   targetLayer: application
@@ -94191,14 +94941,80 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202
   target: application.applicationfunction.drift-baseline-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02
+  target: application.applicationfunction.parse-drift-log
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02
+  target: application.applicationfunction.without-version-bumps
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-uses-the-same-commit-limit-and-project-c70b0a0c
   target: application.applicationfunction.is-large-commit-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
+  target: application.applicationfunction.elements-not-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
+  target: application.applicationfunction.has-symbol
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470
+  target: application.applicationfunction.elements-not-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470
+  target: application.applicationfunction.index-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470
+  target: application.applicationfunction.locations-at
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663
+  target: application.applicationfunction.yaml-locations
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0
+  target: application.applicationfunction.elements-not-in-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0
+  target: application.applicationfunction.files-not-credited
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0
+  target: application.applicationfunction.index-model
   predicate: tests
   layer: testing
   targetLayer: application
@@ -96585,6 +97401,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2
+  target: application.applicationfunction.collect-code-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2
+  target: application.applicationfunction.uncommitted-version-bump
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-49e202f8
   target: application.applicationfunction.collect-code-drift
   predicate: tests
@@ -96593,6 +97421,18 @@
   category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-5c6966d7
   target: application.applicationfunction.collect-code-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc
+  target: application.applicationfunction.collect-code-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc
+  target: application.applicationfunction.not-in-model-sentence
   predicate: tests
   layer: testing
   targetLayer: application
@@ -102303,7 +103143,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8
+- source: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16
   target: application.applicationfunction.create-dr-mcp-server
   predicate: tests
   layer: testing
@@ -105653,6 +106493,12 @@
   category: structural
 - source: testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-when-ensure-central-server-answers-with-the-same-bd91e64f
   target: application.applicationcomponent.mcp-stdio-bridge
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623
+  target: application.applicationfunction.not-in-model-text
   predicate: tests
   layer: testing
   targetLayer: application
@@ -112385,6 +113231,18 @@
   category: structural
 - source: testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b
+  target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool
+  target: application.applicationfunction.registered-tools
   predicate: tests
   layer: testing
   targetLayer: application

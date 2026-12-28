@@ -58,5 +58,6 @@ export const annotationUpdateTool: McpToolDefinition<typeof inputSchema> = {
   name: "annotation_update",
   description: "Partially update an annotation's content, tags, or resolved state. An update to a staged annotation stays staged in its changeset; an annotation that is in the base model (made before the changeset, or with none active) is updated in the base even while a changeset is active, and the result says so.",
   inputSchema,
+  writes: () => true,
   handler: annotationUpdateHandler,
 };

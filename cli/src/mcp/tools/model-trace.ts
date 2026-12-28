@@ -539,5 +539,6 @@ export const modelTraceTool: McpToolDefinition<typeof inputSchema> = {
     "predicates the count of each side's direct relationships per predicate, summary the count of each side by layer and type, " +
     `and more the call for the next page; detail: "full" returns ${TRACE_LIST_LIMIT} ids a page. page.nextOffset is present when one list has more.`,
   inputSchema,
+  writes: () => false,
   handler: modelTraceHandler,
 };
