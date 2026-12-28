@@ -3415,7 +3415,11 @@ export async function verifyChangesetInModel(
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
-      if (behind) recordBehindNote = recordBehindText(behind, undefined, { changeset: asBuilt.name, plan: options.planned.name });
+      if (behind) recordBehindNote = recordBehindText(behind, undefined, {
+          ...(asBuilt.status === "staged" ? { changeset: asBuilt.name } : {}),
+          // A landed plan is not one a run can be compared with.
+          ...(options.planned.status === "staged" ? { plan: options.planned.name } : {}),
+        });
       if (record.summaryOf) {
         notes.push(
           `This checkout has no extraction record of the as-built changeset; its committed summary stands in for it (extracted at ` +

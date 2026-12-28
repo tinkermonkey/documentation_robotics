@@ -337,6 +337,54 @@ describe("a new decision on a check-again card", () => {
     expect((await record(id)).staged.find((s: any) => s.id === SKETCH).attributes.status).toBe("approved");
   }, SLOW);
 
+  /** An element staged for two symbols, both changed since. */
+  const shared = async () => {
+    const first = await run({ decide: [SERVICE] });
+    await run({ decide: [{ card: "Helpers", as: "application.applicationservice", element: OWNER_SERVICE, reason: "part of it" }] });
+    for (const n of ["OwnerService", "Helpers"]) node(n).source += "\n// more";
+    await commitCode();
+    await run();
+    return first.changeset.id as string;
+  };
+  const PET = "application.applicationservice.pet-service";
+  const locationsOf = async (id: string, element: string) => ((await (await manager()).load(id))!.changes as any[]).find((c) => c.elementId === element).after.source_reference.locations.map((l: any) => l.symbol);
+
+  it("that renames an element of two symbols keeps the other one's card", async () => {
+    const id = await shared();
+    const renamed = await run({ decide: [{ ...SERVICE, name: "Pet Service" }] });
+    expect(cardOf(renamed, "Helpers").checkAgain.decided).toBe(PET);
+    expect(cardOf(await run(), "Helpers").checkAgain.decided).toBe(PET);
+    expect((await record(id)).staged.map((s: any) => s.id)).toEqual([PET, PET]);
+  }, SLOW);
+
+  it("that renames an element of two symbols takes the other's decision too", async () => {
+    const id = await shared();
+    const answer = await run({ decide: [{ ...SERVICE, name: "Pet Service" }, { card: "Helpers", as: "none", reason: "no" }] });
+    expect(answer.decide.counts).toEqual({ applied: 2 });
+    expect(await locationsOf(id, PET)).toEqual(["OwnerService"]);
+    expect(cardOf(await run(), "Helpers")).toBeUndefined();
+  }, SLOW);
+
+  it("takes a name that gives the same id", async () => {
+    const id = await changedSince("OwnerService", [SERVICE]);
+    await run({ decide: [{ ...SERVICE, name: "Owner Service" }] });
+    expect(((await (await manager()).load(id))!.changes as any[]).find((c) => c.elementId === OWNER_SERVICE).after.name).toBe("Owner Service");
+    expect((await record(id)).staged[0].name).toBe("Owner Service");
+  }, SLOW);
+
+  it("that makes nothing, as another element names the symbol, leaves the element", async () => {
+    const first = await run({ decide: [ENTITY] });
+    ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
+    ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "Owners", attributes: { serviceType: "synchronous" }, sourceFile: OWNER_FILE, sourceSymbol: "Owner", sourceProvenance: "manual", rootPath: root } as any));
+    node("Owner").source += "\n// more";
+    await commitCode();
+    await run();
+    const answer = await run({ decide: [{ card: "Owner", as: "application.applicationcomponent", attributes: { type: "internal" }, reason: "a component" }] });
+    expect(answer.carried.replaced).toBeUndefined();
+    expect(cardOf(answer, "Owner").reason).toContain("application.applicationservice.owners names this symbol too");
+    expect(await stagedIds(first.changeset.id)).toContain(SCHEMA);
+  }, SLOW);
+
   it("names the links that went with the element it replaces", async () => {
     const first = await run({ decide: [ENTITY, SERVICE] });
     ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));

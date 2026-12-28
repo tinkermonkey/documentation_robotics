@@ -5644,7 +5644,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const keptAsStaged = new Map(notReplaced.map((n) => [n.cardId, n]));
         let undecided = !keptAsStaged.size ? hinted : hinted.map((c) => {
           const n = keptAsStaged.get(c.cardId);
-          return n ? { ...c, reason: `${c.reason} This call's decision was not taken: ${n.errors.join("; ") || "this run does not cover its layer"}.` } : c;
+          return n ? { ...c, reason: `${c.reason} This call's decision was not taken: ${n.errors.join("; ") || (n.heldBy ? `${n.heldBy} names this symbol too, so no element of another type was made for it: unstage or retype that one first` : "this run does not cover its layer")}.` } : c;
         });
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).

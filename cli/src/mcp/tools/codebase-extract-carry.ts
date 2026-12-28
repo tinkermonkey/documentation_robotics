@@ -316,6 +316,10 @@ export function settleCarried(
 ): StagedBySymbol[] {
   const gone = new Set<StagedBySymbol>();
   const settled = new Map<StagedBySymbol, StagedBySymbol>();
+  /** The elements said again, with the name the decision gives; renamed last, as one can stand for other symbols too. */
+  const again: Array<{ st: StagedBySymbol; rule: string; element: GraphElement; name?: string }> = [];
+  /** The ids this call's names give, each to one element. */
+  const claimed = new Map<string, string>();
   for (const s of decided) {
     const t = s.tier0;
     // A rule of DR's own only suggests: it settles nothing.
@@ -326,20 +330,16 @@ export function settleCarried(
     const same = saysTheSame(t, carried.checkAgain.get(key)!, graph);
     if (!callRules.has(t.rule) && !same) continue;
     const element = graph.getElement(st.id)!;
-    const name = t.kind === "decide" ? t.name : undefined;
-    const id = same && name && name !== element.name ? extractedElementId(element.layer, element.type, name) : st.id;
-    if (same && (id === st.id || !graph.getElement(id))) {
+    const name = t.kind === "decide" && t.name && t.name !== element.name ? t.name : undefined;
+    const id = same && name ? extractedElementId(element.layer, element.type, name) : st.id;
+    if (same && (id === st.id || (!graph.getElement(id) && (claimed.get(id) ?? st.id) === st.id))) {
+      claimed.set(id, st.id);
       const sent = callRules.has(t.rule) && t.kind === "decide" ? t.attributes : undefined;
       if (sent) edits.setAttributes(st.id, sent);
       // The record says what the decision gave too, or a verify would read it as edited by hand.
       const given = sent ? { attributes: { ...st.attributes, ...sent }, ...(st.defaulted ? { defaulted: st.defaulted.filter((k) => !(k in sent)) } : {}) } : {};
-      const to = { ...st, ...given, id, code: s.code, ...(id === st.id ? {} : { name }) };
-      if (id !== st.id) {
-        edits.follow(st.id, st, { file: st.file!, symbol: st.symbol, id, name });
-        done.renamed.push({ from: { id: st.id, file: st.file, symbol: st.symbol }, to: { id, file: st.file, symbol: st.symbol } });
-      }
-      settled.set(st, to);
-      done.confirmed.push({ id, rule: t.rule.replace(PROJECT_RULE_PREFIX, "") });
+      settled.set(st, { ...st, ...given, code: s.code });
+      again.push({ st, rule: t.rule.replace(PROJECT_RULE_PREFIX, ""), element, ...(name ? { name } : {}) });
     } else {
       const { links, element: left } = edits.detach(st.id, st.file, st.symbol);
       gone.add(st);
@@ -355,6 +355,28 @@ export function settleCarried(
     carried.checkAgain.delete(key);
     carried.stagedAgain.delete(key);
   }
+  /** Where each renamed element is now, by the id it had. */
+  const now = new Map<string, string>();
+  for (const { st, element, name } of again) {
+    if (!name) continue;
+    const from = now.get(st.id) ?? st.id;
+    const id = extractedElementId(element.layer, element.type, name);
+    edits.follow(from, st, { file: st.file!, symbol: st.symbol, id, name });
+    // Every symbol the element stands for goes with it, decided in this call or still to check.
+    for (const other of staged) if (other.id === st.id && !gone.has(other)) settled.set(other, { ...(settled.get(other) ?? other), id, name });
+    if (id === from) continue;
+    now.set(st.id, id);
+    const row = done.renamed.find((r) => r.from.id === st.id && r.to.id === from);
+    if (row) row.to = { ...row.to, id };
+    else done.renamed.push({ from: { id: st.id, file: st.file, symbol: st.symbol }, to: { id, file: st.file, symbol: st.symbol } });
+  }
+  for (const [key, st] of carried.stagedAgain) {
+    const to = settled.get(st);
+    if (!to) continue;
+    carried.stagedAgain.set(key, to);
+    carried.checkAgain.set(key, { ...carried.checkAgain.get(key)!, decided: to.id });
+  }
+  for (const { st, rule } of again) done.confirmed.push({ id: now.get(st.id) ?? st.id, rule });
   return staged.filter((st) => !gone.has(st)).map((st) => settled.get(st) ?? st);
 }
 
@@ -412,6 +434,8 @@ export interface NotReplaced {
   errors: string[];
   /** Of those, the attribute values the agent sent that are refused. */
   sent: string[];
+  /** The other element that names the symbol already, so the decision made none. */
+  heldBy?: string;
 }
 
 /** Why planned adds can't be staged, by id: only those that can't. */
@@ -421,7 +445,7 @@ type RefusedAdds = (adds: PlannedElement[]) => Promise<ReadonlyMap<string, { err
 export async function replacedByNothing(
   done: CarriedEdits,
   symbols: readonly ExtractedSymbol[],
-  plan: Pick<ElementPlan, "adds" | "elementOf">,
+  plan: Pick<ElementPlan, "adds" | "elementOf" | "retyped">,
   refused: RefusedAdds
 ): Promise<NotReplaced[]> {
   const keys = new Set(done.replaced.map((r) => decisionKey(r.file, r.symbol)));
@@ -433,8 +457,10 @@ export async function replacedByNothing(
   });
   const why = await refused(decided.flatMap((d) => (d.add ? [d.add] : [])));
   return decided.flatMap(({ key, cardId, rule, id, add }) => {
-    // One the model has already is that element now.
-    if (id && !add) return [];
+    if (id && !add) {
+      // One the model has already is that element now, unless it is of another type: then nothing was made of the decision.
+      return plan.retyped.some((r) => r.id === id && decisionKey(r.file, r.symbol) === key) ? [{ key, cardId, rule, errors: [], sent: [], heldBy: id }] : [];
+    }
     const { errors, sent } = add ? (why.get(add.id) ?? { errors: [], sent: [] }) : { errors: [], sent: [] };
     return add && !errors.length ? [] : [{ key, cardId, rule, errors, sent }];
   });

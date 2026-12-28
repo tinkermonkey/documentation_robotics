@@ -701,6 +701,14 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     const afterRebase = await verify();
     expect(afterRebase.notes[0]).toContain(`(base ${mainBase.slice(0, 7)})`);
     expect(afterRebase.notes[0]).toContain(`(base ${newMain.slice(0, 7)})`);
+
+    // Once the plan has landed, no run can be compared with it, so the call leaves it out.
+    const landed = await manager();
+    await landed.manager.commit(landed.model, plan.id, { validate: true });
+    clearModelCache();
+    const afterLanding = (await verify()).notes.join("\n");
+    expect(afterLanding).toContain("run codebase_extract again");
+    expect(afterLanding).not.toContain('plan: "reword"');
   }, 120_000);
 
   it("never gives a clean match that rests on a by-name element (#1226 review)", async () => {

@@ -350,7 +350,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
               : d.decision.kind === "suggestion" && !takesSuggestion(d.card.cardId)
               ? `${d.card.symbol} carries no single suggestion to take: decide it with a layer.type, or none`
               : stillUndecided.has(d.card.cardId)
-              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)}) but this item did not decide it: the type is in a layer this run does not cover, or the range did not change it. ` +
+              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)}) but this item did not decide it: the type is in a layer this run does not cover, another element names its code, or the range did not change it. ` +
                 "Run without layers (or with its layer), or leave since out, and send the item again"
               : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
             ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
