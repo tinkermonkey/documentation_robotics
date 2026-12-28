@@ -17356,6 +17356,23 @@ application.applicationfunction.git-head-at:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.git-ignored-among:
+  id: 1dfb7b88-99bc-4647-8c44-2e0474d1dda1
+  path: application.applicationfunction.git-ignored-among
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitIgnoredAmong
+  description: "Which of these untracked paths git status won't show after a run that installs the spec reference and applies the given gitignore choice: what the rule it writes ignores (keep-tracked re-includes some, which other rules can still ignore) and what git already ignores. A linked .dr/ hides everything; a linked .dr/spec is replaced by the install."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: gitIgnoredAmong
+  metadata:
+    created_at: 2026-12-28T20:10:39.827Z
+    updated_at: 2026-12-28T20:10:39.827Z
+    version: 1
 application.applicationfunction.git-last-change:
   id: af401d88-32b9-48bb-8915-b036e4d522bc
   path: application.applicationfunction.git-last-change
@@ -17389,6 +17406,23 @@ application.applicationfunction.git-origin-url:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.git-tracked-dot-dr-files:
+  id: ab218e2a-7a5e-4a68-b429-9ffb46b4f192
+  path: application.applicationfunction.git-tracked-dot-dr-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitTrackedDotDrFiles
+  description: The files git tracks under a project's .dr/; none outside a git work tree. Where git refuses to read a repository that is there, it fails rather than answering none.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: gitTrackedDotDrFiles
+  metadata:
+    created_at: 2026-12-28T19:08:48.225Z
+    updated_at: 2026-12-28T19:08:48.225Z
     version: 1
 application.applicationfunction.git-with-timeout:
   id: fdcc75d8-a68c-4db4-9b12-061d95010191
@@ -19065,6 +19099,23 @@ application.applicationfunction.intent-fields:
   metadata:
     created_at: 2026-11-25T16:29:36.404Z
     updated_at: 2026-11-25T16:29:36.404Z
+    version: 1
+application.applicationfunction.interface-change-line:
+  id: 7ec2cedb-d6c7-4671-a479-7904aba56296
+  path: application.applicationfunction.interface-change-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: interfaceChangeLine
+  description: "One application interface the 0.16.0 step changes or leaves for review, as a line of the terminal plan or report: what it writes and what to check."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/migration-registry.ts
+        symbol: interfaceChangeLine
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
     version: 1
 application.applicationfunction.interpret-block:
   id: 70d8f6d2-6a84-4688-b94a-2793c47f44db
@@ -21138,7 +21189,7 @@ application.applicationfunction.legacy-marker-report:
   type: applicationfunction
   layer_id: application
   name: legacyMarkerReport
-  description: "project_upgrade's legacyMarker: the old active-changeset marker named, with what applying does, in a preview; removed by an apply (not with modelOnly), with the changeset it moved to .dr/."
+  description: "project_upgrade's legacyMarker: the old active-changeset marker named, with what applying does, in a preview; removed by an apply, with the changeset it moved to .dr/. modelOnly neither names it in a preview nor removes it."
   source_reference:
     provenance: manual
     locations:
@@ -21146,8 +21197,8 @@ application.applicationfunction.legacy-marker-report:
         symbol: legacyMarkerReport
   metadata:
     created_at: 2026-11-25T17:12:51.188Z
-    updated_at: 2026-11-25T17:12:51.188Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 application.applicationfunction.legacy-viewer-reason:
   id: 9f7db7c2-21e1-43de-85a1-a3918554c183
   path: application.applicationfunction.legacy-viewer-reason
@@ -23031,7 +23082,7 @@ application.applicationfunction.migrate-interface:
   type: applicationfunction
   layer_id: application
   name: migrateInterface
-  description: "One application interface as spec 0.16.0 has it: REST and HTTPS become HTTP, every interface with a protocol gets an interfaceType, and where an HTTP-family interface's name or description plainly says MCP, GraphQL or gRPC the protocol is that one, reported for a person to check. Defaulted and read values are flagged, never hidden."
+  description: "One application interface as spec 0.16.0 has it: REST and HTTPS become HTTP, and a protocol that says the kind of channel sets interfaceType (api, or message-channel for a broker's). HTTP, HTTPS and REST don't say it, so an interface with one of those and no interfaceType keeps none and is flagged for review. Where a REST or HTTPS interface's name or description plainly says MCP, GraphQL or gRPC the protocol is that one, reported for a person to check. An interfaceType already set is kept; an empty one on an interface left for review is removed."
   source_reference:
     provenance: extracted
     locations:
@@ -23039,8 +23090,8 @@ application.applicationfunction.migrate-interface:
         symbol: migrateInterface
   metadata:
     created_at: 2026-12-03T17:55:39.961Z
-    updated_at: 2026-12-03T17:55:39.961Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.096Z
+    version: 2
 application.applicationfunction.migrate-interface-protocols:
   id: fe283f2c-771f-493f-bae3-539f9db74beb
   path: application.applicationfunction.migrate-interface-protocols
@@ -23048,7 +23099,7 @@ application.applicationfunction.migrate-interface-protocols:
   type: applicationfunction
   layer_id: application
   name: migrateInterfaceProtocols
-  description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migrateInterface, and updates the loaded model to match. With dryRun it only lists what it would write. Returns the files written, the interfaces changed with the values written and what for a person to check, and any errors. Not stamp-only, so migrationKind reports model."
+  description: "The 0.15.0 -> 0.16.0 migration step: rewrites each application interface in the model's application layer files with migrateInterface, and updates the loaded model to match. An interface only listed for review is not written. With dryRun it only lists what it would write. Returns the files written, the ids of the interfaces changed, every interface changed or left for review with the values written and what for a person to check, and any errors. Not stamp-only, so migrationKind reports model."
   source_reference:
     provenance: extracted
     locations:
@@ -23056,8 +23107,8 @@ application.applicationfunction.migrate-interface-protocols:
         symbol: migrateInterfaceProtocols
   metadata:
     created_at: 2026-11-26T00:59:19.289Z
-    updated_at: 2026-11-26T00:59:19.289Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.097Z
+    version: 2
 application.applicationfunction.migrate-relationships-file:
   id: 7363ead7-0ef1-4e86-8e7e-28aa81ff926a
   path: application.applicationfunction.migrate-relationships-file
@@ -28336,7 +28387,7 @@ application.applicationfunction.preview-interface-writes:
   type: applicationfunction
   layer_id: application
   name: previewInterfaceWrites
-  description: The attribute values the 0.15.0 to 0.16.0 step would write on each application interface, one line each, in the project_upgrade preview.
+  description: "What the 0.15.0 to 0.16.0 step would do to each application interface, one line each, in the project_upgrade preview: the values it would write, and the ones it leaves empty for review."
   source_reference:
     provenance: extracted
     locations:
@@ -28344,8 +28395,8 @@ application.applicationfunction.preview-interface-writes:
         symbol: previewInterfaceWrites
   metadata:
     created_at: 2026-12-03T17:55:39.962Z
-    updated_at: 2026-12-03T17:55:39.962Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 application.applicationfunction.preview-part:
   id: 2c86a4ae-b4ee-40f2-9df2-d2924474c31c
   path: application.applicationfunction.preview-part
@@ -28379,6 +28430,23 @@ application.applicationfunction.price-per-asked-card:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.print-interface-changes:
+  id: 9ceefcee-d3b3-4db6-9c06-43a95d2be2c3
+  path: application.applicationfunction.print-interface-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: printInterfaceChanges
+  description: "dr upgrade's run report of the 0.16.0 step: every application interface it changed or left without an interfaceType, one line each with what to check."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/commands/upgrade.ts
+        symbol: printInterfaceChanges
+  metadata:
+    created_at: 2026-12-28T19:08:48.225Z
+    updated_at: 2026-12-28T19:08:48.225Z
     version: 1
 application.applicationfunction.probe-affordable:
   id: 93767c98-6348-4457-b7a8-05ebb123c0b9
@@ -35064,7 +35132,7 @@ application.applicationfunction.scan-outside-model:
   type: applicationfunction
   layer_id: application
   name: scanOutsideModel
-  description: "What an upgrade would touch outside the model, apart from integrations: spec reference, reports, .gitignore and git's index, .prettierignore, commit hook notes, and the active-changeset marker left in its old place. Reads only."
+  description: "What an upgrade would touch outside the model, apart from integrations: spec reference (with the files git tracks under .dr/ that installing it rewrites, removes or adds), reports, .gitignore and git's index, .prettierignore, commit hook notes, and the active-changeset marker left in its old place. Reads only."
   source_reference:
     provenance: extracted
     locations:
@@ -35072,8 +35140,8 @@ application.applicationfunction.scan-outside-model:
         symbol: scanOutsideModel
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
-    updated_at: 2026-11-20T18:10:42.351Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 application.applicationfunction.scan-upgrades:
   id: 6cf220e6-a41c-4e05-a069-acc91966f2c6
   path: application.applicationfunction.scan-upgrades
@@ -37501,6 +37569,23 @@ application.applicationfunction.spec-dir:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.spec-reference-lines:
+  id: 71b7338d-10a3-4c49-8e5c-1fa35eb077f2
+  path: application.applicationfunction.spec-reference-lines
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: specReferenceLines
+  description: "The spec reference as terminal lines: its description, then each file the install rewrites, removes or adds where git tracks files under .dr/."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/upgrade-outside-model.ts
+        symbol: specReferenceLines
+  metadata:
+    created_at: 2026-12-28T19:33:32.687Z
+    updated_at: 2026-12-28T19:33:32.687Z
+    version: 1
 application.applicationfunction.spec-reference-notice:
   id: 2617e684-f8c2-4ee6-8993-6026ac14f7ec
   path: application.applicationfunction.spec-reference-notice
@@ -37534,6 +37619,23 @@ application.applicationfunction.spec-reference-standing:
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
     updated_at: 2026-11-20T18:10:42.351Z
+    version: 1
+application.applicationfunction.spec-reference-writes:
+  id: 49826758-da6b-4a84-8192-ca68a0312534
+  path: application.applicationfunction.spec-reference-writes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: specReferenceWrites
+  description: Given the files git tracks under .dr/, says which of them installing the spec reference rewrites or removes and which untracked files it adds. Reads only; derived from the same file list the installer writes. The files listed as added are those git status will show after the run's gitignore choice. A linked .dr/spec is listed as removed and its files as added, since the install puts a folder in its place.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/spec-installer.ts
+        symbol: specReferenceWrites
+  metadata:
+    created_at: 2026-12-28T19:08:48.225Z
+    updated_at: 2026-12-28T19:08:48.225Z
     version: 1
 application.applicationfunction.spec-state-drop-node:
   id: d1ad1177-fc99-4c26-8260-c41e785011fc
@@ -40286,7 +40388,7 @@ application.applicationfunction.summarize-interface-changes:
   type: applicationfunction
   layer_id: application
   name: summarizeInterfaceChanges
-  description: The migration's summary line, claiming only what each change wrote or, in a preview, would write.
+  description: The migration's summary line, claiming only what each change wrote or, in a preview, would write, and counting the interfaces left without an interfaceType for review.
   source_reference:
     provenance: extracted
     locations:
@@ -40294,8 +40396,8 @@ application.applicationfunction.summarize-interface-changes:
         symbol: summarizeInterfaceChanges
   metadata:
     created_at: 2026-12-03T17:55:39.962Z
-    updated_at: 2026-12-03T17:55:39.962Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 application.applicationfunction.summarize-relationship-changes:
   id: fc4f399f-f9b4-486b-bcc0-1e48119a5fe6
   path: application.applicationfunction.summarize-relationship-changes

@@ -29,6 +29,7 @@ import { Model } from "./model.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { RELATIONSHIPS_BY_SOURCE } from "../generated/relationship-index.js";
+import { clearChangesetWrites } from "./changeset-write-activity.js";
 
 /** A relationship the migration dropped for want of a replacement */
 export interface DroppedRelationship {
@@ -280,5 +281,7 @@ export async function writeDropRecord(
     changeset.id,
     drops.map((drop) => recordChange(drop, timestamp))
   );
+  // The upgrade is done writing into it: no write evidence, which would be an untracked file under .dr/ (#2445)
+  await clearChangesetWrites(model.rootPath, changeset.id);
   return { ...planned, id: changeset.id };
 }
