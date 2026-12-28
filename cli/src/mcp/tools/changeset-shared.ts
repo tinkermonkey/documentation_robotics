@@ -309,7 +309,7 @@ export function callsInto<C extends { tool: string; arguments: Record<string, un
 
 /** Where the ready calls of a plan that takes no more writes go: they name no changeset (callsInto). */
 export function closedPlanNote(plan: { name: string }): string {
-  return `"${plan.name}" takes no more writes: to take any of these, make a new plan with changeset_create and pass it as changeset on the call.`;
+  return `"${plan.name}" takes no more writes: to take any of these, make a new plan with changeset_create and pass it as changeset on the call that writes.`;
 }
 
 /** What a call that named its changeset is told: the calls its answer suggests may not repeat the name. */

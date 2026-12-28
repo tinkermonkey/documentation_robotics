@@ -430,8 +430,9 @@ export async function changesetAdoptUnplannedHandler(
       selection.relationships.length +
       selection.relationshipDeletes.length +
       selection.deletes.length;
+    const closed = planned.status !== "staged";
     const notTakenNext = notTaken.length
-      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${planned.status === "staged" ? ` into "${planned.name}".` : `. ${closedPlanNote(planned)}`}`
+      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${closed ? "" : ` into "${planned.name}"`}.`
       : "";
     if (!args.confirm || total === 0) {
       return jsonResult(
@@ -443,8 +444,11 @@ export async function changesetAdoptUnplannedHandler(
               ? notTaken.length
                 ? "Nothing to take by this call."
                 : "Nothing to take: the plan has everything the build added and changed that these filters pick (or there are no unplanned items). Check files, types, layers and ids."
-              : `Preview only: nothing is staged. Read the code behind these, then send the same call with confirm: true to stage them into "${planned.name}" (it becomes the active changeset). Narrow with files, types, layers or ids first if some don't belong. Deletes of elements and links need deletes: true.`) +
-            notTakenNext
+              : closed
+                ? "Preview only: nothing is staged. Read the code behind these."
+                : `Preview only: nothing is staged. Read the code behind these, then send the same call with confirm: true to stage them into "${planned.name}" (it becomes the active changeset). Narrow with files, types, layers or ids first if some don't belong. Deletes of elements and links need deletes: true.`) +
+            notTakenNext +
+            (closed && (total > 0 || notTaken.length > 0) ? ` ${closedPlanNote(planned)}` : "")
         },
         { compact: true }
       );
@@ -539,7 +543,8 @@ export async function changesetAdoptUnplannedHandler(
         staged: true,
         activeChangeset: planned.name,
         ...(previousActive && previousActive.id !== planned.id
-          ? { previousActive: previousActive.name }
+          ? // The id when the name would find the plan instead.
+            { previousActive: previousActive.name === planned.name ? previousActive.id : previousActive.name }
           : {}),
         results,
         next: `Staged into "${planned.name}", now the active changeset.${notTaken.length ? ` notTaken lists ${notTaken.length} this call did not take, each with the calls that do.` : ""} Run changeset_verify again to see what is still unplanned, and changeset_adopt_source_references for the references. The as-built changeset is the record: never land it.`

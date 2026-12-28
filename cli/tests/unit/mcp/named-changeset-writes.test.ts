@@ -205,7 +205,8 @@ describe("a write that names its changeset", () => {
     expect((await ok("changeset_verify", { changeset: "other", against: "built" })).notes.join(" ")).toContain("takes no more writes");
     await ok("model_delete", { id: BASE_GOAL });
     const adopt = await ok("changeset_adopt_unplanned", { changeset: "other", against: "built" });
-    expect(adopt.next).toContain("make a new plan with changeset_create");
+    expect(adopt.next.split("make a new plan with changeset_create")).toHaveLength(2);
+    expect(adopt.next).not.toContain("confirm: true");
     await ok("changeset_unstage", { changeset: "built", elementId: BASE_GOAL });
     plan.status = "staged";
     await storage.save(plan);
@@ -237,7 +238,7 @@ describe("a write that names its changeset", () => {
     const twin = await namesake("staged");
     await ok("changeset_activate", { changeset: twin });
     const answer = await ok("changeset_adopt_unplanned", { changeset: plan, against: "built", confirm: true });
-    expect(answer.previousActive).toBe("other");
+    expect(answer.previousActive).toBe(twin);
     expect(await staged(plan)).toEqual(["add motivation.goal.fresh"]);
     expect(await staged(twin)).toEqual([]);
   });
