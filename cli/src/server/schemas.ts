@@ -921,6 +921,8 @@ export const ChangesetActionResultSchema = z.object({
     .describe('Commit with a body only: every sequence number left out, cascaded ones included'),
   linksDeleted: z.number().int().optional()
     .describe('Commit with a body only: relationships deleted with the deletes named in deleteBlockedLinks'),
+  warnings: z.array(z.string()).optional()
+    .describe('Commit only: what the plan was not checked against (no verify on record, a last one that failed or found nothing, changes staged since it) and as-built records that name no plan. Nothing here refuses the commit'),
 });
 
 export const ChangesetCommitRefusedSchema = z.object({

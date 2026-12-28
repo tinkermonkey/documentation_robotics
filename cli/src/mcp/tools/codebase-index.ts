@@ -238,14 +238,19 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
           ...(undeclared.length ? [undeclaredTargetsWarning(undeclared)] : []),
           ...lastRun.warnings,
         ];
+        // Said once, beside the job rather than inside it too.
+        const { ignoreFile, ignoreFileUnsaid: _unsaid, ...job } = settled ?? {};
         return jsonResult({
           projectRoot,
           analyzer,
           started,
-          job: settled,
+          job: settled && job,
           ...(waited ? { waitedSeconds: Math.round((Date.now() - startedWaiting) / 1000) } : {}),
           index: describeIndex(freshness, judgement),
           next: nextStep(settled, freshness, judgement),
+          // What starting a run did to .cbmignore, so an automatic run's write is said too (#2334);
+          // not beside a run no process ever started, whose record keeps it for the next one.
+          ...(ignoreFile && settled?.pid !== null ? { ignoreFile } : {}),
           ...(crossRepo || crossRepoWarnings.length
             ? {
                 crossRepo: {
@@ -387,7 +392,7 @@ export async function launchIndexRun(
   codebaseRoot: string,
   analyzer: string,
   deps: CodebaseToolDeps,
-  options: { force?: boolean; replaceRunning?: boolean; tier1Fill?: false }
+  options: { force?: boolean; replaceRunning?: boolean; tier1Fill?: false; unheard?: boolean }
 ): Promise<{ started: boolean; job: IndexJob; replaced?: IndexJob; ignoreFile?: Record<string, unknown> }> {
   // codebase-memory-mcp indexes every file it isn't told to skip, DR's changesets and analyzer
   // state included; the run checks .cbmignore too, but doing it here lets the result say so.
@@ -400,6 +405,8 @@ export async function launchIndexRun(
     force: options.force,
     replaceRunning: options.replaceRunning,
     ...(options.tier1Fill === false ? { tier1Fill: false } : {}),
+    ...(ignoreFile ? { ignoreFile } : {}),
+    ...(options.unheard ? { unheard: true } : {}),
     spawn: deps.spawn,
     kill: deps.kill,
     drCommand: deps.drCommand,
@@ -409,7 +416,7 @@ export async function launchIndexRun(
     await writeWorktreeSnapshot(projectRoot, analyzer, { ...snapshot, jobId: job.jobId }).catch(() => undefined);
   }
   // Said only with a run that started (and will read it), not beside a run that did not.
-  return { started, job, ...(replaced ? { replaced } : {}), ...(ignoreFile && started ? { ignoreFile } : {}) };
+  return { started, job, ...(replaced ? { replaced } : {}), ...(started && job.ignoreFile ? { ignoreFile: job.ignoreFile } : {}) };
 }
 
 /** The share of a tool's time budget that indexFirst may spend waiting for the index. */

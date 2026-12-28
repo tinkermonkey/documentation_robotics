@@ -506,7 +506,8 @@ describe("changeset_commit drift and edge cases", () => {
     expect(landed.drift.kinds[0]).toMatchObject({ reason: "changed-in-base", of: "element", count: 1, items: [GOAL] });
     expect(landed.drift.kinds[0].consequence).toContain("landing merges them");
     expect(landed.merged.elements).toEqual([{ element: GOAL, landedFromPlan: ["description"], keptFromBase: ["attributes.priority"] }]);
-    expect(landed.warnings).toBeUndefined();
+    // Nothing else to warn of: this plan has no verify on record (#2432).
+    expect(landed.warnings).toEqual([expect.stringContaining("has no verify on record")]);
 
     const message = summaries[0].message as string;
     expect(message).toContain("Drift: the base model changed under this changeset.");
@@ -942,7 +943,8 @@ describe("changeset_commit of an as-built changeset while a plan is staged", () 
     const c = await connect();
     const result = await commit(c, { changeset: "export-orders" });
     expect(parse(result).status).toBe("committed");
-    expect(parse(result).warnings).toBeUndefined();
+    // Nothing else to warn of: this plan has no verify on record (#2432).
+    expect(parse(result).warnings).toEqual([expect.stringContaining("has no verify on record")]);
     expect(summaries[0].message).not.toContain("as-built changeset");
   });
 

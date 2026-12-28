@@ -111,7 +111,7 @@ async function check(
       throw new Error(`${codebaseRoot} has no git HEAD (not a git repository, or no commit yet), so it can't be indexed`);
     }
     analyzer = (await selectAnalyzer(projectRoot, session?.active_analyzer, deps)).analyzer;
-    const { started } = await launchIndexRun(projectRoot, codebaseRoot, analyzer, deps, {});
+    const { started } = await launchIndexRun(projectRoot, codebaseRoot, analyzer, deps, { unheard: true });
     if (started) log(`no code index in ${projectRoot}: started the background index job (DR_AUTO_INDEX=0 turns this off)`);
     return started ? "started" : "running";
   } catch (error) {

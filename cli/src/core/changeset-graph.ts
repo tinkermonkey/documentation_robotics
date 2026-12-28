@@ -16,7 +16,7 @@ import type { Model } from "./model.js";
 import type { Changeset, StagedChange, UnstagedChange } from "./changeset.js";
 import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { SourceReference } from "../types/source-reference.js";
-import { stagedSourceReference } from "./staged-source-reference.js";
+import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
@@ -424,6 +424,14 @@ export class ChangesetGraph {
         const status: ChangeStatus = existing?.status === "added" ? "added" : "updated";
         const element = fromRecord(change.after, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;
+        // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
+        if (!readStagedSourceReference(change.after).present) {
+          element.sourceReference = existing?.sourceReference;
+          // Not a change the plan makes, so it is on the element as it was too.
+          if (existing?.status === "unchanged" && existing.sourceReference && element.before) {
+            element.before = { ...element.before, source_reference: existing.sourceReference };
+          }
+        }
         this.putElement(element);
         return;
       }

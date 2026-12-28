@@ -252,6 +252,16 @@ describe("dr write commands stage what the MCP tools stage", () => {
       expect(help).toContain("--add-source-location");
     });
 
+    it("--source-file keeps the symbols of a file the element has (#2567)", async () => {
+      await addComponent("Comp A", ["--source-file", "src/a.ts", "--source-symbol", "run", "--source-provenance", "manual"]);
+
+      await dr(["update", A, "--source-file", "src/a.ts"]);
+      expect(await locationsOf(A)).toEqual([{ file: "src/a.ts", symbol: "run" }]);
+
+      await dr(["update", A, "--source-file", "src/c.ts"]);
+      expect(await locationsOf(A)).toEqual([{ file: "src/c.ts" }]);
+    });
+
     it("refuses a value with no file and a clear with an add", async () => {
       await addComponent("Comp A", ["--source-file", "src/a.ts", "--source-provenance", "manual"]);
 

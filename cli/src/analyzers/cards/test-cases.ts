@@ -36,7 +36,7 @@ import type { SymbolLines } from "../call-path.js";
 import type { Tier0Outcome } from "../tier0-rules.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
-import { JS_SOURCE, loadTypeScript, parseJsTestCalls, type JsTestCall } from "./js-tests.js";
+import { JS_SOURCE, loadTypeScript, parseJsTestCalls, requireTypeScript, type JsTestCall } from "./js-tests.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
 import type { CardFacts, CardGraph, SymbolCard } from "./types.js";
 
@@ -63,6 +63,19 @@ export function callNames(calls: readonly JsTestCall[]): string[] {
     seen.set(base, n);
     return n > 1 ? `${base} #${n}` : base;
   });
+}
+
+/** The last file {@link testNamesIn} read: a file's sketches are looked up one after another. */
+let lastNames: { file: string; text: string; names: { cases: string[]; suites: string[] } } | undefined;
+
+/** The names of a file's test cases and suites, read from its text: what a test sketch's source symbol is looked up in. */
+export function testNamesIn(file: string, text: string): { cases: string[]; suites: string[] } {
+  if (lastNames?.file === file && lastNames.text === text) return lastNames.names;
+  const calls = parseJsTestCalls(requireTypeScript(), file, text);
+  const all = callNames(calls);
+  const names = { cases: all.filter((_, i) => calls[i].kind === "case"), suites: all.filter((_, i) => calls[i].kind === "suite") };
+  lastNames = { file, text, names };
+  return names;
 }
 
 /** Test files per graph query. */

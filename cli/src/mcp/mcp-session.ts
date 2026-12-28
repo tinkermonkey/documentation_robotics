@@ -120,6 +120,15 @@ export class McpSession {
     };
   }
 
+  /**
+   * What a call whose checkout is null can do about it (#2457): the command that registers the folder's
+   * repository, when it is a git repository no farm project owns. Undefined otherwise.
+   */
+  async registrationNote(rootPath: string | undefined): Promise<string | undefined> {
+    const target = rootPath || this.root.get().root;
+    return (await this.resolver?.registrationNote?.(target).catch(() => undefined)) ?? undefined;
+  }
+
   private async namedCheckout(rootPath: string | undefined): Promise<McpResultCheckout | null> {
     if (rootPath !== undefined && rootPath !== "") {
       const resolved = (await this.resolver?.resolve(rootPath, { register: false })) ?? null;
@@ -127,8 +136,9 @@ export class McpSession {
     }
     await this.root.whenSettled();
     const served = this.root.get();
-    if (!served.checkout) return null;
     const fresh = (await this.resolver?.resolve(served.root, { register: false }).catch(() => null)) ?? null;
+    // None when the session started: its repository may have been registered since (#2457).
+    if (!served.checkout) return fresh ? { ...fresh.ref, branch: fresh.checkout.branch } : null;
     // Unresolvable now (removed, not a repository): the branch is unknown, so it is left out (null means detached).
     return fresh ? { ...served.checkout, branch: fresh.checkout.branch } : { ...served.checkout };
   }

@@ -13,7 +13,9 @@ import { rm } from "fs/promises";
 import ansis from "ansis";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
-import { landedPartName } from "./landed-part-records.js";
+import { landedPartName, partParentName } from "./landed-part-records.js";
+import { branchChangesets } from "./branch-changes.js";
+import { copyVerifyNote } from "./verify-note.js";
 import {
   clearActiveMarker,
   clearLandedNote,
@@ -518,16 +520,57 @@ export class StagingAreaManager {
     return this.storage.declarePurpose(changeset.id, declaration);
   }
 
+  /**
+   * The staged as-built records on this branch that name no plan (#2625), and whether landing `plan`
+   * ties them to it: only when the branch adds it and no other plan is on the branch. A plan the base
+   * branch already had is not tied by inference: its landing may be one of several. Git says what the
+   * branch brings (branchChangesets); when it can't, nothing is tied and nothing named. A part of a
+   * plan leaves the records to its plan.
+   */
+  async untiedRecords(plan: Changeset): Promise<{ tie: boolean; records: Array<{ id: string; name: string }> }> {
+    const records: Array<{ id: string; name: string }> = [];
+    const branch = branchChangesets(this.rootPath);
+    if (!branch || (await this.partOf(plan.name))) return { tie: false, records };
+    let otherPlan = false;
+    for (const id of branch.changed) {
+      if (id === plan.id) continue;
+      const other = await this.storage.load(id).catch(() => null);
+      if (!other || other.status === "discarded" || (await this.partOf(other.name))) continue;
+      const info = await purposeOf(this.rootPath, other);
+      if (info.purpose === "verification") {
+        if (other.status === "staged" && !info.verifies) records.push({ id, name: other.name });
+      } else if ((info.purpose === "plan" || info.purpose === "chat") && other.changes.length > 0) {
+        otherPlan = true;
+      }
+    }
+    return { tie: !otherPlan && branch.added.has(plan.id!), records };
+  }
+
+  /** The plan a landed part is of, else null: named as a part, of a plan that is there (a plan may be named like one). */
+  async partOf(name: string): Promise<string | null> {
+    const parent = partParentName(name);
+    return parent !== null && (await this.load(parent).catch(() => null)) !== null ? parent : null;
+  }
+
+  /** The records a landing of `plan` ties to it: see untiedRecords. */
+  private async recordsToTie(plan: Changeset): Promise<Set<string>> {
+    const purpose = (await purposeOf(this.rootPath, plan)).purpose;
+    if (purpose !== "plan" && purpose !== "chat") return new Set();
+    const { tie, records } = await this.untiedRecords(plan);
+    return new Set(tie ? records.map((r) => r.id) : []);
+  }
+
   /** The staged as-built records of `plan` a landing would mark recorded: read-only (the preview's filesToCommit, #2188). */
   async verificationsOf(plan: Changeset): Promise<string[]> {
     const found: string[] = [];
     try {
+      const tied = await this.recordsToTie(plan);
       const staged = (await this.storage.listStatuses()).filter((e) => e.status === "staged" && e.id !== plan.id);
       for (const { id } of staged) {
         const loaded = await this.storage.load(id);
         if (!loaded || loaded.status !== "staged") continue;
         const info = await purposeOf(this.rootPath, loaded);
-        if (info.purpose === "verification" && info.verifies === plan.id) found.push(id);
+        if (info.purpose === "verification" && (info.verifies === plan.id || tied.has(id))) found.push(id);
       }
     } catch {
       // A preview names what it can read; the landing names the rest.
@@ -537,15 +580,18 @@ export class StagingAreaManager {
 
   /**
    * After a plan lands: moves the staged verification records that name it (`verifies`) to
-   * `recorded`, so they stop showing as staged work. A record is kept (committed to git with the
+   * `recorded`, so they stop showing as staged work. With `tieUnnamed` (a landing), a record of this
+   * branch that names no plan is tied to this one first, when untiedRecords says to. A record is kept (committed to git with the
    * plan) or discarded; discarding stays an explicit move. Returns the names it moved. A failure
    * is logged, not thrown: the plan has landed, and the record can be discarded by hand.
    * Returns the ids of the records it moved (their folders are what the landing leaves to commit).
    */
-  async recordVerificationsOf(plan: Changeset): Promise<string[]> {
+  async recordVerificationsOf(plan: Changeset, { tieUnnamed = true } = {}): Promise<string[]> {
     const recorded: string[] = [];
     let staged: string[] = [];
+    let tied = new Set<string>();
     try {
+      if (tieUnnamed) tied = await this.recordsToTie(plan);
       // Statuses only (metadata.yaml): no changes.yaml is read, and a lock directory beside a
       // changeset (the landing's own) is not mistaken for a changeset.
       staged = (await this.storage.listStatuses()).filter((e) => e.status === "staged" && e.id !== plan.id).map((e) => e.id);
@@ -561,7 +607,13 @@ export class StagingAreaManager {
             const loaded = await this.storage.load(id);
             if (!loaded || loaded.status !== "staged") return null;
             const info = await purposeOf(this.rootPath, loaded);
-            if (info.purpose !== "verification" || info.verifies !== plan.id) return null;
+            if (info.purpose !== "verification") return null;
+            if (info.verifies !== plan.id) {
+              if (info.verifies || !tied.has(id)) return null;
+              loaded.purpose = info.purpose;
+              loaded.scope = info.scope;
+              loaded.verifies = plan.id;
+            }
             loaded.markRecorded();
             await this.storage.save(loaded);
             return loaded;
@@ -708,12 +760,12 @@ export class StagingAreaManager {
   }
 
   /**
-   * Replace the `after` of staged changes in place, by position, leaving the plan's
+   * Replace the `after` (and, when given, the `before`) of staged changes in place, by position, leaving the plan's
    * sequence bookkeeping and `modified` untouched (see StagedChangesetStorage.amendChangesInPlace).
    */
   async amendInPlace(
     changesetId: string,
-    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);
@@ -722,7 +774,7 @@ export class StagingAreaManager {
     if (changeset.status !== "staged") throw changesetNotStagedError(changeset);
     const amended = await this.storage.amendChangesInPlace(
       changesetId,
-      amendments.map(({ index, elementId, after }) => ({ index, elementId, after }))
+      amendments.map(({ layerName: _, ...amendment }) => amendment)
     );
     const engine = await this.getProjectionEngine();
     for (const layerName of new Set(amendments.map((a) => a.layerName))) engine.invalidateOnStage(changesetId, layerName);
@@ -861,6 +913,11 @@ export class StagingAreaManager {
     part.lastSequence = Math.max(-1, ...changes.map((c) => c.sequenceNumber));
     part.updateModified();
     await this.storage.save(part);
+    if (plan.id) {
+      await copyVerifyNote(this.rootPath, { id: plan.id, name: plan.name }, part.id!).catch((error) =>
+        console.warn(`Warning: could not copy the verify note of '${plan.name}' to '${name}': ${getErrorMessage(error)}`)
+      );
+    }
     // The plan's record of what predates it, so the part's drift is the plan's.
     const { readBaseIndex, writeBaseIndex } = await import("./changeset-base-index.js");
     try {
@@ -1665,15 +1722,18 @@ export class StagingAreaManager {
                     ]);
                   }
                   Object.assign(element, merge?.data ?? elementData);
-                  // An update that clears the description leaves the key out of `after`, and assigning
-                  // would keep the base's: clear it, unless the base edited it since (#2259).
-                  const beforeDescription = (change.before as Record<string, unknown> | undefined)?.description;
-                  if (
-                    beforeDescription &&
-                    (change.after as Record<string, unknown>).description === undefined &&
-                    (!merge || merge.plan.includes("description"))
-                  ) {
+                  // An update that clears the description, every attribute or the accepted gaps leaves
+                  // the key out of `after`, and assigning would keep the base's: clear it, unless the
+                  // base edited it since (#2259, #2442). A merge has already settled the attributes.
+                  const cleared = (field: string) =>
+                    !!(change.before as Record<string, unknown> | undefined)?.[field] &&
+                    (change.after as Record<string, unknown>)[field] === undefined;
+                  if (cleared("description") && (!merge || merge.plan.includes("description"))) {
                     element.description = undefined;
+                  }
+                  if (cleared("attributes") && !merge?.data) element.attributes = {};
+                  if (cleared("accepted_gaps") && (!merge || merge.plan.includes("accepted_gaps"))) {
+                    element.accepted_gaps = undefined;
                   }
                   element.metadata = stampUpdatedMetadata(baseMetadata);
                   if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);

@@ -1,0 +1,15 @@
+id: changeset-1798478673987-5qa0h8g8k
+name: 2442-edits-keep-the-rest-review
+description: |-
+  Brings the model in step with the review fixes of #2442, #2563 and #2567.
+
+  **In scope:** descriptions of the elements whose behaviour the review changed or whose text was wrong, and the two calls `renameElementId` makes through a private helper.
+
+  **Done when:** `changeset_verify` against the code finds nothing absent.
+created: 2026-12-28T17:24:34.071Z
+modified: 2026-12-28T17:26:00.296Z
+status: committed
+baseSnapshot: v2:sha256:109d7e688b2c86b1897b66771c551a090356127a13770d14281db965be4445bc
+origin:
+  kind: plan
+purpose: plan

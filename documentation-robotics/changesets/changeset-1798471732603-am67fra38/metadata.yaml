@@ -1,0 +1,10 @@
+id: changeset-1798471732603-am67fra38
+name: drop-functions-whose-code-was-removed
+description: "Model drift found by reading every source location while fixing #2440: two application functions whose files are gone (`stampReadmeVersions`, removed with #1748; `watchViewerLifetime`, removed with #1279), one test sketch duplicated without its template expression, and two sketches that still named a test's older title beside the new one."
+created: 2026-12-28T15:28:52.728Z
+modified: 2026-12-28T17:16:03.268Z
+status: committed
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan

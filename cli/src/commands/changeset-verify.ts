@@ -1,13 +1,15 @@
 /**
  * dr changeset verify — compare a planned changeset with what was built (another changeset, or the
  * base model). The same comparison as the `changeset_verify` MCP tool; see
- * `cli/src/core/changeset-verify.ts`. Read-only, unless `--adopt-source-references` asks it to copy
- * the source references it lists onto the plan, as the `changeset_adopt_source_references` MCP tool
- * does (see `cli/src/core/source-reference-adoption.ts`).
+ * `cli/src/core/changeset-verify.ts`. It changes no element, unless `--adopt-source-references` asks it
+ * to copy the source references it lists onto the plan, as the `changeset_adopt_source_references` MCP
+ * tool does (see `cli/src/core/source-reference-adoption.ts`). Like the tool, it notes a verify of a
+ * build on the plan (`cli/src/core/verify-note.ts`).
  */
 
 import ansis from "ansis";
 import { Model } from "../core/model.js";
+import { countsOfReport, noteVerify, type VerifyOutcome } from "../core/verify-note.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import {
   confidenceOf,
@@ -108,11 +110,20 @@ export async function changesetVerifyCommand(
     const plannedChangeset = await load(plannedName, "Planned");
     const asBuilt = options.against ? await load(options.against, "As-built") : undefined;
 
+    // As the MCP tool: a verify of a build is noted on the plan, which its landing reads (#2432).
+    const note = asBuilt || options.extracted
+      ? (outcome: VerifyOutcome) =>
+          noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned: plannedChangeset, against: asBuilt ?? "base", outcome })
+      : undefined;
     const report = await verifyChangesetInModel(model, {
       planned: plannedChangeset,
       against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: options.extracted === true },
       matchBySource: options.matchBySource,
+    }).catch(async (error) => {
+      await note?.("failed");
+      throw error;
     });
+    if (note) report.notes.push(...(await note(countsOfReport(report.summary))));
 
     if (options.adoptSourceReferences) {
       const result = await adoptVerifiedSourceReferences(model, manager, {
@@ -161,12 +172,22 @@ export async function changesetVerifyCommand(
 export function formatAdoptionReport(result: VerifiedAdoptionReport): string {
   const lines: string[] = [];
   lines.push(ansis.bold(`Adopt source references: ${result.plannedChangeset.name}`));
-  lines.push(result.written.copied + result.written.fromReferences > 0 ? ansis.green(result.next) : ansis.dim(result.next));
+  lines.push(result.written.copied + result.written.fromReferences > 0 || result.replaced ? ansis.green(result.next) : ansis.dim(result.next));
   const where = (g: { missing: Array<{ file: string; symbol?: string }> }) =>
     g.missing.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file)).join(", ");
   if (result.adopted.length > 0) {
     lines.push("", ansis.bold("Copied"));
     for (const g of result.adopted) lines.push(`  ${ansis.green("✓")} ${g.planned}: ${where(g)}`);
+  }
+  if (result.replaced) {
+    lines.push("", ansis.bold("Removed (file gone)"));
+    for (const r of result.replaced) lines.push(`  ${ansis.green("✓")} ${r.planned}: ${where({ missing: r.removed })}`);
+  }
+  if (result.stale) {
+    lines.push("", ansis.bold("Not in the current code"));
+    for (const r of result.stale) {
+      lines.push(`  ${ansis.yellow("-")} ${r.planned}: ${where({ missing: [r.location] })} (${r.why})`);
+    }
   }
   if (result.skipped && result.skipped.length > 0) {
     lines.push("", ansis.bold("Not copied"));

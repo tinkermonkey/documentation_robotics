@@ -22,6 +22,15 @@ export type SiblingPlansSection =
     }
   | { status: "unavailable"; reason: string };
 
+/** Why the farm can't say what other checkouts of `dir` have staged, with the command that registers its repository (#2457). */
+async function noProjectReason(dir: string, deps: Pick<CentralDeps, "openRegistry">): Promise<string> {
+  const preview = await (await deps.openRegistry(dir)).previewRegistration(dir).catch(() => null);
+  return (
+    `No project in the farm owns ${dir}, so the farm can't say what other checkouts of this project have staged.` +
+    (preview ? ` Register the repository ${preview.repository} (its worktrees come with it): ${preview.call}` : "")
+  );
+}
+
 /** The staged plans in the other checkouts of the project `dir` is in. */
 export async function collectSiblingPlans(
   dir: string,
@@ -30,10 +39,7 @@ export async function collectSiblingPlans(
   try {
     const session = await resolveSessionCheckout(dir, { deps });
     if (!session) {
-      return {
-        status: "unavailable",
-        reason: `No project in the farm owns ${dir}, so the farm can't say what other checkouts of this project have staged.`,
-      };
+      return { status: "unavailable", reason: await noProjectReason(dir, deps) };
     }
     const { ref, checkout } = session.resolved;
     const { plans, notes } = await session.registry.siblingPlans(
@@ -69,10 +75,7 @@ export async function collectSiblingChangesets(
   try {
     const session = await resolveSessionCheckout(dir, { deps });
     if (!session) {
-      return {
-        status: "unavailable",
-        reason: `No project in the farm owns ${dir}, so the farm can't say what other checkouts of this project have staged.`
-      };
+      return { status: "unavailable", reason: await noProjectReason(dir, deps) };
     }
     const { ref } = session.resolved;
     const { plans, notes } = await session.registry.siblingPlans(

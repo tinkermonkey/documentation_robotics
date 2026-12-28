@@ -210,7 +210,7 @@ program
   .option("--type <new-type>", "Change element type (must be valid for the element's layer; incompatible attributes must be cleaned up manually)")
   .option("--attributes <json>", "Updated type-specific attributes (JSON)")
   .option("--attribute-patch <json>", "Merge these attributes into the current ones (JSON object; null removes a key). Cannot be combined with --attributes")
-  .option("--source-file <path>", "Source file path (relative from repository root). Replaces every source location the element has; to add one beside them, use --add-source-location")
+  .option("--source-file <path>", "Source file path (relative from repository root). Replaces every source location the element has (a file it already has keeps its symbols); to add one beside them, use --add-source-location")
   .option("--source-symbol <name>", "Symbol name (class, function, variable) in source file. Without --source-file, added to the element's one source file, keeping its provenance")
   .option(
     "--add-source-location <file[:symbol]>",

@@ -409,7 +409,7 @@ application.applicationfunction.adopt-confirmed-references:
   type: applicationfunction
   layer_id: application
   name: adoptConfirmedReferences
-  description: Stages the references the agent confirmed in the code onto planned elements; several per element in one call are appended as locations (#1393); reports references written versus already present (#1324).
+  description: Stages the references the agent confirmed in the code onto planned elements, beside what each already references, an as-built copy included (#2335); several per element in one call are appended as locations (#1393); reports references written versus already present (#1324).
   source_reference:
     provenance: extracted
     locations:
@@ -417,8 +417,8 @@ application.applicationfunction.adopt-confirmed-references:
         symbol: adoptConfirmedReferences
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-11-20T18:09:28.172Z
-    version: 1
+    updated_at: 2026-12-28T17:15:35.245Z
+    version: 2
 application.applicationfunction.adopt-source-references:
   id: e27eff15-7307-4420-9540-79b6c3d701b0
   path: application.applicationfunction.adopt-source-references
@@ -426,7 +426,7 @@ application.applicationfunction.adopt-source-references:
   type: applicationfunction
   layer_id: application
   name: adoptSourceReferences
-  description: "Copies the source references verify lists onto the plan. A reference whose location no longer resolves in the current code, or whose file changed since the as-built record was read while the plan's own reference resolves, is not copied: it is listed in skipped for the agent to check, and ids copies it once the agent has."
+  description: "Copies the source references verify lists onto the plan, added to the reference landing will keep rather than replacing it (#2335). A reference whose location no longer resolves in the current code, or whose file changed since the as-built record was read while the plan's own reference resolves, is not copied: it is listed in skipped for the agent to check, and ids copies it once the agent has."
   source_reference:
     provenance: extracted
     locations:
@@ -434,8 +434,8 @@ application.applicationfunction.adopt-source-references:
         symbol: adoptSourceReferences
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-28T17:15:35.298Z
+    version: 2
 application.applicationfunction.adopt-verified-source-references:
   id: 368a5e7b-9d09-4e8c-bce2-496dcde33dcd
   path: application.applicationfunction.adopt-verified-source-references
@@ -443,7 +443,7 @@ application.applicationfunction.adopt-verified-source-references:
   type: applicationfunction
   layer_id: application
   name: adoptVerifiedSourceReferences
-  description: Copy onto the plan the source references a verify report lists in `sourceReferences.missing`. A confirmed id that names an element verify matched, with nothing to copy (the plan already names every location, or the match names none the plan lacks), is reported under alreadyPresent with the reason, not under unknownIds, which holds only ids verify did not compare (#2489).
+  description: "Copy onto the plan the source references a verify report lists in `sourceReferences.missing`, then set the confirmed references, then settle stale locations. It composes on what the element already references (the staged reference, else the base model's) and replaces only a location whose file is gone (#2335, #2440). A confirmed id that names an element verify matched, with nothing to copy, is reported under alreadyPresent with the reason, not under unknownIds, which holds only ids verify did not compare (#2489)."
   source_reference:
     provenance: extracted
     locations:
@@ -451,8 +451,8 @@ application.applicationfunction.adopt-verified-source-references:
         symbol: adoptVerifiedSourceReferences
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-28T17:15:35.245Z
+    version: 3
 application.applicationfunction.adoption-result:
   id: c089a063-612d-4f6e-a6a1-b9d3b699b601
   path: application.applicationfunction.adoption-result
@@ -469,6 +469,23 @@ application.applicationfunction.adoption-result:
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
     updated_at: 2026-11-20T18:09:28.172Z
+    version: 1
+application.applicationfunction.after-settle:
+  id: 46d053e5-9bc5-4116-8a22-c75ca6d994f6
+  path: application.applicationfunction.after-settle
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: afterSettle
+  description: The confirmed entries with the locations each element carries once the gone ones are removed.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: afterSettle
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
     version: 1
 application.applicationfunction.agent-definition-from-markdown:
   id: 58283372-8ea7-4c38-b85d-f87df0ec4d9f
@@ -1345,6 +1362,23 @@ application.applicationfunction.apply-copilot-permissions:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.apply-description-patch:
+  id: d9a4e348-ad87-4785-93fe-8e16f488e447
+  path: application.applicationfunction.apply-description-patch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyDescriptionPatch
+  description: "model_update's descriptionPatch: applies its edits to the description in order, each replacing one passage that occurs exactly once or appending text. An append already at the end, or a replacement whose newText contains its oldText and is already there, changes nothing; any other edit that cannot apply, a plain replacement sent again included, refuses the whole update."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/description-patch.ts
+        symbol: applyDescriptionPatch
+  metadata:
+    created_at: 2026-12-28T14:59:28.492Z
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 2
 application.applicationfunction.apply-judgment:
   id: f202c63c-1580-4ca5-a143-421ca81edb5e
   path: application.applicationfunction.apply-judgment
@@ -2910,6 +2944,27 @@ application.applicationfunction.block-of-run:
   metadata:
     created_at: 2026-11-20T15:08:20.627Z
     updated_at: 2026-11-20T15:08:20.627Z
+    version: 1
+application.applicationfunction.branch-changes:
+  id: 6ca1963d-1565-47d5-8013-1c99ca525008
+  path: application.applicationfunction.branch-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Branch Changes
+  description: "What git says the branch changes since it left its base branch, untracked files included: whether it changes any code (a landing asks for no verify otherwise), which changeset folders it changes and which it added (the only plan an unnamed as-built record can be tied to by inference)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/branch-changes.ts
+        symbol: branchChanges
+      - file: cli/src/core/branch-changes.ts
+        symbol: branchChangesets
+      - file: cli/src/core/branch-changes.ts
+        symbol: branchMayChangeCode
+  metadata:
+    created_at: 2026-12-28T15:20:08.510Z
+    updated_at: 2026-12-28T15:20:08.510Z
     version: 1
 application.applicationfunction.branch-drift:
   id: 3bb72cf7-67fd-4ae0-81c7-262eea038b18
@@ -7551,7 +7606,7 @@ application.applicationfunction.code-evidence-answer:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceAnswer
-  description: "changeset_verify against the code: reads the plan against the code graph and answers compact, by sections or whole, narrowed and fitted to the budget."
+  description: "changeset_verify against the code: reads the plan against the code graph, notes what it found (or that the read failed) on the plan, and answers compact, by sections or whole, narrowed and fitted to the budget."
   source_reference:
     provenance: extracted
     locations:
@@ -7559,8 +7614,8 @@ application.applicationfunction.code-evidence-answer:
         symbol: codeEvidenceAnswer
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 2
 application.applicationfunction.code-evidence-interpret:
   id: cb8bccc0-b17e-4d34-a26b-4b48d97f9bde
   path: application.applicationfunction.code-evidence-interpret
@@ -7769,7 +7824,7 @@ application.applicationfunction.collect-indexing:
   type: applicationfunction
   layer_id: application
   name: collectIndexing
-  description: "The last codebase_index run, from `.dr/analyzers/index-job.json`. When that run failed and a later index (one written by a path that keeps no job record) replaced the one it left, says so (`supersededBy`, `note`): the failure is past, and `codeIndex` is the index's state now (#2060)."
+  description: "The last codebase_index run, from `.dr/analyzers/index-job.json`, with what starting it did about .cbmignore (`ignoreFile`). When that run failed and a later index (one written by a path that keeps no job record) replaced the one it left, says so (`supersededBy`, `note`): the failure is past, and `codeIndex` is the index's state now (#2060)."
   source_reference:
     provenance: extracted
     locations:
@@ -7777,8 +7832,8 @@ application.applicationfunction.collect-indexing:
         symbol: collectIndexing
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-23T11:53:20.900Z
-    version: 2
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 3
 application.applicationfunction.collect-js-test-cases:
   id: 6219bd48-9a3c-4f1e-841a-0b6bb74fc9cd
   path: application.applicationfunction.collect-js-test-cases
@@ -7887,7 +7942,7 @@ application.applicationfunction.collect-sibling-plans:
   type: applicationfunction
   layer_id: application
   name: collectSiblingPlans
-  description: Lists staged plans in the project's other checkouts through the farm; says so when the farm can't tell.
+  description: Lists staged plans in the project's other checkouts through the farm; says so when the farm can't tell, with the command that registers the repository when no project owns it.
   source_reference:
     provenance: extracted
     locations:
@@ -7895,8 +7950,8 @@ application.applicationfunction.collect-sibling-plans:
         symbol: collectSiblingPlans
   metadata:
     created_at: 2026-11-26T14:32:37.975Z
-    updated_at: 2026-11-26T14:32:37.975Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.collect-spec:
   id: 1487380d-6500-4511-aa72-78d832c716ca
   path: application.applicationfunction.collect-spec
@@ -14261,7 +14316,7 @@ application.applicationfunction.farm-manifest-save:
   type: applicationfunction
   layer_id: application
   name: FarmManifest save
-  description: "Save the manifest to its farm.yaml. Refused for a file named in DR_PROTECTED_FARM_FILES (assertFarmFileWritable): the test preload protects the developer's real user farm that way (#1438)."
+  description: "Save the manifest to its farm.yaml, whole or not at all (through a symlinked farm.yaml to its file). Refused for a file named in DR_PROTECTED_FARM_FILES (assertFarmFileWritable): the test preload protects the developer's real user farm that way (#1438)."
   source_reference:
     provenance: extracted
     locations:
@@ -14269,8 +14324,8 @@ application.applicationfunction.farm-manifest-save:
         symbol: FarmManifest.save
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.farm-manifest-to-json:
   id: d603f637-3ea1-4b81-9558-2c73af6895c6
   path: application.applicationfunction.farm-manifest-to-json
@@ -14675,6 +14730,23 @@ application.applicationfunction.file-holds-no-code:
   metadata:
     created_at: 2026-12-13T16:16:38.449Z
     updated_at: 2026-12-13T16:16:38.449Z
+application.applicationfunction.file-holds-symbol:
+  id: ecba926a-f78e-4a80-84ba-f479bcb6402b
+  path: application.applicationfunction.file-holds-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileHoldsSymbol
+  description: "Whether a file holds a symbol: as text (its last segment), and for a JavaScript or TypeScript test sketch's title path, among the file's test calls. A miss is 'not confirmed here', for the agent to check."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: fileHoldsSymbol
+  metadata:
+    created_at: 2026-12-28T15:02:53.658Z
+    updated_at: 2026-12-28T15:02:53.658Z
+    version: 1
 application.applicationfunction.file-identifier:
   id: fb841372-81aa-49a1-a6a7-16a1a30b9c9a
   path: application.applicationfunction.file-identifier
@@ -15359,7 +15431,7 @@ application.applicationfunction.find-project-root:
   type: applicationfunction
   layer_id: application
   name: findProjectRoot
-  description: Find the project root by searching for the documentation-robotics/ folder
+  description: Find the project root by searching upward for the documentation-robotics/ folder. For a folder a caller named (withinCheckout), a path that does not exist finds nothing and the search stops at the top of its git checkout.
   source_reference:
     provenance: extracted
     locations:
@@ -15367,8 +15439,8 @@ application.applicationfunction.find-project-root:
         symbol: findProjectRoot
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.find-relationships-by-endpoints:
   id: db0023c2-606f-4ac2-93b3-449c323aecf2
   path: application.applicationfunction.find-relationships-by-endpoints
@@ -15904,7 +15976,7 @@ application.applicationfunction.format-adoption-report:
   type: applicationfunction
   layer_id: application
   name: formatAdoptionReport
-  description: Human-readable rendering of what `--adopt-source-references` copied onto the plan, with a "Needed no copy" section for the confirmed ids verify matched exactly that had nothing to copy (#2489).
+  description: 'Human-readable rendering of what `--adopt-source-references` did to the plan: what it copied, a "Needed no copy" section for the confirmed ids verify matched exactly that had nothing to copy (#2489), the locations removed because their file is gone, and the ones the current code does not hold (#2440).'
   source_reference:
     provenance: extracted
     locations:
@@ -15912,8 +15984,8 @@ application.applicationfunction.format-adoption-report:
         symbol: formatAdoptionReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-12-23T15:02:34.637Z
-    version: 2
+    updated_at: 2026-12-28T17:15:35.276Z
+    version: 3
 application.applicationfunction.format-audit-report:
   id: 8fce947c-d0d0-4299-b329-b86bdf247491
   path: application.applicationfunction.format-audit-report
@@ -20024,16 +20096,18 @@ application.applicationfunction.landed-part-name:
   type: applicationfunction
   layer_id: application
   name: landedPartName
-  description: "The name of the changeset that lands a part of a plan: <plan>-landed-<short hash of the part's changes>, so parallel branches don't pick the same name; a longer hash when that name is taken."
+  description: "The name of the changeset that lands a part of a plan: <plan>-landed-<short hash of the part's changes>, so parallel branches don't pick the same name; a longer hash when that name is taken. partParentName reads the plan's name back from it."
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/core/landed-part-records.ts
         symbol: landedPartName
+      - file: cli/src/core/landed-part-records.ts
+        symbol: partParentName
   metadata:
     created_at: 2026-12-15T17:41:08.427Z
-    updated_at: 2026-12-15T17:41:08.427Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.959Z
+    version: 2
 application.applicationfunction.landed-plan-message:
   id: f8b844be-cd2d-404d-9cf1-b1390d28df9d
   path: application.applicationfunction.landed-plan-message
@@ -20213,7 +20287,7 @@ application.applicationfunction.landing-summary-text:
   type: applicationfunction
   layer_id: application
   name: landing-summary-text
-  description: "The landing summary changeset_commit_preview shows: intent, counts, layers, drift and validation."
+  description: "The landing summary changeset_commit_preview shows: intent, counts, layers, drift, validation and the plan's last verify."
   source_reference:
     provenance: manual
     locations:
@@ -20221,7 +20295,24 @@ application.applicationfunction.landing-summary-text:
         symbol: landingSummaryText
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-11-27T17:11:09.892Z
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 2
+application.applicationfunction.landing-verify-warnings:
+  id: 5275d755-45fb-482a-a45c-720b69ac9c55
+  path: application.applicationfunction.landing-verify-warnings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingVerifyWarnings
+  description: The warnings for a plan about to land with no verify on record, or whose last verify failed, found none of it, can't be read or did not judge changes staged since, and for as-built records that name no plan. No verify warning when the branch changes no code; nothing holds the landing.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: landingVerifyWarnings
+  metadata:
+    created_at: 2026-12-28T14:58:58.771Z
+    updated_at: 2026-12-28T14:58:58.771Z
     version: 1
 application.applicationfunction.landings-dir:
   id: 79d8eb5e-0a3e-4beb-aee5-450e61d30a70
@@ -20376,6 +20467,23 @@ application.applicationfunction.last-reconciling-commit:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
+application.applicationfunction.latest-staged:
+  id: 28e36026-eabc-402a-8f8f-e9cf298a322f
+  path: application.applicationfunction.latest-staged
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: latestStaged
+  description: Each element's latest staged add or update, in sequence order, keyed by the dotted id verify reports; a later delete takes the element out.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: latestStaged
+  metadata:
+    created_at: 2026-12-28T15:39:49.869Z
+    updated_at: 2026-12-28T15:39:49.869Z
+    version: 1
 application.applicationfunction.launch-dr-bot-turn:
   id: 8dd82476-0aa5-4c4b-bbe9-31c940edb251
   path: application.applicationfunction.launch-dr-bot-turn
@@ -20400,7 +20508,7 @@ application.applicationfunction.launch-index-run:
   type: applicationfunction
   layer_id: application
   name: launchIndexRun
-  description: "Starts the background index run (startIndexJob), with what goes with it: the .cbmignore check for codebase-memory-mcp and the snapshot of the uncommitted source files as the run starts, so a later check sees any change to them. codebase_index and indexFirst start their runs here."
+  description: "Starts the background index run (startIndexJob), with what goes with it: the .cbmignore check for codebase-memory-mcp, whose outcome is kept on the run's record, and the snapshot of the uncommitted source files as the run starts, so a later check sees any change to them. codebase_index and indexFirst start their runs here."
   source_reference:
     provenance: extracted
     locations:
@@ -20408,8 +20516,8 @@ application.applicationfunction.launch-index-run:
         symbol: launchIndexRun
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
-    updated_at: 2026-12-14T15:35:40.405Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.launcher-serves-port:
   id: 5730ddc2-ad2d-4796-9959-68858a46da64
   path: application.applicationfunction.launcher-serves-port
@@ -22005,7 +22113,7 @@ application.applicationfunction.mcp-session-checkout-for:
   type: applicationfunction
   layer_id: application
   name: McpSession checkoutFor
-  description: "Which checkout a call used, and whether to say so: the one rootPath names (no warning), else the client's roots (a note), else the pinned root or working directory (a warning when it is another checkout than the session's working directory). A linked worktree of the project whose main worktree is the session's working directory is answered with a note naming it, never a warning to use main's path (#1998). Checkouts are named by what they are and their real branch (describeCheckout)."
+  description: "Which checkout a call used, and whether to say so: the one rootPath names (no warning), else the client's roots (a note), else the pinned root or working directory (a warning when it is another checkout than the session's working directory). A linked worktree of the project whose main worktree is the session's working directory is answered with a note naming it, never a warning to use main's path (#1998). Checkouts are named by what they are and their real branch (describeCheckout). Null when no farm project owns the folder (registrationNote then names the command)."
   source_reference:
     provenance: extracted
     locations:
@@ -22013,8 +22121,8 @@ application.applicationfunction.mcp-session-checkout-for:
         symbol: McpSession.checkoutFor
   metadata:
     created_at: 2026-11-24T21:43:21.601Z
-    updated_at: 2026-11-24T21:43:21.601Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.596Z
+    version: 2
 application.applicationfunction.mcp-session-client-initialized:
   id: 38b113c4-5bda-4096-9707-f696f274ca96
   path: application.applicationfunction.mcp-session-client-initialized
@@ -22039,7 +22147,7 @@ application.applicationfunction.mcp-session-named-checkout:
   type: applicationfunction
   layer_id: application
   name: McpSession namedCheckout
-  description: "The checkout a call reads: the one rootPath is in, else the session's root, with its branch read now. When the checkout can't be resolved the branch is left out (unknown), not null (detached)."
+  description: "The checkout a call reads: the one rootPath is in, else the session's root, looked up now (its repository may have been registered since the session started) with its branch. When a known checkout can't be resolved the branch is left out (unknown), not null (detached)."
   source_reference:
     provenance: extracted
     locations:
@@ -22047,7 +22155,24 @@ application.applicationfunction.mcp-session-named-checkout:
         symbol: McpSession.namedCheckout
   metadata:
     created_at: 2026-12-03T15:47:52.297Z
-    updated_at: 2026-12-03T15:47:52.297Z
+    updated_at: 2026-12-28T16:02:02.644Z
+    version: 2
+application.applicationfunction.mcp-session-registration-note:
+  id: 70b4eb0d-2d7f-459f-b9fa-a48afa2ba648
+  path: application.applicationfunction.mcp-session-registration-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSession.registrationNote
+  description: "What a call whose checkout is null can do about it: the command that registers the folder's repository, when it is a git repository no farm project owns."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/mcp-session.ts
+        symbol: McpSession.registrationNote
+  metadata:
+    created_at: 2026-12-28T15:22:08.044Z
+    updated_at: 2026-12-28T15:22:08.044Z
     version: 1
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
@@ -22158,7 +22283,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, changeset-only writes) and names the checkout on the result.
   source_reference:
     provenance: extracted
     locations:
@@ -22166,8 +22291,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -23021,7 +23146,7 @@ application.applicationfunction.model-load:
   type: applicationfunction
   layer_id: application
   name: Model load
-  description: Load a model from disk
+  description: Load a model from disk. A folder that does not exist is refused, never walked up from.
   source_reference:
     provenance: extracted
     locations:
@@ -23029,8 +23154,8 @@ application.applicationfunction.model-load:
         symbol: Model.load
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.model-load-layer:
   id: d907f35a-1c21-4ce0-bfbe-ad7e8a67fe18
   path: application.applicationfunction.model-load-layer
@@ -24512,7 +24637,7 @@ application.applicationfunction.no-model-at-root-message:
   type: applicationfunction
   layer_id: application
   name: noModelAtRootMessage
-  description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from, then the few checkouts under it nearest the working directory (#1925)."
+  description: "The refusal for a root with no model: leads with the fix (pass rootPath), then names the root and where it came from (saying so when the folder does not exist), then the few checkouts under it nearest the working directory (#1925)."
   source_reference:
     provenance: manual
     locations:
@@ -24520,8 +24645,8 @@ application.applicationfunction.no-model-at-root-message:
         symbol: noModelAtRootMessage
   metadata:
     created_at: 2026-12-12T12:40:50.035Z
-    updated_at: 2026-12-12T12:40:50.035Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.no-record-hints:
   id: c14ae676-2db7-4ab6-b422-f4fdd911fa04
   path: application.applicationfunction.no-record-hints
@@ -25050,7 +25175,7 @@ application.applicationfunction.normalize-tool-arguments:
   type: applicationfunction
   layer_id: application
   name: normalizeToolArguments
-  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) is absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) and an empty rootPath are absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
   source_reference:
     provenance: extracted
     locations:
@@ -25058,8 +25183,8 @@ application.applicationfunction.normalize-tool-arguments:
         symbol: normalizeToolArguments
   metadata:
     created_at: 2026-12-13T15:34:03.780Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 3
 application.applicationfunction.normalize-trace-path:
   id: 73e80ae8-227c-4473-9bfa-81d84fa2d9e9
   path: application.applicationfunction.normalize-trace-path
@@ -25127,6 +25252,23 @@ application.applicationfunction.not-relationship-items:
   metadata:
     created_at: 2026-12-23T03:04:29.697Z
     updated_at: 2026-12-23T03:04:29.697Z
+    version: 1
+application.applicationfunction.note-verify:
+  id: 72f13568-4dff-4d24-97b3-372014e280c6
+  path: application.applicationfunction.note-verify
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Note Verify
+  description: Records a changeset_verify of a staged plan in the plan's folder (last-verify.yaml). A verify that finds something of the plan in an as-built record that names no plan ties the record to it; of a landed plan it records only the records that name it. It writes nothing in a read-only chat or for a compare with another plan, and says so.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: noteVerify
+  metadata:
+    created_at: 2026-12-28T14:58:58.771Z
+    updated_at: 2026-12-28T15:15:05.246Z
     version: 1
 application.applicationfunction.noul-of:
   id: 1596bcd6-f2d3-4f36-a28a-73d5c9b9853c
@@ -26949,7 +27091,7 @@ application.applicationfunction.plan-from-changeset:
   type: applicationfunction
   layer_id: application
   name: planFromChangeset
-  description: The net changes of a changeset, replayed in sequence order
+  description: The net changes of a changeset, replayed in sequence order. An update whose snapshot says nothing about the source reference keeps the element's, as landing it does (#2335).
   source_reference:
     provenance: extracted
     locations:
@@ -26957,8 +27099,8 @@ application.applicationfunction.plan-from-changeset:
         symbol: planFromChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-28T17:15:35.245Z
+    version: 2
 application.applicationfunction.plan-from-model:
   id: 8dda2026-1dd9-408c-9705-55c511ac3922
   path: application.applicationfunction.plan-from-model
@@ -27097,7 +27239,7 @@ application.applicationfunction.plan-references-standing:
   type: applicationfunction
   layer_id: application
   name: planReferencesStanding
-  description: "Where a plan's own source references stand, for a call that names the plan and nothing to compare it with or set: the code-level elements it adds or updates that carry a reference, and those that have none. A plan whose updates already set sourceFile and sourceSymbol has nothing to copy and says so."
+  description: "Where a plan's own source references stand, for a call that names the plan and nothing to compare it with or set: the code-level elements it adds or updates that carry a reference, those with none, and the locations the current code does not hold."
   source_reference:
     provenance: extracted
     locations:
@@ -27105,8 +27247,8 @@ application.applicationfunction.plan-references-standing:
         symbol: planReferencesStanding
   metadata:
     created_at: 2026-12-15T15:08:53.246Z
-    updated_at: 2026-12-15T15:08:53.246Z
-    version: 1
+    updated_at: 2026-12-28T17:15:35.245Z
+    version: 2
 application.applicationfunction.plan-relationship-add:
   id: 0345f4e1-a412-4790-96c8-90ae3dd9c23e
   path: application.applicationfunction.plan-relationship-add
@@ -27172,6 +27314,23 @@ application.applicationfunction.plan-to-proposal-document:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.planned-references:
+  id: ec85ade9-c9c5-41ac-a0ee-9f1e60050b06
+  path: application.applicationfunction.planned-references
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plannedReferences
+  description: "The plan's elements with the reference each will have once landed. Landing merges an update field by field (#2072): a reference the update leaves as it found it is the base's, so anything written over an older copy of it would conflict."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: plannedReferences
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
     version: 1
 application.applicationfunction.plans-in-overlaps:
   id: a3f399fe-9e8c-47d7-861c-8fd6d9623266
@@ -28029,7 +28188,7 @@ application.applicationfunction.project-registry-reload:
   type: applicationfunction
   layer_id: application
   name: ProjectRegistry.reload
-  description: Re-read farm.yaml from disk (another process may have registered a project). When its text is what was read last time, nothing changes and the repositories already resolved are kept (#1436).
+  description: Re-read farm.yaml from disk (another process may have registered a project), in turn with registrations. When its text is what was read last time, nothing changes and the repositories already resolved are kept (#1436).
   source_reference:
     provenance: extracted
     locations:
@@ -28037,8 +28196,8 @@ application.applicationfunction.project-registry-reload:
         symbol: ProjectRegistry.reload
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.644Z
+    version: 2
 application.applicationfunction.project-registry-repository-of:
   id: adb10d69-c8d8-46d5-a0e3-c25d14ed89bb
   path: application.applicationfunction.project-registry-repository-of
@@ -28097,7 +28256,7 @@ application.applicationfunction.project-registry-resolve-path:
   type: applicationfunction
   layer_id: application
   name: ProjectRegistry.resolvePath
-  description: A path to the checkout whose folder contains it, and that checkout's project; null when no project owns it.
+  description: A path to the checkout whose folder contains it, and that checkout's project; null when no project owns it or the folder does not exist.
   source_reference:
     provenance: extracted
     locations:
@@ -28105,8 +28264,8 @@ application.applicationfunction.project-registry-resolve-path:
         symbol: ProjectRegistry.resolvePath
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.project-registry-resolve-ref:
   id: 3698293a-207e-4f52-9038-8bbb9cbecdeb
   path: application.applicationfunction.project-registry-resolve-ref
@@ -29325,6 +29484,23 @@ application.applicationfunction.read-layers:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.read-location:
+  id: 022adef8-4a64-4703-a7bf-a189026184e8
+  path: application.applicationfunction.read-location
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readLocation
+  description: "Why a source location is not confirmed in this checkout: its file is gone, it does not hold the symbol, or the checkout can't see it (outside the codebase root, or in a named repository), which is never removed (#2440)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: readLocation
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
 application.applicationfunction.read-manifest:
   id: ecc984f7-4978-483a-ae00-c173efb60b6d
   path: application.applicationfunction.read-manifest
@@ -30189,6 +30365,23 @@ application.applicationfunction.redacted-env:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.reference-amendment:
+  id: 498309dc-d695-43a7-a0ac-6729f5ec36cc
+  path: application.applicationfunction.reference-amendment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: referenceAmendment
+  description: The amendment that gives a planned element a reference. Where the plan set none before, the update's `before` is brought up to the base's reference too, so landing reads the change as the plan's alone.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: referenceAmendment
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
 application.applicationfunction.reference-validator-validate-model:
   id: 31b4fc95-3a69-4212-9911-7b72194f247f
   path: application.applicationfunction.reference-validator-validate-model
@@ -30315,7 +30508,7 @@ application.applicationfunction.register-project:
   type: applicationfunction
   layer_id: application
   name: registerProject
-  description: Adds a project to the farm in use through the one code path every interface uses. A path an MCP call or dr visualize names that no registered project owns is registered automatically (maintainer answer, 2026-11-21).
+  description: Adds a project to the farm in use through the one code path every interface uses. A path an MCP call or dr visualize names that no registered project owns is registered automatically (maintainer answer, 2026-11-21). Each registration takes its turn with the registry's other reads of farm.yaml and adds over what the file holds, so none drops another.
   source_reference:
     provenance: manual
     locations:
@@ -30323,8 +30516,8 @@ application.applicationfunction.register-project:
         symbol: ProjectRegistry.registerProject
   metadata:
     created_at: 2026-11-21T17:14:10.904Z
-    updated_at: 2026-11-21T17:14:10.904Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.register-project-commands:
   id: c560b9a8-2203-4799-85e0-135246e26248
   path: application.applicationfunction.register-project-commands
@@ -30457,7 +30650,7 @@ application.applicationfunction.registry-checkout-resolver:
   type: applicationfunction
   layer_id: application
   name: registryCheckoutResolver
-  description: A SessionCheckoutResolver over a project registry.
+  description: A SessionCheckoutResolver over a project registry. A path no project owns is asked again after re-reading farm.yaml, so a project registered after the process started is found.
   source_reference:
     provenance: extracted
     locations:
@@ -30465,8 +30658,8 @@ application.applicationfunction.registry-checkout-resolver:
         symbol: registryCheckoutResolver
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.596Z
+    version: 2
 application.applicationfunction.registry-dir:
   id: b4f4f945-e355-4e0e-a7e1-3d95ce751d49
   path: application.applicationfunction.registry-dir
@@ -31399,7 +31592,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. Renaming to an id the changeset deletes (undoing a rename, or taking a deleted element's id) restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update, with nothing of the deleted element's content. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -31407,8 +31600,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-03T15:26:14.126Z
-    version: 1
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 3
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -32462,7 +32655,7 @@ application.applicationfunction.resolve-source-reference-options:
   type: applicationfunction
   layer_id: application
   name: resolveSourceReferenceOptions
-  description: "Settles source fields against the element's reference: a source file sent without a provenance that the element does not already reference is hand-set, so it gets 'manual'."
+  description: "Settles source fields against the element's reference: a source file sent without a provenance that the element does not already reference is hand-set, so it gets 'manual'. A file the element already references keeps its repository context and, sent without a symbol, that file's locations, symbols included; a new file has no symbol unless one is sent. A symbol sent alone goes on the element's one source file, and is accepted as it stands when the element already holds it."
   source_reference:
     provenance: extracted
     locations:
@@ -32470,8 +32663,8 @@ application.applicationfunction.resolve-source-reference-options:
         symbol: resolveSourceReferenceOptions
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 3
 application.applicationfunction.resolve-target-model:
   id: 51cbb9f8-6cc7-4cb6-9163-e1dce5ffacf9
   path: application.applicationfunction.resolve-target-model
@@ -32894,6 +33087,23 @@ application.applicationfunction.rollback:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.root-path-refusal:
+  id: 9fa01f4d-eb5c-4349-ae6c-e8e88b2ab013
+  path: application.applicationfunction.root-path-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: rootPathRefusal
+  description: "Why a call's rootPath is refused before anything runs: not absolute, not there, or not a folder."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: rootPathRefusal
+  metadata:
+    created_at: 2026-12-28T14:58:06.471Z
+    updated_at: 2026-12-28T14:58:06.471Z
     version: 1
 application.applicationfunction.root-uris-to-paths:
   id: 0757f1ae-fa3d-449f-a096-896c17dd516a
@@ -33596,7 +33806,7 @@ application.applicationfunction.run-verify:
   type: applicationfunction
   layer_id: application
   name: runVerify
-  description: Compares the plan with what was built, reading the model fresh from disk. against always names the as-built record and changeset the plan, whether or not changeset is sent (#2488). With no plan named the active changeset is the plan; when none is active, or the active one is itself an as-built record (also against the base), the plan the record verifies is used, and the notes say so (and when the active plan is not the one the record verifies). A record whose plan can't be found, a record named as its own plan, or a record named as the plan beside a plan named as against, is refused with the call that fixes it.
+  description: Compares the plan with what was built, reading the model fresh from disk. against always names the as-built record and changeset the plan, whether or not changeset is sent (#2488). With no plan named the active changeset is the plan; when none is active, or the active one is itself an as-built record (also against the base), the plan the record verifies is used, and the notes say so (and when the active plan is not the one the record verifies). A record whose plan can't be found, a record named as its own plan, or a record named as the plan beside a plan named as against, is refused with the call that fixes it. A verify of the build, or its failure, is noted on the staged plan for its landing (#2432).
   source_reference:
     provenance: extracted
     locations:
@@ -33604,8 +33814,8 @@ application.applicationfunction.run-verify:
         symbol: runVerify
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-23T12:27:07.168Z
-    version: 4
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 5
 application.applicationfunction.run-with-session-env:
   id: 20e1f0f7-5c9e-4848-9174-3fc0f9b1334b
   path: application.applicationfunction.run-with-session-env
@@ -34850,6 +35060,23 @@ application.applicationfunction.settle-source-location-change:
   metadata:
     created_at: 2026-11-25T16:10:59.333Z
     updated_at: 2026-11-25T16:10:59.333Z
+    version: 1
+application.applicationfunction.settle-stale-locations:
+  id: 39311e1c-ca1b-4abd-bb87-e14f8a15b666
+  path: application.applicationfunction.settle-stale-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleStaleLocations
+  description: "After adoption, reads every source location of the plan's elements (with milestone, those in scope) in the current code: one whose file is gone is removed when another location of the element resolves, and reported; any other that is not confirmed is listed for the agent to check, with a ready model_update call that removes it. What the checkout can't see is never removed (#2440)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: settleStaleLocations
+  metadata:
+    created_at: 2026-12-28T15:02:53.657Z
+    updated_at: 2026-12-28T15:02:53.657Z
     version: 1
 application.applicationfunction.settled-within:
   id: 8c906455-dbda-4d79-b444-b78fee983c65
@@ -37547,7 +37774,7 @@ application.applicationfunction.staging-area-manager-create-part:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager createPart
-  description: Make the changeset that lands a part of a plan, named <plan>-landed-<hash of its changes> so parts landed on two branches never share a name (#2167).
+  description: Make the changeset that lands a part of a plan, named <plan>-landed-<hash of its changes> so parts landed on two branches never share a name (#2167). The part carries the plan's verify note (#2432).
   source_reference:
     provenance: extracted
     locations:
@@ -37555,8 +37782,8 @@ application.applicationfunction.staging-area-manager-create-part:
         symbol: StagingAreaManager.createPart
   metadata:
     created_at: 2026-12-15T18:04:20.725Z
-    updated_at: 2026-12-15T18:04:20.725Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.974Z
+    version: 2
 application.applicationfunction.staging-area-manager-declare-purpose:
   id: e8c43bb7-f1d8-443f-8cf4-3292a6d83229
   path: application.applicationfunction.staging-area-manager-declare-purpose
@@ -37819,7 +38046,7 @@ application.applicationfunction.staging-area-manager-record-verifications-of:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager recordVerificationsOf
-  description: On landing a plan, moves the staged verification records that name it (verifies) to the recorded status. Discarding a record stays an explicit move.
+  description: On landing a plan, moves the staged verification records that name it (verifies) to the recorded status, first tying a record that names no plan when this is the only plan the branch lands. Discarding a record stays an explicit move.
   source_reference:
     provenance: extracted
     locations:
@@ -37827,8 +38054,8 @@ application.applicationfunction.staging-area-manager-record-verifications-of:
         symbol: StagingAreaManager.recordVerificationsOf
   metadata:
     created_at: 2026-11-26T14:25:59.291Z
-    updated_at: 2026-11-26T14:25:59.291Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.955Z
+    version: 2
 application.applicationfunction.staging-area-manager-restage:
   id: ba0d2af6-8f33-4c16-8675-255bfa15f663
   path: application.applicationfunction.staging-area-manager-restage
@@ -37965,6 +38192,25 @@ application.applicationfunction.staging-area-manager-unstage-sequences:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
     version: 1
+application.applicationfunction.staging-area-manager-untied-records:
+  id: f322a06e-56d2-40f8-8f9f-dba776149067
+  path: application.applicationfunction.staging-area-manager-untied-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager untiedRecords
+  description: "The staged as-built records the branch brings that name no plan, and whether landing this plan ties them to it: only when the branch added the plan and no other plan is on it."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.untiedRecords
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.recordsToTie
+  metadata:
+    created_at: 2026-12-28T15:20:08.511Z
+    updated_at: 2026-12-28T15:20:08.511Z
+    version: 1
 application.applicationfunction.staging-area-manager-update:
   id: 93d9022d-fcf5-4081-84d0-556db677f1b7
   path: application.applicationfunction.staging-area-manager-update
@@ -38006,7 +38252,7 @@ application.applicationfunction.staging-area-manager-verifications-of:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager verificationsOf
-  description: "The staged as-built records of a plan that a landing would mark recorded: read-only, for the preview's file list."
+  description: "The staged as-built records of a plan that a landing would mark recorded, with the unnamed ones it would tie: read-only, for the preview's file list."
   source_reference:
     provenance: extracted
     locations:
@@ -38014,8 +38260,8 @@ application.applicationfunction.staging-area-manager-verifications-of:
         symbol: StagingAreaManager.verificationsOf
   metadata:
     created_at: 2026-12-15T20:24:29.427Z
-    updated_at: 2026-12-15T20:24:29.427Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.955Z
+    version: 2
 application.applicationfunction.stale-checkout-notes:
   id: 0f16ecf5-cd35-4374-a78e-efb1c9ca2046
   path: application.applicationfunction.stale-checkout-notes
@@ -38220,23 +38466,6 @@ application.applicationfunction.stamp-commits:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
-application.applicationfunction.stamp-readme-versions:
-  id: fd4360cb-df6f-41fd-88d0-9d07ba9fb5f7
-  path: application.applicationfunction.stamp-readme-versions
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: stampReadmeVersions
-  description: Patch the CLI Version and Spec Version rows of a project README's version table to the given versions, keeping column width. Returns whether the file changed.
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/core/readme-versions.ts
-        symbol: stampReadmeVersions
-  metadata:
-    created_at: 2026-12-04T19:30:27.487Z
-    updated_at: 2026-12-04T19:30:27.487Z
-    version: 1
 application.applicationfunction.stamp-updated-metadata:
   id: b61436e4-d695-4a94-8c91-46675b25db88
   path: application.applicationfunction.stamp-updated-metadata
@@ -38329,7 +38558,7 @@ application.applicationfunction.start-index-job:
   type: applicationfunction
   layer_id: application
   name: startIndexJob
-  description: Starts `dr analyzer index` for the project in a detached child process and returns at once.
+  description: Starts `dr analyzer index` for the project in a detached child process and returns at once. The run's record keeps what starting it did about .cbmignore, on to the next record when no caller was told.
   source_reference:
     provenance: extracted
     locations:
@@ -38337,8 +38566,8 @@ application.applicationfunction.start-index-job:
         symbol: startIndexJob
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-11-20T15:04:45.123Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.635Z
+    version: 2
 application.applicationfunction.start-only-flags:
   id: 5e6943c0-54eb-49b4-9240-1fbefab551ff
   path: application.applicationfunction.start-only-flags
@@ -39592,6 +39821,23 @@ application.applicationfunction.test-file-table:
     created_at: 2026-12-23T15:28:24.499Z
     updated_at: 2026-12-23T15:28:24.499Z
     version: 1
+application.applicationfunction.test-names-in:
+  id: d259a46e-65c8-4003-a4ce-b3a178b19850
+  path: application.applicationfunction.test-names-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testNamesIn
+  description: "The names of a file's test cases and suites, read from its text: what a test sketch's source symbol is looked up in."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-cases.ts
+        symbol: testNamesIn
+  metadata:
+    created_at: 2026-12-28T15:39:49.869Z
+    updated_at: 2026-12-28T15:39:49.869Z
+    version: 1
 application.applicationfunction.test-sketch-still-there:
   id: 01c536d3-4822-4941-b3a3-bb5e73dff748
   path: application.applicationfunction.test-sketch-still-there
@@ -39608,6 +39854,23 @@ application.applicationfunction.test-sketch-still-there:
   metadata:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
+    version: 1
+application.applicationfunction.test-title-found:
+  id: 916de3fb-d86e-4a79-8ee0-d7c582b2eeb6
+  path: application.applicationfunction.test-title-found
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testTitleFound
+  description: "Whether a test sketch's title is among a file's test cases and suites: the same name, a trailing or suite match, or an each-template. One reading for code evidence and for resolving a source location (#2380)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: testTitleFound
+  metadata:
+    created_at: 2026-12-28T15:02:53.658Z
+    updated_at: 2026-12-28T15:02:53.658Z
     version: 1
 application.applicationfunction.test-title-matches:
   id: e53f70c1-346a-4be0-accd-f77f3c7bd0f9
@@ -40816,7 +41079,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052)."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update."
   source_reference:
     provenance: extracted
     locations:
@@ -40824,8 +41087,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
+    updated_at: 2026-12-28T15:58:52.260Z
+    version: 2
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
@@ -41326,7 +41589,7 @@ application.applicationfunction.verification-record-behind-warnings:
   type: applicationfunction
   layer_id: application
   name: verificationRecordBehindWarnings
-  description: The warning for a plan whose verification record was read at another commit, or from another base, than the branch has now (#2090). It says so and never holds the landing; the agent decides whether to extract again.
+  description: "The warning for a plan whose latest verification record was read at another commit, or from another base, than the branch has now (#2090, #2572). Older records are not judged. It says so and never holds the landing; the agent decides whether to extract again."
   source_reference:
     provenance: extracted
     locations:
@@ -41334,8 +41597,8 @@ application.applicationfunction.verification-record-behind-warnings:
         symbol: verificationRecordBehindWarnings
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
-    updated_at: 2026-12-14T23:37:28.043Z
-    version: 1
+    updated_at: 2026-12-28T16:59:34.955Z
+    version: 2
 application.applicationfunction.verified-plan-coverage:
   id: ac9dad37-2570-4502-b6d9-4ceaf438b225
   path: application.applicationfunction.verified-plan-coverage
@@ -41870,7 +42133,7 @@ application.applicationfunction.virtual-projection-engine-project-layer:
   type: applicationfunction
   layer_id: application
   name: VirtualProjectionEngine projectLayer
-  description: Project a layer by applying staged changes to a clone of the base layer.
+  description: "Project a layer by applying staged changes to a clone of the base layer. An update's snapshot is the whole element: a description, attribute or accepted gap it leaves out is removed (#2442)."
   source_reference:
     provenance: extracted
     locations:
@@ -41878,8 +42141,8 @@ application.applicationfunction.virtual-projection-engine-project-layer:
         symbol: VirtualProjectionEngine.projectLayer
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-28T17:25:52.365Z
+    version: 2
 application.applicationfunction.virtual-projection-engine-project-model:
   id: e1d2a52a-9a99-46b3-a0d2-13251e6ab22d
   path: application.applicationfunction.virtual-projection-engine-project-model
@@ -42272,23 +42535,6 @@ application.applicationfunction.watch-state-dir:
     created_at: 2026-12-21T21:38:55.488Z
     updated_at: 2026-12-21T21:38:55.488Z
     version: 1
-application.applicationfunction.watch-viewer-lifetime:
-  id: 968c4d76-952b-464a-95a7-c41ede05ee63
-  path: application.applicationfunction.watch-viewer-lifetime
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: watchViewerLifetime
-  description: Ends a viewer's server when its project's documentation-robotics/ folder is gone, or, with an idle limit, after that long with no WebSocket client and no request other than /health.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/server/viewer-lifetime.ts
-        symbol: watchViewerLifetime
-  metadata:
-    created_at: 2026-11-20T16:31:40.311Z
-    updated_at: 2026-11-20T16:31:40.311Z
-    version: 1
 application.applicationfunction.weak-call-keys:
   id: aba2ced4-c9f7-4d90-9d54-929a1eb3df91
   path: application.applicationfunction.weak-call-keys
@@ -42577,6 +42823,23 @@ application.applicationfunction.with-list-after-decision:
     created_at: 2026-12-24T02:57:39.855Z
     updated_at: 2026-12-24T02:57:39.855Z
     version: 1
+application.applicationfunction.with-locations:
+  id: e7f4d29a-d4e1-4bdd-b050-b1d065b31d62
+  path: application.applicationfunction.with-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withLocations
+  description: "A source reference with locations added: a location naming only a file gives way to one naming its symbol too, and one already there is not repeated. Used by verify's gaps and by adoption."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: withLocations
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
 application.applicationfunction.with-model-output:
   id: 2a5913b5-2c3d-4882-b9c0-e48bd10840ae
   path: application.applicationfunction.with-model-output
@@ -42652,7 +42915,7 @@ application.applicationfunction.with-result-checkout:
   type: applicationfunction
   layer_id: application
   name: withResultCheckout
-  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool set them itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584).'
+  description: 'Names the checkout a call resolved to on its result: `project`, `checkout` and `branch` as the first fields of a JSON object result (unless the tool names the farm project or checkout itself), else as a text item of their own; and under `_meta["dr/checkout"]` either way. Also carries the session''s `warning` when the call read another checkout than the session''s working directory, even when the tool names its checkout itself (#1584), and the `note` that names the registering command for an unregistered repository.'
   source_reference:
     provenance: extracted
     locations:
@@ -42660,8 +42923,8 @@ application.applicationfunction.with-result-checkout:
         symbol: withResultCheckout
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 application.applicationfunction.with-running-code-checked:
   id: be94a817-bbc8-454b-97f7-ff9e5f38f6ce
   path: application.applicationfunction.with-running-code-checked

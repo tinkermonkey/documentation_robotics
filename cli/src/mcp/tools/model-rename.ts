@@ -8,16 +8,22 @@
  * changeset that is staged as a delete and an add plus a delete and an add for each relationship, so
  * the review shows exactly that; an element the changeset itself adds is staged as an add under the
  * new id, with the old add unstaged, and nothing of the old id is left behind.
+ *
+ * Renaming to an id the changeset has deleted, which is what undoing a rename does (#2563), restores
+ * that element instead: its delete and the deletes of its relationships are unstaged, and it keeps
+ * its stored id. Only what really differs from the model stays staged, as an update.
  */
 
 import { ChangesetGraph } from "../../core/changeset-graph.js";
+import { changedFields } from "../../core/changeset-summary.js";
 import type { StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
 import { elementIdentifiers, type Relationship } from "../../core/relationships.js";
-import { stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
+import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { generateUUID } from "../../utils/id-generator.js";
@@ -30,6 +36,8 @@ export interface RenameOutcome {
   to: string;
   /** Relationships the element had, each moved to the new id. */
   relationships: number;
+  /** The new id was one the changeset deleted: that element is restored, not deleted and added. */
+  restored?: true;
   /** Other elements whose attributes mention the old id: not rewritten, for the caller to check. */
   mentions: string[];
 }
@@ -75,6 +83,23 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 }
 
 /**
+ * The update that turns the model's element into `renamed`, or nothing when they say the same (a
+ * rename undone with nothing else changed). `renamed` takes the model element's stored id.
+ */
+function restoringUpdate(base: Element, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
+  const before = base.toJSON() as unknown as Record<string, unknown>;
+  const after = {
+    ...(renamed.toJSON() as unknown as Record<string, unknown>),
+    id: base.id,
+  };
+  // The rename's own timestamp is not a change.
+  if (changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
+  // A snapshot that says nothing about the source reference keeps the model's at landing.
+  if (before.source_reference && !("source_reference" in after)) setStagedSourceReference(after, undefined);
+  return [{ type: "update", elementId: base.path || base.id, layerName, before, after }];
+}
+
+/**
  * Renames `element` to `newId` (already checked with {@link checkNewId}) in the active changeset, or
  * in the model when none is active. `element` is as the caller left it: any other edit of the same
  * call is in it, and goes to the new id with the rest.
@@ -103,17 +128,27 @@ export async function renameElementId(model: Model, layerName: string, element: 
     ...(rel.properties ? { properties: rel.properties } : {}),
   });
 
+  let restored = false;
   if (active) {
     const ids = new Set(elementIdentifiers(element, oldId));
-    const removals: string[] = (active.changes as StagedChange[])
-      .filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId))
-      .map((c) => c.elementId);
-    const baseElement = (await model.getBaseLayer(layerName))?.getElement(oldId);
+    const staged = active.changes as StagedChange[];
+    const removals: string[] = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)).map((c) => c.elementId);
+    const baseLayer = await model.getBaseLayer(layerName);
+    const baseElement = baseLayer?.getElement(oldId);
+    // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
+    const target = baseLayer?.getElement(newId);
+    const targetIds = new Set(target ? elementIdentifiers(target, newId) : []);
+    const deletion = staged.find((c) => c.type === "delete" && targetIds.has(c.elementId));
+    const deletedTarget = deletion ? target : undefined;
+    restored = !!deletedTarget;
+    if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
     if (baseElement) {
       changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
     }
-    const adds: typeof changes = [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
+    const adds: typeof changes = deletedTarget
+      ? restoringUpdate(deletedTarget, renamed, layerName)
+      : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
       if (rel.status === "added" && !rel.alreadyInBase) {
         removals.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
@@ -128,6 +163,19 @@ export async function renameElementId(model: Model, layerName: string, element: 
         });
       }
       const after = row(rel, moved(rel.source), moved(rel.target));
+      // A relationship the changeset removes and this puts back as it was: unstage the removal.
+      const removed = stagedRelationshipKeys(graph, active, "relationship-delete", after).filter((key) =>
+        staged.some(
+          (c) =>
+            c.type === "relationship-delete" &&
+            c.elementId === key &&
+            stableJson((c.before as { properties?: unknown } | undefined)?.properties ?? null) === stableJson(rel.properties ?? null)
+        )
+      );
+      if (removed.length > 0) {
+        removals.push(...removed);
+        continue;
+      }
       adds.push({
         type: "relationship-add",
         elementId: `${after.source}::${after.predicate}::${after.target}`,
@@ -150,5 +198,5 @@ export async function renameElementId(model: Model, layerName: string, element: 
       await model.saveManifest();
     }
   }
-  return { from: oldId, to: newId, relationships: touching.length, mentions };
+  return { from: oldId, to: newId, relationships: touching.length, ...(restored ? { restored: true as const } : {}), mentions };
 }

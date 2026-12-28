@@ -1,6 +1,7 @@
 /**
- * changeset_verify — compare a planned changeset with what was built. Read-only: copying the source
- * references it lists onto the plan is changeset_adopt_source_references. Returns the compact report
+ * changeset_verify — compare a planned changeset with what was built. It changes no element: copying
+ * the source references it lists onto the plan is changeset_adopt_source_references. It notes the
+ * verify on a staged plan for its landing to read (core/verify-note.ts). Returns the compact report
  * by default (`compactVerifyReport`); `detail: "full"` returns the whole report.
  * See `cli/src/core/changeset-verify.ts` and docs/CHANGE_MODELING.md.
  */
@@ -25,6 +26,7 @@ import {
 import { CODE_EVIDENCE_SECTIONS, compactCodeEvidence, type CodeEvidenceSection } from "../../core/code-evidence-compact.js";
 import type { CodeEvidenceReport } from "../../core/code-evidence.js";
 import type { Model } from "../../core/model.js";
+import { countsOfCodeEvidence, countsOfReport, noteVerify, type VerifyOutcome } from "../../core/verify-note.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { canonicalRoots, defaultCodebaseToolDeps, refreshIndexCall, requireFreshIndex, staleIndexNote, type CodebaseToolDeps } from "./codebase-shared.js";
@@ -198,6 +200,8 @@ export async function runVerify(
     symbolLines?: SymbolLinesFinder;
     /** The caller is changeset_verify, which can read the plan against the code, so its refusal offers that (#1965). */
     offerCode?: boolean;
+    /** The caller is changeset_verify: the verify is noted on the plan, which its landing reads (#2432). */
+    note?: boolean;
   } = {}
 ): Promise<{
   model: Model;
@@ -308,13 +312,22 @@ export async function runVerify(
       );
     }
   }
+  // Compared with the base without a landed extraction, a plan is only compared with what was there before: not a check of a build.
+  const note = extra.note && (asBuilt || against!.extracted === true)
+    ? (outcome: VerifyOutcome) =>
+        noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned, against: asBuilt ?? "base", outcome })
+    : undefined;
   const report = await verifyChangesetInModel(model, {
     planned,
     against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
     ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
     ...(extra.symbolLines ? { symbolLines: extra.symbolLines } : {}),
+  }).catch(async (error) => {
+    await note?.("failed");
+    throw error;
   });
+  if (note) report.notes.push(...(await note(countsOfReport(report.summary))));
   if (defaultedPlan) report.notes.unshift(defaultedPlan);
   return { model, manager, planned, ...(plannedName ? { plannedName } : {}), ...(asBuilt ? { asBuilt } : {}), report };
 }
@@ -428,7 +441,7 @@ export async function verifyAgainstCodeGraph(args: ChangesetVerifyArgs, deps: Co
 }
 
 /** The code evidence, with the milestone filter the call gives (the elements scheduled for it and what reaches them in the plan). */
-async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDeps): Promise<{ report: CodeEvidenceReport; milestone: Awaited<ReturnType<typeof milestoneFilter>> }> {
+async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDeps) {
   const against = normalizeAgainst(args.against) ?? {};
   if (againstChangeset(against) || against.base || against.extracted) {
     throw new CLIError('Pass "against": {"code": true} alone', ErrorCategory.USER, [
@@ -439,8 +452,19 @@ async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDep
   const model = await reloadModel(args.rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
-  const plan = await planFromModel(model, planned);
   const milestone = await milestoneFilter(model, planned, args.milestone);
+  const note = (outcome: VerifyOutcome) =>
+    noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned, against: "code", outcome });
+  // A read that fails (no index, say) is the plan's last verify too.
+  const report = await reportAgainstCode(args, deps, model, planned).catch(async (error) => {
+    await note("failed");
+    throw error;
+  });
+  return { report, milestone, note };
+}
+
+async function reportAgainstCode(args: ChangesetVerifyArgs, deps: CodebaseToolDeps, model: Model, planned: Changeset) {
+  const plan = await planFromModel(model, planned);
   const { projectRoot, codebaseRoot } = await canonicalRoots(model);
   // An index stale only in some source files still answers (#2597): the plan's items in those files come back not checked, with the call that refreshes the index; the rest are looked up as always.
   const { analyzer, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true, perFile: true });
@@ -483,7 +507,7 @@ async function readCodeEvidence(args: ChangesetVerifyArgs, deps: CodebaseToolDep
       }),
     { codebaseRoot }
   );
-  return { report, milestone };
+  return report;
 }
 
 /**
@@ -529,10 +553,15 @@ function callArgsOf(args: ChangesetVerifyArgs): Record<string, unknown> {
  * sections, or whole with detail: "full"), a page of each list sized to keep it near
  * {@link VERIFY_RESULT_TARGET} (#2458).
  */
-export async function codeEvidenceAnswer(args: ChangesetVerifyArgs, deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+export async function codeEvidenceAnswer(
+  args: ChangesetVerifyArgs,
+  deps: CodebaseToolDeps = defaultCodebaseToolDeps
+): Promise<ReturnType<typeof fitCodeEvidence> & { notes?: string[] }> {
   const sections = sectionsFor<CodeEvidenceSection>(args.sections, CODE_EVIDENCE_SECTIONS, 'changeset_verify against the code ({"code": true})', `Against an as-built changeset or the base the sections are ${VERIFY_SECTIONS.join(", ")}`);
-  const { report, milestone } = await readCodeEvidence(args, deps);
-  return fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset, callArgs: callArgsOf(args) });
+  const { report, milestone, note } = await readCodeEvidence(args, deps);
+  const notes = await note(countsOfCodeEvidence(report));
+  const answer = fitCodeEvidence(report, { detail: args.detail, sections, layers: args.layers, ids: args.ids, milestone, limit: args.limit, offset: args.offset, callArgs: callArgsOf(args) });
+  return notes.length > 0 ? { ...answer, notes } : answer;
 }
 
 /**
@@ -563,6 +592,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       callPaths: await codeGraphCallPaths(args.rootPath),
       symbolLines: await codeGraphSymbolLines(args.rootPath),
       offerCode: true,
+      note: true,
     });
     if (defaulted?.note) report.notes.unshift(defaulted.note);
     const milestone = await milestoneFilter(model, planned, args.milestone);
@@ -630,7 +660,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches, read against the lines the range changed (needs the code indexed): " +
     "changed (a symbol the element names holds a changed line, or it names the whole file) and unplaced (its symbol can't be placed) first, the header showing the first few, each with its reading, with counts per reading and the call for the rest, " +
     "unchanged (the file changed, the element's symbols didn't) last; sections: [\"onChangedFiles\"] lists them all, a page at a time. Leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too, each read as new (added whole), changed (edited; its changed lines are counted for source files) or unplaced (git could not say which), new first (sections: [\"unreferencedChangedFiles\"] lists them all). " +
-    "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
+    "Reads the model fresh from disk, so a commit made outside MCP is seen. It changes no element. It notes what a staged plan was compared with and found in the plan's folder (last-verify.yaml, commit it with the plan), which its landing reads: a plan with no verify on record lands with a warning (a read-only chat notes nothing). " +
+    "An as-built record that names no plan is tied to this one when something of the plan is in it.",
   inputSchema,
   handler: changesetVerifyHandler,
 };

@@ -1853,6 +1853,150 @@ testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-
     created_at: 2026-12-24T02:55:53.234Z
     updated_at: 2026-12-24T02:55:53.234Z
     version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e:
+  id: c9281c35-34ac-432c-be17-fc900b7c5c01
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it
+  metadata:
+    created_at: 2026-12-28T15:39:49.870Z
+    updated_at: 2026-12-28T15:39:49.870Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e:
+  id: 5e9b320d-a9bc-4808-a245-ff2a89af412c
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location
+  metadata:
+    created_at: 2026-12-28T15:39:49.870Z
+    updated_at: 2026-12-28T15:39:49.870Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4:
+  id: fc522aff-c459-43ce-81e4-9003e26c1923
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone:
+  id: 8028d719-adf1-4ca5-8f1d-56404eb2da6b
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > never calls a file of a named repository gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > never calls a file of a named repository gone
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see:
+  id: c4e20e8c-b0cb-4c98-9535-018cb4f1c1d8
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > never removes what this checkout can't see
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > never removes what this checkout can't see
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b:
+  id: 905ab94b-a762-4cc0-95e1-5cba1cd73430
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy
+  metadata:
+    created_at: 2026-12-28T15:39:49.878Z
+    updated_at: 2026-12-28T15:39:49.878Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60:
+  id: 021478fb-f195-4277-8656-84e43aab38d5
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it
+  metadata:
+    created_at: 2026-12-28T15:39:49.878Z
+    updated_at: 2026-12-28T15:39:49.878Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing:
+  id: 79ca5bf6-513c-414a-bc81-8beab2a73c7b
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
 testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
   id: 323bca37-44e6-4370-89a8-90153bf1a4ec
   path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
@@ -2644,6 +2788,114 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
   metadata:
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder:
+  id: bfe14a47-aec5-45e0-ae7d-d92d87d88e04
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39:
+  id: ff1d43e4-ad17-4bc9-a2e7-2edc9bc52e6e
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3:
+  id: 3b099707-96ae-4de8-bad2-3ed74a9c370a
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there:
+  id: 76fcfdb6-3a10-4d69-856b-5e44089bdc0e
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none:
+  id: a0afc45e-669b-41ac-87f4-5f404b46a7f4
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > reads an empty rootPath as none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > reads an empty rootPath as none
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280:
+  id: 109d1e17-91f4-4fde-b0d0-44f9b01ece70
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
     version: 1
 testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling:
   id: 0e1f31a6-62f3-49d9-8018-e25cbee31031
@@ -3869,6 +4121,78 @@ testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-giv
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-list-an-existing-title-as-stale:
+  id: 397c6818-93fc-4322-bd90-1af09a426bb2
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-list-an-existing-title-as-stale
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-one-part-fa205dea:
+  id: 9927b35d-0174-4ec3-ab07-387cbbc54428
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-one-part-fa205dea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-title-for-b97dced8:
+  id: 9aac680a-dd50-4b9c-97aa-27c96ca3cc35
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-title-for-b97dced8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-finds-title-paths-the-file-never-holds-as-b9fce5df:
+  id: 42603cb4-a415-49f7-95dc-29453fb01afc
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-finds-title-paths-the-file-never-holds-as-b9fce5df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
 testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name:
   id: 2e6be0af-5a45-4668-9762-1522f81239a1
   path: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
@@ -4084,6 +4408,78 @@ testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-it
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check:
+  id: 3485046d-0af7-4b3b-9f08-0351377b658d
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > and so does the sibling-plan check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > and so does the sibling-plan check
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1:
+  id: bd81f5ac-648b-4175-bef8-1aecede2298f
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3:
+  id: 5019e002-e34e-49a5-98a3-d4b5e6c6a061
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered
+  metadata:
+    created_at: 2026-12-28T15:36:52.693Z
+    updated_at: 2026-12-28T15:36:52.693Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63:
+  id: 391aa205-d569-4629-9f82-283bb9dcd3f4
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
     version: 1
 testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-names-the-cli-command-for-it-2181-model-215cedd2:
   id: e75cb46e-a280-448b-8989-0be606b18961
@@ -4607,6 +5003,42 @@ testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-a
     created_at: 2026-12-15T15:08:53.247Z
     updated_at: 2026-12-15T15:08:53.247Z
     version: 1
+testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f:
+  id: 7c46f43f-07ce-42ad-81cc-66f18d655951
+  path: testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c:
+  id: ae4a8bf7-bd23-4484-a6fa-8127e28bc210
+  path: testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
 testing.testcasesketch.adoption-result-accounts-for-every-item-past-the-limit-copied-ones-by-id-skipped-ones-under-their-29387810:
   id: c934bfaa-8620-4490-aebf-bed7768f87c2
   path: testing.testcasesketch.adoption-result-accounts-for-every-item-past-the-limit-copied-ones-by-id-skipped-ones-under-their-29387810
@@ -4696,6 +5128,132 @@ testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not:
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed:
+  id: 7dd46d2d-1962-4384-ad64-290e2cfde01a
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-kept-by-a-verify-made-after-the-plan-landed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is kept by a verify made after the plan landed
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb:
+  id: dedb6661-e313-4e92-8325-859613ee20f1
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is left alone by a verify of a landed plan it has nothing to do with
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93:
+  id: 56bc52d7-d86a-483b-b2b5-54a55c1a0f3d
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-when-it-was-on-the-base-branch-before-this-fb8d2f93
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is left alone when it was on the base branch before this one
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018:
+  id: e5828004-1e08-4895-adaf-c96bba333f1b
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-named-with-the-call-that-ties-it-when-the-branch-has-c666e018
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is named, with the call that ties it, when the branch has another plan; that verify ties it
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0:
+  id: 3683edaa-f002-4851-a17e-e0038b948691
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-by-inference-to-a-plan-the-base-branch-2caf63f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is not tied by inference to a plan the base branch already had
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5:
+  id: d781e23e-2bce-488f-b751-797a3ea2442b
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-not-tied-past-another-plan-whose-name-reads-like-a-4e3821a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is not tied past another plan whose name reads like a landed part
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374:
+  id: 1a142c10-fc7e-47a1-aa92-400b6c9fd7e8
+  path: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: an as-built record that names no plan (#2625) > is tied to the plan and kept with it when the branch lands only that plan
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
     version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3
@@ -6964,6 +7522,24 @@ testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf:
+  id: a5bbb894-e836-4389-8bf4-84623947ef1c
+  path: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/auto-index.test.ts
+        symbol: automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
     version: 1
 testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-one-job-for-concurrent-calls:
   id: 2451f8fa-5fdc-4c4e-a81e-6819d41df7f9
@@ -9826,25 +10402,6 @@ testing.testcasesketch.cbm-node-mapping-evidence-fields-m-cbm-label-names-only-p
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
-testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets:
-  id: 09edd338-d61e-4725-b782-9349039cdef3
-  path: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: cbm node mapping evidence_fields > names only properties CBM sets
-  description: Each label's evidence_fields must be inside the properties CBM 0.12.1 sets, from the recorded get_graph_schema vocabulary.
-  attributes:
-    status: automated
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
-        symbol: cbm node mapping evidence_fields > names only properties CBM sets
-  metadata:
-    created_at: 2026-12-03T16:43:03.737Z
-    updated_at: 2026-12-03T16:43:03.737Z
     version: 1
 testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-gives-start-up-advice-when-a-found-5b1af67b:
   id: ccc06808-6053-4711-a65e-4f3d18f77dc4
@@ -16043,6 +16600,24 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-12-14T23:37:47.726Z
     updated_at: 2026-12-14T23:37:47.726Z
     version: 1
+testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2:
+  id: 40385b19-7125-4f16-bcd2-fc3090d3b16a
+  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)
+  metadata:
+    created_at: 2026-12-28T15:39:49.880Z
+    updated_at: 2026-12-28T15:39:49.880Z
+    version: 1
 testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-stores-a-confirmed-reference-as-a-ea480056:
   id: 2f172b74-a807-4764-a001-d6965ecefae3
   path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-stores-a-confirmed-reference-as-a-ea480056
@@ -16440,6 +17015,24 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-el
   metadata:
     created_at: 2026-12-21T17:42:49.940Z
     updated_at: 2026-12-21T17:42:49.940Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2388-an-element-a-decide-staged-from-a-card-is-d2bcf8de:
+  id: 79ce7dcd-51f3-482b-bf21-22ee0a3cfcae
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2388-an-element-a-decide-staged-from-a-card-is-d2bcf8de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type"
+  metadata:
+    created_at: 2026-12-28T15:39:49.880Z
+    updated_at: 2026-12-28T15:39:49.880Z
     version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2393-an-element-named-like-the-plans-with-a-symbol-13fb9f1f:
   id: c2c4f05c-c9a8-43a9-9b38-bdf42656c89f
@@ -27971,13 +28564,11 @@ testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-la
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
-        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
-      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
         symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five
   metadata:
     created_at: 2026-12-23T17:45:05.226Z
-    updated_at: 2026-12-23T19:08:59.299Z
-    version: 1
+    updated_at: 2026-12-28T17:15:55.896Z
+    version: 2
 testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68:
   id: f1f7ca8d-c936-426b-941a-efde7a09fbd6
   path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68
@@ -29589,13 +30180,11 @@ testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-st
     provenance: extracted
     locations:
       - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
-        symbol: "corpus build: ids and repeats > records a stop as a build status"
-      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
         symbol: "corpus build: ids and repeats > records a stop as a build status, and an error that built nothing as failed"
   metadata:
     created_at: 2026-12-13T15:12:43.719Z
-    updated_at: 2026-12-13T15:29:37.096Z
-    version: 1
+    updated_at: 2026-12-28T17:15:55.896Z
+    version: 2
 testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4:
   id: ff5df55e-d93c-4a12-ba8d-1bd38d216c35
   path: testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4
@@ -34664,6 +35253,42 @@ testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-chan
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1:
+  id: e9f79b6b-5c65-4a51-8d54-ad2936432526
+  path: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-cli.test.ts
+        symbol: "dr changeset verify and commit: what a landing was checked against (#2432) > a verify of a build is on record, so commit says nothing"
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05:
+  id: bc5ff4e4-c1c9-4491-8712-a1d2a7887bea
+  path: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-commit-says-a-plan-has-no-77b2fb05
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-cli.test.ts
+        symbol: "dr changeset verify and commit: what a landing was checked against (#2432) > commit says a plan has no verify on record, and lands it"
+  metadata:
+    created_at: 2026-12-28T15:21:34.973Z
+    updated_at: 2026-12-28T15:21:34.973Z
+    version: 1
 testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f:
   id: e1647fe3-afb3-4808-85dc-5b7d997464b8
   path: testing.testcasesketch.dr-changeset-verify-extracted-says-first-that-a-landed-plan-compared-with-the-base-is-compared-with-aaf5f42f
@@ -38209,6 +38834,24 @@ testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-upd
   metadata:
     created_at: 2026-12-14T23:25:26.927Z
     updated_at: 2026-12-14T23:25:26.927Z
+    version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb:
+  id: 8c14994e-4764-42e1-9e50-dd16407e6167
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)"
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
     version: 1
 testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77:
   id: 30081bdb-b026-42e7-b7d0-beaa2c6e942a
@@ -49149,6 +49792,258 @@ testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refus
     created_at: 2026-12-16T17:58:33.831Z
     updated_at: 2026-12-16T17:58:33.831Z
     version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it:
+  id: c5eb5660-7069-4f41-bbc7-78ee4edb0c17
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-carries-the-plans-verify-to-a-part-of-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > carries the plan's verify to a part of it
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568:
+  id: 453f4fb0-bc51-4c89-8e7a-717d9c2aefef
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-committed-code-on-the-base-branch-b8944568
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > counts committed code on the base branch itself as a change
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96:
+  id: 3db1823b-0a76-480b-a5d4-23d2c2a4642d
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-counts-nothing-built-as-nothing-found-whatever-54b2bf96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > counts nothing built as nothing found, whatever the verify could not see
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775:
+  id: b408afea-1b58-4a2a-a4e8-5b0a9b75ee0c
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > does not count a model below the code root as code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > does not count a model below the code root as code
+  metadata:
+    created_at: 2026-12-28T16:08:38.538Z
+    updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5:
+  id: fa8429d5-6df4-48f1-8c64-7f51ff7b672f
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > names the as-built record a verify compared it with
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf:
+  id: 8fd3f7e5-2c8d-4d0f-96ad-6eb98fcff4de
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-plan-not-the-part-in-the-calls-for-a-52ad3cbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > names the plan, not the part, in the calls for a part of an unverified plan
+  metadata:
+    created_at: 2026-12-28T16:27:52.840Z
+    updated_at: 2026-12-28T16:27:52.840Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32:
+  id: b00de11c-6c1e-418b-9426-dd30c29ea3c7
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-notes-a-verify-against-a-record-that-names-38a58d32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > notes a verify against a record that names another plan
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f:
+  id: a5bd98cf-242a-42f6-8da1-2e66e098e5e1
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-a-note-it-cant-read-is-unreadable-not-7b96d16f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says a note it can't read is unreadable, not missing
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code:
+  id: 6f49b5f5-3ef1-4e07-a181-5a37dfa88ab3
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-nothing-when-the-branch-changes-no-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says nothing when the branch changes no code
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9:
+  id: 62372e4d-1d5a-469a-aea9-13694d692c74
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > says when changes were staged after the last verify
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42:
+  id: 1f165fd3-fcc2-454a-8996-324c242e0f33
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns, and still lands, when the plan has no verify on record
+  metadata:
+    created_at: 2026-12-28T15:21:34.971Z
+    updated_at: 2026-12-28T15:21:34.971Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed:
+  id: d4b29966-f4da-4d27-a324-57e6d0b9820e
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-failed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns when the last verify failed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns when the last verify failed
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e:
+  id: ed4036ce-2d68-4963-9f4b-56a26fc9cdb2
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-when-the-last-verify-found-none-of-what-f0123c3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > warns when the last verify found none of what the plan stages
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so:
+  id: 2a7c3372-17d6-4df0-8f94-52466a87567d
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-writes-nothing-in-a-read-only-chat-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > writes nothing in a read-only chat, and says so
+  metadata:
+    created_at: 2026-12-28T16:08:38.537Z
+    updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
 testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before:
   id: 7a1381d4-eeeb-46f4-ba95-7b3709a9ed81
   path: testing.testcasesketch.landing-merges-lands-an-update-that-records-no-before-whole-as-before
@@ -53330,6 +54225,24 @@ testing.testcasesketch.mcp-on-the-central-process-pins-a-session-to-dr-mcp-root-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99:
+  id: 002e9ef3-a909-49ea-bb9a-16d5d61d98c1
+  path: testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)
+  metadata:
+    created_at: 2026-12-28T15:59:59.404Z
+    updated_at: 2026-12-28T15:59:59.404Z
+    version: 1
 testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns:
   id: b39215e3-6665-4da7-8970-c593c2e3c4f6
   path: testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns
@@ -56749,6 +57662,78 @@ testing.testcasesketch.model-trace-which-end-depends-on-the-other-1204-puts-each
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830:
+  id: 9873f799-74f0-487c-b676-0d0b372cfd79
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045:
+  id: 439c0cfc-d52d-4dbb-b7c2-33a595ca1b23
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a:
+  id: 42db6926-d3bd-4192-a906-d4a33296bfb7
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b:
+  id: f77c7139-dba4-4d0e-b8a0-4c3162a74e91
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way"
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
+    version: 1
 testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d:
   id: 8b0d0f86-0de2-4999-86ba-bf210b1e9dc2
   path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d
@@ -56766,6 +57751,42 @@ testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenan
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989:
+  id: 2f0ba88e-74df-48b0-aa0a-3c1604439f9a
+  path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  metadata:
+    created_at: 2026-12-28T17:25:31.644Z
+    updated_at: 2026-12-28T17:25:31.644Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4:
+  id: ce2b7d76-d0c9-430c-ad2a-853b95a8c22b
+  path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
     version: 1
 testing.testcasesketch.model-update-and-source-locations-1260-refuses-a-removal-that-matches-nothing-naming-the-locations:
   id: 62b4dc97-1ce6-4328-b73c-79cef9be3fb1
@@ -56820,6 +57841,24 @@ testing.testcasesketch.model-update-and-source-locations-1260-takes-source-file-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce:
+  id: 884b9ed3-f34c-4a23-ab37-6cedf3c0fb00
+  path: testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
     version: 1
 testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged:
   id: 0ae75f51-b5c1-4d3a-bc8f-137c7c1c8174
@@ -56892,6 +57931,150 @@ testing.testcasesketch.model-update-attributes-replaces-them-all-1589-refused-fo
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description:
+  id: 348c6882-c92f-490c-b1cc-1a608d792de7
+  path: testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > is refused beside description
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > is refused beside description
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88:
+  id: ccea0316-cddb-4584-ac3a-fb38614293ab
+  path: testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed:
+  id: 81c4adee-a305-41d2-8ff4-d6dac9bdf71a
+  path: testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > patches the description the plan already changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > patches the description the plan already changed
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why:
+  id: 0ee0245c-283e-43d9-8889-c31e1686cdf4
+  path: testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e:
+  id: 96e067d9-cce6-4a46-9ab5-c86618bbdaef
+  path: testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? "staged" : "written"})'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: 'model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? "staged" : "written"})'
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788:
+  id: 81944a52-6227-454b-9526-33868d2643b3
+  path: testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311:
+  id: d476f2e5-c6b7-45fd-85d7-9c9df68ba30a
+  path: testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967:
+  id: 89c23a99-a78f-4647-a05a-085b5eb45e0c
+  path: testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
     version: 1
 testing.testcasesketch.model-update-new-id-1594-lands-the-model-has-the-element-under-the-new-id-its-relationship-moved-6ef97201:
   id: 8cb57454-263f-4252-8f84-29199aaaabb3
@@ -58800,6 +59983,24 @@ testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf:
+  id: 9b2ba420-9c95-47c9-b83e-556288951ff5
+  path: testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: only the latest as-built record is judged (#2572) > does not warn about an earlier run once a later one is at head
+  metadata:
+    created_at: 2026-12-28T15:21:34.972Z
+    updated_at: 2026-12-28T15:21:34.972Z
     version: 1
 testing.testcasesketch.operations-for-route-finds-a-route-under-a-router-prefix-the-handlers-file-declares:
   id: b3f86287-0238-4daa-95b1-0d99fe3e7573
@@ -67758,6 +68959,24 @@ testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-a
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again:
+  id: 504ae219-3c50-4b75-b550-1e9ba22d554b
+  path: testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: registering at once (#2457) > keeps every project, though each registration reads farm.yaml again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/project-registry.test.ts
+        symbol: registering at once (#2457) > keeps every project, though each registration reads farm.yaml again
+  metadata:
+    created_at: 2026-12-28T15:56:57.772Z
+    updated_at: 2026-12-28T15:56:57.772Z
+    version: 1
 testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset:
   id: 6b71fd35-e388-4d46-927e-cc5bd8454de0
   path: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset
@@ -72289,6 +73508,24 @@ testing.testcasesketch.select-viewers-to-stop-refuses-to-guess-outside-a-project
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312:
+  id: ea340d59-0d69-4e35-819b-077471629427
+  path: testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/visualize-viewers.test.ts
+        symbol: selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)
+  metadata:
+    created_at: 2026-12-28T15:56:57.772Z
+    updated_at: 2026-12-28T15:56:57.772Z
     version: 1
 testing.testcasesketch.select-viewers-to-stop-takes-a-named-projects-viewers:
   id: 1b90c88f-94e4-48be-b785-7ccdf8a00954
@@ -91419,6 +92656,78 @@ testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-re
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built:
+  id: a5ac7f68-1c8c-4bfe-9b6f-f2371ab7f475
+  path: testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a verify's counts hold > counts a planned delete the code still has as missing, not built
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: what a verify's counts hold > counts a planned delete the code still has as missing, not built
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing:
+  id: dc922aa8-aaf3-48d2-8b89-e6fbb966de52
+  path: testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-and-a-deletion-not-done-as-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a verify's counts hold > counts each planned item once, and a deletion not done as missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: what a verify's counts hold > counts each planned item once, and a deletion not done as missing
+  metadata:
+    created_at: 2026-12-28T16:27:52.841Z
+    updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired:
+  id: ae34ac65-109f-4f17-82cb-854cf9e15eae
+  path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8:
+  id: e3a504a0-4a1e-4fde-8628-33b895bb885d
+  path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
     version: 1
 testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b:
   id: f957abe4-66d2-40e5-a85f-414caab0a4c3

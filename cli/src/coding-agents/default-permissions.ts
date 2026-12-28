@@ -58,7 +58,8 @@ export interface ToolPermission {
  * - `dr catalog docs`: it writes files.
  * - `dr chat`: it starts another agent, and `dr chat <client> with-danger` an unrestricted one.
  * - `dr changeset verify`: its `--adopt-source-references` writes the plan (the MCP
- *   `changeset_verify` reads, and adopting is its own staging tool).
+ *   `changeset_verify` changes no element and writes nothing in a read-only chat, and adopting is its
+ *   own staging tool).
  * - `dr changeset show`: it only prints which subcommand to use.
  *
  * Several of these commands take `--output <path>` (export, validate, stats, report, audit) or
