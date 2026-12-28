@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798471334176-jcv2ceuhc",
   "changesetName": "extract-dd115d8..3d76e40",
-  "gitHead": "3d76e40183c33d0f629bed81a94a7ccfff5f4d29",
+  "gitHead": "e60d5d1731aee232fe8de3cf5e31a5140d6c357e",
   "since": "origin/main",
-  "base": "dd115d8508b63ef3f37e14b09ef5c7e764a4b71f",
+  "base": "3e4e83a0a8ba1147d27ee1fc929cb0c7f82b90c2",
   "layers": null,
-  "writtenAt": "2026-12-28T15:25:50.316Z",
+  "writtenAt": "2026-12-28T16:07:16.397Z",
   "staged": [
     {
       "id": "testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541",
@@ -94,6 +94,24 @@
       "file": "cli/src/mcp/tools/codebase-verify.ts",
       "symbol": "testFileCall",
       "name": "testFileCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out",
+      "file": "cli/tests/unit/mcp/codebase-verify-stale-index.test.ts",
+      "symbol": "holdStaleFiles > reads partial for the %s layer when only a code entry is held out",
+      "name": "holdStaleFiles > reads partial for the %s layer when only a code entry is held out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b",
+      "file": "cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts",
+      "symbol": "a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file",
+      "name": "a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file",
       "origin": {
         "by": "agent"
       }
