@@ -264,7 +264,7 @@ const BEFORE_REGEX =
 
 /** The index after the regex literal that starts at `at`, or after the `/` alone when it divides. `before` is the text up to it. */
 function regexLiteralEnd(text: string, at: number, before: string): number {
-  if (text[at + 1] === ">" || !BEFORE_REGEX.test(before.slice(-200))) return at + 1;
+  if (!BEFORE_REGEX.test(before.slice(-200))) return at + 1;
   let inClass = false;
   for (let j = at + 1; j < text.length && text[j] !== "\n"; j++) {
     const c = text[j];

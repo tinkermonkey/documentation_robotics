@@ -193,9 +193,12 @@ export function staleItemsOf(report: Pick<CodeEvidenceReport, "elementsNotChecke
 
 /** What the file's text showed of a symbol, after "the file". A route's path segment is not the route. */
 function shownInFile(read: Extract<SymbolInFile, { state: "names" }>): string {
-  const only = read.inComment ? " only in what reads as a comment" : "";
-  if (!read.route) return `${read.declares ? "declares" : "names"} it${only} (line ${read.line})`;
-  return `has its path segment "${read.route.segment}"${only} (line ${read.line}), not necessarily for this method`;
+  if (read.route) {
+    const only = read.inComment ? " only in what reads as a comment" : "";
+    return `has its path segment "${read.route.segment}"${only} (line ${read.line}), not necessarily for this method`;
+  }
+  if (read.inComment) return `names "${read.inComment}" only in what reads as a comment (line ${read.line})`;
+  return `${read.declares ? "declares" : "names"} it (line ${read.line})`;
 }
 
 /** Why a symbol the graph lacks and its file names is not checked. */

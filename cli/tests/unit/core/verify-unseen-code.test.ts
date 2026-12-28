@@ -133,6 +133,8 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     // A division and a comment after it are still read as such.
     expect(withoutComments("a.ts", "const a = b / 2; // gone\nconst c = (d) / e; /* gone */")).not.toContain("gone");
     expect(withoutComments("a.ts", "return /[/*]/.test(s); // gone")).toContain("/[/*]/.test(s);");
+    // A regex may start with `>`.
+    expect(withoutComments("a.ts", 's.replace(/>+/g, ""); // gone')).not.toContain("gone");
     // Nor is the `/` that closes a JSX tag, or divides after `++` or `!`, the start of a regex.
     for (const line of ["<a b={c} /> <d e={`/${f}`} />; // gone", "i++ / 2; // gone", "total! / 2; // gone", "<p>{a} / {b}</p>; // gone"]) {
       expect(withoutComments("a.tsx", line)).not.toContain("gone");
@@ -143,13 +145,16 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     const root = await folder({
       "page.tsx": "export const P = () => <p>src/*.ts</p>;\nexport const LIMIT = 2;\n/** Doc. */\nexport const Z = 1;\n",
       "a.c": "// int gone_table[] = { 1 };\n",
+      "member.ts": "/** Replaces the old Order class. */\nexport class Purchase {\n  cancel() {}\n}\n",
     });
-    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toEqual({ state: "names", line: 2, declares: false, inComment: true });
+    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toEqual({ state: "names", line: 2, declares: false, inComment: "LIMIT" });
+    // A member whose owner alone is in a comment points there, not at the member.
+    expect(readSymbolInFile(root, "member.ts", "Order.cancel")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
     expect(readSymbolInFile(root, "page.tsx", "Z")).toMatchObject({ state: "names", declares: true });
     expect(readSymbolInFile(root, "a.c", "gone_table")).toEqual({ state: "lacks" });
     const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "page.tsx", "LIMIT")])), probe(root, []));
     expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 1 });
-    expect(report.elementsNotChecked[0].reason).toContain("names it only in what reads as a comment (line 2)");
+    expect(report.elementsNotChecked[0].reason).toContain('names "LIMIT" only in what reads as a comment (line 2)');
   });
 
   it("finds C declarations with a two-word type or an attribute before the name", async () => {
