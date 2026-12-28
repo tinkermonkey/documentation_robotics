@@ -520,6 +520,150 @@ testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818:
+  id: e3948ad5-75e7-4629-93c3-39e674b57670
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the client's roots are in two checkouts
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a:
+  id: 6b44bb6a-379a-4dfb-8a53-c2a9fdedc7b6
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the roots name the main worktree and the server started in a linked one
+  metadata:
+    created_at: 2026-12-28T16:46:32.711Z
+    updated_at: 2026-12-28T16:46:32.711Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1:
+  id: ba6bbc6e-b181-4f32-8cd1-fd1d6253213f
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the server started above the repositories or in an unregistered one and would serve the default checkout
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f:
+  id: c5ca0768-e72b-4081-bafc-030d9b077547
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > is refused when the server started in the main worktree and the roots name a linked one, and one retry with rootPath runs
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a:
+  id: 2a662275-bfb5-4ff1-8d28-2fdb74ce3d55
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > leaves reads answering, with a note naming the checkout they read
+  metadata:
+    created_at: 2026-12-28T16:24:05.358Z
+    updated_at: 2026-12-28T16:24:05.358Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f:
+  id: f655f8b4-6b10-4c5f-b5fb-235e3e4838bf
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout
+  metadata:
+    created_at: 2026-12-28T17:11:56.837Z
+    updated_at: 2026-12-28T17:11:56.837Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c:
+  id: bc68776a-da68-4972-b7b9-3663313813df
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb:
+  id: 91b9a6f1-547a-48f3-83c2-708fc10a3308
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: a call that writes and names no rootPath (#2341) > starts no automatic index from a read when the folders disagree
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
 testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b:
   id: 3975a828-e550-451d-ae1b-2eae97ac5781
   path: testing.testcasesketch.a-call-the-index-resolved-into-another-language-1642-suggests-nothing-for-a-type-script-call-that-10eb164b
@@ -51363,24 +51507,6 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d:
-  id: 94df86be-69a1-44ec-8bdc-41bbdfe93b4e
-  path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/analyzers/layer-verify.test.ts
-        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
-  metadata:
-    created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-12-28T18:00:36.795Z
-    version: 2
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798:
   id: 17823b0e-630e-44fe-a823-af1cc68c8a5f
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
@@ -51435,6 +51561,24 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c:
+  id: 94612bab-87e0-40c4-ae15-330c05d78f06
+  path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
+  metadata:
+    created_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T18:13:48.070Z
+    version: 2
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-the-technology-layer-425dfba8:
   id: 3cf61521-bc65-4d83-82c6-88f076efa590
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-the-technology-layer-425dfba8
@@ -54422,6 +54566,24 @@ testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-workin
   metadata:
     created_at: 2026-12-28T15:59:59.404Z
     updated_at: 2026-12-28T15:59:59.404Z
+    version: 1
+testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613:
+  id: b07743c5-5036-4366-b9e2-1a316bcd37ad
+  path: testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > refuses a write with no rootPath when the roots name a worktree and the bridge started in main, and runs it with one (#2341)
+  metadata:
+    created_at: 2026-12-28T16:59:45.871Z
+    updated_at: 2026-12-28T16:59:45.871Z
     version: 1
 testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns:
   id: b39215e3-6665-4da7-8970-c593c2e3c4f6
@@ -74121,9 +74283,9 @@ testing.testcasesketch.server-instructions-says-extraction-only-suggests-and-the
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
-testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8:
-  id: d19c5ebf-7d57-4b71-b2ed-49b510bdb3a3
-  path: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8
+testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16:
+  id: 3736ac42-14a0-4413-8462-6ec9fe2ceee7
+  path: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
@@ -74137,7 +74299,7 @@ testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-che
         symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-12-28T18:00:36.795Z
+    updated_at: 2026-12-28T18:13:50.693Z
     version: 2
 testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580:
   id: 46e9cdd4-0a03-4f0b-92ca-21628e0c2d94
@@ -92944,6 +93106,42 @@ testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-n
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b:
+  id: fb87cc66-c1b4-4e64-8ed1-bfe69830eccd
+  path: testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: what each tool says it writes (#2341) > agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
+testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool:
+  id: 0a21e85e-fec7-46eb-93b3-9d59e1ace818
+  path: testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what each tool says it writes (#2341) > is said by every tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: what each tool says it writes (#2341) > is said by every tool
+  metadata:
+    created_at: 2026-12-28T17:11:56.838Z
+    updated_at: 2026-12-28T17:11:56.838Z
     version: 1
 testing.testcasesketch.what-extraction-can-see-of-a-link-between-two-built-elements-2076-sees-a-call-between-functions-and-941079f3:
   id: 06c30dfc-63b3-4ad5-8277-df6b281e86c7

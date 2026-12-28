@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798477091779-8jyfh0nwz",
   "changesetName": "writes-name-their-checkout-2341-as-built",
-  "gitHead": "36409850ceb13351dee8466d732f5189ad325423",
+  "gitHead": "37753fcbf5194244762295e42e8ece2077159293",
   "since": "origin/main",
-  "base": "fa9c84f3b989cc68e7fa623154ad9aa296c7640f",
+  "base": "87a2304a99d1a1ed92955575fba7ccfd13c5c305",
   "layers": null,
-  "writtenAt": "2026-12-28T17:00:23.200Z",
+  "writtenAt": "2026-12-28T18:10:42.606Z",
   "staged": [
     {
       "id": "data-model.objectschema.checkout-disagreement",
@@ -142,10 +142,31 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout",
+      "name": "a call that writes and names no rootPath (#2341) > names the folder that holds the model when it sits below the top of the checkout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool",
+      "file": "cli/tests/unit/mcp/checkout-disagreement.test.ts",
+      "symbol": "what each tool says it writes (#2341) > is said by every tool",
+      "name": "what each tool says it writes (#2341) > is said by every tool",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
-  "suggestedLinks": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f::tests::application.applicationcomponent.mcp-tool-registry",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f::tests::application.applicationfunction.mcp-tool-registry-register-all"
+  ],
   "suggestedDeletes": []
 }

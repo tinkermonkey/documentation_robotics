@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** a write with no `rootPath` is refused where the client's roots and the server's folder are in different checkouts, where the roots are in several, and where the server's folder is in none and the default checkout would be used; the same calls run with a `rootPath`; and sessions whose folders agree get no refusal.
 created: 2026-12-28T16:23:36.697Z
-status: staged
+modified: 2026-12-28T18:15:39.319Z
+status: committed
 baseSnapshot: v2:sha256:afc1717c7901d5b8be94cb6d150803cb6f69cbec34a1c96babd7c343f1f10308
 origin:
   kind: plan

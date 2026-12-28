@@ -2307,7 +2307,7 @@ application.applicationfunction.auto-index-if-missing:
   type: applicationfunction
   layer_id: application
   name: autoIndexIfMissing
-  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it.
+  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it when the session's folders disagree about the checkout (#2341).
   source_reference:
     provenance: extracted
     locations:
@@ -2315,7 +2315,8 @@ application.applicationfunction.auto-index-if-missing:
         symbol: autoIndexIfMissing
   metadata:
     created_at: 2026-12-12T19:07:54.513Z
-    updated_at: 2026-12-12T19:07:54.513Z
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.backend-settings:
   id: a2876813-f2a8-48cf-adef-8104a88a1fe8
   path: application.applicationfunction.backend-settings
@@ -11694,6 +11695,23 @@ application.applicationfunction.directory-components:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
     version: 1
+application.applicationfunction.disagreement-note:
+  id: 6cda7f48-88fd-436c-972b-7b17b1e30df1
+  path: application.applicationfunction.disagreement-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: disagreementNote
+  description: "The note on a read that names no rootPath in a session whose folders disagree: the checkout it read, and that a write needs rootPath."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: disagreementNote
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.discover-checkouts:
   id: c52d27cd-c754-476b-96a4-c85602e4620e
   path: application.applicationfunction.discover-checkouts
@@ -17054,6 +17072,23 @@ application.applicationfunction.git:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.git-checkout-top:
+  id: fddf9c14-194b-4779-a2a7-05e2471980ca
+  path: application.applicationfunction.git-checkout-top
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitCheckoutTop
+  description: The top of the git checkout a folder is in (the folder itself or the nearest one above it holding .git, a folder or a linked worktree's file), or null for a folder that is gone or in no checkout.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: gitCheckoutTop
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.git-commit-time:
   id: 2f86ac2b-ff08-4e0e-af42-c339ea09dd00
   path: application.applicationfunction.git-commit-time
@@ -22174,6 +22209,23 @@ application.applicationfunction.mcp-session-registration-note:
     created_at: 2026-12-28T15:22:08.044Z
     updated_at: 2026-12-28T15:22:08.044Z
     version: 1
+application.applicationfunction.mcp-session-root-checkout-disagreement:
+  id: fe88ff5f-09ca-4f33-96fc-9ae4d3c11b93
+  path: application.applicationfunction.mcp-session-root-checkout-disagreement
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.checkoutDisagreement
+  description: "Whether the folders the session knows (the client's roots, the folder the server was started in, the checkout served) disagree about the checkout, with the checkouts it knows and why: roots in several checkouts, roots and start folder in different ones, or no roots and a start folder outside the checkout served. A folder counts when it is in a checkout that holds a model or belongs to a farm project. Undefined when they agree, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.checkoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
   path: application.applicationfunction.mcp-session-root-checkouts-under
@@ -22283,7 +22335,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, changeset-only writes) and names the checkout on the result.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, changeset-only writes) and names the checkout on the result. A read whose folders disagree is noted and starts no automatic index.
   source_reference:
     provenance: extracted
     locations:
@@ -22291,8 +22343,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-28T16:02:02.630Z
-    version: 2
+    updated_at: 2026-12-28T18:15:28.477Z
+    version: 3
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -24298,7 +24350,7 @@ application.applicationfunction.nearest-checkouts:
   type: applicationfunction
   layer_id: application
   name: nearestCheckouts
-  description: "The few registered checkouts worth naming in a no-model refusal: those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
+  description: "The few registered checkouts worth naming in a refusal (no model at the root, or folders that disagree about the checkout): those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
   source_reference:
     provenance: manual
     locations:
@@ -24306,8 +24358,8 @@ application.applicationfunction.nearest-checkouts:
         symbol: nearestCheckouts
   metadata:
     created_at: 2026-12-12T12:38:22.193Z
-    updated_at: 2026-12-12T12:38:22.193Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.nearest-predicate:
   id: ae10e08a-773c-4457-889b-09a502765ec1
   path: application.applicationfunction.nearest-predicate
@@ -40884,6 +40936,23 @@ application.applicationfunction.unlanded-dependencies:
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
     updated_at: 2026-11-28T13:33:42.094Z
+    version: 1
+application.applicationfunction.unnamed-checkout-refusal:
+  id: 339dd2b5-f49a-497b-98f3-935399ea83be
+  path: application.applicationfunction.unnamed-checkout-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unnamedCheckoutRefusal
+  description: "The refusal of a call that writes and names no rootPath in a session whose folders disagree: says nothing was written, and gives each known checkout as the rootPath to pass on this and every later write, without saying which is right."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: unnamedCheckoutRefusal
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
     version: 1
 application.applicationfunction.unreferenced-elements:
   id: 5ba33dfc-85d7-499c-9d76-6787503c76a6
