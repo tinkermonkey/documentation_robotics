@@ -479,6 +479,25 @@ product.feature.copilot-mcp-server-guidance:
     created_at: 2026-12-07T18:51:15.893Z
     updated_at: 2026-12-08T14:03:34.584Z
     version: 1
+product.feature.decisions-from-a-saved-run:
+  id: 08ad3b5a-28c4-45e8-9e20-0cfcd45c2013
+  path: product.feature.decisions-from-a-saved-run
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Decisions from a saved run
+  description: "MCP: codebase_extract (#2670). A run saves what it read. Decisions, accepted links, rejects and previews are planned from that; after a commit a since run reads only the changed files."
+  attributes:
+    priority: high
+    status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 product.feature.declared-spec-check:
   id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
   path: product.feature.declared-spec-check
