@@ -692,6 +692,12 @@ const overlapOutcomeShape = {
   resolve: z.string().describe('How the plan resolves the overlap (unstage, restage, stage a delete), for the agent revising it'),
 };
 
+const keptFieldsSchema = z.array(z.object({
+  field: z.string(),
+  base: z.string().nullable().describe('The base\'s value, which stays; shortened, null when it has none'),
+  plan: z.string().nullable().describe('The value the plan holds, the one it first found; shortened, null when none'),
+})).optional().describe('Each field that stays the base\'s, with both values. To land the plan\'s, send the field again in the changeset before it is committed');
+
 const ChangesetOverlappingSchema = (description: string) => z.object({
   elements: z.array(z.object({
     id: z.string().describe('The element (dotted id)'),
@@ -702,6 +708,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
       conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+      kept: keptFieldsSchema,
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({
@@ -915,6 +922,7 @@ export const ChangesetActionResultSchema = z.object({
     element: z.string().describe('The element (dotted id) the base had edited after the plan was staged'),
     landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed'),
     keptFromBase: z.array(z.string()).describe('The fields only the base changed: the base\'s value stayed'),
+    kept: keptFieldsSchema,
   })).optional()
     .describe('Commit only: the updates that landed on an element the base had edited, by field (#2072). Absent when none did'),
   dropped: z.array(z.number().int()).optional()

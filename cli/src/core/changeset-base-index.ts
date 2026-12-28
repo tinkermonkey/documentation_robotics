@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { readLandingMerges, type FieldMerge } from "./landing-merge.js";
+import { keptHint, mergeSummary, readLandingMerges, type FieldMerge } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -200,12 +200,12 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
         "clearSourceReference) is read as changed from the base's present value.",
     };
   }
-  const lands = merge.plan.length > 0 ? `the plan's ${list(merge.plan)} land` : "the plan's change adds nothing the base lacks";
-  const stays = merge.base.length > 0 ? `, and the base's ${list(merge.base)} stay` : "";
   return {
     consequence:
-      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them (${lands}${stays}).`,
-    resolve: "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary.",
+      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them: ${mergeSummary(merge)}.`,
+    resolve:
+      "Nothing, if the base's values should stay: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary." +
+      (merge.base.length > 0 ? ` ${keptHint([merge], "before")}` : ""),
   };
 }
 
@@ -236,6 +236,7 @@ async function readMerges(
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
         conflicts: [...new Set(mine.flatMap((m) => m.conflicts))].sort(),
+        ...(mine.some((m) => m.kept) ? { kept: mine.flatMap((m) => m.kept ?? []) } : {}),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }

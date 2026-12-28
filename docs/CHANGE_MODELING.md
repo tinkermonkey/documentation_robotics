@@ -351,6 +351,12 @@ supposed to confirm it, and git already shows everything that changed.
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
   holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole.
+  The changeset's view (`model_show`, the brief, `changeset_show`) shows the element this same merge leaves, so what it
+  shows is what lands (#2732): a field the plan never changed shows the base's present value, and a value written over a
+  newer base value lands, also when it is the one the plan first found (`resolvedConflicts` holds the base's). One case can't be
+  told apart: a field the plan changed and set back before the base moved reads as untouched, and the base's value stays.
+  So the preview and the landing name each field that stays the base's with the value kept and the one the plan holds
+  (`kept`), and how to land the plan's: send the field with that value before the landing.
   The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:
 refused-on-conflict`) say which; the result's `merged` lists what landed from the plan and what stayed
   the base's. The result gives the true count of staged changes the base

@@ -12,13 +12,14 @@ import type { Model } from "./model.js";
 import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
 import type { ElementMetadata } from "../types/index.js";
-import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
+import { stagedSourceReference } from "./staged-source-reference.js";
+import { mergeStagedUpdate, recordedBefore } from "./landing-merge.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
 import type { Relationships } from "./relationships.js";
 import { Layer as LayerClass } from "./layer.js";
 import { Element as ElementClass } from "./element.js";
-import type { StagedChange, Change } from "./changeset.js";
+import type { Changeset, StagedChange, Change } from "./changeset.js";
 import { withSequenceNumbers } from "./changeset.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
@@ -35,15 +36,19 @@ function stagedAcceptedGaps(
   return existing;
 }
 
-/** What an update's `before` snapshot had that its `after` leaves out (an element's `toJSON` omits empties). */
-function removedFields(before: Record<string, unknown> | undefined, after: Record<string, unknown>) {
-  const gone = (field: string) => !!before?.[field] && after[field] === undefined;
-  const kept = (after.attributes ?? {}) as Record<string, unknown>;
-  return {
-    description: gone("description"),
-    acceptedGaps: gone("accepted_gaps"),
-    attributes: Object.keys((before?.attributes ?? {}) as Record<string, unknown>).filter((key) => !(key in kept)),
-  };
+/**
+ * An element with a staged update applied: the element its landing would leave (`mergeStagedUpdate`), so
+ * the view shows what lands (#2732). Its identity and metadata stay the element's own.
+ */
+function updatedElement(existing: Element, change: Pick<Change, "before" | "after">): Element {
+  const { record } = mergeStagedUpdate(recordedBefore(change), change.after!, existing.toJSON() as unknown as Record<string, unknown>);
+  return new ElementClass({
+    ...(record as unknown as ConstructorParameters<typeof ElementClass>[0]),
+    id: existing.id,
+    path: existing.path,
+    layer_id: existing.layer_id,
+    metadata: existing.metadata,
+  });
 }
 
 /**
@@ -187,40 +192,7 @@ export class VirtualProjectionEngine {
     const projectedData = lastChange.after || {};
 
     if (baseElement) {
-      // Create a new element with projected data merged with base
-      const projectedAttributes =
-        typeof projectedData.attributes === "object" ? projectedData.attributes : {};
-
-      const mergedData = {
-        id: baseElement.id,
-        path: baseElement.path,
-        spec_node_id: baseElement.spec_node_id,
-        type: typeof projectedData.type === "string" ? projectedData.type : baseElement.type,
-        layer_id: baseElement.layer_id,
-        name: typeof projectedData.name === "string" ? projectedData.name : baseElement.name,
-        description:
-          typeof projectedData.description === "string"
-            ? projectedData.description
-            : baseElement.description,
-        attributes: {
-          ...baseElement.attributes,
-          ...projectedAttributes,
-        },
-        references: Array.isArray(projectedData.references)
-          ? projectedData.references
-          : baseElement.references,
-        relationships: Array.isArray(projectedData.relationships)
-          ? projectedData.relationships
-          : baseElement.relationships,
-        source_reference: (() => {
-          const staged = readStagedSourceReference(projectedData);
-          return staged.present ? staged.value : baseElement.source_reference;
-        })(),
-        accepted_gaps: stagedAcceptedGaps(projectedData, baseElement.accepted_gaps),
-        metadata: baseElement.metadata,
-      };
-
-      return new ElementClass(mergedData);
+      return updatedElement(baseElement, { before: lastChange.type === "update" ? lastChange.before : undefined, after: projectedData });
     } else if (lastChange.type === "add") {
       // New element being added
       return new ElementClass({
@@ -300,10 +272,39 @@ export class VirtualProjectionEngine {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
 
-    // The changesets this one depends on apply first, as if landed (#1292); each in its own
-    // sequence order, since their numbers are not comparable with this one's.
+    // The changesets this one depends on apply first, as if landed (#1292).
     const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
-    const layerChanges = [...chain, changeset].flatMap((source) =>
+    this.applyChanges(projectedLayer, layerName, [...chain, changeset]);
+
+    // Cache the result
+    const cacheEntry: CacheEntry = {
+      layer: projectedLayer,
+      computedAt: new Date().toISOString(),
+    };
+    this.projectionCache.cache.set(cacheKey, cacheEntry);
+
+    // Periodic cleanup of expired entries
+    this.cleanupExpiredCache();
+
+    return projectedLayer;
+  }
+
+  /**
+   * A layer as the changesets `changeset` depends on leave it, without its own changes: the base its
+   * landing will meet (#2732). The base layer itself when it depends on none that is staged.
+   */
+  async projectDependencies(baseModel: Model, changeset: Changeset, layerName: string): Promise<Layer | undefined> {
+    const baseLayer = await baseModel.getBaseLayer(layerName);
+    const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
+    if (chain.length === 0) return baseLayer;
+    const layer = baseLayer ? this.cloneLayer(baseLayer) : new LayerClass(layerName);
+    this.applyChanges(layer, layerName, chain);
+    return layer;
+  }
+
+  /** Applies the changesets' staged element changes to `projectedLayer`, each in its own sequence order (their numbers are not comparable). */
+  private applyChanges(projectedLayer: Layer, layerName: string, changesets: Changeset[]): void {
+    const layerChanges = changesets.flatMap((source) =>
       withSequenceNumbers(source.changes)
         .filter((c: StagedChange) => c.layerName === layerName)
         .sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber)
@@ -343,51 +344,7 @@ export class VirtualProjectionEngine {
             // Get the existing element to preserve all state
             const existing = projectedLayer.getElement(change.elementId);
             if (existing) {
-              // Create updated element with merged attributes
-              const afterAttributes =
-                typeof change.after.attributes === "object" ? change.after.attributes : {};
-
-              const mergedAttributes: Record<string, unknown> = {
-                ...existing.attributes,
-                ...afterAttributes,
-              };
-              // The snapshot is the whole element: what `before` had and it leaves out, the update
-              // removed. The merge above would otherwise keep the base's (#2442).
-              const removed = removedFields(change.before, change.after);
-              for (const key of removed.attributes) delete mergedAttributes[key];
-
-              const updatedElement = new ElementClass({
-                id: existing.id,
-                path: existing.path,
-                spec_node_id: existing.spec_node_id,
-                layer_id: existing.layer_id,
-                type: typeof change.after.type === "string" ? change.after.type : existing.type,
-                name: typeof change.after.name === "string" ? change.after.name : existing.name,
-                description:
-                  typeof change.after.description === "string"
-                    ? change.after.description
-                    : removed.description
-                      ? undefined
-                      : existing.description,
-                attributes: mergedAttributes,
-                references: Array.isArray(change.after.references)
-                  ? change.after.references
-                  : existing.references,
-                relationships: Array.isArray(change.after.relationships)
-                  ? change.after.relationships
-                  : existing.relationships,
-                layer: layerName,
-                source_reference: (() => {
-                  const staged = readStagedSourceReference(change.after);
-                  return staged.present ? staged.value : existing.source_reference;
-                })(),
-                accepted_gaps: removed.acceptedGaps
-                  ? undefined
-                  : stagedAcceptedGaps(change.after, existing.accepted_gaps),
-                metadata: existing.metadata,
-              });
-
-              projectedLayer.updateElement(updatedElement);
+              projectedLayer.updateElement(updatedElement(existing, change));
             }
           }
           break;
@@ -406,18 +363,6 @@ export class VirtualProjectionEngine {
           break;
       }
     }
-
-    // Cache the result
-    const cacheEntry: CacheEntry = {
-      layer: projectedLayer,
-      computedAt: new Date().toISOString(),
-    };
-    this.projectionCache.cache.set(cacheKey, cacheEntry);
-
-    // Periodic cleanup of expired entries
-    this.cleanupExpiredCache();
-
-    return projectedLayer;
   }
 
   /**

@@ -717,7 +717,7 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
     "id the new name derives, in one call. sourceFile replaces the " +
     "element's source locations (a file it already has keeps its symbols); addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
     "sourceFile. Sending a field again whole (not descriptionPatch or a location added or removed) that a staged update " +
-    "and the base both changed settles that landing conflict: the value sent lands over the base's (resolvedConflicts). Send one (id and its " +
+    "and the base both changed settles that landing conflict: the value sent lands over the base's (resolvedConflicts), as does a value set back to the one the plan first found. Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +
     "applied with a warning. " +

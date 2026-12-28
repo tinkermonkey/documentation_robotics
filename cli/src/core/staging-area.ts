@@ -52,7 +52,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, type LandingMerge } from "./landing-merge.js";
+import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, recordedBefore, type LandingMerge } from "./landing-merge.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
   isTelemetryEnabled,
@@ -1691,52 +1691,30 @@ export class StagingAreaManager {
               } else if (change.type === "update" && change.after) {
                 const element = layer.getElement(change.elementId);
                 if (element) {
-                  const { data: elementData, sourceReference } = canonicalStagedSnapshot(
-                    change.after as Record<string, unknown>
-                  );
                   // The plan's snapshot carries the metadata the element had when it was staged; the
                   // base element's own is the record to carry forward (#2136).
                   const baseMetadata = element.getMetadata();
                   // An element the base edited since the plan found it takes only the fields the plan
                   // changed (#2072); the preflight above refused any field both changed.
-                  const merge =
-                    change.before && typeof change.before === "object"
-                      ? mergeStagedUpdate(
-                          change.before as Record<string, unknown>,
-                          change.after as Record<string, unknown>,
-                          elementData,
-                          element.toJSON() as unknown as Record<string, unknown>
-                        )
-                      : undefined;
-                  if (merge && merge.conflicts.length > 0) {
+                  const { record, ...merge } = mergeStagedUpdate(
+                    recordedBefore(change),
+                    change.after as Record<string, unknown>,
+                    element.toJSON() as unknown as Record<string, unknown>
+                  );
+                  if (merge.conflicts.length > 0) {
                     // The preflight reads the same merges, so this is not reached; if it ever is, the landing
                     // refuses as a conflict (and rolls back) rather than land the plan's value over the base's.
-                    throw new LandingConflictError([
-                      {
-                        elementId: change.elementId,
-                        layer: change.layerName,
-                        plan: merge.plan,
-                        base: merge.base,
-                        conflicts: merge.conflicts,
-                      },
-                    ]);
+                    throw new LandingConflictError([{ elementId: change.elementId, layer: change.layerName, ...merge }]);
                   }
-                  Object.assign(element, merge?.data ?? elementData);
-                  // An update that clears the description, every attribute or the accepted gaps leaves
-                  // the key out of `after`, and assigning would keep the base's: clear it, unless the
-                  // base edited it since (#2259, #2442). A merge has already settled the attributes.
-                  const cleared = (field: string) =>
-                    !!(change.before as Record<string, unknown> | undefined)?.[field] &&
-                    (change.after as Record<string, unknown>)[field] === undefined;
-                  if (cleared("description") && (!merge || merge.plan.includes("description"))) {
-                    element.description = undefined;
-                  }
-                  if (cleared("attributes") && !merge?.data) element.attributes = {};
-                  if (cleared("accepted_gaps") && (!merge || merge.plan.includes("accepted_gaps"))) {
-                    element.accepted_gaps = undefined;
-                  }
-                  element.metadata = stampUpdatedMetadata(baseMetadata);
-                  if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);
+                  // The record is the whole element, so what it lacks is cleared (#2259, #2442, #2732).
+                  Object.assign(element, {
+                    description: undefined,
+                    source_reference: undefined,
+                    accepted_gaps: undefined,
+                    attributes: {},
+                    ...record,
+                    metadata: stampUpdatedMetadata(baseMetadata),
+                  });
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.

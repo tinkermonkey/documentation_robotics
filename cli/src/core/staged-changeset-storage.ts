@@ -33,7 +33,7 @@ import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changes
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
-import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
+import { foldUpdate } from "./staged-snapshot-fold.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
@@ -139,7 +139,7 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
 /**
  * When `change` is an update of an element the changeset already updates (and does nothing else to),
  * rewrites that update in place instead of letting a second one stack: its `before` stays the first
- * one's (the base element's), its `after` takes the fields this update changed, and the version it had
+ * one's (the base element's; {@link foldUpdate} has the one exception, #2732), its `after` takes the fields this update changed, and the version it had
  * is kept as a tombstone, as {@link StagedChangesetStorage.updateChange} does. One element is one
  * staged update whichever caller staged it (#2053, #2238); several an older version stacked are folded
  * into one first ({@link collapseStackedUpdates}, #2319).
@@ -172,8 +172,7 @@ function foldIntoStagedUpdate(
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
-    before: existing.before,
-    after: foldIntoSnapshot(existing.after!, change.before, change.after),
+    ...foldUpdate({ before: existing.before!, after: existing.after! }, { before: change.before, after: change.after }),
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;

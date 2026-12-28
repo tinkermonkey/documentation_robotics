@@ -11,6 +11,7 @@ import {
   mergeFields,
   mergeStagedUpdate,
 } from "../../../src/core/landing-merge.js";
+import { foldUpdate } from "../../../src/core/staged-snapshot-fold.js";
 import type { Change } from "../../../src/core/changeset.js";
 
 const ID = "motivation.goal.faster-checkout";
@@ -77,65 +78,91 @@ describe("mergeFields", () => {
 });
 
 describe("mergeStagedUpdate", () => {
-  it("lands the plan's fields on the base's edit: the base's other fields and attributes stay", () => {
-    const before = element();
+  it("leaves the plan's fields on the base's edit: the base's other fields and attributes stay", () => {
     const after = element({ description: "plan", attributes: { priority: "high", owner: "web", horizon: "q3" } });
-    const base = element({ attributes: { priority: "critical", owner: "web" } });
-    const merge = mergeStagedUpdate(before, after, { ...after }, base);
+    const merge = mergeStagedUpdate(element(), after, element({ attributes: { priority: "critical", owner: "web" } }));
     expect(merge).toMatchObject({ plan: ["attributes.horizon", "description"], base: ["attributes.priority"], conflicts: [] });
-    expect(merge.data).toMatchObject({ description: "plan", attributes: { priority: "critical", owner: "web", horizon: "q3" } });
+    expect(merge.record).toEqual(element({ description: "plan", attributes: { priority: "critical", owner: "web", horizon: "q3" } }));
+    expect(merge.kept).toEqual([{ field: "attributes.priority", base: "critical", plan: "high" }]);
   });
 
-  it("removes an attribute the plan removed and keeps the base's other edits", () => {
-    const before = element();
+  it("removes an attribute, a description and accepted gaps the plan removed, and keeps the base's other edits", () => {
+    const gaps = [{ predicate: "realizes", reason: "none" }];
+    const before = element({ accepted_gaps: gaps });
     const after = element({ attributes: { priority: "high" } });
-    const base = element({ description: "base wording" });
-    const merge = mergeStagedUpdate(before, after, { ...after }, base);
-    expect(merge.data!.attributes).toEqual({ priority: "high" });
-    // The base's description is not assigned over.
-    expect("description" in merge.data!).toBe(false);
-    expect(merge.base).toEqual(["description"]);
+    delete after.description;
+    const merge = mergeStagedUpdate(before, after, element({ name: "base", accepted_gaps: gaps }));
+    expect(merge.record).toEqual({ ...after, name: "base" });
+    expect(merge.base).toEqual(["name"]);
   });
 
-  it("gives no data when nothing was edited, so the snapshot lands whole as before", () => {
-    const before = element();
+  it("lands the snapshot whole where the base edited nothing", () => {
     const after = element({ description: "plan" });
-    const merge = mergeStagedUpdate(before, after, { ...after }, element());
-    expect(merge).toMatchObject({ edited: false, conflicts: [] });
-    expect(merge.data).toBeUndefined();
+    const merge = mergeStagedUpdate(element(), after, element());
+    expect(merge).toMatchObject({ edited: false, conflicts: [], kept: [] });
+    expect(merge.record).toEqual(after);
   });
 
-  it("gives no data on a conflict, naming the field", () => {
-    const merge = mergeStagedUpdate(element(), element({ name: "plan" }), element({ name: "plan" }), element({ name: "base" }));
+  it("has the plan's value for a field in conflict, which the landing refuses", () => {
+    const merge = mergeStagedUpdate(element(), element({ name: "plan" }), element({ name: "base" }));
     expect(merge.conflicts).toEqual(["name"]);
-    expect(merge.data).toBeUndefined();
+    expect(merge.record.name).toBe("plan");
   });
 
   it("treats the source reference as one field: the base's stays, or both changing it conflicts", () => {
     const before = element({ source_reference: reference("a.ts") });
-    const baseOnly = mergeStagedUpdate(before, element({ source_reference: reference("a.ts"), description: "plan" }), element({ description: "plan" }), element({
-      source_reference: reference("moved.ts"),
-    }));
-    expect(baseOnly).toMatchObject({ base: ["source_reference"], keepSourceReference: true, conflicts: [] });
-    expect("source_reference" in baseOnly.data!).toBe(false);
-
-    const both = mergeStagedUpdate(before, element({ source_reference: reference("plan.ts") }), element(), element({ source_reference: reference("moved.ts") }));
-    expect(both.conflicts).toEqual(["source_reference"]);
+    const base = element({ source_reference: reference("moved.ts") });
+    const baseOnly = mergeStagedUpdate(before, element({ source_reference: reference("a.ts"), description: "plan" }), base);
+    expect(baseOnly).toMatchObject({ base: ["source_reference"], conflicts: [] });
+    expect(baseOnly.record.source_reference).toEqual(reference("moved.ts"));
+    expect(mergeStagedUpdate(before, element({ source_reference: reference("plan.ts") }), base).conflicts).toEqual(["source_reference"]);
+    expect("source_reference" in mergeStagedUpdate(before, element({ source_reference: null }), before).record).toBe(false);
   });
 
-  it("reads a snapshot that says nothing about the source reference as leaving the element's own", () => {
-    const before = element({ source_reference: reference("a.ts") });
+  it("reads a snapshot that says nothing about the source reference or the name as leaving the element's own", () => {
     const after = element({ description: "plan" });
-    const merge = mergeStagedUpdate(before, after, { ...after }, element({ source_reference: reference("moved.ts") }));
+    delete after.name;
+    const merge = mergeStagedUpdate(element({ source_reference: reference("a.ts") }), after, element({ name: "base", source_reference: reference("moved.ts") }));
     expect(merge.conflicts).toEqual([]);
     expect(merge.plan).toEqual(["description"]);
+    expect(merge.record).toMatchObject({ name: "base", source_reference: reference("moved.ts") });
   });
 
   it("treats the references and relationships a snapshot carries as fields", () => {
-    const before = element({ references: [] });
-    const after = element({ references: [{ target: "x" }] });
-    const base = element({ references: [{ target: "y" }] });
-    expect(mergeStagedUpdate(before, after, { ...after }, base).conflicts).toEqual(["references"]);
+    const [before, after, base] = [[], [{ target: "x" }], [{ target: "y" }]].map((references) => element({ references }));
+    expect(mergeStagedUpdate(before, after, base).conflicts).toEqual(["references"]);
+  });
+
+  it("lands an update that records no before whole", () => {
+    const after = element({ attributes: { priority: "high" } });
+    const merge = mergeStagedUpdate(undefined, after, element({ description: "base", source_reference: reference("a.ts") }));
+    expect(merge).toMatchObject({ edited: false, base: [], conflicts: [] });
+    expect(merge.record).toEqual({ ...after, source_reference: reference("a.ts") });
+  });
+});
+
+describe("foldUpdate", () => {
+  const staged = { before: element(), after: element({ name: "plan" }) };
+  const seen = element({ name: "plan", description: "base", attributes: { priority: "low", owner: "web" } });
+
+  it("keeps what the update only saw out of the plan's change", () => {
+    const folded = foldUpdate(staged, { before: seen, after: { ...seen, name: "plan again" } });
+    expect(folded).toEqual({ before: element(), after: element({ name: "plan again" }) });
+  });
+
+  it("reads a field set back to the value first found, over a newer one, as changed from the newer one", () => {
+    const folded = foldUpdate(staged, { before: seen, after: { ...seen, description: element().description } });
+    expect(folded).toEqual({ before: element({ description: "base" }), after: element({ name: "plan" }) });
+  });
+
+  it("leaves a field the plan itself changed and sets back as untouched", () => {
+    const folded = foldUpdate(staged, { before: seen, after: { ...seen, name: element().name } });
+    expect(folded).toEqual({ before: element(), after: element() });
+  });
+
+  it("removes a cleared attribute and nothing else", () => {
+    const folded = foldUpdate(staged, { before: seen, after: { ...seen, attributes: { priority: "low" } } });
+    expect(folded.after).toEqual(element({ name: "plan", attributes: { priority: "high" } }));
   });
 });
 
@@ -175,6 +202,13 @@ describe("landingMerges", () => {
     expect(landingConflicts(landingMerges([first, second], () => element({ description: "base" })))).toMatchObject([
       { conflicts: ["description"] },
     ]);
+  });
+
+  it("says a field lands from the plan when a later stacked update changes it over the base's", () => {
+    const first = update(element(), element({ name: "plan" }), 0);
+    const second = update(element({ name: "plan", description: "base" }), element({ name: "plan", description: "plan" }), 1);
+    const merges = landingMerges([first, second], () => element({ description: "base" }));
+    expect(merges).toMatchObject([{ plan: ["description", "name"], base: [], kept: [] }]);
   });
 
   it("reads an update after an add the base already has against the base's element, and after a new add against nothing", () => {
