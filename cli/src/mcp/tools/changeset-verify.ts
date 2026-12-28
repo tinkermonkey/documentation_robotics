@@ -12,8 +12,6 @@ import { itemOrOther, strictItem } from "../strict-schema.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Changeset } from "../../core/changeset.js";
 import {
-  type CallPathFinder,
-  type SymbolLinesFinder,
   compactVerifyReport,
   fromGraphElement,
   planFromModel,
@@ -40,6 +38,7 @@ import { routerPrefixReader } from "../../core/code-matcher.js";
 import { readFileSync } from "node:fs";
 import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { verifyWithCodeGraph } from "./verify-code-graph.js";
 import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
@@ -196,9 +195,8 @@ export type ChangesetVerifyArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 export async function runVerify(
   args: VerifyComparisonArgs,
   extra: {
-    callPaths?: CallPathFinder;
-    /** Reads the symbols' lines in the code graph, to place a lead against the lines the range changed (#2605). */
-    symbolLines?: SymbolLinesFinder;
+    /** Set by the caller that wants the code graph's evidence: call paths and symbol lines (verify-code-graph.ts). */
+    codeGraph?: CodebaseToolDeps;
     /** The caller is changeset_verify, which can read the plan against the code, so its refusal offers that (#1965). */
     offerCode?: boolean;
     /** The caller is changeset_verify: the verify is noted on the plan, which its landing reads (#2432). */
@@ -318,13 +316,13 @@ export async function runVerify(
     ? (outcome: VerifyOutcome) =>
         noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned, against: asBuilt ?? "base", outcome })
     : undefined;
-  const report = await verifyChangesetInModel(model, {
+  const comparison = {
     planned,
-    against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: against!.extracted === true },
+    against: asBuilt ? { changeset: asBuilt } : { base: true as const, extracted: against!.extracted === true },
     matchBySource: args.matchBySource,
-    ...(extra.callPaths ? { callPaths: extra.callPaths } : {}),
-    ...(extra.symbolLines ? { symbolLines: extra.symbolLines } : {}),
-  }).catch(async (error) => {
+  };
+  const verifying = extra.codeGraph ? verifyWithCodeGraph(model, comparison, extra.codeGraph) : verifyChangesetInModel(model, comparison);
+  const report = await verifying.catch(async (error) => {
     await note?.("failed");
     throw error;
   });
@@ -400,40 +398,6 @@ export async function milestoneFilter(
   if (names.length === 0) return undefined;
   const scope = milestoneScope(scopeViewOfGraph(await ChangesetGraph.build(model, planned)), names);
   return { milestones: scope.milestones.map((m) => m.id), elements: scope.elements };
-}
-
-/**
- * Finds call paths in the project's code graph (#1464), when an analyzer is installed and has
- * indexed the code; the finder throws otherwise, and verify says so in its notes, since the paths
- * are evidence and optional.
- */
-async function codeGraphCallPaths(rootPath: string | undefined, deps: CodebaseToolDeps = defaultCodebaseToolDeps): Promise<CallPathFinder> {
-  return async (pairs) => {
-    const model = await loadModel(rootPath);
-    const { projectRoot, codebaseRoot } = await canonicalRoots(model);
-    const { selected } = await deps.discover();
-    const backend = selected ? await deps.getAnalyzer(selected) : undefined;
-    if (!backend?.callPaths) throw new Error("no code analyzer that reads call paths is installed");
-    return backend.callPaths(projectRoot, pairs, { codebaseRoot });
-  };
-}
-
-/**
- * Reads the symbols' lines in the project's code graph (#2605), to place the leads sourced to a changed file against
- * the lines the range changed. Throws when the index can't be trusted for it (stale as a whole, a run in flight, no
- * analyzer): the lines come from the index, so an index older than the files would place a lead on the wrong lines.
- * Files the index doesn't hold as they are now are left out, so their leads stay unplaced.
- */
-async function codeGraphSymbolLines(rootPath: string | undefined, deps: CodebaseToolDeps = defaultCodebaseToolDeps): Promise<SymbolLinesFinder> {
-  return async (files) => {
-    const model = await loadModel(rootPath);
-    const { projectRoot, codebaseRoot } = await canonicalRoots(model);
-    const { analyzer, staleFiles } = await requireFreshIndex(projectRoot, codebaseRoot, deps, "changeset_verify", { uncommittedEdits: true, perFile: true });
-    const backend = await deps.getAnalyzer(analyzer);
-    if (!backend?.symbolLines) throw new Error("no code analyzer that reads symbol lines is installed");
-    const stale = new Set(staleFiles);
-    return backend.symbolLines(projectRoot, files.filter((f) => !stale.has(f)), { codebaseRoot });
-  };
 }
 
 /** changeset_verify against the code graph (#1465): evidence per planned element and link, no verdict. The whole report; the call's answer is {@link changesetVerifyHandler}'s. */
@@ -591,8 +555,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
     const sections = sectionsFor<VerifySection>(args.sections, VERIFY_SECTIONS, "changeset_verify against an as-built changeset or the base", `Against the code ({"code": true}) the sections are ${CODE_EVIDENCE_SECTIONS.join(", ")}`);
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
-      callPaths: await codeGraphCallPaths(args.rootPath),
-      symbolLines: await codeGraphSymbolLines(args.rootPath),
+      codeGraph: defaultCodebaseToolDeps,
       offerCode: true,
       note: true,
     });
@@ -626,7 +589,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. A planned relationship delete the built side still has is listed to check (deletionsToCheck, with the files to read), " +
     "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
-    "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so is an accesses or depends-on link whose target it names only in a closure, with the line and the files. A planned tests " +
+    "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so are a link whose target is named only in a closure, a link between two data shapes where one names the other as a member type " +
+    "(both with the line and the files), and a link to software the project runs that names no code (an external program, service or system). A planned tests " +
     "link the build lacks is listed to check (testsToCheck), saying what the test's text shows (it refers to the target, or calls what a factory returns), and one " +
     "a sketch rename carried over is a probable match when the built side or the base model holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +

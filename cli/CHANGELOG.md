@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Edits keep what they don't change.
 
+### Fixed
+
+- **`changeset_verify` no longer counts a link it can't look for as missing (#2722, #2734):** a link to software the project runs with no source reference (`technology.systemsoftware.git serves <component>`), a link whose target is named only in a function an object's property holds (what a returned object's method calls), a `realizes` or `serves` link made by a nested handler's call, and a `references` between two data shapes where one names the other as a member type all read as missing. They are listed under `unverifiable`, with the reason and the files. A link the code really lacks still reads as missing.
+
+- **`dr changeset verify` gives the same evidence as `changeset_verify` (#2735):** it read no code graph, so it had no `callPathsToCheck` and could not place changed-file leads by their symbols' lines. Both now verify through one path. The command's text report also prints the lists it left out: links and deletions extraction suggested and nobody decided, and links with a call path between their ends.
+
 ### Added
 
 - **A partial landing can keep a link to a base element staged (#2290):** a staged link between a chosen element and one already in the base landed with the part though what it describes was not built, and the preview did not list it. `changeset_commit` and `changeset_commit_preview` take `leaveStaged: [{source, predicate?, target, op?}]` with `ids`, `milestone` or `withSourceReference`, and the part's `linksToBase` lists the links it takes to elements it does not land, in that form. A name that matches no staged link is refused. `ids` also accepts an element the plan only links, which takes its links.

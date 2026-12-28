@@ -4,7 +4,8 @@
  * The graph records a use of a type where the code names it, and a call where the code names the
  * callee. A function that builds a data shape as an object literal, or holds one as an inferred
  * result, names nothing, and a name inside a closure is recorded as the closure's use; a test that
- * calls what a factory returns names no callee either. The compiler's type checker sees all three.
+ * calls what a factory returns names no callee either, and a data shape that names another as a
+ * member type leaves no edge between types (#2734). The compiler's type checker sees all four.
  * What it finds is evidence for the agent to read, never a match by itself.
  */
 
@@ -21,12 +22,12 @@ export interface CodeRef {
   symbol: string;
 }
 
-/** Where a function uses a data shape or a function without the code graph seeing it. */
+/** Where the code uses a data shape or a function without the code graph seeing it. */
 export interface UnnamedUse {
   line: number;
-  /** The expression that holds it, or the name that the closure reads. */
+  /** The expression that holds it, the name that the closure reads, or the member whose type names it. */
   expression: string;
-  /** The named function inside this one that names it, when only closures do. */
+  /** The function inside this one that names it, by its own name or the property that holds it, when only closures do. */
   closure?: string;
 }
 
@@ -61,6 +62,11 @@ export interface LinkReader {
    * none, or either can't be read as TypeScript or JavaScript.
    */
   unnamedUse(fn: CodeRef, target: CodeRef): UnnamedUse | null;
+  /**
+   * Where the data shape `shape` (an interface or a type alias) names the target as a member type, its
+   * heritage clauses aside. Null when it doesn't, or `shape` is no such declaration.
+   */
+  memberType(shape: CodeRef, target: CodeRef): UnnamedUse | null;
   /** What the test case at `test` shows of `target`; null when the file can't be read as a test file. */
   testCase(test: CodeRef, target: CodeRef | null): TestCaseReading | null;
 }
@@ -167,6 +173,12 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     ts.isAccessor(node);
   const isShape = (node: TS.Node): node is TS.InterfaceDeclaration | TS.TypeAliasDeclaration | TS.EnumDeclaration | TS.ClassDeclaration =>
     ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isEnumDeclaration(node) || ts.isClassDeclaration(node);
+  /** A declaration that only names types: the graph records no edge out of it. */
+  const isTypeOnly = (node: TS.Node): node is TS.InterfaceDeclaration | TS.TypeAliasDeclaration => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node);
+  const shown = (node: TS.Node): string => {
+    const text = node.getText().replace(/\s+/g, " ").replace(/[;,]$/, "");
+    return text.length > EXPRESSION_SHOWN ? `${text.slice(0, EXPRESSION_SHOWN)}…` : text;
+  };
 
   /** The symbol an identifier stands for, through imports and `{ name }` shorthand. */
   const symbolAt = (checker: TS.TypeChecker, node: TS.Node): TS.Symbol | undefined => {
@@ -177,19 +189,23 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
   };
 
-  const unnamedUse = (fn: CodeRef, target: CodeRef): UnnamedUse | null => {
-    const from = open(fn.file);
+  /** The target as the program of the file that uses it has it (a file it imports, or one read beside it), with that file. */
+  const reach = (user: CodeRef, target: CodeRef) => {
+    const from = open(user.file);
     if (!from || !SCRIPT.test(target.file)) return null;
-    const { checker, program } = from;
-    // The target as the function's own program has it: a file it imports, or one read beside it.
-    const to = program.getSourceFile(absolute(target.file));
+    const to = from.program.getSourceFile(absolute(target.file));
     const shape = to && declarationOf(to, target.symbol, isShape);
     const declared = shape ?? (to && declarationOf(to, target.symbol, isCode));
-    const code = declarationOf(from.source, fn.symbol, isCode);
     const declaredName = declared && ts.getNameOfDeclaration(declared);
-    if (!declaredName || !code) return null;
-    const wanted = checker.getSymbolAtLocation(declaredName);
-    if (!wanted) return null;
+    const wanted = declaredName && from.checker.getSymbolAtLocation(declaredName);
+    return wanted ? { ...from, shape, declaredName, wanted } : null;
+  };
+
+  const unnamedUse = (fn: CodeRef, target: CodeRef): UnnamedUse | null => {
+    const reached = reach(fn, target);
+    const code = reached && declarationOf(reached.source, fn.symbol, isCode);
+    if (!reached || !code) return null;
+    const { checker, shape, declaredName, wanted } = reached;
 
     const holds = (type: TS.Type | undefined, depth = 0): boolean => {
       if (!type || depth > TYPE_DEPTH) return false;
@@ -225,11 +241,17 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     let named = false;
     let use: UnnamedUse | null = null;
     let inClosure: UnnamedUse | null = null;
-    /** The name the graph knows a function inside `code` by: it gets the uses written in it. */
+    /** A declaration whose function or value is its initializer: a variable, an object's property, a class field. */
+    const holdsItsValue = (node: TS.Node): node is TS.VariableDeclaration | TS.PropertyAssignment | TS.PropertyDeclaration =>
+      ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node);
+    /**
+     * The name the graph knows a function inside `code` by: it gets the uses written in it. An arrow held by no
+     * variable or property (a callback, `return () => ...`) has no name, and its uses are the enclosing code's.
+     */
     const closureName = (node: TS.Node): string | null => {
-      if (node === code || (ts.isVariableDeclaration(code) && node === code.initializer)) return null;
+      if (node === code || (holdsItsValue(code) && node === code.initializer)) return null;
       if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
-      return (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && ts.isVariableDeclaration(node.parent) ? nameOf(node.parent) : null;
+      return (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && holdsItsValue(node.parent) ? nameOf(node.parent) : null;
     };
     const visit = (node: TS.Node, closure: string | null): void => {
       // `typeof target` names a function as a type, and calls nothing.
@@ -243,14 +265,29 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       if (shape && !use && ts.isExpression(node) && !isDeclaredName(node)) {
         const literal = ts.isObjectLiteralExpression(node) || ts.isStringLiteral(node) || ts.isArrayLiteralExpression(node);
         if ((literal && goesToShape(node)) || (!ts.isObjectLiteralExpression(node) && holds(checker.getTypeAtLocation(node)))) {
-          const text = node.getText().replace(/\s+/g, " ");
-          use = { line: lineOf(node), expression: text.length > EXPRESSION_SHOWN ? `${text.slice(0, EXPRESSION_SHOWN)}…` : text };
+          use = { line: lineOf(node), expression: shown(node) };
         }
       }
       ts.forEachChild(node, (child) => visit(child, closure));
     };
     visit(code, null);
     return named ? null : (inClosure ?? use);
+  };
+
+  const memberType = (shape: CodeRef, target: CodeRef): UnnamedUse | null => {
+    const reached = reach(shape, target);
+    const declaration = reached && declarationOf(reached.source, shape.symbol, isTypeOnly);
+    if (!reached || !declaration) return null;
+    const find = (node: TS.Node, member: TS.Node): UnnamedUse | null => {
+      // `extends` is inheritance, not a member.
+      if (ts.isHeritageClause(node)) return null;
+      const within = ts.isTypeElement(node) ? node : member;
+      if (ts.isIdentifier(node) && node !== declaration.name && symbolAt(reached.checker, node) === reached.wanted) {
+        return { line: lineOf(node), expression: shown(within) };
+      }
+      return ts.forEachChild(node, (child) => find(child, within) ?? undefined) ?? null;
+    };
+    return find(declaration, declaration);
   };
 
   const testCase = (test: CodeRef, target: CodeRef | null): TestCaseReading | null => {
@@ -340,5 +377,5 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return { found: true, exact: written.length > 0, refersAt, factories };
   };
 
-  return { unnamedUse, testCase };
+  return { unnamedUse, memberType, testCase };
 }

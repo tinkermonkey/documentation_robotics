@@ -1,7 +1,8 @@
 /**
  * A planned link counts as missing only when the code graph could have shown it: an `accesses` link to
- * a shape the function never names (#2707), and `tests` links through a handler factory (#2729) or
- * carried over by a sketch rename (#2713). Each with the side where the link is really absent.
+ * a shape the function never names (#2707), a use written in a closure or a data shape named as a member
+ * type (#2734), a link to software the project runs (#2722), and `tests` links through a handler factory
+ * (#2729) or carried over by a sketch rename (#2713). Each with the side where the link is really absent.
  */
 
 import { afterAll, describe, expect, it } from "bun:test";
@@ -18,6 +19,7 @@ import {
   type BuiltSide,
   type CallPathFinder,
 } from "../../../src/core/changeset-verify.js";
+import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
 
 const roots: string[] = [];
 afterAll(() => Promise.all(roots.map((r) => rm(r, { recursive: true, force: true }))));
@@ -352,6 +354,180 @@ const SOURCES = {
 const COVERAGE: Sourced = ["application.applicationfunction.plan-coverage", "src/triage.ts", "planCoverage"];
 const UNRELATED: Sourced = ["application.applicationfunction.unrelated", "src/triage.ts", "unrelated"];
 const sketch = (slug: string, title: string): Sourced => [`testing.testcasesketch.${slug}`, "tests/handler.test.ts", title];
+
+describe("a use written in a closure (#2734)", () => {
+  const CODE = [
+    "export function codeOf(id: string) { return id; }",
+    "export function fileOf(id: string) { return id; }",
+    "export function store(id: string) { return id; }",
+    "export function unused(id: string) { return id; }",
+    "export function ignored(id: string) { return id; }",
+    // What a function returns: arrows held by the returned object's properties.
+    "export function reader() {",
+    "  return {",
+    "    symbolOf: (id: string) => codeOf(id),",
+    "    fileOf: function (id: string) { return fileOf(id); },",
+    "  };",
+    "}",
+    "export function createHandler() {",
+    "  const handler = (id: string) => store(id);",
+    "  return handler;",
+    "}",
+    // An arrow no name holds: the graph gives its call to the function itself.
+    "export function anonymous() {",
+    "  return (id: string) => ignored(id);",
+    "}",
+  ].join("\n");
+  const fn = (name: string): Sourced => [`application.applicationfunction.${name.toLowerCase()}`, "src/code.ts", name];
+
+  async function verify(links: Array<[source: string, predicate: string, target: string]>) {
+    const root = await project({ "src/code.ts": CODE });
+    const elements = [...new Set(links.flatMap(([s, , t]) => [s, t]))].map(fn);
+    const changes = [...elements.map((e) => element("add", e)), ...links.map(([s, p, t]) => rel("relationship-add", fn(s)[0], p, fn(t)[0]))];
+    return run(root, changes, builtOf(elements));
+  }
+
+  it("lists a call a returned object's function makes, with the property, the line and the file", async () => {
+    const report = await verify([
+      ["reader", "depends-on", "codeOf"],
+      ["reader", "uses", "fileOf"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons[0]).toContain("reader names codeOf only inside symbolOf (src/code.ts:8)");
+    expect(reasons[1]).toContain("reader names fileOf only inside fileOf (src/code.ts:9)");
+    expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts"]);
+  });
+
+  it("lists a link a nested handler's call shows, whichever way the predicate runs", async () => {
+    const report = await verify([
+      ["createHandler", "realizes", "store"],
+      ["store", "serves", "createHandler"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    for (const { reason } of report.relationships.unverifiable) {
+      expect(reason).toContain("createHandler names store only inside handler (src/code.ts:13)");
+    }
+    expect(report.relationships.unverifiable).toHaveLength(2);
+  });
+
+  it("leaves a link missing when no closure names the target, or the graph could show the call", async () => {
+    const report = await verify([
+      ["reader", "depends-on", "unused"],
+      ["createHandler", "realizes", "unused"],
+      ["anonymous", "depends-on", "ignored"],
+      // Only a predicate the called end is the subject of reads the call the other way round.
+      ["store", "depends-on", "createHandler"],
+    ]);
+    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.unverifiable).toEqual([]);
+  });
+});
+
+describe("a data shape that names another as a member type (#2734)", () => {
+  const SHAPES = [
+    "export interface FactoryCall { name: string }",
+    "export interface Base { id: string }",
+    "export interface Unnamed { name: string }",
+    "export type Reading = { found: false } | { found: true; factories: FactoryCall[] };",
+    "export interface Holder extends Base { calls?: Map<string, FactoryCall>; FactoryCall?: string }",
+    "export interface Lookalike { Unnamed: string; names: string[] }",
+  ].join("\n");
+  const shape = (name: string): Sourced => [`data-model.objectschema.${name.toLowerCase()}`, "src/shapes.ts", name];
+
+  async function verify(links: Array<[source: string, predicate: string, target: string]>) {
+    const root = await project({ "src/shapes.ts": SHAPES });
+    const elements = [...new Set(links.flatMap(([s, , t]) => [s, t]))].map(shape);
+    const changes = [...elements.map((e) => element("add", e)), ...links.map(([s, p, t]) => rel("relationship-add", shape(s)[0], p, shape(t)[0]))];
+    return run(root, changes, builtOf(elements));
+  }
+
+  it("lists the link with the member, the line and the file", async () => {
+    const report = await verify([
+      ["Reading", "references", "FactoryCall"],
+      ["Holder", "composes", "FactoryCall"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("Reading names FactoryCall as a member type (src/shapes.ts:4, `factories: FactoryCall[]`)");
+    expect(report.relationships.unverifiable[1].reason).toContain("Holder names FactoryCall as a member type (src/shapes.ts:5, `calls?: Map<string, FactoryCall>`)");
+    expect(report.relationships.unverifiable[0].files).toEqual(["src/shapes.ts"]);
+  });
+
+  it("leaves a link missing when no member's type names the target", async () => {
+    const report = await verify([
+      // Named nowhere; only as a property's name; only as what the shape extends.
+      ["Reading", "references", "Unnamed"],
+      ["Lookalike", "references", "Unnamed"],
+      ["Holder", "references", "Base"],
+      ["FactoryCall", "references", "Reading"],
+    ]);
+    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.unverifiable).toEqual([]);
+  });
+});
+
+describe("a link to software the project runs (#2722)", () => {
+  type Unsourced = [id: string, attributes?: Record<string, unknown>];
+  const GIT: Unsourced = ["technology.systemsoftware.git"];
+  const HOSTED: Unsourced = ["application.applicationcomponent.payments", { type: "external" }];
+  const OTEL: Unsourced = ["technology.technologyservice.collector"];
+  const RUNNER: Sourced = ["application.applicationcomponent.runner", "src/runner.ts", "Runner"];
+  const BARE: Unsourced = ["application.applicationcomponent.bare", { type: "internal" }];
+
+  const unsourced = ([id, attributes = {}]: Unsourced) => {
+    const [layer, type, ...rest] = id.split(".");
+    return { id, layer, type, name: rest.join("."), attributes };
+  };
+
+  /** A plan that only links elements the build already holds. */
+  async function verify(links: Array<[source: string, predicate: string, target: string]>, built: BuiltSide) {
+    const plan = planFromChangeset(changeset(links.map(([s, p, t]) => rel("relationship-add", s, p, t))));
+    return verifyChangeset(plan, built, { observability: (await loadExtractionCoverage("cbm"))! });
+  }
+  const builtWith = (...software: Unsourced[]): BuiltSide => {
+    const built = builtOf([RUNNER]);
+    return { ...built, elements: [...built.elements, ...software.map(unsourced)] };
+  };
+
+  it("lists the link as unverifiable, with the reason and the other end's file", async () => {
+    const report = await verify([[GIT[0], "serves", RUNNER[0]]], builtWith(GIT));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(1);
+    const [entry] = report.relationships.unverifiable;
+    expect(entry.reason).toContain("technology.systemsoftware.git is software the project runs, with no source reference");
+    expect(entry.reason).toContain("read src/runner.ts to confirm it");
+    expect(entry.files).toEqual(["src/runner.ts"]);
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 1 });
+  });
+
+  it("still says an element that should have a source reference lacks one", async () => {
+    const report = await verify([[GIT[0], "serves", BARE[0]]], builtWith(GIT, BARE));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain(`${BARE[0]} has no source reference, so extraction can't place it`);
+    expect(report.relationships.unverifiable[0].reason).not.toContain(`${GIT[0]}, ${BARE[0]}`);
+  });
+
+  it("leaves a link missing when its end is not such software, or wasn't built", async () => {
+    const lacking = await verify([[BARE[0], "uses", RUNNER[0]]], builtWith(BARE));
+    expect(lacking.relationships.missing).toHaveLength(1);
+    expect(lacking.relationships.missing[0].reason).toContain(`${BARE[0]} has no source reference`);
+    const unbuilt = await verify([[GIT[0], "serves", RUNNER[0]]], builtWith());
+    expect(unbuilt.relationships.missing).toHaveLength(1);
+    expect(unbuilt.relationships.missing[0].reason).toContain(`endpoint ${GIT[0]} not found in the build`);
+  });
+
+  it("applies to software services and external components alike", async () => {
+    const report = await verify(
+      [
+        [HOSTED[0], "serves", RUNNER[0]],
+        [OTEL[0], "serves", RUNNER[0]],
+      ],
+      builtWith(HOSTED, OTEL)
+    );
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(2);
+  });
+});
 
 describe("a tests link the build doesn't show", () => {
   const TEST = [
