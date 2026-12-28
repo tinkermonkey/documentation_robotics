@@ -23,6 +23,7 @@
  * be called `test` don't count. Hooks (`beforeEach`, `afterAll`) are not
  * test cases; the names they call are not any case's.
  */
+import { createRequire } from "node:module";
 import type * as TS from "typescript";
 
 export type JsTestKind = "suite" | "case";
@@ -72,6 +73,11 @@ let tsModule: Promise<typeof TS> | null = null;
 export function loadTypeScript(): Promise<typeof TS> {
   tsModule ??= import("typescript").then((m) => ((m as unknown as { default?: typeof TS }).default ?? (m as unknown as typeof TS)));
   return tsModule;
+}
+
+/** The TypeScript compiler for a caller that cannot wait for {@link loadTypeScript}. */
+export function requireTypeScript(): typeof TS {
+  return createRequire(import.meta.url)("typescript") as typeof TS;
 }
 
 /** The callee chain of a call: `it.each(table)` -> { base: "it", modifiers: ["each"] }; null when it isn't one. */

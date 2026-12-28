@@ -172,12 +172,22 @@ export async function changesetVerifyCommand(
 export function formatAdoptionReport(result: VerifiedAdoptionReport): string {
   const lines: string[] = [];
   lines.push(ansis.bold(`Adopt source references: ${result.plannedChangeset.name}`));
-  lines.push(result.written.copied + result.written.fromReferences > 0 ? ansis.green(result.next) : ansis.dim(result.next));
+  lines.push(result.written.copied + result.written.fromReferences > 0 || result.replaced ? ansis.green(result.next) : ansis.dim(result.next));
   const where = (g: { missing: Array<{ file: string; symbol?: string }> }) =>
     g.missing.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file)).join(", ");
   if (result.adopted.length > 0) {
     lines.push("", ansis.bold("Copied"));
     for (const g of result.adopted) lines.push(`  ${ansis.green("✓")} ${g.planned}: ${where(g)}`);
+  }
+  if (result.replaced) {
+    lines.push("", ansis.bold("Removed (file gone)"));
+    for (const r of result.replaced) lines.push(`  ${ansis.green("✓")} ${r.planned}: ${where({ missing: r.removed })}`);
+  }
+  if (result.stale) {
+    lines.push("", ansis.bold("Not in the current code"));
+    for (const r of result.stale) {
+      lines.push(`  ${ansis.yellow("-")} ${r.planned}: ${where({ missing: [r.location] })} (${r.why})`);
+    }
   }
   if (result.skipped && result.skipped.length > 0) {
     lines.push("", ansis.bold("Not copied"));

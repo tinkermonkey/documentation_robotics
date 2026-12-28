@@ -971,7 +971,7 @@ export class StagedChangesetStorage {
    */
   async amendChangesInPlace(
     id: string,
-    amendments: Array<{ index: number; elementId: string; after: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     const changesetPath = this.getChangesetPath(id);
@@ -980,10 +980,10 @@ export class StagedChangesetStorage {
       const changeset = await this.loadStaged(id);
       changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
       const amended: number[] = [];
-      for (const { index, elementId, after } of amendments) {
+      for (const { index, elementId, after, before } of amendments) {
         const existing = changeset.changes[index] as StagedChange | undefined;
         if (!existing || existing.elementId !== elementId) continue;
-        changeset.changes[index] = { ...existing, after } as StagedChange;
+        changeset.changes[index] = { ...existing, after, ...(before ? { before } : {}) } as StagedChange;
         amended.push(index);
       }
       if (amended.length > 0) {

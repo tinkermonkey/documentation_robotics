@@ -1434,13 +1434,28 @@ writes itself proves little: a copy of the plan matches by definition.
   `changeset_adopt_source_references` takes the references the agent confirmed in the code in
   `references` (`{id, sourceFile, sourceSymbol}`), stored as a file path relative to the codebase
   root with provenance `manual`; a folder, a path outside the root and a path with nothing there
-  are skipped with the reason. Its result gives `total` and `counts` over
+  are skipped with the reason.
+
+  Adoption adds to what an element already references: the staged reference, or the base model's when
+  the plan's update says nothing about it, and `references` beside an as-built copy (#2335). It then
+  reads every location of the plan's elements in the current code (with `milestone`, those in scope).
+  A file holds a symbol when it has its last segment as text; a test sketch's title path
+  (`suite > case`) is looked up among the file's test calls instead (#2380). A location whose file is
+  gone is removed when another of the element's locations resolves (`replaced`). What the checkout
+  can't see is never removed: a path outside the codebase root, or a reference that names a repository.
+  Every other location the code does not hold, and those, are listed under `stale` with why and a
+  ready `model_update` call that removes it, for the agent to check (#2440);
+  `model_update` stages into the active changeset, so activate the plan first. The plan alone lists
+  `stale` and writes nothing.
+
+  Its result gives `total` and `counts` over
   everything, then each list in full up to `limit` (default 50): past it a copied reference is
   still named by its element id (`adoptedNotListed`) and every skipped one is listed under its
   reason (`skippedNotListed.groups`); `detail: "full"` returns every item in full (`verbose: true` is read as it). On the CLI,
   `dr changeset verify <plan> --against <as-built> --adopt-source-references` (with `--ids a,b` for
   confirmed probable matches) does the same through the same code; plain `dr changeset verify`
   stays read-only.
+
 - **Taking what the build added into the plan.** `changeset_verify` lists the elements and links the build
   added that the plan lacks (`unplanned`), each with a ready `takeBuilt` call. `changeset_adopt_unplanned`
   (`cli/src/mcp/tools/changeset-adopt-unplanned.ts`) takes them in one call, with the same `changeset` and

@@ -760,12 +760,12 @@ export class StagingAreaManager {
   }
 
   /**
-   * Replace the `after` of staged changes in place, by position, leaving the plan's
+   * Replace the `after` (and, when given, the `before`) of staged changes in place, by position, leaving the plan's
    * sequence bookkeeping and `modified` untouched (see StagedChangesetStorage.amendChangesInPlace).
    */
   async amendInPlace(
     changesetId: string,
-    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);
@@ -774,7 +774,7 @@ export class StagingAreaManager {
     if (changeset.status !== "staged") throw changesetNotStagedError(changeset);
     const amended = await this.storage.amendChangesInPlace(
       changesetId,
-      amendments.map(({ index, elementId, after }) => ({ index, elementId, after }))
+      amendments.map(({ layerName: _, ...amendment }) => amendment)
     );
     const engine = await this.getProjectionEngine();
     for (const layerName of new Set(amendments.map((a) => a.layerName))) engine.invalidateOnStage(changesetId, layerName);
