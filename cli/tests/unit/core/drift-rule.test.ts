@@ -23,6 +23,7 @@ import {
   elementsNotInModel,
   filesNotCredited,
   withoutVersionBumps,
+  yamlLocations,
   indexModel,
   type DriftGit,
   type PlanRecord,
@@ -388,7 +389,7 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     });
     /** A git whose files hold `texts`, and whose model was, at the count's start, `before` (YAML). */
     const fake = (texts: Record<string, string>, before = ""): DriftGit => async (args) =>
-      args[0] === "log" ? "" : args[0] === "grep" ? before : texts[args[1].replace("HEAD:", "")];
+      args[0] === "log" ? "" : args[0] === "ls-tree" ? "m/service.yaml\0" : args[1] === "f:m/service.yaml" ? before : texts[args[1].replace("HEAD:", "")];
     const options = { modelDir: "m", from: "f", head: "HEAD" };
     const missing = async (records: PlanRecord[], model: PlanRecord["adds"], texts: Record<string, string>, before?: string) =>
       (await elementsNotInModel(fake(texts, before), records, indexModel(model), options)).map((e) => (e.symbolNotFound ? `${e.id}?` : e.id));
@@ -414,12 +415,36 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       const had = (file: string) => `a.service.other:\n  name: other\n  source_reference:\n    locations:\n      - file: ${file}\n        symbol: h\n`;
       expect(await missing([record([service])], [other], texts, had("x.ts"))).toEqual(["a.service.h"]);
       expect(await missing([record([service])], [other], texts, had("elsewhere.ts"))).toEqual([]);
+      expect(await missing([record([service])], [other], texts, had("x.ts").replace("symbol: h", "symbol: h2"))).toEqual([]);
+      const unreadable: DriftGit = async (args) => (args[0] === "ls-tree" ? undefined : fake(texts)(args));
+      expect(await elementsNotInModel(unreadable, [record([service])], indexModel([other]), options)).toMatchObject([{ id: "a.service.h", historyNotRead: true }]);
       // two recorded copies landed as one element with both locations
       const copy = element("a.b.copy", { file: "y.ts", symbol: "h" });
       const merged = element(service.id, at, { file: "y.ts", symbol: "h" });
       expect(await missing([record([service, copy])], [merged], { "y.ts": "function h() {}" })).toEqual([]);
       // an element for one symbol of a file does not stand in for one that names the whole file
       expect(await missing([record([element("a.b.file", { file: "x.ts" })])], [other], texts)).toEqual(["a.b.file"]);
+    });
+
+    it("reads source locations from YAML as it is written: quoted, folded, in either order", () => {
+      const yaml = [
+        "      locations:",
+        "        - file: a.ts",
+        "          symbol: a suite > folds a long",
+        "            title over lines",
+        "        - symbol: \"says \\\"hi\\\" and\\",
+        "            \\ goes on\"",
+        "          file: 'it''s.ts'",
+        "        - file: c.ts",
+        "    repository: x",
+        "    file: d.ts",
+      ].join("\n");
+      expect(yamlLocations(yaml)).toEqual([
+        { file: "a.ts", symbol: "a suite > folds a long title over lines" },
+        { symbol: 'says "hi" and goes on', file: "it's.ts" },
+        { file: "c.ts" },
+        { file: "d.ts" },
+      ]);
     });
 
     it("looks for the symbol as a whole word, and a test by its title", async () => {

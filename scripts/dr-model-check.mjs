@@ -37,6 +37,8 @@ import {
   parseDriftLog,
   versionOnlyFiles,
   withoutVersionBumps,
+  yamlLocations,
+  yamlValue,
 } from "../cli/src/core/drift-rule.ts";
 
 /** The one place the check's tunables live. The workflows read nothing; they call this script. */
@@ -131,27 +133,6 @@ export function reconcileBaseline(cwd, ref, config = CONFIG) {
   return null;
 }
 
-/** What a YAML scalar on one line says: unquoted, single- or double-quoted. */
-function scalar(text) {
-  const t = text.trim();
-  try {
-    if (t.startsWith('"')) return JSON.parse(t);
-  } catch {
-    return t.slice(1, -1);
-  }
-  return t.startsWith("'") ? t.slice(1, -1).replace(/''/g, "'") : t;
-}
-
-/** The source locations of a block of YAML: each run of `file:` and `symbol:` lines, in either order. */
-function yamlLocations(block) {
-  const out = [];
-  for (const [item] of block.matchAll(/^[ \t]*(?:-[ \t]+)?(?:file|symbol):.*(?:\n[ \t]*(?:file|symbol):.*)*/gm)) {
-    const value = (key) => new RegExp(`(?:^|\\n)[ \\t-]*${key}:[ \\t]*(\\S.*)`).exec(item)?.[1];
-    if (value("file")) out.push({ file: scalar(value("file")), ...(value("symbol") ? { symbol: scalar(value("symbol")) } : {}) });
-  }
-  return out;
-}
-
 /** A record's changes.yaml: every file it names, and the elements it adds and deletes. A change is one JSON object a line, or block YAML. */
 export function recordedChanges(text) {
   const named = new Set();
@@ -176,8 +157,8 @@ export function recordedChanges(text) {
     }
     const locations = after.filter((l) => typeof l?.file === "string").map((l) => ({ ...l, file: l.file.replace(/\\/g, "/").replace(/^\.\//, "") }));
     for (const l of [...before, ...locations]) if (typeof l?.file === "string") named.add(l.file.replace(/\\/g, "/").replace(/^\.\//, ""));
-    if (type === "add" && id) adds.push({ id: scalar(id), locations });
-    if (type === "delete" && id) deletes.push(scalar(id));
+    if (type === "add" && id) adds.push({ id: yamlValue(id), locations });
+    if (type === "delete" && id) deletes.push(yamlValue(id));
   }
   return { named, adds, deletes };
 }
@@ -190,7 +171,10 @@ export async function planCoveredFiles(cwd, ref, head, from, files, config = CON
   const dir = `${config.MODEL_DIR}/changesets`;
   const read = driftGit(cwd);
   const show = (file) => read(["show", `${ref}:${file}`]);
-  const nameOf = (meta) => /^name:[ \t]*["']?([^"'\n]+?)["']?[ \t]*$/m.exec(meta ?? "")?.[1];
+  const nameOf = (meta) => {
+    const name = /^name:[ \t]*(\S.*)$/m.exec(meta ?? "")?.[1];
+    return name && yamlValue(name);
+  };
   const records = [];
   for (const [metadataPath, landing] of firstLanded(parseDriftLog(git(cwd, landingLogArgs(from, ref, [`${dir}/*/metadata.yaml`]))))) {
     const meta = await show(metadataPath);
@@ -290,7 +274,7 @@ function modelElements(cwd, ref, config) {
       const id = /^([^\s#][^\n]*?):\s*\n/.exec(block)?.[1];
       if (!id) continue;
       const locations = yamlLocations(block);
-      out.set(scalar(id), { block, files: locations.map((l) => l.file), locations });
+      out.set(yamlValue(id), { block, files: locations.map((l) => l.file), locations });
     }
   }
   return out;

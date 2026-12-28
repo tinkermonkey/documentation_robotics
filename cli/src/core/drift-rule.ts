@@ -246,7 +246,7 @@ export interface RecordedNotInModel {
   record: string;
   /** The file's text no longer has the element's symbol by name: it is listed, and doesn't hold back the file's credit. */
   symbolNotFound?: true;
-  /** Git could not say whether the model had it since the count's start (a time limit): listed, and doesn't hold the credit back. */
+  /** Git could not say whether the model had it since the count's start (a time limit, say): listed, and doesn't hold the credit back. */
   historyNotRead?: true;
 }
 
@@ -278,9 +278,9 @@ const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
  * whose newest commit added it was lost in a merge, which shows no diff here. Undefined when git could not say.
  */
 async function takenOut(git: DriftGit, ids: string[], options: { modelDir: string; from: string; head: string }): Promise<Set<string> | undefined> {
-  const entry = `^(${ids.map(escaped).join("|")}):`;
-  // --full-history: a side branch that left the model file as it found it is still where an element came and went.
-  const log = await git(["log", "-p", "-U0", "--format=%x1e%H", "--full-history", "--topo-order", `-G${entry}`, `${options.from}..${options.head}`, "--", options.modelDir]);
+  // --full-history: a side branch that left the model file as it found it is still where an element came and went. No
+  // filter by id: matching many ids costs git more than the whole diff, and past a few hundred it refuses the pattern.
+  const log = await git(["log", "-p", "-U0", "--no-color", "--format=%x1e%H", "--full-history", "--topo-order", `${options.from}..${options.head}`, "--", options.modelDir]);
   if (log === undefined) return undefined;
   const wanted = new Set(ids);
   const last = new Map<string, boolean>();
@@ -292,25 +292,76 @@ async function takenOut(git: DriftGit, ids: string[], options: { modelDir: strin
   return new Set([...last].filter(([, added]) => !added).map(([id]) => id));
 }
 
-/** The entries of `ids` in the model at a commit, each as its lines of YAML. */
-async function entriesAt(git: DriftGit, ids: string[], commit: string, modelDir: string): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  if (ids.length === 0) return out;
-  const found = await git(["grep", "-h", "-F", "-A200", ...ids.flatMap((id) => ["-e", `${id}:`]), commit, "--", modelDir]);
-  const wanted = new Set(ids);
-  let id: string | undefined;
-  for (const line of (found ?? "").split("\n")) {
-    if (/^\S/.test(line)) id = wanted.has(line.trimEnd().slice(0, -1)) ? line.trimEnd().slice(0, -1) : undefined;
-    else if (id) out.set(id, `${out.get(id) ?? ""}${line}\n`);
+/** What a YAML scalar says, given its lines: plain, quoted, or folded over several. */
+function yamlScalar(lines: string[]): string {
+  const [first, ...rest] = lines.map((line) => line.trim());
+  if (/^[>|][-+]?$/.test(first)) return rest.join(" ");
+  if (first.startsWith('"')) {
+    // a line that ends in a backslash joins the next with no space; the next may open with an escaped space
+    const joined = rest.reduce((text, line) => (/(^|[^\\])(\\\\)*\\$/.test(text) ? text.slice(0, -1) + line.replace(/^\\ /, " ") : `${text} ${line}`), first);
+    try {
+      return JSON.parse(joined);
+    } catch {
+      return joined.slice(1, -1);
+    }
   }
-  return out;
+  const text = [first, ...rest].join(" ");
+  return text.startsWith("'") ? text.slice(1, -1).replace(/''/g, "'") : text;
 }
 
-/** Whether an entry's YAML names a source location: a `file:` that is it (or it below the project's folder), and the symbol. */
-function entryNames(entry: string, { file, symbol }: { file: string; symbol?: string }): boolean {
-  const plain = (text: string) => text.replace(/[\\"']/g, "");
-  const names = [...entry.matchAll(/^[ -]*file:[ \t]*(.+)$/gm)].some(([, value]) => file === plain(value).trim() || file.endsWith(`/${plain(value).trim()}`));
-  return names && (!symbol || plain(entry).includes(`symbol: ${plain(symbol)}`));
+/** The value on a YAML line, unquoted. */
+export function yamlValue(text: string): string {
+  return yamlScalar([text]);
+}
+
+/**
+ * The source locations in a piece of YAML, read without a parser (the CI script has nothing installed): each run of
+ * `file:` and `symbol:` keys, in either order.
+ */
+export function yamlLocations(yaml: string): Array<{ file: string; symbol?: string }> {
+  const out: Array<{ file?: string; symbol?: string }> = [];
+  const lines = yaml.split("\n");
+  let open: { file?: string; symbol?: string } | undefined;
+  for (let i = 0; i < lines.length; i++) {
+    const match = /^([ \t]*)(-[ \t]+)?(file|symbol):[ \t]*(\S.*)$/.exec(lines[i]);
+    if (!match) {
+      open = undefined;
+      continue;
+    }
+    const [, indent, dash = "", key, value] = match;
+    const folded = [value];
+    while (i + 1 < lines.length && lines[i + 1].trim() && /^[ \t]*/.exec(lines[i + 1])![0].length > indent.length + dash.length) folded.push(lines[++i]);
+    if (!open || dash || key in open) out.push((open = {}));
+    open[key as "file" | "symbol"] = yamlScalar(folded);
+  }
+  return out.filter((location): location is { file: string; symbol?: string } => location.file !== undefined);
+}
+
+/**
+ * The source locations of the entries of `ids` in the model at a commit. An id it lacks is left out; undefined when git
+ * could not say. An element's file is named for its type; when none is, every model file is read.
+ */
+async function locationsAt(git: DriftGit, ids: string[], commit: string, modelDir: string): Promise<Map<string, Array<{ file: string; symbol?: string }>> | undefined> {
+  const out = new Map<string, Array<{ file: string; symbol?: string }>>();
+  if (ids.length === 0) return out;
+  const tree = await git(["ls-tree", "-r", "-z", "--name-only", commit, "--", modelDir]);
+  if (tree === undefined) return undefined;
+  const all = tree.split("\0").filter((file) => file.endsWith(".yaml"));
+  const files = new Set<string>();
+  for (const type of new Set(ids.map((id) => id.split(".")[1]))) {
+    const own = all.filter((file) => file.split("/").pop()!.replace(/\.yaml$/, "").replace(/[-_]/g, "") === type);
+    for (const file of own.length > 0 ? own : all) files.add(file);
+  }
+  const wanted = new Set(ids);
+  for (const file of files) {
+    const text = await git(["show", `${commit}:${file}`]);
+    if (text === undefined) return undefined;
+    for (const entry of text.split(/^(?=[^\s#])/m)) {
+      const id = /^([^\s:]+):\s*$/m.exec(entry.split("\n", 1)[0])?.[1];
+      if (id && wanted.has(id)) out.set(id, yamlLocations(entry));
+    }
+  }
+  return out;
 }
 
 /** The elements landed records add that never reached the model (#2623), one entry per file each names. */
@@ -337,15 +388,19 @@ export async function elementsNotInModel(
     }
   }
   if (missing.length === 0) return [];
-  // One the model already had for that code when the count started is not the new element under another name.
-  const before = await entriesAt(git, [...new Set(missing.flatMap((m) => m.others.map((o) => o.id)))], options.from, options.modelDir);
-  const left = missing.filter(({ others }) => !others.some(({ id, at }) => !entryNames(before.get(id) ?? "", at)));
+  // One the model already had for that code when the count started is not the new element under another name. The model
+  // names files from the project's folder, a location here from the repository's top.
+  const before = await locationsAt(git, [...new Set(missing.flatMap((m) => m.others.map((o) => o.id)))], options.from, options.modelDir);
+  const had = (id: string, at: { file: string; symbol?: string }) =>
+    (before?.get(id) ?? []).some((l) => (at.file === l.file || at.file.endsWith(`/${l.file}`)) && at.symbol === l.symbol);
+  const left = missing.filter(({ others }) => others.length === 0 || (before ? others.every(({ id, at }) => had(id, at)) : true));
   if (left.length === 0) return [];
   const out = await takenOut(git, [...new Set(left.map(({ element }) => element.id))], options);
   const entries: RecordedNotInModel[] = [];
   const texts = new Map<string, string | undefined>();
-  for (const { record, element } of left) {
+  for (const { record, element, others } of left) {
     if (out?.has(element.id)) continue;
+    const read = out !== undefined && (before !== undefined || others.length === 0);
     const seen = new Set<string>();
     for (const { file } of element.locations) {
       if (seen.has(file)) continue;
@@ -358,7 +413,7 @@ export async function elementsNotInModel(
         plan: record.plan,
         record: record.name,
         ...(found ? {} : { symbolNotFound: true as const }),
-        ...(out ? {} : { historyNotRead: true as const }),
+        ...(read ? {} : { historyNotRead: true as const }),
       });
     }
   }
@@ -421,13 +476,15 @@ export async function coveredByRecords(
 export async function withoutVersionBumps(git: DriftGit, commits: DriftCommit[], from: string, head: string): Promise<DriftCommit[]> {
   const manifests = [...new Set(commits.flatMap((commit) => commit.files))].filter(isVersionedManifest);
   if (manifests.length === 0) return commits;
-  const log = await git(["-c", "core.quotePath=false", "log", "-p", "-U0", "--no-renames", "--no-prefix", "--format=%x1e%H", "--diff-merges=first-parent", `${from}..${head}`, "--", ...manifests]);
+  const log = await git(["-c", "core.quotePath=false", "log", "-p", "-U0", "--no-color", "--no-renames", "--no-prefix", "--format=%x1e%H", "--diff-merges=first-parent", `${from}..${head}`, "--", ...manifests]);
   const likely = new Map<string, string[]>();
   for (const chunk of (log ?? "").split("\x1e").slice(1)) {
     const [head, ...diffs] = chunk.split(/^diff --git /m);
     for (const diff of diffs) {
       const file = /^\+\+\+ (.+?)\t?$/m.exec(diff)?.[1];
-      const lines = diff.slice(Math.max(diff.indexOf("\n@@"), 0)).match(/^[+-].*$/gm) ?? [];
+      const changed: string[] = diff.slice(Math.max(diff.indexOf("\n@@"), 0)).match(/^[+-].*$/gm) ?? [];
+      // a line taken out and put back the same is only the newline at the file's end
+      const lines = changed.filter((line) => !changed.includes(`${line[0] === "+" ? "-" : "+"}${line.slice(1)}`));
       if (file && lines.length > 0 && lines.every((line) => line.includes('"version"'))) likely.set(head.trim(), [...(likely.get(head.trim()) ?? []), file]);
     }
   }
