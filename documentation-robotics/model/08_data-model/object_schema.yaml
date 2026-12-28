@@ -14558,6 +14558,25 @@ data-model.objectschema.model-export-args:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
     version: 1
+data-model.objectschema.model-index:
+  id: 946bbb97-d16f-4fcf-b7dd-90fc5f6a2f53
+  path: data-model.objectschema.model-index
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ModelIndex
+  description: "What the drift rule asks of the model: its element ids, and the ids at each source location (file and symbol)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: ModelIndex
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
+    version: 1
 data-model.objectschema.model-info-args:
   id: a4b7e4e0-e369-4003-b9e6-6d550898a219
   path: data-model.objectschema.model-info-args
@@ -16530,12 +16549,12 @@ data-model.objectschema.plan-coverage:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/project-status-collectors.ts
+      - file: cli/src/core/drift-rule.ts
         symbol: PlanCoverage
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 2
 data-model.objectschema.plan-coverage-item:
   id: cde36e3f-a2d3-43f9-adcb-ba07ea4a83f9
   path: data-model.objectschema.plan-coverage-item
@@ -16591,6 +16610,25 @@ data-model.objectschema.plan-reach:
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+data-model.objectschema.plan-record:
+  id: d269778a-cec3-4fd5-a3c2-285d43428685
+  path: data-model.objectschema.plan-record
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanRecord
+  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names and the elements it adds and deletes, with their locations."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: PlanRecord
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
@@ -18091,6 +18129,82 @@ data-model.objectschema.recorded-decisions:
   metadata:
     created_at: 2026-11-20T18:09:54.576Z
     updated_at: 2026-11-20T18:09:54.576Z
+    version: 1
+data-model.objectschema.recorded-element:
+  id: 6c767f96-4702-4ffe-9e05-ec507f1765a8
+  path: data-model.objectschema.recorded-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedElement
+  description: "An element with the places in the code it names (files from the repository's top): what an as-built record adds, and what the model index is built from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedElement
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+data-model.objectschema.recorded-not-in-model:
+  id: a0d1f707-f6cb-4481-ab82-84b22293ca2a
+  path: data-model.objectschema.recorded-not-in-model
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedNotInModel
+  description: "An element a plan's as-built record adds on a file that never reached the model (#2623), for the agent to read: its id, the file, the plan and the record. symbolNotFound says the file's text no longer has its symbol, historyNotRead that git could not say whether the model had it; one marked either way is listed and doesn't hold back the file's credit."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordedNotInModel
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
+    version: 1
+data-model.objectschema.recorded-not-in-model-section:
+  id: b358a752-ed30-478e-b7bc-6e670b0b0fba
+  path: data-model.objectschema.recorded-not-in-model-section
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordedNotInModelSection
+  description: "codeDrift.recordedNotInModel in project_status (#2623): how many recorded elements the model lacks, on how many files, how many of those files count as drift for it, and the first ones; the recordedNotInModel list pages them all."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: RecordedNotInModelSection
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+data-model.objectschema.records-coverage:
+  id: ef0d2597-d567-4842-8f56-489ea2d9c39f
+  path: data-model.objectschema.records-coverage
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordsCoverage
+  description: "What the kept as-built records cover of the changed files: the covered files, each with its plan and what to check of it; the files a plan reached but no longer covers, with their landing points; and the recorded elements not in the model (#2623)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: RecordsCoverage
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 data-model.objectschema.reference:
   id: 97fdc6d8-d6e8-47ff-9462-3c31a32ae89d
