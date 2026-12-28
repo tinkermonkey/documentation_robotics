@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798486355659-ydxqlxdb3",
   "changesetName": "as-built-upgrades-rewrite-only-what-they-should",
-  "gitHead": "dfa565c3d612df1e7e9270b49be991c56aeba776",
+  "gitHead": "2a85ea4a99f1bf55394805771543d2ceffa276f5",
   "since": "origin/main",
   "base": "e98cd981f3e49e49e8c29cf4718b67b8110a2bc1",
   "layers": null,
-  "writtenAt": "2026-12-28T19:40:19.147Z",
+  "writtenAt": "2026-12-28T20:10:22.523Z",
   "staged": [
     {
       "id": "application.applicationfunction.print-interface-changes",
@@ -130,6 +130,69 @@
       "file": "cli/tests/unit/migration-registry.test.ts",
       "symbol": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)",
       "name": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-ignored-among",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitIgnoredAmong",
+      "name": "gitIgnoredAmong",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-adds-nothing-under-dr-for-the-changesets-the-upgrade-stages",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-no-file-as-added-that-git-ignores",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-dot-dr-has-no-effect-with-relayout-only",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-so-where-it-cant-check-what-git-tracks",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-removes-an-empty-interface-type-from-an-interface-left-for-review-which-the-2c5f3a8f",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse",
+      "name": "migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-writes-nothing-on-a-second-run-over-an-interface-left-for-review",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > writes nothing on a second run over an interface left for review",
+      "name": "migrateInterface > writes nothing on a second run over an interface left for review",
       "origin": {
         "by": "agent"
       }
