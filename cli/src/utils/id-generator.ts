@@ -422,12 +422,11 @@ export function existingElementsIn<T extends { id: string; name?: string }>(
 const indexOf = new WeakMap<object, { byId: Map<string, unknown>; byCompact: Map<string, unknown[]> }>();
 
 /**
- * The type an element's id is derived with: the id's own type segment where that is the long form of
- * the stored type (`businessprocess` for a stored `process`), else the stored type. A segment that
- * names another type is stale, not a spelling of this one.
+ * The type an element's id is derived with: the stored type where the id spells it so, else its long
+ * form (`businessprocess` for a stored `process`). An id segment that names another type is stale.
  */
 export function idTypeSegment(layer: string, id: string, type: string): string {
-  return normalizeNodeType(layer, type) === id.split(".")[1] ? id.split(".")[1] : type;
+  return id.split(".")[1] === type ? type : normalizeNodeType(layer, type);
 }
 
 /**

@@ -15,7 +15,7 @@ import { Model } from "../../../src/core/model.js";
 import { CHANGESET_ONLY_ENV } from "../../../src/core/changeset-only-guard.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { existingElementsIn, idTheNameGives } from "../../../src/utils/id-generator.js";
+import { existingElementsIn, idTheNameGives, idTypeSegment } from "../../../src/utils/id-generator.js";
 import { addModelWarnings } from "../../../src/validators/model-warnings.js";
 import { ValidationResult } from "../../../src/validators/types.js";
 import { ValidationFormatter } from "../../../src/validators/validation-formatter.js";
@@ -245,6 +245,22 @@ describe("landing a changeset", () => {
     expect(stopped.landed[0].warnings.join("\n")).toContain(sketch("shared"));
   });
 
+  it("several in one call, each sketch and id is named once, by the landing that left it so", async () => {
+    await plan("one");
+    await addSketch("shared");
+    await addFunction("alpha");
+    await plan("two");
+    await addSketch("shared");
+    await call("changeset_update", { changeset: "two", dependsOn: ["one"] });
+    await rename("application.applicationfunction.alpha", "beta");
+    const landed = await call("changeset_commit", { changesets: ["one", "two"] });
+    const [one, two] = landed.landed.map((l: any) => (l.warnings ?? []).join("\n"));
+    expect(one).toContain(sketch("shared"));
+    expect(one).not.toContain("alpha");
+    expect(two).not.toContain(sketch("shared"));
+    expect(two).toContain('application.applicationfunction.alpha (named "beta"');
+  });
+
   it("after a landing, the call that lists the rest names the changeset that landed", async () => {
     await plan("sketches");
     for (const n of ["a", "b", "c", "d", "e", "f", "g"]) await addSketch(`loose-${n}`);
@@ -297,9 +313,12 @@ describe("the warnings on a hand-edited model", () => {
     expect((await load()).getElementById("application.applicationfunction.compile-rules")).toBeDefined();
   });
 
-  it("flags an id whose type segment names another type than the element's", async () => {
+  it("flags an id whose type segment names another type than the element's, and renames to the stored one", async () => {
     await storeType("applicationservice");
     expect(kinds(await load(), "id-name-mismatch")).toEqual([FUNCTION]);
+    expect(idTypeSegment("application", FUNCTION, "service")).toBe("applicationservice");
+    await rename(FUNCTION, "compileDecide", true);
+    expect((await load()).getElementById("application.applicationservice.compile-decide")).toBeDefined();
   });
 
   it("reads a link that names its ends by UUID", async () => {

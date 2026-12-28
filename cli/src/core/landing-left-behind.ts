@@ -22,61 +22,79 @@ export interface LandingLeftBehindArgs {
   preview?: boolean;
   /** The plan `changeset` is a part of: it stays staged, with whatever the part leaves in it. */
   planOfPart?: Changeset;
-  /**
-   * The changeset has landed, and `model` holds every landing of its call: a link a later one added,
-   * or a gap it accepted, counts, and only what still stands is named.
-   */
-  landed?: boolean;
+}
+
+/** What one landing leaves to rename or link, as read before it. */
+export interface LeftBehind {
+  changeset: Changeset;
+  renamed: Array<{ id: string; name: string; gives: string }>;
+  loose: string[];
 }
 
 /** The warnings, or one saying the check could not run. */
 export async function landingLeftBehind(args: LandingLeftBehindArgs): Promise<string[]> {
   try {
-    return await leftBehind(args);
+    return leftBehindWarnings(await findLeftBehind(args), args);
   } catch (error) {
-    return [`The changeset's element ids and test sketches could not be checked (${getErrorMessage(error)}); model_validate checks them.`];
+    return [notChecked(error)];
   }
 }
 
-/** The elements the changeset adds or renames, and the model's state with them in it. */
-async function named(model: Model, changeset: Changeset, landed: boolean) {
-  if (!landed) {
-    const graph = await ChangesetGraph.build(model, changeset);
-    const elements = graph.changedElements().filter((e) => e.status === "added" || (e.status === "updated" && e.before?.name !== e.name));
-    return { graph, elements };
-  }
-  // Read over a changeset that stages nothing: the model already holds what this one changed.
-  const { id = changeset.name, name, description, created, modified, status, baseSnapshot } = changeset;
-  const graph = await ChangesetGraph.build(model, new Changeset({ id, name, description, created, modified, status, baseSnapshot, changes: [] }));
-  const ids = changeset.changes.filter((c) => {
-    if (c.type === "add") return true;
-    const after = (c.after as { name?: string } | undefined)?.name;
-    return c.type === "update" && after !== undefined && after !== (c.before as { name?: string } | undefined)?.name;
-  });
-  const elements = [...new Set(ids.flatMap((c) => graph.getElement(c.elementId) ?? []))];
-  return { graph, elements };
+export function notChecked(error: unknown): string {
+  return `The changeset's element ids and test sketches could not be checked (${getErrorMessage(error)}); model_validate checks them.`;
 }
 
-async function leftBehind({ model, changeset, preview, planOfPart, landed = false }: LandingLeftBehindArgs): Promise<string[]> {
-  const { graph, elements } = await named(model, changeset, landed);
+/** Reads the changeset against the model it has not landed in yet. */
+export async function findLeftBehind({ model, changeset, planOfPart }: LandingLeftBehindArgs): Promise<LeftBehind> {
+  const graph = await ChangesetGraph.build(model, changeset);
   const existing = existingElementsIn([...graph.elements.values()].filter((e) => e.status !== "deleted"));
+  const changed = graph.changedElements();
 
-  const renamed = elements.flatMap((e) => {
+  const renamed = changed.flatMap((e) => {
+    if (e.status !== "added" && !(e.status === "updated" && e.before?.name !== e.name)) return [];
     const gives = idTheNameGives(e, existing);
-    return gives ? [`${e.id} (named "${e.name}", which gives ${gives})`] : [];
+    return gives ? [{ id: e.id, name: e.name, gives }] : [];
   });
   // A link staged in the plan a part leaves behind is not missing.
   const stagedLinks = (planOfPart?.changes ?? []).flatMap((c) => {
     const after = c.type === "relationship-add" ? (c.after as { source?: string; predicate?: string; target?: string } | undefined) : undefined;
     return after?.source && after.predicate && after.target ? [{ source: after.source, predicate: after.predicate, target: after.target }] : [];
   });
-  const added = new Set(changeset.changes.filter((c) => c.type === "add").map((c) => graph.resolve(c.elementId)));
   const loose = uncomposedSketches(
-    // An added sketch: by the graph's status before the landing, by the changeset's adds after it.
-    elements.filter((e) => e.layer === "testing" && e.type === "testcasesketch" && (landed ? added.has(e.id) : e.status === "added")),
+    changed.filter((e) => e.status === "added" && e.layer === "testing" && e.type === "testcasesketch"),
     [...graph.relationships().filter((r) => r.status !== "deleted"), ...stagedLinks]
   ).map((e) => e.id);
+  return { changeset, renamed, loose };
+}
 
+/**
+ * For a call that lands several changesets: what `found` still says once every landing is in `model`.
+ * A link a later one added, a gap it accepted or a rename it made counts, and a call that stopped
+ * partway still names what the missing landing would have linked.
+ */
+export async function stillLeftBehind(model: Model, found: LeftBehind): Promise<string[]> {
+  try {
+    // Read over a changeset that stages nothing: the model's own elements and relationships.
+    const { id = found.changeset.name, name, description, created, modified, status, baseSnapshot } = found.changeset;
+    const graph = await ChangesetGraph.build(model, new Changeset({ id, name, description, created, modified, status, baseSnapshot, changes: [] }));
+    const existing = existingElementsIn([...graph.elements.values()]);
+    const renamed = found.renamed.flatMap((was) => {
+      const now = graph.getElement(was.id);
+      const gives = now && now.name === was.name ? idTheNameGives(now, existing) : undefined;
+      return gives ? [{ ...was, gives }] : [];
+    });
+    const sketches = found.loose.flatMap((sketch) => graph.getElement(sketch) ?? []);
+    const loose = uncomposedSketches(sketches, graph.relationships()).map((e) => e.id);
+    return leftBehindWarnings({ ...found, renamed, loose });
+  } catch (error) {
+    return [notChecked(error)];
+  }
+}
+
+function leftBehindWarnings(
+  { changeset, renamed, loose }: LeftBehind,
+  { preview, planOfPart }: { preview?: boolean; planOfPart?: Changeset } = {}
+): string[] {
   const planName = planOfPart?.name ?? changeset.name;
   const where = preview
     ? `in plan "${planName}", before it lands`
@@ -91,10 +109,11 @@ async function leftBehind({ model, changeset, preview, planOfPart, landed = fals
     return items.slice(0, LANDING_NAMED).join("; ") + (rest > 0 ? `; and ${rest} more (${listAll} lists them)` : "");
   };
   const lands = preview ? "would land" : "lands";
+  const misnamed = renamed.map((e) => `${e.id} (named "${e.name}", which gives ${e.gives})`);
   return [
-    ...(renamed.length > 0
+    ...(misnamed.length > 0
       ? [
-          `${renamed.length} element(s) this ${lands} under an id their name doesn't give: ${firstFew(renamed, "id-name-mismatch")}. ` +
+          `${misnamed.length} element(s) this ${lands} under an id their name doesn't give: ${firstFew(misnamed, "id-name-mismatch")}. ` +
             `To rename one, with its relationships: model_update {id, name, renameId: true} ${where}. Leave the id if that was meant.`,
         ]
       : []),

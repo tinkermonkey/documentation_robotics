@@ -46,7 +46,7 @@ import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMe
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
-import { landingLeftBehind } from "../../core/landing-left-behind.js";
+import { findLeftBehind, landingLeftBehind, notChecked, stillLeftBehind, type LeftBehind } from "../../core/landing-left-behind.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
   describeDrift,
@@ -441,14 +441,20 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
  * staged (the plan should land instead), evidence that something is still writing into it, and what
  * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: boolean } = {}): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
-  // Several landings in one call are read once they are in (changesetCommitHandler).
-  const leftBehind = options.afterCall ? [] : await landingLeftBehind({ model: target.model, changeset: target.changeset, ...options });
+  // Several landings in one call: found here, said once they are all in (changesetCommitHandler).
+  const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
+  const leftBehind = options.afterCall
+    ? await findLeftBehind(args).then(
+        (found) => (options.afterCall!.push(found), []),
+        (error) => [notChecked(error)]
+      )
+    : await landingLeftBehind(args);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
@@ -660,7 +666,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: boolean } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -867,21 +873,6 @@ function landedLine(landed: LandedChangeset): string {
   return `${landed.name}: ${landed.status}.`;
 }
 
-/**
- * What each landing of a call that named several left to link or rename, read from the model with all
- * of them in it, so a call that stopped partway names what the missing ones would have linked.
- */
-async function addLeftBehind(rootPath: string | undefined, landed: LandedChangeset[]): Promise<void> {
-  const model = await loadModel(rootPath);
-  const manager = new StagingAreaManager(model.rootPath);
-  for (const one of landed.filter((l) => l.status === "committed")) {
-    const changeset = await manager.load(one.name);
-    if (!changeset) continue;
-    const warnings = await landingLeftBehind({ model, changeset, landed: true });
-    if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
-  }
-}
-
 export async function changesetCommitHandler(
   args: ChangesetCommitArgs,
   _context?: McpToolContext
@@ -916,12 +907,13 @@ export async function changesetCommitHandler(
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
     const landed: LandedChangeset[] = [];
+    const found: LeftBehind[] = [];
     let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
     for (const name of names) {
       try {
         const one = part
           ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 });
+          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 ? found : undefined });
         if (one.status === "committed") forceWarned = true;
         landed.push(one);
       } catch (error) {
@@ -933,9 +925,15 @@ export async function changesetCommitHandler(
       }
     }
 
-    if (names.length > 1) await addLeftBehind(args.rootPath, landed);
+    const after = await loadModel(args.rootPath);
+    for (const each of found) {
+      const one = landed.find((l) => l.id === each.changeset.id && l.status === "committed");
+      if (!one) continue;
+      const warnings = await stillLeftBehind(after, each);
+      if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
+    }
 
-    const landedOn = await landsOnSentence((await loadModel(args.rootPath)).rootPath);
+    const landedOn = await landsOnSentence(after.rootPath);
     const files = [...new Set(landed.flatMap((one) => one.filesToCommit ?? []))].sort();
     const next =
       files.length > 0
