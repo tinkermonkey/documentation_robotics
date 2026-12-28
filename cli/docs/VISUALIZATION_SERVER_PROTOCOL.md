@@ -131,7 +131,9 @@ The viewer reviews a staged changeset change by change. `GET .../changesets/:id`
 `revision` (the changeset's `nextSequenceNumber`), `origin` (`chat`, `plan`, `extract` or `cli`;
 absent on older changesets), `unstaged` (the unstage and rewrite tombstones) and `review` (the
 verdicts, keyed by sequence number); each staged `delete` lists its `blockers`, the relationships
-that still name the element. Both `GET .../changesets` and `GET .../changesets/:id` carry `drift`,
+that still name the element. `changes_count` in `GET .../changesets` counts the elements and links the changeset changes,
+each once. `revision` is not a count: it is the cursor a review reads from (what was staged or
+rewritten since), and it grows with every write, one that only rewrites a change included. Both `GET .../changesets` and `GET .../changesets/:id` carry `drift`,
 checked on the read with no commit attempt: a `state` (`none`, `content-free`, `drifted`,
 `not-applicable`, `unknown`), `blocksCommit` (true exactly when the commit below would answer 409
 for drift) and a `message`; the changeset's own endpoint adds what changed (`overlapping`,

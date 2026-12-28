@@ -20,6 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
+import { rebaseRestated, type RebasedField } from "./landing-merge.js";
 import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
@@ -41,6 +42,17 @@ export interface MutationStep {
 }
 
 /**
+ * A cleared reference is `source_reference: null` in a staged snapshot; `next` is the projected
+ * element's, which leaves the key out when there is no reference, and a snapshot that says nothing
+ * keeps the base element's reference at landing. So the clearing carries over.
+ */
+function keepCleared(earlier: Record<string, unknown>, next: Record<string, unknown>): void {
+  if (readStagedSourceReference(earlier).present && !readStagedSourceReference(next).present) {
+    setStagedSourceReference(next, undefined);
+  }
+}
+
+/**
  * Unified mutation executor
  *
  * Single point of mutation execution that:
@@ -55,6 +67,7 @@ export class MutationHandler {
   private steps: MutationStep[] = [];
   private stagingManager: StagingAreaManager;
   private changedFields: string[] = [];
+  private rebasedFields: RebasedField[] = [];
   private foldedIntoAdd = false;
   private foldedIntoUpdate = false;
   private unstagedAdd = false;
@@ -112,6 +125,46 @@ export class MutationHandler {
   /** Whether the last executeUpdate rewrote the changeset's staged add of the element in place. */
   wasFoldedIntoAdd(): boolean {
     return this.foldedIntoAdd;
+  }
+
+  /** The conflicting fields the last executeUpdate answered: their base value is now the staged update's `before`. */
+  getRebasedFields(): RebasedField[] {
+    return this.rebasedFields;
+  }
+
+  /**
+   * The fields `restated` names that the active changeset's staged update of `element` and the base
+   * both changed, so sending one again settles it (#2711), even at the value the plan already has.
+   */
+  async restatedConflicts(
+    element: Element,
+    restated: (field: string) => boolean,
+    /** A batch passes one read of the write target, shared by the updates that write nothing. */
+    writeTarget: () => Promise<Changeset | null> = () => this.stagingManager.getWriteTarget()
+  ): Promise<string[]> {
+    const changeset = await writeTarget();
+    if (!changeset || changeset.status !== "staged") return [];
+    const updates = this.stagedUpdatesToFoldInto(changeset, element);
+    if (updates.length === 0) return [];
+    const earlier = updates[updates.length - 1].after!;
+    const after = element.toJSON() as unknown as Record<string, unknown>;
+    keepCleared(earlier, after);
+    return (await this.rebase(updates[0].before!, earlier, after, restated)).rebased.map(({ field }) => field);
+  }
+
+  /** `before` with the restated conflicting fields set to the base's (rebaseRestated). */
+  private async rebase(
+    before: Record<string, unknown>,
+    earlier: Record<string, unknown>,
+    after: Record<string, unknown>,
+    restated?: (field: string) => boolean
+  ) {
+    const unchanged = { before, rebased: [] as RebasedField[] };
+    if (!restated) return unchanged;
+    const baseLayer = await this.context.model.getBaseLayer(this.context.layerName);
+    const base = baseLayer?.getElement(this.context.elementId);
+    if (!base) return unchanged;
+    return rebaseRestated(before, earlier, after, base.toJSON() as unknown as Record<string, unknown>, restated);
   }
 
   /** Whether the last executeDelete took the changeset's own add of the element out instead of staging a delete (#2046). */
@@ -209,7 +262,9 @@ export class MutationHandler {
    */
   async executeUpdate(
     element: Element,
-    mutator: (elem: Element, after: Record<string, unknown>) => Promise<void>
+    mutator: (elem: Element, after: Record<string, unknown>) => Promise<void>,
+    /** The fields this update sends (`landing-merge.ts` field names): a conflict on one of them is settled by it. */
+    options: { restated?: (field: string) => boolean } = {}
   ): Promise<void> {
     // Compute before and after states
     this.context.element = element;
@@ -243,23 +298,17 @@ export class MutationHandler {
       const stacked = this.stagedUpdatesToFoldInto(activeChangeset, element);
       const earlier = stacked.length === 1 ? stacked[0] : undefined;
       if (earlier) {
-        // A cleared reference is `source_reference: null` in the earlier snapshot; this one is the
-        // projected element's, which leaves the key out when there is no reference, and a snapshot
-        // that says nothing keeps the base element's reference at landing.
-        if (
-          readStagedSourceReference(earlier.after).present &&
-          !readStagedSourceReference(this.context.after).present
-        ) {
-          setStagedSourceReference(this.context.after, undefined);
-        }
+        keepCleared(earlier.after!, this.context.after);
+        const { before, rebased } = await this.rebase(earlier.before!, earlier.after!, this.context.after, options.restated);
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
           type: "update",
           elementId: earlier.elementId,
           layerName: earlier.layerName,
-          before: earlier.before,
+          before,
           after: this.context.after,
           timestamp: new Date().toISOString(),
         });
+        this.rebasedFields = rebased;
         this.foldedIntoUpdate = true;
         return;
       }
@@ -273,11 +322,33 @@ export class MutationHandler {
         timestamp: new Date().toISOString(),
       });
       this.foldedIntoUpdate = stacked.length > 1;
+      // Several updates stacked by an older version are one now: settle its conflicts in a second
+      // write, after the first, so a failure between them leaves the conflict rather than a silent overwrite.
+      if (stacked.length > 1 && options.restated) {
+        await this.rebaseFolded(activeChangeset.id, stacked[0].elementId, stacked[stacked.length - 1].after!, options.restated);
+      }
       return;
     }
 
     // Base model path: apply mutations atomically
     await this._executeBasePath(mutator);
+  }
+
+  private async rebaseFolded(
+    changesetId: string,
+    elementId: string,
+    earlier: Record<string, unknown>,
+    restated: (field: string) => boolean
+  ): Promise<void> {
+    const folded = (await this.stagingManager.load(changesetId))?.changes.find(
+      (c) => c.type === "update" && c.elementId === elementId
+    ) as StagedChange | undefined;
+    if (!folded?.before || !folded.after) return;
+    const { before, rebased } = await this.rebase(folded.before, earlier, folded.after, restated);
+    if (before === folded.before) return;
+    const { sequenceNumber: _sequence, ...change } = folded;
+    await this.stagingManager.restage(changesetId, elementId, { ...change, before, timestamp: new Date().toISOString() });
+    this.rebasedFields = rebased;
   }
 
   /**

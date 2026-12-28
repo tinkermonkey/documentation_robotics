@@ -11,7 +11,7 @@ import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
 import { VerificationRecordLandingError, allowedActions, type RecordLandingError } from "../core/changeset-purpose.js";
-import { changeLine, summarizeChangeset } from "../core/changeset-summary.js";
+import { changeLine, countStagedChanges, summarizeChangeset } from "../core/changeset-summary.js";
 import { changesetShowView } from "../core/changeset-show-view.js";
 import { descriptionExcerpt, descriptionLines } from "../core/changeset-description.js";
 import { resolveOrigin } from "../core/changeset-review.js";
@@ -193,17 +193,13 @@ export async function changesetListCommand(options: { model?: string } = {}): Pr
 
       console.log(
         ansis.dim(
-          `  Changes: ${changeset.getChangeCount()} | Created: ${new Date(
+          `  Changes: ${countedChanges(changeset.changes).total} | Created: ${new Date(
             changeset.created
           ).toLocaleDateString()}`
         )
       );
 
-      const changesByType = {
-        add: changeset.getChangesByType("add").length,
-        update: changeset.getChangesByType("update").length,
-        delete: changeset.getChangesByType("delete").length,
-      };
+      const changesByType = countedChanges(changeset.changes).elements;
 
       const parts = [];
       if (changesByType.add > 0) parts.push(`+${changesByType.add}`);
@@ -294,6 +290,28 @@ function reportDeactivation(
   }
 }
 
+/**
+ * What a changeset changes, as these commands count it: each element and link once, however many
+ * entries it has staged (countStagedChanges, #2697). `elements` leaves the links out.
+ */
+function countedChanges(changes: Parameters<typeof countStagedChanges>[0]) {
+  const { byOperation, total, stagedEntries } = countStagedChanges(changes);
+  const elements = { add: byOperation.add ?? 0, update: byOperation.update ?? 0, delete: byOperation.delete ?? 0 };
+  return {
+    total,
+    stagedEntries,
+    elements,
+    additions: elements.add + (byOperation["relationship-add"] ?? 0),
+    modifications: elements.update,
+    deletions: elements.delete + (byOperation["relationship-delete"] ?? 0),
+  };
+}
+
+/** A landing's `committed` counts the entries it applied: when it applied all of them, say the counted total. */
+function countedCommitted(changes: Parameters<typeof countStagedChanges>[0], committed: number): number {
+  return committed === changes.length ? countedChanges(changes).total : committed;
+}
+
 /** What a landing from the CLI does about staged changes the base overlaps. */
 export type OverlapDecision = "land" | "ask" | "refuse";
 
@@ -355,7 +373,7 @@ export async function landsOverOverlaps(
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
     throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, [
-      "Read each element as the base has it now (dr model show), then restage the plan's change to the named fields with the value that should stand",
+      `Read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
@@ -448,7 +466,7 @@ export async function changesetApplyCommand(
 
     if (!isJson()) {
       console.log(ansis.bold(`\nApplying changeset: ${ansis.cyan(name)}\n`));
-      console.log(ansis.dim(`Changes: ${changeset.changes.length}`));
+      console.log(ansis.dim(`Changes: ${countedChanges(changeset.changes).total}`));
 
       // Show model health snapshot (base model, before this changeset is applied).
       // This intentionally reflects the pre-apply state so agents see what was already
@@ -492,6 +510,7 @@ export async function changesetApplyCommand(
       return;
     }
     const unverified = await sayUnverified(manager, model, changeset);
+    const entries = [...changeset.changes];
     const result = await manager.apply(model, changesetId, {
       validate: options?.validate,
     });
@@ -507,7 +526,7 @@ export async function changesetApplyCommand(
     const applyDetails: Record<string, unknown> = {
       changesetName: name,
       changesetId: changeset.id,
-      committed: result.committed,
+      committed: countedCommitted(entries, result.committed),
       failed: result.failed,
       validationPassed: result.validation.passed,
       ...(unverified.length > 0 ? { warnings: unverified } : {}),
@@ -526,7 +545,7 @@ export async function changesetApplyCommand(
     }
 
     // Always show applied message, even if 0 changes
-    handleSuccess(`Applied ${result.committed} change(s) from changeset`, applyDetails);
+    handleSuccess(`Applied ${countedCommitted(entries, result.committed)} change(s) from changeset`, applyDetails);
 
     // manager.apply (StagingAreaManager.commit) already recorded the changeset in the manifest
     // history and saved the manifest; recording it here again would list it twice.
@@ -597,7 +616,7 @@ export async function changesetRevertCommand(name: string, options: { model?: st
 
     if (!isJson()) {
       console.log(ansis.bold(`\nReverting changeset: ${ansis.cyan(name)}\n`));
-      console.log(ansis.dim(`Changes to discard: ${changeset.changes.length}`));
+      console.log(ansis.dim(`Changes to discard: ${countedChanges(changeset.changes).total}`));
     }
 
     const changesetId = changeset.id || name;
@@ -957,8 +976,8 @@ export async function changesetStatusCommand(options: { model?: string } = {}): 
     const changeset = await manager.load(active);
 
     if (changeset) {
-      console.log(ansis.dim(`  Changes tracked: ${changeset.changes.length}`));
-      const changesByType = changeset.stats;
+      const changesByType = countedChanges(changeset.changes);
+      console.log(ansis.dim(`  Changes tracked: ${changesByType.total}`));
 
       if (isTelemetryEnabled && span) {
         (span as any).setAttribute("changeset.changeCount", changeset.changes.length);
@@ -1190,8 +1209,12 @@ export async function changesetStagedCommand(
       return;
     }
 
+    const counted = countedChanges(changes);
+    // The table and `changes` list every staged entry; the counts are of elements and links.
+    const entriesNote = counted.stagedEntries > counted.total ? ` (${counted.stagedEntries} staged entries)` : "";
+
     if (!isJson()) {
-      console.log(ansis.bold(`\n${changesWord(changeset)} (${changes.length}):`) + ansis.dim(` ${changeset.name}\n`));
+      console.log(ansis.bold(`\n${changesWord(changeset)} (${counted.total}):`) + ansis.dim(` ${changeset.name}${entriesNote}\n`));
       // The Origin column (who decided each change) only when codebase_extract staged some.
       const withOrigin = changes.some((c) => !!c.origin);
       const tableData = changes.map((c: any) => ({
@@ -1204,10 +1227,11 @@ export async function changesetStagedCommand(
       console.table(tableData);
     }
 
-    handleSuccess(`Listed ${changes.length} change(s) of ${changeset.name} (${changeset.status})`, {
+    handleSuccess(`Listed ${counted.total} change(s) of ${changeset.name} (${changeset.status})${entriesNote}`, {
       changesetId,
       changesetName: changeset.name,
-      changeCount: changes.length,
+      changeCount: counted.total,
+      ...(counted.stagedEntries > counted.total ? { stagedEntries: counted.stagedEntries } : {}),
       changes: changes.map((c: any) => ({
         elementId: c.elementId,
         layer: c.layerName,
@@ -1392,13 +1416,13 @@ export async function changesetUnstageCommand(elementId: string, options: { mode
 
     if (isTelemetryEnabled && span) {
       (span as any).setAttribute("unstage.found", true);
-      (span as any).setAttribute("unstage.remainingChanges", updated?.getChangeCount() || 0);
+      (span as any).setAttribute("unstage.remainingChanges", countedChanges(updated?.changes ?? []).total);
     }
 
     handleSuccess(`Unstaged element: ${elementId}`, {
       changesetId: activeChangesetId,
       elementId,
-      remainingChanges: updated?.getChangeCount() || 0,
+      remainingChanges: countedChanges(updated?.changes ?? []).total,
     }, { verbose: true });
 
     if (isTelemetryEnabled && span) {
@@ -1509,7 +1533,7 @@ export async function changesetDiscardCommand(elementId?: string, options: { mod
 
       if (isInteractive) {
         const confirmed = await prompts.confirm({
-          message: `Discard all ${changeset.changes.length} staged changes? This cannot be undone.`,
+          message: `Discard all ${countedChanges(changeset.changes).total} staged changes? This cannot be undone.`,
         });
 
         if (!confirmed || typeof confirmed !== "boolean") {
@@ -1603,9 +1627,7 @@ export async function changesetPreviewCommand(
     console.log();
 
     // Show summary of changes
-    const additions = changeset.getChangesByType("add").length;
-    const modifications = changeset.getChangesByType("update").length;
-    const deletions = changeset.getChangesByType("delete").length;
+    const { add: additions, update: modifications, delete: deletions } = countedChanges(changeset.changes).elements;
 
     if (isTelemetryEnabled && span) {
       (span as any).setAttribute("preview.additions", additions);
@@ -1959,11 +1981,13 @@ export async function changesetCommitCommand(
 
         if (!isJson()) {
           console.log(ansis.bold(`\nCommitting changeset: ${ansis.cyan(changeset.name)}`));
-          console.log(ansis.dim(`Staged changes: ${changeCount}`));
+          console.log(ansis.dim(`Staged changes: ${countedChanges(changeset.changes).total}`));
           console.log();
         }
 
         const unverified = await sayUnverified(stagingManager, model, changeset);
+
+        const entries = [...changeset.changes];
 
         // Execute atomic commit with validation and rollback
         try {
@@ -1983,8 +2007,8 @@ export async function changesetCommitCommand(
           const commitDetails: Record<string, unknown> = {
             name: changeset.name,
             changesetId: activeChangesetId,
-            committedCount: result.committed,
-            stagedChanges: changeCount,
+            committedCount: countedCommitted(entries, result.committed),
+            stagedChanges: countedChanges(entries).total,
             validationPassed: result.validation.passed,
             ...(unverified.length > 0 ? { warnings: unverified } : {}),
           };
@@ -2056,7 +2080,7 @@ export async function changesetCommitCommand(
             (span as any).setStatus({ code: 0 });
           }
 
-          handleSuccess(`Committed ${result.committed} change(s)`, commitDetails, { verbose: true });
+          handleSuccess(`Committed ${countedCommitted(entries, result.committed)} change(s)`, commitDetails, { verbose: true });
           await restore();
 
           if (!isJson()) {
@@ -2278,9 +2302,9 @@ export async function changesetImportCommand(
     const importDetails: Record<string, unknown> = {
       changesetName: imported.name,
       changesetId: newId,
-      additions: imported.stats?.additions || 0,
-      modifications: imported.stats?.modifications || 0,
-      deletions: imported.stats?.deletions || 0,
+      additions: countedChanges(imported.changes).additions,
+      modifications: countedChanges(imported.changes).modifications,
+      deletions: countedChanges(imported.changes).deletions,
     };
 
     if (!compatibility.baseSnapshotMatch) {

@@ -556,7 +556,7 @@ describe("changeset_commit drift and edge cases", () => {
       { id: GOAL, reason: "changed-in-base", merge: { conflicts: ["description"] } },
     ]);
     expect(brief.drift.overlapping.elements[0].consequence).toContain("landing is refused");
-    expect(brief.drift.overlapping.elements[0].resolve).toContain("restage");
+    expect(brief.drift.overlapping.elements[0].resolve).toContain("send 'description' again");
   });
 
   it("lands once the plan's change is restaged on the base's", async () => {

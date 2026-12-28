@@ -12630,23 +12630,95 @@ testing.testcasesketch.changeset-adopt-unplanned-2064-says-so-when-the-filters-p
     created_at: 2026-12-21T18:58:38.408Z
     updated_at: 2026-12-21T18:58:38.408Z
     version: 1
-testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated-and-counts-the-e4838607:
-  id: 5f3e8d2d-22b1-4ecd-9227-38fbb14240ae
-  path: testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated-and-counts-the-e4838607
+testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated:
+  id: e10fe357-e088-4d88-80d3-cc77076fd6b0
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-takes-a-link-to-a-base-element-the-build-also-updated
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated, and counts the updated one as left out
+  name: changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
-        symbol: changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated, and counts the updated one as left out
+        symbol: changeset_adopt_unplanned (#2064) > takes a link to a base element the build also updated
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-28T20:48:04.918Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-counts-the-updates-a-e6387767:
+  id: 37b4c684-ff1f-4f2d-a45a-608b2383332e
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-counts-the-updates-a-e6387767
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > counts the updates a filter leaves out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > counts the updates a filter leaves out
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-names-an-element-the-build-cb1f8ede:
+  id: 144cc9c1-05bb-4fb4-9f31-93349dce0572
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-names-an-element-the-build-cb1f8ede
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > names an element the build deleted with a call that deletes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > names an element the build deleted with a call that deletes it
+  metadata:
+    created_at: 2026-12-28T21:21:28.705Z
+    updated_at: 2026-12-28T21:21:28.705Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-link-delete-with-7f1df9d4:
+  id: b10e4db2-fae0-4bad-9bc4-c3eed8b03c1c
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-link-delete-with-7f1df9d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the link delete with deletes: true"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: "changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the link delete with deletes: true"
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-updates-and-363069e7:
+  id: 9ab6a217-505f-4b9d-9b61-0739ab82901f
+  path: testing.testcasesketch.changeset-adopt-unplanned-2064-the-records-updates-and-link-deletes-2704-takes-the-updates-and-363069e7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the updates, and names what it didn't take with the call that does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > the record's updates and link deletes (#2704) > takes the updates, and names what it didn't take with the call that does
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
     version: 1
 testing.testcasesketch.changeset-adopt-unplanned-2064-with-confirm-stages-the-elements-and-links-into-the-plan-and-3f7a710a:
   id: 05193cb7-7174-44cf-921e-e2f18a38393b
@@ -37142,6 +37214,24 @@ testing.testcasesketch.dr-changeset-commit-with-no-terminal-attached-refuses-in-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-changeset-show-and-the-changeset-read-commands-counts-an-element-with-several-staged-entries-ded91b2c:
+  id: b6f5af4d-9e55-4ebb-8403-4a98282123b4
+  path: testing.testcasesketch.dr-changeset-show-and-the-changeset-read-commands-counts-an-element-with-several-staged-entries-ded91b2c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset show and the changeset read commands > counts an element with several staged entries once in every command (#2697)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-show-cli.test.ts
+        symbol: dr changeset show and the changeset read commands > counts an element with several staged entries once in every command (#2697)
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
 testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-changeset-adopt-source-references-copies-a-c071638e:
   id: 4c1ad502-5b91-41bf-9d3e-ca9c7c533eb7
   path: testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-changeset-adopt-source-references-copies-a-c071638e
@@ -39949,6 +40039,24 @@ testing.testcasesketch.dr-trace-reads-the-same-direction-rule-builds-the-tracker
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.dr-update-on-a-field-the-plan-and-the-base-both-changed-2711-lands-the-value-sent-again:
+  id: 61818056-cb43-44e4-8b9b-b3d96f7f8ff9
+  path: testing.testcasesketch.dr-update-on-a-field-the-plan-and-the-base-both-changed-2711-lands-the-value-sent-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr update on a field the plan and the base both changed (#2711) > lands the value sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr update on a field the plan and the base both changed (#2711) > lands the value sent again
+  metadata:
+    created_at: 2026-12-28T21:31:41.040Z
+    updated_at: 2026-12-28T21:31:41.040Z
     version: 1
 testing.testcasesketch.dr-upgrade-model-only-writes-inside-the-model-only-2345-leaves-the-generated-reports-gitattributes-1f91873b:
   id: 9f59689c-41b7-4cc5-b5a5-e7a6185994a7
@@ -52691,6 +52799,24 @@ testing.testcasesketch.landing-part-of-a-plan-1388-chooses-the-part-by-source-re
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.landing-part-of-a-plan-1388-counts-an-element-the-plan-deletes-and-adds-again-once-2697:
+  id: e68538d7-9cb6-4550-a34e-cbb5ffdf09d8
+  path: testing.testcasesketch.landing-part-of-a-plan-1388-counts-an-element-the-plan-deletes-and-adds-again-once-2697
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing part of a plan (#1388) > counts an element the plan deletes and adds again once (#2697)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part.test.ts
+        symbol: landing part of a plan (#1388) > counts an element the plan deletes and adds again once (#2697)
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
 testing.testcasesketch.landing-part-of-a-plan-1388-keeps-an-edit-staged-while-the-part-landed-instead-of-losing-it:
   id: 1e52e590-79c0-4210-a402-a11de699f96a
   path: testing.testcasesketch.landing-part-of-a-plan-1388-keeps-an-edit-staged-while-the-part-landed-instead-of-losing-it
@@ -52745,6 +52871,42 @@ testing.testcasesketch.landing-part-of-a-plan-1388-leaves-a-links-removal-with-t
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.landing-part-of-a-plan-1388-lists-the-crossing-links-when-the-ids-are-only-linked-and-every-link-ab7b5935:
+  id: 7facbfa9-e23b-4de8-b73f-c11bb8fd63c7
+  path: testing.testcasesketch.landing-part-of-a-plan-1388-lists-the-crossing-links-when-the-ids-are-only-linked-and-every-link-ab7b5935
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing part of a plan (#1388) > lists the crossing links when the ids are only linked and every link reaches an element the part does not take
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part.test.ts
+        symbol: landing part of a plan (#1388) > lists the crossing links when the ids are only linked and every link reaches an element the part does not take
+  metadata:
+    created_at: 2026-12-28T21:21:28.705Z
+    updated_at: 2026-12-28T21:21:28.705Z
+    version: 1
+testing.testcasesketch.landing-part-of-a-plan-1388-lists-the-links-a-part-takes-to-elements-it-does-not-land-and-leave-551d9065:
+  id: 6bd2306b-c60c-443a-859a-f7f9cdeaa459
+  path: testing.testcasesketch.landing-part-of-a-plan-1388-lists-the-links-a-part-takes-to-elements-it-does-not-land-and-leave-551d9065
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing part of a plan (#1388) > lists the links a part takes to elements it does not land, and leaveStaged keeps one out (#2290)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part.test.ts
+        symbol: landing part of a plan (#1388) > lists the links a part takes to elements it does not land, and leaveStaged keeps one out (#2290)
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
+    version: 1
 testing.testcasesketch.landing-part-of-a-plan-1388-previews-the-links-that-cross-the-boundary-of-a-part-chosen-by-ids:
   id: 5580079b-0ed9-4dde-8f13-ebea9db87a9c
   path: testing.testcasesketch.landing-part-of-a-plan-1388-previews-the-links-that-cross-the-boundary-of-a-part-chosen-by-ids
@@ -52762,6 +52924,24 @@ testing.testcasesketch.landing-part-of-a-plan-1388-previews-the-links-that-cross
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.landing-part-of-a-plan-1388-refuses-a-leave-staged-name-that-matches-no-staged-link-naming-the-33c03d65:
+  id: 73163b32-5f6e-4dcd-8179-bfdf1ea96668
+  path: testing.testcasesketch.landing-part-of-a-plan-1388-refuses-a-leave-staged-name-that-matches-no-staged-link-naming-the-33c03d65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing part of a plan (#1388) > refuses a leaveStaged name that matches no staged link, naming the reverse one, and leaveStaged without a part (#2290)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-part.test.ts
+        symbol: landing part of a plan (#1388) > refuses a leaveStaged name that matches no staged link, naming the reverse one, and leaveStaged without a part (#2290)
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
     version: 1
 testing.testcasesketch.landing-part-of-a-plan-1388-refuses-a-part-that-names-nothing-the-plan-changes:
   id: 7272268e-a156-4cda-801c-9777c158e9e4
@@ -71646,6 +71826,114 @@ testing.testcasesketch.record-build-points-the-judge-at-a-builds-model-only-when
     created_at: 2026-12-13T15:29:32.214Z
     updated_at: 2026-12-13T15:29:32.214Z
     version: 1
+testing.testcasesketch.record-updates-2704-clears-a-reference-the-new-one-would-merge-with-so-a-symbol-the-build-removed-b46145bd:
+  id: 1f2983a1-9993-43c9-b169-012b14e1ea0d
+  path: testing.testcasesketch.record-updates-2704-clears-a-reference-the-new-one-would-merge-with-so-a-symbol-the-build-removed-b46145bd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordUpdates (#2704) > clears a reference the new one would merge with, so a symbol the build removed goes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: recordUpdates (#2704) > clears a reference the new one would merge with, so a symbol the build removed goes
+  metadata:
+    created_at: 2026-12-28T21:21:28.704Z
+    updated_at: 2026-12-28T21:21:28.704Z
+    version: 1
+testing.testcasesketch.record-updates-2704-names-a-gap-with-gap-accept-a-field-no-call-sets-with-changeset-show-and-an-3c5973b3:
+  id: 958e56fe-a984-4b8e-81df-c9531b067dc9
+  path: testing.testcasesketch.record-updates-2704-names-a-gap-with-gap-accept-a-field-no-call-sets-with-changeset-show-and-an-3c5973b3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordUpdates (#2704) > names a gap with gap_accept, a field no call sets with changeset_show, and an element the plan deletes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: recordUpdates (#2704) > names a gap with gap_accept, a field no call sets with changeset_show, and an element the plan deletes
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.record-updates-2704-offers-only-the-gaps-the-record-changed-one-the-plan-accepted-itself-is-not-d000b54f:
+  id: 20da33d8-1ff7-48aa-8280-e1608c71fe6f
+  path: testing.testcasesketch.record-updates-2704-offers-only-the-gaps-the-record-changed-one-the-plan-accepted-itself-is-not-d000b54f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "recordUpdates (#2704) > offers only the gaps the record changed: one the plan accepted itself is not reopened"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: "recordUpdates (#2704) > offers only the gaps the record changed: one the plan accepted itself is not reopened"
+  metadata:
+    created_at: 2026-12-28T21:21:28.704Z
+    updated_at: 2026-12-28T21:21:28.704Z
+    version: 1
+testing.testcasesketch.record-updates-2704-sets-every-source-location-and-a-type-change-last:
+  id: 68e6ae36-66e9-438f-ab84-d5cbcf6f68ae
+  path: testing.testcasesketch.record-updates-2704-sets-every-source-location-and-a-type-change-last
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordUpdates (#2704) > sets every source location, and a type change last
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: recordUpdates (#2704) > sets every source location, and a type change last
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.record-updates-2704-takes-nothing-the-plan-already-has-and-an-update-that-says-nothing-about-the-22f5bbc7:
+  id: 3694d1df-ef0b-4191-8008-67827c8cf79b
+  path: testing.testcasesketch.record-updates-2704-takes-nothing-the-plan-already-has-and-an-update-that-says-nothing-about-the-22f5bbc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordUpdates (#2704) > takes nothing the plan already has, and an update that says nothing about the source keeps it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: recordUpdates (#2704) > takes nothing the plan already has, and an update that says nothing about the source keeps it
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
+testing.testcasesketch.record-updates-2704-takes-the-fields-the-records-updates-changed-together-the-later-value-standing:
+  id: e0ec8446-b5f1-44ba-a89f-40c6a851f01b
+  path: testing.testcasesketch.record-updates-2704-takes-the-fields-the-records-updates-changed-together-the-later-value-standing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: recordUpdates (#2704) > takes the fields the record's updates changed together, the later value standing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/record-updates.test.ts
+        symbol: recordUpdates (#2704) > takes the fields the record's updates changed together, the later value standing
+  metadata:
+    created_at: 2026-12-28T20:47:44.251Z
+    updated_at: 2026-12-28T20:47:44.251Z
+    version: 1
 testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorded-record-as-staged-work-and-counts-it-apart:
   id: 26ba04b4-def5-4e15-b4ed-d610c42fbf1d
   path: testing.testcasesketch.recorded-changesets-project-status-doesnt-count-a-recorded-record-as-staged-work-and-counts-it-apart
@@ -77350,6 +77638,240 @@ testing.testcasesketch.server-record-paths-lives-at-servers-farm-hash-json-and-t
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-does-not-settle-a-field-on-the-first-value-847e9d92:
+  id: 4234c644-bf82-4976-a191-39c5733def2e
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-does-not-settle-a-field-on-the-first-value-847e9d92
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > does not settle a field on the first value sent for it, which may not have seen the base's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > does not settle a field on the first value sent for it, which may not have seen the base's
+  metadata:
+    created_at: 2026-12-28T21:31:41.040Z
+    updated_at: 2026-12-28T21:31:41.040Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-does-not-settle-a-source-reference-on-a-2b28180d:
+  id: 742e1e5d-439c-4632-8b1c-5ebd13e24424
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-does-not-settle-a-source-reference-on-a-2b28180d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > does not settle a source reference on a provenance that was ignored for want of a file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > does not settle a source reference on a provenance that was ignored for want of a file
+  metadata:
+    created_at: 2026-12-28T21:35:14.115Z
+    updated_at: 2026-12-28T21:35:14.115Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-leaves-the-conflict-when-the-description-728f067b:
+  id: 162f9b08-ccac-47f1-a3ed-5932b0b1a421
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-leaves-the-conflict-when-the-description-728f067b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > leaves the conflict when the description is patched, which would drop the base's text unread
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > leaves the conflict when the description is patched, which would drop the base's text unread
+  metadata:
+    created_at: 2026-12-28T21:21:28.705Z
+    updated_at: 2026-12-28T21:21:28.705Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-leaves-the-conflict-when-the-update-sends-5fd8c9ae:
+  id: 8128332b-e6d3-4957-b12f-e02240eb771d
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-leaves-the-conflict-when-the-update-sends-5fd8c9ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > leaves the conflict when the update sends other fields, or is refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > leaves the conflict when the update sends other fields, or is refused
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-reads-a-later-value-against-the-bases-once-70f7e906:
+  id: b5b69e42-42f8-4a34-8529-f43376177ab4
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-reads-a-later-value-against-the-bases-once-70f7e906
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > reads a later value against the base's once the base's value was sent
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > reads a later value against the base's once the base's value was sent
+  metadata:
+    created_at: 2026-12-28T21:35:14.115Z
+    updated_at: 2026-12-28T21:35:14.115Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-cleared-source-reference-with-2ed81c16:
+  id: 7927f2a9-c91a-4e70-a688-207d2acc55df
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-cleared-source-reference-with-2ed81c16
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > settles a cleared source reference with clearSourceReference sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > settles a cleared source reference with clearSourceReference sent again
+  metadata:
+    created_at: 2026-12-28T21:21:28.705Z
+    updated_at: 2026-12-28T21:21:28.705Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-reference-with-no-file-on-its-7a8925c3:
+  id: 27e6839d-f9aa-4893-8dce-354f1557f4f8
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-reference-with-no-file-on-its-7a8925c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > settles a reference with no file on its provenance sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > settles a reference with no file on its provenance sent again
+  metadata:
+    created_at: 2026-12-28T21:31:41.040Z
+    updated_at: 2026-12-28T21:31:41.040Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-source-reference-with-source-a33b0749:
+  id: ac5c55e3-2e7b-408a-b40f-d4ae17ec0b1d
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-a-source-reference-with-source-a33b0749
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > settles a source reference with sourceFile, not with a location added
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > settles a source reference with sourceFile, not with a location added
+  metadata:
+    created_at: 2026-12-28T21:21:28.705Z
+    updated_at: 2026-12-28T21:21:28.705Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-on-no-source-reference-when-the-5d71855c:
+  id: e0ab0f3b-c6c1-4aca-9d44-76130a265fe8
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-on-no-source-reference-when-the-5d71855c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > settles on no source reference when the plan found none and clears its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > settles on no source reference when the plan found none and clears its own
+  metadata:
+    created_at: 2026-12-28T21:31:41.040Z
+    updated_at: 2026-12-28T21:31:41.040Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-on-the-value-the-plan-first-found-b6408ca8:
+  id: f2154d1b-cf39-4c5e-b119-ffc9fbdc6a6d
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-settles-on-the-value-the-plan-first-found-b6408ca8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > settles on the value the plan first found, sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > settles on the value the plan first found, sent again
+  metadata:
+    created_at: 2026-12-28T21:31:41.040Z
+    updated_at: 2026-12-28T21:31:41.040Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-plans-own-value-sent-again-which-6fb4838c:
+  id: c397bbae-2d1b-4df5-9eb8-8d642f62957f
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-plans-own-value-sent-again-which-6fb4838c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > takes the plan's own value sent again, which changes nothing in the plan's view
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > takes the plan's own value sent again, which changes nothing in the plan's view
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-value-model-update-sends-and-1c09cb99:
+  id: 8c1ff3cf-93b2-442e-9745-430192636e49
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-takes-the-value-model-update-sends-and-1c09cb99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > takes the value model_update sends, and keeps the plan's other changes and the base's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > takes the value model_update sends, and keeps the plan's other changes and the base's
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
+    version: 1
+testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-works-for-a-list-of-updates-too:
+  id: 9b9651dd-cec8-4f00-ad1a-28674480fb2c
+  path: testing.testcasesketch.settling-a-field-both-the-plan-and-the-base-changed-2711-works-for-a-list-of-updates-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: settling a field both the plan and the base changed (#2711) > works for a list of updates too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-conflict-remedy.test.ts
+        symbol: settling a field both the plan and the base changed (#2711) > works for a list of updates too
+  metadata:
+    created_at: 2026-12-28T20:47:44.252Z
+    updated_at: 2026-12-28T20:47:44.252Z
+    version: 1
 testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927:
   id: 276f62b3-a499-4001-af2a-a0b8f79605ec
   path: testing.testcasesketch.shared-card-fields-moves-a-value-to-the-page-only-when-every-card-that-names-it-has-it-2542-a-card-1f093927
@@ -78555,6 +79077,24 @@ testing.testcasesketch.split-of-and-accuracy-of-treats-a-deciding-rule-as-no-mod
   metadata:
     created_at: 2026-12-13T15:25:26.912Z
     updated_at: 2026-12-13T15:25:26.912Z
+    version: 1
+testing.testcasesketch.staged-changeset-data-model-changeset-with-extended-fields-counts-each-element-once-in-stats-00935714:
+  id: 012c7664-6fc3-40a5-af3b-63555167b9a3
+  path: testing.testcasesketch.staged-changeset-data-model-changeset-with-extended-fields-counts-each-element-once-in-stats-00935714
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Staged Changeset Data Model > Changeset with extended fields > counts each element once in stats, however many entries it has (#2697)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staged-changeset.test.ts
+        symbol: Staged Changeset Data Model > Changeset with extended fields > counts each element once in stats, however many entries it has (#2697)
+  metadata:
+    created_at: 2026-12-28T21:21:28.704Z
+    updated_at: 2026-12-28T21:21:28.704Z
     version: 1
 testing.testcasesketch.staged-changeset-data-model-changeset-with-extended-fields-should-compute-stats-automatically-from-878aab21:
   id: a3d24d0d-d6e8-4c84-b226-50daa7b47709
