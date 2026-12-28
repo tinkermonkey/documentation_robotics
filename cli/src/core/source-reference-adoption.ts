@@ -387,7 +387,8 @@ export async function settleStaleLocations(
       .filter((location) => typeof location?.file === "string")
       .map((location) => {
         const gone = !existsSync(path.resolve(root, location.file));
-        return { location, gone, resolves: !gone && (!location.symbol || fileHoldsSymbol(root, location.file, location.symbol)) };
+        // A folder with no symbol is there, though it is no file.
+        return { location, gone, resolves: !gone && (!location.symbol || sourceLocationResolves(root, location)) };
       });
     const replaceable = !!options.write && !reference?.repository && read.some((r) => r.resolves);
     const removed = replaceable ? read.filter((r) => r.gone).map((r) => r.location) : [];
