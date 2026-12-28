@@ -161,7 +161,8 @@ function callsUnder(ts: typeof TS, root: TS.Node): string[] {
   return [...names];
 }
 
-function scriptKind(ts: typeof TS, fileName: string): TS.ScriptKind {
+/** How the parser reads a file of this extension. */
+export function scriptKind(ts: typeof TS, fileName: string): TS.ScriptKind {
   const ext = /\.([cm]?[jt]sx?)$/i.exec(fileName)?.[1].toLowerCase() ?? "ts";
   if (ext.endsWith("tsx")) return ts.ScriptKind.TSX;
   if (ext.endsWith("jsx")) return ts.ScriptKind.JSX;

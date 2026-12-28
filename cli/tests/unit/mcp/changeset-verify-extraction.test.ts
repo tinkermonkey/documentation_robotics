@@ -1624,3 +1624,29 @@ describe("asBuiltWarning on a hand-staged as-built side (#1722)", () => {
     expect(warning).not.toContain("discard");
   });
 });
+
+describe("an accesses link to a shape the function never names, through the handler (#2707)", () => {
+  const BUILD = "application.applicationfunction.build-rejections";
+  const SHAPE = "data-model.objectschema.rejection";
+
+  it("is unverifiable, with the line and the files read from the project, not missing", async () => {
+    await mkdir(join(rootPath, "src"), { recursive: true });
+    await writeFile(join(rootPath, "src/shapes.ts"), "export interface Rejection { asked: string }\nexport type Aliased = Rejection;\n");
+    await writeFile(join(rootPath, "src/code.ts"), 'import type { Aliased } from "./shapes.js";\nexport const buildRejections = (names: string[]): Aliased[] => names.map((asked) => ({ asked }));\n');
+    for (const name of ["plan-rejections", "built-rejections"]) {
+      await ok(await changesetCreateHandler({ name, rootPath }));
+      await add({ layer: "application", type: "applicationfunction", name: "build-rejections", sourceFile: "src/code.ts", sourceSymbol: "buildRejections", sourceProvenance: "manual" });
+      await add({ layer: "application", type: "applicationfunction", name: "other", sourceFile: "src/code.ts", sourceSymbol: "buildRejections", sourceProvenance: "manual" });
+      await add({ layer: "data-model", type: "objectschema", name: "rejection", attributes: { type: "object" }, sourceFile: "src/shapes.ts", sourceSymbol: "Rejection", sourceProvenance: "manual" });
+      // The built side holds a link, so the plan's links are compared with it.
+      await link(BUILD, "depends-on", "application.applicationfunction.other");
+      if (name === "plan-rejections") await link(BUILD, "accesses", SHAPE);
+      await ok(await changesetDeactivateHandler({ rootPath }));
+    }
+
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "plan-rejections", against: { changeset: "built-rejections" }, rootPath }));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable.map((u: any) => u.reason)).toEqual([expect.stringContaining("buildRejections holds a Rejection without naming it (src/code.ts:2,")]);
+    expect(report.notes.filter((n: string) => n.includes("was not read"))).toEqual([]);
+  });
+});

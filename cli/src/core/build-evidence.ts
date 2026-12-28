@@ -24,6 +24,8 @@
 
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import type * as TS from "typescript";
+import { requireTypeScript, scriptKind } from "../analyzers/cards/js-tests.js";
 import { codeChangesSince, type LineRanges } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
@@ -213,67 +215,79 @@ function registrationUse(text: string, at: number, length: number): RegisteredBy
 
 /**
  * The text with its comments blanked (same length, line breaks kept), so a name in a comment
- * (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex
- * literal is kept as written where what comes before it shows it is one (`= /\/*$/` opens no comment),
- * and so is a `/*` nothing closes. JSX text that looks like a comment is still read as one.
+ * (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. In JavaScript and
+ * TypeScript the comments are the ones the TypeScript parser finds, so JSX text and regex literals that
+ * look like one are kept (#2718); elsewhere the text is scanned by character.
  */
 export function withoutComments(file: string, text: string): string {
-  const hash = /\.(?:py|rb)$/i.test(file);
-  const js = /\.[cm]?[jt]sx?$/i.test(file);
-  const blank = (s: string) => s.replace(/[^\n]/g, " ");
+  const spans = /\.[cm]?[jt]sx?$/i.test(file) ? parsedCommentSpans(file, text) : scannedCommentSpans(file, text);
   let out = "";
+  let at = 0;
+  for (const [start, end] of spans) {
+    if (end <= at) continue;
+    out += text.slice(at, Math.max(at, start)) + text.slice(Math.max(at, start), end).replace(/[^\n]/g, " ");
+    at = end;
+  }
+  return out + text.slice(at);
+}
+
+/** Where the comments of a JavaScript or TypeScript file are, in order, as the TypeScript parser finds them. */
+function parsedCommentSpans(file: string, text: string): Array<[number, number]> {
+  const ts = requireTypeScript();
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, scriptKind(ts, file));
+  const spans = new Map<number, number>();
+  /** JSX text reads like trivia to the range functions: `<a>http://x</a>` holds no comment. */
+  const jsxText: Array<[number, number]> = [];
+  const visit = (node: TS.Node): void => {
+    if (node.kind === ts.SyntaxKind.JsxText) {
+      jsxText.push([node.pos, node.end]);
+      return;
+    }
+    // A doc comment is found before the token it documents; a position inside it would read its `//` as another.
+    if (node.kind >= ts.SyntaxKind.FirstJSDocNode && node.kind <= ts.SyntaxKind.LastJSDocNode) return;
+    for (const range of [...(ts.getLeadingCommentRanges(text, node.pos) ?? []), ...(ts.getTrailingCommentRanges(text, node.end) ?? [])]) {
+      spans.set(range.pos, range.end);
+    }
+    node.getChildren(source).forEach(visit);
+  };
+  visit(source);
+  return [...spans].filter(([start]) => !jsxText.some(([from, to]) => start >= from && start < to)).sort((a, b) => a[0] - b[0]);
+}
+
+/** Where the comments of a file in another language are: `#` in Python and Ruby, else `//` and `/* *\/`; strings are skipped. */
+function scannedCommentSpans(file: string, text: string): Array<[number, number]> {
+  const hash = /\.(?:py|rb)$/i.test(file);
+  const spans: Array<[number, number]> = [];
+  const lineEnd = (from: number) => {
+    const end = text.indexOf("\n", from);
+    return end === -1 ? text.length : end;
+  };
   let i = 0;
   while (i < text.length) {
     const ch = text[i];
     const next = text[i + 1];
     if (ch === '"' || ch === "'" || ch === "`") {
-      // A string: copied as is, up to its closing quote (escapes kept).
+      // A string: skipped up to its closing quote (escapes kept).
       let j = i + 1;
       while (j < text.length && text[j] !== ch && !(ch !== "`" && text[j] === "\n")) j += text[j] === "\\" ? 2 : 1;
-      out += text.slice(i, j + 1);
       i = j + 1;
-    } else if (!hash && ch === "/" && next === "/") {
-      const end = text.indexOf("\n", i);
-      const stop = end === -1 ? text.length : end;
-      out += blank(text.slice(i, stop));
-      i = stop;
+    } else if ((!hash && ch === "/" && next === "/") || (hash && ch === "#")) {
+      spans.push([i, lineEnd(i)]);
+      i = spans[spans.length - 1][1];
     } else if (!hash && ch === "/" && next === "*" && text.indexOf("*/", i + 2) !== -1) {
-      const stop = text.indexOf("*/", i + 2) + 2;
-      out += blank(text.slice(i, stop));
-      i = stop;
-    } else if (hash && ch === "#") {
-      const end = text.indexOf("\n", i);
-      const stop = end === -1 ? text.length : end;
-      out += blank(text.slice(i, stop));
-      i = stop;
-    } else {
-      const stop = js && ch === "/" ? regexLiteralEnd(text, i, out) : i + 1;
-      out += text.slice(i, stop);
-      i = stop;
-    }
+      spans.push([i, text.indexOf("*/", i + 2) + 2]);
+      i = spans[spans.length - 1][1];
+    } else i++;
   }
-  return out;
+  return spans;
 }
 
-/**
- * What a regex literal can follow: an operator, an opening, a separator or one of these keywords, never a value
- * (`i++ / 2`, `total! / 2`). Not a lone `>` or a `}`: in JSX a `/` follows those in text and in `<a b={c} />`.
- */
-const BEFORE_REGEX =
-  /(?:^|=>|[(,=:[&|?{;*%^~]|(?<![\w$)\]])!|(?<!\+)\+|(?<!-)-|(?<![\w$.])(?:return|typeof|instanceof|case|delete|void|throw|new|in|of|yield|await|else|do))\s*$/;
-
-/** The index after the regex literal that starts at `at`, or after the `/` alone when it divides. `before` is the text up to it. */
-function regexLiteralEnd(text: string, at: number, before: string): number {
-  if (!BEFORE_REGEX.test(before.slice(-200))) return at + 1;
-  let inClass = false;
-  for (let j = at + 1; j < text.length && text[j] !== "\n"; j++) {
-    const c = text[j];
-    if (c === "\\") j++;
-    else if (inClass) inClass = c !== "]";
-    else if (c === "[") inClass = true;
-    else if (c === "/") return j + 1;
-  }
-  return at + 1;
+/** A build file's text without its comments, worked out once: several elements are looked for in one file. */
+const strippedBuildFiles = new WeakMap<BuildFile, string>();
+function codeOf(file: BuildFile): string {
+  let code = strippedBuildFiles.get(file);
+  if (code === undefined) strippedBuildFiles.set(file, (code = withoutComments(file.file, file.text)));
+  return code;
 }
 
 /** A test file, by its path: a registration there is a test's, not the build's. */
@@ -307,9 +321,11 @@ export function registeredByName(element: EvidenceElement, buildFiles: BuildFile
   const oneWord = nameWords(element.name).length < 2 && symbols.length === 0;
   const code = buildFiles.filter((f) => CODE_FILE.test(f.file) && !TEST_FILE.test(f.file));
   const ordered = [...code.filter((f) => own.has(f.file)), ...code.filter((f) => !own.has(f.file))];
-  for (const { file, text: raw } of ordered) {
-    if (oneWord && !own.has(file)) continue;
-    const text = withoutComments(file, raw);
+  for (const buildFile of ordered) {
+    const { file, text: raw } = buildFile;
+    // A file that holds no spelling at all is not parsed.
+    if ((oneWord && !own.has(file)) || !spellings.some((s) => raw.includes(s))) continue;
+    const text = codeOf(buildFile);
     let found: Omit<RegisteredByName, "file"> | null = null;
     let declared = false;
     for (const spelling of spellings) {
@@ -355,8 +371,8 @@ export function declaredSymbol(element: EvidenceElement, buildFiles: BuildFile[]
     const parts = symbol.split(/[.#:/]+/).filter(Boolean);
     const name = parts[parts.length - 1] ?? symbol;
     const found = buildFiles.find((f) => f.file === file);
-    if (!found || !/^[\w$]+$/.test(name)) continue;
-    const text = withoutComments(file, found.text);
+    if (!found || !/^[\w$]+$/.test(name) || !found.text.includes(name)) continue;
+    const text = codeOf(found);
     // A qualified symbol needs its qualifier in the file too (`Order.cancel`: `Order`).
     if (parts.slice(0, -1).some((q) => !new RegExp(`(?<![\\w$])${q.replace(/[^\w$]/g, "")}(?![\\w$])`).test(text))) continue;
     // The same detector the unverifiable classification uses (core/symbol-declaration.ts); a member or assignment at the start of a line counts here too.
