@@ -20627,7 +20627,7 @@ application.applicationfunction.layer-status:
   type: applicationfunction
   layer_id: application
   name: layerStatus
-  description: The status (in step, drifted, not checked), its sentence and the coverage of one layer's check; not checked is never folded into in step.
+  description: "The status (in step, partial, drifted, not checked), its sentence and the coverage of one layer's check. A layer with anything left uncompared is never in step: partial when nothing differs among what was compared, not checked when nothing was compared."
   source_reference:
     provenance: extracted
     locations:
@@ -20635,8 +20635,8 @@ application.applicationfunction.layer-status:
         symbol: layerStatus
   metadata:
     created_at: 2026-11-20T18:09:28.170Z
-    updated_at: 2026-11-20T18:09:28.170Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.768Z
+    version: 2
 application.applicationfunction.layer-totals:
   id: 2befe5d0-27ed-49b8-af9e-c43e88bd27f4
   path: application.applicationfunction.layer-totals
@@ -25880,7 +25880,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, or only the lists `sections` names (the others counted in page.totals with no entries); status, coverage and summary stay over the whole layer.
+  description: A layer's report with every list a page of it, or only the lists `sections` names (the others counted in page.totals with no entries); status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -25888,8 +25888,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-23T14:22:40.416Z
-    version: 2
+    updated_at: 2026-12-28T18:00:36.795Z
+    version: 3
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -39786,6 +39786,23 @@ application.applicationfunction.test-case-lines-in:
   metadata:
     created_at: 2026-12-26T14:14:04.003Z
     updated_at: 2026-12-26T14:14:04.003Z
+    version: 1
+application.applicationfunction.test-file-call:
+  id: 3eacaf26-9507-4cde-9e36-b95ad452c18b
+  path: application.applicationfunction.test-file-call
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testFileCall
+  description: "The one ready codebase_extract call for a test file with suggested test cases: it takes the file's suggestions as test case sketches (or, with as none, records them as not elements). Where .dr-verify-ignore.yaml covers others of the file, the call names the tests it takes, as extraction doesn't read that file. Offered on the file's row, never sent."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: testFileCall
+  metadata:
+    created_at: 2026-12-28T14:59:35.718Z
+    updated_at: 2026-12-28T14:59:35.718Z
     version: 1
 application.applicationfunction.test-file-summary:
   id: c9aa1228-10b0-4c46-98b0-f6eaf5dd1e24

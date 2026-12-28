@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** a layer with 1 of 144 elements checked and no differences reads `partial`; sending a row's call stages that file's sketches.
 created: 2026-12-28T14:59:25.523Z
-status: staged
+modified: 2026-12-28T18:00:45.199Z
+status: committed
 baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
 origin:
   kind: plan
