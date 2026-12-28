@@ -1,0 +1,9 @@
+id: changeset-1798471732603-am67fra38
+name: drop-functions-whose-code-was-removed
+description: "Two application functions still name files that no longer exist: `stampReadmeVersions` (removed with #1748) and `watchViewerLifetime` (removed with #1279). Found by reading every source location in the model while fixing #2440."
+created: 2026-12-28T15:28:52.728Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan
