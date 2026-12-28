@@ -42,7 +42,7 @@ export const rootPathSchema = z
   .string()
   .optional()
   .describe(
-    "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots), else the MCP server's working directory. A call that writes needs it when those are in different checkouts: pass the one you are working in."
+    "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots), else the MCP server's working directory. A call that writes needs it when those are in different checkouts, or the repository has more than one worktree: pass the one you are working in."
   );
 
 /**
@@ -88,7 +88,8 @@ export interface McpToolDefinition<Shape extends ZodRawShape = ZodRawShape> {
   /**
    * Whether a call with these arguments writes, stages or indexes in the checkout it runs in, `.dr/`
    * included but for scratch records of what a read showed. The one place that says so (#2341): the dispatch refuses such a call when it names no
-   * rootPath and the session's folders disagree about the checkout. A tool that does both answers by
+   * rootPath and the session's folders disagree about the checkout or the repository has more than one
+   * worktree (#2701). A tool that does both answers by
    * its arguments; when in doubt it writes.
    */
   writes(args: z.infer<z.ZodObject<Shape>>): boolean;

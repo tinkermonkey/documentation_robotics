@@ -40,10 +40,11 @@ counted as missing or as drift, and never accepted away.
   then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
   In other clients, `dr copilot install`. Don't fall back to `dr add` or prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
-  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
-  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
-  warns you.
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. In a
+  repository with more than one worktree, or when those folders are in different checkouts, a call that
+  writes, stages or indexes without `rootPath` is refused, listing the checkouts, and a read says in `note` or
+  `warning` which one it read. So pass it from the main checkout too. When they agree on a separate clone that
+  isn't yours, nothing warns you.
 - Every step stages into a changeset and never writes the base model. Staging writes files under
   `documentation-robotics/changesets/`.
 

@@ -20472,6 +20472,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.discover-checkouts
+  target: application.applicationfunction.list-worktrees
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.discover-checkouts
   target: application.applicationevent.checkout-removed
   predicate: triggers
   layer: application
@@ -28124,6 +28129,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.list-worktrees
+  target: data-model.objectschema.worktree-record
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.list-worktrees
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.lists-pager
   target: data-model.objectschema.lists-page
   predicate: accesses
@@ -29136,6 +29153,11 @@
   category: structural
 - source: application.applicationfunction.mcp-session-root-checkout-disagreement
   target: application.applicationfunction.git-checkout-top
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.list-worktrees
   predicate: depends-on
   layer: application
   category: structural
@@ -39209,6 +39231,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.resolve-repository
+  target: application.applicationfunction.list-worktrees
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.resolve-repository
   target: application.applicationservice.farm-add-command
@@ -57675,6 +57702,12 @@
   targetLayer: motivation
   category: structural
 - source: technology.systemsoftware.git
+  target: application.applicationcomponent.mcp-session-root
+  predicate: serves
+  layer: technology
+  targetLayer: application
+  category: structural
+- source: technology.systemsoftware.git
   target: application.applicationcomponent.project-registry
   predicate: serves
   layer: technology
@@ -58501,7 +58534,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73
   target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: tests
   layer: testing
@@ -90357,6 +90390,90 @@
   category: structural
 - source: testing.testcasesketch.ids-that-differ-only-by-hyphens-names-share-an-id-the-same-name-or-one-that-gives-the-same-id-today-8ef174e6
   target: application.applicationfunction.names-share-an-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74
+  target: application.applicationfunction.list-worktrees
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6
+  target: application.applicationfunction.list-worktrees
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: tests
   layer: testing
   targetLayer: application

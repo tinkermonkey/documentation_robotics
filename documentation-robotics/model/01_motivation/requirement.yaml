@@ -527,14 +527,14 @@ motivation.requirement.a-write-never-picks-between-disagreeing-folders:
   type: requirement
   layer_id: motivation
   name: A write never picks between disagreeing folders
-  description: When the folders a session gives disagree about the checkout, a call that writes, stages or indexes names its rootPath or is refused; a read answers and says which checkout it read. A session whose folders agree needs no rootPath.
+  description: When the folders a session gives disagree about the checkout, the repository it would write to has more than one worktree, or git can't list its worktrees, a call that writes, stages or indexes names its rootPath or is refused; a read answers and says which checkout it read. A session whose folders agree on a repository with one checkout needs no rootPath, and neither does one pinned with DR_MCP_ROOT_PATH.
   attributes:
     requirementType: functional
     priority: high
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
   id: 4c129e17-3920-42f8-a2a8-0155f847151f
   path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason
