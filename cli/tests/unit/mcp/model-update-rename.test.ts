@@ -83,6 +83,60 @@ describe("model_update type change moves the id (#1663)", () => {
   });
 });
 
+describe("model_update: a rename undone in the same plan (#2563)", () => {
+  const storedId = async (id: string) => {
+    clearModelCache();
+    return (await Model.load(rootPath, { lazyLoad: false })).getElementById(id)!.id;
+  };
+  const land = async () => {
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(rootPath, model);
+    await manager.commit(model, (await manager.getActive())!.id!, { validate: true });
+    clearModelCache();
+    return Model.load(rootPath, { lazyLoad: false });
+  };
+
+  it("leaves no change at all, and the element keeps its stored id", async () => {
+    await addBase();
+    const before = await storedId(OLD);
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    const back = parse(await modelUpdateHandler({ id: NEW, newId: OLD, rootPath } as any));
+    expect(back).toMatchObject({ status: "staged", id: OLD, restored: true, relationshipsMoved: 1 });
+    expect(await activeChanges()).toEqual([]);
+    const shown = parse(await modelShowHandler({ id: OLD, rootPath } as any));
+    expect(shown.element.id).toBe(before);
+    expect(shown.relationships.outgoing).toMatchObject([{ predicate: "realizes", target: GOAL, status: "unchanged" }]);
+  });
+
+  it("keeps what really changed as one update, which lands on the stored element", async () => {
+    await addBase();
+    const before = await storedId(OLD);
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, name: "Order Checkout", renameId: true, rootPath } as any));
+    parse(await modelUpdateHandler({ id: NEW, newId: OLD, description: "Takes the order twice", clearSourceReference: true, rootPath } as any));
+    expect(await activeChanges()).toEqual([`update ${OLD}`]);
+
+    const landed = await land();
+    const element = landed.getElementById(OLD)!;
+    expect(element).toMatchObject({ id: before, name: "Order Checkout", description: "Takes the order twice" });
+    expect(element.getSourceReference()).toBeUndefined();
+    expect(landed.getElementById(NEW)).toBeUndefined();
+    expect(landed.relationships.find(OLD, GOAL, "realizes")).toHaveLength(1);
+  });
+
+  it("restores after a chain of renames, keeping relationships added and removed on the way", async () => {
+    await addBase();
+    parse(await modelAddHandler({ layer: "motivation", type: "goal", name: "fewer-errors", attributes: { priority: "low" }, rootPath } as any));
+    parse(await changesetCreateHandler({ name: "plan", rootPath }));
+    parse(await modelUpdateHandler({ id: OLD, newId: NEW, rootPath } as any));
+    parse(await relationshipAddHandler({ source: NEW, predicate: "realizes", target: "motivation.goal.fewer-errors", rootPath } as any));
+    parse(await modelUpdateHandler({ id: NEW, newId: "application.applicationservice.till", rootPath } as any));
+    parse(await modelUpdateHandler({ id: "application.applicationservice.till", newId: OLD, rootPath } as any));
+    expect(await activeChanges()).toEqual([`relationship-add ${OLD}::realizes::motivation.goal.fewer-errors`]);
+  });
+});
+
 describe("model_update newId (#1594)", () => {
   it("stages a model element's rename as delete + add, moving its relationship and source reference", async () => {
     await addBase();

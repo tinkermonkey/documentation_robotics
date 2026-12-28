@@ -27,6 +27,7 @@ import {
   settleSourceLocationChange,
   type SourceReferenceOptions,
 } from "../../utils/source-reference.js";
+import { applyDescriptionPatch } from "../../utils/description-patch.js";
 import { stableJson } from "../../core/relationship-staging.js";
 import type { SourceReference } from "../../types/index.js";
 import { schemaLookupHint, undefinedTypeWarning } from "../../utils/error-hints.js";
@@ -54,10 +55,25 @@ const sourceLocationSchema = (what: string) =>
     symbol: z.string().min(1).optional(),
   }).optional();
 
+const descriptionEditSchema = strictItem("A descriptionPatch[] edit", {
+  oldText: z.string().min(1).optional().describe("A passage that occurs exactly once in the description, as written."),
+  newText: z.string().optional().describe("What replaces oldText; an empty string removes it."),
+  append: z.string().min(1).optional().describe("Text added at the end exactly as given (include the space or newline before it)."),
+});
+
 /** What an update may change: the single form's fields, and each `updates[]` item's beside its id. */
 const updateFields = {
   name: z.string().optional(),
-  description: z.string().optional(),
+  description: z.string().optional().describe("Replaces the whole description. To change part of it, use descriptionPatch."),
+  descriptionPatch: z
+    .array(descriptionEditSchema)
+    .min(1)
+    .optional()
+    .describe(
+      "Changes part of the description (as the active changeset leaves it) without sending the rest: edits applied " +
+        "in order, each {oldText, newText} (oldText must occur exactly once) or {append}. An edit that cannot apply " +
+        "refuses the whole update. Cannot be combined with description."
+    ),
   type: z.string().optional().describe("New element type within the current layer."),
   newId: z
     .string()
@@ -67,7 +83,9 @@ const updateFields = {
         "type. The element is added under the new id with all it has (attributes, description, source reference), " +
         "its relationships move to it, and the old id goes; in a changeset that is staged as a delete and an add " +
         "(the old add is unstaged when the changeset itself adds the element). Other elements' attributes that " +
-        "mention the old id are not rewritten: they are listed in the result."
+        "mention the old id are not rewritten: they are listed in the result. Renaming back to an id the changeset " +
+        "deleted (undoing a rename) restores that element (restored: true): no delete and add is left, only an update " +
+        "where it really differs."
     ),
   renameId: z
     .boolean()
@@ -97,7 +115,9 @@ const updateFields = {
     .string()
     .optional()
     .describe(
-      "Replaces the element's source locations with this one file (and sourceSymbol with it). To add a location " +
+      "Replaces the element's source locations with this one file (and sourceSymbol with it). A file the element " +
+        "already references, sent without sourceSymbol, keeps that file's symbols; a new file has none unless " +
+        "sourceSymbol comes with it. To drop a symbol, send removeSourceLocation with addSourceLocation {file}. To add a location " +
         "beside the ones the element has, use addSourceLocation; to remove one, removeSourceLocation. Sent with " +
         "them, this sets the primary location first and they then remove and add beside it, in one call. Sent without " +
         "sourceProvenance, a file the element doesn't reference yet is set by hand, so it gets 'manual'; a file it " +
@@ -109,7 +129,8 @@ const updateFields = {
     .describe(
       "Sent without sourceFile, goes on the element's source file and keeps its provenance: on its one location " +
         "when that has no symbol, else added beside the symbols the file already has (never twice). An element " +
-        "with no source file, or several, needs sourceFile with it, or addSourceLocation."
+        "with no source file, or several that don't already hold the symbol, needs sourceFile with it, or " +
+        "addSourceLocation."
     ),
   sourceProvenance: z
     .enum(["extracted", "manual", "inferred", "generated"])
@@ -148,8 +169,8 @@ const inputSchema = {
   updates: updatesSchema
     .optional()
     .describe(
-      "Batch form, instead of id and its fields: a list of updates ({id, name?, description?, type?, attributes?, " +
-        "attributePatch?, source fields?}), applied in order. Each is validated on its own; an invalid one is " +
+      "Batch form, instead of id and its fields: a list of updates ({id, name?, description?, descriptionPatch?, " +
+        "type?, attributes?, attributePatch?, source fields?}), applied in order. Each is validated on its own; an invalid one is " +
         "skipped and reported, the rest are still applied."
     ),
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"updates": [...]}.`),
@@ -249,6 +270,8 @@ export interface UpdateOutcome {
   /** Set when newId renamed the element: the id it had, and how many relationships moved with it. */
   renamedFrom?: string;
   relationshipsMoved?: number;
+  /** Set when the rename went back to an id the changeset had deleted: that element is restored, not deleted and added. */
+  restored?: true;
   foldedIntoAdd?: true;
   /** Set when the changeset already updated this base element: this update was folded into that one (#2053). */
   foldedIntoUpdate?: true;
@@ -262,6 +285,7 @@ type UpdateBatchResult = BatchItemResult & {
   id: string;
   changedFields?: string[];
   renamedFrom?: string;
+  restored?: true;
   foldedIntoAdd?: true;
   foldedIntoUpdate?: true;
   attributesDropped?: string[];
@@ -288,6 +312,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
         ...(outcome.message ? { reason: outcome.message } : {}),
         ...(outcome.changedFields ? { changedFields: outcome.changedFields } : {}),
         ...(outcome.renamedFrom ? { renamedFrom: outcome.renamedFrom } : {}),
+        ...(outcome.restored ? { restored: true as const } : {}),
         ...(outcome.foldedIntoAdd ? { foldedIntoAdd: true as const } : {}),
         ...(outcome.foldedIntoUpdate ? { foldedIntoUpdate: true as const } : {}),
         ...(outcome.attributesDropped ? { attributesDropped: outcome.attributesDropped, note: outcome.note } : {}),
@@ -363,6 +388,11 @@ function elementNotFound(id: string): CLIError {
 /** Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. */
 export async function updateElement(model: Model, args: UpdateSpec): Promise<UpdateOutcome> {
   validateUpdateSourceReferenceOptions(args);
+  if (args.descriptionPatch && args.description !== undefined) {
+    throw new CLIError("description replaces the whole text and descriptionPatch changes part of it", ErrorCategory.USER, [
+      "Send one of them, not both",
+    ]);
+  }
   if (args.renameId && !args.name) {
     throw new CLIError("renameId renames the element to the id its new name derives, so it needs a name", ErrorCategory.USER, [
       "Send name with renameId: true, or newId to name the id yourself",
@@ -384,6 +414,11 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   const layer = await model.getLayer(layerName);
   const element = layer?.getElement(args.id);
   if (!layer || !element) throw elementNotFound(args.id);
+
+  // From here on a patch is the description it makes.
+  if (args.descriptionPatch) {
+    args = { ...args, description: applyDescriptionPatch(element.description ?? "", args.descriptionPatch) };
+  }
 
   // Settle partial source fields first: one that is ignored (with a warning) is not an update.
   const currentSource = element.getSourceReference();
@@ -612,6 +647,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     changeset: staged ? activeChangeset!.name : undefined,
     id: renamed ? renamed.to : args.id,
     ...(renamed ? { renamedFrom: renamed.from, relationshipsMoved: renamed.relationships } : {}),
+    ...(renamed?.restored ? { restored: true as const } : {}),
     layer: layerName,
     changedFields: [...(renamed ? ["id"] : []), ...mutationHandler.getChangedFields()],
     // The changeset adds this element: the update was folded into that add (no separate change).
@@ -631,11 +667,12 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
 export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_update",
   description:
-    "Update an existing element's name, description, type, attributes, or source reference. attributes replaces " +
+    "Update an existing element's name, description, type, attributes, or source reference. descriptionPatch changes " +
+    "part of a description ({oldText, newText} or {append}) without resending it. attributes replaces " +
     "all attributes; attributePatch changes only the keys it names (null removes one). newId renames the id " +
     "(after a name change), moving the element's relationships with it; renameId: true with name does that to the " +
     "id the new name derives, in one call. sourceFile replaces the " +
-    "element's source locations; addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
+    "element's source locations (a file it already has keeps its symbols); addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
     "sourceFile. Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +

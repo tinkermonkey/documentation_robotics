@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Edits keep what they don't change.
+
+### Added
+
+- **`model_update` takes `descriptionPatch` (#2442):** changing one sentence of a long description meant sending all of it again. `descriptionPatch` is a list of edits, each `{oldText, newText}` or `{append}`, applied in order to the description as the active changeset leaves it, alone or per item of `updates`. An `oldText` that is missing, or occurs more than once, refuses the whole update and writes nothing; an edit whose result is already there is not applied twice. It cannot be combined with `description`.
+
+### Fixed
+
+- **A rename undone in the same plan leaves no delete plus add (#2563):** renaming A to B and back staged a delete of A and an add of A, so the element got a new stored id and the review showed a removal. Renaming to an id the changeset deletes now restores that element (`restored: true`): the delete and the relationship deletes are unstaged, and only what really differs stays, as an update. (The other half of the issue, limiting `model_show` on a hub element, shipped in 0.24.0 as `maxConnections`.)
+
+- **`sourceFile` alone keeps the element's symbol (#2567):** `model_update` and `dr update` with only the file the element already references dropped its `sourceSymbol`. A file the element has now keeps its symbols; other files are still replaced. `sourceSymbol` alone is accepted when the element already holds that symbol, however many files it has, and the refusal among several files now names the locations and says how to add one (`addSourceLocation`).
+
 ## [0.24.0] - 2026-12-26
 
 One tool contract: the dr MCP tools take the same names for the same things (`changeset`, `id`, `base`, `detail`, `sections`, `limit`), every list answers (empty if need be), every hint or next step is a call its tool accepts, and every answer stays within a 15 KB compact budget, folding what is over to counts and the exact call that pages the rest. A contract test and a size-budget test hold every tool to this, and neither has exceptions left. A tool refuses only when it isn't ready or the input is wrong, and then in one error shape that says what to do; `codebase_verify`, `codebase_extract`, `changeset_verify` and `codebase_query` answer on an index that is stale in only some files, holding those files out as not checked. `project_status` and the drift check read the index, sibling plans and changesets as they are. **Upgrading:** `project_status` drops the deprecated `spec.cli` (read `spec.bundledSpec`, and `server.version` for the CLI's own); `project_status` and `model_trace` answer compact by default (pass `detail: "full"` or `sections` for more); `changeset_verify`'s `unreferencedChangedFiles` entries are objects (`{file, reading}`), not strings.
