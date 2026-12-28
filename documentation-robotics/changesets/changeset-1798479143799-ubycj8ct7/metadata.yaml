@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** the elements #2623 names are listed on the 0.24.0 release history, renamed ones are not, the release commit adds no drift, and a test measures the same repository through both.
 created: 2026-12-28T17:32:23.881Z
-status: staged
+modified: 2026-12-28T18:43:14.586Z
+status: committed
 baseSnapshot: v2:sha256:ba2114cfe6ee118f3eb75a7e83e3040efa3be0aab639941f1916a27ba0f2c442
 origin:
   kind: plan

@@ -2,7 +2,8 @@ id: changeset-1798482790308-0y6semuuz
 name: extract-87a2304..dd8ce95
 description: "As-built record of the branch that credits drift only for reconciled code (#2623, #2624), read since origin/main to verify the plan drift-credits-only-reconciled-code."
 created: 2026-12-28T18:33:10.390Z
-status: staged
+modified: 2026-12-28T18:43:15.196Z
+status: recorded
 baseSnapshot: v2:sha256:8a91453a71affea9fd9adf76f32c1b1c7173924dfabea2e67b10c8a6ff3de242
 origin:
   kind: extract
