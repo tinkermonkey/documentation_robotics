@@ -320,7 +320,7 @@ export function yamlValue(text: string): string {
  */
 export function yamlLocations(yaml: string): Array<{ file: string; symbol?: string }> {
   const out: Array<{ file?: string; symbol?: string }> = [];
-  const lines = yaml.split("\n");
+  const lines = yaml.split(/\r?\n/);
   let open: { file?: string; symbol?: string } | undefined;
   for (let i = 0; i < lines.length; i++) {
     const match = /^([ \t]*)(-[ \t]+)?(file|symbol):[ \t]*(\S.*)$/.exec(lines[i]);
@@ -332,14 +332,17 @@ export function yamlLocations(yaml: string): Array<{ file: string; symbol?: stri
     const folded = [value];
     while (i + 1 < lines.length && lines[i + 1].trim() && /^[ \t]*/.exec(lines[i + 1])![0].length > indent.length + dash.length) folded.push(lines[++i]);
     if (!open || dash || key in open) out.push((open = {}));
-    open[key as "file" | "symbol"] = yamlScalar(folded);
+    const said = yamlScalar(folded);
+    // as project_status reads a path: no leading ./, forward slashes
+    open[key as "file" | "symbol"] = key === "file" ? said.replace(/\\/g, "/").replace(/^\.\//, "") : said;
   }
   return out.filter((location): location is { file: string; symbol?: string } => location.file !== undefined);
 }
 
 /**
  * The source locations of the entries of `ids` in the model at a commit. An id it lacks is left out; undefined when git
- * could not say. An element's file is named for its type; when none is, every model file is read.
+ * could not say. The files named for the elements' types are read
+ * first, the others only for an id not found there.
  */
 async function locationsAt(git: DriftGit, ids: string[], commit: string, modelDir: string): Promise<Map<string, Array<{ file: string; symbol?: string }>> | undefined> {
   const out = new Map<string, Array<{ file: string; symbol?: string }>>();
@@ -347,17 +350,15 @@ async function locationsAt(git: DriftGit, ids: string[], commit: string, modelDi
   const tree = await git(["ls-tree", "-r", "-z", "--name-only", commit, "--", modelDir]);
   if (tree === undefined) return undefined;
   const all = tree.split("\0").filter((file) => file.endsWith(".yaml"));
-  const files = new Set<string>();
-  for (const type of new Set(ids.map((id) => id.split(".")[1]))) {
-    const own = all.filter((file) => file.split("/").pop()!.replace(/\.yaml$/, "").replace(/[-_]/g, "") === type);
-    for (const file of own.length > 0 ? own : all) files.add(file);
-  }
+  const types = new Set(ids.map((id) => id.split(".")[1]));
+  const own = (file: string) => types.has(file.split("/").pop()!.replace(/\.yaml$/, "").replace(/[-_]/g, ""));
   const wanted = new Set(ids);
-  for (const file of files) {
+  for (const file of [...all.filter(own), ...all.filter((file) => !own(file))]) {
+    if (out.size === wanted.size) break;
     const text = await git(["show", `${commit}:${file}`]);
     if (text === undefined) return undefined;
     for (const entry of text.split(/^(?=[^\s#])/m)) {
-      const id = /^([^\s:]+):\s*$/m.exec(entry.split("\n", 1)[0])?.[1];
+      const id = /^([^\s:]+):\s*$/.exec(entry.split("\n", 1)[0])?.[1];
       if (id && wanted.has(id)) out.set(id, yamlLocations(entry));
     }
   }

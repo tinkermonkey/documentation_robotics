@@ -445,6 +445,7 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
         { file: "c.ts" },
         { file: "d.ts" },
       ]);
+      expect(yamlLocations("- file: ./a.ts\r\n  symbol: a\r\n")).toEqual([{ file: "a.ts", symbol: "a" }]);
     });
 
     it("looks for the symbol as a whole word, and a test by its title", async () => {
