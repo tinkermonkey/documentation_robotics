@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** tests for each fail without the change; tool description and docs say the same as the behaviour.
 created: 2026-12-28T15:02:43.616Z
-status: staged
+modified: 2026-12-28T17:15:43.200Z
+status: committed
 baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
 origin:
   kind: plan
