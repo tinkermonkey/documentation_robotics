@@ -33,8 +33,8 @@ is the investigation you do on each difference:
   symbol, a framework the graph can't follow, code on another branch) before calling it drift.
 - For what the analytics can't see or confirm, read the code and say what you found. It is never
   counted as a gap or as drift until you have.
-- A layer that comes back `not_checked`, or a clean `in_step`, is not a finding either way: `in_step`
-  means only that what the tool compares agrees.
+- A layer that comes back `partial` or `not_checked`, or a clean `in_step`, is not a finding either way:
+  `in_step` means only that what the tool compares agrees.
 
 A tool can only compare what it can see, so a verification is as good as the reading behind it. Report
 what you established, with the code that shows it, and what you couldn't settle.
@@ -68,14 +68,16 @@ view when one is active. Report the errors and warnings as they are.
 `project_status` says the index is missing or stale, then `codebase_verify`. Read `interpret` first.
 For each layer it covers (api, data-store, technology, testing) it says:
 
-- `in_step` (compared, nothing differs), `drifted`, or `not_checked`. `not_checked` is **not** "fine":
-  nothing could be compared.
+- `in_step` (every element compared, nothing differs), `partial`, `drifted`, or `not_checked`.
+  `partial` and `not_checked` are **not** "fine": `partial` found no difference in what it compared but
+  left elements uncompared, however many (1 of 144 compared is `partial`), and `not_checked` compared
+  nothing. Say how many were checked (`coverage`), and read what `not_checked` lists.
 - `in_graph_only`: in the code, not in the model. A possible gap.
   A route here you decide is not product code (a test fixture, a dev stub) is recorded with `codebase_extract` `reject: [{card: "<source_file>#<METHOD> <path>", reason}]`; `reject_call` in the answer holds that call for the routes on the page, for you to fill in. A route in a test file stays listed until you record it.
   Every list is a page: `limitReduced` says when `limit` was lowered to fit the answer and gives the call that reads the longest list at the limit you asked; `sections: ["in_graph_only"]` (or any one list) gives entries for that list only.
 - `in_model_only`: in the model, not found in the code. Possible drift.
 - To read one PR's drift in one call, pass `since` (the branch it started from, `origin/main`): every entry, link and test-file row in a file the range changed or deleted comes first, marked `in_range: true`, and `range.lists` counts what it left out per list (compact is the default with `since`; `detail: "full"` lists the rest after them). `files` (paths, folders or globs) narrows every list to those files, and `filter` counts what it left out. The file is the grain, and an entry outside the range may still be drift; statuses and `summary` stay over everything. A `since` naming a local branch behind its upstream (a `main` not pulled) answers `sinceWarning`, naming the `since` to pass.
-- `summary` (top level) is the sum of the layers' own summaries; each layer's is under `layers`. The testing layer carries `test_files`: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (`sections: ["test_files"]` lists the rows; a `summary: true` answer keeps their counts).
+- `summary` (top level) is the sum of the layers' own summaries; each layer's is under `layers`. The testing layer carries `test_files`: one row per test file with how many of its tests the model ties to a sketch and what is left to read there (`sections: ["test_files"]` lists the rows; a `summary: true` answer keeps their counts). With `sections: ["test_files"]`, a row with suggested tests also carries `call`, the `codebase_extract` call that takes that file's suggestions as sketches. It writes, so verify doesn't send it: list it in your report as something the user can ask for. `tests_to_check` has no call; that list stays until the model changes.
 - `consumedApis` (when present): where the model leaves an API the code calls unlinked. The answer holds its counts and the call that lists them (`sections: ["consumedApis"]`, grouped per element). An
   `unmodelled-client` is a client the code has and the model doesn't; an `unlinked-client` is an
   element sourced to one that reaches no `api.operation` and no external application component; an
@@ -95,7 +97,7 @@ plan. This is step 6 of `dr_change_planning`; run it there when you are verifyin
 
 Investigate each lead in the code and report, in this order: what matches; each possible gap and
 possible drift with what you found when you read the code (confirmed, not a gap, or couldn't settle);
-what no tool could check (the layers `not_checked` and the unverifiable items); and the model's own
+what no tool could check (the layers `partial` or `not_checked` and the unverifiable items); and the model's own
 validation result. Give the user the viewer link for anything you name (`viewer_link`).
 
 End by saying what to do next, in one line each: run `dr_extract` (the `/dr-extract` command, or the

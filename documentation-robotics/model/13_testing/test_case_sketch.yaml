@@ -2231,6 +2231,114 @@ testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-disco
     created_at: 2026-12-13T16:17:38.024Z
     updated_at: 2026-12-13T16:17:38.024Z
     version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541:
+  id: 5e8a2825-4b39-49a7-bf54-587203bbf8f0
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4:
+  id: 615e5d31-aca5-404a-bb6f-a89b39e5f050
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d:
+  id: 426566ff-6a4e-4328-b31f-b2b1f0a4a338
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2:
+  id: 16162ca4-487c-4a38-8626-40f2817c885d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports:
+  id: e771bf7b-952c-4f40-9d24-426908cd8131
+  path: testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers:
+  id: 5aefcd88-fbc4-4ad3-9ef7-bf91b931b29d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb:
   id: 8d3be6cb-fd18-4d71-8616-0e37414ed6cf
   path: testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb
@@ -4102,6 +4210,60 @@ testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-wi
   metadata:
     created_at: 2026-12-21T15:59:49.164Z
     updated_at: 2026-12-21T15:59:49.164Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23:
+  id: 726d30d7-f425-48a5-a735-623778daf182
+  path: testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d:
+  id: d801062f-e036-41ec-b87b-b224135c96fa
+  path: testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b:
+  id: ecb4c588-1f9e-4f7d-a649-d9ab991dfa18
+  path: testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
     version: 1
 testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56:
   id: 96a751b7-0edc-4d2a-9812-a0c19a9e7c5d
@@ -47626,6 +47788,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
     version: 1
+testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out:
+  id: ef5548f1-ba19-4fe3-8c97-5d869dbb1b11
+  path: testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
+    version: 1
 testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held:
   id: 945978f2-be76-48fd-bc23-aaa2afed53dd
   path: testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held
@@ -51189,18 +51369,18 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
+  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/layer-verify.test.ts
-        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
+        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.795Z
+    version: 2
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798:
   id: 17823b0e-630e-44fe-a823-af1cc68c8a5f
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
@@ -73947,18 +74127,18 @@ testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-che
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/server-instructions.test.ts
-        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.795Z
+    version: 2
 testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580:
   id: 46e9cdd4-0a03-4f0b-92ca-21628e0c2d94
   path: testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580
@@ -81960,6 +82140,24 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711:
+  id: 170b5ca5-b8fa-451a-963d-a10d312df5fc
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
     version: 1
 testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd:
   id: f1d7ed9e-f4aa-49ea-a31c-fce9bd984f7d

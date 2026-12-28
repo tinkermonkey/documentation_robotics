@@ -570,15 +570,18 @@ export interface LayerVerifyRelationship {
 export type LayerVerifyBucket = "matched" | "in_graph_only" | "in_model_only" | "not_indexed" | "ignored" | "suggested_to_check";
 
 /**
- * What a layer's check can say. `not_checked` is never folded into `in_step`: a layer none of whose
- * elements could be compared, with nothing found in the code either, was not checked.
+ * What a layer's check can say. A layer with anything left uncompared is never `in_step` (#2633): a
+ * layer none of whose elements could be compared, with nothing found in the code either, was not
+ * checked, and one only some of whose elements were compared is at most partial.
  *
- * - `in_step`: at least one element was compared, and nothing is in the code only or the model only;
+ * - `in_step`: every element was compared, at least one, and nothing is in the code only or the model only;
+ * - `partial`: nothing differs among what was compared, and some was not compared (elements under
+ *   `not_checked` or `not_indexed`, or code entries held out for a stale index), however much;
  * - `drifted`: something is in the code only or in the model only (the buckets say what);
  * - `not_checked`: nothing could be compared (`status_text` and `not_checked` say why, and what
  *   would make it checkable).
  */
-export type LayerVerifyStatus = "in_step" | "drifted" | "not_checked";
+export type LayerVerifyStatus = "in_step" | "partial" | "drifted" | "not_checked";
 
 /** Model elements a check could not compare with the code, for one reason. */
 export interface NotCheckedGroup {
@@ -609,7 +612,7 @@ export interface LayerVerifyCoverage {
 /** One layer's verification, in the API check's buckets plus not_indexed. */
 export interface LayerVerifyReport {
   layer: string;
-  /** Checked and in step, checked and drifted, or not checked. */
+  /** Checked and in step, partly checked with no differences, drifted, or not checked. */
   status: LayerVerifyStatus;
   /** The status in a sentence: what was compared, what differs, and what was not checked and why. */
   status_text: string;

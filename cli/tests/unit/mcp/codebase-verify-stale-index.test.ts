@@ -144,7 +144,8 @@ describe("codebase_verify on an index stale in some files (#2603)", () => {
     expect(testing.buckets.matched.map((e: any) => e.id)).toEqual(["testing.testcasesketch.kept"]);
     expect(testing.buckets.in_model_only).toEqual([]);
     expect(testing.not_checked).toEqual([expect.objectContaining({ count: 1, ids: ["testing.testcasesketch.held"] })]);
-    expect(testing.status).toBe("in_step");
+    // One element was held out, so the layer was only partly checked (#2633).
+    expect(testing.status).toBe("partial");
 
     // The totals are over what was compared; the interpret block says what to do about the rest.
     expect(answer.summary).toMatchObject({ matched_count: 2, gap_count: 1, drift_count: 0 });
@@ -226,5 +227,20 @@ describe("holdStaleFiles", () => {
     expect(out.relationships.inferred_to_check).toEqual([]);
     expect(out.inferred_to_check_note).toBeUndefined();
     expect(out.summary.relationships.inferred_to_check_count).toBe(0);
+  });
+
+  // Every model element compared, and the one stale entry in the code only: the held entry alone keeps the layer from in_step.
+  it.each(["api", "testing"])("reads partial for the %s layer when only a code entry is held out", (name) => {
+    const report = analyzerReport();
+    report.buckets = { matched: [op("a", ROUTE_A)], in_graph_only: [route("new-b", ROUTE_B)], in_model_only: [], ignored: [] };
+    report.summary = { matched_count: 1, gap_count: 1, drift_count: 0, ignored_count: 0, total_graph_entries: 2, total_model_entries: 1, elements_without_source_ref: 0 };
+    const testing = report.layers![1];
+    testing.buckets = { matched: [sketch("kept", TEST_A)], in_graph_only: [sketch("new", TEST_B)], in_model_only: [], not_indexed: [] };
+    testing.summary = { matched_count: 1, gap_count: 1, drift_count: 0, not_indexed_count: 0, elements_without_source_ref: 0, elements_not_checked: 0 };
+    testing.coverage = { ...testing.coverage, checked: 1, not_checked: 0 };
+    report.layers = [apiLayerReport(report), testing];
+    const out = holdStaleFiles(report, new Set([ROUTE_B, TEST_B])).report.layers!.find((l) => l.layer === name)!;
+    expect(out.status).toBe("partial");
+    expect(out.coverage.not_checked).toBe(0);
   });
 });
