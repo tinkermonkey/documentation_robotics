@@ -8340,5 +8340,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "a run with more uncached cards than it could ask returns warming: true and stages nothing (wait for the fill, or tier1: false). " +
     "Staged adds and relationships carry origin (agent, or tier1 for an accepted Tier-1 answer; a rule's adds are the agent's, with the rule's name).",
   inputSchema,
+  // A run records its cards, and a first page may index first (indexesFirst); a preview and a page of the record write nothing.
+  writes: (args) => args.preview !== true && !readsRecordOnly(args as CodebaseExtractArgs),
   handler: codebaseExtractHandler,
 };

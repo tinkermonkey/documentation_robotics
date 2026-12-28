@@ -643,5 +643,6 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
     BATCH_RESULT_DESCRIPTION +
     " With detail: \"full\" each item has its changedFields. Invalid items are skipped; the rest are still applied.",
   inputSchema,
+  writes: () => true,
   handler: modelUpdateHandler,
 };

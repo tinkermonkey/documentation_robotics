@@ -632,5 +632,6 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "unchanged (the file changed, the element's symbols didn't) last; sections: [\"onChangedFiles\"] lists them all, a page at a time. Leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too, each read as new (added whole), changed (edited; its changed lines are counted for source files) or unplaced (git could not say which), new first (sections: [\"unreferencedChangedFiles\"] lists them all). " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. Read-only.",
   inputSchema,
+  writes: () => false,
   handler: changesetVerifyHandler,
 };

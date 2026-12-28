@@ -322,5 +322,6 @@ export const modelDeleteTool: McpToolDefinition<typeof inputSchema> = {
     "adds is not deleted: its add and the relationships it staged are unstaged, and the result says unstagedAdd. " +
     BATCH_RESULT_DESCRIPTION,
   inputSchema,
+  writes: () => true,
   handler: modelDeleteHandler,
 };

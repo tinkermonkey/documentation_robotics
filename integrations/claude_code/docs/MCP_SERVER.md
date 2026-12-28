@@ -62,7 +62,7 @@ Install it from one place: `dr claude install` leaves an already-installed `dr` 
 
 Inside a session, `/plugin marketplace add tinkermonkey/documentation_robotics` and `/plugin install dr@documentation-robotics` do the same.
 
-The server serves the project the session has open: it asks Claude Code for its MCP roots (the folder the session started in) and moves there, so one registration covers every project. Tool calls can still pass `rootPath` to work on another project. From the plugin, the tools are named `mcp__plugin_dr_dr__<tool>`.
+The server serves the project the session has open: it asks Claude Code for its MCP roots (the folder the session started in) and moves there, so one registration covers every project. Tool calls can still pass `rootPath` to work on another project. When the session's folders are in different checkouts (its roots name a git worktree and the server started in the main one, say), a call that writes, stages or indexes needs `rootPath` and is refused without it, naming the checkouts it knows; reads answer and say which checkout they read. A subagent working in a worktree of its own should pass that path on every call: it shares its coordinator's connection, so the server can't see where it works. From the plugin, the tools are named `mcp__plugin_dr_dr__<tool>`.
 
 The plugin also ships the `dr:dr-architect` and `dr:dr-advisor` agents, with tool lists that use those names. See [Agents in the plugin](README.md#agents-in-the-plugin).
 
@@ -113,11 +113,11 @@ Other MCP clients follow the same shape: a `command`/`args` pair that launches `
 
 ## Environment
 
-| Variable            | Effect                                                                                                                                                                                                                                                                                                |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DR_MCP_ROOT_PATH`  | Pin the session to the checkout at this path instead of the client's roots. `dr mcp` sends it to the DR process with the session; a path no project owns has its repository registered in the farm.                                                                                                   |
-| `DR_CHANGESET_ONLY` | `true`/`1`/`yes`/`on` refuses model writes unless a staged changeset is active (an unrecognised value also turns it on, with a warning). DrBot sets it unless the DR process was started with `--read-only` (or `--with-danger`). `dr mcp` sends it with the session, so it limits that session only. |
-| `DR_MCP_IN_PROCESS` | `1` serves the tools in the `dr mcp` process itself, for one session, without the DR process or the farm's registry; `0` bridges to the DR process. Unset, a `dr mcp` that is not the installed `dr` serves in process, and the installed one bridges. `project_status` (`server.serving`) says which.|
+| Variable            | Effect                                                                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `DR_MCP_ROOT_PATH`  | Pin the session to the checkout at this path instead of the client's roots. `dr mcp` sends it to the DR process with the session; a path no project owns has its repository registered in the farm.                                                                                                    |
+| `DR_CHANGESET_ONLY` | `true`/`1`/`yes`/`on` refuses model writes unless a staged changeset is active (an unrecognised value also turns it on, with a warning). DrBot sets it unless the DR process was started with `--read-only` (or `--with-danger`). `dr mcp` sends it with the session, so it limits that session only.  |
+| `DR_MCP_IN_PROCESS` | `1` serves the tools in the `dr mcp` process itself, for one session, without the DR process or the farm's registry; `0` bridges to the DR process. Unset, a `dr mcp` that is not the installed `dr` serves in process, and the installed one bridges. `project_status` (`server.serving`) says which. |
 
 ## HTTP
 

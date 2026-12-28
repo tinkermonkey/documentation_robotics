@@ -392,5 +392,6 @@ export const modelShowTool: McpToolDefinition<typeof inputSchema> = {
     'change status, connections as lines), or with detail: "full" each whole; paged (limit, offset) with the true ' +
     "count, and ids not in the model listed in notFound.",
   inputSchema,
+  writes: () => false,
   handler: modelShowHandler,
 };

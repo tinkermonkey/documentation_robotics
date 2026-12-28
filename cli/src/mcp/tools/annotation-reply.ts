@@ -42,5 +42,6 @@ export const annotationReplyTool: McpToolDefinition<typeof inputSchema> = {
   name: "annotation_reply",
   description: "Add a reply to an existing annotation. A reply to a staged annotation stays staged in its changeset.",
   inputSchema,
+  writes: () => true,
   handler: annotationReplyHandler,
 };

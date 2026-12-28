@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A call that writes is refused when the session's folders disagree about the checkout and it names no `rootPath` (#2341):** the write used to land in whichever checkout the server served, with the note coming after. The folders disagree when the client's roots are in more than one checkout, when the roots and the folder the server started in are in different ones, or when a client gives no roots and the server started outside the checkout it would serve. The refusal lists the `rootPath` of each checkout the session knows. Reads still answer and say which checkout they read, and start no automatic index. Some clients start the server in a project's main worktree while their roots name a linked one: worktree sessions there must now pass `rootPath` on every call that writes, stages or indexes. A subagent in a worktree of its own is not caught when its coordinator's folders agree.
+
 - **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
 
 ### Fixed

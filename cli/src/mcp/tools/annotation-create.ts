@@ -59,5 +59,6 @@ export const annotationCreateTool: McpToolDefinition<typeof inputSchema> = {
     "staged in it: changeset_brief and the landing summary list it, it lands when the plan lands and is discarded with " +
     "it, and replies and updates to it stay staged. With no changeset it is written to the base model at once.",
   inputSchema,
+  writes: () => true,
   handler: annotationCreateHandler,
 };

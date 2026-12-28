@@ -1362,5 +1362,6 @@ export const projectStatusTool: McpToolDefinition<typeof inputSchema> = {
     `list returns any list in full, paged with limit (without one, as many entries as fit 15 KB, no upper bound) and offset, as items and page; more names the exact call for the next page. Every status, count and nextStep is computed over the whole lists, never over what is shown, in every detail. ` +
     "Reads local files and git only. Call it first in a session.",
   inputSchema,
+  writes: () => false,
   handler: projectStatusHandler,
 };

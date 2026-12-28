@@ -18,7 +18,7 @@ export const SERVER_INSTRUCTIONS_CAP = 4096;
 
 export const SERVER_INSTRUCTIONS = `Documentation Robotics (DR) keeps the project's architecture model in documentation-robotics/. Never tell the user to run dr for what a tool does.
 
-Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also).
+Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also). In a git worktree, above all as a subagent in your own, pass its path as rootPath on every call: the server sees only its session's folders. When those are in different checkouts, a write without rootPath is refused.
 
 Confirm with the user before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change. A changeset is a communication tool, not a gate: create one without asking for any change planned or discussed, and keep it accurate.
 

@@ -49,5 +49,6 @@ export const modelReportsTool: McpToolDefinition<typeof inputSchema> = {
     "to write to (default documentation-robotics/: the README there, the layer reports in reports/). A file that differs only in its " +
     "Generated: line is left alone. The answer lists the files written (written) and how many were unchanged.",
   inputSchema,
+  writes: () => true,
   handler: modelReportsHandler,
 };

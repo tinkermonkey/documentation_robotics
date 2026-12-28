@@ -42,7 +42,7 @@ export const rootPathSchema = z
   .string()
   .optional()
   .describe(
-    "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots), else the MCP server's working directory."
+    "Absolute path to the project root containing documentation-robotics/. Defaults to the project the client has open (its MCP roots), else the MCP server's working directory. A call that writes needs it when those are in different checkouts: pass the one you are working in."
   );
 
 /**
@@ -85,6 +85,13 @@ export interface McpToolDefinition<Shape extends ZodRawShape = ZodRawShape> {
   inputSchema: Shape;
   /** Listed with the tool in tools/list (e.g. a client hint such as "anthropic/requiresUserInteraction"; no tool sets one now). */
   _meta?: Record<string, unknown>;
+  /**
+   * Whether a call with these arguments writes, stages or indexes in the checkout it runs in, `.dr/`
+   * included. The one place that says so (#2341): the dispatch refuses such a call when it names no
+   * rootPath and the session's folders disagree about the checkout. A tool that does both answers by
+   * its arguments; when in doubt it writes.
+   */
+  writes(args: z.infer<z.ZodObject<Shape>>): boolean;
   // Method-shorthand (not an arrow-typed property) so tool definitions with
   // differently-shaped Args can share the heterogeneous MODEL_TOOLS array in
   // tool-registry.ts without a manual cast back to `any` at the storage site.

@@ -516,5 +516,6 @@ export const modelValidateTool: McpToolDefinition<typeof inputSchema> = {
     "user approves, apply: true with modelOnly: true, which writes nothing else outside the model (a model behind " +
     "the spec is migrated too). reports: true also regenerates the README and layer reports from the model on disk, leaving one that differs only in its Generated: line as it is.",
   inputSchema,
+  writes: () => false,
   handler: modelValidateHandler,
 };
