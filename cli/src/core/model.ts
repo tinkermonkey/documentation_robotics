@@ -1320,6 +1320,15 @@ export class Model {
           throw err;
         }
 
+        // A folder that is not there holds nothing: walking up from it would load the parent
+        // project's model for a removed worktree or a mistyped path (#2312).
+        try {
+          await fs.access(resolvedPath);
+        } catch (accessError) {
+          if ((accessError as NodeJS.ErrnoException).code !== "ENOENT") throw accessError;
+          throw new Error(`Model not found: ${startPath} does not exist`);
+        }
+
         // startPath itself doesn't directly contain the manifest (e.g. it's a
         // subdirectory of the repo, like cli/ within the repo root). Fall back to a
         // bounded upward walk stopping at the nearest .git boundary. This never crosses

@@ -6,9 +6,10 @@
  */
 
 import { realpathSync } from "fs";
+import { realpath } from "fs/promises";
 import path from "path";
 import yaml from "yaml";
-import { readFile, writeFile } from "../utils/file-io.js";
+import { atomicWrite, readFile } from "../utils/file-io.js";
 
 /**
  * farm.yaml files this process must never write, separated by the path delimiter. The test preload
@@ -311,7 +312,8 @@ export class FarmManifest {
     const data = this.toJSON();
     const yamlContent = yaml.stringify(data, { lineWidth: 0 });
 
-    await writeFile(targetPath, yamlContent);
+    // Whole or not at all, so a reader never sees half a farm; through a symlinked farm.yaml to its file.
+    await atomicWrite(await realpath(targetPath).catch(() => targetPath), yamlContent);
     this.filePath = targetPath;
   }
 

@@ -186,8 +186,15 @@ to it:
   its `nextStep` never asks about one), and the viewer API reports `status: "recorded"` with
   `actions: ["discard"]`. Discarding a record stays an explicit move (`changeset_discard` with
   `confirm: true`). A record made before this, or one whose plan landed before it, stays staged and
-  reads as it did; a record that verifies no plan (none was staged when it was made) stays staged
-  until discarded.
+  reads as it did.
+- **A record that names no plan** (`codebase_extract` with `since` and no plan active) is tied to a
+  plan by what the branch adds to `changesets/` since it left the base branch (#2625,
+  `cli/src/core/branch-changes.ts`): landing a plan the branch added, with no other plan on it,
+  writes `verifies` into the record and marks it recorded with the rest. Otherwise (more than one
+  plan, or a plan the base branch already had) the landing names the record and the call that ties
+  it (`changeset_verify` with that plan and the record), which ties it when it finds something of the
+  plan in it. Only a landing infers the tie: a verify ties only the record it was given. Outside git
+  nothing is tied by itself, and a record that stays untied stays staged until discarded.
 - The viewer API reports base drift on the same two endpoints, with no commit attempt (`drift`,
   from `cli/src/core/changeset-drift-status.ts`), so the viewer can show it before Apply. Its
   `state` is `none`, `content-free` (the base changed, as when another changeset lands, but it
@@ -306,6 +313,20 @@ supposed to confirm it, and git already shows everything that changed.
   (`changesets.untracked`) when a committed or recorded changeset's folder is untracked.
 - `changeset_commit_preview` is the read-only dry run: validation and the same summary (intent,
   counts, layers, drift, warnings) and `filesToCommit`, with nothing written and no token.
+- A landing says what it was checked against (#2432, `cli/src/core/verify-note.ts`).
+  `changeset_verify` notes each verify of a staged plan in the plan's folder, `last-verify.yaml`:
+  what it was compared with (`against`), when (`at`, and the code's `commit`), a hash of each element
+  and link it judged (`judged`), then `built`, `missing` and `unverifiable`, or `failed`. It is
+  written for a verify against an as-built record, against the base with `extracted: true`, or
+  against the code. A compare with the base as it was before the build, a compare with another plan
+  and a verify in a read-only chat are not noted. A landing whose branch changes code warns when the
+  plan has no note, when the last verify failed or found nothing of what it could see, when elements
+  or links were staged after it, or when the note can't be read, and names the calls. It never
+  refuses. A branch that changes only the model, changesets and Markdown is not warned; on the base
+  branch itself, or outside git, that can't be told, so it is. `verifiedWith` in the result is the
+  note a landing went through on, and the viewer's Apply carries the warnings in its response. A part
+  of a plan carries the plan's note, named as the plan's (`of`). The warning that a record was read
+  before the branch's later commits judges the plan's latest record only.
 - It refuses, and writes nothing, in changeset-only mode (DrBot), where no person is in the
   conversation (the viewer's Apply is the route there); for a verification record or an upgrade
   record, which are never landed; and on a validation error the changeset introduces.
@@ -1387,7 +1408,8 @@ writes itself proves little: a copy of the plan matches by definition.
   a source location (file and symbol) the plan's element doesn't: `plannedReference`, the `missing`
   locations, and `adopt`, the reference the plan would carry (the plan's, with the missing locations
   added, a plan location naming only a file the as-built names with a symbol replaced; or the
-  as-built's). Its `next` says how to copy them. `changeset_verify` itself is read-only;
+  as-built's). Its `next` says how to copy them. `changeset_verify` itself changes no element (it
+  only notes what it compared, see [Landing](#landing));
   `changeset_adopt_source_references`, with the same `planned` and `against`, compares them again
   and stages the copies into the plan in one write (`cli/src/core/source-reference-adoption.ts`): an
   element the plan adds has its add rewritten in place, one it updates gets one more update from its
@@ -1412,13 +1434,28 @@ writes itself proves little: a copy of the plan matches by definition.
   `changeset_adopt_source_references` takes the references the agent confirmed in the code in
   `references` (`{id, sourceFile, sourceSymbol}`), stored as a file path relative to the codebase
   root with provenance `manual`; a folder, a path outside the root and a path with nothing there
-  are skipped with the reason. Its result gives `total` and `counts` over
+  are skipped with the reason.
+
+  Adoption adds to what an element already references: the staged reference, or the base model's when
+  the plan's update says nothing about it, and `references` beside an as-built copy (#2335). It then
+  reads every location of the plan's elements in the current code (with `milestone`, those in scope).
+  A file holds a symbol when it has its last segment as text; a test sketch's title path
+  (`suite > case`) is looked up among the file's test calls instead (#2380). A location whose file is
+  gone is removed when another of the element's locations resolves (`replaced`). What the checkout
+  can't see is never removed: a path outside the codebase root, or a reference that names a repository.
+  Every other location the code does not hold, and those, are listed under `stale` with why and a
+  ready `model_update` call that removes it, for the agent to check (#2440);
+  `model_update` stages into the active changeset, so activate the plan first. The plan alone lists
+  `stale` and writes nothing.
+
+  Its result gives `total` and `counts` over
   everything, then each list in full up to `limit` (default 50): past it a copied reference is
   still named by its element id (`adoptedNotListed`) and every skipped one is listed under its
   reason (`skippedNotListed.groups`); `detail: "full"` returns every item in full (`verbose: true` is read as it). On the CLI,
   `dr changeset verify <plan> --against <as-built> --adopt-source-references` (with `--ids a,b` for
   confirmed probable matches) does the same through the same code; plain `dr changeset verify`
   stays read-only.
+
 - **Taking what the build added into the plan.** `changeset_verify` lists the elements and links the build
   added that the plan lacks (`unplanned`), each with a ready `takeBuilt` call. `changeset_adopt_unplanned`
   (`cli/src/mcp/tools/changeset-adopt-unplanned.ts`) takes them in one call, with the same `changeset` and

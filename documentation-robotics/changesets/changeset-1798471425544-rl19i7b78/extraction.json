@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798471425544-rl19i7b78",
+  "changesetName": "source-references-carry-over-whole-as-built",
+  "gitHead": "3f71aceeff11d7a96319fd934e8c7a6e155f3757",
+  "since": "origin/main",
+  "base": "fa9c84f3b989cc68e7fa623154ad9aa296c7640f",
+  "layers": null,
+  "writtenAt": "2026-12-28T16:22:57.578Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.test-names-in",
+      "file": "cli/src/analyzers/cards/test-cases.ts",
+      "symbol": "testNamesIn",
+      "name": "testNamesIn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-title-found",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "testTitleFound",
+      "name": "testTitleFound",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.latest-staged",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "latestStaged",
+      "name": "latestStaged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-stale-locations",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "settleStaleLocations",
+      "name": "settleStaleLocations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.replaced-locations",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "ReplacedLocations",
+      "name": "ReplacedLocations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.stale-location",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "StaleLocation",
+      "name": "StaleLocation",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it",
+      "name": "a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location",
+      "name": "a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy",
+      "name": "a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it",
+      "name": "a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing",
+      "name": "a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-list-an-existing-title-as-stale",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale",
+      "name": "a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-title-for-b97dced8",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test",
+      "name": "a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-finds-title-paths-the-file-never-holds-as-b9fce5df",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text",
+      "name": "a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them",
+      "name": "adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference",
+      "name": "adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2",
+      "file": "cli/tests/integration/changeset-verify-source-references.test.ts",
+      "symbol": "changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)",
+      "name": "changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2388-an-element-a-decide-staged-from-a-card-is-d2bcf8de",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-locations",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "withLocations",
+      "name": "withLocations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.after-settle",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "afterSettle",
+      "name": "afterSettle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.planned-references",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "plannedReferences",
+      "name": "plannedReferences",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-location",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "readLocation",
+      "name": "readLocation",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reference-amendment",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "referenceAmendment",
+      "name": "referenceAmendment",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either",
+      "name": "a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > never calls a file of a named repository gone",
+      "name": "a location the code no longer holds (#2440) > never calls a file of a named repository gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a location the code no longer holds (#2440) > never removes what this checkout can't see",
+      "name": "a location the code no longer holds (#2440) > never removes what this checkout can't see",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-one-part-fa205dea",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test",
+      "name": "a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired",
+      "name": "what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8",
+      "file": "cli/tests/integration/adopt-keeps-locations.test.ts",
+      "symbol": "what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan",
+      "name": "what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.source-reference-adoption-planned-reference",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "PlannedReference",
+      "name": "source-reference-adoption PlannedReference",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

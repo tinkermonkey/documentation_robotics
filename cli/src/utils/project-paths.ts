@@ -31,6 +31,10 @@ const FARM_FILE_NAME = "farm.yaml";
  * Searches upward from the current working directory up to MAX_SEARCH_DEPTH levels.
  * Returns the directory containing the documentation_robotics/ folder.
  *
+ * With `withinCheckout`, the search is for a folder a caller named (#2312): a start that does not
+ * exist finds nothing, and the walk stops at the top of the git checkout the start is in, so a nested
+ * clone or a removed worktree is never read as the project around it (as `Model.load` does).
+ *
  * @param startPath - Optional starting path (defaults to process.cwd())
  * @returns Path to project root, or null if not found
  *
@@ -39,8 +43,9 @@ const FARM_FILE_NAME = "farm.yaml";
  * // Returns: /home/user/my-project
  * const root = await findProjectRoot();
  */
-export async function findProjectRoot(startPath?: string): Promise<string | null> {
+export async function findProjectRoot(startPath?: string, options: { withinCheckout?: boolean } = {}): Promise<string | null> {
   let currentPath = startPath || process.cwd();
+  if (options.withinCheckout && !(await fileExists(currentPath))) return null;
 
   for (let depth = 0; depth < MAX_SEARCH_DEPTH; depth++) {
     const projectPath = join(currentPath, PROJECT_FOLDER_NAME);
@@ -48,6 +53,8 @@ export async function findProjectRoot(startPath?: string): Promise<string | null
     if (await fileExists(projectPath)) {
       return currentPath;
     }
+    // A worktree's .git is a file, a repository's a folder: either is the top of a checkout.
+    if (options.withinCheckout && (await fileExists(join(currentPath, ".git")))) break;
 
     // Move up one directory
     const parentPath = dirname(currentPath);

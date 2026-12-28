@@ -526,6 +526,14 @@ export function testTitleMatches(wanted: string, actual: string): "same" | "trai
   return null;
 }
 
+/**
+ * Whether a test sketch's title is among a file's tests: a case or a describe block of that name, or
+ * a case it reads against ({@link testTitleMatches}).
+ */
+export function testTitleFound(read: { cases: readonly string[]; suites: readonly string[] }, title: string): boolean {
+  return read.cases.includes(title) || read.suites.includes(title) || read.cases.some((c) => testTitleMatches(title, c) !== null);
+}
+
 export interface RenamedTitle {
   title: string;
   /** `near`: the title reads as the old one renamed. `only-unpaired`: the one title in the file no sketch pairs with, beside the one sketch whose title is gone. */

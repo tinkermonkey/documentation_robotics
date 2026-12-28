@@ -53,6 +53,7 @@ export const DR_MCP_READ_TOOLS: readonly string[] = Object.freeze([
   "changeset_impact",
   "changeset_overlaps",
   "changeset_brief",
+  // Its only write is the note of the verify on the plan, which it skips in a read-only chat (core/verify-note.ts).
   "changeset_verify",
   "spec_type",
   "annotation_list",

@@ -15,6 +15,9 @@
  * before it stay landed, and the result says so. Each is prepared against the base as the one
  * before it left it, so its drift and overlaps include what the earlier ones landed.
  *
+ * A landing also says what it was checked against (core/verify-note.ts): a plan with no verify on
+ * record, or whose last one failed or found nothing, lands with a warning, never a refusal (#2432).
+ *
  * The commit itself is `StagingAreaManager.commit`, the code `dr changeset commit` and the viewer's
  * Apply (`POST /api/changesets/:id/commit`) run. Like the viewer, it works on a freshly loaded model
  * and may commit any staged changeset, active or not. Drift does not refuse it (#1200), except a
@@ -52,6 +55,8 @@ import {
 } from "../../core/changeset-base-index.js";
 import { purposeOf, RECONCILING_PURPOSES } from "../../core/changeset-purpose.js";
 import { extractionRecordBehind } from "../../core/changeset-verify.js";
+import { readExtractionSummary } from "../../core/extraction-summary.js";
+import { landingVerifyWarnings, verifiedWith } from "../../core/verify-note.js";
 import { recordBehindText } from "../../core/extraction-staleness.js";
 import { StagingAreaManager, type DriftReport } from "../../core/staging-area.js";
 import { checkUncommitted, emptyLandingHold, extractionOrigin, landsEmpty, reconciliationStamp } from "../../core/reconciliation.js";
@@ -269,7 +274,8 @@ export async function asBuiltFirstWarning(
 /**
  * The warning for a plan whose verification record was read at another commit, or from another base,
  * than the branch has now (#2090): the plan was verified against an older build. It says so and
- * never holds the landing; the agent decides whether to extract again.
+ * never holds the landing; the agent decides whether to extract again. Only the latest record is
+ * judged (#2572): an earlier run of the same plan is behind by nature.
  */
 export async function verificationRecordBehindWarnings(target: {
   rootPath: string;
@@ -278,15 +284,18 @@ export async function verificationRecordBehindWarnings(target: {
   changeset: Changeset;
 }): Promise<string[]> {
   const { rootPath, model, manager, changeset } = target;
-  const warnings: string[] = [];
-  for (const other of await manager.list()) {
-    if (other.id === changeset.id || other.status !== "staged" || !other.id) continue;
-    const { purpose, verifies } = await purposeOf(rootPath, other);
-    if (purpose !== "verification" || verifies !== changeset.id) continue;
-    const behind = await extractionRecordBehind(rootPath, model.codebaseRoot, { id: other.id, name: other.name }).catch(() => null);
-    if (behind) warnings.push(`Warning: ${recordBehindText(behind, `The verification record "${other.name}" for this plan`)}`);
+  let latest: { id: string; name: string; readAt: string } | undefined;
+  // The plan's staged records, with the unnamed ones this landing ties to it.
+  for (const id of await manager.verificationsOf(changeset)) {
+    const other = await manager.load(id);
+    if (!other) continue;
+    // When it was last extracted into, not when its changeset was made: a later run can reuse an earlier record.
+    const readAt = (await readExtractionSummary(rootPath, id))?.writtenAt ?? new Date(other.created).toJSON() ?? "";
+    if (!latest || readAt > latest.readAt) latest = { id, name: other.name, readAt };
   }
-  return warnings;
+  if (!latest) return [];
+  const behind = await extractionRecordBehind(rootPath, model.codebaseRoot, latest).catch(() => null);
+  return behind ? [`Warning: ${recordBehindText(behind, `The latest verification record "${latest.name}" for this plan`)}`] : [];
 }
 
 /** The landing summary: what the preview shows, and what a landing does. */
@@ -297,7 +306,8 @@ export function landingSummaryText(
   preExistingErrors: number,
   warnings: string[] = [],
   emptyLine?: string,
-  annotations: Array<{ id: string; elementId: string }> = []
+  annotations: Array<{ id: string; elementId: string }> = [],
+  verified?: Awaited<ReturnType<typeof verifiedWith>>
 ): string {
   const { byOperation, layers } = summarizeChangeset(changeset);
   const counts = Object.entries(byOperation)
@@ -310,6 +320,9 @@ export function landingSummaryText(
     `Intent: ${changeset.description?.trim() || "(no description)"}`,
     emptyLine ? `Changes: ${emptyLine}` : `Changes: ${changeset.changes.length} (${counts})`,
     `Layers: ${layers.join(", ") || "none"}`,
+    ...(verified
+      ? [`Last verify: against ${verified.against} on ${verified.at.slice(0, 10)}: built ${verified.built}, missing ${verified.missing}, unverifiable ${verified.unverifiable}.`]
+      : []),
     ...(annotations.length > 0
       ? [`Annotations: ${annotations.length} staged, landing with the plan in documentation-robotics/annotations/ (${annotations.map((a) => `${a.id} on ${a.elementId}`).join(", ")})`]
       : []),
@@ -430,9 +443,11 @@ async function landingWarnings(target: LandingTarget): Promise<string[]> {
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
+  const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
+    ...unverified,
     ...recordsBehind,
     ...(stillWriting ? [stillWriting] : []),
   ];
@@ -567,7 +582,8 @@ export async function summarizeLanding(target: LandingTarget, toolName: string):
     .catch((error) => ({ annotations: [], problems: [`the staged annotations could not be read: ${getErrorMessage(error)}`] }));
   // A staged annotation that can't be read would not land: the summary says so.
   warnings.push(...stagedRead.problems.map((p) => `Staged annotation not landing: ${p}`));
-  const message = landingSummaryText(changeset, drift, hash, preExistingErrors, warnings, emptyLine, stagedRead.annotations);
+  const verified = await verifiedWith(target.rootPath, changeset.id!);
+  const message = landingSummaryText(changeset, drift, hash, preExistingErrors, warnings, emptyLine, stagedRead.annotations, verified);
   return {
     warnings,
     // The branch is named in the summary (#1422).
@@ -692,6 +708,7 @@ export async function landOne(
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
   }
   const { byOperation, layers } = summarizeChangeset(current);
+  const verified = await verifiedWith(rootPath, changeset.id!);
   if (reloadError) {
     warnings.push(`The changeset landed, but the server's cached model could not be reloaded (${reloadError}); model_reload re-reads it.`);
   }
@@ -721,6 +738,7 @@ export async function landOne(
     name: changeset.name,
     status: "committed",
     intent: changeset.description?.trim() || undefined,
+    ...(verified ? { verifiedWith: verified } : {}),
     changes: current.changes.length,
     byOperation,
     layers,
@@ -932,7 +950,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A plan whose verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
@@ -1008,7 +1026,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
-    "(when, its files, whether git has them): nothing to do. stillWriting says when something writes into it now, " +
+    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing.",

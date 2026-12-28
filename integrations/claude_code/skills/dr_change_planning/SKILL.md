@@ -300,7 +300,13 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `against` to stage them into the plan. Without them the landed model can't tie those elements to the
    code, and the next `codebase_extract` offers their symbols again. It copies exact matches only: confirm
    a `probable` one in the code, then pass its planned id in `ids`. A match marked `builtByAgent` is not
-   copied: confirm it in the code and set `sourceFile` and `sourceSymbol` with `model_update`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself. Its
+   copied either way until you confirm it in the code and pass its planned id in `ids`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself.
+   Copies and `references` are added beside what an element already references. The result also reads every
+   source location of the plan's elements in the current code: one whose file is gone is removed when another
+   of the element's resolves (`replaced`), and the rest it does not find or can't see (outside the codebase
+   root, in a named repository; never removed) are listed under `stale` with why, each with a
+   `model_update` call that removes it: read where the code is now, set that with `references`, then make the
+   call with the plan active. Its
    `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can
    copy one (a product feature extraction can't see, say), with `candidates`, the build's files that name
    it: for each one the build has code for, confirm the file in the code and pass
@@ -321,6 +327,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    no `against` (`sourceFile` alone is fine for a file with no symbol). Don't stage an as-built changeset by hand to
    get a comparison.
 
+   _On record._ `changeset_verify` notes what it compared the plan with, and what it found, in the plan's
+   folder (`last-verify.yaml`): commit that with the plan. The landing reads it. A plan with no verify on
+   record, whose last one failed or found nothing it planned, or that had changes staged after it, still
+   lands when the branch changes code, with a warning that names these steps: verify again after you
+   stage more into the plan.
+
    _Report._ Tell the human what you checked against the diff (the files and changes you read, and how),
    what you added or corrected in the as-built record or the plan, and what you couldn't settle. After
    verify, the plan is what lands (step 8), not the as-built changeset: it is the plan's verification
@@ -328,7 +340,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    or keep it as a record, and discard it only when they agree. To discard it, call `changeset_discard`
    with `confirm: true`. To keep it, leave it staged and commit its directory with the plan's directory on
    the same branch and in the same PR. Landing the plan then moves the record to `recorded` (kept, no longer
-   staged work; there is no tool for it, and discarding stays your explicit move). The record is never
+   staged work; there is no tool for it, and discarding stays your explicit move). A record that names no
+   plan (extracted with no plan active) is tied to the branch's plan when the branch added only one;
+   otherwise the landing names it and the `changeset_verify` call that ties it. The record is never
    landed, so it doesn't reconcile code drift (to reconcile it, see Reconcile below). Until they decide, add
    only the plan's directory when you commit fixes. If an as-built changeset was landed before DR refused
    it, `against: {"base": true, "extracted": true}` compares the plan with the model, with extraction's
