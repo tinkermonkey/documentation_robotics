@@ -83,6 +83,7 @@ the gate's log prints.
 
 ```bash
 npm view @documentation-robotics/cli version   # confirm the publish
+npm view @documentation-robotics/cli dist.shasum   # the one the release gate's "Packed tarball" line logs
 npm install -g @documentation-robotics/cli
 dr --version
 ```

@@ -15,10 +15,13 @@ interface Step {
   run?: string;
   with?: Record<string, unknown>;
   env?: Record<string, string>;
+  if?: string;
+  "continue-on-error"?: unknown;
 }
 interface Job {
   needs?: string[];
   outputs?: Record<string, string>;
+  permissions?: Record<string, string>;
   steps: Step[];
 }
 
@@ -113,18 +116,33 @@ const verify =
 
 describe("release.yml: the CLI release", () => {
   it("publishes the file the gate uploaded, and builds nothing", () => {
-    const runs = release.steps.map((step) => step.run ?? "").join("\n");
-    expect(runs).not.toMatch(/npm (ci|run|pack)\b|npm install(?! -g npm@)/);
+    // Every step of the release job, by name: one that builds or packs can't be added unnoticed.
+    expect(release.steps.map((step) => step.name)).toEqual([
+      "Setup Node.js",
+      "Update npm",
+      "Extract version",
+      "Download the tested package",
+      "Verify it is the package the release gate tested",
+      "Publish to npm via Trusted Publisher",
+      "Create Release"
+    ]);
     expect(
       release.steps.some((step) => step.uses?.startsWith("actions/checkout@"))
     ).toBe(false);
-    expect(runs).toContain(
+    const publish =
+      release.steps[indexOf(release, "Publish to npm via Trusted Publisher")];
+    expect(publish.run).toBe(
       'npm publish "./package/$TARBALL" --provenance --access public'
     );
+    expect(publish.env?.TARBALL).toBe("${{ needs.test-cli.outputs.tarball }}");
+    expect(release.permissions?.["id-token"]).toBe("write");
 
     const upload = gate.steps[indexOf(gate, "Upload the tested package")];
     const fetch =
       release.steps[indexOf(release, "Download the tested package")];
+    expect(upload.with?.path).toBe(
+      "${{ runner.temp }}/package/${{ steps.package.outputs.tarball }}"
+    );
     expect(fetch.with?.name).toBe(upload.with?.name);
     expect(fetch.with?.path).toBe("package");
     expect(release.needs).toContain("test-cli");
@@ -146,6 +164,17 @@ describe("release.yml: the CLI release", () => {
       "Upload the tested package"
     ].map((name) => indexOf(gate, name));
     expect(order).toEqual([...order].sort((a, b) => a - b));
+
+    const install = gate.steps[order[1]];
+    expect(install.env?.TARBALL).toBe("${{ steps.package.outputs.tarball }}");
+    expect(install.run).toContain('"$RUNNER_TEMP/package/$TARBALL"');
+    expect(install.run).not.toMatch(/^\s*[^#\n]*npm pack/m);
+
+    // A step that may fail, or be skipped, stops nothing.
+    for (const step of [...gate.steps, ...release.steps]) {
+      expect(step["continue-on-error"], step.name).toBeUndefined();
+      expect(step.if, step.name).toBeUndefined();
+    }
   });
 
   it("checks the checksum before it publishes", () => {

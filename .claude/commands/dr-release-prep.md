@@ -241,7 +241,8 @@ git push origin cli-v<cli-version>     # test gate, then npm publish of the gate
 Then:
 
 - Watch the run: `gh run list --workflow release.yml -L 2`.
-- Confirm the publish: `npm view @documentation-robotics/cli version`.
+- Confirm the publish: `npm view @documentation-robotics/cli version`. Its
+  `npm view @documentation-robotics/cli dist.shasum` is the one the gate's "Packed tarball" line logs.
 - Plugin users get the new plugin version with `claude plugin marketplace update documentation-robotics`,
   then `claude plugin update dr@documentation-robotics`.
 
