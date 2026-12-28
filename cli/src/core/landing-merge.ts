@@ -325,18 +325,11 @@ export function landingMerges(
     .map((change, index) => ({ change, index }))
     .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index));
   for (const { change } of ordered) {
-    if (change.type === "add" || change.type === "delete") {
-      if (change.type === "add") {
-        // An add the base already has is skipped when it lands (`already-in-base`), so a later update
-        // merges against the base's element; an add of a new element has nothing to merge against.
-        const key = `${change.layerName}\u0000${change.elementId}`;
-        if (baseElement(change.layerName, change.elementId)) current.delete(key);
-        else current.set(key, undefined);
-      }
-      continue;
-    }
-    if (change.type !== "update" || !change.after) continue;
     const key = `${change.layerName}\u0000${change.elementId}`;
+    // An add of an element that is there is skipped when it lands (`already-in-base`), so a later update
+    // merges against the one there. After a delete, or an add of a new element, there is none to merge against.
+    if (change.type === "delete") current.set(key, undefined);
+    if (change.type !== "update" || !change.after) continue;
     const now = current.has(key) ? current.get(key) : baseElement(change.layerName, change.elementId);
     if (!now) {
       current.set(key, undefined);
@@ -437,6 +430,9 @@ export function mergedFields(merge: LandingMerge): MergedFields {
   return { element: merge.elementId, landedFromPlan: merge.plan, keptFromBase: merge.base, ...(merge.kept ? { kept: merge.kept } : {}) };
 }
 
+/** The fields besides attributes that `model_update` and `dr update` set. */
+const SENDABLE = new Set(["name", "description", "type", SOURCE_REFERENCE]);
+
 /**
  * How to land the value the plan holds for a field that stays the base's (#2732): said with the fields a
  * landing keeps, since a value the plan set back to the one it first found can't be told from one it
@@ -445,9 +441,18 @@ export function mergedFields(merge: LandingMerge): MergedFields {
 export function keptHint(merges: ReadonlyArray<FieldMerge>, when: "before" | "after"): string | null {
   const fields = [...new Set(merges.flatMap((merge) => merge.base))].sort();
   if (fields.length === 0) return null;
+  const sendable = fields.filter((field) => field.startsWith(ATTRIBUTE_PREFIX) || SENDABLE.has(field));
+  const ways = [
+    sendable.length > 0 && "To land the plan's, send the field with that value (model_update; dr update) in this changeset before it lands.",
+    fields.includes(SOURCE_REFERENCE) &&
+      "Send a source reference exactly as the plan holds it, sourceSymbol and sourceProvenance included, or send it twice: a value " +
+        "that is neither the plan's nor the base's is refused at the landing the first time.",
+    fields.includes("accepted_gaps") && "Accepted gaps are set with gap_accept and gap_reopen.",
+    fields.some((field) => !sendable.includes(field) && field !== "accepted_gaps") &&
+      `No call sets ${fieldList(fields.filter((field) => !sendable.includes(field) && field !== "accepted_gaps"))} on its own.`,
+  ].filter(Boolean);
   return when === "before"
-    ? `The plan holds the value it first found for ${fieldList(fields)}, so the base's newer one stays. To land the plan's, send the field ` +
-        "with that value (model_update; dr update) in this changeset before it lands."
+    ? `The plan holds the value it first found for ${fieldList(fields)}, so the base's newer one stays. ${ways.join(" ")}`
     : `The base's newer value stayed for ${fieldList(fields)}, where the plan held the value it first found (kept gives both). ` +
         "If the plan's should stand, change the field in a new changeset.";
 }

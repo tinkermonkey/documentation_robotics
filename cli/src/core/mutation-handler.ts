@@ -21,7 +21,7 @@ import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
 import { rebaseRestated, type RebasedField } from "./landing-merge.js";
-import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
+import { foldIntoSnapshot, foldStacked } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
 
@@ -134,9 +134,9 @@ export class MutationHandler {
     if (!changeset || changeset.status !== "staged") return [];
     const updates = this.stagedUpdatesToFoldInto(changeset, element);
     if (updates.length === 0) return [];
-    const earlier = updates[updates.length - 1].after!;
+    const { before, after: earlier } = foldStacked(updates.map((c) => ({ before: c.before!, after: c.after! })));
     const sent = element.toJSON() as unknown as Record<string, unknown>;
-    return (await this.rebase(changeset, updates[0].before!, earlier, { before: sent, after: sent }, restated)).rebased.map(({ field }) => field);
+    return (await this.rebase(changeset, before, earlier, { before: sent, after: sent }, restated)).rebased.map(({ field }) => field);
   }
 
   /** `before` with the fields this call decided against the base set to the base's (rebaseRestated). */
@@ -329,13 +329,14 @@ export class MutationHandler {
     call: { before: Record<string, unknown>; after: Record<string, unknown> },
     restated?: (field: string) => boolean
   ): Promise<void> {
-    const { elementId, before: found } = stacked[0];
+    const { elementId } = stacked[0];
+    const earlier = foldStacked(stacked.map((c) => ({ before: c.before!, after: c.after! })));
     const folded = (await this.stagingManager.load(changeset.id))?.changes.find(
       (c) => c.type === "update" && c.elementId === elementId
     ) as StagedChange | undefined;
     if (!folded?.before || !folded.after) return;
-    const { before, rebased } = await this.rebase(changeset, found!, stacked[stacked.length - 1].after!, call, restated);
-    if (before === found) return;
+    const { before, rebased } = await this.rebase(changeset, earlier.before, earlier.after, call, restated);
+    if (before === earlier.before) return;
     const { sequenceNumber: _sequence, ...change } = folded;
     await this.stagingManager.restage(changeset.id, elementId, { ...change, before, timestamp: new Date().toISOString() });
     this.rebasedFields = rebased;

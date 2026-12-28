@@ -2002,6 +2002,9 @@ async function validateAdds(
 /** The element as the changeset currently has it, in the on-disk shape. */
 async function currentSnapshot(model: Model, graph: ChangesetGraph, changeset: Changeset, id: string, layer: string) {
   const element = graph.getElement(id);
+  const record = element?.status === "updated" ? graph.getRecord(id) : undefined;
+  // What the plan's cards were compared with: the base's newer value for a field the changeset never changed (#2732).
+  if (record) return { snapshot: structuredClone(record), stagedAdd: undefined };
   if (element && element.status !== "unchanged") {
     const changes = (changeset.changes as StagedChange[]).filter(
       (c) => (c.type === "add" || c.type === "update") && c.after && graph.resolve(c.elementId) === id

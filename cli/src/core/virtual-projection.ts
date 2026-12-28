@@ -145,79 +145,19 @@ export class VirtualProjectionEngine {
   }
 
   /**
-   * Project a single element by applying staged changes to it.
-   * Merges the element's base state with staged changes to compute its projected state.
+   * One element as the changeset leaves it: read from its layer's projection, so both agree.
    *
-   * @param baseModel - The base model to project from
-   * @param changesetId - ID of the changeset containing staged changes
-   * @param elementId - ID of the element to project
-   * @returns Projected element with staged changes applied, or null if element is deleted
+   * @returns The projected element, or null when the changeset deletes it or nothing has it
    * @throws Error if changeset not found
-   *
-   * @remarks
-   * If multiple changes exist for the element, the last change determines final state.
-   * For 'delete' operations, returns null.
-   * For 'add' operations without base element, creates new element from staged data.
-   * For 'update' operations, merges staged changes with base element attributes.
    */
-  async projectElement(
-    baseModel: Model,
-    changesetId: string,
-    elementId: string
-  ): Promise<Element | null> {
+  async projectElement(baseModel: Model, changesetId: string, elementId: string): Promise<Element | null> {
     const changeset = await this.stagingAreaManager.load(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
-
-    // Find all changes for this element across all layers
-    const elementChanges = changeset.changes.filter(
-      (c: Change) => c.elementId === elementId
-    ) as StagedChange[];
-
-    if (elementChanges.length === 0) {
-      // No changes, return base element if it exists
-      return baseModel.getElementById(elementId) || null;
-    }
-
-    // Get the last change to determine the element's final state
-    const lastChange = elementChanges[elementChanges.length - 1];
-
-    if (lastChange.type === "delete") {
-      return null;
-    }
-
-    // For add or update, construct the projected element
-    const baseElement = baseModel.getElementById(elementId);
-    const projectedData = lastChange.after || {};
-
-    if (baseElement) {
-      return updatedElement(baseElement, { before: lastChange.type === "update" ? lastChange.before : undefined, after: projectedData });
-    } else if (lastChange.type === "add") {
-      // New element being added
-      return new ElementClass({
-        id: (lastChange.after?.id as string) || elementId,
-        path: (lastChange.after?.path as string) || elementId,
-        spec_node_id: (lastChange.after?.spec_node_id as string) || "",
-        type: (projectedData.type as string) || "unknown",
-        layer_id: lastChange.layerName,
-        name: (projectedData.name as string) || elementId,
-        description: (projectedData.description as string) || "",
-        attributes: (typeof projectedData.attributes === "object"
-          ? projectedData.attributes
-          : {}) as Record<string, unknown>,
-        references: Array.isArray(projectedData.references) ? projectedData.references : [],
-        relationships: Array.isArray(projectedData.relationships)
-          ? projectedData.relationships
-          : [],
-        source_reference: stagedSourceReference(projectedData),
-        accepted_gaps: stagedAcceptedGaps(projectedData, undefined),
-        metadata: projectedData.metadata as ElementMetadata | undefined,
-        layer: lastChange.layerName,
-      });
-    }
-
-    return null;
+    const layerName = changeset.changes.find((c: Change) => c.elementId === elementId)?.layerName;
+    if (!layerName) return baseModel.getElementById(elementId) || null;
+    return (await this.projectLayer(baseModel, changesetId, layerName)).getElement(elementId) ?? null;
   }
 
   /**
@@ -314,7 +254,8 @@ export class VirtualProjectionEngine {
     for (const change of layerChanges) {
       switch (change.type) {
         case "add":
-          if (change.after) {
+          // An element already there stands: the landing skips the add (`already-in-base`).
+          if (change.after && !projectedLayer.getElement((change.after.path as string) || change.elementId)) {
             const newElement = new ElementClass({
               id: (change.after.id as string) || change.elementId,
               path: (change.after.path as string) || change.elementId,

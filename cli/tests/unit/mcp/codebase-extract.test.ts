@@ -6150,6 +6150,36 @@ describe("codebase_extract: a read with no changeset names the other records (#2
   }, SLOW);
 });
 
+describe("codebase_extract: a base edit after the changeset first updated the element (#2732)", () => {
+  it("stages the code's value over the base's once, and finds nothing left to update on the next run", async () => {
+    await indexed();
+    await addToBase({
+      layer: "api",
+      type: "operation",
+      name: "Show Owner",
+      attributes: { operationId: "show-owner", summary: "Show an owner", tags: "owners", http_path: "/owners/{ownerId}" },
+      sourceFile: CONTROLLER_FILE,
+      sourceSymbol: "GET /owners/{ownerId}",
+      sourceProvenance: "extracted",
+    });
+    const handler = createCodebaseExtractHandler(harness().deps);
+    const run = async () => {
+      clearModelCache();
+      return ok(await handler({ changeset: "as-built", rootPath }));
+    };
+    await run();
+
+    for (const [file, text] of Object.entries(await baseModelFiles())) {
+      if (text.includes("http_path: ")) writeFileSync(file, text.replace(/http_path: .*/, "http_path: /wrong"));
+    }
+    expect((await run()).staged.updated.items).toEqual([{ id: "api.operation.show-owner", fields: ["attributes.http_path"] }]);
+    clearModelCache();
+    const shown = (await (await Model.load(rootPath)).getLayer("api"))!.getElement("api.operation.show-owner")!;
+    expect(shown.attributes.http_path).toBe("/owners/{ownerId}");
+    expect((await run()).staged.updated).toBeUndefined();
+  }, 120_000);
+});
+
 describe("extendsReconcileRun: a since inside a reconcile's range extends it (#2525)", () => {
   it("takes a commit from where the run started up to the head it read, and nothing else", () => {
     const dir = join(tmpdir(), `dr-extends-${Date.now()}-${Math.random().toString(36).slice(2)}`);

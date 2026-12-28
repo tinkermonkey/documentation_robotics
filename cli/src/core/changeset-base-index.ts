@@ -219,13 +219,18 @@ async function readMerges(
   changeset: Changeset,
   graph: ChangesetGraph,
   elements: ChangesetDrift["overlapping"]["elements"],
+  flag: (id: string) => void,
   warnings: string[]
 ): Promise<void> {
-  const changed = elements.filter((entry) => entry.reason === "changed-in-base");
-  if (changed.length === 0) return;
   try {
     const merges = await readLandingMerges(model, changeset);
-    for (const entry of changed) {
+    // The content hash leaves out accepted gaps and references: an element the base edited only there is
+    // an overlap too, since the landing merges it.
+    for (const merge of merges) {
+      const id = graph.resolve(merge.elementId);
+      if (merge.base.length + merge.conflicts.length > 0 && !graph.dependencyElementIds.has(id)) flag(id);
+    }
+    for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
       if (mine.length === 0) continue;
       // A delete (or an add) of the element beside its updates is not a field merge: the delete
@@ -236,7 +241,8 @@ async function readMerges(
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
         conflicts: [...new Set(mine.flatMap((m) => m.conflicts))].sort(),
-        ...(mine.some((m) => m.kept) ? { kept: mine.flatMap((m) => m.kept ?? []) } : {}),
+        // One entry a field, the last update's: stacked updates may each have kept it.
+        ...(mine.some((m) => m.kept) ? { kept: [...new Map(mine.flatMap((m) => m.kept ?? []).map((k) => [k.field, k])).values()] } : {}),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
@@ -851,7 +857,7 @@ export async function describeDrift(
     };
   }
 
-  await readMerges(model, changeset, graph, overlapping.elements, warnings);
+  await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings);
 
   const baseChanged =
     !!baseChanges &&

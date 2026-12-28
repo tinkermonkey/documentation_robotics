@@ -5958,9 +5958,8 @@ paths:
                               - base
                               - plan
                           description:
-                            Each field that stays the base's, with both values. To land the
-                            plan's, send the field again in the changeset before
-                            it is committed
+                            Each field that stays the base's, with both values. If the plan's
+                            should stand, change the field in a new changeset
                       required:
                         - element
                         - landedFromPlan
@@ -6380,9 +6379,8 @@ paths:
                               - base
                               - plan
                           description:
-                            Each field that stays the base's, with both values. To land the
-                            plan's, send the field again in the changeset before
-                            it is committed
+                            Each field that stays the base's, with both values. If the plan's
+                            should stand, change the field in a new changeset
                       required:
                         - element
                         - landedFromPlan

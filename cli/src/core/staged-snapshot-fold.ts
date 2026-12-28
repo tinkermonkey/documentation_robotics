@@ -2,6 +2,7 @@
 // MutationHandler (a repeat update, an update of an add) and the staged-changeset storage (#2053, #2238).
 
 import { fieldsOf, sameField, takeFields } from "./landing-merge.js";
+import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
 
@@ -37,22 +38,45 @@ export function foldIntoSnapshot(earlierAfter: Snapshot, before: Snapshot | unde
   return folded;
 }
 
+/** A staged update's two snapshots. */
+interface Update {
+  before: Snapshot;
+  after: Snapshot;
+}
+
 /**
  * Folds a later update of an element into the one already staged. `before` stays the staged one's, with
- * one exception (#2732): a field the update sets to the value the plan first found, over a value that is
- * neither that one nor the plan's (so a newer one the update saw in the base), is a change from the value
- * it saw. Left as it was, the plan would read as never having changed the field and the landing would
- * keep the base's.
+ * one exception (#2732): a field the update sets to the value the plan first found, while the base has
+ * another, is a change from the base's value. Left as it was, the plan would read as never having changed
+ * the field and the landing would keep the base's.
+ *
+ * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
+ * that is not the plan's own can only have come from the base.
  */
-export function foldUpdate(
-  staged: { before: Snapshot; after: Snapshot },
-  update: { before: Snapshot; after: Snapshot }
-): { before: Snapshot; after: Snapshot } {
+export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Update {
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
+  const now = base && fieldsOf(base);
   const decided = [...new Set([...seen.keys(), ...left.keys()])].filter((field) => {
     const [was, value, over] = [found.get(field), left.get(field), seen.get(field)];
-    return !sameField(over, value) && sameField(value, was) && !sameField(over, planned.get(field));
+    if (sameField(over, value) || !sameField(value, was)) return false;
+    return now ? !sameField(now.get(field), was) : !sameField(over, planned.get(field));
   });
-  return { before: decided.length > 0 ? takeFields(staged.before, seen, decided) : staged.before, after };
+  return { before: decided.length > 0 ? takeFields(staged.before, now ?? seen, decided) : staged.before, after };
+}
+
+/**
+ * Several updates of one element, as an older version stacked them, as the one update they amount to:
+ * each folded into the ones before it, so a value a later one only saw in the base is not taken for the
+ * plan's. A snapshot that says nothing about the source reference changes nothing about it (#2335).
+ */
+export function foldStacked(updates: ReadonlyArray<Update>): Update {
+  const [first, ...rest] = updates;
+  return rest.reduce<Update>((folded, { before, after }) => {
+    const [was, is] = [readStagedSourceReference(before), readStagedSourceReference(after)];
+    const [from, to] = [{ ...before }, { ...after }];
+    setStagedSourceReference(from, was.value);
+    setStagedSourceReference(to, is.present ? is.value : was.value);
+    return foldUpdate(folded, { before: from, after: to });
+  }, { before: first.before, after: first.after });
 }

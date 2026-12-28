@@ -307,6 +307,11 @@ export class ChangesetGraph {
     return this.elements.get(this.resolve(id));
   }
 
+  /** An element's stored record as the changeset leaves it (the shape of its `toJSON`). */
+  getRecord(id: string): Record<string, unknown> | undefined {
+    return this.records.get(this.resolve(id));
+  }
+
   /** Every relationship in the projection, including the ones the changeset deletes. */
   relationships(): GraphRelationship[] {
     return [...this.relationshipsByKey.values()];

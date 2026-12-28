@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type BaseElement } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { branchChangesets } from "./branch-changes.js";
@@ -706,7 +706,7 @@ export class StagingAreaManager {
       timestamp: change.timestamp || new Date().toISOString(),
     };
 
-    await this.storage.addChange(changesetId, stagedChange);
+    await this.storage.addChange(changesetId, stagedChange, await this.landingBase(changeset, [change]));
 
     // A model held across calls (the MCP server's) lists its layers from what was staged when it
     // loaded: tell it about an element change in a layer it may not have, so lookups find it.
@@ -717,6 +717,19 @@ export class StagingAreaManager {
     // Invalidate projection cache for this layer
     const engine = await this.getProjectionEngine();
     engine.invalidateOnStage(changesetId, change.layerName);
+  }
+
+  /**
+   * The elements these updates are of, as the landing will meet them (the base, with the changesets this
+   * one depends on landed), for the storage to fold a repeat update by (#2732).
+   */
+  private async landingBase(changeset: Changeset, changes: ReadonlyArray<Omit<StagedChange, "sequenceNumber">>): Promise<BaseElement | undefined> {
+    const names = new Set(changes.filter((c) => c.type === "update").map((c) => c.layerName));
+    if (names.size === 0 || typeof this.model?.getBaseLayer !== "function") return undefined;
+    const engine = await this.getProjectionEngine();
+    const layers = new Map<string, Awaited<ReturnType<typeof engine.projectDependencies>>>();
+    for (const name of names) layers.set(name, await engine.projectDependencies(this.model, changeset, name));
+    return ({ layerName, elementId }) => layers.get(layerName)?.getElement(elementId)?.toJSON() as unknown as Record<string, unknown> | undefined;
   }
 
   /**
@@ -745,7 +758,8 @@ export class StagingAreaManager {
       changesetId,
       changes.map((change) => ({ ...change, timestamp: change.timestamp || now })),
       rewrites.map((r) => ({ elementId: r.elementId, change: { ...r.change, timestamp: r.change.timestamp || now } })),
-      removals
+      removals,
+      await this.landingBase(changeset, changes)
     );
     const engine = await this.getProjectionEngine();
     if (removals.length > 0) await engine.invalidateOnUnstage(changesetId);

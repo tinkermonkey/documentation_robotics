@@ -14,6 +14,8 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { VirtualProjectionEngine } from "../../../src/core/virtual-projection.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 
@@ -248,5 +250,123 @@ describe("a changeset an older version staged (#2732)", () => {
     const result = await landsAsShown();
     expect(result.description).toBe("original");
     expect("documentation" in result.attributes).toBe(false);
+  });
+});
+
+async function plan() {
+  return (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === "plan")!;
+}
+
+async function rewritePlan(edit: (changes: any[]) => void): Promise<void> {
+  const staged = await plan();
+  edit(staged.changes);
+  await new StagedChangesetStorage(rootPath).save(staged);
+  clearModelCache();
+}
+
+/** Stacks a second update of the element on the plan's, as an older version did. */
+async function stackUpdate(seen: Record<string, unknown>, set: Record<string, unknown>): Promise<void> {
+  await rewritePlan((changes) => {
+    const first = changes.find((c) => c.type === "update");
+    const before = structuredClone(first.after);
+    Object.assign(before.attributes, seen);
+    changes.push({ ...structuredClone(first), before, after: { ...structuredClone(before), ...set }, sequenceNumber: first.sequenceNumber + 1 });
+  });
+}
+
+describe("updates an older version stacked (#2732)", () => {
+  it("land the base's newer value for a field a later one only saw, also after an unrelated update", async () => {
+    await start({ description: "original" });
+    await stackUpdate({ documentation: "base v1" }, { name: "Renamed" });
+    await baseEdits({ attributePatch: { documentation: "base v2" } });
+
+    expect((await view()).attributes.documentation).toBe("base v2");
+    await ok("model_update", { id: THING, description: "unrelated" });
+    const after = await landsAsShown();
+    expect(after).toMatchObject({ name: "Renamed", description: "unrelated", attributes: { documentation: "base v2", status: "developing" } });
+  });
+
+  it("read the same as one element and as part of its layer", async () => {
+    await start({ description: "original" });
+    await stackUpdate({}, { name: "Renamed" });
+    await ok("changeset_deactivate");
+    const element = await new VirtualProjectionEngine(rootPath).projectElement(await Model.load(rootPath), (await plan()).id!, THING);
+    expect(element!.name).toBe("Renamed");
+    expect(element!.attributes.status).toBe("developing");
+  });
+});
+
+describe("an update staged by another tool than model_update (#2732)", () => {
+  /** Stages `priority: high`, the value the plan first found, straight on the staging area. */
+  async function stageHigh(): Promise<void> {
+    const model = await Model.load(rootPath);
+    const before = (await model.getLayer("product"))!.getElement(THING)!.toJSON() as any;
+    await new StagingAreaManager(rootPath, model).stage((await plan()).id!, {
+      type: "update",
+      elementId: THING,
+      layerName: "product",
+      before,
+      after: { ...before, attributes: { ...before.attributes, priority: "high" } },
+      timestamp: new Date().toISOString(),
+    });
+    clearModelCache();
+  }
+
+  for (const base of ["low", "medium"]) {
+    it(`lands a value set back over the plan's own, with the base at ${base}`, async () => {
+      await start({ description: "original" });
+      await ok("model_update", { id: THING, attributePatch: { priority: "low" } });
+      await baseEdits({ attributePatch: { priority: base } });
+      await stageHigh();
+      expect((await landsAsShown()).attributes.priority).toBe("high");
+    });
+  }
+});
+
+describe("an element the plan adds and updates (#2732)", () => {
+  const thing = { layer: "product", type: "feature", name: "thing", attributes: { priority: "high", status: "planned" } };
+
+  it("shows the base's element when the base gained it first, since the landing skips the add", async () => {
+    await ok("changeset_create", { name: "plan", description: "The plan" });
+    await ok("model_add", { ...thing, description: "the plan's" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "other", description: "The base moves" });
+    await ok("model_add", { ...thing, description: "the base's" });
+    await ok("changeset_commit", { changeset: "other" });
+    await ok("changeset_activate", { changeset: "plan" });
+    expect((await view()).description).toBe("the base's");
+    await landsAsShown();
+  });
+
+  it("lands an update of an element the plan deletes and adds again", async () => {
+    await start({ description: "original" });
+    await rewritePlan((changes) => changes.splice(0));
+    await ok("model_delete", { id: THING });
+    await ok("model_add", { ...thing, description: "recreated" });
+    await ok("model_update", { id: THING, description: "recreated, revised" });
+    expect((await landsAsShown()).description).toBe("recreated, revised");
+  });
+});
+
+describe("what the preview says about a field that stays the base's (#2732)", () => {
+  it("names accepted gaps the base gained, and how they are set", async () => {
+    await start({ description: "original" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "other", description: "The base moves" });
+    await ok("gap_accept", { element: THING, direction: "outgoing", predicate: "serves", otherType: "product.persona", reason: "Not needed" });
+    await ok("changeset_commit", { changeset: "other" });
+    await ok("changeset_activate", { changeset: "plan" });
+    const preview = JSON.stringify(await ok("changeset_commit_preview", { changeset: "plan" }));
+    expect(preview).not.toContain("Drift: none");
+    expect(preview).toContain("'accepted_gaps' stays");
+    expect(preview).toContain("gap_accept");
+  });
+
+  it("says how to land the plan's source reference, and doing so lands it", async () => {
+    await start({ description: "original", sourceFile: "src/a.ts", sourceProvenance: "extracted" });
+    await baseEdits({ sourceFile: "src/b.ts", sourceProvenance: "manual" });
+    expect(JSON.stringify(await ok("changeset_commit_preview", { changeset: "plan" }))).toContain("sourceProvenance included");
+    await ok("model_update", { id: THING, sourceFile: "src/a.ts", sourceProvenance: "extracted" });
+    expect((await landsAsShown()).files).toEqual(["src/a.ts"]);
   });
 });
