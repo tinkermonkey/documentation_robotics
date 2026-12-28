@@ -470,7 +470,7 @@ drifted changeset. `sections` (`checkout`, `model`, `spec`, `server`, `changeset
 says compact, with `project` and `nextStep`; `sectionsLeftOut` names the rest. These are defaults,
 not cut-offs. `project_status` with `list` returns any list in full: `stagedChangesets`,
 `changedSourceFiles`, `uncommittedSourceFiles`, `unreferencedFiles`, `landedSince`,
-`changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans` or `siblingPlansNotRead`,
+`changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans`, `siblingPlansNotRead` or `recordedNotInModel`,
 paged by bytes: a page holds as many entries as fit 15 KB unless `limit` says otherwise (no upper bound), and
 `offset` reads on. The answer is `items` and `page: {total, returned, offset, nextOffset}`, the shape every
 paged dr tool uses, with `nextOffset` absent on the last page, and `more` naming the exact call for the next
@@ -576,7 +576,19 @@ says how to ask for the other.
   the files its landing merge brought in, while unchanged since that merge or since the code the
   record read, and the commits up to that merge for those files. They are listed in
   `coveredByVerifiedPlans`, `changedAfterRead` and `rangeOnly` marking the ones for the agent to
-  check (the decision "what counts as reconciled", #2447; the CI check counts the same way). An
+  check (the decision "what counts as reconciled", #2447; the CI check counts the same way). A plan
+  gets no credit for a file on which its as-built record adds an element that never reached the
+  model while the element's symbol is still in the file (#2623); the commits its landing reconciled
+  stay out of the count. An element reached the model when the model has it, when a commit since
+  the baseline took it out again (a merge that lost it did not), or when the model has another
+  element for the same file and symbol, new there since the baseline, that the record doesn't add there too.
+  `recordedNotInModel` counts those elements and the files that count for them (`filesNotCredited`),
+  and `list: "recordedNotInModel"` names each with its file, plan and record; `symbolNotFound` marks
+  one whose symbol the file's text no longer has, which is listed and holds nothing back, as does one git could not trace in time (`historyNotRead`). Read them
+  in the code and land the ones that are elements in a new plan; the rest stay listed until the next
+  reconcile. Before a plan lands, `changeset_unstage` takes an element you decide against
+  out of its as-built record. A `package.json` or `plugin.json` change that only moves `version` is
+  not drift (`versionOnly`, #2624). An
   as-built landing that isn't committed yet shows as `uncommittedReconciliation`, and
   drift counts from it once `documentation-robotics/` is committed. A model with no stamp (from
   before this rule, or grown plan by plan) keeps the earlier rule: the last commit to
