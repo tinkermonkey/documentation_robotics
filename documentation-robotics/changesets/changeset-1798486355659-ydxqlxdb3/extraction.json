@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798486355659-ydxqlxdb3",
   "changesetName": "as-built-upgrades-rewrite-only-what-they-should",
-  "gitHead": "2a85ea4a99f1bf55394805771543d2ceffa276f5",
+  "gitHead": "343bab0bff9679b40d94bdb7c216e0102b2ecde3",
   "since": "origin/main",
   "base": "e98cd981f3e49e49e8c29cf4718b67b8110a2bc1",
   "layers": null,
-  "writtenAt": "2026-12-28T20:10:22.523Z",
+  "writtenAt": "2026-12-28T20:35:25.331Z",
   "staged": [
     {
       "id": "application.applicationfunction.print-interface-changes",
@@ -196,6 +196,42 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-show-where-dr-spec-is-a-symbolic-link-which-100df8ab",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -206,6 +242,7 @@
     "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2"
   ],
   "suggestedLinks": [
+    "application.applicationfunction.tier1commands::depends-on::application.applicationfunction.get-error-message",
     "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.install-spec-reference"
   ],
   "suggestedDeletes": []
