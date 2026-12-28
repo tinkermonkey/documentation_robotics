@@ -61,7 +61,7 @@ import {
 import { readSession } from "../analyzers/session-state.js";
 import { dotDrIgnoreWarnings, ensureDotDrIgnored } from "../core/dot-dr-ignore.js";
 import { Model } from "../core/model.js";
-import { CLIError, ErrorCategory, ModelNotFoundError } from "../utils/errors.js";
+import { CLIError, ErrorCategory, getErrorMessage, ModelNotFoundError } from "../utils/errors.js";
 import { findProjectRoot } from "../utils/project-paths.js";
 
 /** The analyzer Tier 1 is configured for: `--name`, else the active one, else `cbm`. */
@@ -205,8 +205,20 @@ Examples:
         }
 
         // .dr/ out of git first: the file may hold keys.
-        const ignore = await ensureDotDrIgnored(projectRoot);
-        const notIgnored = ignore.gitChecked ? !ignore.ignored : ignore.negated;
+        let ignore: Awaited<ReturnType<typeof ensureDotDrIgnored>> | undefined;
+        try {
+          ignore = await ensureDotDrIgnored(projectRoot);
+        } catch (error) {
+          if (!options.useEnv) {
+            throw new CLIError(`Could not check that .dr/ is git-ignored, so keys won't be written to tier1.json: ${getErrorMessage(error)}`, ErrorCategory.USER, [
+              "Fix what git says, then run it again",
+              "Or pass --use-env to keep the keys in the environment",
+            ]);
+          }
+          console.log(ansis.yellow(`  Could not check that .dr/ is git-ignored: ${getErrorMessage(error)}`));
+        }
+        // Unchecked counts as not ignored: no key is written
+        const notIgnored = ignore ? (ignore.gitChecked ? !ignore.ignored : ignore.negated) : true;
         const interactive = !options.useEnv && process.stdin.isTTY === true && process.stdout.isTTY === true;
         if (notIgnored && interactive) {
           const rule = deciding(projectRoot, paths.configRelative);
@@ -255,8 +267,8 @@ Examples:
           console.log(`  Upstreams allowed to receive card text: ${upstreams.join(", ")} (no fallbacks, data_collection "deny"${options.zdr ? ", zero data retention" : ""}).`);
           console.log(ansis.yellow(`  ${OPENROUTER_ALPHA_NOTICE} If it does, Tier 1 stops with a clear reason and extraction goes on with Tier 0.`));
         }
-        if (ignore.added) console.log(`  Added /.dr/ to ${ignore.path}: commit it with your code.`);
-        for (const w of dotDrIgnoreWarnings(ignore)) console.log(ansis.yellow(`  ${w}`));
+        if (ignore?.added) console.log(`  Added /.dr/ to ${ignore.path}: commit it with your code.`);
+        for (const w of ignore ? dotDrIgnoreWarnings(ignore) : []) console.log(ansis.yellow(`  ${w}`));
 
         const env = process.env;
         const resolved = await resolveTier1(projectRoot, name, { codebaseRoot, env });

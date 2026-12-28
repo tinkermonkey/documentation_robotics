@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798486355659-ydxqlxdb3",
+  "changesetName": "as-built-upgrades-rewrite-only-what-they-should",
+  "gitHead": "1f447d57a7799327d7bffedf46ac42879d182044",
+  "since": "origin/main",
+  "base": "63ee4ceb22fd2684fd8b03dcbf8db8053168a5b5",
+  "layers": null,
+  "writtenAt": "2026-12-28T21:59:39.786Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.print-interface-changes",
+      "file": "cli/src/commands/upgrade.ts",
+      "symbol": "printInterfaceChanges",
+      "name": "printInterfaceChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-tracked-dot-dr-files",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitTrackedDotDrFiles",
+      "name": "gitTrackedDotDrFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.interface-change-line",
+      "file": "cli/src/core/migration-registry.ts",
+      "symbol": "interfaceChangeLine",
+      "name": "interfaceChangeLine",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.spec-reference-lines",
+      "file": "cli/src/core/upgrade-outside-model.ts",
+      "symbol": "specReferenceLines",
+      "name": "specReferenceLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.spec-reference-writes",
+      "file": "cli/src/utils/spec-installer.ts",
+      "symbol": "specReferenceWrites",
+      "name": "specReferenceWrites",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-the-files-before-writing-with-and-without-model-only-and-5b82dfd9",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > names the files before writing, with and without --model-only, and git shows those",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > names the files before writing, with and without --model-only, and git shows those",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-the-reference-is-not-committed-where-git-tracks-nothing-a6b2ec18",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > says the reference is not committed where git tracks nothing under .dr/",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > says the reference is not committed where git tracks nothing under .dr/",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-where-git-tracks-dr-2445-names-the-files-in-the-preview-and-the-apply-and-git-shows-7e47d14b",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "project_upgrade where git tracks .dr/ (#2445) > names the files in the preview and the apply, and git shows those",
+      "name": "project_upgrade where git tracks .dr/ (#2445) > names the files in the preview and the apply, and git shows those",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-changes-nothing-on-a-plain-http-interface-with-no-interface-type-and-lists-it-for-268fda95",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > changes nothing on a plain HTTP interface with no interfaceType, and lists it for review (#2453)",
+      "name": "migrateInterface > changes nothing on a plain HTTP interface with no interfaceType, and lists it for review (#2453)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-writes-rest-and-https-as-http-and-leaves-interface-type-empty-for-review-2453",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > writes REST and HTTPS as HTTP and leaves interfaceType empty, for review (#2453)",
+      "name": "migrateInterface > writes REST and HTTPS as HTTP and leaves interfaceType empty, for review (#2453)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.spec-reference-writes",
+      "file": "cli/src/utils/spec-installer.ts",
+      "symbol": "SpecReferenceWrites",
+      "name": "SpecReferenceWrites",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-maps-a-rest-or-https-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-9f8b8d08",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > maps a REST or HTTPS interface to MCP, GraphQL or gRPC where its name or description plainly says so, and types neither from the words",
+      "name": "migrateInterface > maps a REST or HTTPS interface to MCP, GraphQL or gRPC where its name or description plainly says so, and types neither from the words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-762efcf7",
+      "file": "cli/tests/unit/migration-registry.test.ts",
+      "symbol": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes no file where interfaces are only listed for review (#2453)",
+      "name": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes no file where interfaces are only listed for review (#2453)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-096d292a",
+      "file": "cli/tests/unit/migration-registry.test.ts",
+      "symbol": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)",
+      "name": "MigrationRegistry > v0.15.0 → v0.16.0 migration: application interface protocols (Context Studio 43f52ae5) > writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-ignored-among",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitIgnoredAmong",
+      "name": "gitIgnoredAmong",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-adds-nothing-under-dr-for-the-changesets-the-upgrade-stages",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > adds nothing under .dr/ for the changesets the upgrade stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-no-file-as-added-that-git-ignores",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > lists no file as added that git ignores",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-dot-dr-has-no-effect-with-relayout-only",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > says --dot-dr has no effect with --relayout-only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-so-where-it-cant-check-what-git-tracks",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > says so where it can't check what git tracks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-removes-an-empty-interface-type-from-an-interface-left-for-review-which-the-2c5f3a8f",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse",
+      "name": "migrateInterface > removes an empty interfaceType from an interface left for review, which the schema would refuse",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.migrate-interface-writes-nothing-on-a-second-run-over-an-interface-left-for-review",
+      "file": "cli/tests/unit/core/interface-protocol.test.ts",
+      "symbol": "migrateInterface > writes nothing on a second run over an interface left for review",
+      "name": "migrateInterface > writes nothing on a second run over an interface left for review",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > does not take a repository git refuses to read for one that tracks nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > leaves out of the adds what another rule ignores under keep-tracked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > lists what git will show after the --dot-dr choice",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-show-where-dr-spec-is-a-symbolic-link-which-100df8ab",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > names what git will show where .dr/spec is a symbolic link, which the install replaces",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.migrate-interface-gives-every-http-interface-an-interface-type-marked-as-a-default-to-check",
+    "testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3",
+    "testing.testcasesketch.migrate-interface-writes-rest-as-http-and-calls-it-an-api",
+    "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.tier1commands::depends-on::application.applicationfunction.get-error-message",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.install-spec-reference"
+  ],
+  "suggestedDeletes": []
+}
