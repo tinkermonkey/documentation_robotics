@@ -811,7 +811,7 @@ describe("MigrationRegistry", () => {
       };
     }
 
-    it("writes REST and HTTPS as HTTP, gives every interface an interfaceType, and runs again unchanged", async () => {
+    it("writes REST and HTTPS as HTTP, types only what the protocol says, and lists the rest for review (#2453)", async () => {
       const file = join(root, "documentation-robotics/model/05_application/application_interface.yaml");
       const { stringify, parse } = await import("yaml");
       await writeFile(
@@ -823,6 +823,7 @@ describe("MigrationRegistry", () => {
           ...iface("pages", { protocol: "REST", interfaceType: "user-interface" }),
           ...iface("mcp", { protocol: "MCP", interfaceType: "api" }),
           ...iface("house-mcp", { protocol: "HTTPS" }, "The House MCP endpoint, MCP over streamable HTTP"),
+          ...iface("ports", { protocol: "HTTP" }),
         })
       );
       const model = new Model(root, new Manifest({ name: "m", version: "1.0.0", specVersion: "0.15.0" }));
@@ -831,27 +832,53 @@ describe("MigrationRegistry", () => {
       const result = await registry.applyMigrations(model, { fromVersion: "0.15.0", toVersion: "0.16.0" });
       expect(result.applied).toHaveLength(1);
       expect(result.applied[0].changes?.filesModified).toBe(1);
-      // The summary claims what was written: every interface typed, the words read named for a look
-      expect(result.applied[0].changes?.description).toContain("wrote interfaceType on 4");
+      // The summary claims what was written, and counts what is left for review
+      expect(result.applied[0].changes?.description).toContain("5 application interface(s) changed: wrote interfaceType on 1, HTTP for REST or HTTPS on 3");
       expect(result.applied[0].changes?.description).toContain("a protocol read from the name or description on 1");
-      const details = result.applied[0].changes?.details as { applicationInterfaces: Array<{ id: string; writes: string; check?: string }> };
+      expect(result.applied[0].changes?.description).toContain("4 left without an interfaceType for review");
+      const details = result.applied[0].changes?.details as {
+        applicationInterfacesChanged: string[];
+        applicationInterfaces: Array<{ id: string; writes: string; check?: string }>;
+      };
+      const short = (id: string) => id.replace("application.applicationinterface.", "");
+      // Every rewritten interface and every one for review is listed; only the written ones are "changed"
+      expect(details.applicationInterfaces.map((i) => short(i.id))).toEqual(["events", "house-mcp", "orders-api", "pages", "ports", "site"]);
+      expect(details.applicationInterfacesChanged.map(short)).toEqual(["events", "house-mcp", "orders-api", "pages", "site"]);
       const housed = details.applicationInterfaces.find((i) => i.id.endsWith("house-mcp"))!;
-      expect(housed.writes).toBe("protocol: HTTPS -> MCP, interfaceType: api");
+      expect(housed.writes).toBe("protocol: HTTPS -> MCP");
       expect(housed.check).toContain("MCP");
+      const ports = details.applicationInterfaces.find((i) => i.id.endsWith("ports"))!;
+      expect(ports).toMatchObject({ writes: "nothing", check: "interfaceType left empty for review" });
       const after = parse(readFileSync(file, "utf8"));
-      expect(after["application.applicationinterface.orders-api"].attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
-      expect(after["application.applicationinterface.site"].attributes).toEqual({ protocol: "HTTP", interfaceType: "api" });
-      expect(after["application.applicationinterface.house-mcp"].attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
+      expect(after["application.applicationinterface.orders-api"].attributes).toEqual({ protocol: "HTTP" });
+      expect(after["application.applicationinterface.site"].attributes).toEqual({ protocol: "HTTP" });
+      expect(after["application.applicationinterface.house-mcp"].attributes).toEqual({ protocol: "MCP" });
+      expect(after["application.applicationinterface.ports"].attributes).toEqual({ protocol: "HTTP" });
       expect(after["application.applicationinterface.events"].attributes).toEqual({ protocol: "AMQP", interfaceType: "message-channel" });
       expect(after["application.applicationinterface.pages"].attributes).toEqual({ protocol: "HTTP", interfaceType: "user-interface" });
       expect(after["application.applicationinterface.mcp"].attributes).toEqual({ protocol: "MCP", interfaceType: "api" });
 
-      // A model a development CLI already stamped 0.16.0 can run the step again: nothing changes
-      const again = await new MigrationRegistry().applyMigrations(
+      // A second run (after a later step failed, say) leaves the review-only ones as they are. The one
+      // whose protocol was read from words now says MCP, and is typed as any MCP interface is.
+      const again = await registry.applyMigrations(
         new Model(root, new Manifest({ name: "m", version: "1.0.0", specVersion: "0.15.0" })),
         { fromVersion: "0.15.0", toVersion: "0.16.0" }
       );
-      expect(again.applied[0].changes?.filesModified).toBe(0);
+      const second = again.applied[0].changes?.details as typeof details;
+      expect(second.applicationInterfacesChanged.map(short)).toEqual(["house-mcp"]);
+      expect(second.applicationInterfaces.map((i) => short(i.id))).toEqual(["house-mcp", "orders-api", "ports", "site"]);
+    });
+
+    it("writes no file where interfaces are only listed for review (#2453)", async () => {
+      const file = join(root, "documentation-robotics/model/05_application/application_interface.yaml");
+      const { stringify } = await import("yaml");
+      const content = stringify({ ...iface("ports", { protocol: "HTTP" }) });
+      await writeFile(file, content);
+      const model = new Model(root, new Manifest({ name: "m", version: "1.0.0", specVersion: "0.15.0" }));
+      const result = await new MigrationRegistry().applyMigrations(model, { fromVersion: "0.15.0", toVersion: "0.16.0" });
+      expect(result.applied[0].changes?.filesModified).toBe(0);
+      expect(result.applied[0].changes?.description).toContain("no application interface changed; 1 left without an interfaceType");
+      expect(readFileSync(file, "utf8")).toBe(content);
     });
 
     it("changes nothing when the model has no application layer", async () => {

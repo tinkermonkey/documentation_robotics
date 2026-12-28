@@ -37,11 +37,13 @@ import {
   outsideModelLines,
   scanOutsideModel,
   touchesOutsideModel,
+  specReferenceLines,
   type IntegrationPlan,
   type OutsideModel,
 } from "../core/upgrade-outside-model.js";
 import type { UpgradeFills } from "../core/upgrade-fills.js";
 import { commitHookNotes } from "../core/commit-hooks.js";
+import { interfaceChangeLine, type InterfaceChange } from "../core/migration-registry.js";
 import { formatRoutes, type UpgradeDropRecord } from "../core/upgrade-drop-record.js";
 import {
   summarizeRelationshipChanges,
@@ -84,8 +86,9 @@ export interface UpgradeOptions {
   dryRun?: boolean;
   force?: boolean;
   /**
-   * Upgrade the model (and the per-checkout spec reference it is validated against) and nothing
-   * else: no integration files, no reports, no ignore-file lines.
+   * Upgrade the model and the .dr/ spec reference and nothing else: no integration files, no
+   * reports, no ignore-file lines, no change to git's index. The reference is per-checkout, but
+   * where git tracks files under .dr/ installing it changes them, and the plan names them (#2445).
    */
   modelOnly?: boolean;
   /** What to do about files git tracks under .dr/; without it the upgrade asks, or leaves them */
@@ -260,12 +263,17 @@ export async function upgradeCommand(given: UpgradeOptions = {}): Promise<void> 
       actions.push(...integration.actions);
     }
     const context: OutsideContext = {
-      outside: await scanOutsideModel(projectRoot, scan, { dotDr: options.dotDr }),
+      outside: await scanOutsideModel(projectRoot, scan, { dotDr: options.dotDr, modelOnly: options.modelOnly }),
       integrations: integration.plans,
       upToDate: integration.upToDate,
     };
     for (const error of context.outside.errors) {
       console.log(ansis.yellow(`⚠ ${error}`));
+    }
+    // Said here, so a run with nothing to do says it too
+    if (options.dotDr && (options.modelOnly || options.relayoutOnly)) {
+      const flag = options.relayoutOnly ? "--relayout-only" : "--model-only";
+      console.log(ansis.yellow(`⚠ --dot-dr ${options.dotDr} has no effect with ${flag}: .gitignore and git's index are left alone.`));
     }
 
     if (scan.model.state !== "found") {
@@ -635,7 +643,9 @@ function printOutsideModelPlan(context: OutsideContext, options: UpgradeOptions,
       );
     }
     if (outside.specReference) {
-      console.log(ansis.dim(`Spec reference: ${outside.specReference.description}`));
+      const [description, ...files] = specReferenceLines(outside.specReference, { full: options.full });
+      console.log(ansis.dim(`Spec reference: ${description}`));
+      files.forEach((line) => console.log(ansis.dim(`    ${line}`)));
     }
     if (lines.length > 0) {
       console.log(ansis.bold("Left alone (--model-only); dr upgrade without it would change:"));
@@ -1152,6 +1162,7 @@ async function executeModelMigration(
       if (migration.changes?.filesModified) {
         console.log(ansis.dim(`    Files modified: ${migration.changes.filesModified}`));
       }
+      printInterfaceChanges(migration.changes?.details?.applicationInterfaces);
       printElementTypeChanges(migration.changes?.details?.elementTypeChanges);
       printRetiredAttributeChanges(migration.changes?.details?.retiredAttributeChanges);
       printStagedRetiredAttributeChanges(migration.changes?.details?.stagedRetiredAttributeChanges);
@@ -1195,6 +1206,14 @@ async function executeModelMigration(
     throw error;
   } finally {
     endSpan(operationSpan);
+  }
+}
+
+/** Every application interface the 0.16.0 step changed or left for review, one line each (#2453). */
+function printInterfaceChanges(changes: unknown): void {
+  if (!Array.isArray(changes)) return;
+  for (const change of changes as Array<Pick<InterfaceChange, "id" | "writes" | "check">>) {
+    console.log(ansis.dim(`    ${interfaceChangeLine(change)}`));
   }
 }
 

@@ -10073,6 +10073,25 @@ data-model.objectschema.extraction-visibility-row:
     created_at: 2026-12-21T21:34:46.065Z
     updated_at: 2026-12-21T21:34:46.065Z
     version: 1
+data-model.objectschema.factory-call:
+  id: 6399cb4c-b1fd-4de5-b64d-f8970e4547a3
+  path: data-model.objectschema.factory-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FactoryCall
+  description: A call, in a test case or a helper it uses, of what another function returned.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: FactoryCall
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
+    version: 1
 data-model.objectschema.facts-index:
   id: 025ff53b-a39b-47f6-aa09-973221852e3c
   path: data-model.objectschema.facts-index
@@ -12111,7 +12130,7 @@ data-model.objectschema.interface-change:
   type: objectschema
   layer_id: data-model
   name: InterfaceChange
-  description: One application interface the 0.16.0 migration changes (or, in a preview, would change), with the values it writes.
+  description: One application interface the 0.16.0 migration changes (or, in a preview, would change) or lists for review, with the values it writes (nothing for one only listed).
   attributes:
     type: object
   source_reference:
@@ -12121,8 +12140,8 @@ data-model.objectschema.interface-change:
         symbol: InterfaceChange
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 data-model.objectschema.interface-element-text:
   id: 284e274a-4dfb-4a88-b8db-e77d9ff5e280
   path: data-model.objectschema.interface-element-text
@@ -12149,7 +12168,7 @@ data-model.objectschema.interface-migration:
   type: objectschema
   layer_id: data-model
   name: InterfaceMigration
-  description: What the 0.16.0 migration does to one application interface, for the summary and the preview.
+  description: What the 0.16.0 migration does to one application interface, or leaves for review (HTTP, HTTPS or REST with no interfaceType), for the summary and the preview.
   attributes:
     type: object
   source_reference:
@@ -12159,8 +12178,8 @@ data-model.objectschema.interface-migration:
         symbol: InterfaceMigration
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 data-model.objectschema.jev-answer:
   id: 8ecd1c53-aa8b-4eaf-a140-964a7306f3ff
   path: data-model.objectschema.jev-answer
@@ -13304,6 +13323,25 @@ data-model.objectschema.link-open-args:
   metadata:
     created_at: 2026-12-03T20:08:09.069Z
     updated_at: 2026-12-03T20:08:09.069Z
+    version: 1
+data-model.objectschema.link-reader:
+  id: 8d9836aa-f507-4ef6-bab5-b7995f9037bb
+  path: data-model.objectschema.link-reader
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkReader
+  description: "The questions a link reader answers about the code: a function's unnamed use of a target, and a test case's references and factory calls."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: LinkReader
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
     version: 1
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
@@ -14515,6 +14553,7 @@ data-model.objectschema.missing-relationship:
   type: objectschema
   layer_id: data-model
   name: MissingRelationship
+  description: A planned relationship the build lacks, with why, and the files to read when there are some.
   attributes:
     type: object
   source_reference:
@@ -14524,8 +14563,8 @@ data-model.objectschema.missing-relationship:
         symbol: MissingRelationship
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 2
 data-model.objectschema.model-add-args:
   id: a6b938ab-f129-4365-bd4f-9ff7d0129990
   path: data-model.objectschema.model-add-args
@@ -17523,7 +17562,7 @@ data-model.objectschema.project-upgrade-args:
   type: objectschema
   layer_id: data-model
   name: ProjectUpgradeArgs
-  description: "project_upgrade's input: rootPath, apply, force, modelOnly (writes inside the model only, previewed and applied alike), relayoutOnly (only the relayout, at the spec the model is on; implies modelOnly), gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an earlier dr installed up to this dr), relayout."
+  description: "project_upgrade's input: rootPath, apply, force, modelOnly (writes the model and the .dr/ spec reference and nothing else, previewed and applied alike, and takes no gitignore choice), relayoutOnly (only the relayout, at the spec the model is on; implies modelOnly), gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an earlier dr installed up to this dr), relayout."
   attributes:
     type: object
   source_reference:
@@ -17533,8 +17572,8 @@ data-model.objectschema.project-upgrade-args:
         symbol: ProjectUpgradeArgs
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-12-22T00:56:18.784Z
-    version: 2
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 3
 data-model.objectschema.projected-model:
   id: 7f393968-35db-4bb6-94d8-a72e1e790c65
   path: data-model.objectschema.projected-model
@@ -21879,6 +21918,25 @@ data-model.objectschema.spec-reference-standing:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.spec-reference-writes:
+  id: 1839946a-d861-4190-b996-bb2322f6b7f2
+  path: data-model.objectschema.spec-reference-writes
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SpecReferenceWrites
+  description: "What installing the spec reference does to files as git sees them: the tracked files whose contents it rewrites, the tracked files under .dr/spec/ it removes, the untracked files it adds, and how many files git tracks under .dr/."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/spec-installer.ts
+        symbol: SpecReferenceWrites
+  metadata:
+    created_at: 2026-12-28T19:09:05.685Z
+    updated_at: 2026-12-28T19:09:05.685Z
+    version: 1
 data-model.objectschema.spec-revision:
   id: 24d75362-0377-4d97-ab8a-bf7581a01873
   path: data-model.objectschema.spec-revision
@@ -23420,6 +23478,25 @@ data-model.objectschema.test-case-options:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
     version: 1
+data-model.objectschema.test-case-reading:
+  id: 7a636f19-cb4f-4336-8e2b-b4b144525c1e
+  path: data-model.objectschema.test-case-reading
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestCaseReading
+  description: "What a test case's text shows of a target: whether the file has the case, the line it refers to the target at, and the factories whose results it calls."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: TestCaseReading
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
+    version: 1
 data-model.objectschema.test-case-stats:
   id: eb5492c1-66b8-43e1-82c8-1c26835f63fc
   path: data-model.objectschema.test-case-stats
@@ -24691,6 +24768,25 @@ data-model.objectschema.unmodelled-call:
     created_at: 2026-12-13T19:09:38.909Z
     updated_at: 2026-12-28T20:04:10.351Z
     version: 2
+data-model.objectschema.unnamed-use:
+  id: 30444d72-7d45-4ba1-9d40-4f216a6db229
+  path: data-model.objectschema.unnamed-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnnamedUse
+  description: "Where a function uses a data shape, or a function inside a closure, without the code graph seeing it: the line, the expression or name that shows it, and the closure when the use is written only there."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: UnnamedUse
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
+    version: 1
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element
@@ -24996,7 +25092,7 @@ data-model.objectschema.unverifiable-relationship:
   type: objectschema
   layer_id: data-model
   name: UnverifiableRelationship
-  description: A planned relationship extraction can't produce
+  description: A planned relationship extraction can't produce, with why, and the files to read when the reason comes from reading them.
   attributes:
     type: object
   source_reference:
@@ -25006,8 +25102,8 @@ data-model.objectschema.unverifiable-relationship:
         symbol: UnverifiableRelationship
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 2
 data-model.objectschema.unwired-by-type:
   id: 406dbbcc-231e-4f29-83aa-7c08af3422b2
   path: data-model.objectschema.unwired-by-type

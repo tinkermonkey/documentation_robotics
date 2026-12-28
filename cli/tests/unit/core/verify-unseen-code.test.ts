@@ -141,28 +141,81 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     }
   });
 
-  it("does not call absent a JavaScript name that is only in what reads as a comment", async () => {
+  it("keeps code after JSX text or a regex literal that reads like a comment (#2718)", () => {
+    for (const [file, line] of [
+      // JSX text with `/*`, closed by a later comment, and with `//`.
+      ["a.tsx", "const a = <p>src/*.ts</p>;\nexport const LIMIT = 2;\n/** Doc. */\n"],
+      ["a.tsx", "const a = <a>http://x</a>; export const LIMIT = 2;\n"],
+      ["a.jsx", "const a = <p>{n} // of {total}</p>; export const LIMIT = 2;\n"],
+      ["a.js", "const a = <br/>; const b = <p> /* </p>;\nexport const LIMIT = 2;\n/* c */\n"],
+      // A regex literal after `)`, where a character scan reads a division.
+      ["a.ts", "if (s) /\\/*$/.test(s);\nexport const LIMIT = 2;\n/** Doc. */\n"],
+      // A JSX tag ending in a boolean attribute spelled like a keyword.
+      ["a.tsx", "const a = <Collapse in />; export const LIMIT = /x/;\n"],
+    ]) {
+      expect(withoutComments(file, line)).toContain("LIMIT = ");
+    }
+  });
+
+  it("blanks every JavaScript and TypeScript comment, and nothing else (#2718)", () => {
+    const code = [
+      "// gone",
+      "/** gone, see http://gone.example */ export const A = 1; // gone",
+      "export function f(a: number /* gone */) {",
+      "  return `${a /* gone */} // kept`;",
+      "  // gone",
+      "}",
+      "const b = <div>{/* gone */}// kept{f(1) /* gone */}</div>; // gone",
+      "const c = '// kept', d = \"/* kept */\"; // gone",
+      "/* gone */",
+    ].join("\n");
+    const stripped = withoutComments("a.tsx", code);
+    expect(stripped).not.toContain("gone");
+    expect(stripped.match(/kept/g)).toHaveLength(4);
+    expect(stripped.split("\n").map((l) => l.length)).toEqual(code.split("\n").map((l) => l.length));
+  });
+
+  it("does not call absent a type a JavaScript file declares in a doc comment", async () => {
+    const root = await mkdtemp(join(tmpdir(), "typedef-"));
+    await writeFile(
+      join(root, "shapes.js"),
+      "/** @typedef {{ a: { b: string } }} OrderShape */\n/** @callback Done */\n// OrderGone, and TODO: add @typedef Refund\n" +
+        "/**\n * @typedef {Object} ns.Order\n * @description An order\n * @property {number} total\n * @property {object} address\n * @property {string} [address.street]\n */\n" +
+        "// we do not refund yet\nfunction f() {\n  /** @typedef {{ id: string }} Inner */\n}\nconst o = { cancel() {} };\n"
+    );
+    await writeFile(join(root, "shapes.ts"), "/** @typedef {Object} OrderShape */\n");
+    expect(readSymbolInFile(root, "shapes.js", "OrderShape")).toEqual({ state: "names", line: 1, declares: false });
+    expect(readSymbolInFile(root, "shapes.js", "Done")).toEqual({ state: "names", line: 2, declares: false });
+    expect(readSymbolInFile(root, "shapes.js", "Order.total")).toMatchObject({ state: "names" });
+    for (const declared of ["OrderShape.a", "ns.Order", "Order.address.street", "Inner.id", "Order.cancel"]) {
+      expect(readSymbolInFile(root, "shapes.js", declared)).toMatchObject({ state: "names" });
+    }
+    for (const absent of ["OrderGone", "Refund", "Order.refund"]) expect(readSymbolInFile(root, "shapes.js", absent)).toEqual({ state: "lacks" });
+    expect(readSymbolInFile(root, "shapes.ts", "OrderShape")).toEqual({ state: "lacks" });
+    await rm(root, { recursive: true, force: true });
+  });
+
+  it("strips the comments of a file nested deeper than the call stack holds", () => {
+    const text = `const s = ${Array.from({ length: 30_000 }, () => "'a'").join(" + ")}; // gone\n`;
+    expect(withoutComments("deep.js", text)).toBe(text.replace("// gone", "       "));
+  });
+
+  it("calls absent a name that is only in a comment, in JavaScript as in C", async () => {
     const root = await folder({
       "page.tsx": "export const P = () => <p>src/*.ts</p>;\nexport const LIMIT = 2;\n/** Doc. */\nexport const Z = 1;\n",
+      "old.ts": "// export const LIMIT = 2;\n",
       "a.c": "// int gone_table[] = { 1 };\n",
-      "member.ts": "/** Replaces the old Order class. */\nexport class Purchase {\n  cancel() {}\n}\n",
+      "gone.ts": '// app.get("/orders", h) was removed\napp.get("/orders-archive", db.orders.all);\n',
+      // A route segment the code writes right after an interpolation.
+      "base.ts": "// see GET /orders\napp.get(`${base}orders`, h);\n",
     });
-    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toEqual({ state: "names", line: 2, declares: false, inComment: "LIMIT" });
-    // A member whose owner alone is in a comment points there, not at the member.
-    expect(readSymbolInFile(root, "member.ts", "Order.cancel")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
-    expect(readSymbolInFile(root, "page.tsx", "Z")).toMatchObject({ state: "names", declares: true });
+    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toEqual({ state: "names", line: 2, declares: true });
+    expect(readSymbolInFile(root, "old.ts", "LIMIT")).toEqual({ state: "lacks" });
     expect(readSymbolInFile(root, "a.c", "gone_table")).toEqual({ state: "lacks" });
-    // An owner the file has nowhere (`my-mod`) is not the part that is said.
-    expect(readSymbolInFile(root, "member.ts", "my-mod.Order")).toEqual({ state: "names", line: 1, declares: false, inComment: "Order" });
-    // A route segment the code writes right after an interpolation is that line's, not "only" a comment's.
-    await writeFile(join(root, "base.ts"), "// see GET /orders\napp.get(`${base}orders`, h);\n");
+    expect(readSymbolInFile(root, "gone.ts", "GET /orders")).toEqual({ state: "lacks" });
     expect(readSymbolInFile(root, "base.ts", "GET /orders")).toEqual({ state: "names", line: 2, declares: false, route: { segment: "orders" } });
-    // Another route or an identifier with the same word is not the segment.
-    await writeFile(join(root, "gone.ts"), '// app.get("/orders", h) was removed\napp.get("/orders-archive", db.orders.all);\n');
-    expect(readSymbolInFile(root, "gone.ts", "GET /orders")).toMatchObject({ line: 1, inComment: "orders" });
-    const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "page.tsx", "LIMIT")])), probe(root, []));
-    expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 1 });
-    expect(report.elementsNotChecked[0].reason).toContain('names "LIMIT" only in what reads as a comment (line 2)');
+    const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "old.ts", "LIMIT")])), probe(root, []));
+    expect(report.summary.elements).toMatchObject({ absent: 1, notChecked: 0 });
   });
 
   it("finds C declarations with a two-word type or an attribute before the name", async () => {
