@@ -32,10 +32,11 @@
 
 import type { Changeset, StagedChange } from "./changeset.js";
 import { ChangesetGraph } from "./changeset-graph.js";
+import { sameField } from "./landing-merge.js";
 import type { Model } from "./model.js";
 import type { StagingAreaManager } from "./staging-area.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
-import { extractionRecordBehind, fileHoldsSymbol, type SourceReferenceGap, type VerifyReport } from "./changeset-verify.js";
+import { extractionRecordBehind, fileHoldsSymbol, withLocations, type SourceReferenceGap, type VerifyReport } from "./changeset-verify.js";
 import { filesChangedSince } from "./extraction-staleness.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
@@ -50,7 +51,7 @@ export interface AdoptionResult {
   unknownIds?: string[];
 }
 
-type Amendment = { index: number; elementId: string; layerName: string; after: Record<string, unknown> };
+type Amendment = { index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> };
 
 export interface AdoptionOptions {
   /** Planned element ids (dotted id, path or UUID) whose probable matches the caller confirmed. */
@@ -96,6 +97,64 @@ export function latestStaged(graph: ChangesetGraph, planned: Changeset): Map<str
     else if ((change.type === "add" || change.type === "update") && change.after) latest.set(graph.resolve(change.elementId), change);
   }
   return latest;
+}
+
+/** The source reference an element of the plan has once the plan lands, and the change that carries it. */
+export interface PlannedReference {
+  /** The element's latest staged add or update: where a reference the call writes goes. */
+  change: StagedChange;
+  reference: SourceReference | undefined;
+  /**
+   * No change of the plan sets the reference, so landing keeps the base model's (`reference` is that one,
+   * whatever copy the update was staged with).
+   */
+  fromBase: boolean;
+}
+
+/**
+ * The plan's elements with the reference each will have once landed. Landing merges an update field by
+ * field (#2072): a reference the update leaves as it found it is the base's, so anything written over an
+ * older copy of it would conflict.
+ */
+export async function plannedReferences(model: Model, graph: ChangesetGraph, planned: Changeset): Promise<Map<string, PlannedReference>> {
+  const set = new Map<string, SourceReference | undefined>();
+  const ordered = [...(planned.changes as StagedChange[])]
+    .map((change, index) => ({ change, index }))
+    .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index));
+  for (const { change } of ordered) {
+    const id = graph.resolve(change.elementId);
+    if (change.type === "delete") set.delete(id);
+    if ((change.type !== "add" && change.type !== "update") || !change.after) continue;
+    const after = readStagedSourceReference(change.after);
+    const sets = change.type === "add" || (after.present && !sameField(readStagedSourceReference(change.before).value, after.value));
+    if (sets) set.set(id, after.value);
+  }
+  const references = new Map<string, PlannedReference>();
+  for (const [id, change] of latestStaged(graph, planned)) {
+    if (set.has(id)) {
+      references.set(id, { change, reference: set.get(id), fromBase: false });
+      continue;
+    }
+    const base = (await model.getLayer(change.layerName))?.getElement(id);
+    const reference = base ? readStagedSourceReference(base.toJSON() as unknown as Record<string, unknown>).value : graph.getElement(id)?.sourceReference;
+    references.set(id, { change, reference, fromBase: true });
+  }
+  return references;
+}
+
+/**
+ * The amendment that gives a planned element a reference. Where the plan set none before, the update's
+ * `before` is brought up to the base's reference too, so landing reads the change as the plan's alone.
+ */
+function referenceAmendment(changes: StagedChange[], planned: PlannedReference, after: Record<string, unknown>, reference: SourceReference): Amendment {
+  const { change } = planned;
+  setStagedSourceReference(after, reference);
+  let before: Record<string, unknown> | undefined;
+  if (planned.fromBase && change.type === "update" && change.before) {
+    before = structuredClone(change.before);
+    setStagedSourceReference(before, planned.reference);
+  }
+  return { index: changes.indexOf(change), elementId: change.elementId, layerName: change.layerName, after, ...(before ? { before } : {}) };
 }
 
 /**
@@ -152,7 +211,7 @@ export async function adoptSourceReferences(
   }
 
   const graph = await ChangesetGraph.build(model, planned);
-  const byElement = latestStaged(graph, planned);
+  const byElement = await plannedReferences(model, graph, planned);
   const confirmed = new Set((options.confirmed ?? []).map((id) => graph.resolve(id)));
   const listed = new Set(gaps.map((g) => g.planned));
   const unknownIds = (options.confirmed ?? []).filter((id) => !listed.has(graph.resolve(id)));
@@ -183,21 +242,19 @@ export async function adoptSourceReferences(
       skipped.push({ planned: gap.planned, reason: stale });
       continue;
     }
-    const latest = byElement.get(gap.planned);
-    if (!latest?.after) {
+    const element = byElement.get(gap.planned);
+    if (!element?.change.after) {
       skipped.push({ planned: gap.planned, reason: "the plan has no staged add or update of it to carry the reference" });
       continue;
     }
-    const withReference = (snapshot: Record<string, unknown>) => {
-      const copy = structuredClone(snapshot);
-      // What the agent confirmed is manual, whatever the as-built side records: extraction didn't make it.
-      const reference = structuredClone(gap.adopt);
-      setStagedSourceReference(copy, gap.builtByAgent ? { ...reference, provenance: "manual" } : reference);
-      return copy;
-    };
+    // Verify read the plan's snapshot, which can hold an older copy of the base's reference.
+    const current = element.reference;
+    const copied = current?.locations?.length && !sameField(current, gap.plannedReference) ? withLocations(current, gap.missing) : structuredClone(gap.adopt);
+    // What the agent confirmed is manual, whatever the as-built side records: extraction didn't make it.
+    const reference: SourceReference = gap.builtByAgent ? { ...copied, provenance: "manual" } : copied;
     // Amended in place (no new change, no renumbering), so two branches adopting different
     // elements into one plan merge cleanly in git (#1382).
-    amendments.push({ index: (planned.changes as StagedChange[]).indexOf(latest), elementId: latest.elementId, layerName: latest.layerName, after: withReference(latest.after) });
+    amendments.push(referenceAmendment(planned.changes as StagedChange[], element, structuredClone(element.change.after), reference));
     adopted.push(gap);
   }
 
@@ -257,21 +314,21 @@ export async function adoptConfirmedReferences(
   }
   const graph = await ChangesetGraph.build(model, planned);
   const changes = planned.changes as StagedChange[];
-  const byElement = latestStaged(graph, planned);
+  const byElement = await plannedReferences(model, graph, planned);
   // Each element's state as this call leaves it, so several references to one element build on each other.
-  const working = new Map<string, { latest: StagedChange; after: Record<string, unknown>; added: number }>();
+  const working = new Map<string, { element: PlannedReference; after: Record<string, unknown>; reference: SourceReference | undefined; added: number }>();
   const root = path.resolve(model.codebaseRoot);
   for (const ref of references) {
     const id = graph.resolve(ref.id);
     const file = ref.sourceFile.trim();
     let state = working.get(id);
     if (!state) {
-      const latest = byElement.get(id);
-      if (!latest?.after) {
+      const element = byElement.get(id);
+      if (!element?.change.after) {
         skipped.push({ planned: ref.id, reason: "the plan stages no add or update of this element to carry the reference" });
         continue;
       }
-      state = { latest, after: structuredClone(latest.after), added: 0 };
+      state = { element, after: structuredClone(element.change.after), reference: element.reference, added: 0 };
     }
     // The reference is stored as the model keeps every other one: a file path relative to the
     // codebase root, with forward slashes. An absolute path inside the root and a path with `..`
@@ -307,9 +364,7 @@ export async function adoptConfirmedReferences(
       });
       continue;
     }
-    // A snapshot that says nothing about the reference keeps the element's, so the location goes beside it.
-    const staged = readStagedSourceReference(state.after);
-    const current = staged.present ? staged.value : graph.getElement(id)?.sourceReference;
+    const current = state.reference;
     const location: SourceLocation = { file: relative, ...(ref.sourceSymbol ? { symbol: ref.sourceSymbol } : {}) };
     const locations = (current?.locations ?? []).filter((l) => typeof l?.file === "string");
     // Already there: the same file and symbol, or this file at all when no symbol is given.
@@ -327,25 +382,47 @@ export async function adoptConfirmedReferences(
       provenance: "manual",
       locations: [...kept, location],
     };
-    setStagedSourceReference(state.after, reference);
+    state.reference = reference;
     state.added++;
     working.set(id, state);
   }
   const touched = [...working].filter(([, s]) => s.added > 0);
-  const amendments: Amendment[] = touched.map(([, s]) => ({ index: changes.indexOf(s.latest), elementId: s.latest.elementId, layerName: s.latest.layerName, after: s.after }));
+  const amendments = touched.map(([, s]) => referenceAmendment(changes, s.element, s.after, s.reference!));
   const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
   touched.forEach(([id, s], i) => {
-    if (amended.has(amendments[i].index)) confirmed.push({ planned: id, reference: readStagedSourceReference(s.after).value as SourceReference, added: s.added });
+    if (amended.has(amendments[i].index)) confirmed.push({ planned: id, reference: s.reference!, added: s.added });
     else skipped.push({ planned: id, reason: "the change that carries it is no longer staged in the plan" });
   });
   return { confirmed, alreadyPresent, skipped };
 }
 
-/** A planned element's source location the current code does not hold (#2440). */
+/** Why the current code does not confirm a source location. */
+export type StaleReason =
+  | "the file is gone"
+  | "the file does not hold the symbol"
+  | "not checked: the path is outside the codebase root"
+  | "not checked: not found here, and the reference names a repository";
+
+/** Why the location is not confirmed in this checkout, or no `why` when it is. */
+function readLocation(root: string, location: SourceLocation, inRepository: boolean): { why?: StaleReason } {
+  const abs = path.resolve(root, location.file);
+  const relative = path.relative(root, abs);
+  // What this checkout can't see is never called gone, and never removed.
+  if (relative === ".." || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
+    return { why: "not checked: the path is outside the codebase root" };
+  }
+  const gone = !existsSync(abs);
+  // A folder with no symbol is there, though it is no file.
+  if (!gone && (!location.symbol || sourceLocationResolves(root, location))) return {};
+  if (inRepository) return { why: "not checked: not found here, and the reference names a repository" };
+  return { why: gone ? "the file is gone" : "the file does not hold the symbol" };
+}
+
+/** A planned element's source location the current code does not confirm (#2440). */
 export interface StaleLocation {
   planned: string;
   location: SourceLocation;
-  why: "the file is gone" | "the file does not hold the symbol";
+  why: StaleReason;
   /** Removes it from the plan: made with the plan active, once the agent has read the code. */
   call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation } };
 }
@@ -378,34 +455,23 @@ export async function settleStaleLocations(
   const changes = planned.changes as StagedChange[];
   const root = path.resolve(model.codebaseRoot);
   const amendments: Amendment[] = [];
-  for (const [id, latest] of latestStaged(graph, planned)) {
+  for (const [id, planReference] of await plannedReferences(model, graph, planned)) {
     const element = graph.getElement(id);
     // A redundant add of an element the base holds is skipped on landing: its reference is the base's.
     if (!element || element.alreadyInBase || (options.only && !options.only.has(id))) continue;
-    const reference = element.sourceReference;
+    const { change, reference } = planReference;
     const read = (reference?.locations ?? [])
       .filter((location) => typeof location?.file === "string")
-      .map((location) => {
-        const gone = !existsSync(path.resolve(root, location.file));
-        // A folder with no symbol is there, though it is no file.
-        return { location, gone, resolves: !gone && (!location.symbol || sourceLocationResolves(root, location)) };
-      });
-    const replaceable = !!options.write && !reference?.repository && read.some((r) => r.resolves);
-    const removed = replaceable ? read.filter((r) => r.gone).map((r) => r.location) : [];
+      .map((location) => ({ location, ...readLocation(root, location, !!reference?.repository) }));
+    const replaceable = !!options.write && !reference?.repository && read.some((r) => !r.why);
+    const removed = replaceable ? read.filter((r) => r.why === "the file is gone").map((r) => r.location) : [];
     for (const r of read) {
-      if (r.resolves || removed.includes(r.location)) continue;
-      stale.push({
-        planned: id,
-        location: r.location,
-        why: r.gone ? "the file is gone" : "the file does not hold the symbol",
-        call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location } },
-      });
+      if (!r.why || removed.includes(r.location)) continue;
+      stale.push({ planned: id, location: r.location, why: r.why, call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location } } });
     }
     if (removed.length === 0) continue;
     const locations = read.map((r) => r.location).filter((location) => !removed.includes(location));
-    const after = structuredClone(latest.after!);
-    setStagedSourceReference(after, { ...structuredClone(reference!), locations });
-    amendments.push({ index: changes.indexOf(latest), elementId: latest.elementId, layerName: latest.layerName, after });
+    amendments.push(referenceAmendment(changes, planReference, structuredClone(change.after!), { ...structuredClone(reference!), locations }));
     replaced.push({ planned: id, removed, locations });
   }
   const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
@@ -495,6 +561,12 @@ export interface VerifiedAdoptionInputs {
   only?: readonly string[];
   /** The hint for the refusal when planned and asBuilt are the same changeset (wording per caller). */
   sameChangesetHint: string;
+}
+
+/** The confirmed entries with the locations each element carries once the gone ones are removed. */
+function afterSettle(confirmed: ConfirmedAdoptionResult["confirmed"], replaced: readonly ReplacedLocations[]): ConfirmedAdoptionResult["confirmed"] {
+  const locations = new Map(replaced.map((r) => [r.planned, r.locations]));
+  return confirmed.map((c) => (locations.has(c.planned) ? { ...c, reference: { ...c.reference, locations: locations.get(c.planned)! } } : c));
 }
 
 /** What to do about the locations listed under `stale`. */
@@ -593,7 +665,7 @@ export async function adoptVerifiedSourceReferences(
     adopted,
     written,
     ...(alreadyPresent.length > 0 ? { alreadyPresent } : {}),
-    ...(own.confirmed.length > 0 ? { confirmed: own.confirmed } : {}),
+    ...(own.confirmed.length > 0 ? { confirmed: afterSettle(own.confirmed, replaced) } : {}),
     ...(noReference.length > 0 ? { unreferenced: { count: noReference.length, ids: noReference } } : {}),
     ...(replaced.length > 0 ? { replaced } : {}),
     ...(stale.length > 0 ? { stale } : {}),

@@ -45,8 +45,7 @@ import { loadExtractionCoverage, type ExtractionCoverage } from "./extraction-ob
 import { currentGitHead, resolveAnalyzerName } from "../analyzers/active-analyzer.js";
 import { recordBehind, recordBehindText, type RecordBehind, type RecordRead } from "./extraction-staleness.js";
 import { decisionKey } from "../analyzers/extraction-plan.js";
-import {
-  readBuildFiles,
+import { TEST_FILE, readBuildFiles,
   type BuildFiles,
   registeredByName,
   declaredSymbol,
@@ -55,8 +54,7 @@ import {
   type BuildFile,
   type DeclaredSymbol,
   type RegisteredByName,
-  type SourceCandidate,
-} from "./build-evidence.js";
+  type SourceCandidate, } from "./build-evidence.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
@@ -3616,6 +3614,19 @@ function locationKey(location: SourceLocation): string {
  * with the same symbol (or, for a location with no symbol, the same file). See
  * VerifyReport.sourceReferences.
  */
+/**
+ * A reference with locations added. A location naming only a file gives way to one naming its symbol too,
+ * rather than being kept beside it.
+ */
+export function withLocations(reference: SourceReference, added: readonly SourceLocation[]): SourceReference {
+  const copy = (l: SourceLocation): SourceLocation => ({ file: l.file, ...(l.symbol ? { symbol: l.symbol } : {}) });
+  const sharpened = new Set(added.filter((l) => l.symbol).map((l) => normalizeFile(l.file)));
+  const kept = (reference.locations ?? []).filter((l) => typeof l?.file === "string" && (l.symbol || !sharpened.has(normalizeFile(l.file))));
+  const has = (location: SourceLocation) =>
+    kept.some((l) => normalizeFile(l.file) === normalizeFile(location.file) && (!location.symbol || l.symbol === location.symbol));
+  return { ...structuredClone(reference), locations: [...kept.map(copy), ...added.filter((l) => !has(l)).map(copy)] };
+}
+
 export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: VerifyReport): SourceReferenceGap[] {
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
@@ -3644,13 +3655,9 @@ export function sourceReferenceGaps(plan: Plan, built: BuiltSide, report: Verify
     });
     if (missing.length === 0) continue;
     const copy = (l: SourceLocation): SourceLocation => ({ file: l.file, ...(l.symbol ? { symbol: l.symbol } : {}) });
-    // A plan location that names only a file is replaced by the as-built's location in that file
-    // with its symbol, rather than kept beside it.
-    const sharpened = new Set(missing.filter((l) => l.symbol).map((l) => normalizeFile(l.file)));
-    const keptPlanned = plannedLocations.filter((p) => p.symbol || !sharpened.has(normalizeFile(p.file)));
     const adopt: SourceReference =
       plannedReference && plannedLocations.length > 0
-        ? { ...structuredClone(plannedReference), locations: [...keptPlanned.map(copy), ...missing.map(copy)] }
+        ? withLocations(plannedReference, missing)
         : {
             provenance: asBuilt.sourceReference.provenance ?? "extracted",
             locations: missing.map(copy),
@@ -3782,7 +3789,9 @@ export function fileHoldsSymbol(root: string, file: string, symbol: string): boo
     if (!JS_SOURCE.test(file)) return text.includes(name);
     // A test sketch's symbol is its title path (`suite > case`), which the file holds as nested calls, with its own
     // escapes: it is looked up among the file's tests, never by a fragment of a title (#2380).
-    if (!symbol.includes(TITLE_SEPARATOR) && text.includes(name)) return true;
+    // In a test file a symbol with spaces is a title, and a fragment of it says nothing. Elsewhere it is a
+    // registered string (a route, say), read by its last segment.
+    if (!(TEST_FILE.test(file) && /\s/.test(symbol)) && !symbol.includes(TITLE_SEPARATOR) && text.includes(name)) return true;
     return testTitleFound(testNamesIn(file, text), symbol);
   } catch {
     return false;

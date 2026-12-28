@@ -1,0 +1,2 @@
+- {"sequence":55,"removedAt":69,"change":{"type":"relationship-add","elementId":"application.applicationfunction.settle-stale-locations::depends-on::application.applicationfunction.file-holds-symbol","layerName":"application","after":{"source":"application.applicationfunction.settle-stale-locations","target":"application.applicationfunction.file-holds-symbol","predicate":"depends-on","layer":"application","category":"structural"},"timestamp":"2026-12-28T15:39:49.905Z"}}
+#

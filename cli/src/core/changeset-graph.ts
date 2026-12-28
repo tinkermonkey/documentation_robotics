@@ -425,7 +425,13 @@ export class ChangesetGraph {
         const element = fromRecord(change.after, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;
         // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
-        if (!readStagedSourceReference(change.after).present) element.sourceReference = existing?.sourceReference;
+        if (!readStagedSourceReference(change.after).present) {
+          element.sourceReference = existing?.sourceReference;
+          // Not a change the plan makes, so it is on the element as it was too.
+          if (existing?.status === "unchanged" && existing.sourceReference && element.before) {
+            element.before = { ...element.before, source_reference: existing.sourceReference };
+          }
+        }
         this.putElement(element);
         return;
       }

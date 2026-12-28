@@ -302,7 +302,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    copied either way until you confirm it in the code and pass its planned id in `ids`. A reference that no longer resolves in the current code, or whose file changed since the as-built was read while the plan's own reference resolves, is not copied either: it is listed in `skipped` with the reason; check where the code is now, then pass its planned id in `ids` or set the reference yourself.
    Copies and `references` are added beside what an element already references. The result also reads every
    source location of the plan's elements in the current code: one whose file is gone is removed when another
-   of the element's resolves (`replaced`), and the rest it does not find are listed under `stale`, each with a
+   of the element's resolves (`replaced`), and the rest it does not find or can't see (outside the codebase
+   root, in a named repository; never removed) are listed under `stale` with why, each with a
    `model_update` call that removes it: read where the code is now, set that with `references`, then make the
    call with the plan active. Its
    `unreferenced` list names planned adds with no source reference and no as-built match, so nothing can

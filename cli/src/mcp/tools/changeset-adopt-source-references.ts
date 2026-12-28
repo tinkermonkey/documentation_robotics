@@ -2,9 +2,9 @@
  * changeset_adopt_source_references — copy the source references changeset_verify lists in
  * `sourceReferences.missing` onto the plan, staged into it in one write. A separate tool from
  * changeset_verify so that verify stays read-only (DrBot allows it in read-safe mode); this one
- * writes the plan, like the other changeset staging tools. `references` sets the references the
- * agent confirmed in the code for planned elements extraction can't see (no as-built match exists
- * to copy from).
+ * writes the plan, like the other changeset staging tools. `references` adds the locations the
+ * agent confirmed in the code beside what an element already references, mostly for elements
+ * extraction can't see (no as-built match exists to copy from).
  * See `cli/src/core/source-reference-adoption.ts` and docs/CHANGE_MODELING.md.
  */
 
@@ -67,7 +67,8 @@ const inputSchema = {
     )
     .optional()
     .describe(
-      "Source references you confirmed in the code for planned elements with no as-built match to copy from: the ones " +
+      "Source references you confirmed in the code, added beside what the element already references (an as-built copy " +
+        "included). Mostly for planned elements with no as-built match to copy from: the ones " +
         "extraction can't see (a feature, a requirement, a tool the code registers by a name string), which changeset_verify " +
         "lists under sourceReferences.unreferenced with candidate files. Each is staged onto the plan as a file path relative to " +
         "the codebase root, with provenance manual; a folder or a path outside the root is skipped with the reason. An element may " +
@@ -135,11 +136,14 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
   const manager = new StagingAreaManager(model.rootPath, model);
   const planned = await resolveChangeset(manager, changesetArg(args, { alias: "planned" }), "changeset");
   // The plan alone: nothing to copy from and nothing confirmed to set, so say where its references stand (#2255).
-  if (!references?.length) return jsonResult(await planReferencesStanding(model, manager, planned));
+  const milestone = await milestoneFilter(model, planned, args.milestone);
+  const only = milestone ? new Set(milestone.elements) : undefined;
+  if (!references?.length) return jsonResult(await planReferencesStanding(model, manager, planned, only));
   const result = await adoptVerifiedSourceReferences(model, manager, {
     planned,
     report: { sourceReferences: { missing: [], unreferenced: [] } } as unknown as VerifiedAdoptionInputs["report"],
     references,
+    ...(milestone ? { only: milestone.elements } : {}),
     sameChangesetHint: 'Pass the plan as "changeset"',
   });
   if (result.written.fromReferences > 0 || result.replaced) await reloadModel(args.rootPath);
@@ -153,16 +157,21 @@ async function adoptConfirmedOnly(args: ChangesetAdoptSourceReferencesArgs): Pro
  * sourceSymbol has nothing to copy, and says so instead of asking for `against`; the elements with none
  * are listed for the agent to check.
  */
-export async function planReferencesStanding(model: Model, manager: StagingAreaManager, planned: Changeset): Promise<Record<string, unknown>> {
+export async function planReferencesStanding(
+  model: Model,
+  manager: StagingAreaManager,
+  planned: Changeset,
+  only?: ReadonlySet<string>
+): Promise<Record<string, unknown>> {
   const graph = await ChangesetGraph.build(model, planned);
   const referenced: string[] = [];
   const without: string[] = [];
   for (const [id, { layerName }] of latestStaged(graph, planned)) {
-    if (NON_CODE_LAYERS.has(layerName)) continue;
+    if (NON_CODE_LAYERS.has(layerName) || (only && !only.has(id))) continue;
     const named = (graph.getElement(id)?.sourceReference?.locations ?? []).some((l) => typeof l?.file === "string" && l.file.length > 0);
     (named ? referenced : without).push(id);
   }
-  const { stale } = await settleStaleLocations(model, manager, planned);
+  const { stale } = await settleStaleLocations(model, manager, planned, only ? { only } : {});
   const total = referenced.length + without.length;
   const list = (ids: string[]) => ({ count: ids.length, ids: ids.slice(0, ADOPT_LIST_LIMIT), ...(ids.length > ADOPT_LIST_LIMIT ? { notListed: ids.length - ADOPT_LIST_LIMIT } : {}) });
   const lead =
@@ -324,8 +333,8 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
   description:
     "Copy onto a planned changeset the source references changeset_verify lists in sourceReferences.missing: " +
     "as-built matches that name a source file and symbol the plan's element lacks. Takes the same changeset (the plan) and " +
-    "against as changeset_verify (against is optional: with references and no ids, what you confirmed in the code is set with no comparison; with only the plan, it says which of the plan's elements already carry a source reference and which have none), compares them again, and stages the copies into the plan in one write (an add " +
-    "is rewritten in place, an update gets one more update). Do it before the plan lands, so the landed model ties " +
+    "against as changeset_verify (against is optional: with references and no ids, what you confirmed in the code is set with no comparison; with only the plan, it says which of the plan's elements already carry a source reference and which have none), compares them again, and writes the copies into the plan's staged " +
+    "adds and updates in one write. Do it before the plan lands, so the landed model ties " +
     "those elements to the code. It takes the matches changeset_verify lists in sourceReferences.missing: every exact one, and a probable one, or one against an element extraction didn't stage (builtByAgent: a type no extraction rule makes, staged with decide), only when its planned id is in ids (once you have confirmed it in the code); an id verify matched exactly but that has nothing to copy (the plan already names every location) comes back in alreadyPresent with the reason; a probable match with nothing to copy and an id verify did not compare come back in unknownIds with unknownIdReasons saying why and what to do. " +
     "An agent-staged one is copied with provenance manual. " +
     "skipped says why each one wasn't copied, and lists for you to check a reference whose location no longer resolves in the current code (a moved or renamed symbol in an as-built read before the move), or whose file changed since the as-built was read while the plan's own reference resolves: nothing is copied over a reference that resolves unless its planned id is in ids. For a planned element extraction can't see (it has no as-built match: a " +
@@ -333,11 +342,12 @@ export const changesetAdoptSourceReferencesTool: McpToolDefinition<typeof inputS
     "references ({id, sourceFile, sourceSymbol}); changeset_verify lists candidates under sourceReferences.unreferenced. " +
     "Copies and references are added beside the locations an element already has. Every location of the plan's elements is then read in the current code " +
     "(a test sketch's title among its file's tests): one whose file is gone is removed when another of the element's resolves (replaced); the rest the code " +
-    "does not hold are listed under stale, each with a model_update call that removes it, for you to check. " +
+    "does not hold, and what this checkout can't see (a path outside the codebase root, a file of a named repository that isn't here: never removed), " +
+    "are listed under stale with why, each with a model_update call that removes it, for you to check. " +
     "The result gives total and counts over everything, then each list in full up to limit (default 50): past it a copied " +
     "reference is still named by its element id and every skipped one is listed under its reason; detail: \"full\" returns " +
     "every item in full. With milestone, only the elements scheduled for it and what the plan has that realizes, serves or composes " +
-    "them are copied; the rest stay as they are.",
+    "them are copied to, read and listed; the rest stay as they are (references go to the elements they name).",
   inputSchema,
   handler: changesetAdoptSourceReferencesHandler,
 };

@@ -1419,9 +1419,10 @@ writes itself proves little: a copy of the plan matches by definition.
   reads every location of the plan's elements in the current code (with `milestone`, those in scope).
   A file holds a symbol when it has its last segment as text; a test sketch's title path
   (`suite > case`) is looked up among the file's test calls instead (#2380). A location whose file is
-  gone is removed when another of the element's locations resolves (`replaced`); a reference that
-  names a repository is left as it is. Every other location the code does not hold is listed under
-  `stale` with why and a ready `model_update` call that removes it, for the agent to check (#2440);
+  gone is removed when another of the element's locations resolves (`replaced`). What the checkout
+  can't see is never removed: a path outside the codebase root, or a reference that names a repository.
+  Every other location the code does not hold, and those, are listed under `stale` with why and a
+  ready `model_update` call that removes it, for the agent to check (#2440);
   `model_update` stages into the active changeset, so activate the plan first. The plan alone lists
   `stale` and writes nothing.
 
