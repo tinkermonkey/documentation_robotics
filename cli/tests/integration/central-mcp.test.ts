@@ -196,7 +196,12 @@ describe("MCP on the central process", () => {
     const info = await call(plain, "model_info");
     expect([info.project, info.checkout]).toEqual(["alpha", "feature"]);
     expect(info.warning).toBeUndefined();
-    const created = await call(plain, "changeset_create", { name: "cwd-plan" });
+    // alpha has two worktrees, so a write names its checkout even from the one the bridge started in (#2701).
+    const refused = await plain.client.callTool({ name: "changeset_create", arguments: { name: "cwd-plan" } });
+    expect(refused.isError).toBe(true);
+    expect(JSON.stringify(refused.content)).toContain("has more than one worktree");
+    expect(JSON.stringify(refused.content)).toContain(`rootPath ${alpha}: the main worktree, branch main`);
+    const created = await call(plain, "changeset_create", { name: "cwd-plan", rootPath: feature });
     expect(created.checkout).toBe("feature");
     // The plan is in the worktree's .dr/, not the main checkout's.
     const main = await connect({ bridged: true, cwd: alpha });

@@ -1,13 +1,15 @@
 /**
- * A session's folders can name different checkouts: the client's roots one, the folder the dr server
- * was started in another (#2341). A call that writes, stages or indexes and names no rootPath is then
- * refused, naming the rootPath values to choose from; a read answers and says which checkout it read.
- * A session whose folders agree is never refused.
+ * A call that names no rootPath can mean another checkout than the one the server serves: the session's
+ * folders name different checkouts, the client's roots one and the folder the dr server was started in
+ * another (#2341), or the repository has more than one worktree, where a subagent in one of them shares
+ * the connection (#2701). A call that writes, stages or indexes is then refused, naming the rootPath
+ * values to choose from; a read answers and says which checkout it read. A session whose folders agree
+ * on a repository with one checkout, and a pinned one, are never refused.
  */
 
 import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { existsSync } from "node:fs";
-import { mkdir, readdir, symlink } from "node:fs/promises";
+import { mkdir, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DR_MCP_READ_TOOLS } from "../../../src/coding-agents/drbot-mcp.js";
@@ -154,11 +156,14 @@ describe("a call that writes and names no rootPath (#2341)", () => {
     await expectRefused({ roots: [linked, low], cwd: linked }, named, named);
     const call = await expectRefused({ roots: [linked], cwd: low }, named, named);
     expect((await call("changeset_create", { name: "plan", rootPath: named[1] })).isError).toBe(false);
-    expect((await (await session({ roots: [linked], cwd: linked }))("changeset_create", { name: "agree" })).isError).toBe(false);
+    // Folders that agree: the repository's worktrees are still listed, each at the folder with the model (#2701).
+    const agreed = await (await session({ roots: [linked], cwd: linked }))("changeset_create", { name: "agree" });
+    expect(agreed.isError).toBe(true);
+    for (const root of named) expect(agreed.text).toContain(`rootPath ${root}: `);
   });
 
-  it("runs with no refusal and no note when the session's folders agree", async () => {
-    const feature = await farm.addWorktree("feature");
+  it("runs with no refusal and no note when the session's folders agree on a repository with one checkout", async () => {
+    const feature = farm.project;
     const sub = path.join(feature, "src");
     const docs = path.join(farm.scratch, "docs");
     await mkdir(sub);
@@ -192,7 +197,7 @@ describe("a call that writes and names no rootPath (#2341)", () => {
       // A workspace folder above the checkouts resolves to the one the session runs in (#1925).
       { roots: [farm.scratch], cwd: feature },
       // The launcher named the checkout.
-      { pin: feature, cwd: farm.project },
+      { pin: feature, cwd: docs },
       { roots: [feature], cwd: feature, registry: false },
       { cwd: sub, registry: false },
     ];
@@ -203,7 +208,6 @@ describe("a call that writes and names no rootPath (#2341)", () => {
       expect(await changesetsIn(feature)).toBe(index + 1);
       if (!folders.pin && folders.registry !== false) expect(made.json.note).toBeUndefined();
     }
-    expect(await changesetsIn(farm.project)).toBe(0);
   });
 
   it("leaves reads answering, with a note naming the checkout they read", async () => {
@@ -236,9 +240,115 @@ describe("a call that writes and names no rootPath (#2341)", () => {
     await settle();
     expect(asked).toEqual([]);
 
-    await (await session({ roots: [feature], cwd: feature }))("model_stats");
+    // The caller named the checkout.
+    await (await session({ roots: [feature], cwd: feature }))("model_stats", { rootPath: feature });
     for (let i = 0; i < 40 && asked.length === 0; i++) await settle();
     expect(asked).toEqual([feature]);
+  });
+});
+
+describe("in a repository with more than one worktree (#2701)", () => {
+  it("refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says", async () => {
+    const feature = await farm.addWorktree("feature");
+    const agreeing: Folders[] = [
+      { roots: [farm.project], cwd: farm.project },
+      { roots: [farm.project] },
+      { cwd: farm.project },
+      { fallback: farm.project },
+      { roots: [farm.project], cwd: farm.project, registry: false },
+      // A workspace folder above the checkouts resolves to the one the session runs in (#1925).
+      { roots: [farm.farmRoot], cwd: farm.project },
+      // And from the linked worktree itself: its coordinator may be in the main one.
+      { roots: [feature], cwd: feature },
+    ];
+    for (const folders of agreeing) await expectRefused(folders, [farm.project, feature], [farm.project, feature]);
+
+    const call = await session({ roots: [farm.project], cwd: farm.project });
+    const refused = await call("changeset_create", { name: "plan" });
+    expect(refused.text).toContain("it names no rootPath, and the repository of");
+    expect(refused.text).toContain("has more than one worktree");
+    expect(refused.text).not.toContain("folders disagree");
+    expect(refused.text).toContain("the main worktree of project, branch main, where the client's roots are");
+    expect(refused.text).toContain(`rootPath ${feature}: worktree feature, branch branch-feature`);
+
+    expect((await call("changeset_create", { name: "plan", rootPath: feature })).json).toMatchObject({ checkout: "feature", active: true });
+    expect((await call("changeset_create", { name: "plan", rootPath: farm.project })).json).toMatchObject({ checkout: "main", active: true });
+    expect([await changesetsIn(feature), await changesetsIn(farm.project)]).toEqual([1, 1]);
+  });
+
+  it("answers a read, says which checkout it read, and starts no automatic index", async () => {
+    await farm.addWorktree("feature");
+    const asked: string[] = [];
+    setAutoIndexDefaults({ env: {}, log: () => {}, deps: { gitHead: (root: string) => (asked.push(root), null) } as any });
+    const read = await (await session({ cwd: farm.project }))("model_stats");
+    expect(read.isError).toBe(false);
+    expect(read.json).toMatchObject({ checkout: "main" });
+    expect(read.json.note).toBe(
+      `Read ${farm.project}, where the dr server was started. Its repository has more than one worktree. Pass rootPath to choose the checkout; a call that writes needs it.`
+    );
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    expect(asked).toEqual([]);
+  });
+
+  it("never refuses a pinned session", async () => {
+    const feature = await farm.addWorktree("feature");
+    const made = await (await session({ pin: feature, cwd: farm.project }))("changeset_create", { name: "plan" });
+    expect(made.isError).toBe(false);
+    expect([await changesetsIn(feature), await changesetsIn(farm.project)]).toEqual([1, 0]);
+  });
+
+  it("lists a worktree with no model or a detached one, and leaves out one whose folder is gone", async () => {
+    const bare = await farm.addWorktree("no-model");
+    await rm(path.join(bare, "documentation-robotics"), { recursive: true });
+    const detached = await farm.addWorktree("detached");
+    git(detached, "checkout", "-q", "--detach");
+    const gone = await farm.addWorktree("gone");
+    await rm(gone, { recursive: true });
+    expect(git(farm.project, "worktree", "list", "--porcelain")).toContain("prunable");
+
+    const refused = await (await session({ cwd: farm.project }))("changeset_create", { name: "plan" });
+    expect(refused.text).toContain(`rootPath ${bare}: worktree no-model, branch branch-no-model, no DR model there yet`);
+    expect(refused.text).toContain(`rootPath ${detached}: worktree detached, detached`);
+    expect(refused.text).not.toContain(gone);
+  });
+
+  it("is one checkout when every linked worktree's folder is gone", async () => {
+    const gone = await farm.addWorktree("gone");
+    await rm(gone, { recursive: true });
+    const made = await (await session({ roots: [farm.project], cwd: farm.project }))("changeset_create", { name: "plan" });
+    expect(made.isError).toBe(false);
+    expect(made.json.note).toBeUndefined();
+  });
+
+  it("counts a bare repository's worktrees, not the repository: one is one checkout, two are two", async () => {
+    const bare = path.join(farm.scratch, "bare.git");
+    git(farm.scratch, "clone", "-q", "--bare", farm.project, bare);
+    const first = path.join(farm.scratch, "first");
+    git(bare, "worktree", "add", "-q", first, "main");
+    expect((await (await session({ roots: [first], cwd: first, registry: false }))("changeset_create", { name: "one" })).isError).toBe(false);
+
+    const second = path.join(farm.scratch, "second");
+    git(bare, "worktree", "add", "-q", "-b", "other", second);
+    await expectRefused({ roots: [second], cwd: second, registry: false }, [first, second], [second]);
+  });
+
+  it("names a bounded number of worktrees and counts the rest", async () => {
+    for (let i = 0; i < 23; i++) await farm.addWorktree(`w${String(i).padStart(2, "0")}`);
+    const refused = await (await session({ cwd: farm.project }))("changeset_create", { name: "plan" });
+    expect(refused.text.match(/rootPath \//g)).toHaveLength(21);
+    expect(refused.text).toContain("3 more worktrees of the repository are not listed here: git worktree list shows them all");
+  });
+
+  it("refuses when git can't list the worktrees, saying why, and runs with rootPath", async () => {
+    // A linked worktree whose record git no longer has: .git leads nowhere.
+    const broken = await farm.addPlainFolder("broken");
+    await writeFile(path.join(broken, ".git"), `gitdir: ${path.join(farm.scratch, "nowhere")}\n`);
+    const call = await session({ cwd: broken, registry: false });
+    const refused = await call("changeset_create", { name: "plan" });
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain("git could not list the worktrees of");
+    expect(refused.text).toContain("not a git repository");
+    expect((await call("changeset_create", { name: "plan", rootPath: broken })).isError).toBe(false);
   });
 });
 
@@ -248,8 +358,8 @@ describe("what each tool says it writes (#2341)", () => {
     if (silent.length > 0) {
       throw new Error(
         `${silent.join(", ")}: add a "writes" member to the tool's definition, (args) => boolean: whether a call with those arguments ` +
-          "writes, stages or indexes in the checkout. A call that does, and names no rootPath, is refused when the session's folders " +
-          "disagree about the checkout. When in doubt, return true (McpToolDefinition in src/mcp/tools/shared.ts)."
+          "writes, stages or indexes in the checkout. A call that does, and names no rootPath, is refused when it could mean another " +
+          "checkout than the one served. When in doubt, return true (McpToolDefinition in src/mcp/tools/shared.ts)."
       );
     }
   });
