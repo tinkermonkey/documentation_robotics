@@ -1853,6 +1853,150 @@ testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-
     created_at: 2026-12-24T02:55:53.234Z
     updated_at: 2026-12-24T02:55:53.234Z
     version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e:
+  id: c9281c35-34ac-432c-be17-fc900b7c5c01
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > keeps a gone file's location that nothing stands in for, and lists it
+  metadata:
+    created_at: 2026-12-28T15:39:49.870Z
+    updated_at: 2026-12-28T15:39:49.870Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e:
+  id: 5e9b320d-a9bc-4808-a245-ff2a89af412c
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > keeps what it just copied when it removes a gone file's location
+  metadata:
+    created_at: 2026-12-28T15:39:49.870Z
+    updated_at: 2026-12-28T15:39:49.870Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4:
+  id: fc522aff-c459-43ce-81e4-9003e26c1923
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > leaves elements outside the milestone alone, with no against either
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone:
+  id: 8028d719-adf1-4ca5-8f1d-56404eb2da6b
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > never calls a file of a named repository gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > never calls a file of a named repository gone
+  metadata:
+    created_at: 2026-12-28T16:19:16.512Z
+    updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see:
+  id: c4e20e8c-b0cb-4c98-9535-018cb4f1c1d8
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > never removes what this checkout can't see
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > never removes what this checkout can't see
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b:
+  id: 905ab94b-a762-4cc0-95e1-5cba1cd73430
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > removes a gone file's location when another resolves and there is nothing to copy
+  metadata:
+    created_at: 2026-12-28T15:39:49.878Z
+    updated_at: 2026-12-28T15:39:49.878Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60:
+  id: 021478fb-f195-4277-8656-84e43aab38d5
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > replaces one whose file is gone, and lists one whose file lacks the symbol with a call that removes it
+  metadata:
+    created_at: 2026-12-28T15:39:49.878Z
+    updated_at: 2026-12-28T15:39:49.878Z
+    version: 1
+testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing:
+  id: 79ca5bf6-513c-414a-bc81-8beab2a73c7b
+  path: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a location the code no longer holds (#2440) > with only the plan, lists them and writes nothing
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
 testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so:
   id: 323bca37-44e6-4370-89a8-90153bf1a4ec
   path: testing.testcasesketch.a-manifest-that-lacks-a-spec-version-or-cant-be-read-fails-and-says-so
@@ -3977,6 +4121,78 @@ testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-giv
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-list-an-existing-title-as-stale:
+  id: 397c6818-93fc-4322-bd90-1af09a426bb2
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-list-an-existing-title-as-stale
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not list an existing title as stale
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-one-part-fa205dea:
+  id: 9927b35d-0174-4ec3-ab07-387cbbc54428
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-one-part-fa205dea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a one-part title for the test
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-title-for-b97dced8:
+  id: 9aac680a-dd50-4b9c-97aa-27c96ca3cc35
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-does-not-take-a-fragment-of-a-title-for-b97dced8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > does not take a fragment of a title for the test
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-finds-title-paths-the-file-never-holds-as-b9fce5df:
+  id: 42603cb4-a415-49f7-95dc-29453fb01afc
+  path: testing.testcasesketch.a-test-sketchs-title-resolves-among-its-files-tests-2380-finds-title-paths-the-file-never-holds-as-b9fce5df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: a test sketch's title resolves among its file's tests (#2380) > finds title paths the file never holds as text
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
 testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name:
   id: 2e6be0af-5a45-4668-9762-1522f81239a1
   path: testing.testcasesketch.a-test-title-as-a-symbol-1684-is-not-split-on-a-dot-into-a-name
@@ -4786,6 +5002,42 @@ testing.testcasesketch.adopt-and-an-as-built-older-than-the-code-2275-lists-an-a
   metadata:
     created_at: 2026-12-15T15:08:53.247Z
     updated_at: 2026-12-15T15:08:53.247Z
+    version: 1
+testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f:
+  id: 7c46f43f-07ce-42ad-81cc-66f18d655951
+  path: testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: adopting adds to what an element already references (#2335) > keeps the base model's locations when the plan's update says nothing about them
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
+    version: 1
+testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c:
+  id: ae4a8bf7-bd23-4484-a6fa-8127e28bc210
+  path: testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: adopting adds to what an element already references (#2335) > keeps them when it copies the as-built reference
+  metadata:
+    created_at: 2026-12-28T15:39:49.879Z
+    updated_at: 2026-12-28T15:39:49.879Z
     version: 1
 testing.testcasesketch.adoption-result-accounts-for-every-item-past-the-limit-copied-ones-by-id-skipped-ones-under-their-29387810:
   id: c934bfaa-8620-4490-aebf-bed7768f87c2
@@ -10150,25 +10402,6 @@ testing.testcasesketch.cbm-node-mapping-evidence-fields-m-cbm-label-names-only-p
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
-testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets:
-  id: 09edd338-d61e-4725-b782-9349039cdef3
-  path: testing.testcasesketch.cbm-node-mapping-evidence-fields-names-only-properties-cbm-sets
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: cbm node mapping evidence_fields > names only properties CBM sets
-  description: Each label's evidence_fields must be inside the properties CBM 0.12.1 sets, from the recorded get_graph_schema vocabulary.
-  attributes:
-    status: automated
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/tests/unit/analyzers/cbm-mapping-properties.test.ts
-        symbol: cbm node mapping evidence_fields > names only properties CBM sets
-  metadata:
-    created_at: 2026-12-03T16:43:03.737Z
-    updated_at: 2026-12-03T16:43:03.737Z
     version: 1
 testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-gives-start-up-advice-when-a-found-5b1af67b:
   id: ccc06808-6053-4711-a65e-4f3d18f77dc4
@@ -16367,6 +16600,24 @@ testing.testcasesketch.changeset-verify-and-the-source-references-extraction-fou
     created_at: 2026-12-14T23:37:47.726Z
     updated_at: 2026-12-14T23:37:47.726Z
     version: 1
+testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2:
+  id: 40385b19-7125-4f16-bcd2-fc3090d3b16a
+  path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-verify-source-references.test.ts
+        symbol: changeset_verify and the source references extraction found (#1096) > sets the references the agent confirmed beside the copy of extraction's reference, in one call (#2335)
+  metadata:
+    created_at: 2026-12-28T15:39:49.880Z
+    updated_at: 2026-12-28T15:39:49.880Z
+    version: 1
 testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-stores-a-confirmed-reference-as-a-ea480056:
   id: 2f172b74-a807-4764-a001-d6965ecefae3
   path: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-stores-a-confirmed-reference-as-a-ea480056
@@ -16764,6 +17015,24 @@ testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2243-an-el
   metadata:
     created_at: 2026-12-21T17:42:49.940Z
     updated_at: 2026-12-21T17:42:49.940Z
+    version: 1
+testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2388-an-element-a-decide-staged-from-a-card-is-d2bcf8de:
+  id: 79ce7dcd-51f3-482b-bf21-22ee0a3cfcae
+  path: testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2388-an-element-a-decide-staged-from-a-card-is-d2bcf8de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > #2388: an element a decide staged from a card is extraction's when the mapping can't produce its type"
+  metadata:
+    created_at: 2026-12-28T15:39:49.880Z
+    updated_at: 2026-12-28T15:39:49.880Z
     version: 1
 testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-2393-an-element-named-like-the-plans-with-a-symbol-13fb9f1f:
   id: c2c4f05c-c9a8-43a9-9b38-bdf42656c89f
@@ -28295,13 +28564,11 @@ testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-la
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
-        symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget
-      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
         symbol: codebase_verify's compact since answer stays small on a layer of thousands (#2508) > lists the five files' entries and counts the thousands, within the compact budget, paging on to all five
   metadata:
     created_at: 2026-12-23T17:45:05.226Z
-    updated_at: 2026-12-23T19:08:59.299Z
-    version: 1
+    updated_at: 2026-12-28T17:15:55.896Z
+    version: 2
 testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68:
   id: f1f7ca8d-c936-426b-941a-efde7a09fbd6
   path: testing.testcasesketch.codebase-verifys-compact-since-answer-stays-small-on-a-layer-of-thousands-2508-the-full-form-of-the-27404f68
@@ -29913,13 +30180,11 @@ testing.testcasesketch.corpus-build-ids-and-repeats-records-a-stop-as-a-build-st
     provenance: extracted
     locations:
       - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
-        symbol: "corpus build: ids and repeats > records a stop as a build status"
-      - file: cli/tests/unit/scripts/classify-eval-corpus-build.test.ts
         symbol: "corpus build: ids and repeats > records a stop as a build status, and an error that built nothing as failed"
   metadata:
     created_at: 2026-12-13T15:12:43.719Z
-    updated_at: 2026-12-13T15:29:37.096Z
-    version: 1
+    updated_at: 2026-12-28T17:15:55.896Z
+    version: 2
 testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4:
   id: ff5df55e-d93c-4a12-ba8d-1bd38d216c35
   path: testing.testcasesketch.corpus-build-ids-and-repeats-refuses-a-build-already-made-a-capped-one-too-unless-forced-and-lets-a-be85a5c4
@@ -92139,6 +92404,42 @@ testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-
   metadata:
     created_at: 2026-12-28T16:27:52.841Z
     updated_at: 2026-12-28T16:27:52.841Z
+    version: 1
+testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired:
+  id: ae34ac65-109f-4f17-82cb-854cf9e15eae
+  path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: what adoption writes lands on a base that moved (#2440) > leaves a reference the base has since repaired
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
+    version: 1
+testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8:
+  id: e3a504a0-4a1e-4fde-8628-33b895bb885d
+  path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/adopt-keeps-locations.test.ts
+        symbol: what adoption writes lands on a base that moved (#2440) > removes a gone file's location the base gained after the plan
+  metadata:
+    created_at: 2026-12-28T16:19:16.513Z
+    updated_at: 2026-12-28T16:19:16.513Z
     version: 1
 testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b:
   id: f957abe4-66d2-40e5-a85f-414caab0a4c3

@@ -253,7 +253,7 @@ export function withoutComments(file: string, text: string): string {
 }
 
 /** A test file, by its path: a registration there is a test's, not the build's. */
-const TEST_FILE = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$/;
+export const TEST_FILE = /(^|\/)(tests?|__tests__)\/|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$/;
 
 /**
  * The code file that may register this element by a name string, when one does: the element is of
