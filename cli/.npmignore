@@ -37,9 +37,6 @@ Thumbs.db
 # Bun
 .bun
 
-# Internal documentation (not for end-users)
-NPM_PUBLISHING_SETUP.md
-
 # Developer documentation is included for contributors
 # CONTRIBUTING.md is included
 
