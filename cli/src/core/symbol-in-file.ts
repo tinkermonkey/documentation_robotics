@@ -62,7 +62,8 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
   if (read.state !== "lacks" || !JS_SOURCE.test(file)) return read;
   const anywhere = lookFor(file, symbol, text, text);
   if (anywhere.state !== "names") return read;
-  if (anywhere.route) return { ...anywhere, inComment: anywhere.route.segment };
+  // A segment the code writes another way (`${base}orders`) is not "only" in a comment.
+  if (anywhere.route) return wholeWord(anywhere.route.segment).test(code) ? anywhere : { ...anywhere, inComment: anywhere.route.segment };
   // The part to read for: a member's owner may be the only part in a comment, while the member is in the code.
   const parts = /\s/.test(symbol) ? [symbol] : symbol.split(/[.#:/]+/).filter(Boolean);
   const hidden = parts.find((p) => !wholeWord(p).test(code) && wholeWord(p).test(text)) ?? parts.at(-1) ?? symbol;
