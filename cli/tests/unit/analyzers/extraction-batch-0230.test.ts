@@ -12,7 +12,7 @@ import { DEFAULT_CALL_GATE } from "../../../src/analyzers/call-evidence.js";
 import { loadSpecCriteria } from "../../../src/analyzers/classifier/criteria.js";
 import { extractionConfigFrom, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
 import { planElements, sameFileElements, type UndecidedCard } from "../../../src/analyzers/extraction-plan.js";
-import { cbmIgnored, rangeCoverage } from "../../../src/analyzers/range-coverage.js";
+import { accountForRangeFiles, cbmIgnored, rangeCoverage, rangeReadCounts, type RangeAccountInput } from "../../../src/analyzers/range-coverage.js";
 import { compactRangeRead } from "../../../src/mcp/tools/codebase-extract.js";
 import { alternativesFrom, sharedUseOf } from "../../../src/analyzers/shared-use.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
@@ -117,68 +117,82 @@ describe("the changed files a since run read no cards from (#2199)", () => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
   });
 
-  it("lists code the graph has no nodes in, flags what .cbmignore excludes, and puts files the model names first", () => {
-    const coverage = rangeCoverage({
-      rangeChanged: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts", "README.md"]),
-      read: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts"]),
-      graphFiles: new Set(["src/a.ts"]),
-      asked: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts"]),
+  /** The account of a range where every `code` file was read and gave one symbol, unless it says otherwise. */
+  const account = (over: Partial<RangeAccountInput>) =>
+    accountForRangeFiles({
+      changed: new Set(),
+      deleted: new Map(),
+      read: new Set(),
+      graphFiles: new Set(),
+      symbols: new Map(),
+      cards: new Map(),
+      modelElements: new Map(),
       isCode: (f) => /\.(ts|py)$/.test(f),
-      modelElements: new Map([["scripts/bench.py", 4]]),
-      cbmignored: new Set(["scripts/bench.py"]),
-    })!;
-    expect(coverage.noGraphNodes!.files).toEqual([
-      { file: "scripts/bench.py", cbmignored: true, modelElements: 4 },
-      { file: "src/b.ts" },
+      isVendored: (f) => f.startsWith("vendor/"),
+      cbmignored: () => new Set(),
+      ...over,
+    });
+
+  it("accounts for every changed and deleted file once, by what became of it, and puts files the model names first (#2632)", () => {
+    const files = account({
+      changed: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts", "src/done.ts", "site.yml", "README.md", "vendor/x.ts", "src/left-out.ts", "src/stale.ts"]),
+      deleted: new Map([["src/old.ts", "src/a.ts"], ["src/gone.ts", null]]),
+      read: new Set(["scripts/bench.py", "src/a.ts", "src/b.ts", "src/done.ts", "site.yml", "src/stale.ts"]),
+      stale: new Set(["src/stale.ts"]),
+      graphFiles: new Set(["src/a.ts", "src/done.ts", "site.yml"]),
+      symbols: new Map([["src/a.ts", 3], ["src/done.ts", 2], ["src/stale.ts", 4]]),
+      cards: new Map([["src/a.ts", 1]]),
+      changedSymbols: new Map([["site.yml", 5]]),
+      modelElements: new Map([["scripts/bench.py", 4], ["site.yml", 1]]),
+      isCode: (f) => /^(src|scripts)\//.test(f),
+      cbmignored: (asked) => new Set(asked.filter((f) => f === "scripts/bench.py")),
+    });
+    expect(files).toEqual([
+      // Read from the index as it was: what the file says now was not compared.
+      { file: "src/stale.ts", status: "staleIndex", symbols: 4 },
+      { file: "site.yml", status: "noCardKinds", changedSymbols: 5, modelElements: 1 },
+      { file: "scripts/bench.py", status: "noGraphNodes", modelElements: 4, cbmignored: true },
+      { file: "src/b.ts", status: "noGraphNodes" },
+      { file: "src/left-out.ts", status: "outsidePass" },
+      { file: "vendor/x.ts", status: "vendored" },
+      { file: "README.md", status: "notCode" },
+      { file: "src/a.ts", status: "carded", symbols: 3, cards: 1 },
+      { file: "src/done.ts", status: "read", symbols: 2 },
+      { file: "src/gone.ts", status: "deleted" },
+      { file: "src/old.ts", status: "deleted", renamedTo: "src/a.ts" },
     ]);
-    expect(coverage.notCode).toEqual({ total: 1, files: ["README.md"] });
-    expect(coverage.noGraphNodes!.note).toContain("Read their diffs yourself");
+    const coverage = rangeCoverage(files);
+    expect(coverage.counts).toEqual({ staleIndex: 1, noCardKinds: 1, noGraphNodes: 2, outsidePass: 1, vendored: 1, notCode: 1, carded: 1, read: 1, deleted: 2 });
+    expect(coverage.read).toEqual({ total: 2, files: ["src/a.ts", "src/done.ts"] });
+    expect(coverage.notRead!.noGraphNodes!.files).toEqual([{ file: "scripts/bench.py", modelElements: 4, cbmignored: true }, { file: "src/b.ts" }]);
+    expect(coverage.notRead!.notCode).toEqual({ total: 1, files: ["README.md"] });
+    expect(coverage.notRead!.noGraphNodes!.note).toContain("Read their diffs yourself");
+    expect(rangeReadCounts(coverage)).toEqual({ read: 2, notRead: 7 });
   });
 
-  it("a compact answer keeps both totals whole, lists the first ten files with the files the model names first, and keeps the note on the flags (#2520)", () => {
+  it("a compact answer keeps every total whole, lists the first ten files with the files the model names first, and names the call for the rest (#2520, #2632)", () => {
     const code = Array.from({ length: 60 }, (_, i) => `src/gen/f${String(i).padStart(2, "0")}.ts`);
     const docs = Array.from({ length: 25 }, (_, i) => `docs/d${String(i).padStart(2, "0")}.md`);
-    const coverage = rangeCoverage({
-      rangeChanged: new Set([...code, ...docs]),
-      read: new Set(code),
-      graphFiles: new Set(),
-      asked: new Set(code),
-      isCode: (f) => f.endsWith(".ts"),
-      modelElements: new Map([["src/gen/f59.ts", 2]]),
-      cbmignored: new Set(),
-    })!;
-    const compact = compactRangeRead(coverage) as { noGraphNodes: Record<string, any>; notCode: Record<string, any> };
+    const compact = compactRangeRead(
+      rangeCoverage(account({ changed: new Set([...code, ...docs]), read: new Set(code), modelElements: new Map([["src/gen/f59.ts", 2]]) }))
+    ).notRead as { noGraphNodes: Record<string, any>; notCode: Record<string, any> };
     expect(compact.noGraphNodes.total).toBe(60);
     expect(compact.noGraphNodes.files).toHaveLength(10);
     expect(compact.noGraphNodes.files[0]).toEqual({ file: "src/gen/f59.ts", modelElements: 2 });
     expect(compact.noGraphNodes.filesNotListed).toBe(50);
-    expect(compact.noGraphNodes.more).toContain('detail: "full"');
+    expect(compact.noGraphNodes.more).toContain('list: "rangeFiles"');
     expect(compact.noGraphNodes.note).toContain("Read their diffs yourself");
     expect(compact.notCode.total).toBe(25);
     expect(compact.notCode.files).toHaveLength(10);
     expect(compact.notCode.filesNotListed).toBe(15);
     expect(compact.notCode.note).toBeUndefined();
     // A short list is shown whole and says nothing is left out.
-    const small = compactRangeRead({ notCode: { total: 2, files: ["a.md", "b.md"] } }) as { notCode: Record<string, any> };
-    expect(small.notCode).toEqual({ total: 2, files: ["a.md", "b.md"] });
+    expect(compactRangeRead({ counts: {}, notRead: { notCode: { total: 2, files: ["a.md", "b.md"] } } })).toEqual({ notRead: { notCode: { total: 2, files: ["a.md", "b.md"] } } });
   });
 
-  it("is absent when every changed file gave cards", () => {
-    expect(rangeCoverage({ rangeChanged: new Set(["a.ts"]), read: new Set(["a.ts"]), graphFiles: new Set(["a.ts"]), asked: new Set(["a.ts"]), isCode: () => true, modelElements: new Map(), cbmignored: new Set() })).toBeNull();
-  });
-
-  it("does not report a file the graph was never asked about, nor a code file a narrowed run left out as not code", () => {
-    const coverage = rangeCoverage({
-      rangeChanged: new Set(["src/new.ts", "src/b.ts", "README.md"]),
-      read: new Set(["src/new.ts"]),
-      graphFiles: new Set(),
-      asked: new Set(),
-      isCode: (f) => f.endsWith(".ts"),
-      modelElements: new Map(),
-      cbmignored: new Set(),
-    })!;
-    expect(coverage.noGraphNodes).toBeUndefined();
-    expect(coverage.notCode).toEqual({ total: 1, files: ["README.md"] });
+  it("names no file as not read when every changed file gave cards", () => {
+    const coverage = rangeCoverage(account({ changed: new Set(["a.ts"]), read: new Set(["a.ts"]), symbols: new Map([["a.ts", 1]]), cards: new Map([["a.ts", 1]]) }));
+    expect(coverage).toEqual({ counts: { carded: 1 }, read: { total: 1, files: ["a.ts"] } });
   });
 
   it("reads .cbmignore with git's matching", () => {

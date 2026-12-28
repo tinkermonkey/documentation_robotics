@@ -91,7 +91,7 @@ import {
   type ListedSuggestedLink,
 } from "../../analyzers/suggestions.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { cbmIgnored, rangeCoverage, type RangeCoverage } from "../../analyzers/range-coverage.js";
+import { accountForRangeFiles, cbmIgnored, rangeCoverage, rangeReadCounts, type RangeCoverage, type RangeFile, type RangeFileList } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesResult } from "../../analyzers/code-changes.js";
 import { INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
@@ -410,6 +410,7 @@ const RUN_LISTS = [
   "routeCandidates",
   "apiClientCandidates",
   "contentChanges",
+  "rangeFiles",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -1644,28 +1645,38 @@ function firstLines(lines: string[], what: string): string[] {
   return lines.length <= COMPACT_ATTENTION ? lines : [...lines.slice(0, COMPACT_ATTENTION), `${lines.length - COMPACT_ATTENTION} more ${what}: detail: "full" lists them.`];
 }
 
-/**
- * The changed files a since run read no cards from, for a compact answer (#2520): every count whole, the first few files of each list
- * (in noGraphNodes the files with model elements sourced to them come first), the rest counted; detail: "full" lists the first forty of each.
- */
-export function compactRangeRead(read: RangeCoverage): Record<string, unknown> {
-  // The lists the coverage holds are already capped (its own LIST_CAP): the total is the whole count.
+/** The call that lists every file of the range, with what became of each (#2632). */
+const RANGE_FILES_CALL = 'call codebase_extract with list: "rangeFiles" for every file of the range and what became of it (nothing is extracted or staged)';
+
+/** What the statuses of a range's files mean, for a read of the list. */
+const RANGE_FILES_NOTE =
+  "Every file the range changed or deleted, once, by what became of it. carded: a card of it is open; read: its symbols were read and none is an open card. Nothing was compared for the others, so read their diffs: " +
+  "noCardKinds (the graph has nodes in it, none of a kind a card is made from), noGraphNodes (the graph has none), staleIndex (it changed after the index was taken: run codebase_index, then the run again), " +
+  "outsidePass (code a narrower pass left out), vendored, notCode, deleted. Never counted as missing or as drift.";
+
+/** A since run's account of its range as its answer's `scope` gives it (#2520, #2632): compact, the first few files of each list. */
+export function compactRangeRead(coverage: RangeCoverage): Pick<RangeCoverage, "read" | "notRead"> {
+  return shortRangeRead(coverage, COMPACT_ATTENTION);
+}
+
+/** The files read and not read, at most `limit` of each list: every total whole, a shortened list with the call for the rest. */
+function shortRangeRead({ read, notRead }: Pick<RangeCoverage, "read" | "notRead">, limit: number): Pick<RangeCoverage, "read" | "notRead"> {
   return {
-    ...(read.noGraphNodes ? { noGraphNodes: someFiles(read.noGraphNodes, "files with no graph nodes") } : {}),
-    ...(read.notCode ? { notCode: someFiles(read.notCode, "files that are not code") } : {}),
+    ...(read ? { read: someFiles(read, limit) } : {}),
+    ...(notRead ? { notRead: Object.fromEntries(Object.entries(notRead).map(([reason, list]) => [reason, someFiles<unknown>(list, limit)])) as RangeCoverage["notRead"] } : {}),
   };
 }
 
-/** A file list's first COMPACT_ATTENTION files, its total whole and the call for the rest: what a compact answer, or one folded to its budget, keeps of it. */
-function someFiles<T>(list: { total: number; files: T[]; note?: string }, what: string): Record<string, unknown> {
+/** A file list's first `limit` files, its total whole and the call for the rest: what an answer keeps of it. */
+function someFiles<T>(list: RangeFileList<T>, limit = COMPACT_ATTENTION): RangeFileList<T> & { filesNotListed?: number; more?: string } {
+  const files = list.files.slice(0, limit);
+  const left = list.total - files.length;
   return {
     total: list.total,
-    files: list.files.slice(0, COMPACT_ATTENTION),
+    files,
     // The note says what the flags on a file mean (cbmignored, modelElements): it stays with the list a compact answer keeps.
     ...(list.note ? { note: list.note } : {}),
-    ...(list.total > COMPACT_ATTENTION
-      ? { filesNotListed: list.total - COMPACT_ATTENTION, more: `${list.total - COMPACT_ATTENTION} more ${what}: detail: "full" lists the first ${list.files.length}.` }
-      : {}),
+    ...(left > 0 ? { filesNotListed: left, more: `${left} more: call codebase_extract with list: "rangeFiles".` } : {}),
   };
 }
 
@@ -1847,15 +1858,14 @@ const SIZE_FOLDS: Array<{
     },
   },
   {
-    // The changed files no card was read from: every count whole, the first ten files of each kind.
+    // The files read and not read: every count whole, the first ten files of each kind.
     name: "scope.notRead (first files)",
     notInFull: true,
     fold: (answer) => {
-      const scope = answer.scope as { notRead?: Record<string, { total: number; files: unknown[]; note?: string }> } | undefined;
-      const notRead = scope?.notRead;
-      if (!notRead || !Object.values(notRead).some((list) => isObject(list) && Array.isArray(list.files) && list.files.length > COMPACT_ATTENTION)) return undefined;
-      const short = (name: "noGraphNodes" | "notCode", what: string) => (notRead[name] ? { [name]: someFiles(notRead[name], what) } : {});
-      return { ...answer, scope: { ...scope, notRead: { ...notRead, ...short("noGraphNodes", "files with no graph nodes"), ...short("notCode", "files that are not code") } } };
+      const scope = answer.scope as Pick<RangeCoverage, "read" | "notRead"> | undefined;
+      const lists = [scope?.read, ...Object.values(scope?.notRead ?? {})];
+      if (!lists.some((list) => (list?.files.length ?? 0) > COMPACT_ATTENTION)) return undefined;
+      return { ...answer, scope: { ...scope, ...shortRangeRead(scope!, COMPACT_ATTENTION) } };
     },
   },
   {
@@ -2666,9 +2676,9 @@ function tier1Steps(
  * Verify mode with nothing to stage or decide: no as-built changeset exists, so the plan is
  * verified against the model, with extraction's blind spots applied.
  */
-function verifyNothingSteps(plan: { id: string; name: string }, since: string): string[] {
+function verifyNothingSteps(plan: { id: string; name: string }, since: string, unread: boolean): string[] {
   return [
-    `Nothing in the range since ${since} is observable to extraction or differs from the model, so no as-built changeset was created: there is none to verify against. '${plan.name}' is still active.`,
+    `${unread ? `Nothing this run read of the range since ${since} differs from the model (scope.notRead names the files it read nothing from: read their diffs)` : `Nothing in the range since ${since} is observable to extraction or differs from the model`}, so no as-built changeset was created: there is none to verify against. '${plan.name}' is still active.`,
     `Call changeset_verify with changeset: "${plan.id}" and against: {base: true, extracted: true}: it compares the plan with the model, and what extraction can't see is unverifiable rather than missing.`,
   ];
 }
@@ -2920,7 +2930,7 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
             `${cards.filter((c) => c.sharedUse).length} card(s) carry sharedUse: the symbol is used from several files. Before you model it as an element each of them composes, read how the spec models a part more than one whole uses (spec_type on sharedUse.alternatives, or the model-element-pressure-test skill): one whole may compose it and the others use it, or a library element may be composed once and each user places an instance. The tool decided nothing.`,
           ]
         : []),
-      ...(notRead ? ["scope.notRead names changed files no card came from (a .cbmignore line, non-code): read their diffs yourself; they are not counted missing."] : []),
+      ...(notRead ? ["Nothing was read from some of the changed files (scope.notRead, by reason; list: \"rangeFiles\" has every file of the range): read their diffs yourself. Nothing here says the model matches them, and they are not counted missing."] : []),
       "What a tool cannot see or confirm is yours to check in the code; it is never counted as missing.",
     ],
   };
@@ -3317,8 +3327,10 @@ const NEW_RUN_NOTE = "a new run, so its default changeset name is made from that
  * or updates says so in one line: nothing was staged, no changeset was made, and its lists are empty (#2054).
  */
 function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists" | "since">): string {
-  if (record && !record.cards.length && !Object.keys(record.lists ?? {}).length) {
-    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every list of it is empty (total 0). Next: ${nextStepToStage(name, record.since)}`;
+  // The account of the range's files is no list of things to decide: a run that left only that left nothing.
+  const lists = Object.keys(record?.lists ?? {});
+  if (record && !record.cards.length && !lists.some((list) => list !== "rangeFiles")) {
+    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every ${lists.length ? "other list than rangeFiles" : "list of it"} is empty (total 0). Next: ${nextStepToStage(name, record.since)}`;
   }
   return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name, record?.since)}`;
 }
@@ -5498,6 +5510,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
                   : {}),
                 ...filtered,
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
+                ...(args.list === "rangeFiles" ? { files: rangeCoverage(items as RangeFile[]).counts, note: items.length ? RANGE_FILES_NOTE : "The run had no since, so no range of files to account for." } : {}),
                 ...(args.list === "contentChanges" ? contentChangesUnit(contentChangeFiles(items as ContentChangeGroup[])) : {}),
                 ...(linksInRecord
                   ? {
@@ -5709,7 +5722,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // An incremental since re-run (#2565): an earlier run of this range, read at an ancestor of HEAD, stands in for the files
         // the commits since left alone; only the others are read again, and the earlier run's cards are carried for the rest.
         // A run that decides, rejects, accepts, narrows itself, previews, asks for clusters or Tier 1's band reads the whole range, as before.
-        const rangeFilesInScope = changes ? changes.changed.size : 0;
         // Everything that shapes a card besides its file's code: the project's rules, Tier 1, DR's own version (its card builder,
         // Tier 0 rules and mappings) and the .cbmignore that decides which files the graph has.
         const cbmignoreText = (() => {
@@ -5809,12 +5821,13 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         if (changes && detection?.seeds) changes = { ...changes, seeds: detection.seeds, lineRuleFiles: detection.lineRuleFiles };
 
         const scopeText = () => `${changes ? `${changes.changed.size} changed file(s) since ${since}` : exactFiles ? `${exactFiles.size} file(s)` : "the whole codebase"}, layers: ${layers?.join(", ") ?? "all"}`;
-        const checkFiles = new Set<string>();
+        // The graph is asked about every file of the range the run reads, so one with no card says what the graph has in it (#2632).
+        const checkFiles = new Set<string>(changes?.changed);
         for (const e of before.elements.values()) {
           if (e.status === "deleted" || (layers && !layers.includes(e.layer))) continue;
           for (const l of e.sourceReference?.locations ?? []) {
             const file = l.file?.replace(/\\/g, "/").replace(/^\.\//, "");
-            if (file && l.symbol && (changes ? changes.changed.has(file) : !exactFiles || exactFiles.has(file))) checkFiles.add(file);
+            if (file && l.symbol && !changes && (!exactFiles || exactFiles.has(file))) checkFiles.add(file);
           }
         }
 
@@ -5873,27 +5886,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             changes = changes?.seeds ? { ...scoped, seeds: changes.seeds, lineRuleFiles: changes.lineRuleFiles } : scoped;
           }
         }
-
-        // The changed files this run read no cards from (#2199): not code, or code the graph has no nodes in (a .cbmignore line, mostly).
-        const graphFilesRead = new Set([...Object.keys(extraction.fileSymbols), ...extraction.symbols.map((s) => s.card.file_path).filter((f): f is string => !!f)]);
-        // An incremental re-run (#2565) carries the earlier run's files with no graph nodes for the files it didn't read again.
-        const carriedNoNodes = new Set(incrementalPlan ? (incrementalPlan.prior.basis?.noGraphFiles ?? []).filter((f) => !changes?.changed.has(f)) : []);
-        const noGraphFilesNow = changes
-          ? [...new Set([...[...changes.changed].filter((f) => checkFiles.has(f) && !graphFilesRead.has(f)), ...carriedNoNodes])].sort()
-          : [];
-        const rangeRead =
-          changes && rangeChanges
-            ? rangeCoverage({
-                rangeChanged: rangeChanges.changed,
-                read: changes.changed,
-                graphFiles: graphFilesRead,
-                asked: checkFiles,
-                isCode: inCodeScope ?? (() => false),
-                modelElements: referencedCount,
-                cbmignored: cbmIgnored(codebaseRoot, [...[...changes.changed].filter((f) => checkFiles.has(f) && !(f in extraction.fileSymbols)), ...carriedNoNodes]),
-                carriedNoNodes,
-              })
-            : null;
 
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
@@ -6181,6 +6173,64 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const rangeOnly = !!rangeChanged;
         const shown = rangeOnly ? undecided.filter((c) => c.changedInRange) : undecided;
         const untouchedCards = undecided.length - shown.length;
+        // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
+        // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
+        const narrowedRun = (holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null))) || !!incrementalPlan;
+        // The record a narrower pass carries from: the run it narrows, or for an incremental re-run the earlier run it read at another commit (#2565).
+        const carrySource = incrementalRecord ?? storedBefore;
+        // The one account of the range's files (#2632): each changed or deleted file once, read or not and why. The scope of the answer,
+        // its message and the rangeFiles list all come from it.
+        const accountOfRange = (): RangeFile[] | null => {
+          if (!changes || !rangeChanges) return null;
+          // A pass inside a run's range (#2565) speaks only for the files it read: the run it stands on speaks for the others, with the cards still
+          // open. A run of another commit speaks for none, unless it is the one an incremental re-run found still good for them.
+          const earlierRun = narrowedRun && (incrementalPlan || carrySource?.gitHead === head) ? carrySource : null;
+          const openNow = new Map(shown.map((c) => [c.cardId, c] as const));
+          // An incremental re-run's cards hold the carried ones already.
+          for (const c of incrementalPlan || !earlierRun ? [] : earlierRun.cards) {
+            if (openNow.has(c.cardId) || (narrowing && changes.changed.has(c.file ?? "")) || (rangeOnly && !c.changedInRange)) continue;
+            const key = decisionKey(c.file, c.symbol);
+            if (!liveKeys.has(key) && !notElementKeys.has(key) && !decisions.notElements[key]) openNow.set(c.cardId, c);
+          }
+          const perFile = (files: Iterable<string | null | undefined>) => {
+            const counts = new Map<string, number>();
+            for (const f of files) if (f) counts.set(normFile(f), (counts.get(normFile(f)) ?? 0) + 1);
+            return counts;
+          };
+          const symbols = perFile([...extraction.symbols.map((s) => s.card.file_path), ...(extraction.decisions ?? []).map((d) => d.file)]);
+          return accountForRangeFiles({
+            changed: rangeChanges.changed,
+            deleted: rangeChanges.deleted,
+            read: changes.changed,
+            graphFiles: new Set([...Object.keys(extraction.fileSymbols), ...symbols.keys()]),
+            symbols,
+            cards: perFile([...openNow.values()].map((c) => c.file)),
+            ...(detection?.seedFiles ? { changedSymbols: perFile(detection.seedFiles.values()) } : {}),
+            modelElements: referencedCount,
+            isCode: inCodeScope ?? (() => false),
+            isVendored: (f) => VENDOR_EXCLUDE.test(f),
+            stale: new Set([...staleHeld, ...edited]),
+            cbmignored: (files) => cbmIgnored(codebaseRoot, files),
+            earlier: earlierRun?.lists?.rangeFiles as RangeFile[] | undefined,
+          });
+        };
+        const rangeFiles = accountOfRange();
+        const rangeRead = rangeFiles && rangeCoverage(rangeFiles);
+        const rangeReadCount = rangeRead && rangeReadCounts(rangeRead);
+        // Code that changed after the index was taken (#2672): the run has not read what it says now, so it is never done until the index has it.
+        const unseenFiles = rangeFiles ? rangeFiles.filter((f) => f.status === "staleIndex").map((f) => f.file) : [...new Set([...staleHeld, ...edited])].sort();
+        const unseenStep = unseenFiles.length
+          ? `${unseenFiles.length} source file(s) changed after the index was taken, so this run did not read what they say now (${unseenFiles.slice(0, 3).join(", ")}${unseenFiles.length > 3 ? ", ..." : ""}): ` +
+            `call ${refreshIndexCall(args.rootPath)}, then codebase_extract again with the same arguments.`
+          : "";
+        /** The range in the answer's scope: how many files of each kind (they add up to the range's), which were read, and which were not and why. */
+        const rangeScope = (lists: "full" | "compact" | "counts") => ({
+          base: changes!.base,
+          changedFiles: rangeChanges!.changed.size,
+          deletedFiles: rangeRead!.counts.deleted ?? 0,
+          files: rangeRead!.counts,
+          ...(lists === "counts" ? { filesList: RANGE_FILES_CALL } : lists === "compact" ? compactRangeRead(rangeRead!) : shortRangeRead(rangeRead!, Infinity)),
+        });
         const kept = new Set(adds);
         for (const add of plan.adds) {
           if (!kept.has(add)) {
@@ -7058,6 +7108,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         keepList("routeCandidates", routeCandidates);
         keepList("apiClientCandidates", apiClientCandidates);
         keepList("contentChanges", contentChanges);
+        keepList("rangeFiles", rangeFiles ?? []);
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -7097,7 +7148,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
               ...(warnings.length ? { ruleWarnings: warnings } : {}),
               ...(preview
-                ? { preview: true, message: `Preview: nothing was staged or recorded. ${would}` }
+                ? { preview: true, message: `Preview: nothing was staged or recorded. ${would}${unseenStep ? ` ${unseenStep}` : ""}` }
                 : {
                     warming: true,
                     message:
@@ -7111,8 +7162,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...staleIndexBlock(),
               scope: {
                 since: since ?? null,
-                ...(changes ? { base: changes.base, changedFiles: changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
-                ...(rangeRead ? { notRead: args.detail === "compact" ? compactRangeRead(rangeRead) : rangeRead } : {}),
+                ...(rangeRead ? rangeScope(args.detail === "compact" ? "compact" : "full") : { files: "all" }),
                 ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
                 layers: layers ?? "all",
               },
@@ -7307,11 +7357,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         // Cards earlier runs returned that this one doesn't (the agent modelled them), so reject
         // can still name them.
         const nowCards = new Set(undecided.map((c) => c.cardId));
-        // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
-        // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
-        const narrowedRun = (holdsRun && (!!narrowing || !sameLayers(recordLayers ?? null, layers ?? null))) || !!incrementalPlan;
-        // The record a narrower pass carries from: the run it narrows, or for an incremental re-run the earlier run it read at another commit (#2565).
-        const carrySource = incrementalRecord ?? storedBefore;
         // The lists a narrower pass records: an incremental re-run merges this pass's items with the earlier run's for the files it didn't read again;
         // a narrower pass of the same run keeps the run's lists, this pass's replacing a list it has.
         const carriedLists = (): Record<string, unknown[]> => {
@@ -7321,6 +7366,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
+          // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
+          if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           return merged;
         };
         const wantedFiles = narrowing ? [...narrowing.files] : null;
@@ -7336,7 +7383,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           : selfNarrowed
             ? // Its cards outside the narrowing were read at the earlier run's commit: they stand for this one only if that is this commit.
               holdsRun && storedBefore?.gitHead === head ? storedBefore?.basis : undefined
-            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), noGraphFiles: noGraphFilesNow, ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
+            : { analyzer: basisAnalyzer, readWith: basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
         const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
         // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,
@@ -7609,21 +7656,36 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ? ` This is for the layer(s) asked for (${layers.join(", ")}) only: ${plan.outsideLayers} symbol(s) belong to other layers and were left out ` +
               "(unchanged.outsideLayers, each with why in outsideLayers: none was kept or dropped on a guess, check them), so it says nothing about the rest of the model. A run without layers shows them (a changeset keeps its run's layers, so name another one if this run has one)."
             : "";
+        // What this pass read, so its message claims nothing about code it did not (#2632): a run that read no symbol compared nothing.
+        const filesCompared = rangeFiles?.filter((f) => (f.status === "carded" || f.status === "read") && (!!incrementalPlan || changes!.changed.has(f.file))).length ?? 0;
+        const nothingRead = !budgetSection.budget.symbols && !filesCompared;
+        const filesNotRead = rangeReadCount?.notRead ?? 0;
+        const notReadNote = filesNotRead
+          ? ` ${filesNotRead} of the range's ${rangeChanges!.changed.size} changed file(s) gave no symbol to compare: scope.notRead names them by reason (${RANGE_FILES_CALL}). Read their diffs: nothing here says the model matches them.`
+          : "";
+        const thisCode = filesNotRead || unseenStep ? "the code this run read" : "this code";
+        const noneRead = `no symbol was read from ${rangeChanges ? `the range's ${rangeChanges.changed.size} changed file(s)` : "the code"}, so nothing was compared with the model`;
         const baseMessage = !hasWork
           ? verifyMode && !changeset
             ? contradiction
               ? `Nothing staged, but the code disagrees with the model: ${contradiction} No as-built changeset was created; ${previousActive ? `'${previousActive.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
-              : `Nothing to stage: nothing in the range is observable to extraction or differs from the model. No as-built changeset was created; ${previousActive ? `'${previousActive.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
+              : `Nothing to stage: ${nothingRead ? noneRead : filesNotRead ? "nothing this run read differs from the model" : "nothing in the range is observable to extraction or differs from the model"}. No as-built changeset was created; ${previousActive ? `'${previousActive.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
             : changeset && created
-              ? `Nothing to stage: the model already says what this code says${contradiction ? `, except that ${contradiction}` : ""}. '${changeset.name}' was created${active ? " and made active" : ""}, empty, as asked: ` +
-                `landing it as it is records that the model matches the code at ${head.slice(0, 7)} (changeset_commit_preview says so) and moves the drift baseline there.`
+              ? nothingRead
+                ? `Nothing to stage: ${noneRead}. '${changeset.name}' was created${active ? " and made active" : ""}, empty, as asked. Landing it moves the drift baseline to ${head.slice(0, 7)}: read the changed files first, and stage what the model should say of them.`
+                : `Nothing to stage: the model already says what ${thisCode} says${contradiction ? `, except that ${contradiction}` : ""}. '${changeset.name}' was created${active ? " and made active" : ""}, empty, as asked: ` +
+                  (filesNotRead
+                    ? `landing it as it is moves the drift baseline to ${head.slice(0, 7)}, the files not read included, so read their diffs first.`
+                    : `landing it as it is records that the model matches the code at ${head.slice(0, 7)} (changeset_commit_preview says so) and moves the drift baseline there.`)
               : changeset
               ? contradiction
                 ? `Nothing more staged in '${changeset.name}', but the code disagrees with it: ${contradiction}`
-                : `Nothing more to stage: '${changeset.name}' already says what this code says.`
+                : nothingRead
+                  ? `Nothing more to stage in '${changeset.name}': ${noneRead}.`
+                  : `Nothing more to stage: '${changeset.name}' already says what ${thisCode} says.`
               : contradiction
                 ? `Nothing staged, but the code disagrees with the model: ${contradiction} No changeset was created or activated.`
-                : "Nothing to stage: the model already says what this code says. No changeset was created or activated."
+                : `Nothing to stage: ${nothingRead ? noneRead : `the model already says what ${thisCode} says`}. No changeset was created or activated.`
           : !changeset
             ? `Nothing was staged, so no changeset was made. ${shown.length} card(s)` +
               `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
@@ -7638,7 +7700,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const sketchesNote = plan.sketchesToCheck.length
           ? ` ${plan.sketchesToCheck.length} test case sketch(es) were not judged because their file still quotes the title though no test the reader found has it: sketchesToCheck lists them for you to check (not deletes, not drift).`
           : "";
-        const message = baseMessage ? `${baseMessage}${!hasWork ? outsideNote : ""}${sketchesNote}${contentNote}` : baseMessage;
+        const message = baseMessage ? `${baseMessage}${unseenStep ? ` ${unseenStep}` : ""}${!hasWork ? `${outsideNote}${notReadNote}` : ""}${sketchesNote}${contentNote}` : baseMessage;
         // The cards left to decide: a since run's untouched symbols are not cards of this run (budget.untouched counts them), so every count of the open cards is this one (#2160, #2226).
         const interpret = interpretBlock(
           shown,
@@ -7646,7 +7708,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
           ruleReports.filter((r) => fileRules.some((f) => f.rule.name === r.rule)),
           shown.length,
           plan.suggestedUpdates.length,
-          !!rangeRead
+          !!rangeReadCount?.notRead
         );
         const suggestedElements = interpret.suggestions as { elements: number; notElements: number; narrowed: number; updates?: number };
         // A call that decides or accepts answers with counts and what needs attention (#1650): the agent asked for no cards.
@@ -7705,8 +7767,8 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...staleIndexBlock(),
             scope: {
               since: since ?? null,
-              ...(changes ? { base: changes.base, changedFiles: incrementalPlan ? rangeFilesInScope : changes.changed.size, deletedFiles: changes.deleted.size } : { files: "all" }),
-              ...(rangeRead ? { notRead: compactAnswer ? compactRangeRead(rangeRead) : rangeRead } : {}),
+              // A call that decides or accepts keeps the counts: the run it follows listed the files.
+              ...(rangeRead ? rangeScope(!compactAnswer ? "full" : actingCall ? "counts" : "compact") : { files: "all" }),
               ...(detection ? { changedSymbols: describeDetection(detection) } : {}),
               layers: layers ?? "all",
               ...(incrementalPlan
@@ -8113,11 +8175,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
             ...(tier1Block ? { tier1: tier1Block } : {}),
             durationMs: Date.now() - startedAt,
             next: shortNext([
+              ...(unseenStep ? [unseenStep] : []),
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
                     ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan, stillActive)
-                    : [...verifyNothingSteps(recordedPrevious!, since!), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
+                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
                   : plan.sketchesToCheck.length
                     ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
                     : []
@@ -8247,6 +8310,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
     "lines, with why; detectChangesFallback, first in the answer, says when detect_changes failed and what to do next), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
+    "With since, scope accounts for every changed file: scope.files counts them by what became of them, scope.read names the ones read, scope.notRead the ones nothing was read from, by reason (read their diffs: nothing says the model matches them), and list: \"rangeFiles\" lists them all. " +
     "Extraction reads no card from files that are not code (fixtures, sample projects, data files): with since, the ones the range changed come back as contentChanges, grouped by folder, and folders that code names by path " +
     "come back as storeCandidates, each with the code that names it, what the folder holds and a suggested FILE_STORE database, and so do directories the code writes (caches, settings folders), each with its writers, readers and the lines that digest values to name an entry (keyDerivation, for the access pattern's keyCondition). Both are evidence for you to check, never drift, and nothing is staged for them: " +
     "decide from the code whether a folder is state the code uses as files, then model_add it and link the code and tests that access it. " +

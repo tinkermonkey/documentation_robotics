@@ -1,0 +1,14 @@
+id: changeset-1798471023305-wpxn83z5d
+name: every-changed-file-as-built
+description: "As-built record of #2632 and #2672, to verify the plan every-changed-file-of-the-range."
+created: 2026-12-28T15:17:03.421Z
+modified: 2026-12-28T15:40:43.646Z
+status: recorded
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798469875119-uec6gea04
+scope:
+  since: origin/main
+  codeCommit: ca34e44bf17da92188abf5efcacba0a1cf432cb1

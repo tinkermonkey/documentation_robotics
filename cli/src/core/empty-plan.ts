@@ -36,8 +36,8 @@ export interface EmptyPlanNote {
 export const BASE_PLACEHOLDER = "<the PR's base>";
 
 const CHECK =
-  "the check is `codebase_extract` with `since=%BASE%`, run once the build is committed: 0 cards means the change adds nothing to the model " +
-  "(say so in the PR description); a card is for you to read in the code and decide, never drift";
+  "the check is `codebase_extract` with `since=%BASE%`, run once the build is committed: 0 cards means the change adds nothing to the model that extraction can read " +
+  "(say so in the PR description), and the files scope.notRead names are yours to read in the diff; a card is for you to read in the code and decide, never drift";
 
 /** Whether a changeset of this purpose is a plan whose empty state the note describes. */
 export function isPlanPurpose(purpose: string | undefined): boolean {

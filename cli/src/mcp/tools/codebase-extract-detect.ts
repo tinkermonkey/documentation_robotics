@@ -231,16 +231,16 @@ export function detectionFallbackNotice(fallback: string | undefined): Detection
   let next: string;
   if (/cut short|can't be continued|timed out|timeout/i.test(fallback)) {
     next =
-      "The range is too large for the analyzer to answer (often run artifacts, images or data files in the diff). Nothing needs doing to go on. For the callers of changed code, " +
+      "The range is too large for the analyzer to answer (often run artifacts, images or data files in the diff). The cards don't depend on it. For the callers of changed code, " +
       "keep such files out of the index (a .cbmignore line, then codebase_index with force: true) or use a nearer since ref, and run again.";
   } else if (/uncommitted edits|predate|index may|didn't see/i.test(fallback)) {
-    next = "Run codebase_index (wait: 30, then status: true) so the index has the current code, then run again; nothing needs doing to go on.";
+    next = "Run codebase_index (wait: 30, then status: true) so the index has the current code, then run again: until then the run has not read what changed since.";
   } else if (/no detect_changes/i.test(fallback)) {
-    next = "This analyzer cannot list changed symbols; nothing needs doing.";
+    next = "This analyzer cannot list changed symbols; the cards don't depend on it.";
   } else if (/diffed from/i.test(fallback)) {
-    next = "Run codebase_index with force: true so the analyzer diffs from this range's merge base, then run again; nothing needs doing to go on.";
+    next = "Run codebase_index with force: true so the analyzer diffs from this range's merge base, then run again; the cards don't depend on it.";
   } else {
-    next = "Nothing needs doing to go on. Run codebase_index with force: true and run again if you need the callers of changed code.";
+    next = "The cards don't depend on it. Run codebase_index with force: true and run again if you need the callers of changed code.";
   }
   return { method: "git-hunks", why: `detect_changes did not answer: ${fallback}`, effect, next };
 }
