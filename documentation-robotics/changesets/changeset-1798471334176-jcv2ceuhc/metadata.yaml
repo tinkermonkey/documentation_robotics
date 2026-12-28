@@ -1,0 +1,13 @@
+id: changeset-1798471334176-jcv2ceuhc
+name: extract-dd115d8..3d76e40
+description: As-built record of the verify partial status (#2633) and the per-file test call (#2471)
+created: 2026-12-28T15:22:14.281Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798469965459-rdxx1ofda
+scope:
+  since: origin/main
+  codeCommit: 3d76e40183c33d0f629bed81a94a7ccfff5f4d29
