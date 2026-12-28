@@ -206,7 +206,14 @@ describe("base drift on the changeset endpoints", () => {
     expect(result.drift!.message).toContain("overlapped 1 staged change(s)");
     expect(result.drift!.overlapping!.elements).toMatchObject([{ id: GOAL, reason: "changed-in-base" }]);
     expect(result.drift!.overlapping!.elements[0].consequence).toContain("landing merges them");
-    expect(result.merged).toEqual([{ element: GOAL, landedFromPlan: ["description"], keptFromBase: ["attributes.priority"] }]);
+    expect(result.merged).toEqual([
+      {
+        element: GOAL,
+        landedFromPlan: ["description"],
+        keptFromBase: ["attributes.priority"],
+        kept: [{ field: "attributes.priority", base: "low", plan: "high" }],
+      },
+    ]);
     const after = (await fresh()).model.layers.get("motivation")!.getElement(GOAL)!.toJSON();
     expect(after.description).toBe("Checkout in under a minute");
     expect(after.attributes).toEqual({ priority: "low" });

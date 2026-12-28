@@ -78,7 +78,7 @@ describe("mergeFields", () => {
 });
 
 describe("mergeStagedUpdate", () => {
-  it("leaves the plan's fields on the base's edit: the base's other fields and attributes stay", () => {
+  it("lands the plan's fields on the base's edit: the base's other fields and attributes stay", () => {
     const after = element({ description: "plan", attributes: { priority: "high", owner: "web", horizon: "q3" } });
     const merge = mergeStagedUpdate(element(), after, element({ attributes: { priority: "critical", owner: "web" } }));
     expect(merge).toMatchObject({ plan: ["attributes.horizon", "description"], base: ["attributes.priority"], conflicts: [] });
@@ -86,7 +86,7 @@ describe("mergeStagedUpdate", () => {
     expect(merge.kept).toEqual([{ field: "attributes.priority", base: "critical", plan: "high" }]);
   });
 
-  it("removes an attribute, a description and accepted gaps the plan removed, and keeps the base's other edits", () => {
+  it("removes an attribute the plan removed and keeps the base's other edits", () => {
     const gaps = [{ predicate: "realizes", reason: "none" }];
     const before = element({ accepted_gaps: gaps });
     const after = element({ attributes: { priority: "high" } });
@@ -119,7 +119,7 @@ describe("mergeStagedUpdate", () => {
     expect("source_reference" in mergeStagedUpdate(before, element({ source_reference: null }), before).record).toBe(false);
   });
 
-  it("reads a snapshot that says nothing about the source reference or the name as leaving the element's own", () => {
+  it("reads a snapshot that says nothing about the source reference as leaving the element's own", () => {
     const after = element({ description: "plan" });
     delete after.name;
     const merge = mergeStagedUpdate(element({ source_reference: reference("a.ts") }), after, element({ name: "base", source_reference: reference("moved.ts") }));
