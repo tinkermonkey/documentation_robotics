@@ -19,6 +19,7 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { lstatSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -126,7 +127,9 @@ function git(
 ): { status: number | null; stdout: string; stderr: string } | null {
   let failure: Error | undefined;
   for (let attempt = 0; attempt < GIT_ATTEMPTS; attempt++) {
-    const result = spawnSync("git", args, { cwd: projectRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000, input });
+    // LC_ALL=C: what git says on a failure is read (inGitWorkTree)
+    const env = { ...process.env, LC_ALL: "C" };
+    const result = spawnSync("git", args, { cwd: projectRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000, input, env });
     if (!result.error) return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
     if ((result.error as NodeJS.ErrnoException).code === "ENOENT") return null;
     failure = result.error;
@@ -134,10 +137,16 @@ function git(
   throw new Error(`git ${args[0]} did not run: ${failure?.message ?? "unknown error"}`);
 }
 
-/** True inside a git work tree with git installed. */
+/**
+ * True inside a git work tree with git installed. Throws where git refuses to read a repository
+ * that is there (another owner's, a broken worktree link): that is not "git tracks nothing".
+ */
 function inGitWorkTree(projectRoot: string): boolean {
   const result = git(projectRoot, ["rev-parse", "--is-inside-work-tree"]);
-  return result?.status === 0 && result.stdout.trim() === "true";
+  if (!result) return false;
+  if (result.status === 0) return result.stdout.trim() === "true";
+  if (/not a git repository \(or any/.test(result.stderr)) return false;
+  throw new Error(`git could not read the repository: ${result.stderr.trim() || `exit ${result.status}`}`);
 }
 
 /** git's verdict on `.dr/`: true ignored, false not ignored, null when git couldn't say. */
@@ -166,16 +175,47 @@ export function gitTrackedDotDrFiles(projectRoot: string): string[] {
   return inGitWorkTree(projectRoot) ? trackedUnderDotDr(projectRoot) : [];
 }
 
-/** Which of these untracked paths git ignores: `git status` never shows them. */
-export function gitIgnoredAmong(projectRoot: string, files: string[]): Set<string> {
+/** Whether a folder on the way to this path (relative to the project root) is a symbolic link. */
+function beyondSymlink(projectRoot: string, file: string): boolean {
+  const folders = file.split("/").slice(0, -1);
+  return folders.some((_, index) => {
+    try {
+      return lstatSync(path.join(projectRoot, ...folders.slice(0, index + 1))).isSymbolicLink();
+    } catch {
+      return false;
+    }
+  });
+}
+
+/**
+ * Which of these untracked paths `git status` won't show after a run that applies `choice`: what
+ * the rule it writes ignores, what is ignored as things stand, and what is behind a symbolic link.
+ */
+export async function gitIgnoredAmong(
+  projectRoot: string,
+  files: string[],
+  choice?: DotDrTrackedChoice
+): Promise<Set<string>> {
   if (files.length === 0) return new Set();
-  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], files.join("\0") + "\0");
+  // git tracks nothing past a link, and check-ignore fails when asked about it
+  const hidden = new Set(files.filter((file) => beyondSymlink(projectRoot, file)));
+  const rest = files.filter((file) => !hidden.has(file));
+  const rule = choice ? await ensureDotDrIgnored(projectRoot, { tracked: choice, dryRun: true }) : undefined;
+  if (rule?.wouldWrite) {
+    // The rule isn't written yet, so check-ignore can't answer: /.dr/ hides them all, and
+    // keep-tracked leaves what it re-includes
+    const kept = (rule.keptTracked ?? []).map((line) => line.slice("!/".length));
+    const reincluded = (file: string) => kept.some((entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry));
+    return new Set([...hidden, ...rest.filter((file) => !reincluded(file))]);
+  }
+  if (rest.length === 0) return hidden;
+  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], rest.join("\0") + "\0");
   // Exit 0: some are ignored; 1: none; anything else: an error.
-  if (!result || result.status === 1) return new Set();
+  if (!result || result.status === 1) return hidden;
   if (result.status !== 0) {
     throw new Error(`git check-ignore failed: ${result.stderr.trim() || `exit ${result.status}`}`);
   }
-  return new Set(result.stdout.split("\0").filter(Boolean));
+  return new Set([...hidden, ...result.stdout.split("\0").filter(Boolean)]);
 }
 
 /** The path a `.gitignore` pattern names, without its negation, anchors or a trailing slash. */

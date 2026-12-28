@@ -965,12 +965,14 @@ export function summarizeInterfaceChanges(changes: InterfaceChange[], verb: "wro
   const rewritten = changes.filter((c) => c.migration.protocolChanged && !c.migration.protocolReadFrom).length;
   const read = changes.filter((c) => c.migration.protocolReadFrom).length;
   const review = changes.filter((c) => c.migration.interfaceTypeForReview).length;
+  const emptied = changes.filter((c) => c.migration.emptyInterfaceTypeRemoved).length;
   return [
     written === 0
       ? `no application interface ${verb === "wrote" ? "changed" : "to change"}`
       : `${written} application interface(s) ${verb === "wrote" ? "changed" : "to change"}: ${verb} interfaceType on ${typed}, ` +
         `HTTP for REST or HTTPS on ${rewritten}, a protocol read from the name or description on ${read}` +
-        (read > 0 ? " (check those)" : ""),
+        (read > 0 ? " (check those)" : "") +
+        (emptied > 0 ? `, empty interfaceType removed on ${emptied}` : ""),
     ...(review > 0
       ? [
           `${review} left without an interfaceType for review, since HTTP, HTTPS and REST don't say it: read the code and ` +

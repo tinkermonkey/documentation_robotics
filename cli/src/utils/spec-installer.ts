@@ -18,7 +18,7 @@ import { fileURLToPath } from "url";
 import { compareSpecVersions, getCliBundledSpecVersion } from "./spec-version.js";
 import fs from "fs/promises";
 import { existsSync } from "fs";
-import { gitIgnoredAmong, gitTrackedDotDrFiles } from "../core/dot-dr-ignore.js";
+import { gitIgnoredAmong, gitTrackedDotDrFiles, type DotDrTrackedChoice } from "../core/dot-dr-ignore.js";
 
 /**
  * Resolve the directory containing the CLI's bundled compiled spec files.
@@ -151,12 +151,12 @@ async function sameBytes(a: string, b: string): Promise<boolean> {
 
 /**
  * What installSpecReference would do to the files git tracks under .dr/ and the untracked ones it
- * would add; null when git tracks none there. Reads only. `ignoring`: the same run writes the rule
- * that ignores .dr/, so nothing it adds there shows in git.
+ * would add; null when git tracks none there. Reads only. `dotDr`: the choice the same run applies
+ * to .gitignore, which decides what of the files added git shows.
  */
 export async function specReferenceWrites(
   projectRoot: string,
-  options: { ignoring?: boolean } = {}
+  options: { dotDr?: DotDrTrackedChoice } = {}
 ): Promise<SpecReferenceWrites | null> {
   const tracked = gitTrackedDotDrFiles(projectRoot);
   if (tracked.length === 0) return null;
@@ -178,7 +178,7 @@ export async function specReferenceWrites(
   const removes = tracked
     .filter((f) => f.startsWith(".dr/spec/") && !bundled.has(f) && existsSync(join(projectRoot, f)))
     .sort();
-  const ignored = options.ignoring ? new Set(adds) : gitIgnoredAmong(projectRoot, adds);
+  const ignored = await gitIgnoredAmong(projectRoot, adds, options.dotDr);
   return { tracked: tracked.length, rewrites, removes, adds: adds.filter((f) => !ignored.has(f)) };
 }
 

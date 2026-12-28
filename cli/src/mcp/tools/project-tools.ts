@@ -1104,7 +1104,9 @@ function interfaceReport(interfaces: InterfaceListing[]) {
 /** What to say of a gitignore choice passed with modelOnly (relayoutOnly implies it), which takes none. */
 function gitignoreNotApplied(args: ProjectUpgradeArgs): string[] {
   return args.modelOnly && args.gitignore
-    ? [`gitignore: "${args.gitignore}" was not applied: modelOnly leaves .gitignore and git's index alone.`]
+    ? [
+        `gitignore: "${args.gitignore}" was not applied: ${args.relayoutOnly ? "relayoutOnly" : "modelOnly"} leaves .gitignore and git's index alone.`,
+      ]
     : [];
 }
 
@@ -1335,6 +1337,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
           ...versions(scan),
           message: `The model is at spec v${specVersion}, but it could not be checked against the catalog, so it may still need catalog changes. Nothing was changed.`,
           errors: checkErrors,
+          ...(gitignoreNotApplied(args).length > 0 ? { warnings: gitignoreNotApplied(args) } : {}),
           // Nothing is written while the model can't be checked: an asked-for integration upgrade included.
           ...(upgradesIntegrations(args)
             ? {
@@ -1495,8 +1498,8 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
         trackModelWrite(projectRoot, undefined, async () => {
           for (const action of scan.actions) {
             if (action.type === "spec") {
-              const ignoring = !args.modelOnly && args.gitignore !== undefined && args.gitignore !== "skip";
-              specReferenceInGit = await specReferenceWrites(projectRoot, { ignoring }).catch((error) => {
+              const dotDr = args.modelOnly ? undefined : args.gitignore;
+              specReferenceInGit = await specReferenceWrites(projectRoot, { dotDr }).catch((error) => {
                 specReferenceUnchecked = `Could not check what git tracks under .dr/: ${getErrorMessage(error)}. git status shows what installing the spec reference changed there.`;
                 console.error(`[mcp] project_upgrade: ${specReferenceUnchecked}`);
                 return null;
@@ -1553,6 +1556,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
           applied,
           ...filesChanged(modelFilesBefore, await hashFiles(projectRoot, "documentation-robotics")),
           error: getErrorMessage(error),
+          ...(gitignoreNotApplied(args).length > 0 ? { warnings: gitignoreNotApplied(args) } : {}),
           next: "Some changes were written before the failure. Check the model (model_validate) and tell the user.",
         },
         { isError: true, compact: true }

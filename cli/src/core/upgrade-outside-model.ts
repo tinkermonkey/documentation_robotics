@@ -93,8 +93,7 @@ export async function scanOutsideModel(
     let inGit: SpecReferenceWrites | null = null;
     let unchecked = false;
     try {
-      const ignoring = !options.modelOnly && options.dotDr !== undefined && options.dotDr !== "skip";
-      inGit = await specReferenceWrites(projectRoot, { ignoring });
+      inGit = await specReferenceWrites(projectRoot, { dotDr: options.modelOnly ? undefined : options.dotDr });
     } catch (error) {
       unchecked = true;
       outside.errors.push(`Could not check what git tracks under .dr/: ${getErrorMessage(error)}`);

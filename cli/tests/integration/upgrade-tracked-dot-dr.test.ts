@@ -7,7 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import yaml from "yaml";
 import { createTempWorkdir, runDr } from "../helpers/cli-runner.js";
@@ -156,6 +156,42 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     await writeFile(join(tempDir.path, ".gitignore"), ".dr/\n");
     const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
     expect(planned(preview.stdout)).toEqual({ ...sorted(EXPECTED), adds: [] });
+  });
+
+  it("lists what git will show after the --dot-dr choice", async () => {
+    // untrack ignores the folder; keep-tracked re-includes .dr/spec/; a negated rule is left as it is
+    for (const [rule, choice, adds] of [
+      ["", "untrack", []],
+      ["", "keep-tracked", EXPECTED.adds],
+      ["!/.dr/\n", "untrack", EXPECTED.adds],
+    ] as const) {
+      await writeFile(join(tempDir.path, ".gitignore"), rule);
+      const preview = await runDr(["upgrade", "--dry-run", "--dot-dr", choice], { cwd: tempDir.path });
+      expect(planned(preview.stdout).adds).toEqual([...adds]);
+    }
+    await writeFile(join(tempDir.path, ".gitignore"), "");
+    const run = await runDr(["upgrade", "--yes", "--dot-dr", "keep-tracked"], { cwd: tempDir.path });
+    expect(run.exitCode).toBe(0);
+    expect(dotDrStatus().adds).toEqual(EXPECTED.adds);
+  });
+
+  it("names the other files where .dr/spec is a symbolic link", async () => {
+    await rename(join(tempDir.path, ".dr/spec"), join(tempDir.path, "spec-elsewhere"));
+    await symlink("../spec-elsewhere", join(tempDir.path, ".dr/spec"));
+    git("rm", "-r", "-q", "--cached", ".dr/spec");
+    git("add", ".dr/spec");
+    git("commit", "-qm", "link");
+    const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
+    expect(preview.stdout).not.toContain("couldn't be checked");
+    expect(planned(preview.stdout)).toEqual({ rewrites: [".dr/README.md", ".dr/manifest.json"], removes: [], adds: [] });
+  });
+
+  it("does not take a repository git refuses to read for one that tracks nothing", async () => {
+    await rm(join(tempDir.path, ".git"), { recursive: true });
+    await writeFile(join(tempDir.path, ".git"), "gitdir: /nonexistent/worktree\n");
+    const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
+    expect(preview.stdout).toContain("couldn't be checked");
+    expect(preview.stdout).not.toContain("Per-checkout, not committed");
   });
 
   it("says so where it can't check what git tracks", async () => {
