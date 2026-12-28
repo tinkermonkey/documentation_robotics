@@ -28,7 +28,7 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
   every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
   those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` which checkout it read; when they agree on a checkout that isn't yours, nothing
+  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
   warns you.
 - Staging writes files under `documentation-robotics/changesets/`. If the session is in plan mode,
   say that the plan will be a changeset and leave plan mode before staging.

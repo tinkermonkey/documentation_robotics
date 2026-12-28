@@ -474,6 +474,6 @@ export const changesetAdoptUnplannedTool: McpToolDefinition<
     "files, types, layers and ids choose the subset. Evidence and copies only: you decide what belongs in the plan, after reading the code. " +
     "A change with no plan (a review fix after a landing, a branch built without one): changeset_create a plan, run codebase_extract (since) into an as-built changeset, then this with against naming it and confirm: true.",
   inputSchema,
-  writes: () => true,
+  writes: (args) => args.confirm === true,
   handler: changesetAdoptUnplannedHandler
 };

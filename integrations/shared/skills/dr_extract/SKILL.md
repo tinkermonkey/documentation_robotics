@@ -32,15 +32,15 @@ counted as missing or as drift, and never accepted away.
   as `dr`, or under the server's name in other clients such as GitHub Copilot. They may be deferred:
   load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are
   missing. If there are none, say so first, once, and stop. In Claude Code the `dr` plugin is not
-  installed for this user, or `dr` is not on `PATH`: `npm install -g @documentation-robotics/cli
-codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and
+  installed for this user, or `dr` is not on `PATH`:
+  `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and
   `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`),
   then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`).
   In other clients, `dr copilot install`. Don't fall back to `dr add` or prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
   every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
   those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` which checkout it read; when they agree on a checkout that isn't yours, nothing
+  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
   warns you.
 - Every step stages into a changeset and never writes the base model. Staging writes files under
   `documentation-robotics/changesets/`.

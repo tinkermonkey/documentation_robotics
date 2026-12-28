@@ -7,12 +7,13 @@
 
 import { afterEach, beforeEach, describe, expect, it as bunIt } from "bun:test";
 import { existsSync } from "node:fs";
-import { mkdir, readdir } from "node:fs/promises";
+import { mkdir, readdir, symlink } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DR_MCP_READ_TOOLS } from "../../../src/coding-agents/drbot-mcp.js";
 import { BASE_MODEL_WRITE_TOOLS } from "../../../src/mcp/changeset-only.js";
 import { McpToolRegistry, registeredTools } from "../../../src/mcp/tool-registry.js";
+import { Model } from "../../../src/core/model.js";
 import { McpSession } from "../../../src/mcp/mcp-session.js";
 import { registryCheckoutResolver } from "../../../src/mcp/project-root.js";
 import { resetAutoIndexMemo, setAutoIndexDefaults } from "../../../src/mcp/auto-index.js";
@@ -139,12 +140,37 @@ describe("a call that writes and names no rootPath (#2341)", () => {
     await expectRefused({ cwd: clone, fallback: farm.project }, [clone, farm.project], [clone]);
   });
 
+  it("names the folder that holds the model when it sits below the top of the checkout", async () => {
+    const low = path.join(farm.farmRoot, "low");
+    const linked = path.join(farm.farmRoot, "low-linked");
+    await mkdir(path.join(low, "backend"), { recursive: true });
+    git(low, "init", "-q", "-b", "main");
+    await Model.init(path.join(low, "backend"), { name: "Low", version: "0.1.0" });
+    git(low, "add", "-A");
+    git(low, "commit", "-qm", "model");
+    git(low, "worktree", "add", "-q", "-b", "linked", linked);
+    await (await farm.openRegistry(farm.project)).registerProject(low, { model: "backend/documentation-robotics/model" });
+    const named = [path.join(low, "backend"), path.join(linked, "backend")];
+    await expectRefused({ roots: [linked, low], cwd: linked }, named, named);
+    const call = await expectRefused({ roots: [linked], cwd: low }, named, named);
+    expect((await call("changeset_create", { name: "plan", rootPath: named[1] })).isError).toBe(false);
+    expect((await (await session({ roots: [linked], cwd: linked }))("changeset_create", { name: "agree" })).isError).toBe(false);
+  });
+
   it("runs with no refusal and no note when the session's folders agree", async () => {
     const feature = await farm.addWorktree("feature");
     const sub = path.join(feature, "src");
     const docs = path.join(farm.scratch, "docs");
     await mkdir(sub);
     await mkdir(docs);
+    const dotfiles = path.join(farm.scratch, "dotfiles");
+    const submodule = path.join(feature, "vendor", "lib");
+    for (const repo of [dotfiles, submodule]) {
+      await mkdir(repo, { recursive: true });
+      git(repo, "init", "-q");
+    }
+    const link = path.join(farm.scratch, "link");
+    await symlink(feature, link);
     const agreeing: Folders[] = [
       { roots: [feature], cwd: feature },
       { roots: [feature], cwd: sub },
@@ -158,6 +184,11 @@ describe("a call that writes and names no rootPath (#2341)", () => {
       // A server started in no checkout, and a second root with no model, say nothing against the roots.
       { roots: [feature], cwd: "/" },
       { roots: [feature, docs], cwd: feature },
+      // Neither does a repository with no model that no project owns: a home folder kept in git, a submodule.
+      { roots: [feature], cwd: dotfiles },
+      { roots: [feature, dotfiles], cwd: feature },
+      { roots: [feature], cwd: submodule },
+      { roots: [link], cwd: feature },
       // A workspace folder above the checkouts resolves to the one the session runs in (#1925).
       { roots: [farm.scratch], cwd: feature },
       // The launcher named the checkout.
@@ -212,6 +243,17 @@ describe("a call that writes and names no rootPath (#2341)", () => {
 });
 
 describe("what each tool says it writes (#2341)", () => {
+  it("is said by every tool", () => {
+    const silent = registeredTools().filter((tool) => typeof tool.writes !== "function").map((tool) => tool.name);
+    if (silent.length > 0) {
+      throw new Error(
+        `${silent.join(", ")}: add a "writes" member to the tool's definition, (args) => boolean: whether a call with those arguments ` +
+          "writes, stages or indexes in the checkout. A call that does, and names no rootPath, is refused when the session's folders " +
+          "disagree about the checkout. When in doubt, return true (McpToolDefinition in src/mcp/tools/shared.ts)."
+      );
+    }
+  });
+
   it("agrees with the tools DrBot may only read with, and tells the calls of a tool that does both apart", () => {
     const writes = (name: string, args: Record<string, unknown> = {}) => registeredTools().find((tool) => tool.name === name)!.writes(args as any);
     // model_export is on DrBot's list and writes its file under .dr/ unless it is read a page at a time.
@@ -220,6 +262,10 @@ describe("what each tool says it writes (#2341)", () => {
 
     expect(writes("model_export", { format: "markdown", offset: 0 })).toBe(false);
     expect([writes("codebase_index"), writes("codebase_index", { status: true }), writes("codebase_index", { cancelFill: true })]).toEqual([true, false, true]);
+    expect([writes("model_validate"), writes("model_validate", { reports: true })]).toEqual([false, true]);
+    expect([writes("model_delete", { id: "x" }), writes("model_delete", { id: "x", dryRun: true })]).toEqual([true, false]);
+    expect([writes("changeset_adopt_unplanned"), writes("changeset_adopt_unplanned", { confirm: true })]).toEqual([false, true]);
+    expect(writes("codebase_extract", { status: true, wait: 30 })).toBe(false);
     expect([writes("project_upgrade"), writes("project_upgrade", { apply: true })]).toEqual([false, true]);
     expect([writes("changeset_merge", { from: "x" }), writes("changeset_merge", { from: "x", stage: true })]).toEqual([false, true]);
     expect([writes("changeset_update", { name: "x" }), writes("changeset_update", { rebaseline: true }), writes("changeset_update", { rebaseline: "preview" })]).toEqual([true, true, false]);

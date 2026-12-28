@@ -102,7 +102,7 @@ export function unnamedCheckoutRefusal(toolName: string, disagreement: CheckoutD
     [
       "Pass rootPath with the checkout you are working in, on this call and on every later call that writes, stages or indexes",
       ...known,
-      "If you work in another checkout (a subagent in a worktree of its own), pass that one: git rev-parse --show-toplevel prints it",
+      "If you work in another checkout (a subagent in a worktree of its own), pass the folder that holds documentation-robotics/ there; git rev-parse --show-toplevel prints the top of the checkout",
     ]
   );
 }
@@ -361,8 +361,8 @@ export class McpSessionRoot {
    * roots, the folder the server was started in, and the root served, which is neither when a session
    * started outside every known project gets the process's default checkout.
    *
-   * A pinned session (DR_MCP_ROOT_PATH) never disagrees: its launcher named the checkout. A folder in no
-   * checkout is no evidence against the client's roots, and neither is a root that holds no model.
+   * A pinned session (DR_MCP_ROOT_PATH) never disagrees: its launcher named the checkout. A folder with
+   * no model that no farm project owns (a home folder, a submodule) is no evidence against the client's roots.
    */
   async checkoutDisagreement(): Promise<CheckoutDisagreement | undefined> {
     await this.settled;
@@ -371,35 +371,34 @@ export class McpSessionRoot {
     if (source === "env" || !existsSync(root)) return undefined;
     const viaRoots = source === "client-roots";
     const others: KnownCheckout[] = [];
-    const add = async (folder: string, from: string) => {
-      const { rootPath, is } = await this.nameCheckout(folder);
-      if (!others.some((other) => other.rootPath === rootPath)) others.push({ rootPath, from, ...(is ? { is } : {}) });
+    /** Adds the checkout `folder` is in when it isn't the served one; false when it is in none DR knows. */
+    const add = async (folder: string, from: string): Promise<boolean> => {
+      const at = await this.checkoutAt(folder);
+      if (!at) return false;
+      if (!(await this.sameCheckout(folder, root)) && !others.some((other) => other.rootPath === at.rootPath)) others.push({ ...at, from });
+      return true;
     };
 
     if (viaRoots) {
-      for (const folder of this.rootFolders) {
-        if (!(await findProjectRoot(folder, { withinCheckout: true })) || (await this.sameCheckout(folder, root))) continue;
-        await add(folder, "where another of the client's roots is");
-      }
+      for (const folder of this.rootFolders) await add(folder, "where another of the client's roots is");
     }
     const manyRoots = others.length > 0;
 
     const cwd = this.callerCwd;
     let outside = false;
-    if (cwd && existsSync(cwd) && !(await this.sameCheckout(cwd, root))) {
-      if (gitCheckoutTop(cwd)) await add(cwd, "where the dr server was started");
-      else outside = !viaRoots;
+    if (cwd && existsSync(cwd) && !(await add(cwd, "where the dr server was started")) && !viaRoots) {
+      outside = !(await this.sameCheckout(cwd, root));
     }
     if (others.length === 0 && !outside) return undefined;
 
     const served: KnownCheckout = {
-      ...(await this.nameCheckout(root)),
+      ...((await this.checkoutAt(root)) ?? { rootPath: realOrResolved(root) }),
       from: viaRoots ? "where the client's roots are" : "the DR process's default, which this session did not choose",
     };
     if (outside && cwd) {
       // Started above the repositories: the checkouts under that folder are the likely ones.
       for (const at of nearestCheckouts(await this.checkoutsUnder(cwd), cwd)) {
-        if (!(await this.sameCheckout(at, root))) await add(at, `under ${cwd}, where the dr server was started`);
+        await add(at, `under ${cwd}, where the dr server was started`);
       }
     }
     const why = manyRoots
@@ -410,10 +409,17 @@ export class McpSessionRoot {
     return { served, others, why };
   }
 
-  /** The `rootPath` that names the checkout `folder` is in, and what the registry says it is. */
-  private async nameCheckout(folder: string): Promise<{ rootPath: string; is?: string }> {
-    const rootPath = (await findProjectRoot(folder, { withinCheckout: true })) ?? gitCheckoutTop(folder) ?? path.resolve(folder);
-    const resolved = await this.resolver?.resolve(folder, { register: false }).catch(() => null);
+  /**
+   * The checkout `folder` is in, by the `rootPath` that names it and what the registry says it is: one that
+   * holds a model, there or above it, or one of a farm project (whose model may sit below the git top).
+   * Null for any other folder.
+   */
+  private async checkoutAt(folder: string): Promise<{ rootPath: string; is?: string } | null> {
+    const found = await findProjectRoot(folder, { withinCheckout: true }).catch(() => null);
+    if (!found && gitCheckoutTop(folder) === null) return null;
+    const resolved = (await this.resolver?.resolve(folder, { register: false }).catch(() => null)) ?? null;
+    const rootPath = found ?? (resolved ? servedRootFor(resolved.checkout.path, resolved) : null);
+    if (rootPath === null) return null;
     return { rootPath: realOrResolved(rootPath), ...(resolved ? { is: describeCheckout(resolved.ref, resolved.checkout.branch) } : {}) };
   }
 

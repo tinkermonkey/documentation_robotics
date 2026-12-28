@@ -87,7 +87,7 @@ export interface McpToolDefinition<Shape extends ZodRawShape = ZodRawShape> {
   _meta?: Record<string, unknown>;
   /**
    * Whether a call with these arguments writes, stages or indexes in the checkout it runs in, `.dr/`
-   * included. The one place that says so (#2341): the dispatch refuses such a call when it names no
+   * included but for scratch records of what a read showed. The one place that says so (#2341): the dispatch refuses such a call when it names no
    * rootPath and the session's folders disagree about the checkout. A tool that does both answers by
    * its arguments; when in doubt it writes.
    */
