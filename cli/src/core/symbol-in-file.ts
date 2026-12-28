@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
-import { withoutComments } from "./build-evidence.js";
+import { docDeclarations, withoutComments } from "./build-evidence.js";
 import { routeKey, testTitleFound } from "./code-matcher.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
@@ -55,16 +55,16 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
   return read.state === "lacks" ? (declaredInDocComment(file, symbol, text) ?? read) : read;
 }
 
-/**
- * A type a JavaScript file declares in a doc comment (`@typedef {Object} Order`, `@callback Done`),
- * which TypeScript reads as a declaration: there the comment is the code.
- */
+/** A type, or a member of one, that a JavaScript file declares in a doc comment (`docDeclarations`). */
 function declaredInDocComment(file: string, symbol: string, text: string): SymbolInFile | null {
-  if (!/\.[cm]?jsx?$/i.test(file)) return null;
+  if (!/\.[cm]?jsx?$/i.test(file) || !/@(?:typedef|callback)\b/.test(text)) return null;
   const parts = symbol.split(/[.#]/);
-  if (!parts.every((part) => IDENTIFIER.test(part) && wholeWord(part).test(text))) return null;
-  const tag = new RegExp(`@(?:typedef|callback)\\s+(?:\\{(?:(?!\\*/)[\\s\\S]){0,500}?\\}\\s+)?${escapeRegExp(parts[0])}(?![\\w$])`).exec(text);
-  return tag ? { state: "names", line: lineAt(text, tag.index), declares: true } : null;
+  const member = parts[parts.length - 1];
+  const owner = parts.slice(0, -1).join(".");
+  // Asked by its full name, or without its namespace (`ns.Order` as `Order`).
+  const names = (declared: string, asked: string) => declared === asked || declared.endsWith(`.${asked}`);
+  const declared = docDeclarations(file, text).find((d) => names(d.name, symbol) || (!!owner && names(d.name, owner) && d.members.includes(member)));
+  return declared ? { state: "names", line: declared.line, declares: true } : null;
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */

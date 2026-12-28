@@ -106,10 +106,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     if (parsed) {
       own = parsed.options;
       // A solution-style config (Vite's default) keeps its options, path aliases among them, in the ones it references.
-      for (const reference of own.paths ? [] : (parsed.projectReferences ?? [])) {
+      for (const reference of own.paths || own.baseUrl ? [] : (parsed.projectReferences ?? [])) {
         const referenced = parseConfig(ts.resolveProjectReferencePath(reference))?.options;
         if (referenced?.paths) {
-          own = { ...own, ...referenced };
+          own = { ...referenced, ...own };
           break;
         }
       }
@@ -194,8 +194,13 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const holds = (type: TS.Type | undefined, depth = 0): boolean => {
       if (!type || depth > TYPE_DEPTH) return false;
       if (type.aliasSymbol === wanted || type.symbol === wanted) return true;
+      // An optional enum or union alias: `c?: Color`.
+      const present = checker.getNonNullableType(type);
+      if (present.aliasSymbol === wanted || present.symbol === wanted) return true;
       // A value of a union is the shape only when every part of it is: `Created | Deleted` is not shown to be a `Deleted`.
       if (type.isUnion()) {
+        // The argument of a generic alias (`Result<Shape>`) is held, though one of its parts is not the shape.
+        if (type.aliasTypeArguments?.some((a) => !type.types.includes(a) && holds(a, depth + 1))) return true;
         const parts = type.types.filter((t) => !(t.flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined | ts.TypeFlags.Void)));
         return parts.length > 0 && parts.every((t) => holds(t, depth + 1));
       }
@@ -227,9 +232,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       return (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && ts.isVariableDeclaration(node.parent) ? nameOf(node.parent) : null;
     };
     const visit = (node: TS.Node, closure: string | null): void => {
-      if (named) return;
+      // `typeof target` names a function as a type, and calls nothing.
+      if (named || (!shape && ts.isTypeQueryNode(node))) return;
       closure = closureName(node) ?? closure;
-      if (ts.isIdentifier(node) && symbolAt(checker, node) === wanted) {
+      if (ts.isIdentifier(node) && node !== declaredName && symbolAt(checker, node) === wanted) {
         if (!closure) named = true;
         else inClosure ??= { line: lineOf(node), expression: node.text, closure };
         return;

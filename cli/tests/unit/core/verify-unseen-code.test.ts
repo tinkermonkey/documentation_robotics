@@ -177,11 +177,17 @@ describe("a symbol the code graph does not hold (#2371)", () => {
 
   it("reads a type a JavaScript file declares in a doc comment as declared there", async () => {
     const root = await mkdtemp(join(tmpdir(), "typedef-"));
-    await writeFile(join(root, "shapes.js"), "/** @typedef {{ a: { b: string } }} OrderShape */\n/** @callback Done */\n// OrderGone\n");
+    await writeFile(
+      join(root, "shapes.js"),
+      "/** @typedef {{ a: { b: string } }} OrderShape */\n/** @callback Done */\n// OrderGone, and TODO: add @typedef Refund\n" +
+        "/**\n * @typedef {Object} ns.Order\n * @property {number} total\n */\n// we do not refund yet\n"
+    );
     await writeFile(join(root, "shapes.ts"), "/** @typedef {Object} OrderShape */\n");
     expect(readSymbolInFile(root, "shapes.js", "OrderShape")).toEqual({ state: "names", line: 1, declares: true });
     expect(readSymbolInFile(root, "shapes.js", "Done")).toEqual({ state: "names", line: 2, declares: true });
-    expect(readSymbolInFile(root, "shapes.js", "OrderGone")).toEqual({ state: "lacks" });
+    expect(readSymbolInFile(root, "shapes.js", "Order.total")).toMatchObject({ state: "names", declares: true });
+    expect(readSymbolInFile(root, "shapes.js", "OrderShape.a")).toMatchObject({ state: "names" });
+    for (const absent of ["OrderGone", "Refund", "Order.refund"]) expect(readSymbolInFile(root, "shapes.js", absent)).toEqual({ state: "lacks" });
     expect(readSymbolInFile(root, "shapes.ts", "OrderShape")).toEqual({ state: "lacks" });
     await rm(root, { recursive: true, force: true });
   });

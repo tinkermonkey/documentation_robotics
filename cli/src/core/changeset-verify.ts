@@ -3256,7 +3256,8 @@ export async function applyLinkEvidence(
   const matches: VerifyReport["relationships"]["matched"] = [];
   for (const { entry, from, to } of accesses) {
     const use = reader.unnamedUse(from, to);
-    if (!use) continue;
+    // Holding a value of a class or type is not shown to be a dependency the graph missed; only a closure's use is.
+    if (!use || (entry.planned.predicate === "depends-on" && !use.closure)) continue;
     unnamed.add(entry);
     const files = [...new Set([from.file, to.file])];
     listed.push({

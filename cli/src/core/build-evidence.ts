@@ -267,6 +267,33 @@ function parsedCommentSpans(file: string, text: string): Array<[number, number]>
   return [...spans].filter(([start]) => !jsxText.some(([from, to]) => start >= from && start < to)).sort((a, b) => a[0] - b[0]);
 }
 
+/**
+ * The types a JavaScript file declares in its doc comments (`@typedef {Object} Order`, `@callback Done`), with
+ * their members and lines, as the TypeScript parser reads them: there the comment is the code.
+ */
+export function docDeclarations(file: string, text: string): Array<{ name: string; members: string[]; line: number }> {
+  const ts = requireTypeScript();
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, scriptKind(ts, file));
+  const found: Array<{ name: string; members: string[]; line: number }> = [];
+  const nodes: TS.Node[] = [source];
+  for (let node = nodes.pop(); node; node = nodes.pop()) {
+    if ((ts.isJSDocTypedefTag(node) || ts.isJSDocCallbackTag(node)) && node.name) {
+      const type = ts.isJSDocTypedefTag(node) ? node.typeExpression : undefined;
+      const members = !type
+        ? []
+        : ts.isJSDocTypeLiteral(type)
+          ? (type.jsDocPropertyTags ?? []).map((p) => p.name.getText(source))
+          : ts.isJSDocTypeExpression(type) && ts.isTypeLiteralNode(type.type)
+            ? type.type.members.flatMap((m) => (m.name ? [m.name.getText(source)] : []))
+            : [];
+      const name = (node.fullName ?? node.name).getText(source);
+      found.push({ name, members, line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1 });
+    }
+    for (const child of node.getChildren(source)) nodes.push(child);
+  }
+  return found;
+}
+
 /** Where the comments of a file in another language are: `#` in Python and Ruby, else `//` and `/* *\/`; strings are skipped. */
 function scannedCommentSpans(file: string, text: string): Array<[number, number]> {
   const hash = /\.(?:py|rb)$/i.test(file);

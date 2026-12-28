@@ -219,6 +219,60 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toHaveLength(3);
   });
 
+  it("holds a generic result's argument and an optional enum", async () => {
+    const shapes = [
+      "export interface Rejection { asked: string }",
+      "export type Result<T> = { ok: true; value: T } | { ok: false; error: string };",
+      "export enum Color { Red, Blue }",
+      "export interface Brush { c?: Color }",
+    ].join("\n");
+    const code = [
+      'import type { Brush, Rejection, Result } from "./shapes.js";',
+      "declare function load(): Result<Rejection>;",
+      "export function loads() {",
+      "  const r = load();",
+      "  return r.ok;",
+      "}",
+      "export function paints(h: Brush) {",
+      "  return h.c;",
+      "}",
+    ].join("\n");
+    const root = await project({ "src/shapes.ts": shapes, "src/code.ts": code });
+    const elements = [fn("loads"), fn("paints"), shape("Rejection"), shape("Color")];
+    const report = await run(
+      root,
+      [...elements.map((e) => element("add", e)), rel("relationship-add", fn("loads")[0], "accesses", shape("Rejection")[0]), rel("relationship-add", fn("paints")[0], "accesses", shape("Color")[0])],
+      builtOf(elements)
+    );
+    expect(report.relationships.missing).toEqual([]);
+  });
+
+  it("leaves a depends-on missing when the function only holds a value of the target, or declares it", async () => {
+    const root = await project({
+      "src/shapes.ts": "export class Store {}\n",
+      "src/code.ts": [
+        'import type { Store } from "./shapes.js";',
+        "export function passes(ctx: { db: Store }) {",
+        "  return ctx.db;",
+        "}",
+        "export function make() {",
+        "  function helper() {}",
+        "  return 1;",
+        "}",
+      ].join("\n"),
+    });
+    const store: Sourced = ["application.applicationcomponent.store", "src/shapes.ts", "Store"];
+    const helper: Sourced = ["application.applicationfunction.helper", "src/code.ts", "helper"];
+    const elements = [fn("passes"), fn("make"), store, helper];
+    const report = await run(
+      root,
+      [...elements.map((e) => element("add", e)), rel("relationship-add", fn("passes")[0], "depends-on", store[0]), rel("relationship-add", fn("make")[0], "depends-on", helper[0])],
+      builtOf(elements)
+    );
+    expect(report.relationships.missing).toHaveLength(2);
+    expect(report.relationships.unverifiable).toEqual([]);
+  });
+
   it("lists a depends-on whose call is written inside a closure, and reads an overload's body", async () => {
     const root = await project({
       "src/util.ts": "export function parse(text: string) {\n  return text;\n}\nexport function other() {}\n",
