@@ -78723,6 +78723,132 @@ testing.testcasesketch.take-built-on-an-unplanned-element-1714-is-a-model-add-th
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others:
+  id: 1c5128d5-0846-4afd-8200-eeb250bf9159
+  path: testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > fails the block with a failing test, and passes the others
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > fails the block with a failing test, and passes the others
+  metadata:
+    created_at: 2026-12-28T19:33:52.966Z
+    updated_at: 2026-12-28T19:33:52.966Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703:
+  id: 264385ea-1494-4d50-9282-8aa535892d81
+  path: testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title
+  metadata:
+    created_at: 2026-12-28T19:51:45.494Z
+    updated_at: 2026-12-28T19:51:45.494Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix:
+  id: e0cd978b-ce8f-47bb-99bb-8ce278f98dfa
+  path: testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > lists the block names as JSON for the CI matrix
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > lists the block names as JSON for the CI matrix
+  metadata:
+    created_at: 2026-12-28T19:33:52.966Z
+    updated_at: 2026-12-28T19:33:52.966Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied:
+  id: 962ace47-9fc3-474c-8d12-516d7807ea6a
+  path: testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included:
+  id: 6f512732-e01f-4a5c-85c0-cfae1f6a9a69
+  path: testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > refuses a block it doesn't have, an empty name included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > refuses a block it doesn't have, an empty name included
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it:
+  id: a56749f9-55e4-414e-99a5-9441a76efe34
+  path: testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > stops every command on a test file no block runs, and names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > stops every command on a test file no block runs, and names it
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run:
+  id: c42cbdae-f37f-4373-8cf6-85f5be97b219
+  path: testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
+    version: 1
 testing.testcasesketch.test-case-lines-in-2607-asks-the-graph-for-no-edges-and-no-imports-only-what-the-test-cases-lines-c78f6b7d:
   id: ee0d054a-d971-4050-a3fb-2d151e609699
   path: testing.testcasesketch.test-case-lines-in-2607-asks-the-graph-for-no-edges-and-no-imports-only-what-the-test-cases-lines-c78f6b7d
@@ -83296,6 +83422,96 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5:
+  id: c6d8e659-fdc1-41ad-9af9-d5b72610ffeb
+  path: testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow"
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests:
+  id: 473665ce-5a81-4de8-a0bf-0c576e3fa4d5
+  path: testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-ci-installs-the-codebase-memory-mcp-version-the-release-gate-does:
+  id: fba8f132-58f0-4cdd-996f-142559997953
+  path: testing.testcasesketch.the-unit-suites-blocks-ci-installs-the-codebase-memory-mcp-version-the-release-gate-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter:
+  id: 626f70cf-e89f-40d3-b68c-a38d1441e4f4
+  path: testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > give bun each path with ./, so none is read as a name filter
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > give bun each path with ./, so none is read as a name filter
+  metadata:
+    created_at: 2026-12-28T19:33:52.967Z
+    updated_at: 2026-12-28T19:33:52.967Z
+    version: 1
+testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone:
+  id: a253a131-d018-4ed1-809b-6bb44a55b05c
+  path: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the unit suite's blocks > run every test file under tests/, and name none that is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/scripts/test-blocks.test.ts
+        symbol: the unit suite's blocks > run every test file under tests/, and name none that is gone
+  metadata:
+    created_at: 2026-12-28T19:51:45.495Z
+    updated_at: 2026-12-28T19:51:45.495Z
     version: 1
 testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with:
   id: 4fb994cb-96c8-462e-857c-7ee6ed92fb9b

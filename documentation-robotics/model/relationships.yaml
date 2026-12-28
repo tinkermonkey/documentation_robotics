@@ -105501,6 +105501,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-case-lines-in-2607-asks-the-graph-for-no-edges-and-no-imports-only-what-the-test-cases-lines-c78f6b7d
   target: application.applicationfunction.test-case-lines-in
   predicate: tests
@@ -107735,6 +107777,30 @@
   category: structural
 - source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter
+  target: application.applicationfunction.run-test-blocks
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone
+  target: application.applicationfunction.run-test-blocks
   predicate: tests
   layer: testing
   targetLayer: application

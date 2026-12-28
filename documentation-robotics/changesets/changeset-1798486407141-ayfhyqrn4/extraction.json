@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798486407141-ayfhyqrn4",
+  "changesetName": "as-built-run-the-whole-unit-suite-on-every-pull-request",
+  "gitHead": "58876a9a993a7d9189216489f08f934c945a5b43",
+  "since": "origin/main",
+  "base": "0fd894379a559bc9e0aca2ac730366fad3b79858",
+  "layers": null,
+  "writtenAt": "2026-12-28T20:25:09.677Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-fails-the-block-with-a-failing-test-and-passes-the-others",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > fails the block with a failing test, and passes the others",
+      "name": "test-blocks.mjs > fails the block with a failing test, and passes the others",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-lists-the-block-names-as-json-for-the-ci-matrix",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > lists the block names as JSON for the CI matrix",
+      "name": "test-blocks.mjs > lists the block names as JSON for the CI matrix",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-stops-every-command-on-a-test-file-no-block-runs-and-names-it",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > stops every command on a test file no block runs, and names it",
+      "name": "test-blocks.mjs > stops every command on a test file no block runs, and names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow",
+      "name": "the unit suite's blocks > are listed nowhere else: not in package.json's test scripts, not in the CI workflow",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-are-what-npm-test-runs-too-with-the-compatibility-and-integration-tests",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests",
+      "name": "the unit suite's blocks > are what npm test runs too, with the compatibility and integration tests",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-ci-installs-the-codebase-memory-mcp-version-the-release-gate-does",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does",
+      "name": "the unit suite's blocks > CI installs the codebase-memory-mcp version the release gate does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-give-bun-each-path-with-so-none-is-read-as-a-name-filter",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > give bun each path with ./, so none is read as a name filter",
+      "name": "the unit suite's blocks > give bun each path with ./, so none is read as a name filter",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-leaves-the-unsafe-file-out-of-the-concurrent-block-by-name-not-the-tests-that-share-450bc703",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title",
+      "name": "test-blocks.mjs > leaves the unsafe file out of the concurrent block by name, not the tests that share its title",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it-the-folder-gone-or-emptied",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied",
+      "name": "test-blocks.mjs > names a block entry with no test file behind it, the folder gone or emptied",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have-an-empty-name-included",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > refuses a block it doesn't have, an empty name included",
+      "name": "test-blocks.mjs > refuses a block it doesn't have, an empty name included",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-blocks-mjs-stops-on-a-test-folder-outside-tests-unit-that-npm-test-doesnt-run",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run",
+      "name": "test-blocks.mjs > stops on a test folder outside tests/unit that npm test doesn't run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-and-name-none-that-is-gone",
+      "file": "cli/tests/unit/scripts/test-blocks.test.ts",
+      "symbol": "the unit suite's blocks > run every test file under tests/, and name none that is gone",
+      "name": "the unit suite's blocks > run every test file under tests/, and name none that is gone",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.test-blocks-mjs-names-a-block-entry-with-no-test-file-behind-it",
+    "testing.testcasesketch.test-blocks-mjs-refuses-a-block-it-doesnt-have",
+    "testing.testcasesketch.the-unit-suites-blocks-run-every-test-file-under-tests-unit-and-name-none-that-is-gone"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
