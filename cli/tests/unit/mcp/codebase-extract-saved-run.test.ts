@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -259,6 +260,48 @@ describe("codebase_extract: a run after a commit is merged with the saved one (#
     expect(mergedRecord.lists).toEqual(wholeRecord.lists);
     expect(merged.suggested).toEqual(whole.suggested);
     expect(merged.undecided.total).toBe(whole.undecided.total);
+  }, SLOW);
+
+  it("gives the cards of a full read after a commit that adds, deletes and renames files", async () => {
+    // The range starts where every file is there already, so a file it deletes is one it lost.
+    git("tag", "-f", "base");
+    for (const f of [CONTROLLER_FILE, TEST_FILE]) await code(f, "// edited\n".repeat(90));
+    commit("edits");
+    await index();
+    // The model names code in the deleted and the renamed file, so there are candidate deletes and moved elements to compare.
+    for (const [name, sourceFile] of [["Helpers", HELPERS_FILE], ["Owner", OWNER_FILE]]) {
+      clearModelCache();
+      ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name, attributes: { type: "internal" }, sourceFile, sourceSymbol: name, sourceProvenance: "extracted", rootPath: root } as any));
+    }
+    ok(await run({ since: "base" }));
+    const renamed = "src/owner/PetOwner.java";
+    const added = "src/owner/Audit.java";
+    git("mv", OWNER_FILE, renamed);
+    git("rm", "-q", HELPERS_FILE);
+    await code(added, "// audit\n");
+    project.nodes = project.nodes.filter((n) => n.file_path !== HELPERS_FILE);
+    node("Owner").file_path = renamed;
+    project.nodes.push({ label: "Class", name: "Audit", qualified_name: "proj.src.owner.Audit.Audit", file_path: added, start_line: 1, end_line: 9, source: "public class Audit {\n}" } as any);
+    // An unchanged file's call now resolves to the new class.
+    project.edges.push({ type: "CALLS", from: node("showOwner").qualified_name, to: "proj.src.owner.Audit.Audit" });
+    commit("move things");
+    await index();
+    reads.length = 0;
+    const merged = ok(await run({ since: "base" }));
+    expect(merged.scope.incremental.reread).toBeDefined();
+    expect([...reads[0]!].sort()).toEqual([added, renamed].sort());
+    expect(merged.candidateDeletes.total).toBeGreaterThan(0);
+    const mergedRecord = await record("pending.json");
+    // The same range read whole, with no earlier run.
+    await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    reads.length = 0;
+    const whole = ok(await run({ since: "base" }));
+    expect([...reads[0]!].sort()).toEqual([CONTROLLER_FILE, TEST_FILE, added, renamed].sort());
+    const wholeRecord = await record("pending.json");
+    expect(shown(mergedRecord.cards)).toEqual(shown(wholeRecord.cards));
+    expect(mergedRecord.lists).toEqual(wholeRecord.lists);
+    expect(merged.candidateDeletes).toEqual(whole.candidateDeletes);
+    expect(merged.suggested).toEqual(whole.suggested);
   }, SLOW);
 
   it("reads the whole range when the saved run is gone", async () => {

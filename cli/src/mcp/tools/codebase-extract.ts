@@ -6030,7 +6030,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         let wholeRead: WholeRead | null = null;
         const mayRunIncrementally =
           !saved && !!since && !!changes && !narrowing && !preview && !decideItems.length && !rejectItems.length && args.clearRejected === undefined &&
-          !acceptsInRun && !acceptTier1 && !args.clusters && !extension;
+          !acceptsInRun && !acceptTier1 && !args.clusters;
         if (mayRunIncrementally) {
           const candidates: StoredCards[] = [];
           if (holdsRun) candidates.push(stored!);
@@ -8052,6 +8052,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         await pruneCardFiles(projectRoot, manager);
         await pruneRuns(projectRoot);
+        setSpanAttribute(planSpan, "extract.staged", adds.length + plan.updates.length);
+        setSpanAttribute(planSpan, "extract.waiting", waitingDecisions.length);
+        setSpanAttribute(planSpan, "extract.cards", undecided.length);
         // A real run supersedes the last preview: its store (cards and lists, about 2 MB on a large codebase) goes.
         await rm(path.join(extractDir(projectRoot), PREVIEW_FILE), { force: true });
 
