@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** each case is covered on both sides: a link that is really absent still reads as missing (a `tests` link: listed with "not found in the build").
 created: 2026-12-28T21:20:27.939Z
-status: staged
+modified: 2026-12-28T23:10:45.836Z
+status: committed
 baseSnapshot: v2:sha256:9f6335a4d2417982601bf5625fdb8129e4b4582bbcbd05fecf52a40880c1ad45
 origin:
   kind: plan

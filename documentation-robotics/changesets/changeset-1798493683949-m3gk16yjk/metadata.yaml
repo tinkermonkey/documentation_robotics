@@ -2,7 +2,8 @@ id: changeset-1798493683949-m3gk16yjk
 name: as-built-unsettled-links
 description: As-built record of the change that lists links changeset_verify can't settle to check
 created: 2026-12-28T21:34:44.024Z
-status: staged
+modified: 2026-12-28T23:10:46.148Z
+status: recorded
 baseSnapshot: v2:sha256:59a575dfc1a5b93a0d3264cf91ed78ce77892b4f6ae8f8873f64e2cd9bfa51eb
 origin:
   kind: extract
