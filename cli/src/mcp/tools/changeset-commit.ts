@@ -441,13 +441,14 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
  * staged (the plan should land instead), evidence that something is still writing into it, and what
  * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; landingAfter?: Changeset[] } = {}): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: boolean } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
-  const leftBehind = await landingLeftBehind({ model: target.model, changeset: target.changeset, ...options });
+  // Several landings in one call are read once they are in (changesetCommitHandler).
+  const leftBehind = options.afterCall ? [] : await landingLeftBehind({ model: target.model, changeset: target.changeset, ...options });
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
@@ -659,7 +660,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; landingAfter?: Changeset[] } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: boolean } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -669,7 +670,7 @@ export async function landOne(
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;
   const { rootPath, changeset } = target;
-  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart, landingAfter: options.landingAfter });
+  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart, afterCall: options.afterCall });
   // A landing writes each layer file per entry, so it never re-lays out a whole file and is never
   // refused for one (#2118): relayout: "with-landing" is accepted and ignored.
 
@@ -866,6 +867,21 @@ function landedLine(landed: LandedChangeset): string {
   return `${landed.name}: ${landed.status}.`;
 }
 
+/**
+ * What each landing of a call that named several left to link or rename, read from the model with all
+ * of them in it, so a call that stopped partway names what the missing ones would have linked.
+ */
+async function addLeftBehind(rootPath: string | undefined, landed: LandedChangeset[]): Promise<void> {
+  const model = await loadModel(rootPath);
+  const manager = new StagingAreaManager(model.rootPath);
+  for (const one of landed.filter((l) => l.status === "committed")) {
+    const changeset = await manager.load(one.name);
+    if (!changeset) continue;
+    const warnings = await landingLeftBehind({ model, changeset, landed: true });
+    if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
+  }
+}
+
 export async function changesetCommitHandler(
   args: ChangesetCommitArgs,
   _context?: McpToolContext
@@ -899,17 +915,13 @@ export async function changesetCommitHandler(
     const preManager = new StagingAreaManager((await loadModel(args.rootPath)).rootPath);
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
-    // Read before the first lands, so an earlier one isn't warned of a sketch a later one composes.
-    const named = names.length > 1 ? await Promise.all(names.map((name) => preManager.load(name))) : [];
-
     const landed: LandedChangeset[] = [];
     let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
-    for (const [index, name] of names.entries()) {
-      const landingAfter = named.slice(index + 1).filter((c): c is Changeset => c !== null);
+    for (const name of names) {
       try {
         const one = part
           ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, landingAfter });
+          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 });
         if (one.status === "committed") forceWarned = true;
         landed.push(one);
       } catch (error) {
@@ -920,6 +932,8 @@ export async function changesetCommitHandler(
         break;
       }
     }
+
+    if (names.length > 1) await addLeftBehind(args.rootPath, landed);
 
     const landedOn = await landsOnSentence((await loadModel(args.rootPath)).rootPath);
     const files = [...new Set(landed.flatMap((one) => one.filesToCommit ?? []))].sort();

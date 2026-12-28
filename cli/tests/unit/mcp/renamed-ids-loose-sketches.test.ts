@@ -231,6 +231,20 @@ describe("landing a changeset", () => {
     expect(JSON.stringify(landed)).not.toContain("composed by no");
   });
 
+  it("a call that stops partway names what the landing it never made would have linked", async () => {
+    await plan("sketch");
+    await addSketch("shared");
+    await plan("link");
+    await call("changeset_update", { changeset: "link", dependsOn: ["sketch"] });
+    await compose("shared");
+    // The link's target leaves the base, so the second landing is refused.
+    await call("changeset_deactivate");
+    await call("model_delete", { id: TARGET, cascade: true });
+    const stopped = await call("changeset_commit", { changesets: ["sketch", "link"] });
+    expect(stopped.status).toBe("stopped");
+    expect(stopped.landed[0].warnings.join("\n")).toContain(sketch("shared"));
+  });
+
   it("after a landing, the call that lists the rest names the changeset that landed", async () => {
     await plan("sketches");
     for (const n of ["a", "b", "c", "d", "e", "f", "g"]) await addSketch(`loose-${n}`);
@@ -248,6 +262,19 @@ describe("the warnings on a hand-edited model", () => {
     return result.warnings.filter((w) => w.category === category).map((w) => w.elementId);
   };
   const load = () => Model.load(rootPath, { lazyLoad: false });
+  /** Writes the function's `type` into its layer file, where it can differ from its id's type segment. */
+  const storeType = async (type: string) => {
+    const dir = join(rootPath, "documentation-robotics", "model");
+    let written = 0;
+    for (const file of (await readdir(dir, { recursive: true })).filter((f) => f.endsWith(".yaml"))) {
+      const yaml = await readFile(join(dir, file), "utf-8");
+      if (!yaml.includes(FUNCTION)) continue;
+      await writeFile(join(dir, file), yaml.replace("type: applicationfunction", `type: ${type}`));
+      written++;
+    }
+    expect(written).toBe(1);
+    clearModelCache();
+  };
 
   it("leaves a name that is no name to the validator", async () => {
     const model = await load();
@@ -259,17 +286,7 @@ describe("the warnings on a hand-edited model", () => {
   });
 
   it("derives from the id's type segment when the stored type is short, and renames to it", async () => {
-    const files = await readdir(join(rootPath, "documentation-robotics", "model"), { recursive: true });
-    let shortened = 0;
-    for (const file of files.filter((f) => f.endsWith(".yaml"))) {
-      const at = join(rootPath, "documentation-robotics", "model", file);
-      const yaml = await readFile(at, "utf-8");
-      if (!yaml.includes(FUNCTION)) continue;
-      await writeFile(at, yaml.replace("type: applicationfunction", "type: function"));
-      shortened++;
-    }
-    expect(shortened).toBe(1);
-    clearModelCache();
+    await storeType("function");
     const model = await load();
     expect(model.getElementById(FUNCTION)!.type).toBe("function");
     expect(kinds(model, "id-name-mismatch")).toEqual([]);
@@ -278,6 +295,11 @@ describe("the warnings on a hand-edited model", () => {
     expect(renamed.getElementById("application.applicationfunction.compile-decide")?.name).toBe("compileDecide");
     await call("model_update", { id: "application.applicationfunction.compile-decide", newId: "application.applicationfunction.compile-rules" });
     expect((await load()).getElementById("application.applicationfunction.compile-rules")).toBeDefined();
+  });
+
+  it("flags an id whose type segment names another type than the element's", async () => {
+    await storeType("applicationservice");
+    expect(kinds(await load(), "id-name-mismatch")).toEqual([FUNCTION]);
   });
 
   it("reads a link that names its ends by UUID", async () => {
