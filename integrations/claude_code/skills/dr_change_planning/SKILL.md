@@ -26,10 +26,11 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
 - You need the `dr` MCP server. Check for its tools first, before planning: they are named
   (`mcp__plugin_dr_dr__<tool>` from the `dr` plugin, `mcp__dr__<tool>` when the server is registered by hand as `dr`). They may be deferred: load them with ToolSearch (`select:mcp__plugin_dr_dr__project_status`) before deciding they are missing. If there are none, the `dr` plugin is not installed for this user, or `dr` is not on `PATH`: say so first, once, and stop. The fix is `npm install -g @documentation-robotics/cli codebase-memory-mcp`, then `claude plugin marketplace add tinkermonkey/documentation_robotics` and `claude plugin install dr@documentation-robotics --scope user` (or `dr claude install --plugin-only`), then a new session, since plugins load at session start (`integrations/claude_code/docs/MCP_SERVER.md`). Don't fall back to prose.
 - Working in a git worktree, or as a subagent in one of your own: pass its absolute path as `rootPath` on
-  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. When
-  those are in different checkouts, a call that writes, stages or indexes without `rootPath` is refused and
-  a read says in `note` or `warning` which checkout it read; when they agree on a checkout that isn't yours, nothing
-  warns you.
+  every `dr` call. The server can't see where a subagent works, only the folders its session gave it. In a
+  repository with more than one worktree, or when those folders are in different checkouts, a call that
+  writes, stages or indexes without `rootPath` is refused, listing the checkouts, and a read says in `note` or
+  `warning` which one it read. So pass it from the main checkout too. When they agree on a separate clone that
+  isn't yours, nothing warns you.
 - Staging writes files under `documentation-robotics/changesets/`. If the session is in plan mode,
   say that the plan will be a changeset and leave plan mode before staging.
 - If the project has no model yet, propose a name and confirm it with the human before
@@ -294,7 +295,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
    narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
-   as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
+   as-built record. `changeset_adopt_unplanned` takes into the plan what the build added and updated that
+   you agree with (with `deletes: true`, what it deleted too); its `notTaken` names the rest with the calls. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
    drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says; for an `accesses` or `depends-on` link whose reason says the function holds the shape without naming it, or names the target only in a closure, read the line it gives and confirm the function uses it. A `testsToCheck` link says what the test's text shows, with the files: read the test for the call, including one through what a factory returns. A planned relationship delete whose element is deleted too is done once the element is. Any other planned relationship delete the built side still has is in `deletionsToCheck`, not "not done": extraction stages no relationship deletes, so read the files it names. If the link is gone from the code, the delete is built and the plan's own delete lands it (stage nothing in the as-built record). When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
    edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
@@ -373,7 +375,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
    Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
    or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged). A link to an element that
+   is or will be in the model lands with the part even when what it describes isn't built: check the preview's
+   `linksToBase` against the code and keep those in `leaveStaged`. Then call `changeset_commit`
    with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named
    `<plan>-landed-<hash of its changes>` and recorded in a file of its own in the plan's folder, so parts
    of one plan landed on parallel branches merge cleanly. It lands when the elements it needs are in the

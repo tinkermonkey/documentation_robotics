@@ -1,0 +1,15 @@
+id: changeset-1798487430202-drfskrtpz
+name: writes-name-their-checkout-in-worktrees-2701
+description: |-
+  A call that writes, stages or indexes and names no `rootPath` is refused when the repository it would write to has more than one worktree, even when the session's folders agree (#2701). A subagent in a worktree of its own shares its coordinator's connection, so agreeing folders say nothing about where it works.
+
+  **In scope:** the one refusal of #2341 (`checkoutDisagreement`, `unnamedCheckoutRefusal`, `disagreementNote`), the worktree listing it reads from `git worktree list`, and the text that describes it.
+
+  **Done when:** the refusal lists the worktrees; the same call with `rootPath` runs; a repository with one checkout and a session pinned with `DR_MCP_ROOT_PATH` are unchanged; reads answer and name the checkout they read.
+created: 2026-12-28T19:50:30.274Z
+modified: 2026-12-28T21:42:45.983Z
+status: committed
+baseSnapshot: v2:sha256:9568726f95597648b7443cd332fdbab3bd22cff2c472b6dcfc3aae59284432f3
+origin:
+  kind: plan
+purpose: plan

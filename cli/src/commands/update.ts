@@ -6,6 +6,7 @@ import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { MutationHandler } from "../core/mutation-handler.js";
 import { setStagedSourceReference, stagedSourceReference } from "../core/staged-source-reference.js";
+import { resolvedWarning, restatedFields } from "../core/landing-merge.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { changedFields as snapshotChangedFields } from "../core/changeset-summary.js";
@@ -466,7 +467,24 @@ export async function updateCommand(id: string, options: UpdateOptions): Promise
 
       // Update element in layer graph to persist mutations
       layer.updateElement(elem);
+    }, {
+      // A field sent again whole answers a conflict on it in the active changeset (#2711); a location
+      // added or removed, or a symbol or provenance alone, is made on the plan's value and doesn't.
+      restated: restatedFields({
+        name: !!options.name,
+        description: options.description !== undefined,
+        type: !!options.type,
+        attributes: options.attributes ? "all" : Object.keys(attributePatch ?? {}),
+        // A reference with no file (inferred, generated) is its provenance, so that alone is the whole of it.
+        sourceReference: !!(
+          options.sourceFile ||
+          options.clearSourceReference ||
+          (source.options.sourceProvenance && !currentSource?.locations?.length)
+        ),
+      }),
     });
+    const resolved = handler.getRebasedFields();
+    if (resolved.length > 0) handleWarning(resolvedWarning(resolved));
 
     const changes: Record<string, unknown> = {};
     if (options.type) changes.type = options.type;
