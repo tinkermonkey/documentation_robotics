@@ -1,0 +1,18 @@
+id: changeset-1798479143799-ubycj8ct7
+name: drift-credits-only-reconciled-code
+description: |-
+  Drift credits a file only for what a verified, landed plan accounted for, and a version-only bump adds no drift (#2623, #2624).
+
+  **In scope:**
+  - An element a plan's kept as-built record adds, that the model has neither by id nor by source location, now or where the plan landed, is not accounted for. While its code is in the file, the file counts as drift again; either way the element is listed for the agent (`recordedNotInModel`).
+  - A file the record names or the landing brought in, with nothing left out, stays credited, also when it was read and found to add nothing.
+  - One version-only rule (`package.json`, `plugin.json`) for the PR check, `measureDrift` and `project_status`, by file and by commit.
+  - The rule lives once, in `cli/src/core/drift-rule.ts`; `scripts/dr-model-check.mjs` imports it and keeps only what it reads at a git ref.
+
+  **Done when:** the elements #2623 names are listed on the 0.24.0 release history, renamed ones are not, the release commit adds no drift, and a test measures the same repository through both.
+created: 2026-12-28T17:32:23.881Z
+status: staged
+baseSnapshot: v2:sha256:ba2114cfe6ee118f3eb75a7e83e3040efa3be0aab639941f1916a27ba0f2c442
+origin:
+  kind: plan
+purpose: plan

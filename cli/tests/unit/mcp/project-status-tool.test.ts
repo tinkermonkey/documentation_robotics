@@ -1677,6 +1677,49 @@ describe("project_status", () => {
           expect(data.codeDrift.coveredByVerifiedPlans).toMatchObject({ files: 1, commits: 2 });
         });
 
+        it("counts a file whose recorded element never reached the model, and lists the element (#2623)", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          const changes = join(rootPath, "documentation-robotics", "changesets", "changeset-verified-1", "changes.yaml");
+          await writeFile(
+            changes,
+            (await readFile(changes, "utf-8")).replace(/applicationservice\.checkout/g, "applicationservice.refund").replace("file: src/checkout.ts", "file: src/checkout.ts\n          symbol: checkout")
+          );
+          commitModel();
+
+          const element = { id: "application.applicationservice.refund", file: "src/checkout.ts", plan: "changeset-plan-1", record: "extract-a..b" };
+          const data = await status(rootPath);
+          expect(data.codeDrift.status).toBe("drift");
+          // The landing still reconciles its own commits: the file is what counts.
+          expect(data.codeDrift.commitsSince).toBe(0);
+          expect(data.codeDrift.coveredByVerifiedPlans).toEqual({ files: 0, commits: 1 });
+          expect(data.codeDrift.recordedNotInModel).toEqual({ elements: 1, files: 1, filesNotCredited: 1, first: [element] });
+          expect(JSON.stringify(data)).toContain("1 element that landed plans' as-built records add is not in the model");
+        });
+
+        it("leaves a version-only bump of a manifest out of the drift, committed or not (#2624)", async () => {
+          const manifest = join(rootPath, "package.json");
+          await writeFile(manifest, '{"name":"x","version":"1.0.0"}\n');
+          git(rootPath, "add", "-A");
+          git(rootPath, "commit", "-q", "-m", "a manifest");
+          const code = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: code });
+          commitModel();
+          await writeFile(manifest, '{"name":"x","version":"1.1.0"}\n');
+          git(rootPath, "commit", "-q", "-am", "release");
+          const released = await status(rootPath);
+          expect(released.codeDrift.commitsSince).toBe(0);
+          expect(released.codeDrift.versionOnly).toEqual({ files: 1, first: ["package.json"] });
+
+          await writeFile(manifest, '{"name":"x","version":"1.2.0"}\n');
+          expect((await status(rootPath)).codeDrift.versionOnly).toEqual({ files: 1, first: ["package.json"] });
+          await writeFile(manifest, '{"name":"y","version":"1.2.0"}\n');
+          expect((await status(rootPath)).codeDrift.versionOnly).toBeUndefined();
+        });
+
         it("keeps a changed file the record does not name as drift", async () => {
           await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
           git(rootPath, "commit", "-q", "-am", "the plan's build");

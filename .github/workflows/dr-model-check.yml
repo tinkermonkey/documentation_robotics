@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ">=22.18 <23" # strips types by default: the script imports cli/src/core/drift-rule.ts
 
       - name: Self-test the check
         run: node --test scripts/dr-model-check.test.mjs scripts/release-model-currency.test.mjs

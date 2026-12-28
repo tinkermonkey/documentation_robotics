@@ -1,7 +1,7 @@
 /**
- * Holds the two implementations of the drift rule together (#2352): core/drift-rule.ts, which
- * project_status counts by, and scripts/dr-model-check.mjs, the CI check's plain-JavaScript copy.
- * Both are run on the same stamps and the same repository; a change to one that the other lacks fails here.
+ * Holds project_status and the CI check to one drift answer (#2352). The rule is core/drift-rule.ts for both, but each
+ * reads the stamps, the plans' records and the model its own way (the CLI's storage; the script's plain reading at a git
+ * ref), so both are run on the same repository here, and a difference fails.
  */
 import { describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
@@ -13,7 +13,6 @@ import {
   driftBaseline,
   driftBaselineCandidates,
   driftCommits,
-  driftLogArgs,
   isLargeCommitDrift,
   firstLanded,
   landingLogArgs,
@@ -21,28 +20,34 @@ import {
   parseDriftLog,
   planCovers,
   reconciledThrough,
-  type DriftCommit,
+  elementsNotInModel,
+  indexModel,
+  type DriftGit,
+  type PlanRecord,
+  type RecordedNotInModel,
+  type RecordsCoverage,
 } from "../../../src/core/drift-rule.js";
 import { LARGE_DRIFT } from "../../../src/mcp/tools/project-status.js";
-import { verifiedPlanCoverage } from "../../../src/mcp/tools/project-status-collectors.js";
+import { modelIndex, verifiedPlanCoverage } from "../../../src/mcp/tools/project-status-collectors.js";
+import { Model } from "../../../src/core/model.js";
 import { runGit } from "../../../src/mcp/tools/codebase-shared.js";
 
 const ci = (await import(pathToFileURL(path.resolve(import.meta.dir, "../../../../scripts/dr-model-check.mjs")).href)) as {
   CONFIG: { MAX_DRIFT_COMMITS: number; LANDINGS_DIR: string; SOURCE_PATHS: string[] };
-  baselineCandidates(stamp: { code_commit?: string; read_commit?: string }): string[];
   stampCommits(yaml: string): { code_commit?: string; read_commit?: string } | null;
   measureDrift(
     cwd: string,
     ref: string
-  ): { baseline: string; commits: number; files: number; covered: { files: number; commits: number }; overThreshold: boolean };
-  driftLogArgs(from: string, head: string, paths: string[]): string[];
-  landingLogArgs(from: string, head: string, paths: string[]): string[];
-  parseDriftLog(stdout: string): DriftCommit[];
-  firstLanded(commits: DriftCommit[]): Map<string, string>;
-  driftCommits(commits: DriftCommit[], counts: (file: string) => boolean): DriftCommit[];
-  planCovers(file: string, reach: object): { changedAfterRead: boolean; rangeOnly: boolean } | undefined;
-  planCoveredFiles(cwd: string, ref: string, head: string, from: string, files: string[]): { covered: Map<string, unknown>; reached: Map<string, string[]> };
-  reconciledThrough(points: Map<string, string[]>, through: Map<string, Set<string>>): (file: string, sha: string) => boolean;
+  ): Promise<{
+    baseline: string;
+    commits: number;
+    files: number;
+    covered: { files: number; commits: number };
+    versionOnly?: string[];
+    recordedNotInModel?: RecordedNotInModel[];
+    overThreshold: boolean;
+  }>;
+  planCoveredFiles(cwd: string, ref: string, head: string, from: string, files: string[]): Promise<RecordsCoverage>;
 };
 
 const git = (cwd: string, ...args: string[]) => {
@@ -58,6 +63,29 @@ function commit(cwd: string, file: string, text: string): string {
   return git(cwd, "rev-parse", "HEAD");
 }
 
+const MODEL_FILE = "documentation-robotics/model/05_application/applicationservice.yaml";
+/** A model of the given application services, each sourced at a file and symbol, on disk (committed by the next commit). */
+function writeModel(cwd: string, elements: Array<{ name: string; file: string; symbol?: string }>): void {
+  const dir = path.join(cwd, "documentation-robotics/model");
+  mkdirSync(path.join(dir, "05_application"), { recursive: true });
+  writeFileSync(
+    path.join(dir, "manifest.yaml"),
+    "version: 1.0.0\nproject:\n  name: t\n  version: 1.0.0\nlayers:\n  application:\n    order: 5\n    name: application\n    path: documentation-robotics/model/05_application/\n    enabled: true\n"
+  );
+  writeFileSync(
+    path.join(cwd, MODEL_FILE),
+    elements
+      .map(
+        ({ name, file, symbol }, i) =>
+          `application.applicationservice.${name}:\n  id: 00000000-0000-4000-8000-00000000000${i}\n  path: application.applicationservice.${name}\n  spec_node_id: application.applicationservice\n` +
+          `  type: applicationservice\n  layer_id: application\n  name: ${name}\n  source_reference:\n    provenance: extracted\n    locations:\n      - file: ${file}\n${symbol ? `        symbol: ${JSON.stringify(symbol)}\n` : ""}`
+      )
+      .join("")
+  );
+}
+/** The model's ids and sources as project_status reads them. */
+const index = async (cwd: string) => modelIndex(await Model.load(cwd, { lazyLoad: false }), "");
+
 describe("one drift rule for project_status and the CI check (#2352)", () => {
   it("uses the same commit limit, and project_status's large bound is the CI check's", () => {
     expect(ci.CONFIG.MAX_DRIFT_COMMITS).toBe(MAX_DRIFT_COMMITS);
@@ -66,7 +94,7 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     expect(isLargeCommitDrift(MAX_DRIFT_COMMITS + 1)).toBe(true);
   });
 
-  it("reads a stamp's commits and orders the baseline candidates alike", () => {
+  it("reads a stamp's commits, and orders the baseline candidates", () => {
     const stamps = [
       { code_commit: "abcdef1", read_commit: "1234567" },
       { code_commit: "abcdef1" },
@@ -75,12 +103,11 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     for (const stamp of stamps) {
       const yaml = `reconciled:\n  changeset: x\n${Object.entries(stamp).map(([k, v]) => `  ${k}: "${v}"\n`).join("")}`;
       expect(ci.stampCommits(yaml)).toEqual(stamp);
-      expect(ci.baselineCandidates(stamp)).toEqual(driftBaselineCandidates(stamp));
     }
     expect(driftBaselineCandidates({ code_commit: "abcdef1", read_commit: "1234567" })).toEqual(["1234567", "abcdef1"]);
   });
 
-  it("picks the same baseline and gives the same large verdict on one repository", () => {
+  it("picks the same baseline and gives the same large verdict on one repository", async () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "drift-rule-"));
     git(cwd, "init", "-q", "-b", "main");
     const code = commit(cwd, "cli/src/a.ts", "0");
@@ -92,43 +119,41 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     for (const stamp of [{ code_commit: code, read_commit: read }, { code_commit: code, read_commit: gone }, { code_commit: code }]) {
       const yaml = `reconciled:\n  changeset: x\n  code_commit: ${stamp.code_commit}\n${"read_commit" in stamp ? `  read_commit: ${stamp.read_commit}\n` : ""}`;
       const head = commit(cwd, landing, yaml);
-      const measured = ci.measureDrift(cwd, head);
+      const measured = await ci.measureDrift(cwd, head);
       expect(measured.baseline).toBe(driftBaseline(stamp, has)!);
     }
 
     // The same count of code commits is large for both, or for neither.
-    const last = ci.measureDrift(cwd, "HEAD");
+    const last = await ci.measureDrift(cwd, "HEAD");
     for (let i = 0; i <= MAX_DRIFT_COMMITS; i++) {
-      const measured = ci.measureDrift(cwd, "HEAD");
+      const measured = await ci.measureDrift(cwd, "HEAD");
       expect(measured.overThreshold).toBe(isLargeCommitDrift(measured.commits));
       commit(cwd, `cli/src/m${i}.ts`, String(i));
     }
     expect(last.commits).toBeLessThanOrEqual(MAX_DRIFT_COMMITS);
-    expect(ci.measureDrift(cwd, "HEAD").overThreshold).toBe(true);
+    expect((await ci.measureDrift(cwd, "HEAD")).overThreshold).toBe(true);
   });
 
-  it("builds the same git commands and reads their output alike (#2447)", () => {
-    expect(ci.driftLogArgs("a", "HEAD", ["cli/src"])).toEqual(driftLogArgs("a", "HEAD", ["cli/src"]));
-    expect(ci.landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"])).toEqual(landingLogArgs("a", "HEAD", ["x/*/metadata.yaml"]));
+  it("lists the commits with their files, and counts by file and commit (#2447)", () => {
     const log = "\x1eccc\n\ncli/src/a.ts\ncli/src/b.ts\n\x1ebbb\n\x1eaaa\n\ncli/src/a.ts\n";
-    expect(ci.parseDriftLog(log)).toEqual(parseDriftLog(log));
-    expect([...ci.firstLanded(parseDriftLog(log))]).toEqual([...firstLanded(parseDriftLog(log))]);
     // the oldest commit that touched a file is where it landed: a.ts was last listed (oldest) under aaa
     expect(firstLanded(parseDriftLog(log)).get("cli/src/a.ts")).toBe("aaa");
     const counts = (f: string, sha: string) => f.endsWith("a.ts") && sha !== "aaa";
-    expect(ci.driftCommits(parseDriftLog(log), counts)).toEqual(driftCommits(parseDriftLog(log), counts));
-    const points = new Map([["cli/src/a.ts", ["p"]]]);
-    const through = new Map([["p", new Set(["aaa"])]]);
-    for (const [file, sha] of [["cli/src/a.ts", "aaa"], ["cli/src/a.ts", "ccc"], ["cli/src/b.ts", "aaa"]]) {
-      expect(ci.reconciledThrough(points, through)(file, sha)).toBe(reconciledThrough(points, through)(file, sha));
-    }
+    expect(driftCommits(parseDriftLog(log), counts).map((c) => c.sha)).toEqual(["ccc"]);
+    const reconciled = reconciledThrough(new Map([["cli/src/a.ts", ["p"]]]), new Map([["p", new Set(["aaa"])]]));
+    expect([reconciled("cli/src/a.ts", "aaa"), reconciled("cli/src/a.ts", "ccc"), reconciled("cli/src/b.ts", "aaa")]).toEqual([true, false, false]);
     const reach = { named: new Set(["n"]), range: new Set(["n", "r"]), sinceRead: new Set(["n"]), sinceLanding: new Set<string>() };
-    for (const file of ["n", "r", "x"]) expect(ci.planCovers(file, reach)).toEqual(planCovers(file, reach));
+    expect(["n", "r", "x"].map((file) => planCovers(file, reach))).toEqual([
+      { changedAfterRead: true, rangeOnly: false },
+      { changedAfterRead: false, rangeOnly: true },
+      undefined,
+    ]);
   });
 
   it("finds the same landing and covers the same files when a plan lands on a side branch (#2447)", async () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "drift-cover-"));
     git(cwd, "init", "-q", "-b", "main");
+    writeModel(cwd, [{ name: "a", file: "cli/src/a.ts" }]);
     commit(cwd, "cli/src/a.ts", "0");
     commit(cwd, "cli/src/b.ts", "0");
     const base = commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, "reconciled:\n  changeset: x\n");
@@ -174,8 +199,8 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     expect(landing).not.toBe(merged);
 
     const files = ["cli/src/a.ts", "cli/src/b.ts", "cli/src/c.ts"];
-    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
-    const script = ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd));
+    const script = await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
     expect([...script.covered]).toEqual([...project.covered]);
     expect([...script.reached]).toEqual([...project.reached]);
     expect(Object.fromEntries(project.covered)).toEqual({
@@ -184,20 +209,21 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     });
 
     // c.ts is drift: the commit that changed it on main, and the merge that brought it into the branch.
-    const measured = ci.measureDrift(cwd, "HEAD");
+    const measured = await ci.measureDrift(cwd, "HEAD");
     expect(measured).toMatchObject({ files: 1, commits: 2, covered: { files: 2 } });
 
     // A change after the landing puts a.ts back, and both see the plan reached it through the merge.
     commit(cwd, "cli/src/a.ts", "4");
-    const after = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
-    expect([...ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files).reached]).toEqual([...after.reached]);
+    const after = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd));
+    expect([...(await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files)).reached]).toEqual([...after.reached]);
     expect(after.reached.get("cli/src/a.ts")).toEqual([merged]);
-    expect(ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 2, commits: 3 });
+    expect(await ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 2, commits: 3 });
   });
 
   it("keeps a plan's landing where its record first reached the line when a later branch carries a copy of it (#2566)", async () => {
     const cwd = mkdtempSync(path.join(tmpdir(), "drift-copy-"));
     git(cwd, "init", "-q", "-b", "main");
+    writeModel(cwd, [{ name: "a", file: "cli/src/a.ts" }]);
     commit(cwd, "cli/src/a.ts", "0");
     commit(cwd, "cli/src/b.ts", "0");
     const base = commit(cwd, `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`, "reconciled:\n  changeset: x\n");
@@ -242,11 +268,10 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
     // Its landing is the first plan's merge, not the later branch's commit or merge.
     const landings = parseDriftLog(git(cwd, ...landingLogArgs(base, "HEAD", [`${records}/*/metadata.yaml`])));
     expect(firstLanded(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(firstMerge);
-    expect(ci.firstLanded(landings).get(`${records}/changeset-record/metadata.yaml`)).toBe(firstMerge);
 
     const files = ["cli/src/a.ts", "cli/src/b.ts"];
-    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files);
-    const script = ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd));
+    const script = await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
     expect([...script.covered]).toEqual([...project.covered]);
     expect(script.reached.size).toBe(0);
     expect(project.reached.size).toBe(0);
@@ -255,6 +280,147 @@ describe("one drift rule for project_status and the CI check (#2352)", () => {
       "cli/src/b.ts": { plan: "changeset-plan", changedAfterRead: false, rangeOnly: true },
     });
     // d.ts, the later branch's own change, is the only drift
-    expect(ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 1, covered: { files: 2 } });
+    expect(await ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 1, covered: { files: 2 } });
+  });
+
+  it("doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)", async () => {
+    const cwd = mkdtempSync(path.join(tmpdir(), "drift-unlanded-"));
+    git(cwd, "init", "-q", "-b", "main");
+    writeModel(cwd, [{ name: "taken-out", file: "cli/src/gone.ts", symbol: "takenOut" }]);
+    const files = ["landed", "missing", "renamed", "gone", "removed", "read"].map((name) => `cli/src/${name}.ts`);
+    for (const file of files) commit(cwd, file, "0");
+    const stamp = `${ci.CONFIG.LANDINGS_DIR}/20260101T000000000Z-committed-x.yaml`;
+    const base = commit(cwd, stamp, "reconciled:\n  changeset: x\n");
+    commit(cwd, stamp, `reconciled:\n  changeset: x\n  code_commit: ${base}\n`);
+
+    // The build, and its record: it adds an element on five of the six files; the sixth was read and found to add nothing.
+    git(cwd, "checkout", "-qb", "feat");
+    const code: Record<string, string> = {
+      landed: "export function landed() {}",
+      missing: 'it("says \\"hi\\" to all", () => {})',
+      renamed: "export function renamed() {}",
+      gone: "export function takenOut() {}",
+      removed: "export function other() {}",
+      read: "export const read = 1;",
+    };
+    for (const [name, text] of Object.entries(code)) writeFileSync(path.join(cwd, `cli/src/${name}.ts`), text);
+    const built = commit(cwd, "cli/src/read.ts", code.read);
+    const symbols: Record<string, [string, string]> = {
+      landed: ["landed", "landed"],
+      missing: ["missing", 'a suite > says "hi" to all'],
+      renamed: ["old-name", "renamed"],
+      gone: ["taken-out", "takenOut"],
+      removed: ["removed", "Class.removedInReview"],
+    };
+    const records = "documentation-robotics/changesets";
+    mkdirSync(path.join(cwd, `${records}/changeset-record`), { recursive: true });
+    const change = ([file, [name, symbol]]: [string, [string, string]], i: number) => ({
+      type: "add",
+      elementId: `application.applicationservice.${name}`,
+      layerName: "application",
+      after: { name, source_reference: { provenance: "extracted", locations: [{ file: `cli/src/${file}.ts`, symbol }] } },
+      timestamp: "2026-12-01T00:00:00.000Z",
+      sequenceNumber: i,
+    });
+    writeFileSync(
+      path.join(cwd, `${records}/changeset-record/changes.yaml`),
+      Object.entries(symbols).map((entry, i) => `- ${JSON.stringify(change(entry, i))}\n#\n`).join("")
+    );
+    // The model as the plan landed it: one under another name, two of the record's not there; taken-out is.
+    writeModel(cwd, [
+      { name: "landed", file: "cli/src/landed.ts", symbol: "landed" },
+      { name: "new-name", file: "cli/src/renamed.ts", symbol: "renamed" },
+      { name: "taken-out", file: "cli/src/gone.ts", symbol: "takenOut" },
+    ]);
+    commit(
+      cwd,
+      `${records}/changeset-record/metadata.yaml`,
+      "id: changeset-record\nname: as-built\ndescription: as built\ncreated: 2026-12-01T00:00:00.000Z\nmodified: 2026-12-01T00:00:00.000Z\n" +
+        "status: recorded\nbaseSnapshot: v2:sha256:00\norigin:\n  kind: extract\npurpose: verification\nverifies: the-plan\n" +
+        `scope:\n  since: origin/main\n  codeCommit: ${built}\nstats:\n  additions: 5\n  modifications: 0\n  deletions: 0\nlastSequence: 5\n`
+    );
+    git(cwd, "checkout", "-q", "main");
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "Merge pull request", "feat");
+    // Later the model drops an element the plan did land: that was accounted for.
+    writeModel(cwd, [
+      { name: "landed", file: "cli/src/landed.ts", symbol: "landed" },
+      { name: "new-name", file: "cli/src/renamed.ts", symbol: "renamed" },
+    ]);
+    git(cwd, "add", "-A");
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "the model drops one");
+
+    const project = await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd));
+    const script = await ci.planCoveredFiles(cwd, "HEAD", "HEAD", base, files);
+    expect([...script.covered]).toEqual([...project.covered]);
+    expect([...script.reached]).toEqual([...project.reached]);
+    expect(script.recordedNotInModel).toEqual(project.recordedNotInModel);
+    const from = { plan: "the-plan", record: "as-built" };
+    expect(project.recordedNotInModel).toEqual([
+      { id: "application.applicationservice.missing", file: "cli/src/missing.ts", ...from },
+      { id: "application.applicationservice.removed", file: "cli/src/removed.ts", ...from, symbolNotFound: true },
+    ]);
+    // Only the file whose code still holds the element loses the credit; the one read and found to add nothing keeps it.
+    expect([...project.covered.keys()].sort()).toEqual(files.filter((f) => f !== "cli/src/missing.ts").sort());
+    expect(project.covered.get("cli/src/read.ts")).toEqual({ plan: "the-plan", changedAfterRead: false, rangeOnly: true });
+    const measured = await ci.measureDrift(cwd, "HEAD");
+    expect(measured).toMatchObject({ files: 1, covered: { files: 5 } });
+    // the landing still reconciles its own commits: one missing element doesn't bring the plan's whole build back
+    expect(measured.commits).toBe(0);
+
+    // Landing the element clears it, with nothing to change in the record.
+    writeModel(cwd, [
+      { name: "landed", file: "cli/src/landed.ts", symbol: "landed" },
+      { name: "new-name", file: "cli/src/renamed.ts", symbol: "renamed" },
+      { name: "missing", file: "cli/src/missing.ts", symbol: 'a suite > says "hi" to all' },
+    ]);
+    git(cwd, "add", "-A");
+    git(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "a new plan lands it");
+    expect(await ci.measureDrift(cwd, "HEAD")).toMatchObject({ files: 0, commits: 0, covered: { files: 6 } });
+    expect((await verifiedPlanCoverage(runGit, cwd, cwd, "", base, files, await index(cwd))).covered.size).toBe(6);
+  });
+
+  describe("which recorded elements reached the model (#2623)", () => {
+    const element = (id: string, ...locations: Array<{ file: string; symbol?: string }>) => ({ id, locations });
+    const record = (adds: PlanRecord["adds"], deletes: string[] = []): PlanRecord => ({
+      name: "r", plan: "p", codeCommit: "c", landing: "l", named: new Set(), adds, deletes,
+    });
+    /** A git whose files hold `texts`, and whose model history has `had`. */
+    const fake = (texts: Record<string, string>, had: string[] = []): DriftGit => async (args) =>
+      args[0] === "log" ? (had.some((id) => args.includes(`-S${id}:`)) ? "sha\n" : "") : texts[args[1].replace("HEAD:", "")];
+    const options = { modelDir: "m", from: "f", head: "HEAD" };
+    const missing = async (records: PlanRecord[], model: PlanRecord["adds"], texts: Record<string, string>, had?: string[]) =>
+      (await elementsNotInModel(fake(texts, had), records, indexModel(model), options)).map((e) => (e.symbolNotFound ? `${e.id}?` : e.id));
+
+    it("takes one the model had since, or that a landed record deletes, as reached", async () => {
+      const adds = [element("a.b.gone", { file: "x.ts", symbol: "gone" })];
+      const texts = { "x.ts": "function gone() {}" };
+      expect(await missing([record(adds)], [], texts)).toEqual(["a.b.gone"]);
+      expect(await missing([record(adds)], [], texts, ["a.b.gone"])).toEqual([]);
+      expect(await missing([record(adds), record([], ["a.b.gone"])], [], texts)).toEqual([]);
+    });
+
+    it("reads another element at the same source as a rename only when the record doesn't add both", async () => {
+      const at = { file: "x.ts", symbol: "h" };
+      const [operation, service, other] = [element("api.operation.h", at), element("a.service.h", at), element("a.service.other", at)];
+      const texts = { "x.ts": "function h() {}" };
+      expect(await missing([record([operation, service])], [operation], texts)).toEqual(["a.service.h"]);
+      expect(await missing([record([service])], [other], texts)).toEqual([]);
+      // two recorded copies landed as one element with both locations
+      const copy = element("a.b.copy", { file: "y.ts", symbol: "h" });
+      const merged = element(service.id, at, { file: "y.ts", symbol: "h" });
+      expect(await missing([record([service, copy])], [merged], { "y.ts": "function h() {}" })).toEqual([]);
+      // an element for one symbol of a file does not stand in for one that names the whole file
+      expect(await missing([record([element("a.b.file", { file: "x.ts" })])], [other], texts)).toEqual(["a.b.file"]);
+    });
+
+    it("looks for the symbol as a whole word, and a test by its title", async () => {
+      const found = async (symbol: string, text: string) => (await missing([record([element("a.b.c", { file: "x.ts", symbol })])], [], { "x.ts": text }))[0] === "a.b.c";
+      expect(await found("C.get", "getAll()")).toBe(false);
+      expect(await found("C.get", "get()")).toBe(true);
+      expect(await found("$store", "const $store = 1")).toBe(true);
+      expect(await found("a test says so.", "other")).toBe(false);
+      expect(await found("a > says it's v1.2 so.", "it('says it\\'s v1.2 so.')")).toBe(true);
+      expect(await found("odd.", "anything")).toBe(false);
+    });
   });
 });
