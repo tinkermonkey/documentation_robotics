@@ -42,7 +42,7 @@ import {
   type RelationshipDeleteArgs
 } from "./relationship-tools.js";
 import { recordUpdates, type NotTaken } from "../../core/record-updates.js";
-import { callsInto } from "./changeset-shared.js";
+import { callsInto, closedPlanNote } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { withSequenceNumbers } from "../../core/changeset.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -330,7 +330,7 @@ export async function changesetAdoptUnplannedHandler(
     const takeDelete = (id: string): NotTaken => ({
       what: id,
       why: "the build deleted it, and deletes is not set: check it is gone from the code (its links go with it)",
-      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.name, against, deletes: true, ids: [id], confirm: true } }]
+      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.id, against, deletes: true, ids: [id], confirm: true } }]
     });
     const notTaken: NotTaken[] = [
       ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls: callsInto(planned, calls) })),
@@ -431,7 +431,7 @@ export async function changesetAdoptUnplannedHandler(
       selection.relationshipDeletes.length +
       selection.deletes.length;
     const notTakenNext = notTaken.length
-      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${planned.status === "staged" ? ` into "${planned.name}"` : ""}.`
+      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${planned.status === "staged" ? ` into "${planned.name}".` : `. ${closedPlanNote(planned)}`}`
       : "";
     if (!args.confirm || total === 0) {
       return jsonResult(
@@ -452,8 +452,8 @@ export async function changesetAdoptUnplannedHandler(
 
     const model = await reloadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const previousActive = (await manager.getActive())?.name;
-    if (previousActive !== planned.name) {
+    const previousActive = await manager.getActive();
+    if (previousActive?.id !== planned.id) {
       await manager.setActive(planned.id);
       await reloadModel(args.rootPath);
     }
@@ -538,8 +538,8 @@ export async function changesetAdoptUnplannedHandler(
         ...summary,
         staged: true,
         activeChangeset: planned.name,
-        ...(previousActive && previousActive !== planned.name
-          ? { previousActive }
+        ...(previousActive && previousActive.id !== planned.id
+          ? { previousActive: previousActive.name }
           : {}),
         results,
         next: `Staged into "${planned.name}", now the active changeset.${notTaken.length ? ` notTaken lists ${notTaken.length} this call did not take, each with the calls that do.` : ""} Run changeset_verify again to see what is still unplanned, and changeset_adopt_source_references for the references. The as-built changeset is the record: never land it.`

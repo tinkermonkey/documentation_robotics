@@ -40,6 +40,16 @@ const manager = () => new StagingAreaManager(rootPath);
 async function staged(name: string): Promise<string[]> {
   return (await manager().load(name))!.changes.map((c) => `${c.type} ${c.elementId}`);
 }
+/** A second changeset named "other", as a merge of two branches can leave one; returns its id. */
+async function namesake(status: string): Promise<string> {
+  const id = "changeset-1-twin";
+  const dir = join(rootPath, "documentation-robotics", "changesets", id);
+  await mkdir(dir, { recursive: true });
+  const now = new Date().toISOString();
+  await writeFile(join(dir, "metadata.yaml"), `id: ${id}\nname: other\nstatus: ${status}\ncreated: ${now}\nmodified: ${now}\nbaseSnapshot: ""\n`);
+  await writeFile(join(dir, "changes.yaml"), "[]\n");
+  return id;
+}
 /** Everything about the active changeset a named write must leave as it was. */
 async function activeState(): Promise<string> {
   const active = await manager().getActive();
@@ -166,8 +176,11 @@ describe("a write that names its changeset", () => {
     const { id } = await ok("model_add", { ...goal(long), changeset: "other" });
     const untruncated = `motivation.goal.${long.replaceAll(" ", "-")}`;
     expect(untruncated).not.toBe(id);
+    await writeFile(join(rootPath, "ids.json"), JSON.stringify({ ids: [id] }));
     await writeFile(join(rootPath, "batch.json"), JSON.stringify({ updates: [{ id: untruncated, description: "From the file" }] }));
     const answer = await ok("model_update", { file: "batch.json", changeset: "other" });
+    // Said once, though a file call loads the model twice.
+    expect((await ok("model_delete", { file: "ids.json", dryRun: true, changeset: "other" })).argumentNotes).toHaveLength(1);
     expect(answer.counts).toMatchObject({ staged: 1 });
     const change = (await manager().load("other"))!.changes.find((c) => c.elementId === id);
     expect(change!.after!.description).toBe("From the file");
@@ -189,6 +202,11 @@ describe("a write that names its changeset", () => {
     plan.status = "committed";
     await storage.save(plan);
     for (const { arguments: args } of await takeBuilt()) expect(args).not.toHaveProperty("changeset");
+    expect((await ok("changeset_verify", { changeset: "other", against: "built" })).notes.join(" ")).toContain("takes no more writes");
+    await ok("model_delete", { id: BASE_GOAL });
+    const adopt = await ok("changeset_adopt_unplanned", { changeset: "other", against: "built" });
+    expect(adopt.next).toContain("make a new plan with changeset_create");
+    await ok("changeset_unstage", { changeset: "built", elementId: BASE_GOAL });
     plan.status = "staged";
     await storage.save(plan);
 
@@ -209,6 +227,33 @@ describe("a write that names its changeset", () => {
     expect(calls.map((c: any) => c.tool)).toEqual(["gap_accept"]);
     for (const { tool, arguments: args } of calls) await ok(tool, args);
     expect(await staged("other")).toEqual([`update ${BASE_FN}`]);
+    expect(await activeState()).toBe(before);
+  });
+
+  it("changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name", async () => {
+    const plan = (await manager().load("other"))!.id;
+    await ok("changeset_create", { name: "built", intent: "What was built" });
+    await ok("model_add", goal("fresh"));
+    const twin = await namesake("staged");
+    await ok("changeset_activate", { changeset: twin });
+    const answer = await ok("changeset_adopt_unplanned", { changeset: plan, against: "built", confirm: true });
+    expect(answer.previousActive).toBe("other");
+    expect(await staged(plan)).toEqual(["add motivation.goal.fresh"]);
+    expect(await staged(twin)).toEqual([]);
+  });
+
+  it("changeset_brief's call to reopen a gap names the plan it is about", async () => {
+    await ok("changeset_deactivate");
+    await ok("model_add", { layer: "api", type: "operation", name: "op", attributes: { operationId: "op", summary: "Op", tags: "op" } });
+    await ok("changeset_activate", { changeset: "active" });
+    await ok("gap_accept", { element: BASE_FN, ...GAP, reason: "Internal", changeset: "other" });
+    await ok("relationship_add", { source: "api.operation.op", predicate: "realizes", target: BASE_FN, changeset: "other" });
+    const { gaps } = await ok("changeset_brief", { changeset: "other", detail: "full" });
+    const item = gaps.find((g: any) => g.kind === "contradicted-accepted");
+    const { tool, ...args } = item.reopen;
+    expect(item.detail).toContain(`changeset: ${args.changeset}`);
+    const before = await activeState();
+    expect((await ok(tool, args)).changeset.name).toBe("other");
     expect(await activeState()).toBe(before);
   });
 
@@ -317,11 +362,7 @@ describe("a changeset a write can't go to", () => {
 
   it("refuses a name more than one changeset has, with their ids", async () => {
     const twin = await manager().load("other");
-    const dir = join(rootPath, "documentation-robotics", "changesets", "changeset-1-twin");
-    await mkdir(dir, { recursive: true });
-    const now = new Date().toISOString();
-    await writeFile(join(dir, "metadata.yaml"), `id: changeset-1-twin\nname: other\nstatus: committed\ncreated: ${now}\nmodified: ${now}\nbaseSnapshot: ""\n`);
-    await writeFile(join(dir, "changes.yaml"), "changes: []\n");
+    await namesake("committed");
     const answer = await call("model_add", { ...goal("x"), changeset: "other" });
     expect(answer.isError).toBe(true);
     expect(answer.text).toContain(`${twin!.id} (staged)`);

@@ -40,7 +40,7 @@ import { routerPrefixReader } from "../../core/code-matcher.js";
 import { readFileSync } from "node:fs";
 import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { assertChangesetsExist, callsInto, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
@@ -599,9 +599,9 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
     if (defaulted?.note) report.notes.unshift(defaulted.note);
     // The as-built changeset is usually the active one here: the ready calls say they are for the plan (#2249).
     const { elements: e, relationships: r } = report;
-    for (const item of [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned]) {
-      if (item.takeBuilt) item.takeBuilt = callsInto(planned, item.takeBuilt);
-    }
+    const offered = [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
+    for (const item of offered) item.takeBuilt = callsInto(planned, item.takeBuilt!);
+    if (offered.length > 0 && planned.status !== "staged") report.notes.push(`takeBuilt: ${closedPlanNote(planned)}`);
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,
