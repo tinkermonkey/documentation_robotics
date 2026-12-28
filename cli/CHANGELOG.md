@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`codebase_extract` saves what a run read, and decisions, accepted links, rejects and previews are planned from it (#2670):** each of these calls read the graph and the code again, 18 to 24 s for a range of this repository, to apply a decision on cards already shown. They now read no code: only the model, the plan, the rules file and the recorded rejections, fresh on every call. A decision on a file that changed since the run waits and is listed in `waiting`, with the call that reads the file, and the call's other decisions apply. When the run is missing or was read by another version, a decision is refused with the call that reads the code again. `scope.savedRun` names the run, and `unjudged` the elements whose files it did not read. The run is kept in the checkout's git-ignored `.dr/analyzers/extract/runs/`, with the text of the files it covers, uncommitted changes included.
+
+- **A `since` re-run after a commit plans the whole range again from the merged run (#2670):** it still reads only the changed files, takes the rest from the saved run, and gives the cards a full read gives. The cards of unchanged files were carried as the earlier run read them, without calls and links that changed code had added to them. A changed rules file, Tier 1 setting or switch no longer makes it read the whole range.
+
 - **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
 
 ### Fixed

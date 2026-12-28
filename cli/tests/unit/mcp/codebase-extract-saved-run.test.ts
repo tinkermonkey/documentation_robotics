@@ -1,0 +1,293 @@
+/**
+ * Decisions planned from a saved run (#2670): a run saves what it read, and a decision, an accepted link or a preview is
+ * planned from it without reading code again. These run in a real git repository, since git says what changed since a run.
+ */
+
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, readFile, readdir, realpath, rm, utimes, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import type { CardGraph } from "../../../src/analyzers/cards/types.js";
+import { CONFIG, CONTROLLER_FILE, HELPERS_FILE, OWNER_FILE, SERVICE_FILE, TEST_FILE, fakeGraph, springProject, type FakeProject } from "../../helpers/fake-cbm-graph.js";
+
+const FILES = [CONTROLLER_FILE, OWNER_FILE, SERVICE_FILE, HELPERS_FILE, TEST_FILE];
+const SLOW = 30_000;
+
+let root: string;
+let project: FakeProject;
+let reads: Array<ReadonlySet<string> | undefined>;
+let graphReads: number;
+
+const git = (...args: string[]) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { encoding: "utf-8" }).trim();
+// The tests' agent reads no cards before a rule covers them, so what it decides is confirmed.
+const run = (args: Record<string, unknown>, deps = reading()) => (clearModelCache(), createCodebaseExtractHandler(deps)({ rootPath: root, detail: "full", confirm: true, ...args } as any));
+
+function ok(result: any): any {
+  if (result.isError) throw new Error(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+}
+function refused(result: any): any {
+  expect(result.isError).toBe(true);
+  return JSON.parse(result.content[0].text);
+}
+
+function backend(read: (options: any) => Promise<unknown>): CodebaseToolDeps {
+  const analyzer = {
+    name: "cbm",
+    detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+    extract: async (_root: string, options: any) => read(options),
+    withCodeGraph: async (_root: string, ask: (graph: CardGraph) => Promise<unknown>) => (graphReads++, ask(fakeGraph(project))),
+  } as unknown as AnalyzerBackend;
+  return { getAnalyzer: async () => analyzer, discover: async () => ({ found: [], selected: "cbm" }), isAlive: () => true } as unknown as CodebaseToolDeps;
+}
+
+/** The analyzer, answering from the project and noting which files each run searched. */
+const reading = () => backend(async (options) => (reads.push(options.files), collectExtraction(fakeGraph(project), CONFIG, "cbm", options)));
+
+/** An analyzer and a code reader that fail the test when a call asks them anything. */
+function readsNothing(): CodebaseToolDeps {
+  const never = (what: string) => () => {
+    throw new Error(`the call read ${what}`);
+  };
+  return {
+    ...backend(never("the graph") as any),
+    getAnalyzer: async () => ({ name: "cbm", detect: never("the analyzer"), extract: never("the graph"), withCodeGraph: never("the graph") }) as any,
+    codebaseFiles: never("the code"),
+    codeChanges: never("git's changes"),
+  } as unknown as CodebaseToolDeps;
+}
+
+const code = async (file: string, text: string) => {
+  await mkdir(dirname(join(root, file)), { recursive: true });
+  await writeFile(join(root, file), text);
+};
+const commit = (message: string) => (git("add", "-A"), git("commit", "-qm", message), git("rev-parse", "HEAD"));
+/** What codebase_index does: the index is of the working tree as it is now. */
+const index = async () => {
+  await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 9, edge_count: 2 } as any, root, "cbm");
+};
+const node = (name: string) => project.nodes.find((n) => n.name === name)!;
+const cardOf = (answer: any, symbol: string) => answer.undecided.items.find((c: any) => c.symbol === symbol);
+const runsDir = () => join(root, ".dr", "analyzers", "extract", "runs");
+const savedRuns = async () => (await readdir(runsDir()).catch(() => [] as string[])).filter((f) => f.endsWith(".json.gz"));
+const record = async (name: string) => JSON.parse(await readFile(join(root, ".dr", "analyzers", "extract", name), "utf-8"));
+const shown = (cards: any[]) => cards.map((c) => JSON.stringify(c)).sort();
+
+/** Commits a change to the service: its class says something new and gains a method. */
+async function changeService(): Promise<void> {
+  node("OwnerService").docstring = "Owner service, second edition.";
+  project.nodes.push({ label: "Method", name: "audit", qualified_name: `${node("OwnerService").qualified_name}.audit`, file_path: SERVICE_FILE, parent_class: node("OwnerService").qualified_name, start_line: 10, end_line: 14, source: "public void audit() {\n}" } as any);
+  await code(SERVICE_FILE, "// second edition\n");
+}
+
+beforeEach(async () => {
+  clearModelCache();
+  root = await realpath(await mkdtemp(join(tmpdir(), "dr-saved-run-")));
+  project = springProject();
+  reads = [];
+  graphReads = 0;
+  git("init", "-q", "-b", "main");
+  await writeFile(join(root, ".gitignore"), ".dr/\n");
+  await Model.init(root, { name: "Saved Run Test Model", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, root);
+  await writeFile(join(root, "README.md"), "base\n");
+  commit("base");
+  git("tag", "base");
+  for (const f of FILES) await code(f, `// ${f}\n`);
+  commit("code");
+  await index();
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(root, { recursive: true, force: true });
+});
+
+describe("codebase_extract: a decision is planned from the saved run (#2670)", () => {
+  it("plans a decision, an accepted link, a reject and a preview without reading code", async () => {
+    const first = ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [{ where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" }] }));
+    expect(await savedRuns()).toHaveLength(1);
+    expect(reads).toHaveLength(1);
+
+    const decided = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerController").cardId, as: "application.applicationinterface", reason: "a controller" }, { where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
+    expect(decided.staged.adds).toBe(2);
+    expect(decided.scope.savedRun).toMatchObject({ commit: git("rev-parse", "--short=7", "HEAD"), changedSince: 0 });
+    expect(decided.waiting).toBeUndefined();
+
+    const linked = ok(await run({ changeset: "as-built", acceptLinks: [{ all: true }] }, readsNothing()));
+    expect(linked.scope.savedRun).toBeDefined();
+    const rejected = ok(await run({ changeset: "as-built", reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
+    expect(rejected.notElements.recorded.total).toBe(1);
+    const preview = ok(await run({ changeset: "as-built", preview: true, decide: [{ where: { symbol: "format" }, as: "none", reason: "a utility" }] }, readsNothing()));
+    expect(preview.preview).toBe(true);
+    // No further run was read, so none was saved.
+    expect(await savedRuns()).toHaveLength(1);
+    expect(reads).toHaveLength(1);
+  }, SLOW);
+
+  it("accepts a link from the saved run and stages it", async () => {
+    project.edges.push({ type: "DEFINES_METHOD", from: node("Helpers").qualified_name, to: node("format").qualified_name });
+    ok(await run({ changeset: "as-built", decide: [{ where: { symbol: "^Helpers$" }, as: "application.applicationcomponent", reason: "a part" }, { where: { symbol: "format" }, as: "application.applicationfunction", reason: "a function" }] }));
+    const linked = ok(await run({ changeset: "as-built", acceptLinks: [{ all: true }] }, readsNothing()));
+    expect(linked.staged.relationships).toBe(1);
+  }, SLOW);
+
+  it("answers a decision as a call that reads the code would", async () => {
+    const decide = [{ where: { files: "src/owner/**" }, as: "suggestion", reason: "agreed" }];
+    ok(await run({ since: "base" }));
+    const saved = ok(await run({ since: "base", preview: true, confirm: true, decide }, readsNothing()));
+    await rm(runsDir(), { recursive: true });
+    const read = ok(await run({ since: "base", preview: true, confirm: true, decide }));
+    expect(read.scope.savedRun).toBeUndefined();
+    const comparable = ({ durationMs: _d, scope, next: _n, index: _i, ...rest }: any) => ({ ...rest, scope: { ...scope, savedRun: undefined, range: undefined } });
+    expect(comparable(saved)).toEqual(comparable(read));
+  }, SLOW);
+
+  it("reads the rules file, the plan, the model and the recorded rejections fresh", async () => {
+    ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
+    await writeFile(join(root, "documentation-robotics", "extraction-rules.yaml"), `version: 1\nrules:\n  - name: utilities\n    where:\n      files: "${HELPERS_FILE}"\n    as: none\n    reason: utilities\n`);
+    const answer = ok(await run({ changeset: "as-built", decide: [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
+    expect(cardOf(answer, "Helpers")).toBeUndefined();
+    expect(cardOf(answer, "Owner")).toBeDefined();
+    // The element staged by that call is in the model the next one plans against.
+    const again = ok(await run({ changeset: "as-built", reject: [{ card: cardOf(answer, "Owner").cardId, reason: "not modelled" }], decide: [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
+    expect(again.staged.adds).toBe(0);
+    expect(cardOf(again, "Owner")).toBeUndefined();
+  }, SLOW);
+
+  it("asks for a new run when the changeset's run is missing or of another version, and stages nothing", async () => {
+    ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [{ where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" }] }));
+    const decide = [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }];
+    const [name] = await savedRuns();
+    await writeFile(join(runsDir(), name), "not a run");
+    for (const lose of [async () => {}, () => rm(join(runsDir(), name))]) {
+      await lose();
+      const answer = refused(await run({ changeset: "as-built", decide }, readsNothing()));
+      expect(answer.error).toContain("Nothing was staged or recorded");
+      expect(JSON.stringify(answer.suggestions)).toContain('since: \\"base\\"');
+    }
+    // The new run it asks for, and then the decision.
+    ok(await run({ since: "base", changeset: "as-built" }));
+    expect(ok(await run({ changeset: "as-built", decide }, readsNothing())).staged.adds).toBe(1);
+  }, SLOW);
+});
+
+describe("codebase_extract: a decision on a file that changed since the run waits (#2670)", () => {
+  const both = (first: any) => [
+    { card: cardOf(first, "OwnerService").cardId, as: "application.applicationservice", reason: "a service" },
+    { card: cardOf(first, "OwnerController").cardId, as: "application.applicationinterface", reason: "a controller" },
+    { where: { symbol: "^(Owner|OwnerService)$" }, as: "none", reason: "not modelled" },
+  ];
+  const start = async () => ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [{ where: { symbol: "testShowOwner" }, as: "testing.testcase", attributes: undefined, reason: "a test" }] }));
+
+  it("waits after a commit, says which, and applies the call's others", async () => {
+    const first = await start();
+    await changeService();
+    commit("service");
+    const answer = ok(await run({ changeset: "as-built", decide: both(first), reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()));
+    expect(answer.staged.adds).toBe(1);
+    expect(answer.waiting.decisions).toEqual([
+      { in: "decide", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
+      { in: "decide", index: 2, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] },
+    ]);
+    expect(answer.waiting.next).toContain('changeset: "as-built"');
+    expect(answer.waiting.next).not.toContain("codebase_index");
+    expect(cardOf(answer, "OwnerService")).toBeDefined();
+    expect(cardOf(answer, "Owner")).toBeUndefined();
+
+    // What it asks for reads the changed file, and the decision then applies.
+    await index();
+    const reread = ok(await run({ changeset: "as-built", since: "base" }));
+    const now = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(reread, "OwnerService").cardId, as: "application.applicationservice", reason: "a service" }] }, readsNothing()));
+    expect(now.waiting).toBeUndefined();
+    expect(now.staged.adds).toBe(1);
+  }, SLOW);
+
+  it("waits on an uncommitted edit, asking for a new index, and not once it is undone", async () => {
+    const first = await start();
+    await code(SERVICE_FILE, "// edited\n");
+    const reject = [{ card: cardOf(first, "OwnerService").cardId, reason: "not modelled" }];
+    const answer = ok(await run({ changeset: "as-built", reject }, readsNothing()));
+    expect(answer.waiting.decisions).toEqual([{ in: "reject", index: 0, cards: [`${SERVICE_FILE}#OwnerService`], files: [SERVICE_FILE] }]);
+    expect(answer.waiting.next).toContain("codebase_index");
+    git("checkout", "--", SERVICE_FILE);
+    const undone = ok(await run({ changeset: "as-built", reject }, readsNothing()));
+    expect(undone.waiting).toBeUndefined();
+    expect(undone.notElements.recorded.total).toBe(1);
+  }, SLOW);
+
+  it("waits with a link whose end changed", async () => {
+    project.edges.push({ type: "DEFINES_METHOD", from: node("Helpers").qualified_name, to: node("format").qualified_name });
+    ok(await run({ changeset: "as-built", decide: [{ where: { symbol: "^Helpers$" }, as: "application.applicationcomponent", reason: "a part" }, { where: { symbol: "format" }, as: "application.applicationfunction", reason: "a function" }] }));
+    await code(HELPERS_FILE, "// edited\n");
+    const answer = ok(await run({ changeset: "as-built", acceptLinks: [{ all: true }] }, readsNothing()));
+    expect(answer.staged.relationships).toBe(0);
+    expect(answer.waiting.decisions).toEqual([{ in: "acceptLinks", index: 0, cards: [expect.stringContaining("helpers::assigned-to::")], files: [HELPERS_FILE] }]);
+  }, SLOW);
+});
+
+describe("codebase_extract: a run after a commit is merged with the saved one (#2670)", () => {
+  it("reads only the changed file and gives the cards of a full read, whatever else changed", async () => {
+    // A call from a file that isn't read again into the one that is, and an edge the commit adds to an unchanged symbol.
+    project.edges.push({ type: "CALLS", from: node("showOwner").qualified_name, to: node("OwnerService").qualified_name });
+    ok(await run({ since: "base" }));
+    await changeService();
+    project.edges.push({ type: "CALLS", from: node("OwnerService").qualified_name, to: node("format").qualified_name });
+    commit("service");
+    await index();
+    // A rule kept since, which the merged plan reads fresh.
+    await writeFile(join(root, "documentation-robotics", "extraction-rules.yaml"), `version: 1\nrules:\n  - name: tests\n    where:\n      files: "${TEST_FILE}"\n    as: none\n    reason: not modelled\n`);
+    reads.length = 0;
+    const merged = ok(await run({ since: "base" }));
+    expect([...reads[0]!]).toEqual([SERVICE_FILE]);
+    expect(merged.scope.incremental.reread).toMatchObject({ total: 1, files: [SERVICE_FILE] });
+    const mergedRecord = await record("pending.json");
+
+    await rm(join(root, ".dr", "analyzers", "extract"), { recursive: true });
+    const whole = ok(await run({ since: "base" }));
+    const wholeRecord = await record("pending.json");
+    expect(whole.scope.incremental).toBeUndefined();
+    expect(shown(mergedRecord.cards)).toEqual(shown(wholeRecord.cards));
+    expect(mergedRecord.lists).toEqual(wholeRecord.lists);
+    expect(merged.suggested).toEqual(whole.suggested);
+    expect(merged.undecided.total).toBe(whole.undecided.total);
+  }, SLOW);
+
+  it("reads the whole range when the saved run is gone", async () => {
+    ok(await run({ since: "base" }));
+    await rm(runsDir(), { recursive: true });
+    await changeService();
+    commit("service");
+    await index();
+    reads.length = 0;
+    const answer = ok(await run({ since: "base" }));
+    expect(answer.scope.incremental.wholeRead).toBeDefined();
+    expect(reads[0]!.size).toBe(FILES.length);
+  }, SLOW);
+});
+
+describe("saved runs on disk (#2670)", () => {
+  it("removes a run no record names, once it is an hour old", async () => {
+    ok(await run({ since: "base" }));
+    const [old] = await savedRuns();
+    await changeService();
+    commit("service");
+    await index();
+    ok(await run({ since: "base" }));
+    expect(await savedRuns()).toContain(old);
+    const hoursAgo = new Date(Date.now() - 3 * 3600_000);
+    await utimes(join(runsDir(), old), hoursAgo, hoursAgo);
+    ok(await run({ since: "base" }));
+    const left = await savedRuns();
+    expect(left).not.toContain(old);
+    expect(left.length).toBeGreaterThan(0);
+  }, SLOW);
+});

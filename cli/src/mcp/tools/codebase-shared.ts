@@ -254,10 +254,11 @@ interface WorkingChange {
 }
 
 /**
- * The source files with uncommitted changes (staged, unstaged or untracked), relative to the
- * codebase root. A delete, and the old path of a rename, come back `gone`. Null when git can't say.
+ * The files with uncommitted changes (staged, unstaged or untracked), relative to the codebase
+ * root: the source files, or the ones `wanted` names. A delete, and the old path of a rename, come
+ * back `gone`. Null when git can't say.
  */
-async function workingChanges(git: GitRunner, codebaseRoot: string): Promise<WorkingChange[] | null> {
+async function workingChanges(git: GitRunner, codebaseRoot: string, wanted: (file: string) => boolean = isIndexedSource): Promise<WorkingChange[] | null> {
   const prefix = await git(["rev-parse", "--show-prefix"], codebaseRoot);
   if (!prefix.ok) return null;
   const status = await git(["status", "--porcelain", "-z", "--untracked-files=all", "--", "."], codebaseRoot);
@@ -267,7 +268,7 @@ async function workingChanges(git: GitRunner, codebaseRoot: string): Promise<Wor
   const changes: WorkingChange[] = [];
   const add = (file: string | undefined, gone: boolean) => {
     const l = file ? local(file) : null;
-    if (l && isIndexedSource(l)) changes.push({ file: l, gone });
+    if (l && wanted(l)) changes.push({ file: l, gone });
   };
   const parts = status.stdout.split("\0");
   for (let i = 0; i < parts.length; i++) {
@@ -301,6 +302,12 @@ async function hashWorkingChanges(codebaseRoot: string, changes: WorkingChange[]
     }
   }
   return files;
+}
+
+/** The files `wanted` names that have uncommitted changes now, each with a hash of its content (null when it is gone); null when git can't say. */
+export async function uncommittedFileHashes(codebaseRoot: string, wanted: (file: string) => boolean): Promise<Record<string, string | null> | null> {
+  const changes = await workingChanges(runGit, codebaseRoot, wanted);
+  return changes ? hashWorkingChanges(codebaseRoot, changes) : null;
 }
 
 /**
