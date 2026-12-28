@@ -57,7 +57,7 @@ interface Harness {
 
 let rootPath: string;
 
-function harness(): Harness {
+function harness(/** How long the fake index run takes. */ childMs = 30): Harness {
   const h: Harness = { head: { value: HEAD }, outcome: { value: "index" }, spawns: [], deps: undefined as unknown as CodebaseToolDeps };
   const backend = {
     name: "cbm",
@@ -78,7 +78,7 @@ function harness(): Harness {
         const meta = { ...META, git_head: h.head.value, timestamp: new Date().toISOString() };
         await writeIndexMeta(meta, rootPath, "cbm");
         await finishIndexJob(rootPath, jobId, { result: meta });
-      }, 30);
+      }, childMs);
     }
     return Object.assign(new EventEmitter(), { pid: 61000 + h.spawns.length, unref() {} }) as any;
   };
@@ -158,7 +158,8 @@ describe("codebase_extract indexes first (#1347)", () => {
 
   it("waits for a run already in flight instead of starting another", async () => {
     await selectCbm();
-    const h = harness();
+    // Long enough that the run is still in flight when the extract looks, on a busy machine too.
+    const h = harness(1000);
     ok(await createCodebaseIndexHandler(h.deps)({ rootPath }));
     expect(h.spawns).toHaveLength(1);
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));

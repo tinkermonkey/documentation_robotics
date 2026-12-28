@@ -1,0 +1,760 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798487702571-1rokf9qik",
+  "changesetName": "as-built-2660-decision-rules",
+  "gitHead": "2dc414826ca09a08f941f81f9a6e268a8dfc3af6",
+  "since": "origin/main",
+  "base": "ce2b000da8eb4c3c61e58c502e0e8dcacfacbcec",
+  "layers": null,
+  "writtenAt": "2026-12-28T21:24:16.813Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.decision-card",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "DecisionCard",
+      "name": "DecisionCard",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.resolved-decision",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "ResolvedDecision",
+      "name": "ResolvedDecision",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.skip",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "Skip",
+      "name": "Skip",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.applied-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-apply.ts",
+      "symbol": "AppliedDecisions",
+      "name": "AppliedDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.skipped-cards",
+      "file": "cli/src/mcp/tools/codebase-extract-decide.ts",
+      "symbol": "SkippedCards",
+      "name": "SkippedCards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.decision-target",
+      "file": "cli/src/mcp/tools/codebase-extract-target.ts",
+      "symbol": "DecisionTarget",
+      "name": "DecisionTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resolve-decisions",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "resolveDecisions",
+      "name": "resolveDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.apply-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-apply.ts",
+      "symbol": "applyDecisions",
+      "name": "applyDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decide-results-of",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "decideResultsOf",
+      "name": "decideResultsOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.held-section",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "heldSection",
+      "name": "heldSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.kept-rule-conflicts",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "keptRuleConflicts",
+      "name": "keptRuleConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.what-was-recorded",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "whatWasRecorded",
+      "name": "whatWasRecorded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cards-to-reject",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "cardsToReject",
+      "name": "cardsToReject",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.left-out-of-range",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "leftOutOfRange",
+      "name": "leftOutOfRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decision-target",
+      "file": "cli/src/mcp/tools/codebase-extract-target.ts",
+      "symbol": "decisionTarget",
+      "name": "decisionTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.separate-tests",
+      "file": "cli/src/mcp/tools/codebase-extract-target.ts",
+      "symbol": "separateTests",
+      "name": "separateTests",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.range-left-out",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "rangeLeftOut",
+      "name": "rangeLeftOut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-beats-a-group-and-the-narrower-group-wins",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > gives a card to the narrower of two groups, whichever says none and whatever the order",
+      "name": "A card beats a group and the narrower group wins",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a card item names its element (#2534, #2628, #2417) > puts a second test on a sketch only when it is the same parameterized test (#2417)",
+      "name": "A test joins an existing sketch only within one parameterized family",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a card item names its element (#2534, #2628, #2417) > stages the plan's element, under its id, with the description given",
+      "name": "A card decision stages the planned element with its description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses a decision without since when the last run read a range and its changeset is not active",
+      "name": "A decision stays in the range of its as-built record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-held-group-holds-only-itself",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > holds only the item that reaches past the view, and applies the rest (#2552)",
+      "name": "A held group holds only itself",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > leaves the cards two items share in part open, listed on both",
+      "name": "Cards two groups share in part stay open and are listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > lets a card beat a group and the narrower group win, and says what each item matched, decided and skipped (#2305, #2560, #2629)",
+      "name": "Each decision says matched decided and skipped with the reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: rejecting code no run showed (#2378) > records a file#symbol outside the range when its file is there, and undoes it",
+      "name": "A named symbol outside the range can be rejected",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: rejecting code no run showed (#2378) > says how many symbols of the range earlier decisions left out when no card is left",
+      "name": "A preview with no cards says how many the range's rejections hid",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-beats-a-none-91b80e86",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item beats a none rule kept in the file that is no narrower and lists the cards; a broader one leaves them to it (#2660)",
+      "name": "codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861, #1907) > #1896: a typed item beats a none rule kept in the file that is no narrower and lists the cards; a broader one leaves them to it (#2660)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-a-narrower-typed-item-takes-its-cd2d4d65",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > a narrower typed item takes its cards from a none item of the same call, with nothing held (#1977, #2660)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > a narrower typed item takes its cards from a none item of the same call, with nothing held (#1977, #2660)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-applies-the-rest-of-a-call-whose-50eede6a",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide applies only what the agent meant (#2027) > applies the rest of a call whose decide item is held, and says to leave it out of the re-send (#2027 review, #2660)",
+      "name": "codebase_extract decide applies only what the agent meant (#2027) > applies the rest of a call whose decide item is held, and says to leave it out of the re-send (#2027 review, #2660)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-a-narrower-none-item-takes-the-cards-a-5de6f41c",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide: bulk decisions by a stated rule > a narrower none item takes the cards a typed item covers, whatever the order of the items, and the typed item says so (#1741, #2660)",
+      "name": "codebase_extract decide: bulk decisions by a stated rule > a narrower none item takes the cards a typed item covers, whatever the order of the items, and the typed item says so (#1741, #2660)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-counts-a-held-group-in-working-out-who-wins-and-leaves-the-cards-it-would-win-open",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > counts a held group in working out who wins, and leaves the cards it would win open",
+      "name": "resolveDecisions > counts a held group in working out who wins, and leaves the cards it would win open",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-covers-only-the-cards-of-the-range-with-an-item-of-the-call-and-says-which-it-left",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > covers only the cards of the range with an item of the call, and says which it left",
+      "name": "resolveDecisions > covers only the cards of the range with an item of the call, and says which it left",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-has-no-conflict-between-groups-that-say-the-same",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > has no conflict between groups that say the same",
+      "name": "resolveDecisions > has no conflict between groups that say the same",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-leaves-a-card-decided-by-name-to-that-decision",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > leaves a card decided by name to that decision",
+      "name": "resolveDecisions > leaves a card decided by name to that decision",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-leaves-the-cards-two-groups-share-in-part-open-when-they-disagree-and-names-both",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > leaves the cards two groups share in part open when they disagree, and names both",
+      "name": "resolveDecisions > leaves the cards two groups share in part open when they disagree, and names both",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-needs-a-group-narrower-than-every-one-that-disagrees",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > needs a group narrower than every one that disagrees",
+      "name": "resolveDecisions > needs a group narrower than every one that disagrees",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-takes-a-labels-default-type-only-for-a-rule-that-asks-for-it",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > takes a label's default type only for a rule that asks for it",
+      "name": "resolveDecisions > takes a label's default type only for a rule that asks for it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.resolve-decisions-takes-the-calls-item-over-a-kept-rule-that-covers-the-same-cards-and-leaves-two-a480e564",
+      "file": "cli/tests/unit/analyzers/decision-rules.test.ts",
+      "symbol": "resolveDecisions > takes the call's item over a kept rule that covers the same cards, and leaves two items of one call open",
+      "name": "resolveDecisions > takes the call's item over a kept rule that covers the same cards, and leaves two items of one call open",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-a-typed-item-narrower-than-a-none-rule-kept-in-the-file-beats-it-and-lists-the-cards-76064311",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)",
+      "name": "project rules > a typed item narrower than a none rule kept in the file beats it, and lists the cards; one no narrower beats it only over the same cards (#1896, #2660)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-gives-a-card-to-the-narrower-of-two-rules-none-or-typed-whatever-their-order",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > gives a card to the narrower of two rules, none or typed, whatever their order",
+      "name": "project rules > gives a card to the narrower of two rules, none or typed, whatever their order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-rules-keeps-to-the-same-winner-for-a-card-whose-file-changed-since-the-run-a-kept-none-rule-ba01ce29",
+      "file": "cli/tests/unit/analyzers/triage-rules.test.ts",
+      "symbol": "project rules > keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)",
+      "name": "project rules > keeps to the same winner for a card whose file changed since the run: a kept none rule decides it only where it wins (#2660, #2670)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a card item names its element (#2534, #2628, #2417) > adds the card's code to an element the model has, and changes nothing else of it",
+      "name": "codebase_extract: a card item names its element (#2534, #2628, #2417) > adds the card's code to an element the model has, and changes nothing else of it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a card item names its element (#2534, #2628, #2417) > refuses what an item can't say of its element, each with why",
+      "name": "codebase_extract: a card item names its element (#2534, #2628, #2417) > refuses what an item can't say of its element, each with why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a card item names its element (#2534, #2628, #2417) > says when a card the plan names is staged as another element (#2534)",
+      "name": "codebase_extract: a card item names its element (#2534, #2628, #2417) > says when a card the plan names is staged as another element (#2534)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses it when the run's cards wait for a changeset, and when this worktree has no record of the run",
+      "name": "codebase_extract: a decision stays in the range of its as-built record (#2675) > refuses it when the run's cards wait for a changeset, and when this worktree has no record of the run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > applies the call's rejects while one decide item is held (#2552)",
+      "name": "codebase_extract: one set of rules for every decision (#2660) > applies the call's rejects while one decide item is held (#2552)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > leaves what an earlier call staged alone when a later files item says none (#2534)",
+      "name": "codebase_extract: one set of rules for every decision (#2660) > leaves what an earlier call staged alone when a later files item says none (#2534)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > refuses an item that lacks a required attribute in the call as in its preview, and applies the others (#2560)",
+      "name": "codebase_extract: one set of rules for every decision (#2660) > refuses an item that lacks a required attribute in the call as in its preview, and applies the others (#2560)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-call-argument-sent-inside-an-item-70c1c7b5",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > says a call argument sent inside an item belongs beside the list (#2552)",
+      "name": "codebase_extract: one set of rules for every decision (#2660) > says a call argument sent inside an item belongs beside the list (#2552)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: one set of rules for every decision (#2660) > says a recorded decision is recorded, what it covers and how to undo it (#2305)",
+      "name": "codebase_extract: one set of rules for every decision (#2660) > says a recorded decision is recorded, what it covers and how to undo it (#2305)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: rejecting code no run showed (#2378) > records nothing for code an element of the model or of the plan names",
+      "name": "codebase_extract: rejecting code no run showed (#2378) > records nothing for code an element of the model or of the plan names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: rejecting code no run showed (#2378) > warns when the file does not have the symbol, keeps no rule for it, and refuses a file that is not there",
+      "name": "codebase_extract: rejecting code no run showed (#2378) > warns when the file does not have the symbol, keeps no rule for it, and refuses a file that is not there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > compares groups on the cards as read, whatever a card item decides",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > compares groups on the cards as read, whatever a card item decides",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > keeps no rule that lacks an attribute when it also matches code outside the range",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > keeps no rule that lacks an attribute when it also matches code outside the range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > leaves a card open when the item that names it is refused, whatever a group says",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > leaves a card open when the item that names it is refused, whatever a group says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > lets a kept item replace the kept rule of its name in the same run",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > lets a kept item replace the kept rule of its name in the same run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > lists a card decided as none in what was recorded",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > lists a card decided as none in what was recorded",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > refuses a second item with a name the call used, and a kept rule's name without keep",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > refuses a second item with a name the call used, and a kept rule's name without keep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > refuses an element for a card another element names, and names that one",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > refuses an element for a card another element names, and names that one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > says a cleared rejection was applied when every decide item is held",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > says a cleared rejection was applied when every decide item is held",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > says which kept rules leave a card open",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > says which kept rules leave a card open",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > stages no update for a held item",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > stages no update for a held item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-validation-fixes-2026-11-10-2281-a-reject-with-no-run-in-this-worktree-records-a-4421f2bf",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract validation fixes (2026-11-10) > #2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name",
+      "name": "codebase_extract validation fixes (2026-11-10) > #2281: a reject with no run in this worktree records a card named file#symbol and says what to run for any other name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > keeps every rule when one call swaps two kept rules",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > keeps every rule when one call swaps two kept rules",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > leaves every card a refused item names open, whatever refused it, a files reject included",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > leaves every card a refused item names open, whatever refused it, a files reject included",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > refuses a second item for a card, a card item's own rule name, and lets a sent name go before a derived one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > says a kept rule stood aside when the item that would replace it is held or refused",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > says a kept rule stood aside when the item that would replace it is held or refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > stages a route as the element its item names, not as the one that names its handler",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > stages a route as the element its item names, not as the one that names its handler",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > stages the element a card item names, not one of a like name",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > stages the element a card item names, not one of a like name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > writes a kept item that matched nothing while another is held",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > writes a kept item that matched nothing while another is held",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.rejection-is-certain",
+      "file": "cli/src/analyzers/recorded-rejections.ts",
+      "symbol": "rejectionIsCertain",
+      "name": "rejectionIsCertain",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-counts-a-rule-on-a-members-full-name-0b02a0f1",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > counts a rule on a member's full name when the plan names the member alone",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > counts a rule on a member's full name when the plan names the member alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-2684-only-says-may-have-of-a-none-rule-when-a-ec197b4a",
+      "file": "cli/tests/unit/core/verify-unseen-code.test.ts",
+      "symbol": "a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may",
+      "name": "a planned add whose card a recorded rejection stopped (#2684) > only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8",
+      "file": "cli/tests/unit/mcp/codebase-extract-decision-rules.test.ts",
+      "symbol": "codebase_extract: the rules hold at the edges (#2660) > says the rules file changed when a kept reject item of the call wrote it",
+      "name": "codebase_extract: the rules hold at the edges (#2660) > says the rules file changed when a kept reject item of the call wrote it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-indexes-first-1347-waits-for-a-run-already-in-flight-instead-of-starting-another",
+      "file": "cli/tests/unit/mcp/codebase-extract-index-first.test.ts",
+      "symbol": "codebase_extract indexes first (#1347) > waits for a run already in flight instead of starting another",
+      "name": "codebase_extract indexes first (#1347) > waits for a run already in flight instead of starting another",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.names-label-default",
+    "data-model.objectschema.decisions-file",
+    "data-model.objectschema.rejectable",
+    "testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1896-a-typed-item-that-names-files-09a1e139",
+    "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-holds-a-typed-item-a-none-item-of-f925ab95",
+    "testing.testcasesketch.codebase-extract-decide-applies-only-what-the-agent-meant-2027-says-what-a-held-call-already-754cde67",
+    "testing.testcasesketch.codebase-extract-decide-bulk-decisions-by-a-stated-rule-says-a-none-item-took-the-cards-a-typed-828beb83",
+    "testing.testcasesketch.project-rules-a-typed-item-that-names-files-beats-a-none-rule-kept-in-the-file-and-lists-the-cards-de3471de",
+    "testing.testcasesketch.project-rules-applies-every-none-rule-before-any-typed-rule-whatever-their-order"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.plan-elements::accesses::application.dataobject.extraction-coverage",
+    "application.applicationfunction.range-left-out::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.reject-item",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-card-decision-stages-the-planned-element-with-its-description::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-held-group-holds-only-itself::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-missing-or-older-saved-run-asks-for-a-new-run::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-saved-run-no-record-names-is-removed-after-an-hour::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-test-joins-an-existing-sketch-only-within-one-parameterized-family::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-refuses-what-an-item-cant-say-of-its-9aba99fc::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-says-when-a-card-the-plan-names-is-b8dc13fd::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-a-decision-stays-in-the-range-of-its-as-built-record-2675-refuses-it-when-the-runs-eb71a7c7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-applies-the-calls-rejects-while-one-39e9de9a::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-leaves-what-an-earlier-call-staged-alone-a08d9ae1::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-refuses-an-item-that-lacks-a-required-b1de3699::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-one-set-of-rules-for-every-decision-2660-says-a-recorded-decision-is-recorded-what-7bfcef02::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-records-nothing-for-code-an-element-of-the-model-ac3c427c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-rejecting-code-no-run-showed-2378-warns-when-the-file-does-not-have-the-symbol-a63c0ab4::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-compares-groups-on-the-cards-as-read-whatever-a-e61278a9::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-no-rule-that-lacks-an-attribute-when-it-79250cf8::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-a-card-open-when-the-item-that-names-it-is-b68e80b3::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-leaves-every-card-a-refused-item-names-open-22a91cc2::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lets-a-kept-item-replace-the-kept-rule-of-its-c0c97bb5::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-lists-a-card-decided-as-none-in-what-was-recorded::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-for-a-card-a-card-items-own-4a8a23e7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-a-second-item-with-a-name-the-call-used-2fe997f4::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-refuses-an-element-for-a-card-another-element-3ea41d77::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-replaces-a-kept-rule-when-another-already-says-2d6675d7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-cleared-rejection-was-applied-when-every-2ac2ed67::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-a-kept-rule-stood-aside-when-the-item-that-03be20d7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-the-rules-file-changed-when-a-kept-reject-b40aaef8::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-says-which-kept-rules-leave-a-card-open::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-a-route-as-the-element-its-item-names-not-7c0f0af1::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-no-update-for-a-held-item::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-stages-the-element-a-card-item-names-not-one-of-a-613e0616::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-writes-a-kept-item-that-matched-nothing-while-ade9477c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decision-link-and-preview-are-planned-without-reading-code::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.each-decision-says-matched-decided-and-skipped-with-the-reason::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.rules-plan-model-and-rejections-are-read-fresh::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}

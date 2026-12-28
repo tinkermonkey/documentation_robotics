@@ -559,7 +559,7 @@ describe("codebase_extract", () => {
     expect(result.undecided.items.find((c: any) => c.symbol === "POST /v1/users")).toBeUndefined();
     // Without a range, the card is there with its reach.
     h.changes.value = null as any;
-    const whole = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, pageSize: 100 }));
+    const whole = ok(await createCodebaseExtractHandler(h.deps)({ rootPath, changeset: "whole", intent: "the whole codebase", pageSize: 100 }));
     const card = whole.undecided.items.find((c: any) => c.symbol === "POST /v1/users");
     expect(card).toMatchObject({ kind: "unhandled-route", reach: { edges: { HTTP_CALLS: 1 }, files: ["src/client.ts"] } });
   });
@@ -1557,6 +1557,9 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     expect(byName.error).toContain("file#symbol");
     expect(existsSync(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"))).toBe(false);
 
+    // The file is there: a file#symbol of a file that isn't is refused (#2378).
+    await mkdir(join(rootPath, "src/owner"), { recursive: true });
+    await writeFile(join(rootPath, "src/owner/Helpers.java"), "public class Helpers {}\n");
     const named = ok(await handler({ reject: [{ card: "src/owner/Helpers.java#Helpers", reason: "a utility" }], rootPath }));
     expect(named.notElements.recorded.total).toBe(1);
     const decisions = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", "decisions.json"), "utf-8"));

@@ -346,7 +346,8 @@ If any type has ZERO elements, explicitly decide:
 
 ## Pitfalls to Avoid
 
-- ❌ One test case sketch per test function: make a sketch for a test a maintainer would name (an end-to-end scenario, a regression case, a case designed against a coverage requirement); routine unit tests are represented by the coverage target of the unit they cover
+- ❌ One sketch standing for several tests: every test has a test case sketch of its own, grouped under the coverage target of the unit it covers. The one exception is a parameterized test (one `it.each`, or one case in a loop), which is one test written once and has one sketch
+- ❌ A coverage target per test: the target is what the tests cover, and it composes their sketches
 - ❌ Ad-hoc testing without systematic partitioning
 - ❌ Missing context variations (only testing happy path)
 - ❌ Not documenting coverage gaps
