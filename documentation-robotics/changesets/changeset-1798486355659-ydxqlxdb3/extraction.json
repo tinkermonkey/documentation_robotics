@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798486355659-ydxqlxdb3",
   "changesetName": "as-built-upgrades-rewrite-only-what-they-should",
-  "gitHead": "09165b8f8b8cb31626a31480b426a9100c6ed580",
+  "gitHead": "dfa565c3d612df1e7e9270b49be991c56aeba776",
   "since": "origin/main",
-  "base": "9100a15cbdff8b8dd5f598f1a1b19302addd78c0",
+  "base": "e98cd981f3e49e49e8c29cf4718b67b8110a2bc1",
   "layers": null,
-  "writtenAt": "2026-12-28T19:35:06.983Z",
+  "writtenAt": "2026-12-28T19:40:19.147Z",
   "staged": [
     {
       "id": "application.applicationfunction.print-interface-changes",
@@ -143,28 +143,7 @@
     "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2"
   ],
   "suggestedLinks": [
-    "application.applicationfunction.interface-change-line::accesses::data-model.objectschema.interface-change",
-    "application.applicationfunction.migrate-interface::accesses::data-model.objectschema.interface-element-text",
-    "application.applicationfunction.migrate-interface::accesses::data-model.objectschema.interface-migration",
-    "application.applicationfunction.outside-model-lines::depends-on::application.applicationfunction.spec-reference-lines",
-    "application.applicationfunction.preview-interface-writes::depends-on::application.applicationfunction.interface-change-line",
-    "application.applicationfunction.print-interface-changes::accesses::data-model.objectschema.interface-change",
-    "application.applicationfunction.print-interface-changes::depends-on::application.applicationfunction.interface-change-line",
-    "application.applicationfunction.scan-outside-model::accesses::data-model.objectschema.spec-reference-writes",
-    "application.applicationfunction.scan-outside-model::depends-on::application.applicationfunction.spec-reference-writes",
-    "application.applicationfunction.spec-reference-lines::accesses::data-model.objectschema.outside-model",
-    "application.applicationfunction.spec-reference-writes::accesses::data-model.objectschema.spec-reference-writes",
-    "application.applicationfunction.spec-reference-writes::depends-on::application.applicationfunction.git-tracked-dot-dr-files",
-    "testing.testcasesketch.migrate-interface-changes-nothing-on-a-plain-http-interface-with-no-interface-type-and-lists-it-for-268fda95::tests::application.applicationfunction.migrate-interface",
-    "testing.testcasesketch.migrate-interface-maps-a-rest-or-https-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-9f8b8d08::tests::application.applicationfunction.migrate-interface",
-    "testing.testcasesketch.migrate-interface-writes-rest-and-https-as-http-and-leaves-interface-type-empty-for-review-2453::tests::application.applicationfunction.migrate-interface",
-    "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-096d292a::tests::application.applicationcomponent.migration-registry",
-    "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-762efcf7::tests::application.applicationcomponent.migration-registry",
     "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.install-spec-reference"
   ],
-  "suggestedDeletes": [
-    "testing.testcasesketch.migrate-interface-maps-an-http-family-interface-to-mcp-graph-ql-or-grpc-where-its-name-or-fb82cab3",
-    "testing.testcasesketch.migrate-interface-writes-rest-as-http-and-calls-it-an-api",
-    "testing.testcasesketch.migration-registry-v0-15-0-v0-16-0-migration-application-interface-protocols-context-studio-2542e3b2"
-  ]
+  "suggestedDeletes": []
 }
