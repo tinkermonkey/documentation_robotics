@@ -150,9 +150,8 @@ export async function loadRun<D, S>(projectRoot: string, name: string | undefine
   } catch (error) {
     return { missing: `what it read could not be loaded (${error instanceof Error ? error.message : String(error)})` };
   }
-  if (run.format !== SAVED_RUN_FORMAT || run.cardVersion !== CARD_VERSION || run.dr !== getCliVersion()) {
-    return { missing: `it was read by DR ${run.dr ?? "of another version"}, and this is ${getCliVersion()}` };
-  }
+  if (run.dr !== getCliVersion()) return { missing: `it was read by DR ${run.dr ?? "of another version"}, and this is ${getCliVersion()}` };
+  if (run.format !== SAVED_RUN_FORMAT || run.cardVersion !== CARD_VERSION) return { missing: "it was saved by another build of DR, in a form this one doesn't read" };
   if (analyzerNow && run.analyzer !== analyzerNow) return { missing: `it was read from an index of ${run.analyzer}, and the index is now of ${analyzerNow}` };
   return { run };
 }

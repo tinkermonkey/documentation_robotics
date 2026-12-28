@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
@@ -168,11 +169,21 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [{ where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" }] }));
     const decide = [{ where: { files: SERVICE_FILE, label: "Class" }, as: "application.applicationservice", reason: "a service" }];
     const [name] = await savedRuns();
-    await writeFile(join(runsDir(), name), "not a run");
-    for (const lose of [async () => {}, () => rm(join(runsDir(), name))]) {
+    const file = join(runsDir(), name);
+    const saved = JSON.parse(gunzipSync(await readFile(file)).toString("utf-8"));
+    const as = (changes: object) => () => writeFile(file, gzipSync(JSON.stringify({ ...saved, ...changes })));
+    const lost: Array<[() => Promise<unknown>, string]> = [
+      [as({ dr: "0.0.1" }), "read by DR 0.0.1"],
+      [as({ format: 0 }), "saved by another build of DR"],
+      [as({ analyzer: "cbm@0.0.1" }), "read from an index of cbm@0.0.1"],
+      [() => writeFile(file, "not a run"), "could not be loaded"],
+      [() => rm(file), "no longer saved"],
+    ];
+    for (const [lose, why] of lost) {
       await lose();
       const answer = refused(await run({ changeset: "as-built", decide }, readsNothing()));
       expect(answer.error).toContain("Nothing was staged or recorded");
+      expect(answer.error).toContain(why);
       expect(JSON.stringify(answer.suggestions)).toContain('since: \\"base\\"');
     }
     // The new run it asks for, and then the decision.
