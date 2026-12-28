@@ -16,6 +16,7 @@ import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecyc
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { codeChangesSince } from "../../../src/analyzers/code-changes.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
 import type { CardGraph } from "../../../src/analyzers/cards/types.js";
@@ -298,6 +299,31 @@ describe("codebase_extract: every item of a call waits when its code changed (#2
     expect(answer.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
   }, SLOW);
 
+  it("a file edited after the index was checked and before the graph was read", async () => {
+    const base = reading();
+    const editing = { ...base, codeChanges: async (...a: any[]) => (await code(SERVICE_FILE, "// edited early\n"), (codeChangesSince as any)(...a)) } as CodebaseToolDeps;
+    const first = ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile", decide: [entity] }, editing));
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerService").cardId, ...service }] }, readsNothing()));
+    expect(answer.staged.adds).toBe(0);
+    expect(answer.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
+  }, SLOW);
+
+  it("a call that names no changeset, when the as-built it belongs to is not active", async () => {
+    ok(await changesetCreateHandler({ name: "the-plan", rootPath: root } as any));
+    const args = { since: "base", plan: "the-plan" };
+    const first = ok(await run({ ...args, decide: [entity] }));
+    expect(first.changeset.name).toStartWith("extract-");
+    await code(SERVICE_FILE, "// edited\n");
+    await index();
+    const card = cardOf(first, "OwnerService").cardId;
+    const rejected = ok(await run({ reject: [{ card, reason: "not modelled" }] }, readsNothing()));
+    expect(rejected.waiting.decisions).toEqual(waitingOn("reject", "OwnerService", SERVICE_FILE));
+    const decided = ok(await run({ ...args, decide: [{ card, ...service }] }, readsNothing()));
+    expect(decided.changeset.name).toBe(first.changeset.name);
+    expect(decided.staged.adds).toBe(0);
+    expect(decided.waiting.decisions).toEqual(waitingOn("decide", "OwnerService", SERVICE_FILE));
+  }, SLOW);
+
   it("a decision that names no changeset, on the cards a run left waiting", async () => {
     const first = ok(await run({ since: "base" }));
     await changeService();
@@ -371,6 +397,42 @@ describe("codebase_extract: every item of a call waits when its code changed (#2
     const reject = [{ card: cardOf(first, "OwnerService").cardId, reason: "not modelled" }];
     const answer = refused(await run({ changeset: "as-built", reject }, readsNothing()));
     expect(answer.error).toContain("Nothing was staged or recorded");
+  }, SLOW);
+
+  it("applies decisions sent at once on the same run", async () => {
+    const first = await start();
+    const item = (symbol: string, as: string) => [{ card: cardOf(first, symbol).cardId, as, reason: "read" }];
+    const answers = await Promise.all([
+      run({ changeset: "as-built", decide: item("OwnerService", "application.applicationservice") }, readsNothing()),
+      run({ changeset: "as-built", reject: [{ card: cardOf(first, "Helpers").cardId, reason: "a utility" }] }, readsNothing()),
+      run({ changeset: "as-built", decide: item("OwnerController", "application.applicationinterface") }, readsNothing()),
+    ]);
+    const [service, rejected, controller] = answers.map(ok);
+    expect(service.staged.adds + controller.staged.adds).toBe(2);
+    expect(rejected.notElements.recorded.total).toBe(1);
+  }, SLOW);
+
+  it("reads the code for a decision whose record names no run: a pass over some files at a newer commit, or an earlier DR", async () => {
+    const first = await start();
+    await code("README.md", "newer\n");
+    commit("readme");
+    await index();
+    ok(await run({ changeset: "as-built", files: [SERVICE_FILE] }));
+    ok(await run({ changeset: "as-built", reject: [{ card: `${HELPERS_FILE}#Helpers`, reason: "a utility" }] }));
+    reads.length = 0;
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(first, "OwnerService").cardId, ...service }] }));
+    expect(answer.staged.adds).toBe(1);
+    expect(reads).toHaveLength(1);
+  }, SLOW);
+
+  it("applies a decision on an edited file a pass over it has read", async () => {
+    await start();
+    await changeService();
+    await index();
+    const pass = ok(await run({ changeset: "as-built", files: [SERVICE_FILE] }));
+    const answer = ok(await run({ changeset: "as-built", decide: [{ card: cardOf(pass, "OwnerService").cardId, ...service }] }));
+    expect(answer.waiting).toBeUndefined();
+    expect(answer.staged.adds).toBe(1);
   }, SLOW);
 
   it("refuses a decision whose run another call replaced while it waited for the lock", async () => {

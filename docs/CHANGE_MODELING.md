@@ -634,7 +634,8 @@ names the commit that run read.
   neither missing nor drift.
 - **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), or another
   call replaced it while this one waited its turn, a decision or a rejected card is refused, nothing is staged, and the error gives the call that reads the code again. A first call that
-  decides is the run itself, and `acceptTier1` reads the code. Outside a git checkout nothing can say what
+  decides is the run itself, and `acceptTier1` reads the code. So does a decision after a pass over some files (`files`,
+  `forAdded`) at a newer commit, which saves no run: it applies to the code as it is now, and nothing waits. Outside a git checkout nothing can say what
   changed, so every call reads the code.
 - **What is stored.** `.dr/analyzers/extract/runs/<hash>.json.gz`, one file per run: the symbols, edges and card
   excerpts read from the code graph, and the text of the files the run's range covers (for a whole-codebase run, the files

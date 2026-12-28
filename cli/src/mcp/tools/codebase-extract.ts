@@ -4433,7 +4433,7 @@ interface PlannedFrom {
   /** Of those, the ones no commit since changed: a new index has to see them before a run can read them. */
   uncommitted: ReadonlySet<string>;
   /** The record that named the run, when the call is about it: looked at again under the lock, since another call may have replaced it. */
-  record?: { file: string; run: string | undefined; createdAt: string };
+  record?: { file: string; run: string };
 }
 
 /**
@@ -4464,6 +4464,16 @@ function readAsSaved(run: ExtractRun) {
   return { analyzer: run.index.analyzer, freshness: run.index.freshness, index: run.index.judgement, staleFiles: run.index.staleFiles };
 }
 
+/** Which files are no longer what a saved run read, at this commit and with the uncommitted edits there are now. */
+async function changedSinceSaved(run: ExtractRun, codebaseRoot: string, head: string | null, deps: CodebaseToolDeps) {
+  return changedSinceRun(run, {
+    codebaseRoot,
+    head,
+    changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
+    dirty: await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in run.files),
+  });
+}
+
 /**
  * The saved run a call plans from (#2670), or null when the call reads the code: a plain run, a call that names another
  * range than its changeset's run, or one with no run before it (it is the run then).
@@ -4471,7 +4481,7 @@ function readAsSaved(run: ExtractRun) {
  * A call that decides, accepts or only rejects plans from its changeset's run, whatever has been committed since: what
  * changed since then waits. With no changeset named, and for a preview, a run of the same range at this commit stands in.
  * Outside a git checkout nothing can say what changed since a run, so every call reads the code there.
- * When the changeset has a run that can't be loaded, a decision asks for a new one rather than reading the code itself:
+ * When the changeset names a run that can't be loaded, a decision asks for a new one rather than reading the code itself:
  * its cards would no longer be the ones the agent decided on.
  */
 async function savedRunFor(call: {
@@ -4500,21 +4510,34 @@ async function savedRunFor(call: {
   const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
   const sameSince = (record: StoredCards) => (args.since ?? null) === (record.since ?? null);
 
+  /** The staged extractions with a run at this commit, as the handler looks for one when the call names none. */
+  const atThisCommit = async () => {
+    const found: Array<{ name: string; record: StoredCards }> = [];
+    for (const c of await runsAt(projectRoot, manager, headNow ?? "")) {
+      const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id!));
+      if (record) found.push({ name: c.name, record });
+    }
+    return found.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt));
+  };
+
   // The run of the changeset the call is about.
   let own: StoredCards | null = null;
   const waitingRun = waiting?.pending ? waiting : null;
-  const latest = () => (activeRecord && waitingRun && activeRecord.createdAt < waitingRun.createdAt ? waitingRun : (activeRecord ?? waitingRun));
   if (args.changeset) {
     const named = await manager.load(args.changeset);
     if (named && named.status !== "staged") return null;
     own = named ? await readJson<StoredCards>(cardsPath(projectRoot, named.id!)) : null;
     if (!own && waiting?.pending && waiting.changesetName === (named?.name ?? args.changeset)) own = waiting;
   } else if (rejectsOnly) {
-    own = latest();
+    // The active extraction, else the only one at this commit; the waiting cards when they are later.
+    const runs = activeRecord ? [] : await atThisCommit();
+    const extraction = activeRecord ?? (runs.length === 1 ? runs[0].record : null);
+    own = extraction && waitingRun && extraction.createdAt < waitingRun.createdAt ? waitingRun : (extraction ?? waitingRun);
   } else if (decides) {
     // Only a decide item stages into the active as-built record when the call names no changeset (#1907).
     if (call.decideItems.length && active && activeRecord && active.id !== namedPlanId(args.plan, active) && sameSince(activeRecord)) own = activeRecord;
-    else if (waitingRun && sameSince(waitingRun)) own = waitingRun;
+    // Else it goes to the changeset named for its range, when a run at this commit made it.
+    else own = (await atThisCommit()).find((r) => r.name.startsWith("extract-") && sameSince(r.record))?.record ?? (waitingRun && sameSince(waitingRun) ? waitingRun : null);
   }
 
   const analyzerNow = async (run: ExtractRun) => {
@@ -4531,12 +4554,7 @@ async function savedRunFor(call: {
     if (indexedWith && indexedWith !== run.analyzer) return { missing: `it was read from an index of ${run.analyzer}, and the index is now of ${indexedWith}` };
     // Cluster evidence is on the cards only when the run asked for it.
     if (args.clusters && !run.clusters) return null;
-    const since = await changedSinceRun(run, {
-      codebaseRoot,
-      head: headNow,
-      changedBetween: (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to),
-      dirty: await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in run.files),
-    });
+    const since = await changedSinceSaved(run, codebaseRoot, headNow, deps);
     return "error" in since ? { missing: since.error } : { name: name!, run, ...since };
   };
 
@@ -4546,11 +4564,14 @@ async function savedRunFor(call: {
       const asked = own.base ? await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, args.since).catch(() => null) : null;
       if (!asked || asked.base !== own.base) return null;
     }
+    // It names no run when an earlier DR made it, when it read only part of its range at a newer commit, or when saving failed: the
+    // call reads the code, as it did before runs were saved.
+    if (!own.run) return null;
     const from = await load(own.run);
     if (from === null) return null;
     if (!("missing" in from)) {
       if (args.preview === true && !decides && !rejectsOnly && (from.run.head !== headNow || from.changed.size)) return null;
-      return { ...from, record: { file: own === waiting ? path.join(dir, PENDING_FILE) : cardsPath(projectRoot, own.changesetId), run: own.run, createdAt: own.createdAt } };
+      return { ...from, record: { file: own === waiting ? path.join(dir, PENDING_FILE) : cardsPath(projectRoot, own.changesetId), run: own.run } };
     }
     // A rejected relationship, or a cleared rejection, is about no card: it needs no run.
     if (!decides && !call.rejectItems.some((i) => i.card !== undefined || i.files !== undefined)) return null;
@@ -4685,6 +4706,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
       // A decision, an accepted suggestion or a preview is planned from what the run read (#2670): no index is needed and no code is read.
       const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, deps });
+
+      // The uncommitted files before the index is judged: one edited (or committed) from here until the graph is read is marked in the saved
+      // run, so decisions on it wait (#2670).
+      const dirtyBefore = saved ? null : await uncommittedFileHashes(codebaseRoot, savedRunSees);
 
       // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
       const indexing = !saved && indexesFirst(args)
@@ -5055,7 +5080,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         if (saved?.record && !preview) {
           const now = await readJson<StoredCards>(saved.record.file);
-          if (now?.run !== saved.record.run || now?.createdAt !== saved.record.createdAt) {
+          // Another decision on the same run writes the record again and names the same run: nothing was read, so this one still stands.
+          if (now?.run !== saved.record.run) {
             throw new CLIError("Nothing was staged or recorded: another codebase_extract call replaced the run this one was planned from while it waited", ErrorCategory.USER, [
               "Send the decision again: it is planned from the run as it is now. Read its cards first if that call read the code",
             ]);
@@ -6186,9 +6212,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (Date.now() > deadline) {
           throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length }, ...detectKeptOf(detection) });
         }
-        // What a file held as the graph was read: one edited (or committed) while it is read is marked in the saved run, so decisions on it wait (#2670).
         const saves = !saved && !narrowing;
-        const dirtyBefore = saves ? await uncommittedFileHashes(codebaseRoot, savedRunSees) : null;
         /** The files this run searches the graph for; an incremental one takes the others' symbols from the earlier run. */
         const searched = changes ? new Set([...changes.changed].filter((f) => !carriedNodes?.files.has(f))) : exactFiles;
         let extraction: ExtractionGraph;
@@ -7588,8 +7612,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         // The routes are read once a since run needs them, to compare with an earlier run's or to record for a later one.
         const routesRecorded = saved?.run.routes ? { reach: saved.run.routes } : saves && since && rangeChanges && changes ? (routesNow ?? (await readRoutesNow())) : null;
-        // What the run read, saved before any record names it (#2670). A run that can't save it says so: its decisions will ask for it.
-        let runName = saved?.name ?? (narrowing && holdsRun && storedBefore?.gitHead === head ? storedBefore.run : undefined);
+        // What the run read, saved before any record names it (#2670). A run that can't save it says so. A pass over part of the range saves
+        // none: the record keeps its earlier run while that is still what the pass read, and names none after, so decisions read the code.
+        const stillRead = async (name: string): Promise<boolean> => {
+          const earlier = await loadRun<ChangeDetection, RangeScans>(projectRoot, name);
+          if ("missing" in earlier) return false;
+          const since = await changedSinceSaved(earlier.run, codebaseRoot, head, deps);
+          return !("error" in since) && ![...since.changed].some((f) => !narrowing?.files.size || narrowing.files.has(f));
+        };
+        const earlierRun = narrowing && holdsRun && storedBefore?.gitHead === head ? storedBefore.run : undefined;
+        let runName = saved?.name ?? (earlierRun && (await stillRead(earlierRun)) ? earlierRun : undefined);
         let runNotSaved: string | undefined;
         if (saves && savedGraph !== null && !heldForWarming && editedDuringRead) {
           try {
@@ -7625,8 +7657,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             runName = kept.name;
             setSpanAttribute(planSpan, "extract.saved.bytes", kept.bytes);
           } catch (error) {
-            runNotSaved = `What this run read could not be saved (${error instanceof Error ? error.message : String(error)}), so decisions on it will ask for another run.`;
+            runNotSaved = `What this run read could not be saved (${error instanceof Error ? error.message : String(error)}), so a decision on it reads the code again.`;
           }
+        } else if (saves && !heldForWarming && !editedDuringRead) {
+          runNotSaved = "What this run read was not saved: commits were made while it read the code, and git couldn't list what they changed. A decision on it reads the code again.";
         }
         // A preview, and a run held while the index job fills Tier 1's cache (warming), stage and
         // record nothing: they say what a run would do.
