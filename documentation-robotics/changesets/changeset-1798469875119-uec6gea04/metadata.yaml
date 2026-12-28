@@ -1,0 +1,22 @@
+id: changeset-1798469875119-uec6gea04
+name: every-changed-file-of-the-range
+description: |-
+  `codebase_extract` with `since` accounts for every file the range changed (#2632). A file is carded, or named with the reason it has no card; the files that were read are named; and a run that read none of a file's symbols never says the model already says what that code says.
+
+  **Cause:** the code graph was asked only about files an element names *with a symbol*. A changed file named by a file-only source reference was in scope, never asked about, and skipped without a word. A file whose graph nodes are all of kinds extraction makes no card from (YAML tasks) was not listed either.
+
+  **In scope:**
+
+  - one account of the range's files, `application.applicationfunction.account-for-range-files`: each changed or deleted file once, with its status and why
+  - the run's list `rangeFiles`, read with `list: "rangeFiles"` a page at a time, and named by every shortened file list
+  - messages that claim only what was read
+  - incremental and narrower re-runs carry the account of the files they don't read again
+
+  **Done when:** in a fixture of the reported shape (YAML tasks, defaults, `.j2` templates) every changed file is in the account once, the counts add up to the range's files, and the message says no symbol was read.
+created: 2026-12-28T14:57:55.182Z
+modified: 2026-12-28T15:40:43.341Z
+status: committed
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan
