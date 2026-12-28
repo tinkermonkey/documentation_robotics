@@ -372,3 +372,9 @@
 #
 - {"type":"relationship-add","elementId":"testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record::satisfies::motivation.requirement.a-decision-does-what-it-says","layerName":"testing","after":{"source":"testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record","target":"motivation.requirement.a-decision-does-what-it-says","predicate":"satisfies","layer":"testing","targetLayer":"motivation","category":"structural"},"timestamp":"2026-12-28T19:24:42.533Z","sequenceNumber":505}
 #
+- {"type":"relationship-add","elementId":"application.applicationfunction.apply-decisions::accesses::data-model.objectschema.applied-rules","layerName":"application","after":{"source":"application.applicationfunction.apply-decisions","target":"data-model.objectschema.applied-rules","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-28T19:25:52.714Z","sequenceNumber":506}
+#
+- {"type":"relationship-add","elementId":"application.applicationfunction.apply-decisions::accesses::data-model.objectschema.compiled-decide","layerName":"application","after":{"source":"application.applicationfunction.apply-decisions","target":"data-model.objectschema.compiled-decide","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-28T19:25:52.714Z","sequenceNumber":507}
+#
+- {"type":"relationship-add","elementId":"application.applicationfunction.range-left-out::accesses::data-model.objectschema.stored-cards","layerName":"application","after":{"source":"application.applicationfunction.range-left-out","target":"data-model.objectschema.stored-cards","predicate":"accesses","layer":"application","targetLayer":"data-model","category":"structural"},"timestamp":"2026-12-28T19:26:01.412Z","sequenceNumber":510}
+#

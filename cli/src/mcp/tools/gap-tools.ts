@@ -243,6 +243,7 @@ export const gapAcceptTool: McpToolDefinition<typeof acceptInputSchema> = {
     "not unwired, and extraction and verification report it as contradicted if the code shows it. Refused for a " +
     "triple the catalog doesn't define, one it marks required, or one the element already has.",
   inputSchema: acceptInputSchema,
+  writes: () => true,
   handler: gapAcceptHandler,
 };
 
@@ -252,5 +253,6 @@ export const gapReopenTool: McpToolDefinition<typeof reopenInputSchema> = {
     "Reopen an accepted gap: remove the decision that a connection doesn't apply to an element, so it counts as " +
     "unwired again. Staged in the active changeset (refused without one).",
   inputSchema: reopenInputSchema,
+  writes: () => true,
   handler: gapReopenHandler,
 };

@@ -625,5 +625,6 @@ export const codebaseIndexTool: McpToolDefinition<typeof inputSchema> = {
     "(job.progress.phase classifying, job.tier1: cards done of total, cost, estimate; within the monthly cap): job.state is done " +
     "as soon as the index is, so codebase tools can run meanwhile; tier1: false skips the fill, and cancelFill: true stops a running one.",
   inputSchema,
+  writes: (args) => args.status !== true,
   handler: codebaseIndexHandler,
 };

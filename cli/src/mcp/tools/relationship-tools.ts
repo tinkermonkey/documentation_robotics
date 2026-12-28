@@ -308,6 +308,7 @@ export const relationshipAddTool: McpToolDefinition<typeof addInputSchema> = {
     BATCH_RESULT_DESCRIPTION +
     " Invalid items are skipped; the rest are still staged.",
   inputSchema: addInputSchema,
+  writes: () => true,
   handler: relationshipAddHandler,
 };
 
@@ -539,6 +540,7 @@ export const relationshipDeleteTool: McpToolDefinition<typeof deleteInputSchema>
     "earlier item removed it) and invalid (nothing matched); removed says how many relationships an item took. " +
     BATCH_RESULT_DESCRIPTION,
   inputSchema: deleteInputSchema,
+  writes: () => true,
   handler: relationshipDeleteHandler,
 };
 

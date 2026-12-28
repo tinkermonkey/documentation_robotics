@@ -18,7 +18,7 @@ export const SERVER_INSTRUCTIONS_CAP = 4096;
 
 export const SERVER_INSTRUCTIONS = `Documentation Robotics (DR) keeps the project's architecture model in documentation-robotics/. Never tell the user to run dr for what a tool does.
 
-Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also).
+Start with project_status (task: plan, review or reconcile): it ends with nextStep, the tool to call next (and nextStep.also). In a git worktree, above all as a subagent, pass its path as rootPath on every call.
 
 Confirm with the user before you create: the model's name (project_init); whether to bootstrap the model from the code now or grow it with each change. A changeset is a communication tool, not a gate: create one without asking for any change planned or discussed, and keep it accurate.
 
@@ -34,6 +34,6 @@ Plan a change (plan prompt, /dr-plan):
 
 Code: codebase_index runs in the background: wait: 30, then status: true and wait: 30 until job.state is done. ignoreFile.missing: lines for the user to add. Check the model against the code, read-only (verify prompt, /dr-verify): codebase_verify checks api, data-store, technology and testing (partial or not_checked is not in step). codebase_query asks the code graph (view or cypher), the only way in.
 
-Model the code (extract prompt, /dr-extract): codebase_extract is a head start, and you interpret. Every codebase_extract, codebase_verify and changeset_verify answer carries interpret: read it first. Rules only suggest: cards carry evidence and any suggestion; nothing is staged until you decide. Read the code behind the cards, then accept the suggestions you agree with in bulk (decide, as: "suggestion"). Decisions are planned from the saved run: one on a file changed since waits (waiting names the call to make). model_add the rest and what no card shows (sourceFile, sourceSymbol, sourceProvenance: "extracted"). Ask the user about cards you can't place, in one short list.
+Model the code (extract prompt, /dr-extract): codebase_extract is a head start, and you interpret. Every codebase_extract, codebase_verify and changeset_verify answer carries interpret: read it first. Rules only suggest: cards carry evidence and any suggestion; nothing is staged until you decide. Read the code behind the cards, then accept the suggestions you agree with in bulk (decide, as: "suggestion"). A decision on a file changed since the saved run waits (waiting names the call to make). model_add the rest and what no card shows (sourceFile, sourceSymbol, sourceProvenance: "extracted"). Ask the user about cards you can't place, in one short list.
 
 Land a change with changeset_commit, with the code that builds it, once verified; git and the PR are the gate. changeset_commit_preview previews one; changesets: [...] lands several in order. A changeset-only (DrBot) session can't land: the user presses Apply in the viewer (review_open), never the dr CLI. changeset_discard deletes staged work: only when the user asks. A landed plan is fixed: fixes go in a new plan (changeset_create), landed last.`;

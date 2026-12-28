@@ -2307,7 +2307,7 @@ application.applicationfunction.auto-index-if-missing:
   type: applicationfunction
   layer_id: application
   name: autoIndexIfMissing
-  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it.
+  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it when the session's folders disagree about the checkout (#2341).
   source_reference:
     provenance: extracted
     locations:
@@ -2315,7 +2315,8 @@ application.applicationfunction.auto-index-if-missing:
         symbol: autoIndexIfMissing
   metadata:
     created_at: 2026-12-12T19:07:54.513Z
-    updated_at: 2026-12-12T19:07:54.513Z
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.backend-settings:
   id: a2876813-f2a8-48cf-adef-8104a88a1fe8
   path: application.applicationfunction.backend-settings
@@ -2740,23 +2741,6 @@ application.applicationfunction.base-snapshot-manager-detect-drift:
   metadata:
     created_at: 2026-11-20T15:07:07.581Z
     updated_at: 2026-11-20T15:07:07.581Z
-    version: 1
-application.applicationfunction.baseline-candidates:
-  id: 89dcd57d-19f1-48f2-98c3-b64b3fa803b5
-  path: application.applicationfunction.baseline-candidates
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: baselineCandidates
-  description: "The commits a stamp can be counted from, best first: read_commit, then code_commit."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: scripts/dr-model-check.mjs
-        symbol: baselineCandidates
-  metadata:
-    created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
     version: 1
 application.applicationfunction.baseline-of:
   id: 5cb3acab-621a-41be-a593-dc89713e1858
@@ -9374,6 +9358,23 @@ application.applicationfunction.count-consumed-apis:
     created_at: 2026-12-23T14:06:05.686Z
     updated_at: 2026-12-23T14:06:05.686Z
     version: 1
+application.applicationfunction.count-drift-commits:
+  id: ff803274-49c9-471a-beba-0394149e82a7
+  path: application.applicationfunction.count-drift-commits
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: countDriftCommits
+  description: The commits since the baseline that changed a file drift still counts, less those a plan's landing reconciled for that file (#2447). It is given commits with the version bumps already taken out (withoutVersionBumps).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: countDriftCommits
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
+    version: 1
 application.applicationfunction.count-dropped-relationships:
   id: f44f30fc-243b-4499-83ac-abba4e469123
   path: application.applicationfunction.count-dropped-relationships
@@ -9526,6 +9527,23 @@ application.applicationfunction.coverage-analyzer-analyze-layer:
   metadata:
     created_at: 2026-11-20T15:05:21.255Z
     updated_at: 2026-11-20T15:05:21.255Z
+    version: 1
+application.applicationfunction.covered-by-records:
+  id: aa4ae07d-f54e-47d7-bea2-e669f16e615f
+  path: application.applicationfunction.covered-by-records
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: coveredByRecords
+  description: "What verified, landed plans' kept as-built records cover of the changed files (#2447, #2623), for project_status and the CI check alike: the covered files, the files a plan reached but does not cover with its landing points, and the recorded elements that never reached the model. A file such an element holds back (filesNotCredited) is reached, never covered, whichever plan reached it. The records are read in one order, so both callers name the same plan, and when several cover a file the one that names it and read it as it is now is preferred."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: coveredByRecords
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 application.applicationfunction.covers-corpora:
   id: 2e13e1ad-da41-49fe-bf6a-2cd68aed0224
@@ -11711,6 +11729,23 @@ application.applicationfunction.directory-components:
     created_at: 2026-12-04T19:08:23.394Z
     updated_at: 2026-12-04T19:08:23.394Z
     version: 1
+application.applicationfunction.disagreement-note:
+  id: 6cda7f48-88fd-436c-972b-7b17b1e30df1
+  path: application.applicationfunction.disagreement-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: disagreementNote
+  description: "The note on a read that names no rootPath in a session whose folders disagree: the checkout it read, and that a write needs rootPath."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: disagreementNote
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.discover-checkouts:
   id: c52d27cd-c754-476b-96a4-c85602e4620e
   path: application.applicationfunction.discover-checkouts
@@ -12619,12 +12654,10 @@ application.applicationfunction.drift-commits:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: driftCommits
-      - file: scripts/dr-model-check.mjs
-        symbol: driftCommits
   metadata:
     created_at: 2026-12-23T16:59:35.946Z
-    updated_at: 2026-12-23T17:52:32.276Z
-    version: 2
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 3
 application.applicationfunction.drift-detail:
   id: 6a7107a4-847b-488c-90e9-e7608bcce750
   path: application.applicationfunction.drift-detail
@@ -12672,12 +12705,10 @@ application.applicationfunction.drift-log-args:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: driftLogArgs
-      - file: scripts/dr-model-check.mjs
-        symbol: driftLogArgs
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.drift-status:
   id: 154f68b8-c998-470d-98d9-facbb8e298e1
   path: application.applicationfunction.drift-status
@@ -13050,6 +13081,23 @@ application.applicationfunction.element-under-earlier-id:
   metadata:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
+    version: 1
+application.applicationfunction.elements-not-in-model:
+  id: ea00a2f8-8182-48d5-a4f0-c033ae1f929c
+  path: application.applicationfunction.elements-not-in-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementsNotInModel
+  description: "The elements landed plans' as-built records add that never reached the model (#2623), one entry per file each names. It leaves out an element that is in the model or that a landed record deletes, one another element at the same file and symbol stands for (a rename or a merge: not when the record adds both, nor when the model already had that element there at the baseline, read with locationsAt), and one a commit took out of the model since (takenOut). symbolNotFound marks one whose symbol the file's text no longer has, historyNotRead one git could not say about. Evidence for the agent to read, never a ruling."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: elementsNotInModel
+  metadata:
+    created_at: 2026-12-28T17:32:40.598Z
+    updated_at: 2026-12-28T17:32:40.598Z
     version: 1
 application.applicationfunction.elements-without-recorded-base:
   id: db3132fe-f28f-4c7c-b2b2-734a2ff25437
@@ -14985,6 +15033,23 @@ application.applicationfunction.files-matcher:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.files-not-credited:
+  id: bd289c65-5f4b-4733-987d-6db4e9710189
+  path: application.applicationfunction.files-not-credited
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: filesNotCredited
+  description: "The files that recorded elements keep from being credited: those of an entry whose symbol the file's text still has and whose history git could read (neither symbolNotFound nor historyNotRead)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: filesNotCredited
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.files-outside:
   id: f30716ba-204f-4886-8d3b-a7ed69d25751
   path: application.applicationfunction.files-outside
@@ -15692,12 +15757,10 @@ application.applicationfunction.first-landed:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: firstLanded
-      - file: scripts/dr-model-check.mjs
-        symbol: firstLanded
   metadata:
     created_at: 2026-12-23T20:05:09.355Z
-    updated_at: 2026-12-23T20:05:09.355Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.first-lines:
   id: 9b11d5e3-ec95-4573-a282-7fac2bc08e4f
   path: application.applicationfunction.first-lines
@@ -17071,6 +17134,23 @@ application.applicationfunction.git:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.git-checkout-top:
+  id: fddf9c14-194b-4779-a2a7-05e2471980ca
+  path: application.applicationfunction.git-checkout-top
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitCheckoutTop
+  description: The top of the git checkout a folder is in (the folder itself or the nearest one above it holding .git, a folder or a linked worktree's file), or null for a folder that is gone or in no checkout.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: gitCheckoutTop
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.git-commit-time:
   id: 2f86ac2b-ff08-4e0e-af42-c339ea09dd00
   path: application.applicationfunction.git-commit-time
@@ -17753,6 +17833,23 @@ application.applicationfunction.has-reference:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
+application.applicationfunction.has-symbol:
+  id: 4251bed1-78f2-423f-af22-2839f2aaaa50
+  path: application.applicationfunction.has-symbol
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: hasSymbol
+  description: "Whether a file's text has an element's symbol: a test's own title, or the last part of a name as a whole word. Read as text, so it is evidence, not proof (a title built from two strings is not found; a name in a comment is)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: hasSymbol
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.has-visualize-argument:
   id: eab7f915-64e0-4351-8954-3f6c183fba3c
   path: application.applicationfunction.has-visualize-argument
@@ -18348,6 +18445,31 @@ application.applicationfunction.index-meta-path:
   metadata:
     created_at: 2026-11-20T15:04:45.124Z
     updated_at: 2026-11-20T15:04:45.124Z
+    version: 1
+application.applicationfunction.index-model:
+  id: 0812f613-2329-4f5d-814a-000183b0bf55
+  path: application.applicationfunction.index-model
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: indexModel
+  description: "The model as the drift rule asks for it, from its elements and the places in the code they name: the ids, and the ids at each file and symbol."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: indexModel
+  accepted_gaps:
+    - direction: outgoing
+      predicate: satisfies
+      other_spec_node_id: motivation.requirement
+      reason: It only builds the index the rule reads; the functions that apply the rule to it (elementsNotInModel, coveredByRecords) satisfy the requirements.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:06.460Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
     version: 1
 application.applicationfunction.index-probe:
   id: 1ef19620-9152-4c62-968f-f21ec431b9a2
@@ -19734,6 +19856,23 @@ application.applicationfunction.is-verification-record:
     created_at: 2026-11-20T15:07:43.619Z
     updated_at: 2026-11-20T15:07:43.619Z
     version: 1
+application.applicationfunction.is-versioned-manifest:
+  id: 2ef8416c-f044-42a1-8ca6-4ece40356220
+  path: application.applicationfunction.is-versioned-manifest
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isVersionedManifest
+  description: "Whether a path is a manifest a release moves the version of: any package.json or plugin.json."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: isVersionedManifest
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.is-whole:
   id: fe931503-2bab-40ec-a7b8-f8fe7787bfea
   path: application.applicationfunction.is-whole
@@ -20274,12 +20413,10 @@ application.applicationfunction.landing-log-args:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: landingLogArgs
-      - file: scripts/dr-model-check.mjs
-        symbol: landingLogArgs
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.landing-merges:
   id: 8d2a22e3-4bf7-4e36-b14b-cf8b8a4e0363
   path: application.applicationfunction.landing-merges
@@ -21616,6 +21753,23 @@ application.applicationfunction.locate-json-error:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
     version: 1
+application.applicationfunction.locations-at:
+  id: a921cf78-d950-4fca-9302-be78711c1a63
+  path: application.applicationfunction.locations-at
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: locationsAt
+  description: The source locations that given elements had in the model at a commit, so an element that was already at a source at the baseline is not read as another one renamed. An id the model lacked then is left out; undefined when git could not say. The files named for the elements' types are read first, the others only for an id not found there.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: locationsAt
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.log-debug:
   id: 216bad30-73e8-40f6-bd9e-6b918ff1a21d
   path: application.applicationfunction.log-debug
@@ -22208,6 +22362,23 @@ application.applicationfunction.mcp-session-registration-note:
     created_at: 2026-12-28T15:22:08.044Z
     updated_at: 2026-12-28T15:22:08.044Z
     version: 1
+application.applicationfunction.mcp-session-root-checkout-disagreement:
+  id: fe88ff5f-09ca-4f33-96fc-9ae4d3c11b93
+  path: application.applicationfunction.mcp-session-root-checkout-disagreement
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: McpSessionRoot.checkoutDisagreement
+  description: "Whether the folders the session knows (the client's roots, the folder the server was started in, the checkout served) disagree about the checkout, with the checkouts it knows and why: roots in several checkouts, roots and start folder in different ones, or no roots and a start folder outside the checkout served. A folder counts when it is in a checkout that holds a model or belongs to a farm project. Undefined when they agree, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: McpSessionRoot.checkoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
+    version: 1
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
   path: application.applicationfunction.mcp-session-root-checkouts-under
@@ -22317,7 +22488,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, changeset-only writes) and names the checkout on the result.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, changeset-only writes) and names the checkout on the result. A read whose folders disagree is noted and starts no automatic index.
   source_reference:
     provenance: extracted
     locations:
@@ -22325,8 +22496,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-28T16:02:02.630Z
-    version: 2
+    updated_at: 2026-12-28T18:15:28.477Z
+    version: 3
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -22334,7 +22505,7 @@ application.applicationfunction.measure-drift:
   type: applicationfunction
   layer_id: application
   name: measureDrift
-  description: "Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read): the commits that changed a model-relevant file no verified, landed plan covers, and those files (#2447). The commits and files the plans cover are counted apart."
+  description: "Drift on `head` since the model's last reconcile, measured at `ref` (where the stamp is read): the commits that changed a model-relevant file no verified, landed plan covers, and those files (#2447). The commits and files the plans cover are counted apart, files whose change only moved a version are left out and listed (versionOnly, #2624), and the recorded elements that never reached the model are listed (recordedNotInModel, #2623)."
   source_reference:
     provenance: extracted
     locations:
@@ -22342,8 +22513,8 @@ application.applicationfunction.measure-drift:
         symbol: measureDrift
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-23T17:45:17.156Z
-    version: 2
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 3
 application.applicationfunction.meets-target:
   id: 412d7222-4c35-4075-9b88-3ee985271c79
   path: application.applicationfunction.meets-target
@@ -23020,6 +23191,31 @@ application.applicationfunction.model-delete-call-for:
     created_at: 2026-12-13T15:33:03.230Z
     updated_at: 2026-12-13T15:33:03.230Z
     version: 1
+application.applicationfunction.model-elements:
+  id: 0a1ef75d-b8bb-44ac-8529-cbd616e41c78
+  path: application.applicationfunction.model-elements
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelElements
+  description: "The model's elements at a git ref, read from the YAML under the model directory without the CLI: each element's block, the source files it names and its locations with their symbols."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: modelElements
+  accepted_gaps:
+    - direction: outgoing
+      predicate: accesses
+      other_spec_node_id: data-model.objectschema
+      reason: "The script is plain JavaScript: it returns a map of untyped entries, which planCoveredFiles hands to indexModel."
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:21.511Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 application.applicationfunction.model-fingerprint:
   id: 49be0834-fe73-42af-9b6e-40b950ca7d32
   path: application.applicationfunction.model-fingerprint
@@ -23138,6 +23334,23 @@ application.applicationfunction.model-git-attributes-path:
   metadata:
     created_at: 2026-12-16T11:44:18.392Z
     updated_at: 2026-12-16T11:44:18.392Z
+    version: 1
+application.applicationfunction.model-index:
+  id: 31a9099d-1a22-41bd-81a2-cfb475e5d878
+  path: application.applicationfunction.model-index
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: modelIndex
+  description: "project_status's reading of the loaded model for the drift rule (#2623): its ids and source locations, the files from the repository's top."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: modelIndex
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
     version: 1
 application.applicationfunction.model-init:
   id: 7e4e31ee-1023-4f1b-8954-29c010d7d9ae
@@ -24332,7 +24545,7 @@ application.applicationfunction.nearest-checkouts:
   type: applicationfunction
   layer_id: application
   name: nearestCheckouts
-  description: "The few registered checkouts worth naming in a no-model refusal: those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
+  description: "The few registered checkouts worth naming in a refusal (no model at the root, or folders that disagree about the checkout): those containing the working directory first, then those sharing most of its path, at most three. Never the whole registry (#1925)."
   source_reference:
     provenance: manual
     locations:
@@ -24340,8 +24553,8 @@ application.applicationfunction.nearest-checkouts:
         symbol: nearestCheckouts
   metadata:
     created_at: 2026-12-12T12:38:22.193Z
-    updated_at: 2026-12-12T12:38:22.193Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.493Z
+    version: 2
 application.applicationfunction.nearest-predicate:
   id: ae10e08a-773c-4457-889b-09a502765ec1
   path: application.applicationfunction.nearest-predicate
@@ -25253,6 +25466,63 @@ application.applicationfunction.not-in-base-result:
     created_at: 2026-12-04T22:47:20.556Z
     updated_at: 2026-12-04T22:47:20.556Z
     version: 1
+application.applicationfunction.not-in-model-sentence:
+  id: 2923770b-9b2f-4ecb-b364-e4b189dc8831
+  path: application.applicationfunction.not-in-model-sentence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notInModelSentence
+  description: "What project_status says of the elements landed plans' records add that never reached the model (#2623): how many, the list that names them, and to read each in the code. Empty when there are none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: notInModelSentence
+  accepted_gaps:
+    - direction: outgoing
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: It words the count it is given and calls no other function.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:18.840Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
+application.applicationfunction.not-in-model-text:
+  id: 2471acc6-22ec-42f6-b2c8-c139636da9ff
+  path: application.applicationfunction.not-in-model-text
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notInModelText
+  description: "The CI check's text for the elements landed plans' records add that are not in the model (#2623): a line per file with the record, the plan and the elements, marked when the symbol was not found or git could not say, and shortened past ten files. Empty when there are none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: notInModelText
+  accepted_gaps:
+    - direction: incoming
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: Only the script's main calls it, and the model has main as the dr-model-check component, which it is assigned to.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:24.359Z
+      changeset: changeset-1798479143799-ubycj8ct7
+    - direction: outgoing
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: It formats the entries it is given and calls no other function.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:27.367Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 application.applicationfunction.not-installed-error:
   id: 713f72bb-b5d1-49ba-86d0-8ad32c86c14a
   path: application.applicationfunction.not-installed-error
@@ -25371,6 +25641,23 @@ application.applicationfunction.one-per-plan:
     created_at: 2026-12-04T19:49:31.370Z
     updated_at: 2026-12-23T03:07:21.786Z
     version: 2
+application.applicationfunction.only-version-differs:
+  id: 0bdf9e1e-74b5-49a7-8651-4cff4c586415
+  path: application.applicationfunction.only-version-differs
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: onlyVersionDiffers
+  description: "Whether two readings of a manifest differ only in the top-level `version` (#2285, #2624); false when either isn't JSON. Shared by the check between two commits and the one on an uncommitted edit."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: onlyVersionDiffers
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.open-apiexporter-export:
   id: cfb1a19f-c430-49a2-bfaa-0ea7d9ddb381
   path: application.applicationfunction.open-apiexporter-export
@@ -26261,12 +26548,10 @@ application.applicationfunction.parse-drift-log:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: parseDriftLog
-      - file: scripts/dr-model-check.mjs
-        symbol: parseDriftLog
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.parse-element-id:
   id: e75c3a4c-58a6-4f9c-9cb9-e73c4c8d468b
   path: application.applicationfunction.parse-element-id
@@ -26971,7 +27256,7 @@ application.applicationfunction.plan-covered-files:
   type: applicationfunction
   layer_id: application
   name: planCoveredFiles
-  description: "The CI check's twin of verifiedPlanCoverage (#2447): the model-relevant files a verified, landed plan covers, read from the kept records under documentation-robotics/changesets at the ref (either changes.yaml form): named by the record or brought in by its landing merge, unchanged since that point or the code the record read; and the files a plan reached but no longer covers, with its landing points."
+  description: "What verified, landed plans cover (#2447, #2623), for the CI check: reads the kept as-built records and the model at a git ref, with each record's landing and what changed since, and gives them to the shared coveredByRecords."
   source_reference:
     provenance: manual
     locations:
@@ -26979,8 +27264,8 @@ application.applicationfunction.plan-covered-files:
         symbol: planCoveredFiles
   metadata:
     created_at: 2026-12-23T16:59:35.947Z
-    updated_at: 2026-12-23T16:59:35.947Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.plan-covers:
   id: c7fc86cd-9d7f-4ad4-8381-03b0787ebab0
   path: application.applicationfunction.plan-covers
@@ -26994,12 +27279,10 @@ application.applicationfunction.plan-covers:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: planCovers
-      - file: scripts/dr-model-check.mjs
-        symbol: planCovers
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.plan-cross-model-references:
   id: b044ab91-a8f9-4075-97d9-da51b9c16fd1
   path: application.applicationfunction.plan-cross-model-references
@@ -30108,12 +30391,10 @@ application.applicationfunction.reconciled-through:
     locations:
       - file: cli/src/core/drift-rule.ts
         symbol: reconciledThrough
-      - file: scripts/dr-model-check.mjs
-        symbol: reconciledThrough
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
 application.applicationfunction.reconciliation-hash-files:
   id: 46a37d28-5b19-411f-bf09-22d43ba6835b
   path: application.applicationfunction.reconciliation-hash-files
@@ -30365,6 +30646,23 @@ application.applicationfunction.recorded:
   metadata:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.recorded-changes:
+  id: b2f90224-6d93-4dec-8209-dc07afba0ddd
+  path: application.applicationfunction.recorded-changes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: recordedChanges
+  description: "A kept record's changes.yaml as the CI check reads it, in either form it is written in: every file it names, and the elements it adds and deletes."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.mjs
+        symbol: recordedChanges
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 application.applicationfunction.recorded-extract:
   id: 9864fbe9-068c-45ab-b353-7efbff297923
@@ -33570,7 +33868,7 @@ application.applicationfunction.run-check:
   type: applicationfunction
   layer_id: application
   name: runCheck
-  description: "The pull-request gate. Returns { status, summary, detail } with status pass | not-applicable | fail | warn (infrastructure error: passes). A PR that changes the model passes, and carries a drift note when the code has drifted past the threshold, since a landed plan does not reset the count. A changed file that is only a version bump (CONFIG.VERSION_ONLY_FILES) does not count as a model-relevant change, so a release PR passes as not-applicable (#2285)."
+  description: "The pull-request gate. Returns { status, summary, detail } with status pass | not-applicable | fail | warn (infrastructure error: passes). A PR that changes the model passes, and carries a drift note when the code has drifted past the threshold, since a landed plan does not reset the count. A changed package.json or plugin.json that only moved its version (versionOnlyFiles) does not count as a model-relevant change, so a release PR passes as not-applicable (#2285)."
   source_reference:
     provenance: extracted
     locations:
@@ -33578,8 +33876,8 @@ application.applicationfunction.run-check:
         symbol: runCheck
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
-    updated_at: 2026-12-23T13:30:29.189Z
-    version: 2
+    updated_at: 2026-12-28T18:43:04.579Z
+    version: 3
 application.applicationfunction.run-checked:
   id: a1708fe5-e2d8-4608-bfe6-6643bcae67f4
   path: application.applicationfunction.run-checked
@@ -39838,6 +40136,38 @@ application.applicationfunction.take-worktree-snapshot:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
     version: 1
+application.applicationfunction.taken-out:
+  id: 99e4d8d3-8181-492a-ab11-ce7ce4b0d87b
+  path: application.applicationfunction.taken-out
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: takenOut
+  description: "What the model's history since the baseline says of ids it lacks now, in one git log: the ones whose newest commit took them out. An id whose newest commit added it was lost in a merge, which shows no diff there, so it is not among them. Undefined when git could not say."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: takenOut
+  accepted_gaps:
+    - direction: outgoing
+      predicate: depends-on
+      other_spec_node_id: application.applicationfunction
+      reason: It calls only the git function it is given and reads the log's lines itself.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:09.627Z
+      changeset: changeset-1798479143799-ubycj8ct7
+    - direction: outgoing
+      predicate: accesses
+      other_spec_node_id: data-model.objectschema
+      reason: It takes and returns plain element ids, no modelled shape.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:12.781Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.telemetry-middleware:
   id: d894b6ed-5e16-4d69-a5c7-60848d72ac1e
   path: application.applicationfunction.telemetry-middleware
@@ -40834,6 +41164,31 @@ application.applicationfunction.uncommitted-read-note:
     created_at: 2026-11-27T01:28:15.866Z
     updated_at: 2026-11-27T01:28:15.866Z
     version: 1
+application.applicationfunction.uncommitted-version-bump:
+  id: 33685e73-5888-4df4-aa8c-41c62720bdba
+  path: application.applicationfunction.uncommitted-version-bump
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: uncommittedVersionBump
+  description: Whether a manifest's uncommitted edit only moves its version (#2624), so project_status leaves it out of the drift as a committed bump is.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: uncommittedVersionBump
+  accepted_gaps:
+    - direction: outgoing
+      predicate: accesses
+      other_spec_node_id: data-model.objectschema
+      reason: It takes a file path and answers yes or no; it uses no modelled shape.
+      decided_by: agent
+      decided_at: 2026-12-28T18:40:15.911Z
+      changeset: changeset-1798479143799-ubycj8ct7
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
 application.applicationfunction.undecided-section:
   id: f28306df-6edc-4210-8522-72587d283edf
   path: application.applicationfunction.undecided-section
@@ -40969,6 +41324,23 @@ application.applicationfunction.unlanded-dependencies:
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
     updated_at: 2026-11-28T13:33:42.094Z
+    version: 1
+application.applicationfunction.unnamed-checkout-refusal:
+  id: 339dd2b5-f49a-497b-98f3-935399ea83be
+  path: application.applicationfunction.unnamed-checkout-refusal
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unnamedCheckoutRefusal
+  description: "The refusal of a call that writes and names no rootPath in a session whose folders disagree: says nothing was written, and gives each known checkout as the rootPath to pass on this and every later write, without saying which is right."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: unnamedCheckoutRefusal
+  metadata:
+    created_at: 2026-12-28T16:23:56.400Z
+    updated_at: 2026-12-28T16:23:56.400Z
     version: 1
 application.applicationfunction.unreferenced-elements:
   id: 5ba33dfc-85d7-499c-9d76-6787503c76a6
@@ -41708,7 +42080,7 @@ application.applicationfunction.verified-plan-coverage:
   type: applicationfunction
   layer_id: application
   name: verifiedPlanCoverage
-  description: "The changed files a verified, landed plan reconciles (#2025, #2447): those its kept verification record names and those the merge it landed in brought in (its range), unchanged since that landing point or since the code the record read. Files changed after the read are marked changedAfterRead, files only the range reached rangeOnly, for the agent to check. Also returns the files a plan reached but no longer covers, with the landing points that reconciled them through. Counted apart from drift, never hidden."
+  description: "What verified, landed plans cover (#2025, #2447, #2623), for project_status: reads the kept as-built records from the project's changesets with each one's landing and what changed since, and gives them, with the model index, to the shared coveredByRecords."
   source_reference:
     provenance: manual
     locations:
@@ -41716,8 +42088,8 @@ application.applicationfunction.verified-plan-coverage:
         symbol: verifiedPlanCoverage
   metadata:
     created_at: 2026-12-21T15:04:32.445Z
-    updated_at: 2026-12-23T17:45:17.156Z
-    version: 2
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 3
 application.applicationfunction.verify-against-code:
   id: 98389abf-ffc9-4e87-a784-e502185113f7
   path: application.applicationfunction.verify-against-code
@@ -41946,15 +42318,32 @@ application.applicationfunction.version-only-change:
   type: applicationfunction
   layer_id: application
   name: versionOnlyChange
-  description: Is a changed file only a version bump (#2285)? True when the file, a JSON file the check lists in CONFIG.VERSION_ONLY_FILES (the plugin's plugin.json), parses at the merge base and at head and differs only in its `version`. runCheck leaves such a file out of the changed files, so a release PR that only moves versions reads not-applicable.
+  description: "Whether a package.json or plugin.json changed between two commits only in its top-level `version` (#2285, #2624); an added or deleted one did not. Such a change says nothing about what the model describes. The PR check, measureDrift and project_status ask it through versionOnlyFiles."
   source_reference:
     provenance: manual
     locations:
-      - file: scripts/dr-model-check.mjs
+      - file: cli/src/core/drift-rule.ts
         symbol: versionOnlyChange
   metadata:
     created_at: 2026-12-23T13:23:39.095Z
-    updated_at: 2026-12-23T13:23:39.095Z
+    updated_at: 2026-12-28T18:43:04.489Z
+    version: 2
+application.applicationfunction.version-only-files:
+  id: 03e9c8e6-0559-4987-a997-a1237f52fbda
+  path: application.applicationfunction.version-only-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: versionOnlyFiles
+  description: "The files, of those given, that changed between two commits only in their `version` (#2624): the one rule the PR check, measureDrift and project_status leave release bumps out by."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: versionOnlyFiles
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
     version: 1
 application.applicationfunction.viewer-control-compare-cli-versions:
   id: c07faffc-7b88-4f42-9042-30f5ac0e392f
@@ -43248,6 +43637,23 @@ application.applicationfunction.without-staged:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.without-version-bumps:
+  id: 24721ff2-22cf-4864-80d2-0fc71f19b04e
+  path: application.applicationfunction.without-version-bumps
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withoutVersionBumps
+  description: "The commits since the baseline less what they only moved the version of (#2624): the manifest leaves the commit's files, and a commit with nothing else leaves the list. One git log finds the manifest changes whose every changed line names a version, and only those are read."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: withoutVersionBumps
+  metadata:
+    created_at: 2026-12-28T17:52:06.261Z
+    updated_at: 2026-12-28T17:52:06.261Z
+    version: 1
 application.applicationfunction.words-of:
   id: 5c006656-699b-4ae8-8111-43a15f5ed23b
   path: application.applicationfunction.words-of
@@ -43736,4 +44142,38 @@ application.applicationfunction.write-worktree-snapshot:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.yaml-locations:
+  id: b0670bee-d8b4-49f6-b752-956c599d0554
+  path: application.applicationfunction.yaml-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: yamlLocations
+  description: "The source locations in a piece of model or changeset YAML, read without a parser because the CI script has nothing installed: each run of `file:` and `symbol:` keys, in either order, plain, quoted or folded."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: yamlLocations
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
+    version: 1
+application.applicationfunction.yaml-scalar:
+  id: b1028604-fb16-4b56-a633-b722ced39507
+  path: application.applicationfunction.yaml-scalar
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: yamlScalar
+  description: "What a YAML scalar says, given its lines: plain, quoted, or folded over several."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/drift-rule.ts
+        symbol: yamlScalar
+  metadata:
+    created_at: 2026-12-28T18:38:23.952Z
+    updated_at: 2026-12-28T18:38:23.952Z
     version: 1

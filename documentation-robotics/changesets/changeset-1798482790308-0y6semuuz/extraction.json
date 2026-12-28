@@ -1,0 +1,410 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798482790308-0y6semuuz",
+  "changesetName": "extract-87a2304..dd8ce95",
+  "gitHead": "dd8ce95d61013495622e6d29ae5dbaf4171811e7",
+  "since": "origin/main",
+  "base": "87a2304a99d1a1ed92955575fba7ccfd13c5c305",
+  "layers": null,
+  "writtenAt": "2026-12-28T18:37:32.687Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.count-drift-commits",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "countDriftCommits",
+      "name": "countDriftCommits",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.covered-by-records",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "coveredByRecords",
+      "name": "coveredByRecords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-not-in-model",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "elementsNotInModel",
+      "name": "elementsNotInModel",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.files-not-credited",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "filesNotCredited",
+      "name": "filesNotCredited",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.has-symbol",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "hasSymbol",
+      "name": "hasSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.index-model",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "indexModel",
+      "name": "indexModel",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-versioned-manifest",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "isVersionedManifest",
+      "name": "isVersionedManifest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.locations-at",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "locationsAt",
+      "name": "locationsAt",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.only-version-differs",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "onlyVersionDiffers",
+      "name": "onlyVersionDiffers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.taken-out",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "takenOut",
+      "name": "takenOut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.version-only-files",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "versionOnlyFiles",
+      "name": "versionOnlyFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.without-version-bumps",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "withoutVersionBumps",
+      "name": "withoutVersionBumps",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.yaml-locations",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "yamlLocations",
+      "name": "yamlLocations",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.yaml-scalar",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "yamlScalar",
+      "name": "yamlScalar",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-index",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "modelIndex",
+      "name": "modelIndex",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.uncommitted-version-bump",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "uncommittedVersionBump",
+      "name": "uncommittedVersionBump",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-in-model-sentence",
+      "file": "cli/src/mcp/tools/project-status.ts",
+      "symbol": "notInModelSentence",
+      "name": "notInModelSentence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.model-elements",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "modelElements",
+      "name": "modelElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-in-model-text",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "notInModelText",
+      "name": "notInModelText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-changes",
+      "file": "scripts/dr-model-check.mjs",
+      "symbol": "recordedChanges",
+      "name": "recordedChanges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.model-index",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "ModelIndex",
+      "name": "ModelIndex",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.plan-record",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "PlanRecord",
+      "name": "PlanRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.recorded-element",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "RecordedElement",
+      "name": "RecordedElement",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.recorded-not-in-model",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "RecordedNotInModel",
+      "name": "RecordedNotInModel",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.records-coverage",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "RecordsCoverage",
+      "name": "RecordsCoverage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.recorded-not-in-model-section",
+      "file": "cli/src/mcp/tools/project-status-collectors.ts",
+      "symbol": "RecordedNotInModelSection",
+      "name": "RecordedNotInModelSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)",
+      "name": "one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)",
+      "name": "one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)",
+      "name": "one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)",
+      "name": "one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title",
+      "name": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both",
+      "name": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order",
+      "name": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say",
+      "name": "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)",
+      "name": "project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a record's changes are read in both forms, with their symbols and quoting (#2623)",
+      "name": "a record's changes are read in both forms, with their symbols and quoting (#2623)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)",
+      "name": "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)",
+      "name": "a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "the drift text names the elements to read and stays short (#2623)",
+      "name": "the drift text names the elements to read and stays short (#2623)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202",
+      "file": "cli/tests/unit/core/drift-rule.test.ts",
+      "symbol": "one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates",
+      "name": "one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.baseline-candidates",
+    "application.applicationfunction.version-only-change",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623::tests::application.applicationfunction.recorded-changes",
+    "testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6::tests::application.applicationfunction.measure-drift",
+    "testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587::tests::application.applicationfunction.measure-drift",
+    "testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf::tests::application.applicationfunction.verified-plan-coverage",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54::tests::application.applicationfunction.model-index",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54::tests::application.applicationfunction.verified-plan-coverage",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02::tests::application.applicationfunction.without-version-bumps",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a::tests::application.applicationfunction.elements-not-in-model",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a::tests::application.applicationfunction.index-model",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470::tests::application.applicationfunction.elements-not-in-model",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470::tests::application.applicationfunction.index-model",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663::tests::application.applicationfunction.yaml-locations",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0::tests::application.applicationfunction.elements-not-in-model",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0::tests::application.applicationfunction.files-not-credited",
+    "testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0::tests::application.applicationfunction.index-model",
+    "testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623::tests::application.applicationfunction.not-in-model-text"
+  ],
+  "suggestedDeletes": []
+}

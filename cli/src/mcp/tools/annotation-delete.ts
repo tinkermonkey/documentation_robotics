@@ -37,5 +37,6 @@ export const annotationDeleteTool: McpToolDefinition<typeof inputSchema> = {
   name: "annotation_delete",
   description: "Delete an annotation and its replies. A staged annotation is deleted from its changeset.",
   inputSchema,
+  writes: () => true,
   handler: annotationDeleteHandler,
 };

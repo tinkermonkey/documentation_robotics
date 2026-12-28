@@ -34,5 +34,6 @@ export const annotationGetTool: McpToolDefinition<typeof inputSchema> = {
   name: "annotation_get",
   description: "Get a single annotation by ID, including its replies. Looks in the active (or named) changeset's staged annotations first, then the base.",
   inputSchema,
+  writes: () => false,
   handler: annotationGetHandler,
 };

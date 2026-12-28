@@ -81,5 +81,6 @@ export const projectListTool: McpToolDefinition<typeof inputSchema> = {
     `active changeset and staged changeset count. Paged over projects with limit (default ${PROJECT_LIST_PAGE_DEFAULT}, no upper bound) ` +
     "and offset: page gives the true total and nextOffset, and more names the call for the rest. A project whose repository sits inside another project's checkout has nested (that project, checkout and folder, and the call that drops the entry): check it, nothing is removed. Reads the farm and git only.",
   inputSchema,
+  writes: () => false,
   handler: (args) => projectListHandler(args),
 };
