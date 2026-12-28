@@ -7,7 +7,7 @@ design, not a build plan: the stage that wins gets planned as a changeset when t
 have picked it.
 
 Results are in [SELF_ASSESSMENT_RESULTS.md](SELF_ASSESSMENT_RESULTS.md), and where the
-experiments stand is kept in House, in the DR Self-Assessment project. The first results'
+experiments stand is kept in this repo's GitHub issues. The first results'
 headline: the ledger raises the right question every time, and
 the free finders answer little of it between layers, so the model-call strategies below carry
 more of the work than this page first assumed.
