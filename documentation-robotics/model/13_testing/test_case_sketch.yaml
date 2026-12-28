@@ -57662,6 +57662,24 @@ testing.testcasesketch.model-trace-which-end-depends-on-the-other-1204-puts-each
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830:
+  id: 9873f799-74f0-487c-b676-0d0b372cfd79
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
+    version: 1
 testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045:
   id: 439c0cfc-d52d-4dbb-b7c2-33a595ca1b23
   path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045
@@ -57733,6 +57751,24 @@ testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenan
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989:
+  id: 2f0ba88e-74df-48b0-aa0a-3c1604439f9a
+  path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  metadata:
+    created_at: 2026-12-28T17:25:31.644Z
+    updated_at: 2026-12-28T17:25:31.644Z
     version: 1
 testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4:
   id: ce2b7d76-d0c9-430c-ad2a-853b95a8c22b
@@ -57913,6 +57949,24 @@ testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-des
   metadata:
     created_at: 2026-12-28T15:58:12.462Z
     updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88:
+  id: ccea0316-cddb-4584-ac3a-fb38614293ab
+  path: testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
     version: 1
 testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed:
   id: 81c4adee-a305-41d2-8ff4-d6dac9bdf71a

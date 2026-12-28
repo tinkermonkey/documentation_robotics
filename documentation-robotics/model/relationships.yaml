@@ -37123,6 +37123,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.changed-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.changeset-graph-build
   predicate: depends-on
   layer: application
@@ -37169,6 +37174,11 @@
   category: structural
 - source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.preview-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.set-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -92674,6 +92684,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045
   target: application.applicationfunction.rename-element-id
   predicate: tests
@@ -92694,6 +92710,12 @@
   category: structural
 - source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d
   target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989
+  target: application.applicationfunction.resolve-source-reference-options
   predicate: tests
   layer: testing
   targetLayer: application
@@ -92754,6 +92776,12 @@
   category: structural
 - source: testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description
   target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88
+  target: application.applicationfunction.virtual-projection-engine-project-layer
   predicate: tests
   layer: testing
   targetLayer: application
