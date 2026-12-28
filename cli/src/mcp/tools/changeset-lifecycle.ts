@@ -104,7 +104,7 @@ export const changesetCreateTool: McpToolDefinition<typeof createInputSchema> = 
     "(git and the PR are the gate), or the human applies it in the viewer. The result counts the plans staged in the project's other checkouts (worktrees) and lists only those that look like the same work, " +
     "saying what matched (siblingPlans: total, landed, records, matching; siblingWarning; a plan that already landed is counted, not warned about; project_status with list: \"siblingPlans\" lists every plan); when the farm can't list them it says so. dependsOn names staged " +
     "changesets this one builds on: their staged elements resolve as targets for its writes and reads, and it lands only after they have. " +
-    "A change with no model effect leaves the plan empty: the answer's emptyPlan says its check is codebase_extract with since=<the PR's base> (0 cards means the change adds nothing to the model). " +
+    "A change with no model effect leaves the plan empty: the answer's emptyPlan says its check is codebase_extract with since=<the PR's base> (0 cards means the change adds nothing to the model that extraction can read; the files scope.notRead names are yours to read in the diff). " +
     "Arguments: name (required), intent (or description), activate (default true), dependsOn and rootPath. It takes no purpose: " +
     "a plan's purpose is set when it is made, except that a changeset codebase_extract is waiting to make (the run staged nothing) takes the run's purpose.",
   inputSchema: createInputSchema,

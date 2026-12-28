@@ -11,9 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`codebase_verify` has a new layer status, `partial`: an answer agents and scripts read changes (#2633):** a layer where nothing differed among what was compared read `in_step` however little that was (1 of 144 technology elements). It now reads `partial` when any element was not checked or not indexed, or a code entry was held out for a stale index, with no percentage threshold; `in_step` means every element was compared. `drifted` is as it was, `not_checked` still means nothing was compared, and the coverage counts stay in the answer. The text and markdown reports of `dr analyzer verify` print it as "Partial", and the interpret block, tool description, server instructions and `dr_verify` skill say what it means. A script that took anything but `drifted` or `not_checked` for a pass should test for `in_step`.
 
+- **`codebase_extract`'s `scope` counts and names every file of a `since` range (#2632):** `scope.changedFiles` and `scope.deletedFiles` count every file the range changed or deleted (DR's own folders left out), where they counted only the files in extraction's scope. `scope.files` counts them by what became of them, `scope.read` names the files whose symbols were read, and `scope.notRead` has a list per reason: `staleIndex`, `noCardKinds`, `noGraphNodes`, `outsidePass`, `vendored`, `notCode`. A shortened list names the call for the rest, `list: "rangeFiles"`.
+
 ### Added
 
 - **A test file's row in `codebase_verify`'s testing layer carries one ready call for its suggested test cases (#2471):** hundreds of `suggested_to_check` entries came with no bulk path. Read with `sections: ["test_files"]`, a `test_files` row with any now has `call`, a `codebase_extract` `decide` call that takes that file's suggestions as test case sketches, as the agent's own decision. It is offered and never sent, and cards no answer has listed are held until `confirm: true`. Where `.dr-verify-ignore.yaml` covers other suggestions of the file, the call names the tests it takes. `tests_to_check` has no call and no "checked" mark: the list stays until the model changes.
+
+### Fixed
+
+- **`codebase_extract` with `since` accounts for every changed file, and claims nothing about code it did not read (#2632):** a changed file in scope only because an element names it (YAML tasks, defaults and templates in an Ansible repository) was in no list when it gave no card, and a run that read no symbol still said the model already says what the code says. Each file of the range is now carded, read, or named with the reason it was not, and the message of a run that read no symbol says nothing was compared with the model.
+
+- **`codebase_extract` says when it has not read a file that changed after the index was taken (#2672):** new or edited uncommitted files the index had not seen gave no card, and the run answered that nothing in the range is observable, with the reason only in `warning`. Such a file is now in `scope.notRead.staleIndex`, and `message` and the first step in `next` give the `codebase_index` call. `detectChangesFallback.next` no longer says nothing needs doing in that case.
 
 ## [0.24.0] - 2026-12-26
 

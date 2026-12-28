@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798471023305-wpxn83z5d",
+  "changesetName": "every-changed-file-as-built",
+  "gitHead": "ca34e44bf17da92188abf5efcacba0a1cf432cb1",
+  "since": "origin/main",
+  "base": "3e4e83a0a8ba1147d27ee1fc929cb0c7f82b90c2",
+  "layers": null,
+  "writtenAt": "2026-12-28T15:39:12.770Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.account-for-range-files",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "accountForRangeFiles",
+      "name": "accountForRangeFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.range-read-counts",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "rangeReadCounts",
+      "name": "rangeReadCounts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.short-range-read",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "shortRangeRead",
+      "name": "shortRangeRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-account-input",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeAccountInput",
+      "name": "RangeAccountInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-file",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeFile",
+      "name": "RangeFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-file-list",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeFileList",
+      "name": "RangeFileList",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-with-documentation-evidence-review-with-since-cards-a-decision-record-the-range-8df54891",
+      "file": "cli/tests/unit/analyzers/cbm-docs.test.ts",
+      "symbol": "codebase_extract with documentation evidence > review: with since, cards a decision record the range changed though no element names its file",
+      "name": "codebase_extract with documentation evidence > review: with since, cards a decision record the range changed though no element names its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-accounts-for-every-changed-and-deleted-file-7cabf437",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > accounts for every changed and deleted file once, by what became of it, and puts files the model names first (#2632)",
+      "name": "the changed files a since run read no cards from (#2199) > accounts for every changed and deleted file once, by what became of it, and puts files the model names first (#2632)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "a since run's message claims only what it read (#2632) > claims the code it read, and names what it didn't, when some files gave symbols",
+      "name": "a since run's message claims only what it read (#2632) > claims the code it read, and names what it didn't, when some files gave symbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-says-nothing-was-compared-when-no-symbol-of-the-350d524d",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "a since run's message claims only what it read (#2632) > says nothing was compared when no symbol of the changed files was read, whichever way the run ends",
+      "name": "a since run's message claims only what it read (#2632) > says nothing was compared when no symbol of the changed files was read, whichever way the run ends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-changed-file-is-carded-or-named-with-a-reason",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "Every changed file is carded or named with a reason",
+      "name": "Every changed file is carded or named with a reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-a-run-of-the-whole-codebase-says-so-as-well",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "files that changed after the index was taken (#2672) > a run of the whole codebase says so as well",
+      "name": "files that changed after the index was taken (#2672) > a run of the whole codebase says so as well",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-an-edited-file-whose-earlier-code-gave-cards-is-7829c6e0",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "files that changed after the index was taken (#2672) > an edited file whose earlier code gave cards is not read either, and a run with cards says so too",
+      "name": "files that changed after the index was taken (#2672) > an edited file whose earlier code gave cards is not read either, and a run with cards says so too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.files-that-changed-after-the-index-was-taken-2672-names-new-uncommitted-files-the-index-hasnt-seen-72a36a58",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "files that changed after the index was taken (#2672) > names new uncommitted files the index hasn't seen as not read, with the codebase_index call, and never says there is nothing to do",
+      "name": "files that changed after the index was taken (#2672) > names new uncommitted files the index hasn't seen as not read, with the codebase_index call, and never says there is nothing to do",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-narrower-pass-keeps-the-runs-account-of-bddec86b",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "the account of the range in narrower and long runs (#2632) > a narrower pass keeps the run's account of the files it didn't read",
+      "name": "the account of the range in narrower and long runs (#2632) > a narrower pass keeps the run's account of the files it didn't read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a-shortened-list-names-the-call-that-lists-52ae6b13",
+      "file": "cli/tests/unit/mcp/codebase-extract-changed-files.test.ts",
+      "symbol": "the account of the range in narrower and long runs (#2632) > a shortened list names the call that lists every file, and a preview's call reads the preview",
+      "name": "the account of the range in narrower and long runs (#2632) > a shortened list names the call that lists every file, and a preview's call reads the preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-every-total-whole-8388c7df",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > a compact answer keeps every total whole, lists the first ten files with the files the model names first, and names the call for the rest (#2520, #2632)",
+      "name": "the changed files a since run read no cards from (#2199) > a compact answer keeps every total whole, lists the first ten files with the files the model names first, and names the call for the rest (#2520, #2632)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-names-no-file-as-not-read-when-every-changed-80f978dd",
+      "file": "cli/tests/unit/analyzers/extraction-batch-0230.test.ts",
+      "symbol": "the changed files a since run read no cards from (#2199) > names no file as not read when every changed file gave cards",
+      "name": "the changed files a since run read no cards from (#2199) > names no file as not read when every changed file gave cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.account-for-range-files-with-an-earlier-runs-account-keeps-the-earlier-runs-entry-for-a-file-this-1eba7c94",
+      "file": "cli/tests/unit/mcp/codebase-extract-incremental.test.ts",
+      "symbol": "accountForRangeFiles with an earlier run's account > keeps the earlier run's entry for a file this pass didn't read again, its open cards counted now",
+      "name": "accountForRangeFiles with an earlier run's account > keeps the earlier run's entry for a file this pass didn't read again, its open cards counted now",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "data-model.objectschema.range-coverage-input",
+    "data-model.objectschema.unread-file",
+    "testing.testcasesketch.range-coverage-with-carried-files-lists-the-earlier-runs-files-with-no-graph-nodes-that-this-run-812c19cf",
+    "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-a-compact-answer-keeps-both-totals-whole-d341cfcb",
+    "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-does-not-report-a-file-the-graph-was-never-702da36b",
+    "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-is-absent-when-every-changed-file-gave-cards",
+    "testing.testcasesketch.the-changed-files-a-since-run-read-no-cards-from-2199-lists-code-the-graph-has-no-nodes-in-flags-46196b11"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
