@@ -171,7 +171,8 @@ export async function classifyUnseenElements(
   const rejected = async (locations: Array<{ file: string; symbol?: string }>): Promise<UnseenClassification | null> => {
     for (const l of locations) {
       const rejection = l.symbol ? context.rejectionOf?.(l.file, l.symbol) : undefined;
-      if (!rejection || readSymbolInFile(context.codebaseRoot, l.file, l.symbol!).state !== "names") continue;
+      const read = rejection ? readSymbolInFile(context.codebaseRoot, l.file, l.symbol!) : undefined;
+      if (!rejection || read?.state !== "names" || read.inComment) continue;
       return {
         kind: "rejected-card",
         reason:

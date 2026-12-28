@@ -133,6 +133,23 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     // A division and a comment after it are still read as such.
     expect(withoutComments("a.ts", "const a = b / 2; // gone\nconst c = (d) / e; /* gone */")).not.toContain("gone");
     expect(withoutComments("a.ts", "return /[/*]/.test(s); // gone")).toContain("/[/*]/.test(s);");
+    // Nor is the `/` that closes a JSX tag, or divides after `++` or `!`, the start of a regex.
+    for (const line of ["<a b={c} /> <d e={`/${f}`} />; // gone", "i++ / 2; // gone", "total! / 2; // gone", "<p>{a} / {b}</p>; // gone"]) {
+      expect(withoutComments("a.tsx", line)).not.toContain("gone");
+    }
+  });
+
+  it("does not call absent a JavaScript name that is only in what reads as a comment", async () => {
+    const root = await folder({
+      "page.tsx": "export const P = () => <p>src/*.ts</p>;\nexport const LIMIT = 2;\n/** Doc. */\nexport const Z = 1;\n",
+      "a.c": "// int gone_table[] = { 1 };\n",
+    });
+    expect(readSymbolInFile(root, "page.tsx", "LIMIT")).toEqual({ state: "names", line: 2, declares: false, inComment: true });
+    expect(readSymbolInFile(root, "page.tsx", "Z")).toMatchObject({ state: "names", declares: true });
+    expect(readSymbolInFile(root, "a.c", "gone_table")).toEqual({ state: "lacks" });
+    const report = await verifyAgainstCode(planFromChangeset(changeset([addEl(A, "page.tsx", "LIMIT")])), probe(root, []));
+    expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 1 });
+    expect(report.elementsNotChecked[0].reason).toContain("names it only in what reads as a comment (line 2)");
   });
 
   it("finds C declarations with a two-word type or an attribute before the name", async () => {
@@ -141,13 +158,13 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(readSymbolInFile(root, "a.c", "table")).toMatchObject({ declares: true });
   });
 
-  it("does not take a route's path segment for the route, and says which method the file never names", async () => {
+  it("does not take a route's path segment for the route, which may be another method's", async () => {
     const root = await folder({ "routes.ts": 'router.get("/users/:id", show);\n' });
     const plan = planFromChangeset(changeset([addEl(A, "routes.ts", "DELETE /users/{id}"), { type: "delete", elementId: B, layerName: "application", before: snapshot(B, "routes.ts", "PUT /users/{id}") }]));
     const report = await verifyAgainstCode(plan, probe(root, []));
     const reason = (id: string) => report.elementsNotChecked.find((n) => n.planned === id)!.reason;
     expect(report.summary.elements).toMatchObject({ absent: 0, notChecked: 2 });
-    expect(reason(A)).toContain('path segment "users" (line 1), not necessarily for this method and never names DELETE');
+    expect(reason(A)).toContain('path segment "users" (line 1), not necessarily for this method');
     expect(reason(B)).toContain("whether it is still there");
     expect(reason(B)).not.toContain("declares it");
   });

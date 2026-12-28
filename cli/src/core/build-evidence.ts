@@ -214,7 +214,8 @@ function registrationUse(text: string, at: number, length: number): RegisteredBy
 /**
  * The text with its comments blanked (same length, line breaks kept), so a name in a comment
  * (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex
- * literal is kept as written (`/\/*$/` opens no comment), and so is a `/*` nothing closes (JSX text).
+ * literal is kept as written where what comes before it shows it is one (`= /\/*$/` opens no comment),
+ * and so is a `/*` nothing closes. JSX text that looks like a comment is still read as one.
  */
 export function withoutComments(file: string, text: string): string {
   const hash = /\.(?:py|rb)$/i.test(file);
@@ -254,12 +255,16 @@ export function withoutComments(file: string, text: string): string {
   return out;
 }
 
-/** What a regex literal can follow: an operator, an opening, a separator or one of these keywords, never a value. */
-const BEFORE_REGEX = /(?:^|[(,=:[!&|?{};+\-*%^~>}]|(?<![\w$.])(?:return|typeof|instanceof|case|delete|void|throw|new|in|of|yield|await|else|do))\s*$/;
+/**
+ * What a regex literal can follow: an operator, an opening, a separator or one of these keywords, never a value
+ * (`i++ / 2`, `total! / 2`). Not a lone `>` or a `}`: in JSX a `/` follows those in text and in `<a b={c} />`.
+ */
+const BEFORE_REGEX =
+  /(?:^|=>|[(,=:[&|?{;*%^~]|(?<![\w$)\]])!|(?<!\+)\+|(?<!-)-|(?<![\w$.])(?:return|typeof|instanceof|case|delete|void|throw|new|in|of|yield|await|else|do))\s*$/;
 
 /** The index after the regex literal that starts at `at`, or after the `/` alone when it divides. `before` is the text up to it. */
 function regexLiteralEnd(text: string, at: number, before: string): number {
-  if (!BEFORE_REGEX.test(before.slice(-200))) return at + 1;
+  if (text[at + 1] === ">" || !BEFORE_REGEX.test(before.slice(-200))) return at + 1;
   let inClass = false;
   for (let j = at + 1; j < text.length && text[j] !== "\n"; j++) {
     const c = text[j];

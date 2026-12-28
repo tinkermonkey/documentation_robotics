@@ -20,7 +20,9 @@ export type SymbolInFile =
       line: number;
       declares: boolean;
       /** For a route, only its last fixed path segment was found, which may be another method's route. */
-      route?: { segment: string; method: string; methodNamed: boolean };
+      route?: { segment: string };
+      /** JavaScript and TypeScript: the only mention reads as a comment, and JSX text can read so too. */
+      inComment?: boolean;
     }
   /** The file was read and does not name it. */
   | { state: "lacks" }
@@ -51,7 +53,15 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
     const code = (error as NodeJS.ErrnoException).code;
     return code === "ENOENT" || code === "ENOTDIR" ? { state: "gone" } : { state: "unread", why: `the file could not be read (${code ?? "unknown error"})` };
   }
-  const code = COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text;
+  const read = lookFor(file, symbol, COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text, text);
+  // JavaScript's comments are not told apart for sure (`<p>src/*</p>`), so a name only in what reads as one doesn't show the code lacks it.
+  if (read.state !== "lacks" || !JS_SOURCE.test(file)) return read;
+  const anywhere = lookFor(file, symbol, text, text);
+  return anywhere.state === "names" ? { ...anywhere, declares: false, inComment: true } : read;
+}
+
+/** The symbol in `code`, the file's `text` as it is to be searched. */
+function lookFor(file: string, symbol: string, code: string, text: string): SymbolInFile {
   const found = (at: number, declares = false): SymbolInFile => ({ state: "names", line: lineAt(code, at), declares });
 
   // A route: the code registers its path, maybe without a router's prefix, so its last fixed segment is what to look for.
@@ -65,8 +75,7 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
     if (!segment) return { state: "unread", why: "the route has no fixed path segment to look for in the file's text" };
     const hit = new RegExp(`[/"'\`]${escapeRegExp(segment)}(?![\\w-])`).exec(code);
     if (!hit) return { state: "lacks" };
-    const method = route.slice(0, route.indexOf(" "));
-    return { state: "names", line: lineAt(code, hit.index), declares: false, route: { segment, method, methodNamed: wholeWord(method).test(code.toUpperCase()) } };
+    return { state: "names", line: lineAt(code, hit.index), declares: false, route: { segment } };
   }
 
   // A test's title, or any symbol with spaces: the text as written, or a title the test reader finds.
