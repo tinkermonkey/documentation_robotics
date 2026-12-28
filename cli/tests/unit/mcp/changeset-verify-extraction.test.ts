@@ -16,7 +16,7 @@ import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
-import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
 import { changesetAdoptSourceReferencesHandler } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
@@ -723,6 +723,30 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
       sourceProvenance: "extracted",
     });
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "decided-plan-named" }, rootPath }));
+    expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
+    expect(report.extraction.asBuilt.copiedFromPlan).toBeUndefined();
+    expect(report.extraction.asBuilt.elements.fromExtraction).toBe(1);
+  });
+
+  it("#2388: an element a decide staged from a card is extraction's when the mapping can't produce its type", async () => {
+    await stageShapedPlan();
+    const target = "testing.testcoveragetarget.node-degree-coverage";
+    const fields = {
+      layer: "testing",
+      type: "testcoveragetarget",
+      name: "node-degree-coverage",
+      attributes: { targetType: "library" },
+      sourceFile: GRAPH_DEGREE,
+      sourceSymbol: "computeNodeDegrees",
+      sourceProvenance: "extracted",
+    };
+    ok(await changesetActivateHandler({ changeset: "graph-degree-plan", rootPath }));
+    ok(await modelAddHandler({ ...fields, rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    const id = await createAsBuilt("decided-coverage-target");
+    await writeExtractionRecord(id, { staged: [{ id: target, file: GRAPH_DEGREE, symbol: "computeNodeDegrees", label: "Function", origin: { by: "agent" } }] });
+    await add(fields);
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "decided-coverage-target" }, rootPath }));
     expect(report.extraction.asBuilt.agentAdded).toBeUndefined();
     expect(report.extraction.asBuilt.copiedFromPlan).toBeUndefined();
     expect(report.extraction.asBuilt.elements.fromExtraction).toBe(1);

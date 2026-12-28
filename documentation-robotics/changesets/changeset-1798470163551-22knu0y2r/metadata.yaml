@@ -1,0 +1,17 @@
+id: changeset-1798470163551-22knu0y2r
+name: source-references-carry-over-whole
+description: |-
+  Source references adopted onto a plan keep every location that still resolves and flag the ones that don't (#2335, #2380, #2440).
+
+  **In scope:**
+  - #2335: adoption composes on the reference the element already has (the staged one, else the base model's), and references confirmed by the agent are added beside an as-built copy instead of refused.
+  - #2380: a test sketch's title-path symbol is looked up among the file's test calls, not searched as raw text.
+  - #2440: a location whose file is gone is replaced when another location of the element resolves; one whose file exists but no longer holds the symbol is listed with a ready `model_update` call.
+
+  **Done when:** tests for each fail without the change; tool description and docs say the same as the behaviour.
+created: 2026-12-28T15:02:43.616Z
+status: staged
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+origin:
+  kind: plan
+purpose: plan

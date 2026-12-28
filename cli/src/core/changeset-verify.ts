@@ -40,7 +40,7 @@ import type { Model } from "./model.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { tryReadBaseIndex } from "./changeset-base-index.js";
 import { deriveElementId } from "../utils/id-generator.js";
-import { stagedSourceReference } from "./staged-source-reference.js";
+import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { loadExtractionCoverage, type ExtractionCoverage } from "./extraction-observability.js";
 import { currentGitHead, resolveAnalyzerName } from "../analyzers/active-analyzer.js";
 import { recordBehind, recordBehindText, type RecordBehind, type RecordRead } from "./extraction-staleness.js";
@@ -62,7 +62,9 @@ import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
 import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
-import { elementLocations } from "./code-matcher.js";
+import { elementLocations, testTitleFound } from "./code-matcher.js";
+import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
+import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import type { SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements } from "./unverifiable-classification.js";
@@ -2039,6 +2041,11 @@ export function planFromChangeset(
         continue;
       }
       const record = toVerifyElement(change.after, change.layerName, id);
+      // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
+      if (change.type === "update" && !readStagedSourceReference(change.after).present) {
+        const kept = previous?.sourceReference ?? context.lookup?.(id)?.sourceReference;
+        if (kept) record.sourceReference = kept;
+      }
       if (change.type === "add" && previous?.op !== "delete") {
         elements.set(id, { ...record, op: "add" });
       } else if (previous?.op === "add") {
@@ -3760,18 +3767,23 @@ async function extractionRule(
 /** The description codebase_extract gives the changesets it creates. */
 const EXTRACTION_MARKER = /Staged by codebase_extract/;
 
-/** Whether a source file under the codebase root exists and names the symbol (its last segment). */
 /**
- * Whether the file under the codebase root holds the symbol's name (its last segment) as text. A plain
- * text check: it says nothing of a symbol a language declares in another way, so a miss is "not
- * confirmed here", for the agent to check.
+ * Whether the file under the codebase root holds the symbol: its name (the last segment) as text, or,
+ * for a JavaScript or TypeScript test sketch, its title among the file's tests. It says nothing of a
+ * symbol a language declares in another way, so a miss is "not confirmed here", for the agent to check.
  */
 export function fileHoldsSymbol(root: string, file: string, symbol: string): boolean {
   try {
     const abs = path.resolve(root, file);
     if (path.relative(root, abs).startsWith("..")) return false;
+    const text = readFileSync(abs, "utf8");
+    if (text.includes(symbol)) return true;
     const name = symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
-    return readFileSync(abs, "utf8").includes(name);
+    if (!JS_SOURCE.test(file)) return text.includes(name);
+    // A test sketch's symbol is its title path (`suite > case`), which the file holds as nested calls, with its own
+    // escapes: it is looked up among the file's tests, never by a fragment of a title (#2380).
+    if (!symbol.includes(TITLE_SEPARATOR) && text.includes(name)) return true;
+    return testTitleFound(testNamesIn(file, text), symbol);
   } catch {
     return false;
   }
@@ -3869,7 +3881,7 @@ export function asBuiltShare(
     if (!decidedFromCard && withCandidates.length > 0 && !withCandidates.some(allowed)) {
       return `its card allows ${[...new Set(withCandidates.flatMap((c) => c.candidates!))].join(", ")}, not ${type}`;
     }
-    if (!producible.observable && withCandidates.length === 0) {
+    if (!decidedFromCard && !producible.observable && withCandidates.length === 0) {
       return `extraction can't produce it ${staged ? "there" : "from its card"}: ${producible.reason ?? type}`;
     }
     if (!looksPlanned) return undefined;

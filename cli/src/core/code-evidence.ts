@@ -10,7 +10,7 @@
  */
 
 import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-verify.js";
-import { elementLocations, renamedTitleCandidates, testTitleMatches } from "./code-matcher.js";
+import { elementLocations, renamedTitleCandidates, testTitleFound, testTitleMatches } from "./code-matcher.js";
 import type { ExtractionCoverage } from "./extraction-observability.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
@@ -306,10 +306,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
   for (const k of sketches) if (k.element.op !== "delete" && isGone(k.sites) && titles[k.sites[0].file]) missingIn.set(k.sites[0].file, (missingIn.get(k.sites[0].file) ?? 0) + 1);
   for (const { element, sites } of sketches) {
     // The case itself, one under a suite the sketch leaves out, a describe block it names, or an each-template (#2245).
-    const foundAt = sites.find((s) => {
-      const read = titles[s.file];
-      return !!read && (read.cases.includes(s.symbol) || read.suites.includes(s.symbol) || read.cases.some((c) => testTitleMatches(s.symbol, c) !== null));
-    });
+    const foundAt = sites.find((s) => !!titles[s.file] && testTitleFound(titles[s.file], s.symbol));
     if (foundAt) {
       report.elements.push({ planned: element.id, op: element.op, site: foundAt, found: "found", line: null });
       report.summary.elements.found++;

@@ -21,6 +21,11 @@
  * it confirmed in the code (`references`: id, file, symbol), and it is amended the same way, with
  * provenance `manual` (#1159). The file must exist, so a mistyped path records nothing.
  *
+ * Adoption adds to what an element already references (the staged reference, else the base model's)
+ * and then reads every location of the plan's elements in the current code (`settleStaleLocations`):
+ * one whose file is gone is removed when another of the element's locations resolves, and whatever
+ * else the code does not hold is listed for the agent to check.
+ *
  * `adoptVerifiedSourceReferences` is the whole flow from a verify report, shared by
  * `changeset_adopt_source_references` and `dr changeset verify --adopt-source-references`.
  */
@@ -29,11 +34,10 @@ import type { Changeset, StagedChange } from "./changeset.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import type { StagingAreaManager } from "./staging-area.js";
-import { setStagedSourceReference } from "./staged-source-reference.js";
+import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { extractionRecordBehind, fileHoldsSymbol, type SourceReferenceGap, type VerifyReport } from "./changeset-verify.js";
 import { filesChangedSince } from "./extraction-staleness.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
-import { readStagedSourceReference } from "./staged-source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { existsSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
@@ -76,6 +80,22 @@ export function sourceLocationResolves(codebaseRoot: string, location: SourceLoc
     return false;
   }
   return !location.symbol || fileHoldsSymbol(root, location.file, location.symbol);
+}
+
+/**
+ * Each element's latest staged add or update, in sequence order, keyed by the dotted id verify reports; a
+ * later delete takes the element out.
+ */
+export function latestStaged(graph: ChangesetGraph, planned: Changeset): Map<string, StagedChange> {
+  const latest = new Map<string, StagedChange>();
+  const ordered = [...(planned.changes as StagedChange[])]
+    .map((change, index) => ({ change, index }))
+    .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index));
+  for (const { change } of ordered) {
+    if (change.type === "delete") latest.delete(graph.resolve(change.elementId));
+    else if ((change.type === "add" || change.type === "update") && change.after) latest.set(graph.resolve(change.elementId), change);
+  }
+  return latest;
 }
 
 /**
@@ -132,17 +152,7 @@ export async function adoptSourceReferences(
   }
 
   const graph = await ChangesetGraph.build(model, planned);
-  // Each element's staged changes, in sequence order, keyed by the dotted id verify reports.
-  const ordered = [...(planned.changes as StagedChange[])]
-    .map((change, index) => ({ change, index }))
-    .sort((a, b) => (a.change.sequenceNumber ?? a.index) - (b.change.sequenceNumber ?? b.index))
-    .map(({ change }) => change);
-  const byElement = new Map<string, StagedChange[]>();
-  for (const change of ordered) {
-    if (change.type !== "add" && change.type !== "update") continue;
-    const id = graph.resolve(change.elementId);
-    byElement.set(id, [...(byElement.get(id) ?? []), change]);
-  }
+  const byElement = latestStaged(graph, planned);
   const confirmed = new Set((options.confirmed ?? []).map((id) => graph.resolve(id)));
   const listed = new Set(gaps.map((g) => g.planned));
   const unknownIds = (options.confirmed ?? []).filter((id) => !listed.has(graph.resolve(id)));
@@ -173,8 +183,7 @@ export async function adoptSourceReferences(
       skipped.push({ planned: gap.planned, reason: stale });
       continue;
     }
-    const changes = (byElement.get(gap.planned) ?? []).filter((c) => c.after);
-    const latest = changes[changes.length - 1];
+    const latest = byElement.get(gap.planned);
     if (!latest?.after) {
       skipped.push({ planned: gap.planned, reason: "the plan has no staged add or update of it to carry the reference" });
       continue;
@@ -222,19 +231,18 @@ export interface ConfirmedAdoptionResult {
 /**
  * Amend onto the plan the references the caller confirmed in the code, for elements the plan adds
  * or updates. Each is added to the element's reference as a path relative to the codebase root,
- * and the reference's provenance becomes `manual`: the caller confirmed it by hand. An element may
- * be named several times (one entry per location, #1393): its locations are appended, in order, in
- * one amendment. Skipped, with why: an id the plan doesn't stage, a path that is not a file under
- * the codebase root (a folder, a path outside it, nothing there), and an element with an as-built
- * match to copy from (`copyable`: its reference comes from extraction, not the caller). A location
- * the element already names is reported in `alreadyPresent`, not skipped.
+ * beside what it already has (a copy from the as-built side included, #2335), and the reference's
+ * provenance becomes `manual`: the caller confirmed it by hand. An element may be named several
+ * times (one entry per location, #1393): its locations are appended, in order, in one amendment.
+ * Skipped, with why: an id the plan doesn't stage, and a path that is not a file under the codebase
+ * root (a folder, a path outside it, nothing there). A location the element already names is
+ * reported in `alreadyPresent`, not skipped.
  */
 export async function adoptConfirmedReferences(
   model: Model,
   manager: StagingAreaManager,
   planned: Changeset,
-  references: readonly ConfirmedReference[],
-  options: { copyable?: ReadonlySet<string> } = {}
+  references: readonly ConfirmedReference[]
 ): Promise<ConfirmedAdoptionResult> {
   const confirmed: ConfirmedAdoptionResult["confirmed"] = [];
   const alreadyPresent: ConfirmedAdoptionResult["alreadyPresent"] = [];
@@ -249,6 +257,7 @@ export async function adoptConfirmedReferences(
   }
   const graph = await ChangesetGraph.build(model, planned);
   const changes = planned.changes as StagedChange[];
+  const byElement = latestStaged(graph, planned);
   // Each element's state as this call leaves it, so several references to one element build on each other.
   const working = new Map<string, { latest: StagedChange; after: Record<string, unknown>; added: number }>();
   const root = path.resolve(model.codebaseRoot);
@@ -257,14 +266,9 @@ export async function adoptConfirmedReferences(
     const file = ref.sourceFile.trim();
     let state = working.get(id);
     if (!state) {
-      const own = changes.filter((c) => (c.type === "add" || c.type === "update") && c.after && graph.resolve(c.elementId) === id);
-      const latest = own[own.length - 1];
+      const latest = byElement.get(id);
       if (!latest?.after) {
         skipped.push({ planned: ref.id, reason: "the plan stages no add or update of this element to carry the reference" });
-        continue;
-      }
-      if (options.copyable?.has(id)) {
-        skipped.push({ planned: id, reason: "it has an as-built match to copy the reference from (sourceReferences.missing): leave it out of references" });
         continue;
       }
       state = { latest, after: structuredClone(latest.after), added: 0 };
@@ -303,7 +307,9 @@ export async function adoptConfirmedReferences(
       });
       continue;
     }
-    const current = readStagedSourceReference(state.after).value;
+    // A snapshot that says nothing about the reference keeps the element's, so the location goes beside it.
+    const staged = readStagedSourceReference(state.after);
+    const current = staged.present ? staged.value : graph.getElement(id)?.sourceReference;
     const location: SourceLocation = { file: relative, ...(ref.sourceSymbol ? { symbol: ref.sourceSymbol } : {}) };
     const locations = (current?.locations ?? []).filter((l) => typeof l?.file === "string");
     // Already there: the same file and symbol, or this file at all when no symbol is given.
@@ -333,6 +339,76 @@ export async function adoptConfirmedReferences(
     else skipped.push({ planned: id, reason: "the change that carries it is no longer staged in the plan" });
   });
   return { confirmed, alreadyPresent, skipped };
+}
+
+/** A planned element's source location the current code does not hold (#2440). */
+export interface StaleLocation {
+  planned: string;
+  location: SourceLocation;
+  why: "the file is gone" | "the file does not hold the symbol";
+  /** Removes it from the plan: made with the plan active, once the agent has read the code. */
+  call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation } };
+}
+
+/** The locations adoption removed from a planned element because their file is gone. */
+export interface ReplacedLocations {
+  planned: string;
+  removed: SourceLocation[];
+  /** What the element references now. */
+  locations: SourceLocation[];
+}
+
+/**
+ * Read every source location of the elements the plan adds or updates in the current code (#2440). A
+ * location whose file is gone is removed when another location of the element resolves; anything else
+ * the code does not hold is listed for the agent to check, and nothing is decided for it. A reference
+ * that names a repository may point outside this checkout, so nothing is removed from it. Removals are
+ * written only with `write`, into a staged plan; `only` narrows to those elements.
+ */
+export async function settleStaleLocations(
+  model: Model,
+  manager: StagingAreaManager,
+  planned: Changeset,
+  options: { write?: boolean; only?: ReadonlySet<string> } = {}
+): Promise<{ replaced: ReplacedLocations[]; stale: StaleLocation[] }> {
+  const replaced: ReplacedLocations[] = [];
+  const stale: StaleLocation[] = [];
+  if (planned.status !== "staged" || planned.changes.length === 0) return { replaced, stale };
+  const graph = await ChangesetGraph.build(model, planned);
+  const changes = planned.changes as StagedChange[];
+  const root = path.resolve(model.codebaseRoot);
+  const amendments: Amendment[] = [];
+  for (const [id, latest] of latestStaged(graph, planned)) {
+    const element = graph.getElement(id);
+    // A redundant add of an element the base holds is skipped on landing: its reference is the base's.
+    if (!element || element.alreadyInBase || (options.only && !options.only.has(id))) continue;
+    const reference = element.sourceReference;
+    const read = (reference?.locations ?? [])
+      .filter((location) => typeof location?.file === "string")
+      .map((location) => {
+        const gone = !existsSync(path.resolve(root, location.file));
+        return { location, gone, resolves: !gone && (!location.symbol || fileHoldsSymbol(root, location.file, location.symbol)) };
+      });
+    const replaceable = !!options.write && !reference?.repository && read.some((r) => r.resolves);
+    const removed = replaceable ? read.filter((r) => r.gone).map((r) => r.location) : [];
+    for (const r of read) {
+      if (r.resolves || removed.includes(r.location)) continue;
+      stale.push({
+        planned: id,
+        location: r.location,
+        why: r.gone ? "the file is gone" : "the file does not hold the symbol",
+        call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location } },
+      });
+    }
+    if (removed.length === 0) continue;
+    const locations = read.map((r) => r.location).filter((location) => !removed.includes(location));
+    const after = structuredClone(latest.after!);
+    setStagedSourceReference(after, { ...structuredClone(reference!), locations });
+    amendments.push({ index: changes.indexOf(latest), elementId: latest.elementId, layerName: latest.layerName, after });
+    replaced.push({ planned: id, removed, locations });
+  }
+  const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
+  return { replaced: replaced.filter((_, i) => amended.has(amendments[i].index)), stale };
 }
 
 /**
@@ -397,6 +473,10 @@ export interface VerifiedAdoptionReport {
    * unless `references` set them.
    */
   unreferenced?: { count: number; ids: string[] };
+  /** Locations removed because their file is gone and another location of the element resolves. */
+  replaced?: ReplacedLocations[];
+  /** The plan's other source locations the current code does not hold, each with a call that removes it. */
+  stale?: StaleLocation[];
   next: string;
 }
 
@@ -410,8 +490,18 @@ export interface VerifiedAdoptionInputs {
   confirmed?: readonly string[];
   /** References the caller confirmed in the code, for planned elements extraction can't see. */
   references?: readonly ConfirmedReference[];
+  /** The planned elements the call is narrowed to (a milestone's), when it is. */
+  only?: readonly string[];
   /** The hint for the refusal when planned and asBuilt are the same changeset (wording per caller). */
   sameChangesetHint: string;
+}
+
+/** What to do about the locations listed under `stale`. */
+export function staleText(count: number): string {
+  return (
+    `${count} source location(s) on the plan are not in the current code (stale): read where the element's code is now and set it with references ` +
+    "(a location whose file is gone is then replaced), and remove a dead one with its call (model_update stages into the active changeset, so changeset_activate the plan first)."
+  );
 }
 
 /**
@@ -446,11 +536,15 @@ export async function adoptVerifiedSourceReferences(
   });
   const adoptedIds = new Set(adopted.map((g) => g.planned));
   const left = gaps.filter((g) => !adoptedIds.has(g.planned));
-  // The copies were staged: read the plan again, so the confirmed references build on them.
+  // Each step reads the plan again, so it builds on what the one before staged.
+  const reload = async () => (await manager.load(planned.id!)) ?? planned;
   const references = inputs.references ?? [];
-  const current = references.length > 0 && adopted.length > 0 ? ((await manager.load(planned.id!)) ?? planned) : planned;
-  const own = await adoptConfirmedReferences(model, manager, current, references, {
-    copyable: new Set(gaps.filter((g) => !g.builtByAgent).map((g) => g.planned)),
+  const current = references.length > 0 && adopted.length > 0 ? await reload() : planned;
+  const own = await adoptConfirmedReferences(model, manager, current, references);
+  const beforeSettle = adopted.length > 0 || own.confirmed.length > 0 ? await reload() : planned;
+  const { replaced, stale } = await settleStaleLocations(model, manager, beforeSettle, {
+    write: true,
+    ...(inputs.only ? { only: new Set(inputs.only) } : {}),
   });
   const allSkipped = [...skipped, ...own.skipped];
   // A confirmed id verify matched with nothing to copy is known and fine: said under alreadyPresent, not as an id that names nothing (#2489).
@@ -482,9 +576,13 @@ export async function adoptVerifiedSourceReferences(
     parts.push(`Wrote ${total} source reference(s) onto the plan "${planned.name}": ${how.join("; ")}. The plan lands with them.`);
   } else if (gaps.length === 0 && references.length === 0) {
     parts.push("No matched plan element lacks a source reference its as-built match has: nothing to copy.");
-  } else {
+  } else if (replaced.length === 0) {
     parts.push("Nothing was written.");
   }
+  if (replaced.length > 0) {
+    parts.push(`Removed the locations of ${replaced.length} element(s) whose file is gone, each having another that resolves (replaced).`);
+  }
+  if (stale.length > 0) parts.push(staleText(stale.length));
   if (own.alreadyPresent.length > 0) parts.push(`${own.alreadyPresent.length} location(s) from references were already on the plan (alreadyPresent).`);
   if (noCopy.length > 0) parts.push(`${noCopy.length} confirmed id(s) needed no copy (alreadyPresent says why): ${noCopy.join(", ")}.`);
   if (left.length > 0) parts.push(`${left.length} listed reference(s) were not copied (skipped says why).`);
@@ -496,6 +594,8 @@ export async function adoptVerifiedSourceReferences(
     ...(alreadyPresent.length > 0 ? { alreadyPresent } : {}),
     ...(own.confirmed.length > 0 ? { confirmed: own.confirmed } : {}),
     ...(noReference.length > 0 ? { unreferenced: { count: noReference.length, ids: noReference } } : {}),
+    ...(replaced.length > 0 ? { replaced } : {}),
+    ...(stale.length > 0 ? { stale } : {}),
     ...(allSkipped.length > 0 ? { skipped: allSkipped } : {}),
     ...(left.length > 0 ? { missing: left } : {}),
     ...(unknownIds.length > 0
