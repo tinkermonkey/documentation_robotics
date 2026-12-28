@@ -202,6 +202,8 @@ describe("files that changed after the index was taken (#2672)", () => {
 
   it("an edited file whose earlier code gave cards is not read either, and a run with cards says so too", async () => {
     const handler = handlerFor(springProject(), { changed: new Set([SERVICE_FILE, HELPERS_FILE]) }, { sourceEdits: async () => [SERVICE_FILE] });
+    const preview = ok(await handler({ since: "main", rootPath, preview: true }));
+    expect(preview.message).toContain("1 source file(s) changed after the index was taken");
     const run = ok(await handler({ since: "main", rootPath }));
     expect(run.open.cards).toBeGreaterThan(0);
     expect(run.scope.notRead.staleIndex.files).toEqual([expect.objectContaining({ file: SERVICE_FILE, cards: 1 })]);

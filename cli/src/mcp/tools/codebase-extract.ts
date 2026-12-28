@@ -6217,6 +6217,12 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const rangeFiles = accountOfRange();
         const rangeRead = rangeFiles && rangeCoverage(rangeFiles);
         const rangeReadCount = rangeRead && rangeReadCounts(rangeRead);
+        // Code that changed after the index was taken (#2672): the run has not read what it says now, so it is never done until the index has it.
+        const unseenFiles = rangeFiles ? rangeFiles.filter((f) => f.status === "staleIndex").map((f) => f.file) : [...new Set([...staleHeld, ...edited])].sort();
+        const unseenStep = unseenFiles.length
+          ? `${unseenFiles.length} source file(s) changed after the index was taken, so this run did not read what they say now (${unseenFiles.slice(0, 3).join(", ")}${unseenFiles.length > 3 ? ", ..." : ""}): ` +
+            `call ${refreshIndexCall(args.rootPath)}, then codebase_extract again with the same arguments.`
+          : "";
         /** The range in the answer's scope: how many files of each kind (they add up to the range's), which were read, and which were not and why. */
         const rangeScope = (lists: "full" | "compact" | "counts") => ({
           base: changes!.base,
@@ -7142,7 +7148,7 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
               ...(fallbackNotice ? { detectChangesFallback: fallbackNotice } : {}),
               ...(warnings.length ? { ruleWarnings: warnings } : {}),
               ...(preview
-                ? { preview: true, message: `Preview: nothing was staged or recorded. ${would}` }
+                ? { preview: true, message: `Preview: nothing was staged or recorded. ${would}${unseenStep ? ` ${unseenStep}` : ""}` }
                 : {
                     warming: true,
                     message:
@@ -7656,12 +7662,6 @@ if (acceptTier1 && (paging || decisionsOnly || preview || args.tier1 === false))
         const filesNotRead = rangeReadCount?.notRead ?? 0;
         const notReadNote = filesNotRead
           ? ` ${filesNotRead} of the range's ${rangeChanges!.changed.size} changed file(s) gave no symbol to compare: scope.notRead names them by reason (${RANGE_FILES_CALL}). Read their diffs: nothing here says the model matches them.`
-          : "";
-        // Code that changed after the index was taken (#2672): the run has not read what it says now, so it is never done until the index has it.
-        const unseenFiles = rangeFiles ? rangeFiles.filter((f) => f.status === "staleIndex").map((f) => f.file) : [...new Set([...staleHeld, ...edited])].sort();
-        const unseenStep = unseenFiles.length
-          ? `${unseenFiles.length} source file(s) changed after the index was taken, so this run did not read what they say now (${unseenFiles.slice(0, 3).join(", ")}${unseenFiles.length > 3 ? ", ..." : ""}): ` +
-            `call ${refreshIndexCall(args.rootPath)}, then codebase_extract again with the same arguments.`
           : "";
         const thisCode = filesNotRead || unseenStep ? "the code this run read" : "this code";
         const noneRead = `no symbol was read from ${rangeChanges ? `the range's ${rangeChanges.changed.size} changed file(s)` : "the code"}, so nothing was compared with the model`;

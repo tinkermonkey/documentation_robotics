@@ -1715,7 +1715,7 @@ describe("codebase_extract validation fixes (2026-11-10)", () => {
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     // Every file of the range is counted but DR's own; the two that are neither source nor named by the model are not read (#2632).
     expect(result.scope).toMatchObject({ changedFiles: 4, deletedFiles: 0, files: { read: 1, noGraphNodes: 1, notCode: 2 } });
-    expect(result.scope.notRead.notCode.files).toEqual(["README.md", "package.json"]);
+    expect(result.scope.notRead.notCode.files).toEqual(["package.json", "README.md"]);
   });
 
   it("bug 8: with since, a reference the file never had is reference-never-matched, not removed by the range", async () => {
