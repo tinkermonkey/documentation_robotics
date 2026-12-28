@@ -5,7 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -259,14 +259,25 @@ describe("the warnings on a hand-edited model", () => {
   });
 
   it("derives from the id's type segment when the stored type is short, and renames to it", async () => {
-    const model = await load();
-    model.getElementById(FUNCTION)!.type = "function";
-    expect(kinds(model, "id-name-mismatch")).toEqual([]);
-    await model.saveLayer("application");
+    const files = await readdir(join(rootPath, "documentation-robotics", "model"), { recursive: true });
+    let shortened = 0;
+    for (const file of files.filter((f) => f.endsWith(".yaml"))) {
+      const at = join(rootPath, "documentation-robotics", "model", file);
+      const yaml = await readFile(at, "utf-8");
+      if (!yaml.includes(FUNCTION)) continue;
+      await writeFile(at, yaml.replace("type: applicationfunction", "type: function"));
+      shortened++;
+    }
+    expect(shortened).toBe(1);
     clearModelCache();
+    const model = await load();
+    expect(model.getElementById(FUNCTION)!.type).toBe("function");
+    expect(kinds(model, "id-name-mismatch")).toEqual([]);
     await rename(FUNCTION, "compileDecide", true);
-    const found = await call("model_show", { id: "application.applicationfunction.compile-decide" });
-    expect(found.name ?? found.element?.name).toBe("compileDecide");
+    const renamed = await load();
+    expect(renamed.getElementById("application.applicationfunction.compile-decide")?.name).toBe("compileDecide");
+    await call("model_update", { id: "application.applicationfunction.compile-decide", newId: "application.applicationfunction.compile-rules" });
+    expect((await load()).getElementById("application.applicationfunction.compile-rules")).toBeDefined();
   });
 
   it("reads a link that names its ends by UUID", async () => {

@@ -538,7 +538,9 @@ export async function updateElement(
   }
 
   // Refused before anything is staged: the rest of the update would otherwise land and the rename not.
-  if (rename) await checkNewId(model, layerName, element, rename, changedType ?? element.type);
+  // The new id keeps the type, or the id's own type segment where the stored type is a short form.
+  const keptType = changedType ?? (rename?.startsWith(`${layerName}.${element.type}.`) ? element.type : currentId.split(".")[1] || element.type);
+  if (rename) await checkNewId(model, layerName, element, rename, keptType);
 
   let attributesDropped: string[] = [];
 
