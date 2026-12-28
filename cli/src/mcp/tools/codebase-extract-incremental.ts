@@ -1,12 +1,13 @@
 /**
- * An incremental since re-run (#2565): after a small commit, a since run re-reads only the files the
- * commits since an earlier run of the same range changed, and carries that run's cards for every
- * other file. The earlier run's record says what it read; this module says whether it can stand in
- * for the files it doesn't re-read, and which files must be read again.
+ * An incremental since re-run (#2565, #2670): after a small commit, a since run searches the graph for only the files the
+ * commits since an earlier run of the same range changed, and takes the other files' symbols from what that run read (its
+ * saved run, codebase-extract-run.ts). The whole range is then planned again, with the project's rules, Tier 1, the plan and
+ * the recorded decisions read fresh, so none of them has to be as it was. This module says whether the earlier run can
+ * stand in for the files that aren't read again, and which files must be.
  *
- * Correctness first: a card of a file the commits changed is never carried (it is read fresh), and
- * anything that could change a card of an unchanged file (the base model, the analyzer, the project's
- * rules, Tier 1, a decision undone since) either re-reads that file or makes the run a whole read.
+ * Correctness first: a file the commits changed is always read again, and anything that could change what the graph says of
+ * an unchanged file (the analyzer, DR's version, .cbmignore, rewritten history) makes the run a whole read. So does a
+ * changeset landed since: the model's elements say which files besides code are in the range.
  */
 import { spawnSync } from "node:child_process";
 
@@ -29,7 +30,7 @@ export interface PriorRun {
 export interface IncrementalBasis {
   /** The analyzer and its version that indexed the code the run read. */
   analyzer: string;
-  /** The project's rules, Tier 1's state and the run's own switches that shape every card. */
+  /** DR's version and the codebase's .cbmignore: what shapes every symbol besides its file's code. */
   readWith: string;
   /** Per file of the range, the symbols decided when the run read it (an element names it, or a recorded decision): one undone since makes its card come back. */
   decided: Record<string, string[]>;
@@ -97,7 +98,7 @@ export function incrementalRerun(input: {
   const whole = (reason: string): WholeRead => ({ prior, reason });
   if (!prior.basis) return whole("the earlier run's record doesn't say what it read the cards with (it predates incremental re-runs, or read only part of the range)");
   if (prior.basis.analyzer !== input.basis.analyzer) return whole(`the code was indexed by ${input.basis.analyzer}, and the earlier run read ${prior.basis.analyzer}`);
-  if (prior.basis.readWith !== input.basis.readWith) return whole("the project's rules, Tier 1 or the run's switches changed since the earlier run");
+  if (prior.basis.readWith !== input.basis.readWith) return whole("DR's version or the codebase's .cbmignore changed since the earlier run (the project's rules, Tier 1 and the plan are read fresh)");
   if ((prior.baseModified ?? "") !== (input.baseModified ?? "")) return whole("the base model changed since the earlier run (a changeset landed)");
   if (!input.isAncestor(prior.gitHead, input.head)) return whole(`the earlier run's commit ${prior.gitHead.slice(0, 7)} is not an ancestor of HEAD (history was rewritten)`);
   if (prior.cards.some((c) => !c.file)) return whole("the earlier run has a card with no file, which can't be carried by file");
@@ -176,7 +177,8 @@ function touches(item: unknown, reread: ReadonlySet<string>): boolean {
   const o = item as Record<string, unknown>;
   if (FILE_FIELDS.some((f) => typeof o[f] === "string" && reread.has(o[f] as string))) return true;
   if (Array.isArray(o.locations) && o.locations.some((l) => !!l && typeof l === "object" && reread.has((l as { file?: string }).file ?? ""))) return true;
-  return Array.isArray(o.files) && o.files.some((f) => typeof f === "string" && reread.has(f));
+  const sources = (o.evidence as { sourceFiles?: unknown } | undefined)?.sourceFiles;
+  return [o.files, sources].some((files) => Array.isArray(files) && files.some((f) => typeof f === "string" && reread.has(f)));
 }
 
 /** An item's identity: its identifying fields when it has any, else the whole item. */
@@ -188,7 +190,7 @@ function identity(item: unknown): string {
 }
 
 /**
- * An incremental re-run's lists (#2565): this pass's items, and the earlier run's items it didn't read again. An earlier
+ * The lists of a pass over some of a run's files: this pass's items, and the run's items it didn't read again. An earlier
  * item is dropped when it names a file this pass read again, or is the same item as one of this pass's (this pass's wins).
  */
 export function mergeRunLists(

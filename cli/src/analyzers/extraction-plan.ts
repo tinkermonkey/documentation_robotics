@@ -256,6 +256,15 @@ export interface CandidateDelete {
   renamedTo?: Array<{ file: string; symbol: string; why: "near" | "only-unpaired" }>;
 }
 
+/** An element whose source location the plan could not judge from the saved run (#2670). */
+export interface UnjudgedElement {
+  id: string;
+  layer: string;
+  type: string;
+  file: string;
+  symbol?: string;
+}
+
 /**
  * A test case sketch the plan did not judge, though no test the reader found has its title: the file still quotes the title
  * as a string, so the reader probably missed the test (a callback shape it doesn't know) rather than the test being gone (#2592).
@@ -460,6 +469,8 @@ export interface ElementPlan {
    * (#2600): to check in the file, never candidate deletes.
    */
   sketchesToCheck: SketchToCheck[];
+  /** Elements not judged because the saved run the plan was made from doesn't hold their file ({@link PlanOptions.holdsFile}): to check, never candidate deletes. */
+  unjudged: UnjudgedElement[];
   /**
    * A `since` run only: the model's elements sourced to files the range didn't change. The run
    * judges no code outside the range, so these are not candidate deletes (and not in step): drift
@@ -521,6 +532,12 @@ export interface PlanOptions {
    * local) still counts as present while its name appears in the file.
    */
   fileText?: (file: string) => string | null;
+  /**
+   * Planning from a saved run (#2670): whether the run holds what planning asks of a file: that it exists, its
+   * symbols and text, or its text at the range's base. A location in a file it doesn't hold is not judged, and is
+   * listed in {@link ExtractionPlan.unjudged}. Absent when every file can be asked.
+   */
+  holdsFile?: (file: string, what: "exists" | "symbols" | "base") => boolean;
   /**
    * The descriptions earlier runs wrote from docstrings, by element id. A description is only
    * replaced when it is empty or still the one extraction wrote, so someone's own text stays.
@@ -1139,6 +1156,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     undecided: [],
     candidateDeletes: [],
     sketchesToCheck: [],
+    unjudged: [],
     outsideRange: 0,
     elementOf: new Map(),
     descriptions: {},
@@ -1172,7 +1190,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
   let early: CandidateDelete[] | undefined;
   const goneEarly = () =>
-    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0, toCheck: [] }).filter((d) => d.symbol));
+    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0, toCheck: [], unjudged: [] }).filter((d) => d.symbol));
   const env = containerEnv(extraction.symbols);
   /** Adds of infrastructure symbols, by their merge key (`layer.type|label|name`), so the same name merges into one. */
   const mergedAdds = new Map<string, PlannedElement>();
@@ -1630,10 +1648,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     plan.elementOf.set(s.qualifiedName, id);
   }
 
-  const outside = { count: 0, toCheck: [] as SketchToCheck[] };
+  const outside = { count: 0, toCheck: [] as SketchToCheck[], unjudged: [] as UnjudgedElement[] };
   plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
   plan.outsideRange = outside.count;
   plan.sketchesToCheck = outside.toCheck;
+  plan.unjudged = outside.unjudged;
   const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
   plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
@@ -2099,7 +2118,7 @@ function candidateDeletes(
   adds: PlannedElement[],
   options: PlanOptions,
   layers: Set<string> | null,
-  outside: { count: number; toCheck: SketchToCheck[] }
+  outside: { count: number; toCheck: SketchToCheck[]; unjudged: UnjudgedElement[] }
 ): CandidateDelete[] {
   const routes = new Set(extraction.routes.map(routeKey).filter((k): k is string => !!k));
   const fileSymbols = new Map(Object.entries(extraction.fileSymbols).map(([f, s]) => [f, new Set(s)]));
@@ -2136,6 +2155,8 @@ function candidateDeletes(
     for (const loc of locations) {
       const verdict = judgeLocation(loc, options, fileSymbols, routes, addAt, titled, suiteTitles, e, replacements, (symbol) => {
           if (!quoted.some((q) => q.file === loc.file && q.symbol === symbol)) quoted.push({ file: loc.file, symbol });
+        }, () => {
+          outside.unjudged.push({ id: e.id, layer: e.layer, type: e.type, file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) });
         });
       if (verdict) gone ??= verdict;
       else present = true;
@@ -2198,7 +2219,9 @@ function judgeLocation(
   element?: GraphElement,
   replacements?: (oldRoute: string, ownId: string) => Partial<CandidateDelete>,
   /** Called with the symbol of a test sketch left unjudged because its file still quotes the title (#2600). */
-  titleQuoted?: (symbol: string) => void
+  titleQuoted?: (symbol: string) => void,
+  /** Called when the saved run the plan is made from doesn't hold what judging the location needs (#2670). */
+  notHeld?: () => void
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
@@ -2212,7 +2235,13 @@ function judgeLocation(
       return { ...base, evidence: "file-deleted", detail: `${loc.file} was deleted in the range` };
     }
     if (!changes.changed.has(loc.file)) return null;
-  } else if (!options.fileExists(loc.file)) {
+  }
+  const askedRoute = loc.symbol ? routeKey(loc.symbol) : null;
+  if (options.holdsFile && (loc.symbol || !changes) && !(askedRoute && routes.has(askedRoute)) && !options.holdsFile(loc.file, loc.symbol ? "symbols" : "exists")) {
+    notHeld?.();
+    return null;
+  }
+  if (!changes && !options.fileExists(loc.file)) {
     return { ...base, evidence: "file-missing", detail: `${loc.file} does not exist in the codebase` };
   }
   // Verify's own checks of what extraction makes no element from, so a reconcile proposes what verify
@@ -2267,6 +2296,10 @@ function judgeLocation(
   if (changes?.fileAtBase) {
     // A file renamed in the range had its old path at the base.
     const oldPath = [...changes.deleted].find(([, to]) => to === loc.file)?.[0];
+    if (options.holdsFile && !options.holdsFile(oldPath ?? loc.file, "base")) {
+      notHeld?.();
+      return null;
+    }
     const before = changes.fileAtBase(oldPath ?? loc.file);
     if (before === undefined) {
       return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file); its text at the start of the range couldn't be read` };

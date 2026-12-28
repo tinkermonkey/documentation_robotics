@@ -137,6 +137,8 @@ export interface DecideResult extends BatchItemResult {
   notElements?: number;
   /** Relationships it covered (a relationship item). */
   relationships?: number;
+  /** Cards it covers whose files changed since the run was read, so nothing was decided for them (#2670): `waiting` in the answer names them. */
+  waiting?: number;
   /** With a since run: symbols a typed item covers that the range did not change, so they were not staged. */
   untouched?: number;
   /** A sample of what it covered (symbols, or relationships as source::predicate::target). */
