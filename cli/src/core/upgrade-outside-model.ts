@@ -20,6 +20,7 @@ import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
 import type { IntegrationUpgradePlan } from "../integrations/base-manager.js";
 import { getErrorMessage } from "../utils/errors.js";
+import { specReferenceWrites, type SpecReferenceWrites } from "../utils/spec-installer.js";
 import { modelMergeStatus, MODEL_MERGE_DRIVER } from "./git-attributes.js";
 import { hasLegacyActiveMarker, LEGACY_ACTIVE_MARKER_PATH } from "./active-changeset-marker.js";
 
@@ -40,8 +41,11 @@ export interface IntegrationPlan extends IntegrationUpgradePlan {
 }
 
 export interface OutsideModel {
-  /** `.dr/`: installed or refreshed by the upgrade. Per-checkout, not committed. */
-  specReference?: { folder: string; description: string };
+  /**
+   * `.dr/`: installed or refreshed by the upgrade. Per-checkout state, not committed, unless the
+   * repository tracks files there: then `inGit` names what the install does to them (#2445).
+   */
+  specReference?: { folder: string; description: string; inGit?: SpecReferenceWrites };
   /**
    * `.gitignore` and git's index: the rule lines the upgrade would write (`add`), the lines about
    * `.dr` already there that they replace (`replace`), the files under `.dr/` it would remove from
@@ -75,19 +79,36 @@ function inProject(projectRoot: string, file: string): string {
  * only.
  *
  * @param options.dotDr - the user's choice for files git tracks under `.dr/`, when they gave one
+ * @param options.modelOnly - the run writes no ignore rule, so the choice changes nothing it adds
  */
 export async function scanOutsideModel(
   projectRoot: string,
   scan: UpgradeScan,
-  options: { dotDr?: DotDrTrackedChoice } = {}
+  options: { dotDr?: DotDrTrackedChoice; modelOnly?: boolean } = {}
 ): Promise<OutsideModel> {
   const outside: OutsideModel = { errors: [] };
 
   const spec = scan.actions.find((action) => action.type === "spec");
   if (spec) {
+    let inGit: SpecReferenceWrites | null = null;
+    let unchecked = false;
+    try {
+      inGit = await specReferenceWrites(projectRoot, { dotDr: options.modelOnly ? undefined : options.dotDr });
+    } catch (error) {
+      unchecked = true;
+      outside.errors.push(`Could not check what git tracks under .dr/: ${getErrorMessage(error)}`);
+    }
     outside.specReference = {
       folder: ".dr/",
-      description: `${spec.description} (v${spec.toVersion}): .dr/spec/ (15 files), .dr/manifest.json, .dr/README.md. Per-checkout, not committed.`,
+      description:
+        `${spec.description} (v${spec.toVersion}): .dr/spec/ (15 files), .dr/manifest.json, .dr/README.md. ` +
+        (inGit
+          ? `git tracks ${inGit.tracked} file(s) under .dr/: the install rewrites ${inGit.rewrites.length} of them, ` +
+            `removes ${inGit.removes.length}, and adds ${inGit.adds.length} file(s) git doesn't track.`
+          : unchecked
+            ? "What git tracks under .dr/ couldn't be checked, so the files the install rewrites aren't named."
+            : "Per-checkout, not committed."),
+      ...(inGit ? { inGit } : {}),
     };
   }
 
@@ -173,6 +194,31 @@ const ACTION_LABEL: Record<IntegrationUpgradePlan["files"][number]["action"], st
 };
 
 /**
+ * The spec reference as lines for the terminal: its description, then, where git tracks files
+ * under .dr/, each file the install rewrites, removes or adds. `full` lists every one.
+ */
+export function specReferenceLines(
+  specReference: NonNullable<OutsideModel["specReference"]>,
+  options: { full?: boolean } = {}
+): string[] {
+  const { description, inGit } = specReference;
+  if (!inGit) return [description];
+  const files = [
+    ...inGit.rewrites.map((file) => `${"rewrite".padEnd(9)} ${file}`),
+    ...inGit.removes.map((file) => `${"remove".padEnd(9)} ${file}  (tracked; this dr's spec has no such file)`),
+    ...inGit.adds.map((file) => `${"add".padEnd(9)} ${file}  (untracked)`),
+  ];
+  const listed = options.full ? files : files.slice(0, INTEGRATION_FILES_SHOWN);
+  return [
+    description,
+    ...listed,
+    ...(files.length > listed.length
+      ? [`...and ${files.length - listed.length} more of ${files.length} file(s); dr upgrade --dry-run --full lists them all`]
+      : []),
+  ];
+}
+
+/**
  * The plan as lines for the terminal: one group per kind of file, each file with what happens to
  * it. `skipped` (with --model-only) words it as what is left alone.
  */
@@ -189,7 +235,7 @@ export function outsideModelLines(
   };
 
   if (outside.specReference && !options.skipped) {
-    group("Spec reference", [outside.specReference.description]);
+    group("Spec reference", specReferenceLines(outside.specReference, options));
   }
 
   for (const plan of integrations) {

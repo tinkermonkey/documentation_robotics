@@ -12111,7 +12111,7 @@ data-model.objectschema.interface-change:
   type: objectschema
   layer_id: data-model
   name: InterfaceChange
-  description: One application interface the 0.16.0 migration changes (or, in a preview, would change), with the values it writes.
+  description: One application interface the 0.16.0 migration changes (or, in a preview, would change) or lists for review, with the values it writes (nothing for one only listed).
   attributes:
     type: object
   source_reference:
@@ -12121,8 +12121,8 @@ data-model.objectschema.interface-change:
         symbol: InterfaceChange
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 data-model.objectschema.interface-element-text:
   id: 284e274a-4dfb-4a88-b8db-e77d9ff5e280
   path: data-model.objectschema.interface-element-text
@@ -12149,7 +12149,7 @@ data-model.objectschema.interface-migration:
   type: objectschema
   layer_id: data-model
   name: InterfaceMigration
-  description: What the 0.16.0 migration does to one application interface, for the summary and the preview.
+  description: What the 0.16.0 migration does to one application interface, or leaves for review (HTTP, HTTPS or REST with no interfaceType), for the summary and the preview.
   attributes:
     type: object
   source_reference:
@@ -12159,8 +12159,8 @@ data-model.objectschema.interface-migration:
         symbol: InterfaceMigration
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 2
 data-model.objectschema.jev-answer:
   id: 8ecd1c53-aa8b-4eaf-a140-964a7306f3ff
   path: data-model.objectschema.jev-answer
@@ -17523,7 +17523,7 @@ data-model.objectschema.project-upgrade-args:
   type: objectschema
   layer_id: data-model
   name: ProjectUpgradeArgs
-  description: "project_upgrade's input: rootPath, apply, force, modelOnly (writes inside the model only, previewed and applied alike), relayoutOnly (only the relayout, at the spec the model is on; implies modelOnly), gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an earlier dr installed up to this dr), relayout."
+  description: "project_upgrade's input: rootPath, apply, force, modelOnly (writes the model and the .dr/ spec reference and nothing else, previewed and applied alike, and takes no gitignore choice), relayoutOnly (only the relayout, at the spec the model is on; implies modelOnly), gitignore, detail, upgradeIntegrations (with apply: bring the per-project integration files an earlier dr installed up to this dr), relayout."
   attributes:
     type: object
   source_reference:
@@ -17533,8 +17533,8 @@ data-model.objectschema.project-upgrade-args:
         symbol: ProjectUpgradeArgs
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-12-22T00:56:18.784Z
-    version: 2
+    updated_at: 2026-12-28T21:59:53.116Z
+    version: 3
 data-model.objectschema.projected-model:
   id: 7f393968-35db-4bb6-94d8-a72e1e790c65
   path: data-model.objectschema.projected-model
@@ -21878,6 +21878,25 @@ data-model.objectschema.spec-reference-standing:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.spec-reference-writes:
+  id: 1839946a-d861-4190-b996-bb2322f6b7f2
+  path: data-model.objectschema.spec-reference-writes
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SpecReferenceWrites
+  description: "What installing the spec reference does to files as git sees them: the tracked files whose contents it rewrites, the tracked files under .dr/spec/ it removes, the untracked files it adds, and how many files git tracks under .dr/."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/spec-installer.ts
+        symbol: SpecReferenceWrites
+  metadata:
+    created_at: 2026-12-28T19:09:05.685Z
+    updated_at: 2026-12-28T19:09:05.685Z
     version: 1
 data-model.objectschema.spec-revision:
   id: 24d75362-0377-4d97-ab8a-bf7581a01873

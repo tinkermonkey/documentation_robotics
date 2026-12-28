@@ -19,6 +19,7 @@ import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { getNodeType, type SpecNodeId } from "../generated/node-types.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { UnfilledRequired } from "./upgrade-validation.js";
+import { clearChangesetWrites } from "./changeset-write-activity.js";
 
 /** Upgrade fill changesets are named `upgrade-fills-<spec version>` (then `-2`, `-3`, ...) */
 export const FILLS_NAME_PREFIX = "upgrade-fills-";
@@ -320,6 +321,8 @@ export async function stageFills(
       { purpose: "plan" }
     );
     await new StagedChangesetStorage(model.rootPath).addChanges(changeset.id!, changes);
+    // The upgrade is done writing into it: no write evidence, which would be an untracked file under .dr/ (#2445)
+    await clearChangesetWrites(model.rootPath, changeset.id!);
     return { ...planned, id: changeset.id };
   } catch (error) {
     return { ...planned, error: getErrorMessage(error) };

@@ -1029,9 +1029,11 @@ program
   .option("--force", "Force all upgrades regardless of current versions; skips migration validation")
   .option(
     "--model-only",
-    "Upgrade the model and the per-checkout spec reference only: no integration files, no report removal, no ignore-file " +
-      "lines, no .gitattributes or merge driver, and no new changeset (the dropped relationships and the values left empty " +
-      "are listed instead). Staged changesets in step with the model are still re-baselined"
+    "Upgrade the model and the .dr/ spec reference only: no integration files, no report removal, no ignore-file " +
+      "lines or change to git's index (--dot-dr has no effect), no .gitattributes or merge driver, and no new changeset " +
+      "(the dropped relationships and the values left empty are listed instead). Staged changesets in step with the model " +
+      "are still re-baselined. Where git tracks files under .dr/, installing the reference rewrites them: the plan names " +
+      "them"
   )
   .addOption(
     new Option(
