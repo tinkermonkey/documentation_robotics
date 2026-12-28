@@ -779,7 +779,7 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    so (each `total` keeps the full count). A run whose evidence sections are still over (a range of many
    data folders and documents) folds them one at a time, in a fixed order, to their counts and the `list:`
    call that reads all of it: `contentChanges` to counts per folder, `acceptedGaps.contradicted` to each
-   reason once, `scope.notRead` to its first files, then those lists to their totals and `interpret.start` to its first
+   reason once, `scope.read` and `scope.notRead` to their first files (`list: "rangeFiles"` has every one), then those lists to their totals and `interpret.start` to its first
    lines (`foldedForSize` names each; nothing is dropped,
    [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note), and as a last resort is cut

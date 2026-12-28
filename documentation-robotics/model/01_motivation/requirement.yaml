@@ -1,3 +1,18 @@
+motivation.requirement.a-call-reads-only-the-folder-it-names:
+  id: 1653afed-ef03-4361-ba9a-630d1208fb7a
+  path: motivation.requirement.a-call-reads-only-the-folder-it-names
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A call reads only the folder it names
+  description: A rootPath that is not an existing folder is refused by name, and a named folder is never read or written as a project outside the git checkout it is in.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T14:58:06.471Z
+    updated_at: 2026-12-28T14:58:06.471Z
+    version: 1
 motivation.requirement.a-changeset-can-be-re-baselined:
   id: 687301ac-59d9-41ac-8e34-030f71cef401
   path: motivation.requirement.a-changeset-can-be-re-baselined
@@ -558,6 +573,23 @@ motivation.requirement.extract-and-verify-pair-elements-with-code-the-same-way:
   metadata:
     created_at: 2026-12-21T15:04:51.017Z
     updated_at: 2026-12-21T15:04:51.017Z
+    version: 1
+motivation.requirement.extraction-accounts-for-every-changed-file:
+  id: 91312eb3-d3f9-48c8-9cb7-72701ea577fa
+  path: motivation.requirement.extraction-accounts-for-every-changed-file
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction accounts for every changed file
+  description: Every file a since range changed is either carded or named as not read, with the reason. A run never says the model already says what a file says when it read none of that file's symbols.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2632. Verified when, for a range that mixes code, documents, configuration and files the code graph holds with no card, the files carded and the files named as not read add up to the range's changed files, and a shortened list names the call for the rest."
+  metadata:
+    created_at: 2026-12-28T14:59:12.400Z
+    updated_at: 2026-12-28T14:59:12.400Z
     version: 1
 motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-model:
   id: ff8e6b6c-a8b5-495c-83c8-46e0d4323633

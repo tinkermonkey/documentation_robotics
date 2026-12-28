@@ -455,7 +455,7 @@ describe("codebase_extract with documentation evidence", () => {
     expect(records.map((c) => c.symbol)).toEqual(["ADR-4"]);
     expect(records[0].changedInRange).toBe(true);
     // Only the record joins the code in scope, not other docs or lockfiles the range changed.
-    expect(result.scope.changedFiles).toBe(1);
+    expect(result.scope).toMatchObject({ changedFiles: 3, files: { carded: 1, notCode: 2 }, read: { total: 1, files: [ADR4] } });
   });
 });
 
