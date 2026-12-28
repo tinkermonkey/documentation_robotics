@@ -11,7 +11,8 @@
  *
  * `since` (a git ref), `files` (paths and globs) and `detail` read one PR's drift in one call (#2508, #2531): `since` marks
  * the entries, links and rows the range's changed files touch (`in_range`), lists them first and counts the rest, and marks
- * each drift entry with `difference_at_base` (analyzers/difference-at-base.ts, #2315); `files`
+ * each drift entry with `difference_at_base` (analyzers/difference-at-base.ts, #2315), which the drift lists are ordered by
+ * before `in_range`; `files`
  * narrows the lists and counts what it left out (analyzers/verify-scope.ts). Both leave the statuses and summary whole, and say
  * when `since` names a local branch behind its upstream (`sinceWarning`, analyzers/code-changes.ts).
  *

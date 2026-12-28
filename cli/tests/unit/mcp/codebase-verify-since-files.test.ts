@@ -128,7 +128,7 @@ const verify = async (args: Record<string, unknown> = {}, d: CodebaseToolDeps = 
 const testing = (answer: any) => answer.layers.find((l: any) => l.layer === "testing");
 
 describe("codebase_verify since marks what the range touched (#2531)", () => {
-  it("marks the in-range entries and lists them first; compact lists only them and counts the rest", async () => {
+  it("marks the in-range entries and lists them first; compact lists them and counts an old one outside the range", async () => {
     const answer = ok(await verify({ since: "origin/main" }));
     const t = testing(answer);
     // a is changed, b is deleted, c is untouched.
@@ -157,7 +157,7 @@ describe("codebase_verify since marks what the range touched (#2531)", () => {
     expect(plain.filter).toBeUndefined();
   });
 
-  it("detail: full lists the entries outside the range after the in-range ones, unmarked", async () => {
+  it("detail: full lists the entries outside the range after the in-range ones, without in_range", async () => {
     const answer = ok(await verify({ since: "origin/main", detail: "full" }));
     const list = testing(answer).buckets.in_graph_only;
     expect(list.map((e: any) => e.name)).toEqual(["a-new", "c-new", "c-new-2"]);
