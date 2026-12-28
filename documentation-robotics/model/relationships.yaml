@@ -57213,6 +57213,17 @@
   predicate: assigned-to
   layer: technology
   category: structural
+- source: technology.technologyprocess.cli-release
+  target: technology.artifact.dr-cli-package
+  predicate: accesses
+  layer: technology
+  category: structural
+- source: technology.technologyprocess.cli-release
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: technology
+  targetLayer: motivation
+  category: structural
 - source: technology.technologyservice.otlp-collector
   target: motivation.requirement.telemetry-names-its-project-and-checkout
   predicate: satisfies
@@ -101912,6 +101923,42 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-checks-the-checksum-before-it-publishes
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-passes-the-file-the-gate-recorded-and-unpacks-it-for-the-git-hub-release
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-publishes-the-file-the-gate-uploaded-and-builds-nothing
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-stops-on-a-file-that-is-not-the-one-the-gate-recorded-or-with-nothing-56ce628d
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-stops-the-gate-on-a-tag-that-doesnt-name-the-packages-version
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.release-yml-the-cli-release-uploads-only-after-the-package-it-packed-was-installed-and-tested
+  target: motivation.requirement.a-release-publishes-the-package-its-gate-tested
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
   category: structural
 - source: testing.testcasesketch.remote-url-clones-from-git-hub-unless-dr-eval-clone-base-says-otherwise
   target: application.applicationfunction.fetch-corpora
