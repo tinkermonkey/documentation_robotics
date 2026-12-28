@@ -2645,6 +2645,114 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder:
+  id: bfe14a47-aec5-45e0-ae7d-d92d87d88e04
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is in no registered checkout, even under one's folder
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39:
+  id: ff1d43e4-ad17-4bc9-a2e7-2edc9bc52e6e
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is not looked up outside its own git checkout, though a folder of the same checkout is
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3:
+  id: 3b099707-96ae-4de8-bad2-3ed74a9c370a
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > is refused by name, and nothing is read or written in the project above it
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there:
+  id: 76fcfdb6-3a10-4d69-856b-5e44089bdc0e
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-loads-no-model-from-above-a-folder-that-is-not-there
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > loads no model from above a folder that is not there
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none:
+  id: a0afc45e-669b-41ac-87f4-5f404b46a7f4
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > reads an empty rootPath as none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > reads an empty rootPath as none
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280:
+  id: 109d1e17-91f4-4fde-b0d0-44f9b01ece70
+  path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a rootPath that is not a folder (#2312) > refuses a relative path and a file, and takes a folder or no rootPath
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
 testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling:
   id: 0e1f31a6-62f3-49d9-8018-e25cbee31031
   path: testing.testcasesketch.a-route-as-reject-names-it-is-written-filemethod-path-and-read-back-from-either-spelling
@@ -4048,6 +4156,78 @@ testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-it
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check:
+  id: 3485046d-0af7-4b3b-9f08-0351377b658d
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > and so does the sibling-plan check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > and so does the sibling-plan check
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1:
+  id: bd81f5ac-648b-4175-bef8-1aecede2298f
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > in an unregistered repository, the answer names the command that registers the repository
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3:
+  id: 5019e002-e34e-49a5-98a3-d4b5e6c6a061
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered
+  metadata:
+    created_at: 2026-12-28T15:36:52.693Z
+    updated_at: 2026-12-28T15:36:52.693Z
+    version: 1
+testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63:
+  id: 391aa205-d569-4629-9f82-283bb9dcd3f4
+  path: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-folder.test.ts
+        symbol: a worktree of a registered checkout (#2457) > is named with its project, checkout and branch, registered after the process started or not
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
     version: 1
 testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-names-the-cli-command-for-it-2181-model-215cedd2:
   id: e75cb46e-a280-448b-8989-0be606b18961
@@ -6910,6 +7090,24 @@ testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf:
+  id: a5bbb894-e836-4389-8bf4-84623947ef1c
+  path: testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/auto-index.test.ts
+        symbol: automatic indexing of a checkout with no code index (#1982) > says what it wrote to .cbmignore, in codebase_index and project_status (#2334)
+  metadata:
+    created_at: 2026-12-28T15:22:08.045Z
+    updated_at: 2026-12-28T15:22:08.045Z
     version: 1
 testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-one-job-for-concurrent-calls:
   id: 2451f8fa-5fdc-4c4e-a81e-6819d41df7f9
@@ -53184,6 +53382,24 @@ testing.testcasesketch.mcp-on-the-central-process-pins-a-session-to-dr-mcp-root-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99:
+  id: 002e9ef3-a909-49ea-bb9a-16d5d61d98c1
+  path: testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/central-mcp.test.ts
+        symbol: MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)
+  metadata:
+    created_at: 2026-12-28T15:59:59.404Z
+    updated_at: 2026-12-28T15:59:59.404Z
+    version: 1
 testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns:
   id: b39215e3-6665-4da7-8970-c593c2e3c4f6
   path: testing.testcasesketch.mcp-on-the-central-process-registers-the-repository-of-a-root-no-project-owns
@@ -67630,6 +67846,24 @@ testing.testcasesketch.registered-input-schema-reads-synonyms-and-nulls-treats-a
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again:
+  id: 504ae219-3c50-4b75-b550-1e9ba22d554b
+  path: testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: registering at once (#2457) > keeps every project, though each registration reads farm.yaml again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/project-registry.test.ts
+        symbol: registering at once (#2457) > keeps every project, though each registration reads farm.yaml again
+  metadata:
+    created_at: 2026-12-28T15:56:57.772Z
+    updated_at: 2026-12-28T15:56:57.772Z
+    version: 1
 testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset:
   id: 6b71fd35-e388-4d46-927e-cc5bd8454de0
   path: testing.testcasesketch.registration-is-allowed-in-changeset-only-mode-since-it-only-writes-a-changeset
@@ -72161,6 +72395,24 @@ testing.testcasesketch.select-viewers-to-stop-refuses-to-guess-outside-a-project
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312:
+  id: ea340d59-0d69-4e35-819b-077471629427
+  path: testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/visualize-viewers.test.ts
+        symbol: selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)
+  metadata:
+    created_at: 2026-12-28T15:56:57.772Z
+    updated_at: 2026-12-28T15:56:57.772Z
     version: 1
 testing.testcasesketch.select-viewers-to-stop-takes-a-named-projects-viewers:
   id: 1b90c88f-94e4-48be-b785-7ccdf8a00954

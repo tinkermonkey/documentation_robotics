@@ -1,3 +1,18 @@
+motivation.requirement.a-call-reads-only-the-folder-it-names:
+  id: 1653afed-ef03-4361-ba9a-630d1208fb7a
+  path: motivation.requirement.a-call-reads-only-the-folder-it-names
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A call reads only the folder it names
+  description: A rootPath that is not an existing folder is refused by name, and a named folder is never read or written as a project outside the git checkout it is in.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T14:58:06.471Z
+    updated_at: 2026-12-28T14:58:06.471Z
+    version: 1
 motivation.requirement.a-changeset-can-be-re-baselined:
   id: 687301ac-59d9-41ac-8e34-030f71cef401
   path: motivation.requirement.a-changeset-can-be-re-baselined

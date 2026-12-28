@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798471193440-j3c6wcpmo",
   "changesetName": "as-built-missing-folders-2312",
-  "gitHead": "ff085477f2488f662be0781174bcb1813a361ab2",
+  "gitHead": "236b4335b93c745537f2814f3469f544fd61f3c3",
   "since": "origin/main",
-  "base": "dd115d8508b63ef3f37e14b09ef5c7e764a4b71f",
+  "base": "3e4e83a0a8ba1147d27ee1fc929cb0c7f82b90c2",
   "layers": null,
-  "writtenAt": "2026-12-28T15:19:59.685Z",
+  "writtenAt": "2026-12-28T15:59:48.009Z",
   "staged": [
     {
       "id": "application.applicationfunction.mcp-session-registration-note",
@@ -115,32 +115,61 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99",
+      "file": "cli/tests/integration/central-mcp.test.ts",
+      "symbol": "MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)",
+      "name": "MCP on the central process > refuses a session whose working directory is gone by name, never acting on the default checkout (#2312)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again",
+      "file": "cli/tests/unit/core/project-registry.test.ts",
+      "symbol": "registering at once (#2457) > keeps every project, though each registration reads farm.yaml again",
+      "name": "registering at once (#2457) > keeps every project, though each registration reads farm.yaml again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3",
+      "file": "cli/tests/unit/mcp/named-folder.test.ts",
+      "symbol": "a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered",
+      "name": "a worktree of a registered checkout (#2457) > is named for a call with no rootPath once the session's folder is registered",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312",
+      "file": "cli/tests/unit/server/visualize-viewers.test.ts",
+      "symbol": "selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)",
+      "name": "selectViewersToStop > takes a folder that is gone for itself, never for the project around it (#2312)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
-    "application.applicationcomponent.mcp-session::assigned-to::application.applicationfunction.mcp-session-registration-note",
+    "application.applicationfunction.farm-manifest-save::depends-on::application.applicationfunction.atomic-write",
     "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
-    "application.applicationfunction.registry-checkout-resolver::accesses::data-model.objectschema.registration-preview",
-    "application.applicationfunction.root-path-refusal::accesses::data-model.schemadefinition.error-category",
     "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationcomponent.mcp-tool-registry",
-    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationfunction.find-project-root",
     "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-not-looked-up-outside-its-own-git-checkout-though-a-folder-2e46cc39::tests::application.applicationfunction.mcp-tool-registry-register-all",
     "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3::tests::application.applicationcomponent.mcp-tool-registry",
-    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-refused-by-name-and-nothing-is-read-or-written-in-the-89fc24e3::tests::application.applicationfunction.mcp-tool-registry-register-all",
-    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-reads-an-empty-root-path-as-none::tests::application.applicationfunction.normalize-tool-arguments",
-    "testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-refuses-a-relative-path-and-a-file-and-takes-a-folder-or-no-179d1280::tests::application.applicationfunction.root-path-refusal",
-    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-and-so-does-the-sibling-plan-check::tests::application.applicationfunction.collect-sibling-plans",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationcomponent.mcp-session",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationcomponent.mcp-tool-registry",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationfunction.mcp-tool-registry-register-all",
-    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-in-an-unregistered-repository-the-answer-names-the-command-bcda45f1::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3::tests::application.applicationcomponent.mcp-session",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3::tests::application.applicationfunction.registry-checkout-resolver",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationcomponent.mcp-session",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationcomponent.mcp-tool-registry",
     "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationfunction.mcp-tool-registry-register-all",
-    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63::tests::application.applicationfunction.registry-checkout-resolver",
-    "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-says-what-it-wrote-to-cbmignore-in-5ea40cbf::tests::application.applicationservice.create-codebase-index-handler"
+    "testing.testcasesketch.select-viewers-to-stop-takes-a-folder-that-is-gone-for-itself-never-for-the-project-around-it-2312::tests::application.applicationfunction.select-viewers-to-stop"
   ],
   "suggestedDeletes": []
 }

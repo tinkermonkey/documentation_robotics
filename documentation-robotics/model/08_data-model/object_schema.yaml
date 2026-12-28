@@ -11570,7 +11570,7 @@ data-model.objectschema.index-job:
   type: objectschema
   layer_id: data-model
   name: IndexJob
-  description: One index run, as recorded in `.dr/analyzers/index-job.json`.
+  description: One index run, as recorded in `.dr/analyzers/index-job.json`, with what starting it wrote to the codebase's .cbmignore.
   attributes:
     type: object
   source_reference:
@@ -11580,8 +11580,8 @@ data-model.objectschema.index-job:
         symbol: IndexJob
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-11-20T15:05:52.456Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.597Z
+    version: 2
 data-model.objectschema.index-job-fill-options:
   id: fdfdbbf9-e47d-41bc-8012-04fe444d5918
   path: data-model.objectschema.index-job-fill-options
@@ -20350,7 +20350,7 @@ data-model.objectschema.session-checkout-resolver:
   type: objectschema
   layer_id: data-model
   name: SessionCheckoutResolver
-  description: "How a session turns a path into a checkout: the central process's project registry. `register` lets it add the project of an unregistered path (a client root, or the pinned path)."
+  description: "How a session turns a path into a checkout: the central process's project registry. `register` lets it add the project of an unregistered path (a client root, or the pinned path); `registrationNote` names the command that would register an unowned git repository."
   attributes:
     type: object
   source_reference:
@@ -20360,8 +20360,8 @@ data-model.objectschema.session-checkout-resolver:
         symbol: SessionCheckoutResolver
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T16:02:02.630Z
+    version: 2
 data-model.objectschema.session-env-key:
   id: 015f0e42-60ac-43ef-9936-921a491f124b
   path: data-model.objectschema.session-env-key
