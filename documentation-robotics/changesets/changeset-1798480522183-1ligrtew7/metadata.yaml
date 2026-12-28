@@ -2,7 +2,8 @@ id: changeset-1798480522183-1ligrtew7
 name: as-built-staged-edits
 description: "As-built record of the staged-edits build (issues #2248, #2319, #2323, #2343), to verify the plan against"
 created: 2026-12-28T17:55:22.272Z
-status: staged
+modified: 2026-12-28T19:39:29.564Z
+status: recorded
 baseSnapshot: v2:sha256:ba2114cfe6ee118f3eb75a7e83e3040efa3be0aab639941f1916a27ba0f2c442
 origin:
   kind: extract

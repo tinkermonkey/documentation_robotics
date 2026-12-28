@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** each issue's scenario is a passing test.
 created: 2026-12-28T17:33:52.761Z
-status: staged
+modified: 2026-12-28T19:39:29.184Z
+status: committed
 baseSnapshot: v2:sha256:ba2114cfe6ee118f3eb75a7e83e3040efa3be0aab639941f1916a27ba0f2c442
 origin:
   kind: plan

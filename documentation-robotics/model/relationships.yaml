@@ -7746,6 +7746,27 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.accept-shortened-ids
+  target: application.applicationfunction.changeset-graph-build
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-shortened-ids
+  target: application.applicationfunction.load-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-shortened-ids
+  target: application.applicationfunction.shortened-element-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.accept-shortened-ids
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.accepted-deletes
   target: data-model.objectschema.candidate-delete
   predicate: accesses
@@ -13556,6 +13577,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.changeset-commit-summarize-changeset
+  target: data-model.objectschema.staged-counts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changeset-commit-summarize-changeset
+  target: application.applicationfunction.count-staged-changes
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.changeset-exporter-export
   target: data-model.schemadefinition.export-format
   predicate: accesses
@@ -14031,7 +14063,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.changeset-revision
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
   target: application.applicationfunction.changeset-summary-summarize-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: application.applicationfunction.count-staged-changes
   predicate: depends-on
   layer: application
   category: structural
@@ -14052,11 +14094,6 @@
   category: structural
 - source: application.applicationfunction.changeset-show-view
   target: application.applicationfunction.review-for-agent
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.changeset-show-view
-  target: application.applicationfunction.review-revision
   predicate: depends-on
   layer: application
   category: structural
@@ -14085,6 +14122,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.changeset-show-view
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.changeset-summary-summarize-changeset
   target: application.dataobject.relationships
   predicate: accesses
@@ -14107,6 +14150,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changeset-summary-summarize-changeset
+  target: application.applicationfunction.count-staged-changes
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.changeset-summary-summarize-changeset
   target: application.applicationfunction.summarize-change
@@ -15730,6 +15778,38 @@
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: application.applicationfunction.compact-change
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: application.applicationfunction.next-sequence-number
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: application.applicationfunction.set-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.collect-bridge
   target: data-model.objectschema.bridge-cli
@@ -17570,6 +17650,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compute-changeset-overlaps
+  target: application.applicationfunction.count-staged-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compute-changeset-overlaps
   target: application.applicationfunction.sequence-of
   predicate: depends-on
   layer: application
@@ -18252,6 +18337,61 @@
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: data-model.objectschema.change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: data-model.objectschema.staged-counts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: data-model.schemadefinition.change-operation
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: application.applicationservice.changeset-activate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: application.applicationservice.changeset-discard-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: application.applicationservice.changeset-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: application.applicationservice.changeset-unstage-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.count-staged-changes
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.count-test-sketch-connections
   target: data-model.objectschema.test-sketch-count
@@ -23211,6 +23351,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.fold-into-staged-update
+  target: application.applicationfunction.collapse-stacked-updates
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-into-staged-update
   target: application.applicationfunction.compact-change
   predicate: depends-on
   layer: application
@@ -25476,12 +25621,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.insert-workflow-step
+  target: application.applicationfunction.changeset-graph-build
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.insert-workflow-step
   target: application.applicationfunction.delete-relationship-handler
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.insert-workflow-step
   target: application.applicationfunction.derive-element-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.insert-workflow-step
+  target: application.applicationfunction.links-against-accepted-gaps
   predicate: depends-on
   layer: application
   category: structural
@@ -27403,6 +27558,34 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.links-against-accepted-gaps
+  target: data-model.objectschema.graph-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-against-accepted-gaps
+  target: data-model.schemadefinition.gap-direction
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-against-accepted-gaps
+  target: application.applicationfunction.find-accepted-gap
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-against-accepted-gaps
+  target: application.applicationfunction.is-flagged-gap
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-against-accepted-gaps
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.list-all-call
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -28636,6 +28819,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.auto-index-if-missing
@@ -35606,6 +35794,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-batch-file
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-batch-file
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
@@ -38903,11 +39096,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.review-revision
-  target: application.applicationservice.changeset-show-handler
-  predicate: realizes
-  layer: application
-  category: structural
 - source: application.applicationfunction.review-step
   target: data-model.objectschema.landed-on-branch
   predicate: accesses
@@ -41609,6 +41797,12 @@
   target: application.applicationfunction.source-file-summary
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.shortened-element-id
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.show-command
   target: application.applicationfunction.registry-dir
@@ -53623,6 +53817,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-staged-edit-reads-back-as-written
+  target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-write-never-picks-between-disagreeing-folders
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -55144,6 +55343,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.stage-element-changes
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.stage-element-changes
   target: product.persona.developer
@@ -58967,6 +59172,30 @@
   category: structural
 - source: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
   target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-after-a-step-that-has-none-and-00ed4c2c
+  target: application.applicationfunction.links-against-accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-before-a-step-nothing-flows-to-on-998ef84a
+  target: application.applicationfunction.links-against-accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-already-contradicted-8d7d360d
+  target: application.applicationfunction.links-against-accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-flagged-it-is-missing-64adbb13
+  target: application.applicationfunction.links-against-accepted-gaps
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90909,6 +91138,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-changeset-tools-changeset-show-includes-the-revision-origin-and-the-reviewers-verdicts-with-9b0a2ced
+  target: application.applicationfunction.changeset-show-view
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-error-hints-model-add-attribute-errors-point-at-spec-type-with-arguments-that-work
   target: application.applicationfunction.model-init
   predicate: tests
@@ -95019,6 +95254,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-commits-stacked-updates-as-one-change
+  target: application.applicationfunction.changeset-commit-summarize-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-counts-a-delete-and-then-an-add-of-one-element-once-and-says-why-5a11b231
+  target: application.applicationfunction.count-staged-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-counts-stacked-updates-once-and-says-how-many-entries-there-are
+  target: application.applicationfunction.count-staged-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-counts-what-each-element-and-link-comes-to
+  target: application.applicationfunction.count-staged-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-discards-stacked-updates-as-one-change
+  target: application.applicationfunction.count-staged-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-folds-stacked-updates-into-one-on-the-next-update
+  target: application.applicationfunction.collapse-stacked-updates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-element-is-counted-once-2319-keeps-the-source-reference-an-earlier-stacked-update-set-when-it-ce5d91c8
+  target: application.applicationfunction.collapse-stacked-updates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.one-entry-per-line-still-reads-a-file-written-in-block-style
   target: application.applicationfunction.parse-changeset-file
   predicate: tests
@@ -95069,6 +95346,12 @@
   category: structural
 - source: testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-changesets-gives-each-changeset-the-answer-c02158da
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-revision-in-every-tool-2323-is-the-same-in-changeset-show-and-changeset-brief
+  target: application.applicationfunction.changeset-show-view
   predicate: tests
   layer: testing
   targetLayer: application
@@ -107321,6 +107604,48 @@
   category: structural
 - source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with
+  target: application.applicationfunction.prepare-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-answered-by-model-add-as-requested-name-to-stored-id
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-read-in-a-batch-file-too
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-what-shortened-element-id-cuts-to-the-stored-id-and-d4b74550
+  target: application.applicationfunction.shortened-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-reaches-the-element-in-later-calls-which-say-how-it-was-read
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-an-element-holds-the-untruncated-id-itself
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-nothing-holds-the-shortened-id
+  target: application.applicationfunction.accept-shortened-ids
   predicate: tests
   layer: testing
   targetLayer: application
