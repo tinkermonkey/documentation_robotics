@@ -329,8 +329,11 @@ export function settleCarried(
     const name = t.kind === "decide" ? t.name : undefined;
     const id = same && name && name !== element.name ? extractedElementId(element.layer, element.type, name) : st.id;
     if (same && (id === st.id || !graph.getElement(id))) {
-      if (callRules.has(t.rule) && t.kind === "decide" && t.attributes) edits.setAttributes(st.id, t.attributes);
-      const to = { ...st, id, code: s.code, ...(id === st.id ? {} : { name }) };
+      const sent = callRules.has(t.rule) && t.kind === "decide" ? t.attributes : undefined;
+      if (sent) edits.setAttributes(st.id, sent);
+      // The record says what the decision gave too, or a verify would read it as edited by hand.
+      const given = sent ? { attributes: { ...st.attributes, ...sent }, ...(st.defaulted ? { defaulted: st.defaulted.filter((k) => !(k in sent)) } : {}) } : {};
+      const to = { ...st, ...given, id, code: s.code, ...(id === st.id ? {} : { name }) };
       if (id !== st.id) {
         edits.follow(st.id, st, { file: st.file!, symbol: st.symbol, id, name });
         done.renamed.push({ from: { id: st.id, file: st.file, symbol: st.symbol }, to: { id, file: st.file, symbol: st.symbol } });

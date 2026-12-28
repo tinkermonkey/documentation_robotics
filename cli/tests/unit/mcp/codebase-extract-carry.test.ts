@@ -334,6 +334,7 @@ describe("a new decision on a check-again card", () => {
     expect(good.decide.counts).toEqual({ applied: 1 });
     expect(good.carried?.checkAgain).toBeUndefined();
     expect(await status()).toBe("approved");
+    expect((await record(id)).staged.find((s: any) => s.id === SKETCH).attributes.status).toBe("approved");
   }, SLOW);
 
   it("names the links that went with the element it replaces", async () => {
