@@ -926,10 +926,12 @@ export async function changesetCommitHandler(
     }
 
     const after = await loadModel(args.rootPath);
-    for (const each of found) {
+    // Later landings first: what two of them introduced is said by the last.
+    const said = new Set<string>();
+    for (const each of [...found].reverse()) {
       const one = landed.find((l) => l.id === each.changeset.id && l.status === "committed");
       if (!one) continue;
-      const warnings = await stillLeftBehind(after, each);
+      const warnings = await stillLeftBehind(after, each, said);
       if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
     }
 

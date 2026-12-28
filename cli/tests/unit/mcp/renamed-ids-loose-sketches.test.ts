@@ -261,6 +261,15 @@ describe("landing a changeset", () => {
     expect(two).toContain('application.applicationfunction.alpha (named "beta"');
   });
 
+  it("several in one call that make the same rename say it once", async () => {
+    for (const name of ["one", "two"]) {
+      await plan(name);
+      await rename(FUNCTION, "compileDecide");
+    }
+    const landed = await call("changeset_commit", { changesets: ["one", "two"] });
+    expect(JSON.stringify(landed).match(/1 element\(s\) this lands under an id/g)).toHaveLength(1);
+  });
+
   it("after a landing, the call that lists the rest names the changeset that landed", async () => {
     await plan("sketches");
     for (const n of ["a", "b", "c", "d", "e", "f", "g"]) await addSketch(`loose-${n}`);

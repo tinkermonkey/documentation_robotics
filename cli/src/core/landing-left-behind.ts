@@ -70,9 +70,10 @@ export async function findLeftBehind({ model, changeset, planOfPart }: LandingLe
 /**
  * For a call that lands several changesets: what `found` still says once every landing is in `model`.
  * A link a later one added, a gap it accepted or a rename it made counts, and a call that stopped
- * partway still names what the missing landing would have linked.
+ * partway still names what the missing landing would have linked. `said` holds what a later landing
+ * of the call already named, so each is named once.
  */
-export async function stillLeftBehind(model: Model, found: LeftBehind): Promise<string[]> {
+export async function stillLeftBehind(model: Model, found: LeftBehind, said: Set<string>): Promise<string[]> {
   try {
     // Read over a changeset that stages nothing: the model's own elements and relationships.
     const { id = found.changeset.name, name, description, created, modified, status, baseSnapshot } = found.changeset;
@@ -84,8 +85,14 @@ export async function stillLeftBehind(model: Model, found: LeftBehind): Promise<
       return gives ? [{ ...was, gives }] : [];
     });
     const sketches = found.loose.flatMap((sketch) => graph.getElement(sketch) ?? []);
-    const loose = uncomposedSketches(sketches, graph.relationships()).map((e) => e.id);
-    return leftBehindWarnings({ ...found, renamed, loose });
+    const once = (key: string) => !said.has(key) && Boolean(said.add(key));
+    return leftBehindWarnings({
+      ...found,
+      renamed: renamed.filter((e) => once(`renamed ${e.id}`)),
+      loose: uncomposedSketches(sketches, graph.relationships())
+        .map((e) => e.id)
+        .filter((id) => once(`loose ${id}`)),
+    });
   } catch (error) {
     return [notChecked(error)];
   }
