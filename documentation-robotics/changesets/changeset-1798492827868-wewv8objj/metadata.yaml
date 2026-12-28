@@ -1,0 +1,17 @@
+id: changeset-1798492827868-wewv8objj
+name: unsettled-links-are-to-check
+description: |-
+  `changeset_verify` counts a planned link as missing only when the code graph could have shown it; otherwise the link is listed to check, with the reason and the files to read (#2707, #2713, #2718, #2729).
+
+  **In scope:**
+  - An `accesses` link to a data shape the function holds but never names (object literal, inferred result) is listed as unverifiable (#2707).
+  - A planned `tests` link the build lacks says what the test's text shows, with the files: a call through a factory's result (#2729), or a link a sketch rename carried over, which is a probable match when the built side still holds it under the old id and the renamed test still refers to the target (#2713).
+  - JavaScript and TypeScript comments are told apart by the TypeScript parser, so code after JSX text or a regex literal is no longer hidden (#2718).
+
+  **Done when:** each case is covered on both sides: a link that is really absent still reads as missing (a `tests` link: listed with "not found in the build").
+created: 2026-12-28T21:20:27.939Z
+status: staged
+baseSnapshot: v2:sha256:9f6335a4d2417982601bf5625fdb8129e4b4582bbcbd05fecf52a40880c1ad45
+origin:
+  kind: plan
+purpose: plan
