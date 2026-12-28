@@ -1,13 +1,13 @@
 ---
-description: Prepare a CLI release (and a spec release when the spec changed) on a release branch, up to the PR. Tagging, which publishes to npm, stays a separate step the maintainer confirms.
+description: Prepare a CLI release (and a spec release when the spec changed) on a release branch, up to a release PR that is ready to merge. Tagging, which publishes to npm, stays a separate step the maintainer confirms.
 argument-hint: "<cli-version> [--spec-version <version>]"
 ---
 
 # Prepare a DR release
 
 Prepares a release of the TypeScript CLI (`@documentation-robotics/cli`), and of the spec when spec
-sources changed. It works on a `release/` branch and stops at an open PR. Tagging comes after the
-PR merges, and pushing a `cli-v*` tag **is** the npm publish.
+sources changed. It works on a `release/` branch and stops at an open PR that is ready to merge. Tagging
+comes after the PR merges, and pushing a `cli-v*` tag **is** the npm publish.
 
 Arguments: `$ARGUMENTS`
 
@@ -59,10 +59,10 @@ git diff --stat "$PREV_SPEC"..HEAD -- spec/schemas spec/layers   # did the spec 
 
 - **CLI:** any change to a command, MCP tool, file format or default behaviour is at least a minor
   bump while the CLI is 0.x. A fix-only release is a patch.
-- **Spec:** if `spec/schemas` or `spec/layers` changed and no `--spec-version` was given, ask the
-  maintainer for one. If the spec didn't change, there is no spec bump and no spec tag.
-- Confirm both versions with the maintainer before writing anything (CLAUDE.md: ask before version
-  bumps).
+- **Spec:** if `spec/schemas` or `spec/layers` changed and no `--spec-version` was given, work it out: a new
+  or changed type or relationship is a minor bump while the spec is 0.x, a wording fix a patch. If the spec didn't change, there is no spec bump and no spec tag.
+- The versions given as arguments are the decision. When one is missing, or is smaller than these rules
+  allow, use the one the rules give and say why in the PR. Don't stop to ask.
 
 ### 3. Check the tags are free
 
@@ -123,20 +123,20 @@ sibling clone is needed. Each row names the manifest, its `spec_version` and the
 `cli_version` is not checked: it only records which CLI last wrote the model, so it is behind any release that
 changed no model (#2505).
 
-**A model row that fails stops release prep.** Report it to the maintainer in those words (manifest, has, needs) and
-go no further until it passes:
+**A model row that fails stops release prep until it passes.** Fix it, and say in the PR what was behind (manifest,
+has, needs):
 
 - **This repo's model** (`DR model` row): bring it onto the spec with the release's own build; the row's fix line
   says how (`dr upgrade --model-only`). Commit the manifest with the rest of the release. Never edit it by hand.
-- **The viewer's model** (`viewer model` row): it lives in another repository, so this command doesn't change
-  it. Tell the maintainer the viewer's model needs the same, as a PR in the viewer repo, and wait. If the row says
+- **The viewer's model** (`viewer model` row): it lives in another repository, so open a PR there
+  that does the same. It merges by that repo's own review, and this row passes once it has. If the row says
   `(could not read)`, run `gh auth status` and try again before reporting it as behind.
 
 ### 6. Viewer pin
 
 `--remote` prints the bundled viewer (`VIEWER_VERSION` in `cli/scripts/download-viewer.sh`) next to
-the latest viewer release. If they differ, ask the maintainer whether this release should bump the
-pin. Bumping it means editing the script and rebuilding `cli/`.
+the latest viewer release. If they differ, bump the pin: edit the script and rebuild `cli/`.
+Leave it only when the viewer's changelog says it needs a newer CLI than this one. Say which in the PR.
 
 ### 7. Changelogs
 
@@ -194,9 +194,9 @@ tag's run failed on Linux (a Bun `fs.watch` test and a colour-output test, fixed
 what the Linux run is for.
 
 A failing Linux run is a BLOCKED preflight. If Docker isn't available, the preflight reports the
-Linux run as **not run**. That doesn't clear on its own: tell the maintainer, and go on only if they
-accept tagging without it, and say so in the PR body. Otherwise run `npm run test:linux -- test` on
-a machine with Docker before tagging.
+Linux run as **not run**. Run `npm run test:linux -- test` on a machine with Docker before tagging.
+If there is none, go on to the PR, say so in its body, and name it when you ask for the tag: only the
+maintainer can accept tagging without it.
 
 ### 10. Open the PR
 
@@ -205,27 +205,32 @@ git push -u origin HEAD
 gh pr create --title "release: CLI <cli-version>[ with spec <spec-version>]" --body "<summary, versions, preflight result, the tag commands from step 11>"
 ```
 
-Report the PR link and stop. Merging is the maintainer's call.
+Report the PR link, the versions, what the release contains, the preflight result and the tag commands.
+Merging publishes nothing, so the PR can merge like any other once the preflight is CLEARED, or CLEARED
+(Linux not run) with that said in the PR, and CI is green.
 
 ### 11. After the PR merges: tag (maintainer confirms)
 
-Tag the merge commit on main. **Pushing a `cli-v*` tag runs `.github/workflows/release.yml`, which
-publishes to npm.** Ask the maintainer before pushing, and push the spec tag first.
+Tag the commit the release was checked on. **Pushing a `cli-v*` tag runs `.github/workflows/release.yml`, which
+publishes to npm.** It needs the maintainer's explicit OK for this release; one OK covers both
+tags. Push the spec tag first. The commit is the release PR's merge commit, even when main has moved
+on since. If the release needs a fix after that, cut a branch from the merge commit, fix it there, run step 9
+on it, tag its head, then merge the branch back to main.
 
 Before tagging, confirm the Linux run passed: the preflight reported `npm run test:linux -- test`
 as ok, or the maintainer explicitly accepted it as not run. If commits landed on the branch after the
-preflight, or the merge commit differs from what it tested (main moved), run it again on the merge
-commit:
+preflight, or the merge commit differs from what it tested (main moved before the merge), run it again on
+the merge commit:
 
 ```bash
 (cd cli && npm run test:linux -- test)   # must end with "test:linux: PASSED"
 ```
 
-A failure here means the tag's release run would fail too. Fix it on a new PR before tagging.
+A failure here means the tag's release run would fail too. Fix it on a branch cut from the merge commit, as above, before tagging.
 
 ```bash
-git checkout main && git pull --ff-only
-MERGE=$(git rev-parse HEAD)            # the release PR's merge commit
+git fetch origin main
+MERGE=$(gh pr view <release-pr> --json mergeCommit --jq .mergeCommit.oid)  # or the fix branch's head
 git tag spec-v<spec-version> "$MERGE"  # spec bump only
 git push origin spec-v<spec-version>   # spec GitHub release (schemas tarball)
 git tag cli-v<cli-version> "$MERGE"

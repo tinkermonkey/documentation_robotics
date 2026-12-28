@@ -43,8 +43,8 @@ baseline's `spec_version`). The changelogs and, on a spec bump, the migration en
 ## Steps
 
 1. **Branch.** From an up-to-date, clean `main`, create `release/cli-<version>[-spec-<version>]`.
-2. **Decide the versions** from what changed since the last `cli-v*` and `spec-v*` tags, and confirm
-   them with the maintainer. While the CLI is 0.x, any change to a command, MCP tool, file format or
+2. **Decide the versions** from what changed since the last `cli-v*` and `spec-v*` tags, or use
+   the ones the release was asked for. While the CLI is 0.x, any change to a command, MCP tool, file format or
    default behaviour is at least a minor bump; a fix-only release is a patch.
 3. **Check the tags are free**: `npx tsx scripts/release-versions.ts --cli <v> [--spec <v>] --remote`.
 4. **Write the versions**: the same command with `--set`.
@@ -54,8 +54,9 @@ baseline's `spec_version`). The changelogs and, on a spec bump, the migration en
    spec bump) under the new version and date.
 7. **Validate:** the unit, integration and smoke suites in `cli/`, `npm run test:fs-compatibility` at
    the root, and the full suite on Linux (`npm run test:linux -- test` in `cli/`, which needs Docker).
-8. **Open the release pull request.** Merging it is the maintainer's call.
-9. **Tag the merge commit** once the maintainer confirms. Push the spec tag first:
+8. **Open the release pull request** and merge it once the preflight is CLEARED, or CLEARED (Linux not run) with
+   that said in the pull request, and CI is green. A merge publishes nothing.
+9. **Tag the merge commit**, or the head of a fix branch cut from it, once the maintainer confirms. Push the spec tag first:
 
    ```bash
    git tag spec-v<spec-version> <merge-commit>   # spec bump only
