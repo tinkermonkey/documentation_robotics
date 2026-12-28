@@ -51,24 +51,29 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
     const code = (error as NodeJS.ErrnoException).code;
     return code === "ENOENT" || code === "ENOTDIR" ? { state: "gone" } : { state: "unread", why: `the file could not be read (${code ?? "unknown error"})` };
   }
-  const read = lookFor(file, symbol, COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text, text);
-  return read.state === "lacks" ? (namedInTypeComment(file, symbol, text) ?? read) : read;
+  const code = COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text;
+  const read = lookFor(file, symbol, code, text);
+  return read.state === "lacks" ? (namedInTypeComment(file, symbol, code, text) ?? read) : read;
 }
 
 /**
  * JavaScript declares types in its doc comments (`@typedef`, `@callback` and their properties), which TypeScript
  * reads as declarations: a name found in such a comment is not absent. It is named there, for the agent to read:
- * the comment's text is not parsed for what it declares.
+ * the comment's text is not parsed for what it declares. A part of the symbol may be in the code instead (the
+ * type in a comment, the member in the code), so long as one is in a type comment.
  */
-function namedInTypeComment(file: string, symbol: string, text: string): SymbolInFile | null {
+function namedInTypeComment(file: string, symbol: string, code: string, text: string): SymbolInFile | null {
   const TYPE_TAG = /@(?:typedef|callback)\b/;
   if (!/\.[cm]?jsx?$/i.test(file) || !TYPE_TAG.test(text)) return null;
   const comments = docComments(file, text).filter((comment) => TYPE_TAG.test(comment.text));
-  const parts = symbol.split(/[.#]/);
-  if (!parts.every((part) => IDENTIFIER.test(part) && comments.some((comment) => wholeWord(part).test(comment.text)))) return null;
-  const name = wholeWord(parts[parts.length - 1]);
-  const comment = comments.find((c) => name.test(c.text))!;
-  return { state: "names", line: comment.line + lineAt(comment.text, name.exec(comment.text)!.index) - 1, declares: false };
+  const parts = symbol.split(/[.#:/]+/).filter(Boolean);
+  const inComment = (part: string) => comments.find((comment) => wholeWord(part).test(comment.text));
+  if (!parts.every((part) => IDENTIFIER.test(part) && (inComment(part) || wholeWord(part).test(code)))) return null;
+  // The line is that of the last part a type comment names.
+  const part = [...parts].reverse().find(inComment);
+  if (!part) return null;
+  const comment = inComment(part)!;
+  return { state: "names", line: comment.line + lineAt(comment.text, wholeWord(part).exec(comment.text)!.index) - 1, declares: false };
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */

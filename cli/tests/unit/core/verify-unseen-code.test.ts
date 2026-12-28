@@ -181,13 +181,13 @@ describe("a symbol the code graph does not hold (#2371)", () => {
       join(root, "shapes.js"),
       "/** @typedef {{ a: { b: string } }} OrderShape */\n/** @callback Done */\n// OrderGone, and TODO: add @typedef Refund\n" +
         "/**\n * @typedef {Object} ns.Order\n * @description An order\n * @property {number} total\n * @property {object} address\n * @property {string} [address.street]\n */\n" +
-        "// we do not refund yet\nfunction f() {\n  /** @typedef {{ id: string }} Inner */\n}\n"
+        "// we do not refund yet\nfunction f() {\n  /** @typedef {{ id: string }} Inner */\n}\nconst o = { cancel() {} };\n"
     );
     await writeFile(join(root, "shapes.ts"), "/** @typedef {Object} OrderShape */\n");
     expect(readSymbolInFile(root, "shapes.js", "OrderShape")).toEqual({ state: "names", line: 1, declares: false });
     expect(readSymbolInFile(root, "shapes.js", "Done")).toEqual({ state: "names", line: 2, declares: false });
     expect(readSymbolInFile(root, "shapes.js", "Order.total")).toMatchObject({ state: "names" });
-    for (const declared of ["OrderShape.a", "ns.Order", "Order.address.street", "Inner.id"]) {
+    for (const declared of ["OrderShape.a", "ns.Order", "Order.address.street", "Inner.id", "Order.cancel"]) {
       expect(readSymbolInFile(root, "shapes.js", declared)).toMatchObject({ state: "names" });
     }
     for (const absent of ["OrderGone", "Refund", "Order.refund"]) expect(readSymbolInFile(root, "shapes.js", absent)).toEqual({ state: "lacks" });
