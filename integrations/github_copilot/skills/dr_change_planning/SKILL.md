@@ -296,7 +296,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
    narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the
-   as-built record. `unverifiable` items are the parts of the plan the tools can't see (motivation,
+   as-built record. `changeset_adopt_unplanned` takes into the plan what the build added and updated that
+   you agree with (with `deletes: true`, what it deleted too); its `notTaken` names the rest with the calls. `unverifiable` items are the parts of the plan the tools can't see (motivation,
    re-exports, TypeScript tests): they are yours to check by reading the code, never counted as missing or
    drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says. A planned relationship delete whose element is deleted too is done once the element is. Any other planned relationship delete the built side still has is in `deletionsToCheck`, not "not done": extraction stages no relationship deletes, so read the files it names. If the link is gone from the code, the delete is built and the plan's own delete lands it (stage nothing in the as-built record). When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` are description-only differences and need no plan edit; never
    edit the plan to match extracted placeholder text. A report where every planned item is `unverifiable` means the plan has nothing
@@ -375,7 +376,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
    Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
    or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged), then call `changeset_commit`
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged). A link to an element that
+   is or will be in the model lands with the part even when what it describes isn't built: check the preview's
+   `linksToBase` against the code and keep those in `leaveStaged`. Then call `changeset_commit`
    with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named
    `<plan>-landed-<hash of its changes>` and recorded in a file of its own in the plan's folder, so parts
    of one plan landed on parallel branches merge cleanly. It lands when the elements it needs are in the

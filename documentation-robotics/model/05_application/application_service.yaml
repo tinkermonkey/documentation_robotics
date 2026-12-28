@@ -244,7 +244,7 @@ application.applicationservice.changeset-adopt-unplanned-handler:
   type: applicationservice
   layer_id: application
   name: changesetAdoptUnplannedHandler
-  description: "changeset_adopt_unplanned: previews, then with confirm stages the as-built changeset's unplanned elements, links and (on request) deletes into the plan in one call. The preview's elements and deletes come a page at a time, sized to the 15 KB compact budget, with offset and the exact next-page call (#2589); counts cover all of them."
+  description: "changeset_adopt_unplanned: previews, then with confirm stages what the as-built changeset holds and the plan lacks in one call: the added elements and links, the updates to elements, and on request (deletes) the deleted elements and links. What it leaves is named, each with the call that takes it (#2704). The preview comes a page at a time, sized to the 15 KB compact budget, with offset and the exact next-page call (#2589); counts cover all of them."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -254,8 +254,8 @@ application.applicationservice.changeset-adopt-unplanned-handler:
         symbol: changesetAdoptUnplannedHandler
   metadata:
     created_at: 2026-12-21T18:31:50.806Z
-    updated_at: 2026-12-24T13:18:11.040Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.859Z
+    version: 3
 application.applicationservice.changeset-apply-command:
   id: 7ee86eed-0727-4909-81e8-ed617aa36c6c
   path: application.applicationservice.changeset-apply-command
@@ -1924,7 +1924,7 @@ application.applicationservice.model-update-handler:
   type: applicationservice
   layer_id: application
   name: modelUpdateHandler
-  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes."
+  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes. A field sent again whole that a staged update and the base both changed settles that landing conflict, also when the value is the one the plan already has, and is named in resolvedConflicts (#2711)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1934,8 +1934,8 @@ application.applicationservice.model-update-handler:
         symbol: modelUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.909Z
+    version: 3
 application.applicationservice.model-validate-handler:
   id: 7c10c265-c707-4edc-8243-793f3aa6ed24
   path: application.applicationservice.model-validate-handler
@@ -2483,7 +2483,7 @@ application.applicationservice.update-command:
   type: applicationservice
   layer_id: application
   name: updateCommand
-  description: dr update. --source-file replaces every source location of the element, except that a file it already references keeps that file's symbols when no --source-symbol is sent (#2567); the repeatable --add-source-location <file>[:symbol] adds one beside the others (#2022).
+  description: dr update. --source-file replaces every source location of the element, except that a file it already references keeps that file's symbols when no --source-symbol is sent (#2567); the repeatable --add-source-location <file>[:symbol] adds one beside the others (#2022). A field sent again whole that a staged update and the base both changed settles that landing conflict, with a warning naming the field (#2711).
   attributes:
     serviceType: synchronous
   source_reference:
@@ -2493,8 +2493,8 @@ application.applicationservice.update-command:
         symbol: updateCommand
   metadata:
     created_at: 2026-11-20T15:05:23.845Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 2
+    updated_at: 2026-12-28T21:56:18.909Z
+    version: 3
 application.applicationservice.upgrade-command:
   id: 769498ae-b8f0-473f-851d-09bf90c3a349
   path: application.applicationservice.upgrade-command

@@ -25,6 +25,7 @@ import { buildLayerReport, LAYER_REPORT_DEFAULT_LIMIT, LAYER_REPORT_MAX_LIMIT } 
 import { Element } from "../core/element.js";
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
+import { countStagedChanges } from "../core/changeset-summary.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
@@ -1822,7 +1823,7 @@ export class VisualizationServer {
           ...(changeset.description ? { description: changeset.description } : {}),
           status: changeset.status,
           created: changeset.created,
-          changes_count: changeset.changes.length,
+          changes_count: countStagedChanges(changeset.changes).total,
           ...(changeset.origin ? { origin: changeset.origin } : {}),
           purpose,
           ...(verifies ? { verifies } : {}),
