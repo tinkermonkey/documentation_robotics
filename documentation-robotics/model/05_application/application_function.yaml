@@ -1430,6 +1430,28 @@ application.applicationfunction.apply-judgment:
     created_at: 2026-12-13T15:18:30.480Z
     updated_at: 2026-12-13T15:18:30.480Z
     version: 1
+application.applicationfunction.apply-link-evidence:
+  id: fc4f0c98-dddc-43d7-9432-fc1911ce6607
+  path: application.applicationfunction.apply-link-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: applyLinkEvidence
+  description: |-
+    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729):
+    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does an `accesses` or `depends-on` link whose target it names only inside a closure, with the line and the files. A union shows a function holds its members only when every part is the shape;
+    - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the files: what the case refers to, or the factory whose result it calls;
+    - a link a sketch rename carried over, held under the old id and still referred to by the renamed case, is a probable match, unless the case's title only matches as a pattern.
+    The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: applyLinkEvidence
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
+    version: 1
 application.applicationfunction.apply-project-rules:
   id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
   path: application.applicationfunction.apply-project-rules
@@ -9816,6 +9838,23 @@ application.applicationfunction.create-export-manager:
   metadata:
     created_at: 2026-12-15T02:00:32.964Z
     updated_at: 2026-12-15T02:00:32.964Z
+    version: 1
+application.applicationfunction.create-link-reader:
+  id: 609b29ef-8851-4da3-b78c-bdebcf6b994d
+  path: application.applicationfunction.create-link-reader
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: createLinkReader
+  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure, and what a test case refers to or calls through a factory's result."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: createLinkReader
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
     version: 1
 application.applicationfunction.create-open-router-model:
   id: f0e0368d-8dd4-4f64-a532-a07b5339fed4
@@ -29855,6 +29894,23 @@ application.applicationfunction.read-declared-models:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
+application.applicationfunction.read-difference-at-base:
+  id: 305c014b-15e3-40ab-9f39-9bd1b7031c5c
+  path: application.applicationfunction.read-difference-at-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readDifferenceAtBase
+  description: "The comparison one codebase_verify call with since makes: whether the difference a drift entry reports (in_graph_only, in_model_only, relationships.in_graph_only) was there at the range's merge base: absent, present or unknown. Reads the base's files and model, never an index of the base; what those two readings can't settle it says is unknown."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: readDifferenceAtBase
+  metadata:
+    created_at: 2026-12-28T21:38:36.714Z
+    updated_at: 2026-12-28T22:12:17.013Z
+    version: 1
 application.applicationfunction.read-entries:
   id: d75f6caf-2049-4e7f-9d2a-51761f7023cb
   path: application.applicationfunction.read-entries
@@ -30537,7 +30593,7 @@ application.applicationfunction.read-symbol-in-file:
   type: applicationfunction
   layer_id: application
   name: readSymbolInFile
-  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except that in JavaScript and TypeScript, where the two are not told apart for sure, a name only in what reads as a comment is said to be so, not lacking. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. Only a read or gone file is evidence of absence."
+  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except a JavaScript type's doc comment (@typedef, @callback), which declares types there. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. Only a read or gone file is evidence of absence."
   source_reference:
     provenance: manual
     locations:
@@ -30545,8 +30601,8 @@ application.applicationfunction.read-symbol-in-file:
         symbol: readSymbolInFile
   metadata:
     created_at: 2026-12-28T18:11:01.216Z
-    updated_at: 2026-12-28T18:11:01.216Z
-    version: 1
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 2
 application.applicationfunction.read-tier1file:
   id: d0ca7edd-0f90-4a30-9194-0a5cbcc218bd
   path: application.applicationfunction.read-tier1file
@@ -35302,7 +35358,7 @@ application.applicationfunction.scope-verify-list:
   type: applicationfunction
   layer_id: application
   name: scopeVerifyList
-  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531); compact lists only the in-range entries and counts the rest. Decides nothing."
+  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. Decides nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -35310,8 +35366,8 @@ application.applicationfunction.scope-verify-list:
         symbol: VerifyScope.list
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-23T16:58:58.902Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.664Z
+    version: 2
 application.applicationfunction.scoped-replacements:
   id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
   path: application.applicationfunction.scoped-replacements
@@ -42868,7 +42924,7 @@ application.applicationfunction.verify-scope-blocks:
   type: applicationfunction
   layer_id: application
   name: verifyScopeBlocks
-  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, outside it or left out by files, with the call that reads the rest."
+  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them."
   source_reference:
     provenance: manual
     locations:
@@ -42876,8 +42932,8 @@ application.applicationfunction.verify-scope-blocks:
         symbol: verifyScopeBlocks
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-23T16:58:58.902Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.664Z
+    version: 2
 application.applicationfunction.verify-scope-files-of-id:
   id: 85c14bdc-889a-4076-8d9c-bf00264b11b5
   path: application.applicationfunction.verify-scope-files-of-id
@@ -44228,7 +44284,7 @@ application.applicationfunction.without-comments:
   type: applicationfunction
   layer_id: application
   name: withoutComments
-  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. A JavaScript regex literal is kept where what comes before it shows it is one, and so is a `/*` nothing closes.'
+  description: 'The text with its comments blanked (same length, line breaks kept), so a name in a comment (`// see register("x")`, `/* name: "x" *\/`, `# name="x"`) is never read as code. In JavaScript and TypeScript the comments are the ones the TypeScript parser finds, so JSX text and regex literals that look like one are kept; other languages are scanned by character.'
   source_reference:
     provenance: extracted
     locations:
@@ -44236,8 +44292,8 @@ application.applicationfunction.without-comments:
         symbol: withoutComments
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-12-28T20:43:55.694Z
-    version: 2
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 3
 application.applicationfunction.without-merge-rule-writes:
   id: 9c03238a-acf3-47de-9913-94497e9008ce
   path: application.applicationfunction.without-merge-rule-writes

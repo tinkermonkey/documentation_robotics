@@ -9510,6 +9510,71 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.built-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.factory-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.missing-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.unverifiable-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.schemadefinition.call-path-finder
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.apply-project-rules
   target: data-model.objectschema.applied-rules
   predicate: accesses
@@ -18933,6 +18998,40 @@
 - source: application.applicationfunction.create-export-manager
   target: application.applicationservice.model-export-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.factory-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.test-case-reading
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.unnamed-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.create-open-router-model
@@ -36631,6 +36730,96 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.at-base-mark
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.difference-at-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.difference-at-base-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.matchable-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: data-model.objectschema.model-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.call-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.manifest-lists
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.model-side-at-ref
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.route-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.route-keys-with-prefixes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.router-prefixes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationfunction.without-comments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-difference-at-base
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.read-entries
   target: data-model.objectschema.experiment-entry
   predicate: accesses
@@ -41865,6 +42054,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scope-verify-list
+  target: application.applicationfunction.read-difference-at-base
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.scope-verify-list
   target: application.applicationservice.create-codebase-verify-handler
@@ -49287,6 +49481,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.apply-link-evidence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.as-built-share
   predicate: depends-on
   layer: application
@@ -54272,6 +54471,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.difference-at-base
+  target: data-model.objectschema.at-base-mark
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.difference-at-base-input
+  target: data-model.objectschema.code-changes-result
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.dr-bot-session-key
   target: data-model.objectschema.checkout-ref
   predicate: references
@@ -54402,6 +54611,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.layer-verify-entry
+  target: data-model.objectschema.at-base-mark
+  predicate: specializes
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.layer-verify-relationship
+  target: data-model.objectschema.at-base-mark
+  predicate: specializes
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.mapped-sequence
   target: data-model.objectschema.mapped-interaction
   predicate: references
@@ -54526,6 +54745,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.test-case-reading
+  target: data-model.objectschema.factory-call
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.verdicts-file
   target: data-model.objectschema.judge-verdict
   predicate: references
@@ -54533,6 +54757,11 @@
   category: structural
 - source: data-model.objectschema.verify-scope
   target: data-model.objectschema.verify-scope-options
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.verify-scope-options
+  target: data-model.objectschema.difference-at-base
   predicate: references
   layer: data-model
   category: structural
@@ -60164,6 +60393,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-renamed-file-with-the-same-text-does-not-make-what-its-path-gives-present
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-staged-update-2238-does-not-fold-an-update-a8a93056
   target: application.applicationfunction.fold-into-staged-update
   predicate: tests
@@ -60830,7 +61065,19 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-java-script-name-that-is-only-in-b17ea928
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-blanks-every-java-script-and-type-script-comment-and-b1d3abc9
+  target: application.applicationfunction.without-comments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-calls-absent-a-name-that-is-only-in-a-comment-in-java-98b945e7
+  target: application.applicationfunction.read-symbol-in-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-does-not-call-absent-a-type-a-java-script-file-declares-9aaf49b2
   target: application.applicationfunction.read-symbol-in-file
   predicate: tests
   layer: testing
@@ -60866,6 +61113,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-keeps-code-after-jsx-text-or-a-regex-literal-that-reads-67f91681
+  target: application.applicationfunction.without-comments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-leaves-a-link-from-or-to-it-not-checked-never-no-path
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
@@ -60892,6 +61145,12 @@
   category: structural
 - source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-still-reads-no-path-between-two-symbols-the-graph-holds
   target: application.applicationfunction.plan-from-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-code-graph-does-not-hold-2371-strips-the-comments-of-a-file-nested-deeper-than-the-3cf77d1b
+  target: application.applicationfunction.without-comments
   predicate: tests
   layer: testing
   targetLayer: application
@@ -61108,6 +61367,66 @@
   category: structural
 - source: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
+  target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
@@ -61546,6 +61865,72 @@
   category: structural
 - source: testing.testcasesketch.against-the-code-graph-carries-interpret-found-or-not
   target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -80720,7 +81105,61 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-ad3f9391
+- source: testing.testcasesketch.codebase-verify-since-marks-what-the-range-touched-2531-marks-the-in-range-entries-and-lists-them-038324f1
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-link-a-new-test-case-7cbfa4e9
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-model-element-naming-68be43ab
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-removed-while-96ccbbbb
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-a-route-that-moved-from-825e2c68
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-element-the-range-8044426a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-266bc32a
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-an-old-route-in-a-8a7ebede
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-stays-inside-the-size-dafdae03
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-since-says-whether-a-difference-was-there-at-the-base-2315-with-no-model-at-the-d6d9ee62
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -116390,6 +116829,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-model-change-that-leaves-the-code-as-it-was-is-not-d38c8583
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-removed-route-the-reading-cant-follow-is-not-called-f1b2e3e1
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-route-whose-path-a-changed-file-holds-is-not-called-cde98579
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-a-test-case-named-as-a-suite-was-is-not-called-present
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-an-element-that-gains-its-first-location-is-absent-it-was-9fdca46d
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process
   target: application.applicationfunction.serving-mode
   predicate: tests
@@ -116410,6 +116885,24 @@
   category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-unknown-with-the-reason-for-all-of-eaf7feb0
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-says-why-when-one-file-cant-be-read-and-54cb7813
+  target: application.applicationfunction.read-difference-at-base
   predicate: tests
   layer: testing
   targetLayer: application

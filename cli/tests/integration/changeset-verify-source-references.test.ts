@@ -687,7 +687,7 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     const afterFix = await verify();
     expect(afterFix.notes[0]).toContain(`was read at ${built.slice(0, 7)} since main`);
     expect(afterFix.notes[0]).toContain(`the branch is now at ${fixed.slice(0, 7)}`);
-    expect(afterFix.notes[0]).toContain("run codebase_extract again");
+    expect(afterFix.notes[0]).toContain('run codebase_extract again with changeset: "reword-as-built", since: "main", plan: "reword"');
     expect(afterFix.descriptionOnly).toBeDefined();
 
     // Rebased over a newer main: the base moved too, and the note names both.

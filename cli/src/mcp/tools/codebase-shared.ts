@@ -5,6 +5,7 @@
  * by project_status).
  */
 
+import type { ModelSide } from "../../core/model-merge.js";
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
@@ -70,6 +71,8 @@ export interface CodebaseToolDeps {
   indexIgnored?: (codebaseRoot: string, files: readonly string[]) => ReadonlySet<string> | Promise<ReadonlySet<string>>;
   /** Files a git range changed, for codebase_extract's `since` (defaults to git). */
   codeChanges?: (codebaseRoot: string, since: string) => Promise<CodeChangesResult>;
+  /** The model as a commit holds it, for what codebase_verify's `since` says was there at the base (defaults to git). */
+  modelAtBase?: (projectRoot: string, ref: string) => Promise<ModelSide>;
   /** The codebase's files and their text, for the store-candidate reader (defaults to git's file list and `fs`). */
   codebaseFiles?: (codebaseRoot: string) => StoreSources & { error?: string };
   /** The commit a ref names, to tell whether `since` is the model's reconciled commit (defaults to git). */
