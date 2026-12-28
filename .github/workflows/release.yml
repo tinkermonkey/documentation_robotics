@@ -140,7 +140,9 @@ jobs:
             exit 1
           fi
           SHA256=$(sha256sum "$RUNNER_TEMP/package/$PACK_FILE" | cut -d' ' -f1)
-          echo "Packed tarball: $PACK_FILE (sha256 $SHA256)"
+          # npm reports the sha1 (`npm view <package>@<version> dist.shasum`): logged to compare.
+          SHASUM=$(sha1sum "$RUNNER_TEMP/package/$PACK_FILE" | cut -d' ' -f1)
+          echo "Packed tarball: $PACK_FILE (sha256 $SHA256, shasum $SHASUM)"
           echo "tarball=$PACK_FILE" >> "$GITHUB_OUTPUT"
           echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
 

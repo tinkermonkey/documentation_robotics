@@ -76,7 +76,8 @@ sha256 differs from the one the gate recorded, publishes that file with
 (`npm publish <tarball> --provenance`; npm takes a
 [tarball as the package to publish](https://docs.npmjs.com/cli/v11/commands/npm-publish)), and
 attaches the files of its `dist/` to the GitHub release. The `shasum` that
-`npm view @documentation-robotics/cli dist.shasum` reports is therefore that of the tested file.
+`npm view @documentation-robotics/cli dist.shasum` reports is therefore that of the tested file, which
+the gate's log prints.
 
 ## After a Release
 
