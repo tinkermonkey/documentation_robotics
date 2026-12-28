@@ -1267,6 +1267,17 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       strongSpellings(s).map((sp) => () => pick(elementsOf(index.matcher.bySymbol(file, sp)), undefined, sole && sp === own))
     );
   }
+  // A card the agent said is an element the model has (decide with element): that element's, unless another already names it.
+  for (const s of symbols) {
+    const named = s.tier0?.kind === "decide" && isCardDecision(s.tier0) ? s.tier0.element : undefined;
+    const element = named && index.byId.get(named.id);
+    if (!element || element.status === "deleted" || matchOf.has(s)) continue;
+    matchOf.set(s, element);
+    ambiguousWith.delete(s);
+    if (!claimed.has(element.id)) claimed.set(element.id, null);
+  }
+  // The agent named the element and the model has none under that id: the card is staged as that one, not taken for an element it is like.
+  const namedElement = (s: ExtractedSymbol) => s.tier0?.kind === "decide" && isCardDecision(s.tier0) && s.tier0.element !== undefined;
   // The element each merge key's symbols matched by their own location, for the same name declared
   // in a file the element doesn't name yet.
   const matchedByKey = new Map<string, GraphElement>();
@@ -1277,6 +1288,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   for (const s of symbols) {
     if (matchOf.has(s) || s.card.label === TEST_SUITE_LABEL) continue;
     const { card } = s;
+    if (namedElement(s)) continue;
     // A suggested type also finds an element of that type and id (matching reads the model, it stages nothing).
     const tier0 = s.tier0?.kind === "decide" ? s.tier0 : null;
     const file = card.file_path;
@@ -1326,7 +1338,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const bySymbolName = new Map(symbols.map((x) => [x.qualifiedName, x]));
   for (const s of symbols) {
     const route = parseRouteName(s.card.name);
-    if (!route || matchOf.has(s) || !s.handlerQualifiedName) continue;
+    if (!route || matchOf.has(s) || !s.handlerQualifiedName || namedElement(s)) continue;
     const owner = matchOf.get(bySymbolName.get(s.handlerQualifiedName)!);
     if (!owner || owner.layer !== "api" || owner.type !== "operation") continue;
     const method = owner.attributes?.http_method;
@@ -1432,12 +1444,19 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         leaveOut(s, [decided.layer], `its element is ${match.id} and ${decided.rule} gives ${decided.layer}.${decided.type}, in a layer this run does not cover`);
         continue;
       }
-      if (untouchedTest(s) && !movedHere) {
+      const card = tier0?.kind === "decide" && isCardDecision(tier0) ? tier0 : null;
+      if (untouchedTest(s) && !movedHere && !card?.element) {
         plan.unchanged++;
         continue;
       }
-      const fields = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
-      if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
+      const changed = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
+      // One more location of an element that names code already: what that code says about the element stands.
+      const fields = card?.element && codeLocations(match).length ? { ...("source_reference" in changed ? { source_reference: changed.source_reference } : {}) } : changed;
+      if (card?.description) {
+        // The agent's words, not the docstring's: they are theirs from now on, so no later run replaces them.
+        if (card.description !== match.description) fields.description = card.description;
+        else delete fields.description;
+      } else if (staged && typeof fields.description === "string") plan.descriptions[match.id] = fields.description;
       const earlier = updates.find((u) => u.id === match.id);
       if (earlier && Object.keys(fields).length) mergeUpdate(earlier, fields);
       else if (Object.keys(fields).length) updates.push({ id: match.id, layer: match.layer, fields, symbol: s });
@@ -1555,8 +1574,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       leaveOut(s, [tier0.layer], `${tier0.rule} decides ${tier0.layer}.${tier0.type}, in a layer this run does not cover`);
       continue;
     }
-    // A test case of a changed file that the range didn't change: not this range's to stage.
-    if (untouchedTest(s)) {
+    // A test case of a changed file that the range didn't change: not this range's to stage, unless the agent named its element.
+    if (untouchedTest(s) && !tier0.element) {
       tally("untouched");
       continue;
     }
@@ -1603,7 +1622,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       }
     }
     // An infrastructure symbol another symbol of the same name already added: one more location.
-    const mergeAs = mergeKey(s);
+    // So are two symbols the agent said are one element of the plan.
+    const mergeAs = tier0.element ? `element:${tier0.element.id}` : mergeKey(s);
     const mergedInto = mergeAs ? mergedAdds.get(mergeAs) : undefined;
     if (mergedInto) {
       if (file && !mergedInto.sourceReference?.locations?.some((l) => l.file === file && l.symbol === symbol)) {
@@ -1613,17 +1633,23 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
         };
       }
       plan.elementOf.set(s.qualifiedName, mergedInto.id);
+      if (tier0.element) {
+        ruleDecided(tier0.rule).staged.push(mergedInto.id);
+        if (tier0.description && !mergedInto.description) mergedInto.description = tier0.description;
+      }
       tally(isAgentDecision(tier0) ? "ruleStaged" : "suggested");
       continue;
     }
     const { facts, defaults, defaulted } = deriveAttributes(tier0.layer, tier0.type, s, siblingsOf(env, s));
     // The name a decide item on this card gave the element (#1867), else the one the code gives.
     const base = tier0.name?.trim() || baseNameOf(s);
-    const name = uniqueName(base, s, tier0.layer, tier0.type, taken);
-    const id = extractedElementId(tier0.layer, tier0.type, name);
+    // An element of the plan keeps the id and the name it has there.
+    const name = tier0.element?.name ?? uniqueName(base, s, tier0.layer, tier0.type, taken);
+    const id = tier0.element?.id ?? extractedElementId(tier0.layer, tier0.type, name);
     taken.add(id);
-    const description = describeDocstring(card.docstring);
-    if (description) plan.descriptions[id] = description;
+    const fromDocstring = tier0.description ? undefined : describeDocstring(card.docstring);
+    if (fromDocstring) plan.descriptions[id] = fromDocstring;
+    const description = tier0.description ?? fromDocstring;
     const add: PlannedElement = {
       id,
       layer: tier0.layer,

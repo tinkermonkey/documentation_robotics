@@ -1,0 +1,8 @@
+id: changeset-1798493286901-1lvpmeavq
+name: decisions-work-from-a-saved-run-landed-87f76a2b
+description: 'Landed from the plan "decisions-work-from-a-saved-run": 122 element ids. 122 element(s) and 241 link(s); the plan keeps the other 71 staged change(s).'
+created: 2026-12-28T21:28:06.971Z
+modified: 2026-12-28T21:28:26.820Z
+status: committed
+baseSnapshot: v2:sha256:f2c0cafe5aed3680c35b50419368b8be208a62bdf551020c4c201d45eb407a92
+purpose: plan

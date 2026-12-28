@@ -993,6 +993,25 @@ data-model.objectschema.api-verify-context:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.applied-decisions:
+  id: 4b8ccabe-030a-404b-ab25-e5b4de03f6fb
+  path: data-model.objectschema.applied-decisions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AppliedDecisions
+  description: "The decisions of a call applied to a run's symbols, ready to plan: the outcomes, the cards each rule covers and the rules held for confirm."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-apply.ts
+        symbol: AppliedDecisions
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 data-model.objectschema.applied-rules:
   id: 54810b4b-9b0a-4bdd-bc05-f6b6ccc35849
   path: data-model.objectschema.applied-rules
@@ -1000,7 +1019,7 @@ data-model.objectschema.applied-rules:
   type: objectschema
   layer_id: data-model
   name: AppliedRules
-  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch, and symbols an item of the call covers whose file changed since the saved run, which wait (#2670)."
+  description: "What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch, and symbols an item of the call covers whose file changed since the saved run, which wait (#2670). It also gives, for each card, the decision that won or the ones that left it open, and every card a rule matched and did not decide, with why (#2660)."
   attributes:
     type: object
   source_reference:
@@ -1010,8 +1029,8 @@ data-model.objectschema.applied-rules:
         symbol: AppliedRules
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-12-28T18:30:44.134Z
-    version: 2
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 3
 data-model.objectschema.apply-migrations-result:
   id: d861e00c-0194-4036-af79-d0b0ae7efd0c
   path: data-model.objectschema.apply-migrations-result
@@ -5309,12 +5328,12 @@ data-model.objectschema.codebase-extract-relationship-ref:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: RelationshipRef
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.codebase-index-args:
   id: 125e6737-54b8-4567-90ab-57a6516817e2
   path: data-model.objectschema.codebase-index-args
@@ -7082,7 +7101,7 @@ data-model.objectschema.decide-item:
   type: objectschema
   layer_id: data-model
   name: DecideItem
-  description: "One decision sent to codebase_extract: where or card, as, reason, and keep to record it as a project rule."
+  description: "One decision sent to codebase_extract: where or card, as, reason, and keep to record it as a project rule. With card: a description, and the element the card is, one of the plan's or the model's (as may then be left out) (#2660)."
   attributes:
     type: object
   source_reference:
@@ -7092,8 +7111,8 @@ data-model.objectschema.decide-item:
         symbol: DecideItem
   metadata:
     created_at: 2026-11-20T16:56:25.767Z
-    updated_at: 2026-11-20T16:56:25.767Z
-    version: 1
+    updated_at: 2026-12-28T21:28:18.936Z
+    version: 2
 data-model.objectschema.decide-result:
   id: 81189c38-8908-4ffd-98d1-781cc1331c78
   path: data-model.objectschema.decide-result
@@ -7101,7 +7120,7 @@ data-model.objectschema.decide-result:
   type: objectschema
   layer_id: data-model
   name: DecideResult
-  description: "How one decide item fared (the batch result shape of batch-result.ts), waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
+  description: "How one decide item fared (the batch result shape of batch-result.ts): matched, decided, and skipped with the reasons, or held (#2660), or waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
   attributes:
     type: object
   source_reference:
@@ -7111,8 +7130,8 @@ data-model.objectschema.decide-result:
         symbol: DecideResult
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-12-28T18:30:44.124Z
-    version: 2
+    updated_at: 2026-12-28T21:28:18.941Z
+    version: 3
 data-model.objectschema.decision:
   id: a53bb7c4-3ef2-48e3-ba60-1e1a8fd11fe6
   path: data-model.objectschema.decision
@@ -7149,6 +7168,25 @@ data-model.objectschema.decision-backend-ref:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.decision-card:
+  id: 06bf6332-6b90-4e0f-a4bf-17360aae30f6
+  path: data-model.objectschema.decision-card
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DecisionCard
+  description: "What resolving a card's decision needs to know of it: what a rule matches on, its suggestion, whether the range changed it and whether it is decided by name."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: DecisionCard
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
     version: 1
 data-model.objectschema.decision-model:
   id: c53ffee9-22dd-4c65-bc22-e5eba8a12421
@@ -7260,6 +7298,25 @@ data-model.objectschema.decision-ref:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
     version: 1
+data-model.objectschema.decision-target:
+  id: 3028f6f6-b093-4980-8e66-afd65d442a91
+  path: data-model.objectschema.decision-target
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DecisionTarget
+  description: "An element a decide item can name: its id, name, type and source locations."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-target.ts
+        symbol: DecisionTarget
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 data-model.objectschema.decisions-file:
   id: 99db0f5c-4850-4158-ae96-435c22408095
   path: data-model.objectschema.decisions-file
@@ -7272,12 +7329,12 @@ data-model.objectschema.decisions-file:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: DecisionsFile
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.declared-spec-gap:
   id: f5a6822e-7e09-4f4e-a2f8-c4d8c55bb5f8
   path: data-model.objectschema.declared-spec-gap
@@ -15683,12 +15740,12 @@ data-model.objectschema.not-element-decision:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: NotElementDecision
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.not-indexed-entry:
   id: fd9d58fa-db92-4caf-992d-d8b8fdd7ef2e
   path: data-model.objectschema.not-indexed-entry
@@ -15721,12 +15778,12 @@ data-model.objectschema.not-relationship-decision:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: NotRelationshipDecision
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.observability-verdict:
   id: beaea83b-1b99-492e-b91d-73455663919b
   path: data-model.objectschema.observability-verdict
@@ -18233,7 +18290,7 @@ data-model.objectschema.recorded-rejection:
   type: objectschema
   layer_id: data-model
   name: RecordedRejection
-  description: "One recorded reason a symbol has no card: the file and symbol, the reason, and the changeset that recorded the decision or the name of the rule."
+  description: "One recorded reason a symbol has no card: the file and symbol, the reason, and the changeset that recorded the decision or the name of the rule, with the kept rules that give the symbol a type, or may (rivals), which make the none rule not certain to have stopped it."
   attributes:
     type: object
   source_reference:
@@ -18243,8 +18300,8 @@ data-model.objectschema.recorded-rejection:
         symbol: RecordedRejection
   metadata:
     created_at: 2026-12-28T18:11:10.419Z
-    updated_at: 2026-12-28T18:11:10.419Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.047Z
+    version: 2
 data-model.objectschema.recorded-rejections:
   id: b5d96f33-37b0-438b-8046-a138ee2297ba
   path: data-model.objectschema.recorded-rejections
@@ -18518,12 +18575,12 @@ data-model.objectschema.reject-item:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: RejectItem
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.rejectable:
   id: ab3b6edf-27f0-4844-8de8-82d1b04a4744
   path: data-model.objectschema.rejectable
@@ -18537,12 +18594,12 @@ data-model.objectschema.rejectable:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
         symbol: Rejectable
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
-    updated_at: 2026-11-20T15:05:47.924Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.rejected-element:
   id: 262d211e-db32-429e-bf6c-eb1d8b0e1ddd
   path: data-model.objectschema.rejected-element
@@ -19573,6 +19630,38 @@ data-model.objectschema.resolved-checkout:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.resolved-decision:
+  id: 8c93273e-15b8-4627-81dd-154059d2fa79
+  path: data-model.objectschema.resolved-decision
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ResolvedDecision
+  description: "What resolveDecisions says of one card (#2660): the decision that won, or the ones that left it open, and the ones it beat."
+  attributes:
+    type: object
+    required:
+      - card
+    properties:
+      card:
+        type: string
+      wonBy:
+        type: string
+      held:
+        type: boolean
+      openBetween:
+        type: array
+      beat:
+        type: array
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: ResolvedDecision
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
 data-model.objectschema.resolved-element:
   id: e52d7e47-5dde-4c99-91f9-e618599e632c
   path: data-model.objectschema.resolved-element
@@ -19987,7 +20076,7 @@ data-model.objectschema.rule-report:
   type: objectschema
   layer_id: data-model
   name: RuleReport
-  description: "What a rule decided in a plan, as the response reports it, and where the rule lives: saved says whether it is in the project's rules file (rules-file) or applied only to this run (this-run), or would be written by the call that previews it (would-save) (#1940)."
+  description: "What a decision's rule did in a plan, as a report line: elements staged and updated, symbols it said are not elements, relationships it kept out, symbols the range left untouched and suggestions it overrode, with a sample. Every rule gets one, one that decided nothing included (with 0s). What it matched and did not decide is on its result (decideResultsOf, #2660)."
   attributes:
     type: object
   source_reference:
@@ -19997,8 +20086,8 @@ data-model.objectschema.rule-report:
         symbol: RuleReport
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.rule-subject:
   id: a29ca233-59ac-4b08-97d8-205181c656b1
   path: data-model.objectschema.rule-subject
@@ -21196,6 +21285,25 @@ data-model.objectschema.sketch-to-check:
     created_at: 2026-12-25T10:11:54.857Z
     updated_at: 2026-12-26T14:29:46.585Z
     version: 2
+data-model.objectschema.skip:
+  id: 7f6632b2-b162-4d6f-8efa-3283164be001
+  path: data-model.objectschema.skip
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Skip
+  description: One card a rule matched and did not decide, with why and the decisions that took or share it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: Skip
+  metadata:
+    created_at: 2026-12-28T20:09:17.043Z
+    updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
 data-model.objectschema.skipped:
   id: b052d6c1-cbd5-4bca-b6db-ccfb11e3a543
   path: data-model.objectschema.skipped
@@ -21213,6 +21321,41 @@ data-model.objectschema.skipped:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.skipped-cards:
+  id: 9edb714f-75ee-4feb-81c8-bce5604d2319
+  path: data-model.objectschema.skipped-cards
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SkippedCards
+  description: "Cards a decision matched and did not decide, by reason (#2660): decided by name, covered by a narrower group, shared with another group, the same decision by another item, nothing to take (no suggestion, a narrowing, or a label's default type the item did not ask for), attributes missing or refused, already an element, already recorded, in a layer the run does not cover, a route nothing handles, or a card that may be the same as another element. Each has its count, first symbols, the decisions that cover or share them and what to do next. Cards held, waiting for a changed file (#2670) or outside the range have their own counts on the result."
+  attributes:
+    type: object
+    required:
+      - reason
+      - count
+      - symbols
+      - next
+    properties:
+      reason:
+        type: string
+      count:
+        type: integer
+      symbols:
+        type: array
+      by:
+        type: array
+      next:
+        type: string
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: SkippedCards
+  metadata:
+    created_at: 2026-12-28T14:52:58.077Z
+    updated_at: 2026-12-28T14:52:58.077Z
     version: 1
 data-model.objectschema.skipped-layer:
   id: dc493faa-e153-4de7-b7a5-2bbe633c187a
@@ -21952,12 +22095,12 @@ data-model.objectschema.staged-by-symbol:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: StagedBySymbol
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-11-20T15:05:47.923Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.staged-change:
   id: 6fa64129-db57-49a2-920b-33b7053bbd91
   path: data-model.objectschema.staged-change
@@ -22772,12 +22915,12 @@ data-model.objectschema.stored-cards:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-28T18:30:44.123Z
-    version: 2
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 3
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
@@ -25938,12 +26081,12 @@ data-model.objectschema.waiting-decision:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/mcp/tools/codebase-extract.ts
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
         symbol: WaitingDecision
   metadata:
     created_at: 2026-12-28T14:52:58.077Z
-    updated_at: 2026-12-28T14:52:58.077Z
-    version: 1
+    updated_at: 2026-12-28T21:28:19.010Z
+    version: 2
 data-model.objectschema.weak-call-pair:
   id: 20c6dd78-6254-4a2b-b9b8-179ca3f02cb7
   path: data-model.objectschema.weak-call-pair

@@ -27,7 +27,7 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { codeChangesSince } from "../analyzers/code-changes.js";
-import { rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
+import { rejectionIsCertain, rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { withoutComments } from "./build-evidence.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
@@ -176,7 +176,7 @@ export async function classifyUnseenElements(
       return {
         kind: "rejected-card",
         reason:
-          `${rejectionStopped(rejection)} its card: ${rejectionText(rejection)}, so extraction staged nothing for it, whether or not the range changed it. ` +
+          `${rejectionStopped(rejection)} its card: ${rejectionText(rejection)}, ${rejectionIsCertain(rejection) ? "so" : "which may be why"} extraction staged nothing for it, whether or not the range changed it. ` +
           `Read the code: if it is this element, ${rejectionRemedy(rejection)}; if it is not an element, drop it from the plan`,
       };
     }

@@ -337,6 +337,38 @@ describe("a planned add whose card a recorded rejection stopped (#2684)", () => 
     expect(out.byId.get(B)!.reason).toContain("no-generated");
   });
 
+  it("only says 'may have' of a none rule when a kept rule that gives a type covers the symbol too, or may", async () => {
+    const none = "  - {name: wide, where: {files: \"gen/**\"}, as: none, reason: generated code}\n";
+    for (const [where, rivals] of [
+      ["{file: gen/b.ts}", ["typed"]],
+      ["{label: Function}", ["typed"]],
+      ["{files: \"gen/**\", visibility: exported}", ["typed"]],
+      ["{file: a.ts, label: Function}", undefined],
+    ] as const) {
+      const root = await repo();
+      await writeFile(join(root, "documentation-robotics/extraction-rules.yaml"), `version: 1\nrules:\n${none}  - {name: typed, where: ${where}, as: application.applicationfunction, reason: x}\n`);
+      const { rejectionOf } = await recordedRejections(root, []);
+      expect(rejectionOf("gen/b.ts", "made")?.rivals).toEqual(rivals ? [...rivals] : undefined);
+      const out = await classifyUnseenElements([planned(B, "gen/b.ts", "made")], { codebaseRoot: root, builtIds: new Set(), rejectionOf });
+      const reason = out.byId.get(B)!.reason;
+      expect(reason).toStartWith(rivals ? "a recorded rejection may have stopped its card" : "a recorded rejection stopped its card");
+      expect(reason.includes("'typed' may give it a type")).toBe(!!rivals);
+      expect(reason).toContain(rivals ? "model it with model_add" : "remove or narrow that rule");
+    }
+  });
+
+  it("counts a rule on a member's full name when the plan names the member alone", async () => {
+    const root = await repo();
+    await writeFile(
+      join(root, "documentation-robotics/extraction-rules.yaml"),
+      "version: 1\nrules:\n  - {name: wide, where: {files: \"gen/**\"}, as: none, reason: x}\n  - {name: typed, where: {symbol: '^Order\\.total$'}, as: application.applicationfunction, reason: x}\n"
+    );
+    const { rejectionOf } = await recordedRejections(root, []);
+    expect(rejectionOf("gen/b.ts", "Order.total")?.rivals).toEqual(["typed"]);
+    expect(rejectionOf("gen/b.ts", "total")?.rivals).toEqual(["typed"]);
+    expect(rejectionOf("gen/b.ts", "Order.other")?.rivals).toBeUndefined();
+  });
+
   it("does not excuse code that is gone", async () => {
     const root = await repo();
     await writeFile(join(root, "a.ts"), "export const other = 1;\n");
