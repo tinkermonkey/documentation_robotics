@@ -95,6 +95,48 @@ motivation.requirement.a-decision-about-tracked-files-is-the-users:
     created_at: 2026-11-20T18:10:01.964Z
     updated_at: 2026-11-20T18:10:01.964Z
     version: 1
+motivation.requirement.a-decision-on-a-changed-file-waits:
+  id: a8f7a662-745c-47f0-bb3b-0a5e61068faa
+  path: motivation.requirement.a-decision-on-a-changed-file-waits
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision on a changed file waits
+  description: "A decision on a card whose file changed since the saved run is not applied: it waits, and the answer names the file and the call that reads it. The other decisions of the call apply."
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2670. A group waits only for its cards in changed files, a link for a changed file at either end. Changed means the file's content is no longer what the run read, by a commit or an uncommitted edit: code changed and changed back doesn't wait. A file edited while the run read the code, or that its index was behind on, always waits, since which text the run read is not known. A rejected relationship doesn't wait, since it is a decision about the model's link."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
+motivation.requirement.a-decision-reads-no-code:
+  id: c3c68ab1-ec45-4429-9a1d-6070bee9824a
+  path: motivation.requirement.a-decision-reads-no-code
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A decision reads no code
+  description: "Once a run is saved, a decision, an accepted link, a reject and a preview are planned from it: no graph query and no source file is read to plan them. The one look at the checkout is whether a file changed: git's list, and the content of the files it names, compared with what the run read. A plain preview after a change, and a decision whose record names no saved run, read the code. Measured on DR's own model (#2670), a decision over a range takes 2 to 3 seconds instead of 18 to 24."
+  attributes:
+    requirementType: non-functional
+    priority: high
+    obligation: must
+    documentation: "#2670. Measured first, on DR's own model, and recorded on the issue: 2 to 3 seconds from a saved run against 18 to 24 for a range, 10 to 12 against 30 to 34 for the whole codebase. Asking git which files changed is not reading code. Verified by a test that plans a decision, an accepted link, a reject and a preview with an analyzer and a code reader that fail when called."
+  accepted_gaps:
+    - direction: outgoing
+      predicate: realizes
+      other_spec_node_id: motivation.principle
+      reason: It is about the time a decision takes, so it realizes the goal that the model stays as built. No principle here is about speed.
+      decided_by: agent
+      decided_at: 2026-12-28T14:55:48.470Z
+      changeset: changeset-1798469486803-l67rc437m
+  metadata:
+    created_at: 2026-12-28T14:52:58.072Z
+    updated_at: 2026-12-28T14:52:58.072Z
+    version: 1
 motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
   id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
   path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
@@ -176,6 +218,23 @@ motivation.requirement.a-long-lived-dr-process-never-writes-the-model-with-code-
   metadata:
     created_at: 2026-11-25T16:09:06.759Z
     updated_at: 2026-11-25T16:09:06.759Z
+    version: 1
+motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read:
+  id: 774ec8b0-a923-454c-a1f7-eccf445a60da
+  path: motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A merged run gives the cards of a full read
+  description: After a new commit a since run searches the graph for only the changed files, takes the other files' symbols from the saved run and plans the whole range again, and its cards are the ones a full read of the range gives. When that is in doubt, the whole range is read and the answer says why.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2670, on what #2565 made. Verified by comparing the merged run's cards with a full read's after commits that change, add, delete and rename files and that add a symbol an unchanged file's calls could resolve to."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
     version: 1
 motivation.requirement.a-migration-records-what-it-drops:
   id: ee6ddf29-29f2-492c-93c5-db3723f4aacc
