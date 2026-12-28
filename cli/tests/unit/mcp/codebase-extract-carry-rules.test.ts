@@ -36,6 +36,15 @@ describe("goneStagedItems", () => {
     expect(judge("unread")).toBe("kept");
     expect(judge("outside")).toBe("check");
     expect(judge("outside", false, true)).toBe("kept");
+    expect(judge("empty")).toBe("gone");
+    expect(judge("empty", false, true)).toBe("check");
+  });
+
+  it("never says a route or a variable is gone from a file the index has nothing of", () => {
+    for (const label of ["Route", "EnvVar"]) {
+      const found = goneStagedItems([st("GET /owners/{id}", "x", { label })], { fileState: () => "empty", inGraph: () => false, inText: () => false });
+      expect([found.gone.length, found.toCheck.length]).toEqual([0, 1]);
+    }
   });
 });
 
@@ -84,7 +93,7 @@ describe("carryDecisions", () => {
 describe("carriedLinks", () => {
   it("keeps the links of an element that only lost a location", () => {
     const at = (id: string, kept?: true) => ({ id, file: "a.ts", symbol: id, by: "none", links: [], ...(kept ? { kept } : {}) });
-    const done = { dropped: [], renamed: [], replaced: [at("x.kept", true), at("x.gone")] };
+    const done = { dropped: [], renamed: [], confirmed: [], replaced: [at("x.kept", true), at("x.gone")] };
     expect(carriedLinks(["x.kept::uses::y", "x.gone::uses::y"], done)).toEqual(["x.kept::uses::y"]);
   });
 });

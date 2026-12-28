@@ -3,7 +3,7 @@
  * replaces the active plan (#2472), leaves no empty record (#2284), and calls sent together all count (#2692). In a real git repository.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
 import { execFile, execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -57,12 +57,13 @@ const code = async (file: string, text: string) => {
 };
 const node = (name: string) => project.nodes.find((n) => n.name === name)! as any;
 /** Writes each file as its symbols' sources, commits and indexes: a build's next commit. */
-async function commitCode(message = "next"): Promise<void> {
+async function commitCode(message = "next", also: Record<string, string> = {}): Promise<void> {
   for (const f of new Set([...FILES, ...project.nodes.map((n) => n.file_path).filter(Boolean)])) {
     const held = project.nodes.filter((n) => n.file_path === f);
     if (held.length) await code(f, `// ${f}\n${held.map((n) => (n as any).source).join("\n")}\n`);
     else await rm(join(root, f), { force: true });
   }
+  for (const [f, text] of Object.entries(also)) await code(f, text);
   git("add", "-A");
   git("commit", "-qm", message, "--allow-empty");
   await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 9, edge_count: 2 } as any, root, "cbm");
@@ -192,8 +193,12 @@ describe("decisions through later runs (#2454)", () => {
     expect(cardOf(await run({ view: {} }), "Owner").checkAgain.decided).toBe(SCHEMA);
 
     // Decided the same: the element is kept. Decided as something else: it is staged.
+    // One that can't be staged leaves the "none" a check-again card, in a view too.
+    await run({ decide: [{ card: "Helpers.format", as: "security.threat", reason: "a threat" }] });
+    expect(cardOf(await run({ since: undefined, view: {} }), "Helpers.format").checkAgain.decided).toBe("none");
     const same = await run({ decide: [ENTITY, { card: "Helpers.format", as: "application.applicationfunction", reason: "a function now" }] });
     expect(same.carried?.checkAgain).toBeUndefined();
+    expect(same.decide.counts).toEqual({ applied: 2 });
     expect(await stagedIds(first.changeset.id)).toEqual(expect.arrayContaining([SCHEMA, "application.applicationfunction.helpers-format"]));
     const settled = await run();
     expect(settled.carried).toBeUndefined();
@@ -427,6 +432,39 @@ describe("staged items whose symbol is gone or renamed (#2454)", () => {
     expect((await record(first.changeset.id)).leaving).toBeUndefined();
   }, SLOW);
 
+  it("leaves the record as it was when the changeset can't be written", async () => {
+    const first = await run({ decide: [ENTITY, NONE] });
+    node("Owner").source += "\n// more";
+    await commitCode();
+    await run();
+    const before = await record(first.changeset.id);
+    const stage = spyOn(StagingAreaManager.prototype, "stageMany").mockImplementationOnce(async () => {
+      throw new Error("disk full");
+    });
+    await expect(run({ decide: [{ ...ENTITY, as: "none" }] })).rejects.toThrow("disk full");
+    stage.mockRestore();
+    expect(await record(first.changeset.id)).toEqual(before);
+    expect(cardOf(await run(), "Owner").checkAgain.decided).toBe(SCHEMA);
+  }, SLOW);
+
+  it("a followed rename is kept when the run is cut off before its record", async () => {
+    const first = await run({ decide: DECIDED });
+    rename("testShowOwner", "testShowsOwner");
+    await commitCode();
+    const stageMany = StagingAreaManager.prototype.stageMany;
+    let cut: any;
+    const stage = spyOn(StagingAreaManager.prototype, "stageMany").mockImplementationOnce(async function (this: StagingAreaManager, ...args: any[]) {
+      await (stageMany as any).apply(this, args);
+      cut = await record(first.changeset.id);
+    });
+    await run();
+    stage.mockRestore();
+    await writeFile(join(root, ".dr", "analyzers", "extract", `${first.changeset.id}.json`), JSON.stringify(cut));
+    node("testShowsOwner").source += "\n// more";
+    await commitCode();
+    expect(cardOf(await run(), "OwnerTests.testShowsOwner").checkAgain.decided).toBe("testing.testcasesketch.owner-tests-test-shows-owner");
+  }, SLOW);
+
   it("a view says so when the agent unstaged a check-again card's element", async () => {
     const first = await run({ decide: [ENTITY] });
     node("Owner").source += "\n// more";
@@ -436,6 +474,7 @@ describe("staged items whose symbol is gone or renamed (#2454)", () => {
     const card = cardOf(await run({ since: undefined, view: {} }), "Owner");
     expect(card.checkAgain).toBeUndefined();
     expect(card.reason).toContain("you unstaged it");
+    expect(cardOf(await run(), "Owner")).toBeUndefined();
   }, SLOW);
 
   it("a renamed test's sketch follows the test", async () => {
@@ -493,6 +532,17 @@ describe("staged items whose symbol is gone or renamed (#2454)", () => {
     expect(await stagedIds(first.changeset.id)).not.toContain(SKETCH);
     expect(cardOf(again, "OwnerTests.testOne")).toBeDefined();
     expect(cardOf(again, "OwnerTests.testTwo")).toBeDefined();
+  }, SLOW);
+
+  it("keeps an element whose file .cbmignore now leaves out of the index", async () => {
+    const first = await run({ decide: DECIDED });
+    project.nodes = project.nodes.filter((n) => n !== node("Owner"));
+    const file = (await record(first.changeset.id)).staged.find((s: any) => s.id === SCHEMA).file;
+    await writeFile(join(root, ".cbmignore"), `${file}\n`);
+    await commitCode("next", { [file]: "// nothing by that name\n" });
+    const again = await run();
+    expect(again.carried?.dropped).toBeUndefined();
+    expect(await stagedIds(first.changeset.id)).toContain(SCHEMA);
   }, SLOW);
 
   it("drops an element whose file is deleted, and offers the symbol again when it comes back", async () => {

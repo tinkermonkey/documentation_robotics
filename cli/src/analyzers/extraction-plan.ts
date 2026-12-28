@@ -1754,13 +1754,16 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const candidates = (extraction.decisionCandidates ?? []).filter((c) => !NOT_PROJECT_RECORD.test(c.file));
   if (candidates.length) plan.decisionCandidates = candidates;
   if (options.checkAgain?.size) {
-    plan.undecided = plan.undecided.map((card) => {
-      const again = options.checkAgain!.get(decisionKey(card.file, card.symbol));
-      return again ? { ...card, checkAgain: again, reason: `${checkAgainNote(again)} ${card.reason}` } : card;
-    });
+    plan.undecided = plan.undecided.map((card) => asCheckAgain(card, options.checkAgain!));
   }
   plan.undecided = sortCards(plan.undecided);
   return plan;
+}
+
+/** A card with what was decided for its symbol before the code changed, when it was. */
+export function asCheckAgain(card: UndecidedCard, checkAgain: ReadonlyMap<string, CheckAgain>): UndecidedCard {
+  const again = checkAgain.get(decisionKey(card.file, card.symbol));
+  return again ? { ...card, checkAgain: again, reason: `${checkAgainNote(again)} ${card.reason}` } : card;
 }
 
 /** What a check-again card says first: what was decided, and what a new decision does. */

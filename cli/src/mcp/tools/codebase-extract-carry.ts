@@ -23,8 +23,8 @@ import type { NotElementDecision, StagedBySymbol } from "./codebase-extract-reco
 /** Items of a list the answer names; the rest are counted. */
 const LISTED = 20;
 
-/** What a run knows of a file: its symbols were `read`, it is `missing` from disk, `outside` the run's range, or `unread` (the index is behind on it). */
-export type FileState = "read" | "missing" | "outside" | "unread";
+/** What a run knows of a file: its symbols were `read`, it is `missing` from disk, `outside` the run's range, or `unread` (the index is behind on it). `empty`: read, with no symbol in it. */
+export type FileState = "read" | "empty" | "missing" | "outside" | "unread";
 
 export interface CarryInput {
   /** What extraction staged into this changeset and is still staged ({@link StagedBySymbol}). */
@@ -188,7 +188,8 @@ export function goneStagedItems(
     if (state === "unread" || (state === "read" && input.inGraph(file, st.symbol))) continue;
     if (state === "outside") {
       if (!input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the file is no longer among the range's changes, and no longer has its name" });
-    } else if (state === "read" && input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the index has no such symbol in the file, and the file still has its name" });
+    } else if (state === "empty" && (st.label === "Route" || st.label === "EnvVar")) toCheck.push({ staged: st, why: "the index has no symbol in the file, and the code may not spell the name out" });
+    else if (state !== "missing" && input.inText(file, st.symbol)) toCheck.push({ staged: st, why: "the index has no such symbol in the file, and the file still has its name" });
     else gone.push(st);
   }
   return { gone, toCheck };
@@ -220,13 +221,15 @@ export function renamedStagedItems(missing: readonly StagedBySymbol[], fresh: re
 export interface CarriedEdits {
   dropped: Array<StagedRef & { links: number; kept?: true }>;
   renamed: Array<{ from: StagedRef; to: StagedRef }>;
+  /** Elements this call's decisions say again, with the rule or card decision (as the plan's `byRule` names it). */
+  confirmed: Array<{ id: string; rule: string }>;
   /** Elements a new decision of this call replaces, with the staged links that went with them. */
   replaced: Array<StagedRef & { by: string; links: string[]; kept?: true }>;
 }
 
 /** Applies what {@link carryDecisions} found gone or renamed to the changeset's staged items, and answers with the record entries left. */
 export function editCarried(carried: CarriedDecisions, staged: readonly StagedBySymbol[], edits: StagedEdits, graph: ChangesetGraph): { staged: StagedBySymbol[]; done: CarriedEdits } {
-  const done: CarriedEdits = { dropped: [], renamed: [], replaced: [] };
+  const done: CarriedEdits = { dropped: [], renamed: [], confirmed: [], replaced: [] };
   const left = new Map(staged.map((st) => [st, st] as const));
   const ref = (st: StagedBySymbol): StagedRef => ({ id: st.id, file: st.file, symbol: st.symbol });
   const drop = (st: StagedBySymbol) => {
@@ -325,6 +328,7 @@ export function settleCarried(
         done.renamed.push({ from: { id: st.id, file: st.file, symbol: st.symbol }, to: { id, file: st.file, symbol: st.symbol } });
       }
       settled.set(st, to);
+      done.confirmed.push({ id, rule: t.rule.replace(PROJECT_RULE_PREFIX, "") });
     } else {
       const { links, element: left } = edits.detach(st.id, st.file, st.symbol);
       gone.add(st);
@@ -347,13 +351,23 @@ export function settleCarried(
 export function markCarried(carried: CarriedDecisions, edits: StagedEdits, done: CarriedEdits): () => void {
   const unedit = edits.mark();
   const [again, staged, renamed, replaced] = [[...carried.checkAgain], [...carried.stagedAgain], done.renamed.length, done.replaced.length];
+  const confirmed = done.confirmed.length;
   return () => {
     unedit();
     for (const [key, value] of again) carried.checkAgain.set(key, value);
     for (const [key, value] of staged) carried.stagedAgain.set(key, value);
     done.renamed.length = renamed;
     done.replaced.length = replaced;
+    done.confirmed.length = confirmed;
   };
+}
+
+/** Counts the elements said again as what their decisions did: an update, so the answer calls them applied. */
+export function countConfirmed(plan: Pick<ElementPlan, "byRule">, done: CarriedEdits): void {
+  for (const { id, rule } of done.confirmed) {
+    const did = plan.byRule.get(rule) ?? plan.byRule.set(rule, { none: [], staged: [], updated: [] }).get(rule)!;
+    if (!did.updated.includes(id)) did.updated.push(id);
+  }
 }
 
 /** A new decision on a check-again card that stages nothing, so the element it would replace stays. */
@@ -439,7 +453,7 @@ export function addedForNoCode(deletes: readonly CandidateDelete[], graph: Chang
   return deletes.filter((d) => {
     const element = graph.getElement(d.id);
     if (element?.status !== "added" || element.alreadyInBase) return true;
-    if (!listed.has(d.id)) carried.toCheck.push({ id: d.id, file: d.file, symbol: d.symbol ?? "", why: `this changeset adds it, and ${d.detail} Unstage it (changeset_unstage) or point it at the code it is` });
+    if (!listed.has(d.id)) carried.toCheck.push({ id: d.id, file: d.file, symbol: d.symbol ?? "", why: `this changeset adds it, and ${d.detail.replace(/[.\s]*$/, ".")} Unstage it (changeset_unstage) or point it at the code it is` });
     return false;
   });
 }
