@@ -1,0 +1,13 @@
+id: changeset-1798499833195-6tolsohbm
+name: decisions-work-from-a-saved-run-as-built-2653
+description: "As-built record of PR 2741 (#2653): decisions stay with their as-built changeset, and a run never replaces the active plan. Read from the code since origin/main; a record, never landed."
+created: 2026-12-28T23:17:13.252Z
+status: staged
+baseSnapshot: v2:sha256:f530811da0429ced89ee1c5b1cb642c121ed16f8402d15e365831ed8a613c3c9
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798469486803-l67rc437m
+scope:
+  since: origin/main
+  codeCommit: 433c1800219e83e92afd85ad5fa8ca767cb1e419
