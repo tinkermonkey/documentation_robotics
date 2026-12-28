@@ -306,7 +306,7 @@ export function registryCheckoutResolver(registry: {
             if (checkout.state !== "present") continue;
             const at = realOrResolved(checkout.path);
             // Only checkouts that hold a model: the ones a caller could pass as rootPath (#1906).
-            if ((at === top || at.startsWith(top + path.sep)) && existsSync(path.join(at, "documentation-robotics", "model", "manifest.yaml"))) {
+            if ((at === top || at.startsWith(top + path.sep)) && holdsModel(at)) {
               found.push(at);
             }
           }
@@ -632,7 +632,7 @@ export class McpSessionRoot {
     // The project root holding the checkout's model, not the caller's subfolder of it.
     const root = path.dirname(path.dirname(path.resolve(resolved.modelPath)));
     if (!isWithin(realOrResolved(picked.root), realOrResolved(root))) return picked;
-    if (!existsSync(path.join(root, "documentation-robotics", "model", "manifest.yaml"))) return picked;
+    if (!holdsModel(root)) return picked;
     return { root, checkout: resolved };
   }
 

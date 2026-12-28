@@ -277,7 +277,7 @@ describe("in a repository with more than one worktree (#2701)", () => {
   });
 
   it("answers a read, says which checkout it read, and starts no automatic index", async () => {
-    await farm.addWorktree("feature");
+    const feature = await farm.addWorktree("feature");
     const asked: string[] = [];
     setAutoIndexDefaults({ env: {}, log: () => {}, deps: { gitHead: (root: string) => (asked.push(root), null) } as any });
     const read = await (await session({ cwd: farm.project }))("model_stats");
@@ -286,6 +286,8 @@ describe("in a repository with more than one worktree (#2701)", () => {
     expect(read.json.note).toBe(
       `Read ${farm.project}, where the dr server was started. Its repository has more than one worktree. Pass rootPath to choose the checkout; a call that writes needs it.`
     );
+    // Nor from a session opened in the linked worktree, whose coordinator may be in the main one.
+    expect((await (await session({ roots: [feature], cwd: feature }))("model_stats")).json).toMatchObject({ checkout: "feature" });
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(asked).toEqual([]);
   });
@@ -332,6 +334,22 @@ describe("in a repository with more than one worktree (#2701)", () => {
     await expectRefused({ roots: [second], cwd: second, registry: false }, [first, second], [second]);
   });
 
+  it("never offers as rootPath the git folder that git names the main worktree by", async () => {
+    // A submodule's layout, its git folder inside another repository's .git: from a linked worktree, git
+    // lists the main one as that folder, and the nearest checkout above it is the other repository.
+    const outer = await farm.addPlainFolder("outer");
+    git(outer, "init", "-q");
+    await mkdir(path.join(outer, ".git", "modules"));
+    const store = path.join(outer, ".git", "modules", "project");
+    git(farm.project, "init", "-q", "--separate-git-dir", store);
+    const feature = await farm.addWorktree("feature");
+    const refused = await (await session({ roots: [feature], cwd: feature, registry: false }))("changeset_create", { name: "plan" });
+    expect(refused.text).toContain("has more than one worktree");
+    expect(refused.text).toContain(`rootPath ${feature}: `);
+    expect(refused.text.match(/rootPath \//g)).toHaveLength(1);
+    expect(refused.text).toContain("git rev-parse --show-toplevel");
+  });
+
   it("names a bounded number of worktrees and counts the rest", async () => {
     for (let i = 0; i < 23; i++) await farm.addWorktree(`w${String(i).padStart(2, "0")}`);
     const refused = await (await session({ cwd: farm.project }))("changeset_create", { name: "plan" });
@@ -348,6 +366,7 @@ describe("in a repository with more than one worktree (#2701)", () => {
     expect(refused.isError).toBe(true);
     expect(refused.text).toContain("git could not list the worktrees of");
     expect(refused.text).toContain("not a git repository");
+    expect((await call("model_stats")).json.note).toContain("Git could not list its repository's worktrees.");
     expect((await call("changeset_create", { name: "plan", rootPath: broken })).isError).toBe(false);
   });
 });
