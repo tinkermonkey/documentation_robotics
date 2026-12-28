@@ -10,7 +10,8 @@
  * check, while `dr analyzer verify` without --layer checks only the API layer. Read-only.
  *
  * `since` (a git ref), `files` (paths and globs) and `detail` read one PR's drift in one call (#2508, #2531): `since` marks
- * the entries, links and rows the range's changed files touch (`in_range`), lists them first and counts the rest; `files`
+ * the entries, links and rows the range's changed files touch (`in_range`), lists them first and counts the rest, and marks
+ * each drift entry with `difference_at_base` (analyzers/difference-at-base.ts, #2315); `files`
  * narrows the lists and counts what it left out (analyzers/verify-scope.ts). Both leave the statuses and summary whole, and say
  * when `since` names a local branch behind its upstream (`sinceWarning`, analyzers/code-changes.ts).
  *
@@ -137,12 +138,12 @@ const inputSchema = {
   ),
   since: sinceArgument(
     "A git ref (branch, tag or commit): marks (in_range: true) every entry, link and test-file row in a file the range since its merge base with HEAD changed or deleted (uncommitted edits included), " +
-      "lists those first and counts the rest per list under range, so a PR's drift is read in one call. The file is the grain of in_range. Drift entries (in_graph_only, in_model_only, relationships.in_graph_only) also say difference_at_base: whether the same difference was there at the merge base (absent, present or unknown), read from the base's files and model. Nothing is hidden or decided: statuses, coverage and summary stay over everything. " +
+      "lists those first and counts the rest per list under range, so a PR's drift is read in one call. The file is the grain of in_range. Drift entries (in_graph_only, in_model_only, relationships.in_graph_only) also say difference_at_base: whether the same difference was there at the merge base (absent, present or unknown), read from the base's files and model; those lists put absent first, then unknown, then present, in_range first within each. Nothing is hidden or decided: statuses, coverage and summary stay over everything. " +
       "A local branch behind its upstream (a main not pulled) widens the range to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass."
   ),
   files: filesArgument(
     "A file, a folder or a glob from the codebase root (cli/src/mcp/, cli/src/**/*.ts; * stays in one folder), or a list: every list holds only the entries in matching files (a link when an end of it is in one), " +
-      "and filter counts what it left out per list. With since, the entries of these files in the range come first."
+      "and filter counts what it left out per list. With since, the entries of these files in the range come first (on the drift lists, after the order by difference_at_base)."
   ),
   detail: detailField().describe(
     "With since: compact (the default) lists the in-range entries, the drift entries absent at the base (and those unknown for a reason of their own), and counts the others (range.lists); full lists them all. It changes nothing without since. summary: true is the counts alone."
