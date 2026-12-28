@@ -705,7 +705,7 @@ data-model.schemadefinition.element-not-checked-kind:
   type: schemadefinition
   layer_id: data-model
   name: ElementNotCheckedKind
-  description: "Why the code graph could not check a planned element: no source file, no symbol, a configuration file, a test title or file it could not read, or a source file the index holds stale (staleIndex, #2597)."
+  description: "Why the code graph could not check a planned element: no source file, no symbol, a configuration file, a test title or file it could not read, a source file the index holds stale (staleIndex, #2597), a symbol its file names but the index does not hold (notIndexed), or a file that could not be read (fileNotRead, #2371)."
   attributes:
     title: ElementNotCheckedKind
     type: string
@@ -716,8 +716,8 @@ data-model.schemadefinition.element-not-checked-kind:
         symbol: ElementNotCheckedKind
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-25T02:18:04.720Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 data-model.schemadefinition.error-category:
   id: 81f1746a-4fd9-4c65-8473-4b0f9e117966
   path: data-model.schemadefinition.error-category
@@ -1108,7 +1108,7 @@ data-model.schemadefinition.link-not-checked-kind:
   type: schemadefinition
   layer_id: data-model
   name: LinkNotCheckedKind
-  description: "Why the code graph could not look up a planned link: a test case at an end, no symbol at an end, not a call, a hook, or an end in a source file the index holds stale (staleIndex, #2597)."
+  description: "Why the code graph could not look up a planned link: a test case at an end, no symbol at an end, not a call, a hook, an end in a source file the index holds stale (staleIndex, #2597), or an end the index holds no symbol for though its file names it (notIndexed, #2371)."
   attributes:
     title: LinkNotCheckedKind
     type: string
@@ -1119,8 +1119,8 @@ data-model.schemadefinition.link-not-checked-kind:
         symbol: LinkNotCheckedKind
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-25T02:18:04.720Z
-    version: 2
+    updated_at: 2026-12-28T20:43:55.682Z
+    version: 3
 data-model.schemadefinition.match-kind:
   id: c579f1c3-8d50-4842-8cf7-f64885ffc3f2
   path: data-model.schemadefinition.match-kind
@@ -1710,6 +1710,26 @@ data-model.schemadefinition.suggestion-source:
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
+    version: 1
+data-model.schemadefinition.symbol-in-file:
+  id: 3048bebe-7f00-4604-b962-4f05ce22b9fb
+  path: data-model.schemadefinition.symbol-in-file
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: SymbolInFile
+  description: "What a read of a file says about a symbol: names (with the line, and whether it declares it), lacks, gone, or unread with why."
+  attributes:
+    title: SymbolInFile
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/symbol-in-file.ts
+        symbol: SymbolInFile
+  metadata:
+    created_at: 2026-12-28T18:11:10.419Z
+    updated_at: 2026-12-28T18:11:10.419Z
     version: 1
 data-model.schemadefinition.tier0confidence:
   id: 88fd011b-086a-4cf4-ac9d-72d6142d93b5

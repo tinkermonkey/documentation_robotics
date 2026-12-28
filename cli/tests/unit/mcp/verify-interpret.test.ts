@@ -23,6 +23,9 @@ import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import type { VerifyReport } from "../../../src/analyzers/types.js";
 import { expectInterpretBlock } from "../../helpers/interpret.js";
 
+/** A fake graph's files say nothing of a symbol it lacks. */
+const lacks = () => ({ state: "lacks" as const });
+
 const parse = (result: any) => JSON.parse(result.content[0].text);
 async function ok(result: any): Promise<any> {
   if (result.isError) throw new Error(result.content[0].text);
@@ -118,7 +121,7 @@ describe("against the code graph", () => {
         ],
         relationships: [],
       } as never,
-      { symbols: async (sites) => sites.map(() => ({ exact: null, elsewhere: ["b.ts"] })), paths: async () => [] }
+      { inFile: lacks, symbols: async (sites) => sites.map(() => ({ exact: null, elsewhere: ["b.ts"] })), paths: async () => [] }
     );
     expectInterpretBlock(report, "against code");
     expect(report.interpret.rule).toContain("not verdicts");

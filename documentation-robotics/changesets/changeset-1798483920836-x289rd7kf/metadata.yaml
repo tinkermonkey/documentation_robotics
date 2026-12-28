@@ -1,0 +1,14 @@
+id: changeset-1798483920836-x289rd7kf
+name: asbuilt-unseen-code
+description: 'As-built record of "Unseen code isn''t called absent" (#2371, #2400, #2684, #2685)'
+created: 2026-12-28T18:52:00.915Z
+modified: 2026-12-28T20:44:03.211Z
+status: recorded
+baseSnapshot: v2:sha256:8a91453a71affea9fd9adf76f32c1b1c7173924dfabea2e67b10c8a6ff3de242
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798481457926-s8f0rks9i
+scope:
+  since: origin/main
+  codeCommit: 51dcddba893c086e4fdea60a1790ecfb51e8f07b
