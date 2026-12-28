@@ -46,8 +46,7 @@ import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMe
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
-import { existingElementsIn, idTheNameGives } from "../../utils/id-generator.js";
-import { COMPOSE_FIX, uncomposedSketches } from "../../validators/model-warnings.js";
+import { landingLeftBehind } from "../../core/landing-left-behind.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
   describeDrift,
@@ -437,68 +436,18 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
   );
 }
 
-/** The elements a landing warning names before it says where the rest are. */
-const LANDING_NAMED = 5;
-
-/**
- * What landing the changeset leaves behind in the model that nothing else would say (#2382, #2443):
- * the elements it gives a name that no longer gives their id, and the test case sketches it adds that
- * no coverage target composes. `plan` is the staged plan's name for a preview, where the fix goes into
- * the plan itself; undefined for a landing, where it takes a new one. Never a refusal.
- */
-async function landingPlanWarnings(target: LandingTarget, plan: string | undefined): Promise<string[]> {
-  const graph = await ChangesetGraph.build(target.model, target.changeset);
-  const existing = existingElementsIn([...graph.elements.values()].filter((e) => e.status !== "deleted"));
-  const changed = graph.changedElements();
-
-  const renamed = changed.flatMap((e) => {
-    if (e.status !== "added" && !(e.status === "updated" && e.before?.name !== e.name)) return [];
-    const gives = idTheNameGives(e, existing);
-    return gives ? [`${e.id} (named "${e.name}", which gives ${gives})`] : [];
-  });
-  const loose = uncomposedSketches(
-    changed.filter((e) => e.status === "added" && e.layer === "testing" && e.type === "testcasesketch"),
-    graph.relationships().filter((r) => r.status !== "deleted")
-  ).map((e) => e.id);
-
-  const where = plan === undefined ? "in a new plan (changeset_create): a landed plan is fixed" : `in plan "${plan}", before it lands`;
-  const named = (items: string[], kind: string) => {
-    const rest = items.length - LANDING_NAMED;
-    const listAll = `model_validate {${plan === undefined ? "" : `changeset: "${plan}", `}warnings: ["${kind}"]}`;
-    return items.slice(0, LANDING_NAMED).join("; ") + (rest > 0 ? `; and ${rest} more (${listAll} lists them)` : "");
-  };
-  const lands = plan === undefined ? "landed" : "would land";
-  return [
-    ...(renamed.length > 0
-      ? [
-          `${renamed.length} element(s) this ${lands} under an id their name doesn't give: ${named(renamed, "id-name-mismatch")}. ` +
-            `To rename one, with its relationships: model_update {id, name, renameId: true} ${where}. Leave the id if that was meant.`,
-        ]
-      : []),
-    ...(loose.length > 0
-      ? [
-          `${loose.length} test case sketch(es) this ${lands} are composed by no testing.testcoveragetarget: ${named(loose, "uncomposed-sketch")}. ` +
-            `Link each ${where}: ${COMPOSE_FIX}.`,
-        ]
-      : []),
-  ];
-}
-
 /**
  * What the person should know before landing: an as-built changeset landing while the plan is
  * staged (the plan should land instead), evidence that something is still writing into it, and what
- * the landing leaves for them to link or rename ({@link landingPlanWarnings}).
+ * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, plan?: string): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
-  // A check that can't run says so: it never stops a landing.
-  const leftBehind = await landingPlanWarnings(target, plan).catch((error) => [
-    `The changeset's element ids and test sketches could not be checked (${getErrorMessage(error)}); model_validate checks them.`,
-  ]);
+  const leftBehind = await landingLeftBehind({ model: target.model, changeset: target.changeset, ...options });
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
@@ -622,8 +571,8 @@ interface LandingSummary {
 export async function summarizeLanding(
   target: LandingTarget,
   toolName: string,
-  /** The staged plan the preview is of: not the changeset itself when that is a part made to check one. */
-  planName: string = target.changeset.name
+  /** The plan the changeset is a part of, when the preview is of a part. */
+  planOfPart?: Changeset
 ): Promise<LandingSummary> {
   const { model, manager, changeset, hash } = target;
   let preExistingErrors = 0;
@@ -634,7 +583,7 @@ export async function summarizeLanding(
     throw commitError(error, changeset.name);
   }
   const drift = await describeDriftSafely(target, toolName);
-  const warnings = await landingWarnings(target, planName);
+  const warnings = await landingWarnings(target, { preview: true, planOfPart });
   const { total, named } = overlapSummary(drift, OVERLAPS_NAMED_PER_KIND);
   const landsOn = await landsOnSentence(target.rootPath);
   const emptyLine = await emptyReconcileLine(target);
@@ -710,7 +659,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -720,7 +669,7 @@ export async function landOne(
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;
   const { rootPath, changeset } = target;
-  const warnings = await landingWarnings(target);
+  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart });
   // A landing writes each layer file per entry, so it never re-lays out a whole file and is never
   // refused for one (#2118): relayout: "with-landing" is accepted and ignored.
 

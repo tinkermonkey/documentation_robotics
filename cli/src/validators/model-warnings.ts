@@ -9,6 +9,7 @@
  * not asked for one. Under `strict` it is asked for the document that states it instead.
  */
 
+import { findAcceptedGap, type AcceptedGap } from "../core/accepted-gaps.js";
 import { INTENT_LAYERS } from "../core/layers.js";
 import type { Model } from "../core/model.js";
 import { existingElementsIn, idTheNameGives } from "../utils/id-generator.js";
@@ -50,10 +51,14 @@ export const RENAME_FIX =
   "model_update {id, name, renameId: true} renames it, with its relationships; leave the id if that was meant";
 export const COMPOSE_FIX =
   'relationship_add {source: "testing.testcoveragetarget.<name>", predicate: "composes", target: "<sketch id>"} ' +
-  "(relationships: [...] for several; codebase_tests suggests a coverage target for each)";
+  "(relationships: [...] for several; for JavaScript and TypeScript tests codebase_tests suggests a coverage target for each); " +
+  "gap_accept on the sketch records one that needs none";
 
-/** The test case sketches among `sketches` that no coverage target composes (#2443). */
-export function uncomposedSketches<T extends { id: string; uuid?: string }>(
+/**
+ * The test case sketches among `sketches` that no coverage target composes (#2443), leaving out
+ * those that accept having none (gap_accept). `relationships` name their ends by element id.
+ */
+export function uncomposedSketches<T extends { id: string; acceptedGaps?: readonly AcceptedGap[] }>(
   sketches: readonly T[],
   relationships: Iterable<{ source: string; predicate: string; target: string }>
 ): T[] {
@@ -61,7 +66,7 @@ export function uncomposedSketches<T extends { id: string; uuid?: string }>(
   for (const { source, predicate, target } of relationships) {
     if (predicate === "composes" && source.startsWith("testing.testcoveragetarget.")) composed.add(target);
   }
-  return sketches.filter((s) => !composed.has(s.id) && !(s.uuid && composed.has(s.uuid)));
+  return sketches.filter((s) => !composed.has(s.id) && !findAcceptedGap(s.acceptedGaps, "in", "composes", "testing.testcoveragetarget"));
 }
 
 export function warningKind(issue: Pick<ValidationIssue, "category">): WarningKind {
@@ -117,7 +122,7 @@ export function addModelWarnings(result: ValidationResult, model: Model, options
   }
 
   const elements = [...model.layers].flatMap(([layer, l]) =>
-    l.listElements().map((e) => ({ id: e.path || e.id, uuid: e.id, layer, type: e.type, name: e.name }))
+    l.listElements().map((e) => ({ id: e.path || e.id, uuid: e.id, layer, type: e.type, name: e.name, acceptedGaps: e.acceptedGaps() }))
   );
   const existing = existingElementsIn(elements);
   for (const { id, layer, type, name } of elements) {
@@ -133,7 +138,12 @@ export function addModelWarnings(result: ValidationResult, model: Model, options
     });
   }
   const sketches = elements.filter((e) => e.layer === "testing" && e.type === "testcasesketch");
-  for (const { id, layer } of uncomposedSketches(sketches, model.relationships.getAll())) {
+  // A relationship may name an element by its UUID.
+  const idOf = new Map(elements.map((e) => [e.uuid, e.id]));
+  const links = model.relationships
+    .getAll()
+    .map((r) => ({ source: idOf.get(r.source) ?? r.source, predicate: r.predicate, target: idOf.get(r.target) ?? r.target }));
+  for (const { id, layer } of uncomposedSketches(sketches, links)) {
     result.addWarning({
       message: `Element '${id}' is composed by no testing.testcoveragetarget`,
       layer,

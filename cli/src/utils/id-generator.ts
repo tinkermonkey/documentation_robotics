@@ -392,7 +392,7 @@ export function existingUnderEarlierId(
   const candidates = [...earlier, ...near];
   const same =
     candidates.find((e) => e.name === shownName) ??
-    candidates.find((e) => e.name !== undefined && namesShareAnId(layer, elementType, e.name, shownName));
+    candidates.find((e) => typeof e.name === "string" && namesShareAnId(layer, elementType, e.name, shownName));
   if (same) return { existing: same.id, ...(same.name !== shownName && same.name !== undefined ? { existingName: same.name } : {}) };
   if (near.length === 0) return {};
   return {
@@ -430,6 +430,8 @@ export function idTheNameGives(
   element: { id: string; layer: string; type: string; name: string },
   elements: ExistingElements
 ): string | undefined {
+  // A missing or non-string name is the validator's to report; a missing one loads as the element's id.
+  if (typeof element.name !== "string" || element.name === element.id) return undefined;
   const { id, slug } = deriveElementId(element.layer, element.type, element.name);
   if (!slug || id === element.id || elements.byId(id)) return undefined;
   const found = existingUnderEarlierId(element.layer, element.type, element.name, id, elements);

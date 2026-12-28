@@ -192,13 +192,83 @@ describe("landing a changeset", () => {
     expect(summary).toContain('and 2 more (model_validate {changeset: "sketches", warnings: ["uncomposed-sketch"]} lists them)');
   });
 
-  it("previewing a part names the plan, and a sketch whose link stays staged", async () => {
+  it("previewing and landing a part names nothing for a sketch whose link stays staged in the plan", async () => {
     await plan("parts");
     await addSketch("in-part");
     await compose("in-part");
+    const part = { ids: [sketch("in-part")], leaveStaged: [{ source: TARGET, target: sketch("in-part") }] };
     expect(await preview("parts", { ids: [sketch("in-part")] })).not.toContain("testcoveragetarget");
-    const summary = await preview("parts", { ids: [sketch("in-part")], leaveStaged: [{ source: TARGET, target: sketch("in-part") }] });
-    expect(summary).toContain(sketch("in-part"));
+    expect(await preview("parts", part)).not.toContain("testcoveragetarget");
+    const landed = await call("changeset_commit", { changeset: "parts", ...part });
+    expect(landed.status).toBe("committed");
+    expect((landed.warnings ?? []).join("\n")).not.toContain("testcoveragetarget");
+  });
+
+  it("a part names the plan for the fix: before it lands, and after, the plan that stays staged", async () => {
+    await plan("parts");
+    await rename(FUNCTION, "compileDecide");
+    await addSketch("loose");
+    await addSketch("kept");
+    const part = { ids: [FUNCTION, sketch("loose")] };
+    const summary = await preview("parts", part);
     expect(summary).toContain('in plan "parts", before it lands');
+    expect(summary).toContain(sketch("loose"));
+    expect(summary).not.toContain(sketch("kept"));
+    const landed = await call("changeset_commit", { changeset: "parts", ...part });
+    const warnings = landed.warnings.join("\n");
+    expect(warnings).toContain('in plan "parts", which stays staged');
+    expect(warnings).not.toContain("a landed plan is fixed");
+  });
+
+  it("after a landing, the call that lists the rest names the changeset that landed", async () => {
+    await plan("sketches");
+    for (const n of ["a", "b", "c", "d", "e", "f", "g"]) await addSketch(`loose-${n}`);
+    const landed = await call("changeset_commit", { changeset: "sketches" });
+    expect(landed.warnings.join("\n")).toContain('model_validate {changeset: "sketches", warnings: ["uncomposed-sketch"]}');
+    const listed = await call("model_validate", { changeset: "sketches", warnings: ["uncomposed-sketch"] });
+    expect(listed.warnings[0].count).toBe(7);
+  });
+});
+
+describe("the warnings on a hand-edited model", () => {
+  const kinds = (model: Model, category: string) => {
+    const result = new ValidationResult();
+    addModelWarnings(result, model);
+    return result.warnings.filter((w) => w.category === category).map((w) => w.elementId);
+  };
+  const load = () => Model.load(rootPath, { lazyLoad: false });
+
+  it("leaves a name that is no name to the validator", async () => {
+    const model = await load();
+    const element = model.getElementById(FUNCTION)!;
+    for (const name of [404 as unknown as string, "", FUNCTION]) {
+      element.name = name;
+      expect(kinds(model, "id-name-mismatch")).toEqual([]);
+    }
+  });
+
+  it("reads a link that names its ends by UUID", async () => {
+    const model = await load();
+    const link = model.relationships.getAll().find((r) => r.predicate === "composes")!;
+    link.source = model.getElementById(TARGET)!.id;
+    link.target = model.getElementById(sketch("linked"))!.id;
+    expect(kinds(model, "uncomposed-sketch")).toEqual([]);
+  });
+
+  it("says nothing of a sketch that accepts having no coverage target", async () => {
+    await addSketch("alone");
+    await plan("gap");
+    await call("gap_accept", {
+      element: sketch("alone"),
+      predicate: "composes",
+      otherType: "testing.testcoveragetarget",
+      direction: "incoming",
+      reason: "Exercises the fixtures, which no target names",
+    });
+    const kindsNow = (await call("model_validate")).warningCounts.map((c: any) => c.kind);
+    expect(kindsNow).not.toContain("uncomposed-sketch");
+    await call("changeset_commit", { changeset: "gap" });
+    clearModelCache();
+    expect(kinds(await load(), "uncomposed-sketch")).toEqual([]);
   });
 });
