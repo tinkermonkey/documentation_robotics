@@ -1063,12 +1063,13 @@ data-model.schemadefinition.layer-verify-status:
   type: schemadefinition
   layer_id: data-model
   name: LayerVerifyStatus
-  description: in_step, drifted or not_checked.
+  description: "in_step, partial, drifted or not_checked. partial: nothing differs among what was compared, and some was not compared."
   attributes:
     title: LayerVerifyStatus
     type: string
     enum:
       - in_step
+      - partial
       - drifted
       - not_checked
   source_reference:
@@ -1078,8 +1079,8 @@ data-model.schemadefinition.layer-verify-status:
         symbol: LayerVerifyStatus
   metadata:
     created_at: 2026-11-20T18:09:54.576Z
-    updated_at: 2026-11-20T18:09:54.576Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.768Z
+    version: 2
 data-model.schemadefinition.lead-reading:
   id: e7e8e976-3244-4b9e-aedf-b0b5947fca8b
   path: data-model.schemadefinition.lead-reading

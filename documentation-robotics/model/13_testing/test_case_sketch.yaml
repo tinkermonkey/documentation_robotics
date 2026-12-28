@@ -2231,6 +2231,114 @@ testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-disco
     created_at: 2026-12-13T16:17:38.024Z
     updated_at: 2026-12-13T16:17:38.024Z
     version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541:
+  id: 5e8a2825-4b39-49a7-bf54-587203bbf8f0
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-in-step-only-when-every-element-was-compared-and-leaves-drifted-and-58c51541
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is in step only when every element was compared, and leaves drifted and not_checked as they were
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4:
+  id: 615e5d31-aca5-404a-bb6f-a89b39e5f050
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-not-in-step-when-1-of-144-elements-was-compared-and-nothing-1504b8b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial, not in step, when 1 of 144 elements was compared and nothing differs
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d:
+  id: 426566ff-6a4e-4328-b31f-b2b1f0a4a338
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-on-one-unchecked-element-with-no-threshold-a-parse-gap-34444e5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial on one unchecked element, with no threshold, a parse gap included
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2:
+  id: 16162ca4-487c-4a38-8626-40f2817c885d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-is-partial-when-code-entries-were-held-out-of-the-comparison-though-4759eff2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > is partial when code entries were held out of the comparison, though every element was compared
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports:
+  id: e771bf7b-952c-4f40-9d24-426908cd8131
+  path: testing.testcasesketch.a-partly-checked-layer-2633-prints-as-partial-in-the-text-and-markdown-reports
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > prints as Partial in the text and markdown reports
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers:
+  id: 5aefcd88-fbc4-4ad3-9ef7-bf91b931b29d
+  path: testing.testcasesketch.a-partly-checked-layer-2633-stays-partial-saying-what-an-ignore-rule-covers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/verify-status.test.ts
+        symbol: a partly checked layer (#2633) > stays partial, saying what an ignore rule covers
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb:
   id: 8d3be6cb-fd18-4d71-8616-0e37414ed6cf
   path: testing.testcasesketch.a-plan-applied-before-its-build-1307-does-not-match-a-planned-add-with-itself-in-the-base-it-is-5f690dbb
@@ -4102,6 +4210,60 @@ testing.testcasesketch.a-test-file-renamed-in-the-range-2107-pairs-the-sketch-wi
   metadata:
     created_at: 2026-12-21T15:59:49.164Z
     updated_at: 2026-12-21T15:59:49.164Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23:
+  id: 726d30d7-f425-48a5-a735-623778daf182
+  path: testing.testcasesketch.a-test-files-ready-call-2471-is-offered-only-for-a-file-with-suggested-test-cases-never-for-tests-91ed0f23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > is offered only for a file with suggested test cases, never for tests_to_check alone
+  metadata:
+    created_at: 2026-12-28T15:26:45.428Z
+    updated_at: 2026-12-28T15:26:45.428Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d:
+  id: d801062f-e036-41ec-b87b-b224135c96fa
+  path: testing.testcasesketch.a-test-files-ready-call-2471-stages-that-files-sketches-once-the-agent-has-seen-what-it-covers-and-19a6e60d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > stages that file's sketches once the agent has seen what it covers, and nothing before
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
+    version: 1
+testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b:
+  id: ecb4c588-1f9e-4f7d-a649-d9ab991dfa18
+  path: testing.testcasesketch.a-test-files-ready-call-2471-takes-only-the-listed-tests-where-an-ignore-rule-covers-others-of-the-e02a689b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-test-file-call.test.ts
+        symbol: a test file's ready call (#2471) > takes only the listed tests where an ignore rule covers others of the file
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
     version: 1
 testing.testcasesketch.a-test-sketchs-links-rest-on-its-own-cases-calls-1642-gives-the-sketch-no-link-from-another-cases-25646b56:
   id: 96a751b7-0edc-4d2a-9812-a0c19a9e7c5d
@@ -38835,6 +38997,24 @@ testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-upd
     created_at: 2026-12-14T23:25:26.927Z
     updated_at: 2026-12-14T23:25:26.927Z
     version: 1
+testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb:
+  id: 8c14994e-4764-42e1-9e50-dd16407e6167
+  path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-keeps-32458cfb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/cli-writes-match-tools.test.ts
+        symbol: "dr write commands stage what the MCP tools stage > #2022: update --add-source-location > --source-file keeps the symbols of a file the element has (#2567)"
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
 testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77:
   id: 30081bdb-b026-42e7-b7d0-beaa2c6e942a
   path: testing.testcasesketch.dr-write-commands-stage-what-the-mcp-tools-stage-2022-update-add-source-location-source-file-still-8b22ee77
@@ -47608,6 +47788,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
     version: 1
+testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out:
+  id: ef5548f1-ba19-4fe3-8c97-5d869dbb1b11
+  path: testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > reads partial for the %s layer when only a code entry is held out
+  metadata:
+    created_at: 2026-12-28T16:07:48.120Z
+    updated_at: 2026-12-28T16:07:48.120Z
+    version: 1
 testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held:
   id: 945978f2-be76-48fd-bc23-aaa2afed53dd
   path: testing.testcasesketch.hold-stale-files-zeroes-the-inferred-to-check-count-when-every-inferred-link-is-held
@@ -51171,18 +51369,18 @@ testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-n
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
+  name: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/analyzers/layer-verify.test.ts
-        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says in step only for what it compared, and counts the rest as not checked"
+        symbol: "layer status: checked and in step, checked and drifted, or not checked (#1180) > says partial, not in step, when only some elements were compared, and counts the rest as not checked (#2633)"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.795Z
+    version: 2
 testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798:
   id: 17823b0e-630e-44fe-a823-af1cc68c8a5f
   path: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
@@ -57644,6 +57842,78 @@ testing.testcasesketch.model-trace-which-end-depends-on-the-other-1204-puts-each
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830:
+  id: 9873f799-74f0-487c-b676-0d0b372cfd79
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-carries-nothing-of-a-deleted-element-whose-id-58b9e830
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > carries nothing of a deleted element whose id another element takes"
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045:
+  id: 439c0cfc-d52d-4dbb-b7c2-33a595ca1b23
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > keeps what really changed as one update, which lands on the stored element"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a:
+  id: 42db6926-d3bd-4192-a906-d4a33296bfb7
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > leaves no change at all, and the element keeps its stored id"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b:
+  id: f77c7139-dba4-4d0e-b8a0-4c3162a74e91
+  path: testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-rename.test.ts
+        symbol: "model_update: a rename undone in the same plan (#2563) > restores after a chain of renames, keeping relationships added and removed on the way"
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
+    version: 1
 testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d:
   id: 8b0d0f86-0de2-4999-86ba-bf210b1e9dc2
   path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenance-of-a-file-the-element-has-when-source-a0059b2d
@@ -57661,6 +57931,42 @@ testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-provenan
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989:
+  id: 2f0ba88e-74df-48b0-aa0a-3c1604439f9a
+  path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-repository-when-the-elements-own-file-and-symbol-55889989
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > keeps the repository when the element's own file and symbol are sent again
+  metadata:
+    created_at: 2026-12-28T17:25:31.644Z
+    updated_at: 2026-12-28T17:25:31.644Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4:
+  id: ce2b7d76-d0c9-430c-ad2a-853b95a8c22b
+  path: testing.testcasesketch.model-update-and-source-locations-1260-keeps-the-symbol-when-source-file-names-the-file-the-element-e1d5e1b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > keeps the symbol when sourceFile names the file the element already has (#2567)
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
     version: 1
 testing.testcasesketch.model-update-and-source-locations-1260-refuses-a-removal-that-matches-nothing-naming-the-locations:
   id: 62b4dc97-1ce6-4328-b73c-79cef9be3fb1
@@ -57715,6 +58021,24 @@ testing.testcasesketch.model-update-and-source-locations-1260-takes-source-file-
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce:
+  id: 884b9ed3-f34c-4a23-ab37-6cedf3c0fb00
+  path: testing.testcasesketch.model-update-and-source-locations-1260-takes-source-symbol-alone-when-the-element-already-has-it-b36dddce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-source-locations.test.ts
+        symbol: model_update and source locations (#1260) > takes sourceSymbol alone when the element already has it, and says how to add one among several files
+  metadata:
+    created_at: 2026-12-28T15:58:12.464Z
+    updated_at: 2026-12-28T15:58:12.464Z
     version: 1
 testing.testcasesketch.model-update-attribute-patch-merges-over-values-the-active-changeset-already-staged:
   id: 0ae75f51-b5c1-4d3a-bc8f-137c7c1c8174
@@ -57787,6 +58111,150 @@ testing.testcasesketch.model-update-attributes-replaces-them-all-1589-refused-fo
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description:
+  id: 348c6882-c92f-490c-b1cc-1a608d792de7
+  path: testing.testcasesketch.model-update-description-patch-2442-is-refused-beside-description
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > is refused beside description
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > is refused beside description
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88:
+  id: ccea0316-cddb-4584-ac3a-fb38614293ab
+  path: testing.testcasesketch.model-update-description-patch-2442-keeps-what-an-update-removed-out-of-the-plan-through-a-second-f801fe88
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > keeps what an update removed out of the plan, through a second edit and the landing
+  metadata:
+    created_at: 2026-12-28T17:25:31.636Z
+    updated_at: 2026-12-28T17:25:31.636Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed:
+  id: 81c4adee-a305-41d2-8ff4-d6dac9bdf71a
+  path: testing.testcasesketch.model-update-description-patch-2442-patches-the-description-the-plan-already-changed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > patches the description the plan already changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > patches the description the plan already changed
+  metadata:
+    created_at: 2026-12-28T15:58:12.462Z
+    updated_at: 2026-12-28T15:58:12.462Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why:
+  id: 0ee0245c-283e-43d9-8889-c31e1686cdf4
+  path: testing.testcasesketch.model-update-description-patch-2442-refuses-the-whole-update-when-one-edit-cannot-apply-saying-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > refuses the whole update when one edit cannot apply, saying why
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e:
+  id: 96e067d9-cce6-4a46-9ab5-c86618bbdaef
+  path: testing.testcasesketch.model-update-description-patch-2442-replaces-passages-and-appends-keeping-the-rest-staged-staged-a13b178e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? "staged" : "written"})'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: 'model_update descriptionPatch (#2442) > replaces passages and appends, keeping the rest (${staged ? "staged" : "written"})'
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788:
+  id: 81944a52-6227-454b-9526-33868d2643b3
+  path: testing.testcasesketch.model-update-description-patch-2442-says-a-replacement-may-have-landed-when-old-text-is-gone-and-defcf788
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > says a replacement may have landed when oldText is gone and newText is there
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311:
+  id: d476f2e5-c6b7-45fd-85d7-9c9df68ba30a
+  path: testing.testcasesketch.model-update-description-patch-2442-takes-a-patch-per-item-of-a-list-two-on-one-element-applying-in-ff66d311
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: model_update descriptionPatch (#2442) > takes a patch per item of a list, two on one element applying in order
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
+    version: 1
+testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967:
+  id: 89c23a99-a78f-4647-a05a-085b5eb45e0c
+  path: testing.testcasesketch.model-update-description-patch-2442-writes-nothing-twice-when-sent-again-an-append-or-a-new-text-3485a967
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-update-description-patch.test.ts
+        symbol: "model_update descriptionPatch (#2442) > writes nothing twice when sent again: an append, or a newText that holds its oldText"
+  metadata:
+    created_at: 2026-12-28T15:58:12.463Z
+    updated_at: 2026-12-28T15:58:12.463Z
     version: 1
 testing.testcasesketch.model-update-new-id-1594-lands-the-model-has-the-element-under-the-new-id-its-relationship-moved-6ef97201:
   id: 8cb57454-263f-4252-8f84-29199aaaabb3
@@ -73659,18 +74127,18 @@ testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-che
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+  name: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/server-instructions.test.ts
-        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check is not in step
+        symbol: SERVER_INSTRUCTIONS > says which layers codebase_verify checks, and that a layer it could not check whole is not in step
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
-    version: 1
+    updated_at: 2026-12-28T18:00:36.795Z
+    version: 2
 testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580:
   id: 46e9cdd4-0a03-4f0b-92ca-21628e0c2d94
   path: testing.testcasesketch.server-instructions-sends-the-agent-to-the-interpret-block-first-for-extract-and-both-verifies-1580
@@ -81672,6 +82140,24 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-keeps-the-
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711:
+  id: 170b5ca5-b8fa-451a-963d-a10d312df5fc
+  path: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-leaves-the-calls-out-of-an-answer-that-does-not-ask-4286a711
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-totals-test-files-reject.test.ts
+        symbol: the testing layer's findings per test file (#2449) > leaves the calls out of an answer that does not ask for test_files, and says how to get them (#2471)
+  metadata:
+    created_at: 2026-12-28T15:26:45.429Z
+    updated_at: 2026-12-28T15:26:45.429Z
     version: 1
 testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-lists-the-rows-with-sections-test-files-paged-with-e93faacd:
   id: f1d7ed9e-f4aa-49ea-a31c-fce9bd984f7d

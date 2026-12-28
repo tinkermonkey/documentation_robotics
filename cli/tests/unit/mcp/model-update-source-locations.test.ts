@@ -176,4 +176,43 @@ describe("model_update and source locations (#1260)", () => {
       await rm(rootPath, { recursive: true, force: true });
     }
   });
+
+  it("keeps the symbol when sourceFile names the file the element already has (#2567)", async () => {
+    await inEachMode(async (rootPath) => {
+      const same = parse(await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", rootPath }));
+      expect(same.status).toBe("unchanged");
+      expect(await reference(rootPath)).toEqual({ provenance: "extracted", locations: [{ file: "src/orders.ts", symbol: "loadOrders" }] });
+
+      // Its other files are still replaced, and every symbol of the named one stays.
+      await modelUpdateHandler({ id: ID, addSourceLocation: { file: "src/orders.ts", symbol: "saveOrders" }, rootPath });
+      await modelUpdateHandler({ id: ID, addSourceLocation: { file: "src/b.ts" }, rootPath });
+      const narrowed = parse(await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", rootPath }));
+      expect((await reference(rootPath)).locations).toEqual([
+        { file: "src/orders.ts", symbol: "loadOrders" },
+        { file: "src/orders.ts", symbol: "saveOrders" },
+      ]);
+    });
+  });
+
+  it("keeps the repository when the element's own file and symbol are sent again", async () => {
+    await inEachMode(async (rootPath) => {
+      const repository = { sourceRepoRemote: "https://example.com/r.git", sourceRepoCommit: "a".repeat(40) };
+      await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", ...repository, rootPath });
+      const same = parse(await modelUpdateHandler({ id: ID, sourceFile: "src/orders.ts", sourceSymbol: "loadOrders", rootPath }));
+      expect(same.status).toBe("unchanged");
+    });
+  });
+
+  it("takes sourceSymbol alone when the element already has it, and says how to add one among several files", async () => {
+    await inEachMode(async (rootPath) => {
+      await modelUpdateHandler({ id: ID, addSourceLocation: { file: "src/b.ts", symbol: "b" }, rootPath });
+      const held = parse(await modelUpdateHandler({ id: ID, sourceSymbol: "b", rootPath }));
+      expect(held.status).toBe("unchanged");
+
+      const refused = await modelUpdateHandler({ id: ID, sourceSymbol: "c", rootPath });
+      expect(refused.isError).toBe(true);
+      expect(refused.content[0].text).toContain("src/orders.ts#loadOrders, src/b.ts#b");
+      expect(refused.content[0].text).toContain("addSourceLocation: {file:");
+    });
+  });
 });
