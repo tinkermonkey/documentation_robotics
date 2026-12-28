@@ -202,6 +202,10 @@ describe("one element is counted once (#2319)", () => {
     expect(shown.more).toContain("the last takes effect");
     const listed = Object.values((await call("changeset_list")).changesets as Record<string, any>);
     expect(listed.find((c) => c.name === "stack").changes_count).toBe(1);
+    await call("changeset_create", { name: "other" });
+    await call("model_add", fn("other"));
+    const overlapped = await call("changeset_overlaps", { changesets: ["stack", "other"] });
+    expect(overlapped.changesets.find((c: any) => c.name === "stack").changes).toBe(1);
   });
 
   it("folds stacked updates into one on the next update", async () => {
@@ -224,8 +228,9 @@ describe("one element is counted once (#2319)", () => {
     delete (second.after as Record<string, unknown>).source_reference;
     await (manager as unknown as { storage: { save(c: unknown): Promise<void> } }).storage.save(changeset);
     await call("model_update", { id, attributePatch: { documentation: "how" } });
-    const [only] = (await stored()).changeset.changes as StagedChange[];
-    expect((only.after as any).source_reference).toEqual(reference);
+    const { changes } = (await stored()).changeset;
+    expect(changes).toHaveLength(1);
+    expect(((changes[0] as StagedChange).after as any).source_reference).toEqual(reference);
   });
 
   it("commits stacked updates as one change", async () => {

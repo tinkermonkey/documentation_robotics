@@ -123,8 +123,8 @@ export async function changesetShowView(
   if (totals.stagedEntries !== undefined) {
     notes.push(
       `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
-        "one has several (a delete and then an add of it, or updates an older version stacked): the last takes effect, and the " +
-        "next model_update of an element folds its stacked updates."
+        "one has several (an update and then a delete, a delete and then an add, or updates an older version stacked): the last " +
+        "takes effect. The next model_update of an element folds its stacked updates."
     );
   }
   const unknown = unknownFilterNote(filter);
