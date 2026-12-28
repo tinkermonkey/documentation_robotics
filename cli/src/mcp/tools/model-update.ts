@@ -16,6 +16,9 @@ import type { Model } from "../../core/model.js";
 import { Element } from "../../core/element.js";
 import { Layer } from "../../core/layer.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
+import { StagingAreaManager } from "../../core/staging-area.js";
+import type { Changeset } from "../../core/changeset.js";
+import { resolvedWarning, restatedFields, type RebasedField } from "../../core/landing-merge.js";
 import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { getNodeTypesForLayer, isValidNodeType, normalizeNodeType } from "../../generated/node-types.js";
 import { specAheadNote, typeNotInDeclaredSpec } from "../../core/declared-spec.js";
@@ -276,6 +279,11 @@ export interface UpdateOutcome {
   foldedIntoAdd?: true;
   /** Set when the changeset already updated this base element: this update was folded into that one (#2053). */
   foldedIntoUpdate?: true;
+  /**
+   * Set when the plan and the base had both changed a field this update sends (#2711): the value sent
+   * now lands over the base's, shown here, and the landing no longer refuses it.
+   */
+  resolvedConflicts?: RebasedField[];
   warnings?: string[];
   /** Attributes the element had that an `attributes` update left out (it replaces them all), and what to use instead (#1808). */
   attributesDropped?: string[];
@@ -289,6 +297,7 @@ type UpdateBatchResult = BatchItemResult & {
   restored?: true;
   foldedIntoAdd?: true;
   foldedIntoUpdate?: true;
+  resolvedConflicts?: RebasedField[];
   attributesDropped?: string[];
   note?: string;
 };
@@ -301,11 +310,17 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
   const results: UpdateBatchResult[] = [];
   let changeset: string | undefined;
   let wrote = false;
+  // Reading the plan per update sent again as it is would read it once for each of hundreds (#1296).
+  let target: Promise<Changeset | null> | undefined;
+  const writeTarget = () => (target ??= new StagingAreaManager(model.rootPath, model).getWriteTarget());
   for (const [index, spec] of updates.entries()) {
     try {
-      const outcome = await updateElement(model, spec);
+      const outcome = await updateElement(model, spec, { writeTarget });
       changeset ??= outcome.changeset;
-      if (outcome.status !== "no-op" && outcome.status !== "unchanged") wrote = true;
+      if (outcome.status !== "no-op" && outcome.status !== "unchanged") {
+        wrote = true;
+        target = undefined;
+      }
       results.push({
         index,
         id: outcome.id,
@@ -316,10 +331,12 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
         ...(outcome.restored ? { restored: true as const } : {}),
         ...(outcome.foldedIntoAdd ? { foldedIntoAdd: true as const } : {}),
         ...(outcome.foldedIntoUpdate ? { foldedIntoUpdate: true as const } : {}),
+        ...(outcome.resolvedConflicts ? { resolvedConflicts: outcome.resolvedConflicts } : {}),
         ...(outcome.attributesDropped ? { attributesDropped: outcome.attributesDropped, note: outcome.note } : {}),
         ...(outcome.warnings?.length ? { warnings: outcome.warnings } : {}),
       });
     } catch (error) {
+      target = undefined;
       results.push({
         index,
         id: spec.id,
@@ -387,7 +404,12 @@ function elementNotFound(id: string): CLIError {
 }
 
 /** Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. */
-export async function updateElement(model: Model, args: UpdateSpec): Promise<UpdateOutcome> {
+export async function updateElement(
+  model: Model,
+  args: UpdateSpec,
+  /** `writeTarget`: the batch's one read of the active changeset, for an update that may write nothing. */
+  options: { writeTarget?: () => Promise<Changeset | null> } = {}
+): Promise<UpdateOutcome> {
   validateUpdateSourceReferenceOptions(args);
   if (args.descriptionPatch && args.description !== undefined) {
     throw new CLIError("description replaces the whole text and descriptionPatch changes part of it", ErrorCategory.USER, [
@@ -487,7 +509,24 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
 
   // Already as sent: nothing to write (#1296), so a list sent again stages nothing twice.
   const restUnchanged = alreadyAsSent(element, args, attributePatch, currentSource, locationChange, source.options, layerName);
-  if (restUnchanged && !rename) {
+  const mutationHandler = new MutationHandler(model, args.id, layerName);
+  // A field sent again whole answers a conflict on it (#2711), even at the value the plan already has. A
+  // patch, a location added or removed, or a symbol or provenance alone is made on the plan's value, so
+  // settling on it would drop the base's edit unread: the conflict stays.
+  const restated = restatedFields({
+    name: !!args.name,
+    description: args.description !== undefined && !args.descriptionPatch,
+    type: !!args.type,
+    attributes: args.attributes ? "all" : Object.keys(attributePatch ?? {}),
+    // A reference with no file (inferred, generated) is its provenance, so that alone is the whole of it.
+    sourceReference: !!(
+      args.sourceFile ||
+      args.clearSourceReference ||
+      (source.options.sourceProvenance && !currentSource?.locations?.length)
+    ),
+  });
+  const settles = restUnchanged && (await mutationHandler.restatedConflicts(element, restated, options.writeTarget)).length > 0;
+  if (restUnchanged && !rename && !settles) {
     return {
       status: "unchanged",
       id: args.id,
@@ -500,10 +539,9 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
   // Refused before anything is staged: the rest of the update would otherwise land and the rename not.
   if (rename) await checkNewId(model, layerName, element, rename, changedType ?? element.type);
 
-  const mutationHandler = new MutationHandler(model, args.id, layerName);
   let attributesDropped: string[] = [];
 
-  if (!restUnchanged) await mutationHandler.executeUpdate(element, async (elem, after) => {
+  if (!restUnchanged || settles) await mutationHandler.executeUpdate(element, async (elem, after) => {
     let resolvedNewType: string | undefined;
     if (args.type) {
       if (!isValidNodeType(layerName, args.type)) {
@@ -618,7 +656,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     }
 
     layer.updateElement(elem);
-  });
+  }, { restated });
 
   let renamed: RenameOutcome | undefined;
   if (rename) {
@@ -639,6 +677,9 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     }
   }
 
+  const resolved = mutationHandler.getRebasedFields();
+  if (resolved.length > 0) warnings.push(resolvedWarning(resolved));
+
   const stagingManager = mutationHandler.getStagingManager();
   const activeChangeset = await stagingManager.getActive();
   const staged = !!(activeChangeset && activeChangeset.status === "staged");
@@ -655,6 +696,7 @@ export async function updateElement(model: Model, args: UpdateSpec): Promise<Upd
     ...(mutationHandler.wasFoldedIntoAdd() && !renamed?.restored ? { foldedIntoAdd: true as const } : {}),
     // The changeset already updates this element: the update was folded into that one (#2053).
     ...(mutationHandler.wasFoldedIntoUpdate() ? { foldedIntoUpdate: true as const } : {}),
+    ...(resolved.length > 0 ? { resolvedConflicts: resolved } : {}),
     ...(attributesDropped.length > 0
       ? {
           attributesDropped,
@@ -674,7 +716,8 @@ export const modelUpdateTool: McpToolDefinition<typeof inputSchema> = {
     "(after a name change), moving the element's relationships with it; renameId: true with name does that to the " +
     "id the new name derives, in one call. sourceFile replaces the " +
     "element's source locations (a file it already has keeps its symbols); addSourceLocation and removeSourceLocation add or remove one, beside it when sent with " +
-    "sourceFile. Send one (id and its " +
+    "sourceFile. Sending a field again whole (not descriptionPatch or a location added or removed) that a staged update " +
+    "and the base both changed settles that landing conflict: the value sent lands over the base's (resolvedConflicts). Send one (id and its " +
     "fields) or many (updates: [{id, ...}, ...], or file for a large list). An update the element already matches " +
     "is unchanged, and nothing is written. The items that need attention are invalid (with the reason), no-op, or " +
     "applied with a warning. " +
