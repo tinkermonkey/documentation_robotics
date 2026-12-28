@@ -4,9 +4,8 @@ What has been tried, what was learned, and the plan from here. This page links t
 ([SELF_ASSESSMENT_DESIGN.md](SELF_ASSESSMENT_DESIGN.md)) to the results
 ([SELF_ASSESSMENT_RESULTS.md](SELF_ASSESSMENT_RESULTS.md)).
 
-Where the work stands (milestones, tasks and what waits on what) is kept in House, under Personal ›
-Knowledge Graph Stream › Documentation Robotics › DR Self-Assessment, not here. This page keeps the
-design, the findings and the decisions behind the plan.
+Where the work stands is kept in this repo's GitHub milestones and issues, not here. This page keeps
+the design, the findings and the decisions behind the plan.
 
 ## What has been tried
 
@@ -390,7 +389,7 @@ from these problems, not from the questions being badly chosen. Fixing them in t
 part of this roadmap. A workaround in one repository's model does not count as a fix.
 
 This table is the index: each row says where its fix goes. Whether a fix has landed is tracked in
-House (a task per issue), not here. Nothing is filed without the maintainer's OK. Spec rows go to Context Studio as proposals and
+its GitHub issue, not here. Nothing is filed without the maintainer's OK. Spec rows go to Context Studio as proposals and
 are never edited into `spec/` directly. Tool rows are `dogfood` issues on this repository. Bank and
 runbook rows change in this repository, in bank 0.2.
 
@@ -525,7 +524,7 @@ Track A runs whenever there is a gap. It touches extraction and the catalog, not
 
 ## Decisions needed
 
-Which of these are still open is tracked on the House gate "Assessment run settings".
+Which of these are still open is tracked in [#1892](https://github.com/tinkermonkey/documentation_robotics/issues/1892).
 
 1. **The bank.** Settled for version 0.1 on 2026-11-21 (see
    [REVIEW_QUESTION_BANK.md](REVIEW_QUESTION_BANK.md)); wording and cuts are revised between rounds.
