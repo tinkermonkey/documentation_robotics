@@ -329,7 +329,22 @@ import {
   type PlanInForce,
 } from "./codebase-extract-changeset.js";
 import { inTurn } from "./codebase-extract-turn.js";
-import { carriedAnswer, carriedLinks, carryDecisions, editCarried, fileNamesSymbol, settleCarried, StagedEdits } from "./codebase-extract-carry.js";
+import { StagedEdits } from "../../core/staged-edits.js";
+import {
+  addedForNoCode,
+  carriedAnswer,
+  carriedItems,
+  carriedLinks,
+  carryDecisions,
+  editCarried,
+  fileNamesSymbol,
+  leftToTheAgent,
+  markCarried,
+  replacedByNothing,
+  settleCarried,
+  unstagedSince,
+  type NotReplaced,
+} from "./codebase-extract-carry.js";
 import {
   rejectItemSchema,
   notElementsResult,
@@ -430,6 +445,7 @@ const RUN_LISTS = [
   "apiClientCandidates",
   "contentChanges",
   "rangeFiles",
+  "carried",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -499,8 +515,8 @@ const ACCEPT_DELETE_FORMS =
 
 const inputSchema = {
   changeset: changesetArgument("Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
-        "Default: extract-<short git HEAD>, or extract-<since base>..<HEAD> with since; but a call with decide and no changeset stages into the active changeset when that is an as-built record " +
-        "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so. " +
+        "Default: the staged as-built record of the same range (since) and plan, at whatever commit it was read, so its decisions stand; else, for decide, the active changeset when it is an empty one that says as-built " +
+        "in its name or description (changesetChosen says which was taken); else extract-<short git HEAD>, or extract-<since base>..<HEAD> with since. " +
         "Never a plan: a changeset that is a plan (changeset_create made it) is refused, because staging into it would change its purpose; pass the plan as plan (with since) " +
         "and a name that does not exist yet here, or leave this out.", { minLength: 1 }),
   since: sinceArgument(
@@ -2221,9 +2237,9 @@ function documentationResult(plan: ElementPlan, describe: DescribeItem[], error:
 /** Verify mode, the card step: stage cards as the code names them, never as the plan does. */
 function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false): string {
   return (
-    "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and stage the other element cards with model_add, named after the card's symbol (the card's name when it has one), never the plan's element, and never copy plan elements here: " +
-    'a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint, sourceFile = file, sourceSymbol = symbol, sourceProvenance: "extracted". ' +
-    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows (sourceProvenance: "manual"). ` +
+    "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and place the other element cards with decide too (as, name, attributes), named after the card's symbol (the card's name when it has one), never the plan's element, and never copy plan elements here: " +
+    "a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint. " +
+    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows with model_add (sourceProvenance: "manual"), with this changeset active (changeset_activate it, and the plan again after). ` +
     `Ask the user about cards you can't place, in one short list. ${readFurther(undecidedPages, readOn, grouped)}`
   );
 }
@@ -2995,13 +3011,13 @@ function nextStepToStage(name: string, since: string | null | undefined, reconci
   return (
     `call codebase_extract again with ${runCallArgs({ changeset: name, since })} and your decisions (decide, acceptLinks, acceptDeletes): the first that stages makes the as-built changeset. ` +
     (reconciling ? `With intent: "<what this extraction is for>" the call makes it before that. ` : "") +
-    `To model_add first, make it with changeset_create and name: "${name}" (then it is the active one). A plan you already have is never that changeset: name it in plan, with since.`
+    `To model_add first, make it with changeset_create and name: "${name}" (then it is the active one: changeset_activate your plan again when you are done). A plan you already have is never that changeset: name it in plan, with since.`
   );
 }
 
 /** Whether intent makes a run's changeset with nothing staged: a bootstrap or a reconcile lands as it is, an empty verification record says nothing (#2284). */
 function makesOnIntent(run: Pick<StoredCards, "since" | "purpose"> | undefined): boolean {
-  return !run?.since || run.purpose === "reconcile";
+  return RECONCILING_PURPOSES.includes(run?.purpose ?? (run?.since ? "verification" : "bootstrap"));
 }
 
 /** What codebase_extract adds to the shared stale-base warning: its next call is a new run. */
@@ -4753,7 +4769,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               return !notElementKeys.has(key) || (!!c.checkAgain && decisions.notElements[key]?.code?.codeHash !== c.code?.codeHash);
             })
             .map((c) => {
-              if (c.checkAgain) return c;
+              if (c.checkAgain) return unstagedSince(c, graph);
               const modelled = c.file ? modelledAt.get(`${c.file}#${c.symbol}`) : undefined;
               return modelled ? { ...c, modelled } : c;
             });
@@ -4946,7 +4962,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               const key = decisionKey(file || null, l.symbol);
               liveKeys.add(key);
               if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
-          }
+            }
           }
         };
         readLive();
@@ -4957,6 +4973,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const unstagedAdds = new Set(
           (changeset?.unstaged ?? []).filter((t) => !t.rewritten && t.change.type === "add").map((t) => t.change.elementId)
         );
+        // Those a run was unstaging when it was cut off were no decision of the agent's.
+        for (const id of storedBefore?.leaving ?? []) unstagedAdds.delete(id);
         let stillStaged: StagedBySymbol[] = [];
         for (const st of storedBefore?.staged ?? []) {
           const key = decisionKey(st.file, st.symbol);
@@ -5285,6 +5303,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const testsRead = new Set(extraction.testFiles ?? []);
         const holding = new Set(extraction.symbols.map((s) => normFile(s.card.file_path)));
         const behind = new Set([...staleFiles, ...edited].map((f) => normFile(f)!));
+        /** The files changed from a commit to now; null when git can't say. */
+        const changedFrom = new Map<string, Set<string> | null>();
         const carriedDecisions = carryDecisions({
           staged: stillStaged,
           notElements: decisions.notElements,
@@ -5298,15 +5318,22 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (behind.has(f) || hasChanged(f)) return "unread";
             if (holding.has(f) || testsRead.has(f) || extraction.fileSymbols[f]?.length) return "read";
             if (!existsSync(path.join(codebaseRoot, f))) return "missing";
-            return since && !changes?.changed.has(f) ? "outside" : "unread";
+            if (since && !changes?.changed.has(f)) return "outside";
+            // The index is at this file's code and has no symbol in it: read, with nothing in it.
+            return indexJudgement.state === "stale" && !staleFiles.length ? "unread" : "read";
           },
           inGraph: (file, symbol) => !!extraction.fileSymbols[file]?.includes(symbol) || extraction.routes.includes(symbol),
           inText: (file, symbol) => fileNamesSymbol(codebaseRoot, file, symbol),
           looksForGone: !saved && !narrowing && sameLayers(recordLayers ?? null, layers ?? null),
-          changedSince: () => {
-            const from = storedBefore?.gitHead;
-            const files = !from ? undefined : from === head ? [] : (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, head);
-            return files && new Set([...files, ...Object.keys(dirtyBefore ?? {})].map((f) => normFile(f)!));
+          ...(changeset?.id ? { changesetId: changeset.id } : {}),
+          ...(storedBefore?.gitHead ? { recordHead: storedBefore.gitHead } : {}),
+          changedSince: (file, commit) => {
+            if (!commit) return true;
+            if (!changedFrom.has(commit)) {
+              const files = commit === head ? [] : (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, commit, head);
+              changedFrom.set(commit, files ? new Set([...files, ...Object.keys(dirtyBefore ?? {})].map((f) => normFile(f)!)) : null);
+            }
+            return changedFrom.get(commit)?.has(normFile(file)!) ?? true;
           },
         });
         const { checkAgain } = carriedDecisions;
@@ -5402,14 +5429,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         /** What the call's decisions and the kept rules did, as last planned. */
         let applied!: AppliedDecisions;
+        /** The rules this call's own decide items made, beside the ones kept in the project's file. */
+        const ofThisCall = new Set([...decided.rules.map((r) => `${PROJECT_RULE_PREFIX}${r.compiled.rule.name}`), ...[...decided.byCard.values()].map((d) => d.rule)]);
         const planFrom = (graph: ExtractionGraph) => {
-          applied = applyDecisions(graph, decided, rules, {
+          const byRules = applyDecisions(graph, decided, rules, {
             ownerTypeOf,
             isCard,
             ...(rangeChanged ? { changed: (s) => symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) } : {}),
             ...(saved?.changed.size ? { waits: (s) => hasChanged(s.card.file_path) } : {}),
             ...(holds ? { shown: shownIds } : {}),
           });
+          applied = leftToTheAgent(byRules, graph, carriedDecisions, ofThisCall, before);
           return planWith(applied.extraction);
         };
         // With a plan named or active before a since run: the code its elements name, so a card the plan names pairs with the element it updates (#2190).
@@ -5445,6 +5475,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           heldStale = held.held;
           return held.plan;
         };
+        /** Why a planned add can't be staged: its attributes, or a type the declared spec lacks. */
+        const refusedAdds = async (adds: PlannedElement[]) => {
+          const out = new Map<string, { errors: string[]; sent: string[] }>();
+          for (const { add, errors, sentInvalid: sent } of await validatePlannedAdds(adds, new Date().toISOString())) {
+            const gap = typeNotInDeclaredSpec(model.manifest, `${add.layer}.${normalizeNodeType(add.layer, add.type)}`);
+            if (errors.length) out.set(add.id, { errors: errors.map((e) => e.replace(/^Element '[^']*':\s*/, "")), sent });
+            else if (gap && !gap.assumed) out.set(add.id, { errors: [gap.message], sent: [] });
+          }
+          return out;
+        };
         // The `staleIndex` block of the answer on an index stale in only some files (#2603), worked out when the answer is built (the plan can be planned again).
         const staleIndexBlock = (): { staleIndex?: NonNullable<ReturnType<typeof staleIndexSection<object>>> } => {
           if (!staleHeld.size) return {};
@@ -5477,13 +5517,26 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           "extract.files.changed_since": saved?.changed.size ?? 0,
         });
         let plan = planFrom(extraction);
+        let notReplaced: NotReplaced[] = [];
         if (carriedDecisions.stagedAgain.size) {
-          const ofThisCall = new Set([...decided.rules.map((r) => `${PROJECT_RULE_PREFIX}${r.compiled.rule.name}`), ...[...decided.byCard.values()].map((d) => d.rule)]);
-          const open = checkAgain.size;
-          stillStaged = settleCarried(carriedDecisions, applied.extraction.symbols, ofThisCall, stillStaged, edits, before, carriedDone);
-          if (carriedDone.replaced.length) await rereadLive();
-          named = modelledKeys(before);
-          if (checkAgain.size < open) plan = planFrom(extraction);
+          const stagedThen = stillStaged;
+          const putBack = markCarried(carriedDecisions, edits, carriedDone);
+          const settle = async (except?: ReadonlySet<string>) => {
+            const open = checkAgain.size;
+            stillStaged = settleCarried(carriedDecisions, applied.extraction.symbols, ofThisCall, stagedThen, edits, before, carriedDone, except);
+            if (checkAgain.size === open && !except) return;
+            await rereadLive();
+            named = modelledKeys(before);
+            plan = planFrom(extraction);
+          };
+          await settle();
+          // A decision that would stage nothing replaces nothing: its card keeps the element it has, and says why.
+          notReplaced = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, refusedAdds);
+          if (notReplaced.length) {
+            putBack();
+            await rereadLive();
+            await settle(new Set(notReplaced.map((n) => n.key)));
+          }
         }
         const planningMs = Date.now() - planStartedAt;
 
@@ -5568,11 +5621,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (sent.length) sentInvalidByRule.set(ruleName, sent);
           d.staged = kept;
         }
+        for (const { rule, errors, sent } of notReplaced) {
+          if (errors.length) needsAttributesByRule.set(rule, (needsAttributesByRule.get(rule) ?? 0) + 1);
+          if (sent.length) sentInvalidByRule.set(rule, [...(sentInvalidByRule.get(rule) ?? []), ...sent]);
+        }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
         const describe: DescribeItem[] = adds.filter((a) => !a.description && a.symbol.docs?.length).map((a) => ({ id: a.id, docs: a.symbol.docs! }));
         // Tier 1 only suggests: every card stays a card, with its hint, the accept band first and the not-element band last.
         const hinted = withTier1Hints(sortUndecided(attributeChangedLines([...plan.undecided, ...invalid], changes?.hunks)), tier1Run?.hints ?? new Map());
-        let undecided = hinted;
+        const keptAsStaged = new Map(notReplaced.map((n) => [n.cardId, n]));
+        let undecided = !keptAsStaged.size ? hinted : hinted.map((c) => {
+          const n = keptAsStaged.get(c.cardId);
+          return n ? { ...c, reason: `${c.reason} This call's decision was not taken: ${n.errors.join("; ") || "this run does not cover its layer"}.` } : c;
+        });
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).
         if (plannedAt.size) {
@@ -5852,7 +5913,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           sentInvalidByRule,
           retiredByRule,
           applied,
-          invalidCards: new Set(invalid.map((c) => c.cardId)),
+          invalidCards: new Set([...invalid, ...notReplaced.filter((n) => n.errors.length)].map((c) => c.cardId)),
           symbols: extraction.symbols,
           plannedAt,
           notElementKeys,
@@ -5932,6 +5993,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // as-built changeset's own add, is not in the base model, or that elements which stay still
         // reference is not staged, and says why.
         const stagedDeletes: StagedDelete[] = [];
+        plan.candidateDeletes = addedForNoCode(plan.candidateDeletes, before, carriedDecisions);
         // An element the plan updates whose symbol is gone was probably renamed or moved: say so on the candidate (#1712).
         if (since && planForCards && plan.candidateDeletes.length) {
           const verified = await manager.load(planForCards);
@@ -6438,6 +6500,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("apiClientCandidates", apiClientCandidates);
         keepList("contentChanges", contentChanges);
         keepList("rangeFiles", rangeFiles ?? []);
+        keepList("carried", carriedItems(carriedDecisions, carriedDone));
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -6549,7 +6612,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       `than it could ask in its time, so nothing was sent to Tier 1 and nothing was staged (tier1.notice). ${would}`,
                   }),
               ...(heldForWarming && tier1Block ? { tier1: tier1Block } : {}),
-              ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: true }),
+              ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: true, listed: `list: "carried" with preview: true lists every one` }),
               ...waitingSection(),
               ...(runNotSaved ? { runNotSaved } : {}),
               changeset: target,
@@ -6695,8 +6758,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // stages nothing (#1331): landing it as it is records that the model matches the code it read.
         // A verification record that staged nothing is not: there is nothing to record (#2284).
         const declaredPurpose = purposeDecision?.declaration.purpose ?? (since ? "reconcile" : "bootstrap");
-        const emptyReconcile = !changeset && !hasWork && !layers && (!!args.intent || !!args.changeset) && RECONCILING_PURPOSES.includes(declaredPurpose as ChangesetPurpose);
-        if (changeset ? hasWork || edits.any : stages || (!!args.intent && hasWork && RECONCILING_PURPOSES.includes(declaredPurpose as ChangesetPurpose)) || emptyReconcile) {
+        const reconciling = makesOnIntent({ since: since ?? null, purpose: declaredPurpose as ChangesetPurpose });
+        const emptyReconcile = !changeset && !hasWork && !layers && (!!args.intent || !!args.changeset) && reconciling;
+        if (changeset ? hasWork || edits.any : stages || (!!args.intent && hasWork && reconciling) || emptyReconcile) {
           if (!changeset) {
             // Its purpose: a verification record of the plan active before (verify mode), a
             // reconcile (since, no plan) or a bootstrap (the whole code).
@@ -6712,6 +6776,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
             assertAgentDecided(batch);
             const write = edits.with(batch, rewrites);
+            if (write.removals.length && storedBefore && !storedBefore.pending) await writeCardsRecord(projectRoot, changeset.id!, { ...storedBefore, leaving: write.removals });
             await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
           } catch (error) {
             // A changeset this run made and couldn't fill is not left behind.
@@ -6719,7 +6784,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             throw error;
           }
           // Activate last, once staging has succeeded: only a bootstrap or a reconcile, and only when nothing is active (#2472).
-          if (created && !activeId && RECONCILING_PURPOSES.includes(declaredPurpose as ChangesetPurpose)) {
+          if (created && !activeId && reconciling) {
             await manager.setActive(changeset.id!);
             active = true;
           }
@@ -6736,8 +6801,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A pass over some files replaces what it read again and keeps the rest; one over fewer layers replaces the lists it has.
           const merged = narrowing ? mergeRunLists(carrySource?.lists, runLists, changes?.changed ?? exactFiles ?? new Set()) : { ...carrySource?.lists, ...runLists };
           if (merged.suggestedLinks) merged.suggestedLinks = (merged.suggestedLinks as Array<{ key: string }>).filter((l) => !acceptedKeys.has(l.key) && !decisions.notRelationships[l.key]);
-          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried.
-          for (const held of ["heldDeletes", "heldSketches"] as const) {
+          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried; nor is what a run did with the decisions before it.
+          for (const held of ["heldDeletes", "heldSketches", "carried"] as const) {
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
@@ -7007,7 +7072,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const viewedAll = viewAfterRun ? inLayoutOrder(filterCards(undecided, viewFilter), layout) : shown;
         const runFolded = foldedForReading(viewedAll, since, before.elements.values());
         const viewed = runFolded.cards;
-        const cards = page(viewed, viewAfterRun ? (args.page ?? 1) : 1, effectivePageSize);
+        const viewOffset = viewAfterRun ? args.offset : undefined;
+        const cards = page(viewed, viewAfterRun ? (args.page ?? 1) : 1, effectivePageSize, viewOffset);
+        const nextOffset = viewOffset === undefined ? undefined : viewOffset + cards.items.length;
         // More cards than a page: the answer is the groups, and the cards are read by view and page.
         const grouped = !viewAfterRun && shown.length > effectivePageSize;
         // Cards the plan's elements name (verify mode): stage them as the planned type, by card.
@@ -7109,7 +7176,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(recordedPrevious ? { plan: recordedPrevious } : {}),
             ...(active ? {} : { stillActive: activeNow }),
             ...(extension ? { extended: extendedAnswer(extension) } : {}),
-            ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: false }),
+            ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: false, listed: `list: "carried" lists every one` }),
             ...(message ? { message } : {}),
             ...heldAnswer,
             ...waitingSection(),
@@ -7476,8 +7543,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ? {
                           view: args.view,
                           ofAll: shown.length,
-                          ...(cards.page < cards.pages && !fit.readOn
-                            ? { more: `Call codebase_extract with ${viewArg}page: ${cards.page + 1} for the next cards (a read: nothing is extracted).` }
+                          ...((nextOffset === undefined ? cards.page < cards.pages : nextOffset < cards.total && cards.items.length) && !fit.readOn
+                            ? { more: `Call codebase_extract with ${viewArg}${nextOffset === undefined ? `page: ${cards.page + 1}` : `offset: ${nextOffset} and pageSize: ${cards.pageSize}`} for the next cards (a read: nothing is extracted).` }
                             : {}),
                         }
                       : {}),
@@ -7572,7 +7639,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 : withCardHints(
                     changesetRef
                       ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, active ? undefined : activeNow)
-                      : pendingSteps(name, recordedPrevious, activeNow, RECONCILING_PURPOSES.includes(declaredPurpose as ChangesetPurpose), cards.pages, plan, changedCards, since, fit.readOn, grouped),
+                      : pendingSteps(name, recordedPrevious, activeNow, reconciling, cards.pages, plan, changedCards, since, fit.readOn, grouped),
                     [
                       ...(range?.long && shown.length ? [rangeStep(range, since!)] : []),
                       ...(grouped ? [triageStep(shown.length, allGroups.some((g) => g.noElement))] : []),

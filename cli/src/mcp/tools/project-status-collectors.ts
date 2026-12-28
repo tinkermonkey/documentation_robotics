@@ -1163,8 +1163,8 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
 const EXTRACTION_MARKER = /Staged by codebase_extract/;
 
 /**
- * The changeset that was active when codebase_extract started this one, from the extraction
- * record (.dr/analyzers/extract/<id>.json, `previousActive`); undefined when it has none.
+ * The plan codebase_extract compared this one with, from the extraction record
+ * (.dr/analyzers/extract/<id>.json, stored as `previousActive`); undefined when it has none.
  */
 async function extractionPreviousActive(
   projectRoot: string,

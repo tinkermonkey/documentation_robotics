@@ -9,133 +9,19 @@
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import type { ExtractedSymbol } from "../../analyzers/cards/extract.js";
-import { decisionKey, extractedElementId, sourceSymbolOf, type CheckAgain, type UndecidedCard } from "../../analyzers/extraction-plan.js";
+import type { ExtractedSymbol, ExtractionGraph } from "../../analyzers/cards/extract.js";
+import { decisionKey, extractedElementId, sourceSymbolOf, type CandidateDelete, type CheckAgain, type ElementPlan, type PlannedElement, type UndecidedCard } from "../../analyzers/extraction-plan.js";
+import { PROJECT_RULE_PREFIX, isProjectRule } from "../../analyzers/project-rules.js";
+import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { ChangesetGraph, GraphElement } from "../../core/changeset-graph.js";
-import { Changeset, type StagedChange } from "../../core/changeset.js";
 import { fileHoldsSymbol } from "../../core/changeset-verify.js";
-import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
-import { setStagedSourceReference, stagedSourceReference } from "../../core/staged-source-reference.js";
+import type { StagedEdits } from "../../core/staged-edits.js";
+import type { AppliedDecisions } from "./codebase-extract-apply.js";
 import type { NotElementDecision, StagedBySymbol } from "./codebase-extract-records.js";
-
-type Unnumbered = Omit<StagedChange, "sequenceNumber">;
-type Rewrite = { elementId: string; change: Unnumbered };
 
 /** Items of a list the answer names; the rest are counted. */
 const LISTED = 20;
-
-/**
- * Edits to a staged changeset, made on a copy so the run plans over them, and written with the run's own changes in one write
- * ({@link StagedEdits.with}), so neither is staged without the other.
- */
-export class StagedEdits {
-  /** The changeset as the edits leave it. */
-  readonly changeset: Changeset;
-  private readonly removals = new Set<string>();
-  private readonly rewrites = new Map<string, Unnumbered>();
-  private readonly adds = new Map<string, Unnumbered>();
-
-  constructor(
-    original: Changeset,
-    private readonly graph: ChangesetGraph
-  ) {
-    this.changeset = new Changeset(structuredClone(original.toJSON()));
-  }
-
-  get any(): boolean {
-    return this.removals.size + this.rewrites.size + this.adds.size > 0;
-  }
-
-  /** Unstages an element's add with the links staged at it. Answers how many links went. */
-  drop(id: string): number {
-    const add = this.addOf(id);
-    if (!add) return 0;
-    const links = this.linksAt(id);
-    for (const c of [add, ...links]) this.remove(c.elementId);
-    return links.length;
-  }
-
-  /** The element no longer names this code: the location goes when it names other code too, else the element. */
-  detach(id: string, file: string | null, symbol: string): { links: number; element: "kept" | "dropped" } {
-    const add = this.addOf(id);
-    const ref = stagedSourceReference(add?.after as Record<string, unknown> | undefined);
-    const rest = (ref?.locations ?? []).filter((l) => !(normFile(l.file) === normFile(file) && l.symbol === symbol));
-    if (!add || !ref || !rest.length) return { links: this.drop(id), element: "dropped" };
-    const after = structuredClone(add.after) as Record<string, unknown>;
-    setStagedSourceReference(after, { ...ref, locations: rest } as typeof ref);
-    this.rewrite(add, after);
-    return { links: 0, element: "kept" };
-  }
-
-  /** Points an element at the new place of its code, under a new id and name when `to` gives them, its links with it. */
-  follow(id: string, from: { file: string | null; symbol: string }, to: { file: string; symbol: string; id?: string; name?: string }): void {
-    const add = this.addOf(id);
-    if (!add) return;
-    const after = structuredClone(add.after) as Record<string, unknown>;
-    const ref = stagedSourceReference(after);
-    if (ref) {
-      const locations = (ref.locations ?? []).map((l) => (normFile(l.file) === normFile(from.file) && l.symbol === from.symbol ? { ...l, file: to.file, symbol: to.symbol } : l));
-      setStagedSourceReference(after, { ...ref, locations } as typeof ref);
-    }
-    if (to.name) after.name = to.name;
-    if (!to.id || to.id === id) {
-      this.rewrite(add, after);
-      return;
-    }
-    after.path = to.id;
-    const links = this.linksAt(id);
-    for (const c of [add, ...links]) this.remove(c.elementId);
-    this.add({ ...unnumbered(add), elementId: to.id, after });
-    const moved = (end: string) => (this.graph.resolve(end) === id ? to.id! : end);
-    for (const link of links) {
-      const triple = stagedRelationshipTriple(link)!;
-      const [source, target] = [moved(triple.source), moved(triple.target)];
-      this.add({ ...unnumbered(link), elementId: `${source}::${triple.predicate}::${target}`, after: { ...(link.after as Record<string, unknown>), source, target } });
-    }
-  }
-
-  /** The arguments of one `stageMany` that writes these edits with a run's own changes over them. */
-  with(changes: readonly Unnumbered[], rewrites: readonly Rewrite[]): { changes: Unnumbered[]; rewrites: Rewrite[]; removals: string[] } {
-    const adds = new Map(this.adds);
-    const over = new Map(this.rewrites);
-    // The run planned over the edits, so its rewrite of an element they touched holds theirs.
-    for (const r of rewrites) (adds.has(r.elementId) ? adds : over).set(r.elementId, r.change);
-    return { changes: [...adds.values(), ...changes], rewrites: [...over].map(([elementId, change]) => ({ elementId, change })), removals: [...this.removals] };
-  }
-
-  private addOf(id: string): StagedChange | undefined {
-    return (this.changeset.changes as StagedChange[]).find((c) => c.type === "add" && (c.elementId === id || (c.after as { path?: string } | undefined)?.path === id));
-  }
-
-  private linksAt(id: string): StagedChange[] {
-    const at = [...stagedRelationshipChangesAtEnds(this.graph, this.changeset, { source: id }), ...stagedRelationshipChangesAtEnds(this.graph, this.changeset, { target: id })];
-    return [...new Set(at)].filter((c) => c.type === "relationship-add");
-  }
-
-  private remove(key: string): void {
-    this.changeset.changes = this.changeset.changes.filter((c) => c.elementId !== key);
-    this.rewrites.delete(key);
-    if (!this.adds.delete(key)) this.removals.add(key);
-  }
-
-  private add(change: Unnumbered): void {
-    this.adds.set(change.elementId, change);
-    this.changeset.changes.push(change as StagedChange);
-  }
-
-  private rewrite(existing: StagedChange, after: Record<string, unknown>): void {
-    const change: Unnumbered = { ...unnumbered(existing), after };
-    (this.adds.has(existing.elementId) ? this.adds : this.rewrites).set(existing.elementId, change);
-    const at = (this.changeset.changes as StagedChange[]).indexOf(existing);
-    this.changeset.changes[at] = { ...existing, after } as StagedChange;
-  }
-}
-
-function unnumbered(change: StagedChange): Unnumbered {
-  const { sequenceNumber: _number, ...rest } = change;
-  return rest;
-}
 
 /** What a run knows of a file: its symbols were `read`, it is `missing` from disk, `outside` the run's range, or `unread` (the index is behind on it). */
 export type FileState = "read" | "missing" | "outside" | "unread";
@@ -160,8 +46,11 @@ export interface CarryInput {
   inText: (file: string, symbol: string) => boolean;
   /** Whether the run looks for staged elements whose code is gone: not one planned from a saved run, or that read part of its range or fewer layers. */
   looksForGone: boolean;
-  /** The files that differ between the commit the record was read at and now, or undefined when git can't say: for decisions kept without hashes. */
-  changedSince: () => ReadonlySet<string> | undefined;
+  /** The changeset and the commit its record was last read at, when it has one. */
+  changesetId?: string;
+  recordHead?: string;
+  /** Whether a file may have changed since a commit: true when git can't say, or no commit is known. */
+  changedSince: (file: string, commit: string | undefined) => boolean;
 }
 
 type StagedRef = { id: string; file: string | null; symbol: string };
@@ -180,11 +69,14 @@ export interface CarriedDecisions {
   renamed: Array<{ staged: StagedBySymbol; to: ExtractedSymbol }>;
   /** Staged elements the run can't settle: listed for the agent. */
   toCheck: Array<StagedRef & { why: string }>;
-  /** A not-an-element record had no hash and has one now: the decisions file is to be written. */
+  /** A not-an-element record had no hash, and has one now or the commit it stands for: the decisions file is to be written. */
   hashed: boolean;
 }
 
-/** Reads the decisions a changeset's record holds against the symbols this run read. */
+/**
+ * Reads the decisions a changeset's record holds against the symbols this run read. An entry kept without its code's hash is given the
+ * one it has now (`code`, on the entry itself), so later runs can compare it.
+ */
 export function carryDecisions(input: CarryInput): CarriedDecisions {
   const out: CarriedDecisions = { checkAgain: new Map(), stagedAgain: new Map(), cantTell: [], gone: [], renamed: [], toCheck: [], hashed: false };
   const byKey = new Map<string, ExtractedSymbol[]>();
@@ -192,16 +84,18 @@ export function carryDecisions(input: CarryInput): CarriedDecisions {
     const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
     (byKey.get(key) ?? byKey.set(key, []).get(key)!).push(s);
   }
-  let changed: ReadonlySet<string> | undefined | null = null;
-  const changedSince = (file: string) => {
-    if (changed === null) changed = input.changedSince();
-    return !changed || changed.has(normFile(file)!);
-  };
   /** Same-named symbols of one file are told apart by nothing a decision keeps: it stands while any of them is as it was. */
   const compare = (code: StagedBySymbol["code"], now: readonly ExtractedSymbol[]): "same" | "changed" | "unknown" => {
     const read = now.filter((s) => s.code);
     if (!code || !read.length) return "unknown";
     return read.some((s) => s.code!.codeHash === code.codeHash || s.code!.bodyHash === code.bodyHash) ? "same" : "changed";
+  };
+
+  /** The commit an entry kept without a hash was last read at: this changeset's record says it, and nothing does for another's. */
+  const readAt = (kept: StagedBySymbol | NotElementDecision) => kept.readAt ?? ("how" in kept && kept.changesetId !== input.changesetId ? undefined : input.recordHead);
+  const hash = (kept: StagedBySymbol | NotElementDecision, now: ExtractedSymbol) => {
+    kept.code = now.code;
+    delete kept.readAt;
   };
 
   const missing: StagedBySymbol[] = [];
@@ -220,9 +114,9 @@ export function carryDecisions(input: CarryInput): CarriedDecisions {
       out.checkAgain.set(key, { decided: st.id, ...(st.origin?.reason ? { reason: st.origin.reason } : {}) });
       out.stagedAgain.set(key, st);
     } else if (verdict === "unknown" && now[0].code) {
-      if (changedSince(st.file)) out.cantTell.push({ file: st.file, symbol: st.symbol, decided: st.id });
+      if (input.changedSince(st.file, readAt(st))) out.cantTell.push({ file: st.file, symbol: st.symbol, decided: st.id });
       // Said once: later runs compare with the code as it is now.
-      st.code = now[0].code;
+      hash(st, now[0]);
     }
   }
   for (const [key, now] of byKey) {
@@ -231,20 +125,33 @@ export function carryDecisions(input: CarryInput): CarriedDecisions {
     const verdict = compare(d.code, now);
     if (verdict === "changed") out.checkAgain.set(key, { decided: "none", reason: d.reason });
     else if (verdict === "unknown" && now[0].code) {
-      if (changedSince(d.file)) out.cantTell.push({ file: d.file, symbol: d.symbol, decided: "none" });
-      d.code = now[0].code;
+      if (input.changedSince(d.file, readAt(d))) out.cantTell.push({ file: d.file, symbol: d.symbol, decided: "none" });
+      hash(d, now[0]);
       out.hashed = true;
     }
+  }
+  // The record moves on to this commit, so an entry this run did not read keeps the one it stands for.
+  for (const st of input.staged) if (!st.code && !st.readAt && input.recordHead) st.readAt = input.recordHead;
+  for (const d of Object.values(input.notElements)) {
+    const from = d.code || d.readAt ? undefined : readAt(d);
+    if (!from) continue;
+    d.readAt = from;
+    out.hashed = true;
   }
   if (!input.looksForGone) return out;
 
   const { gone, toCheck } = goneStagedItems(missing, input);
   const known = new Set([...input.cardsBefore, ...input.staged].map((c) => decisionKey(c.file, c.symbol)));
   const fresh = [...byKey].filter(([key]) => !known.has(key) && !input.liveKeys.has(key) && !input.notElementKeys.has(key)).flatMap(([, symbols]) => symbols);
-  out.renamed = renamedStagedItems([...gone, ...toCheck.map((c) => c.staged)], fresh, input.fileState);
+  out.renamed = renamedStagedItems(gone, fresh, input.fileState);
   const followed = new Set(out.renamed.map((r) => r.staged));
   out.gone = gone.filter((st) => !followed.has(st));
-  out.toCheck = toCheck.filter((c) => !followed.has(c.staged)).map(({ staged, why }) => ({ id: staged.id, file: staged.file, symbol: staged.symbol, why }));
+  // One whose file still has its name may be a copy's original, so its look-alike is named and not followed.
+  const alike = new Map(renamedStagedItems(toCheck.map((c) => c.staged), fresh, input.fileState).map((r) => [r.staged, r.to]));
+  out.toCheck = toCheck.map(({ staged, why }) => {
+    const to = alike.get(staged);
+    return { id: staged.id, file: staged.file, symbol: staged.symbol, why: to ? `${why}; ${to.card.file_path}#${sourceSymbolOf(to)} is new and has the same body` : why };
+  });
   return out;
 }
 
@@ -313,8 +220,8 @@ export function renamedStagedItems(missing: readonly StagedBySymbol[], fresh: re
 export interface CarriedEdits {
   dropped: Array<StagedRef & { links: number; kept?: true }>;
   renamed: Array<{ from: StagedRef; to: StagedRef }>;
-  /** Elements a new decision of this call replaces. */
-  replaced: Array<StagedRef & { by: string }>;
+  /** Elements a new decision of this call replaces, with the staged links that went with them. */
+  replaced: Array<StagedRef & { by: string; links: string[]; kept?: true }>;
 }
 
 /** Applies what {@link carryDecisions} found gone or renamed to the changeset's staged items, and answers with the record entries left. */
@@ -325,7 +232,7 @@ export function editCarried(carried: CarriedDecisions, staged: readonly StagedBy
   const drop = (st: StagedBySymbol) => {
     const { links, element } = edits.detach(st.id, st.file, st.symbol);
     left.delete(st);
-    done.dropped.push({ ...ref(st), links, ...(element === "kept" ? { kept: true as const } : {}) });
+    done.dropped.push({ ...ref(st), links: links.length, ...(element === "kept" ? { kept: true as const } : {}) });
   };
   for (const { staged: st, to } of carried.renamed) {
     const symbol = sourceSymbolOf(to);
@@ -353,10 +260,39 @@ export function editCarried(carried: CarriedDecisions, staged: readonly StagedBy
   return { staged: [...left.values()], done };
 }
 
+/** Whether a decision on a check-again card says what was decided before. */
+function saysTheSame(tier0: Tier0Outcome, again: CheckAgain, graph: ChangesetGraph): boolean {
+  if (again.decided === "none") return tier0.kind === "reject";
+  const element = graph.getElement(again.decided);
+  return tier0.kind === "decide" && tier0.layer === element?.layer && tier0.type === element.type && (!tier0.element || tier0.element.id === again.decided);
+}
+
 /**
- * Settles the check-again cards this call decides. One decided as the type it has keeps its element, now with the code it has. One
- * decided as something else (none, another type, another element) has its element unstaged, so the new decision is planned as any
- * other. Only the call's own decisions count (`callRules`): a rule kept earlier replaces nothing the agent staged.
+ * The run's symbols, with no check-again card decided otherwise by a rule kept earlier: the decision stands until the agent sends another,
+ * so the card says what the rule would make of it (`checkAgain.keptRule`) and stays a card.
+ */
+export function leftToTheAgent(applied: AppliedDecisions, read: ExtractionGraph, carried: CarriedDecisions, callRules: ReadonlySet<string>, graph: ChangesetGraph): AppliedDecisions {
+  if (!carried.checkAgain.size) return applied;
+  const asRead = new Map(read.symbols.map((s) => [s.card.id, s]));
+  const left = new Set<string>();
+  const symbols = applied.extraction.symbols.map((s) => {
+    const t = s.tier0;
+    const again = t && t.kind !== "narrow" && isProjectRule(t.rule) && !callRules.has(t.rule) ? carried.checkAgain.get(decisionKey(s.card.file_path, sourceSymbolOf(s))) : undefined;
+    if (!again || saysTheSame(t!, again, graph)) return s;
+    again.keptRule = `${t!.rule.slice(PROJECT_RULE_PREFIX.length)} (${t!.kind === "decide" ? `${t!.layer}.${t!.type}` : "none"})`;
+    left.add(s.card.id);
+    return asRead.get(s.card.id) ?? s;
+  });
+  if (!left.size) return applied;
+  const covered = new Map([...applied.covered].map(([rule, cards]) => [rule, new Set([...cards].filter((c) => !left.has(c)))]));
+  return { ...applied, extraction: { ...applied.extraction, symbols }, covered };
+}
+
+/**
+ * Settles the check-again cards this call decides. One decided as the type it has keeps its element, now with the code it has, under the
+ * name the decision gives. One decided as something else (none, another type, another element) has its element unstaged, so the new
+ * decision is planned as any other. Only the call's own decisions count (`callRules`), or a kept rule that says the same. `except`: the
+ * cards whose decision turned out to stage nothing, which keep what they have.
  */
 export function settleCarried(
   carried: CarriedDecisions,
@@ -365,34 +301,100 @@ export function settleCarried(
   staged: readonly StagedBySymbol[],
   edits: StagedEdits,
   graph: ChangesetGraph,
-  done: CarriedEdits
+  done: CarriedEdits,
+  except: ReadonlySet<string> = new Set()
 ): StagedBySymbol[] {
   const gone = new Set<StagedBySymbol>();
+  const settled = new Map<StagedBySymbol, StagedBySymbol>();
   for (const s of decided) {
     const t = s.tier0;
-    if (!t || t.kind === "narrow" || !callRules.has(t.rule)) continue;
+    // A rule of DR's own only suggests: it settles nothing.
+    if (!t || t.kind === "narrow" || !(callRules.has(t.rule) || isProjectRule(t.rule))) continue;
     const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
     const st = carried.stagedAgain.get(key);
-    if (!st) continue;
+    if (!st || except.has(key)) continue;
+    const same = saysTheSame(t, carried.checkAgain.get(key)!, graph);
+    if (!callRules.has(t.rule) && !same) continue;
     const element = graph.getElement(st.id)!;
-    const target = t.kind === "decide" ? t.element?.id : undefined;
-    if (t.kind === "decide" && t.layer === element.layer && t.type === element.type && (!target || target === st.id)) {
-      st.code = s.code;
+    const name = t.kind === "decide" ? t.name : undefined;
+    const id = same && name && name !== element.name ? extractedElementId(element.layer, element.type, name) : st.id;
+    if (same && (id === st.id || !graph.getElement(id))) {
+      const to = { ...st, id, code: s.code, ...(id === st.id ? {} : { name }) };
+      if (id !== st.id) {
+        edits.follow(st.id, st, { file: st.file!, symbol: st.symbol, id, name });
+        done.renamed.push({ from: { id: st.id, file: st.file, symbol: st.symbol }, to: { id, file: st.file, symbol: st.symbol } });
+      }
+      settled.set(st, to);
     } else {
-      edits.detach(st.id, st.file, st.symbol);
+      const { links, element: left } = edits.detach(st.id, st.file, st.symbol);
       gone.add(st);
-      done.replaced.push({ id: st.id, file: st.file, symbol: st.symbol, by: t.kind === "reject" ? "none" : (target ?? `${t.layer}.${t.type}`) });
+      done.replaced.push({
+        id: st.id,
+        file: st.file,
+        symbol: st.symbol,
+        by: t.kind === "reject" ? "none" : (t.element?.id ?? `${t.layer}.${t.type}`),
+        links,
+        ...(left === "kept" ? { kept: true as const } : {}),
+      });
     }
     carried.checkAgain.delete(key);
     carried.stagedAgain.delete(key);
   }
-  return staged.filter((st) => !gone.has(st));
+  return staged.filter((st) => !gone.has(st)).map((st) => settled.get(st) ?? st);
+}
+
+/** Notes the decisions settled so far, with the changeset's edits. The function it answers with puts them back. */
+export function markCarried(carried: CarriedDecisions, edits: StagedEdits, done: CarriedEdits): () => void {
+  const unedit = edits.mark();
+  const [again, staged, renamed, replaced] = [[...carried.checkAgain], [...carried.stagedAgain], done.renamed.length, done.replaced.length];
+  return () => {
+    unedit();
+    for (const [key, value] of again) carried.checkAgain.set(key, value);
+    for (const [key, value] of staged) carried.stagedAgain.set(key, value);
+    done.renamed.length = renamed;
+    done.replaced.length = replaced;
+  };
+}
+
+/** A new decision on a check-again card that stages nothing, so the element it would replace stays. */
+export interface NotReplaced {
+  key: string;
+  cardId: string;
+  /** The rule or card decision that decided it, as the plan's `byRule` names it. */
+  rule: string;
+  /** Why, when its attributes or its type are refused; empty when the run left its layer out. */
+  errors: string[];
+  /** Of those, the attribute values the agent sent that are refused. */
+  sent: string[];
+}
+
+/** Of the elements this call's decisions replace, the ones whose new decision the plan made nothing of. */
+export async function replacedByNothing(
+  done: CarriedEdits,
+  symbols: readonly ExtractedSymbol[],
+  plan: Pick<ElementPlan, "adds" | "elementOf">,
+  refused: (adds: PlannedElement[]) => Promise<ReadonlyMap<string, { errors: string[]; sent: string[] }>>
+): Promise<NotReplaced[]> {
+  const keys = new Set(done.replaced.map((r) => decisionKey(r.file, r.symbol)));
+  const decided = symbols.flatMap((s) => {
+    const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
+    if (s.tier0?.kind !== "decide" || !keys.has(key)) return [];
+    const id = plan.elementOf.get(s.qualifiedName);
+    return [{ key, cardId: s.card.id, rule: s.tier0.rule.replace(PROJECT_RULE_PREFIX, ""), id, add: plan.adds.find((a) => a.id === id) }];
+  });
+  const why = await refused(decided.flatMap((d) => (d.add ? [d.add] : [])));
+  return decided.flatMap(({ key, cardId, rule, id, add }) => {
+    // One the model has already is that element now.
+    if (id && !add) return [];
+    const { errors, sent } = add ? (why.get(add.id) ?? { errors: [], sent: [] }) : { errors: [], sent: [] };
+    return add && !errors.length ? [] : [{ key, cardId, rule, errors, sent }];
+  });
 }
 
 /** The links the record says extraction staged, as the edits leave them: a followed element's under its new id, an unstaged one's gone. */
 export function carriedLinks(keys: readonly string[], done: CarriedEdits): string[] {
   const renamed = new Map(done.renamed.map((r) => [r.from.id, r.to.id]));
-  const gone = new Set([...done.dropped.filter((d) => !d.kept), ...done.replaced].map((d) => d.id));
+  const gone = new Set([...done.dropped.filter((d) => !d.kept), ...done.replaced.filter((d) => !d.kept)].map((d) => d.id));
   return keys.flatMap((key) => {
     const [source, predicate, target] = key.split("::");
     return gone.has(source) || gone.has(target) ? [] : [`${renamed.get(source) ?? source}::${predicate}::${renamed.get(target) ?? target}`];
@@ -404,22 +406,49 @@ export function carriedAnswer(
   carried: CarriedDecisions,
   done: CarriedEdits,
   open: readonly UndecidedCard[],
-  run: { preview: boolean }
+  run: { preview: boolean; /** The call that lists every item. */ listed: string }
 ): { carried?: Record<string, unknown> } {
   const again = open.filter((c) => c.checkAgain).length;
   const list = <T>(items: readonly T[]) => ({ total: items.length, items: items.slice(0, LISTED) });
   const would = run.preview ? "would be " : "";
   const block = {
     ...(again ? { checkAgain: { total: again, note: "Decided before, and their code changed since: they come first among the cards, each with what was decided (checkAgain). Each decision stands until you send another." } } : {}),
-    ...(done.renamed.length ? { renamed: { ...list(done.renamed), note: `The symbol has a new name or file and the same body, so its element ${run.preview ? "would follow" : "followed"} it, links included.` } } : {}),
+    ...(done.renamed.length ? { renamed: { ...list(done.renamed), note: `The symbol has a new name or file and the same body, or this call gave the element another name: it ${run.preview ? "would follow" : "followed"}, links included.` } } : {}),
     ...(done.dropped.length
       ? { dropped: { ...list(done.dropped), note: `Staged for code that is gone: ${would}unstaged with the links staged at them (kept: only that location went, as the element names other code). If one was rewritten under another name, its code is a new card.` } }
       : {}),
-    ...(done.replaced.length ? { replaced: { ...list(done.replaced), note: `This call decided their cards as something else: the earlier elements ${would}unstaged.` } } : {}),
+    ...(done.replaced.length ? { replaced: { ...list(done.replaced), note: `This call decided their cards as something else: the earlier elements ${would}unstaged, with the links staged at them (links: relationship_add the ones that still hold for the new element). kept: the element names other code too, so only this location went.` } } : {}),
     ...(carried.toCheck.length ? { toCheck: { ...list(carried.toCheck), note: "Still staged: the run can't tell, so read the code and decide." } } : {}),
     ...(carried.cantTell.length
       ? { cantTell: { ...list(carried.cantTell), note: "Their file changed since, and they were decided before DR kept what the code was, so nothing says whether they changed. The decisions stand: read the ones you doubt. Said once: later runs compare with the code as it is now." } }
       : {}),
   };
-  return Object.keys(block).length ? { carried: block } : {};
+  const cut = [done.renamed, done.dropped, done.replaced, carried.toCheck, carried.cantTell].some((items) => items.length > LISTED);
+  return Object.keys(block).length ? { carried: { ...block, ...(cut ? { more: run.listed } : {}) } } : {};
+}
+
+/** Every item of the `carried` block but the cards, for the run's record: the answer names the first of each kind. */
+export function carriedItems(carried: CarriedDecisions, done: CarriedEdits): Array<{ what: string } & Record<string, unknown>> {
+  const as = (what: string, items: readonly object[]) => items.map((item) => ({ what, ...item }));
+  return [...as("renamed", done.renamed), ...as("dropped", done.dropped), ...as("replaced", done.replaced), ...as("toCheck", carried.toCheck), ...as("cantTell", carried.cantTell)];
+}
+
+/** The suggested deletes without the changeset's own adds: nothing of the model is to be deleted there, so they are listed to check with the rest. */
+export function addedForNoCode(deletes: readonly CandidateDelete[], graph: ChangesetGraph, carried: CarriedDecisions): CandidateDelete[] {
+  const listed = new Set(carried.toCheck.map((c) => c.id));
+  return deletes.filter((d) => {
+    const element = graph.getElement(d.id);
+    if (element?.status !== "added" || element.alreadyInBase) return true;
+    if (!listed.has(d.id)) carried.toCheck.push({ id: d.id, file: d.file, symbol: d.symbol ?? "", why: `this changeset adds it, and ${d.detail} Unstage it (changeset_unstage) or point it at the code it is` });
+    return false;
+  });
+}
+
+/** A check-again card as a read shows it once the agent has unstaged its element. */
+export function unstagedSince(card: UndecidedCard, graph: ChangesetGraph): UndecidedCard {
+  const id = card.checkAgain!.decided;
+  const element = id === "none" ? undefined : graph.getElement(id);
+  if (id === "none" || (element && element.status !== "deleted")) return card;
+  const { checkAgain: _, ...rest } = card;
+  return { ...rest, reason: `${id} was staged for this symbol, and you unstaged it: the next run records the symbol as not an element, unless you decide it first.` };
 }

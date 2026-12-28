@@ -681,7 +681,7 @@ function pickNextStep(s: Sections, root: string, task?: StatusTask): NextStep {
     }
     // Built already: extraction leaves the plan active, so the as-built record of it is what says so (#2472).
     const activeId = changesets.active.id;
-    const built = changesets.staged.find((entry) => entry.asBuilt && entry.changes.total > 0 && (entry.verifies ?? entry.previousActive?.id) === activeId);
+    const built = changesets.staged.find((entry) => entry.asBuilt && entry.changes.total > 0 && planOf(entry) === activeId);
     if (built) {
       return {
         summary:
@@ -1290,6 +1290,9 @@ function driftAsInformation(s: Sections): string | undefined {
   return `Not this session's task: ${parts.join(" ")}${reconcile}${refresh}`;
 }
 
+/** The plan an as-built record is of: the one it verifies, else the one its run was compared with. */
+const planOf = (entry: ChangesetEntry) => entry.verifies ?? entry.previousActive?.id;
+
 /**
  * The step for an active as-built changeset (one codebase_extract staged): it holds what was
  * built, not a plan, so it is never "the plan to pick up". With a plan staged it is the as-built
@@ -1302,7 +1305,7 @@ function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextSte
     `Changeset "${asBuilt.name}" is active, with ${changes}: it is the as-built changeset: what you decided from codebase_extract's ` +
     "cards and your own reading of the code, not a plan. Read the diff against it before you rely on it, and don't build from it or edit it as a plan.";
   const plans = staged.filter((entry) => entry.id !== asBuilt.id && !entry.asBuilt && entry.purpose !== "upgrade-record");
-  const planId = asBuilt.previousActive?.id ?? asBuilt.verifies;
+  const planId = planOf(asBuilt);
   const fromRecord = planId ? plans.find((entry) => entry.id === planId) : undefined;
   const plan = fromRecord ?? (plans.length === 1 ? plans[0] : undefined);
 

@@ -313,7 +313,9 @@ export function cardsToReject(
     // An element id names the element: every symbol it names (one per source location).
     const ofElement = known.filter((k) => k.elementId === ref.card);
     if (ofElement.length) {
-      for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(d.code ? { code: d.code } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
+      // The card's hash over the element's: a check-again card has the code as it is now.
+      const codeNow = (d: Rejectable) => known.find((k) => !k.elementId && k.code && decisionKey(k.file, k.symbol) === decisionKey(d.file, d.symbol))?.code ?? d.code;
+      for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(codeNow(d) ? { code: codeNow(d) } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
       continue;
     }
     const byCard = known.filter((k) => k.cardId === ref.card);

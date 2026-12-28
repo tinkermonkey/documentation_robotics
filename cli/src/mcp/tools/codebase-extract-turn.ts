@@ -58,13 +58,13 @@ export class Turn {
 
   async end(): Promise<void> {
     if (!this.lock) return;
-    try {
-      // Again at the end: a call that began while this one held the lock read a state this one was still changing.
-      if (this.writes) await this.leaveMark();
-    } finally {
-      await this.lock.release();
-      this.lock = null;
-    }
+    const lock = this.lock;
+    this.lock = null;
+    // What the call did stands, whatever happens here: a failure is logged, never the call's answer.
+    const failed = (what: string) => (error: unknown) => console.error(`[mcp] codebase_extract: ${what}: ${error instanceof Error ? error.message : String(error)}`);
+    // Again at the end: a call that began while this one held the lock read a state this one was still changing.
+    if (this.writes) await this.leaveMark().catch(failed("could not mark the end of its turn"));
+    await lock.release().catch(failed("could not release its lock"));
   }
 
   private get file(): string {

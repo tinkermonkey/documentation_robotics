@@ -1038,11 +1038,12 @@ record naming the plan).
 Decisions stay with their as-built changeset
 ([#2454](https://github.com/tinkermonkey/documentation_robotics/issues/2454)). Each is recorded with a
 hash of the code it was made on, so a later run compares the symbol itself, not its lines: moving it, or
-changing only its whitespace, changes nothing. A decided card whose code changed is listed first with
-`checkAgain` (what was decided, and whether the body changed or only the signature or documentation), and
+changing only its indentation or blank lines, changes nothing. A decided card whose code changed is listed first with
+`checkAgain` (what was decided, and why), and
 stays staged until the agent decides it again. A renamed test's sketch follows the test when its body is the
 same and only one test fits. A staged item whose symbol is gone from the code is unstaged; one that can't be
-confirmed (a stale file, a narrowed run, a hand-added element) is listed to check. `carried` in the answer
+confirmed (the file still has its name, the file left the range, you added the element by hand) is listed to
+check. A file the index is behind on, and a run narrowed to some files or layers, settle nothing. `carried` in the answer
 has all of these. New cards are always offered: no decision is applied to a card it was not made on, except
 by a kept rule.
 `planCoverage` pairs the plan's elements with the as-built side by the matcher `changeset_verify`
@@ -1122,8 +1123,8 @@ with a plan active before it is the verify workflow, and its next steps say so: 
 named after their symbols (never the plan's elements, never copies of them), ask the user about the
 ones that can't be placed, re-run for relationships, then `changeset_verify`; after verify the plan
 lands, not the as-built changeset, which is discarded or kept as a record. A verify run that stages
-nothing says so too: with cards left, the same steps, after `changeset_create` of the as-built
-changeset (which deactivates the plan, so the steps end with `changeset_activate`); with nothing to
+nothing says so too: with cards left, the same steps, and the first decision that stages makes the
+as-built changeset (the plan stays active); with nothing to
 decide, that nothing in the range is observable or differs from the model, that the plan is still
 active, and to verify with `against: {base: true, extracted: true}`, since no as-built changeset
 exists.
@@ -1685,7 +1686,8 @@ Then `/dr-plan <change>` runs the loop:
    are named after their cards, and plan elements are never copied into it. Cards the agent can't
    place with confidence go to the developer as one short list of questions. Fix what diverges, in
    the code or in the plan, and copy the source references the report lists
-   (`changeset_adopt_source_references`), then `changeset_activate` the plan again. Then ask
+   (`changeset_adopt_source_references`; `changeset_activate` the plan again if you activated the as-built
+   changeset). Then ask
    whether to discard the as-built changeset (`changeset_discard`) or keep it as a record, and
    discard it only if the human chooses that. A kept record stays staged until the plan lands,
    when it becomes `recorded` (kept, no longer staged work), and its directory is committed beside

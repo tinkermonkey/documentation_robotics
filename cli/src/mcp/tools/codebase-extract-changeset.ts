@@ -4,13 +4,12 @@
  */
 
 import { existsSync } from "node:fs";
-import { readdir } from "node:fs/promises";
 import path from "node:path";
 import { extractionOrigin, purposeOf, type ChangesetPurpose } from "../../core/changeset-purpose.js";
 import type { Changeset } from "../../core/changeset.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { KEEP_FILES, LAST_RUN_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
+import { LAST_RUN_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
 
 /** The purposes of the changesets codebase_extract stages. */
 export const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
@@ -50,6 +49,11 @@ export interface AsBuiltRun {
   plan?: string;
 }
 
+/** The plan an as-built record is of: the one it says it verifies, else the one its run was compared with. */
+function planOf(record: StoredCards | null, changeset: Pick<Changeset, "verifies">): string | undefined {
+  return record?.verifies ?? changeset.verifies ?? record?.previousActive?.id;
+}
+
 /** The staged as-built records this worktree has a run of, the latest run first. */
 async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager): Promise<AsBuiltRun[]> {
   const out: AsBuiltRun[] = [];
@@ -58,7 +62,7 @@ async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager): Pr
     const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id));
     if (!record || record.pending) continue;
     const purpose = record.purpose ?? c.purpose;
-    const plan = record.verifies ?? c.verifies ?? record.previousActive?.id;
+    const plan = planOf(record, c);
     out.push({ id: c.id, name: c.name, record, ...(purpose ? { purpose } : {}), ...(plan ? { plan } : {}) });
   }
   return out.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt));
@@ -114,7 +118,7 @@ export async function recordOfPlan(projectRoot: string, manager: StagingAreaMana
 /** Whether a staged changeset is the as-built side of another plan than the one in force. */
 export async function ofAnotherPlan(projectRoot: string, changeset: Pick<Changeset, "id" | "verifies">, plan: PlanInForce | null): Promise<boolean> {
   const record = await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!));
-  const of = record?.verifies ?? changeset.verifies ?? record?.previousActive?.id;
+  const of = planOf(record, changeset);
   return !!plan && !!of && of !== plan.id;
 }
 
@@ -179,23 +183,10 @@ export async function rangeLeftOut(call: {
   );
 }
 
-/** The staged changesets with an extraction run at this commit. */
+/** The staged changesets with an extraction run at this commit, the latest run first. */
 export async function runsAt(projectRoot: string, manager: StagingAreaManager, head: string): Promise<Changeset[]> {
-  let entries: string[];
-  try {
-    entries = await readdir(extractDir(projectRoot));
-  } catch {
-    return [];
-  }
-  const out: Changeset[] = [];
-  for (const entry of entries) {
-    if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
-    const stored = await readJson<StoredCards>(path.join(extractDir(projectRoot), entry));
-    if (!stored || stored.pending || stored.gitHead !== head || !stored.changesetId) continue;
-    const changeset = await manager.load(stored.changesetId);
-    if (changeset?.status === "staged") out.push(changeset);
-  }
-  return out;
+  const runs = (await asBuiltRuns(projectRoot, manager)).filter((r) => r.record.gitHead === head);
+  return (await Promise.all(runs.map((r) => manager.load(r.id)))).filter((c): c is Changeset => !!c);
 }
 
 /** The staged as-built record read last at this commit, with when it was read. */

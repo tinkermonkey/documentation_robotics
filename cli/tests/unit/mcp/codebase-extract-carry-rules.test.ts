@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "bun:test";
 import { codeHashes } from "../../../src/analyzers/cards/code-hash.js";
-import { goneStagedItems, renamedStagedItems } from "../../../src/mcp/tools/codebase-extract-carry.js";
+import { carriedLinks, carryDecisions, goneStagedItems, renamedStagedItems } from "../../../src/mcp/tools/codebase-extract-carry.js";
 
 const st = (symbol: string, source: string, extra: Record<string, unknown> = {}) => ({ id: `t.${symbol}`, file: "a.ts", symbol, label: "Function", code: codeHashes(source, symbol), ...extra }) as any;
 const now = (name: string, source: string, file = "a.ts", label = "Function") => ({ card: { file_path: file, label, name, qualified_name: `p.${name}` }, code: codeHashes(source, name) }) as any;
@@ -54,5 +54,37 @@ describe("renamedStagedItems", () => {
     expect(renamedStagedItems([st("f", src("f"))], [now("g", src("g")), now("h", src("h"))], read)).toHaveLength(0);
     expect(renamedStagedItems([st("f", src("f")), st("e", src("e"))], [now("g", src("g"))], read)).toHaveLength(0);
     expect(renamedStagedItems([st("f", src("f"), { code: undefined })], [now("g", src("g"))], read)).toHaveLength(0);
+  });
+});
+
+describe("carryDecisions", () => {
+  it("names a copy as a look-alike while the original's name is still in the file, and follows nothing", () => {
+    const src = (n: string) => `function ${n}() { return 1; }`;
+    const f = st("f", src("f"));
+    const element = { id: "t.f", status: "added", sourceReference: { locations: [{ file: "a.ts", symbol: "f" }] } };
+    const carried = carryDecisions({
+      staged: [f],
+      notElements: {},
+      notElementKeys: new Set(),
+      graph: { getElement: () => element } as any,
+      liveKeys: new Set(),
+      symbols: [now("g", src("g"))],
+      cardsBefore: [],
+      fileState: read,
+      inGraph: () => false,
+      inText: () => true,
+      looksForGone: true,
+      changedSince: () => false,
+    });
+    expect(carried.renamed).toEqual([]);
+    expect(carried.toCheck).toMatchObject([{ id: "t.f", why: expect.stringContaining("a.ts#g is new and has the same body") }]);
+  });
+});
+
+describe("carriedLinks", () => {
+  it("keeps the links of an element that only lost a location", () => {
+    const at = (id: string, kept?: true) => ({ id, file: "a.ts", symbol: id, by: "none", links: [], ...(kept ? { kept } : {}) });
+    const done = { dropped: [], renamed: [], replaced: [at("x.kept", true), at("x.gone")] };
+    expect(carriedLinks(["x.kept::uses::y", "x.gone::uses::y"], done)).toEqual(["x.kept::uses::y"]);
   });
 });

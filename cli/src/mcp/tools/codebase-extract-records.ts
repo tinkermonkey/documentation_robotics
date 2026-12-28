@@ -96,6 +96,8 @@ export interface StoredCards {
    * decision ({@link NotRelationshipDecision}).
    */
   stagedRelationships?: string[];
+  /** Elements the run is unstaging: written before it does, so a run cut off half way isn't read as the agent unstaging them. */
+  leaving?: string[];
 }
 
 /** A card of an earlier run, as the card was (older records kept only the identifying fields). */
@@ -119,6 +121,8 @@ export interface StagedBySymbol {
   origin?: ChangeOrigin;
   /** What the symbol's code hashed to when it was last decided: a later run compares it (#2454). Absent in older records and for code no run read. */
   code?: CodeHashes;
+  /** With no `code`: the commit the record was at when a run last read the symbol, kept while later runs don't read it. */
+  readAt?: string;
 }
 
 /** An element's name and attributes for its {@link StagedBySymbol} entry. */
@@ -138,6 +142,8 @@ export interface NotElementDecision {
   label?: string;
   /** What the symbol's code hashed to when it was decided: when it changes, the card is offered again (#2454). Absent in older records and for code no run read. */
   code?: CodeHashes;
+  /** With no `code`: as {@link StagedBySymbol.readAt}. */
+  readAt?: string;
   reason: string;
   /** `rejected`: the agent passed it in `reject`. `unstaged`: extraction staged it and it was unstaged. */
   how: "rejected" | "unstaged";

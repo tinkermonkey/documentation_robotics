@@ -326,6 +326,8 @@ export interface CheckAgain {
   decided: string;
   /** Why it was decided so, when the decision says. */
   reason?: string;
+  /** A rule kept in the project's file that says otherwise, and what it says: it does not replace the decision. */
+  keptRule?: string;
 }
 
 export interface UndecidedCard {
@@ -1468,7 +1470,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
           continue;
         }
         // Merged infrastructure symbols share an element: report its retyping once.
-        if (!plan.retyped.some((r) => r.id === match.id)) {
+        // A check-again card says it already, and its element is replaced only by a decision that can be staged.
+        if (!asks && !plan.retyped.some((r) => r.id === match.id)) {
           plan.retyped.push({ id: match.id, currentType: `${match.layer}.${match.type}`, decidedType: `${decided.layer}.${decided.type}`, rule: decided.rule, file, symbol });
         }
         continue;
@@ -1763,9 +1766,10 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
 /** What a check-again card says first: what was decided, and what a new decision does. */
 function checkAgainNote(again: CheckAgain): string {
   const why = again.reason ? ` ("${again.reason}")` : "";
-  return again.decided === "none"
+  const rule = again.keptRule ? ` Your kept rule ${again.keptRule} says otherwise, and does not replace that decision.` : "";
+  return (again.decided === "none"
     ? `Check again: you recorded this symbol as not an element${why}, and its code changed since. Read the code: decide none again if it still isn't one, or give its type.`
-    : `Check again: ${again.decided} was staged for this symbol${why}, and its code changed since. Read the code: give the same type if it still is that, another type or none if it isn't. The element stays staged until you do.`;
+    : `Check again: ${again.decided} was staged for this symbol${why}, and its code changed since. Read the code: give the same type if it still is that, another type or none if it isn't. The element stays staged until you do.`) + rule;
 }
 
 /**

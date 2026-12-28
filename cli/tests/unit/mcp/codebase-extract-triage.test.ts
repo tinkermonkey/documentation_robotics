@@ -1512,19 +1512,19 @@ describe("codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861,
 
   it("#1907: decide with no changeset stages into the active as-built changeset and says so", async () => {
     const handler = handlerOf();
-    ok(await changesetCreateHandler({ name: "house-313-as-built", intent: "As-built record of the build", rootPath }));
+    ok(await changesetCreateHandler({ name: "issue-313-as-built", intent: "As-built record of the build", rootPath }));
     clearModelCache();
     const run = ok(await handler({ verbose: true, confirm: true, decide: [{ card: "ReportRow", as: "data-model.objectschema", reason: "concept" }], rootPath }));
-    expect(run.changeset.name).toBe("house-313-as-built");
-    expect(run.changesetChosen).toContain("house-313-as-built");
+    expect(run.changeset.name).toBe("issue-313-as-built");
+    expect(run.changesetChosen).toContain("issue-313-as-built");
     const names = (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).map((c) => c.name);
-    expect(names).toEqual(["house-313-as-built"]);
+    expect(names).toEqual(["issue-313-as-built"]);
     // A plan (not an as-built record) is not staged into: the run goes on with the as-built record of the same range (#2454).
     ok(await changesetCreateHandler({ name: "a-plan", intent: "Plan the thing", rootPath }));
     clearModelCache();
     const other = ok(await handler({ verbose: true, confirm: true, decide: [{ card: "PlanOptions", as: "data-model.objectschema", reason: "concept" }], rootPath }));
-    expect(other.changeset.name).toBe("house-313-as-built");
-    expect(other.changesetChosen).toContain("went on with 'house-313-as-built'");
+    expect(other.changeset.name).toBe("issue-313-as-built");
+    expect(other.changesetChosen).toContain("went on with 'issue-313-as-built'");
     expect(other.stillActive.name).toBe("a-plan");
   }, SLOW);
 
