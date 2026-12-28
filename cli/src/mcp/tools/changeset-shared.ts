@@ -2,6 +2,7 @@
  * Helpers shared by the changeset-planning MCP tools.
  */
 
+import { addCallNote } from "../shortened-ids.js";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
@@ -10,9 +11,11 @@ import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
-import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { UpgradeRecordActivationError } from "../../core/changeset-purpose.js";
+import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
+import { CLIError, ErrorCategory, findSimilar } from "../../utils/errors.js";
 import { DESCRIPTION_IS_MARKDOWN } from "../../core/changeset-description.js";
-import { writeLockRoot } from "./shared.js";
+import { loadModel, writeLockRoot } from "./shared.js";
 
 /** What a tool's older name for its changeset argument says about itself. */
 export const CHANGESET_ALIAS_DESCRIPTION = "Older name for 'changeset'; accepted until the next release.";
@@ -210,6 +213,111 @@ export async function resolveChangeset(
   const changeset = await manager.load(id);
   if (!changeset) throw await changesetNotFound(manager, id);
   return changeset;
+}
+
+/** Where a write goes: the project, and the changeset the call names (the active one, else the base model, when it names none). */
+export interface WriteTarget {
+  rootPath?: string;
+  changeset?: string;
+}
+
+/** The `changeset` argument of the tools that stage changes to the model (#2249). */
+export const writeChangesetSchema = changesetArgument(
+  "Stage into this changeset (id or name) instead of the active one, which stays active. It must be staged already. " +
+    "The call reads the model as that changeset leaves it."
+);
+
+/** Choices listed in a refusal: enough to pick from, the rest counted. */
+const CHOICES_LISTED = 10;
+
+/**
+ * The staged changeset a write names (#2249): by exact id, else by exact name. A write goes nowhere
+ * else, so what the shared lookup lets pass is refused here: a name several changesets have (with
+ * their ids), and one that takes no writes (with what to do instead). It never creates one.
+ */
+export async function resolveWriteChangeset(manager: StagingAreaManager, named: string): Promise<Changeset> {
+  const all = await manager.listMetadata();
+  const byId = all.filter((c) => c.id === named);
+  const matches = byId.length > 0 ? byId : all.filter((c) => c.name === named);
+  if (matches.length > 1) {
+    throw new CLIError(
+      `More than one changeset is named '${named}': ${matches.map((c) => `${c.id} (${c.status})`).join(", ")}. Nothing was written.`,
+      ErrorCategory.USER,
+      ['Pass the id of the one you mean as "changeset"']
+    );
+  }
+  const changeset = matches[0]?.id ? await manager.load(matches[0].id) : null;
+  if (!changeset) {
+    const notFound = await changesetNotFound(manager, `'${named}'`);
+    const staged = all.filter((c) => c.status === "staged" && c.purpose !== "upgrade-record").map((c) => c.name);
+    const choices = [...new Set([...findSimilar(named, staged, 3), ...staged])];
+    const more = choices.length - CHOICES_LISTED;
+    throw new CLIError(`${notFound.message}. Nothing was written.`, ErrorCategory.NOT_FOUND, [
+      choices.length > 0
+        ? `Staged changesets: ${choices.slice(0, CHOICES_LISTED).join(", ")}${more > 0 ? ` and ${more} more` : ""}`
+        : "No changeset is staged",
+      'To write to a new one, make it first with "changeset_create" (activate: false leaves the active one active)',
+      ...(notFound.suggestions ?? []),
+    ]);
+  }
+  if (changeset.status !== "staged") {
+    const state = { committed: "landed", recorded: "a record kept beside a landed plan", discarded: "discarded", staged: "staged" }[changeset.status];
+    throw new CLIError(`Changeset '${changeset.name}' is ${state}, so it takes no more writes. Nothing was written.`, ErrorCategory.USER, [
+      changeset.status === "committed" ? LANDED_PLAN_NEXT_STEP : 'Start a new plan with "changeset_create"',
+      'Or pass another staged changeset as "changeset" ("changeset_list" shows them)',
+    ]);
+  }
+  if (changeset.purpose === "upgrade-record") {
+    const refusal = new UpgradeRecordActivationError(changeset.name);
+    throw new CLIError(
+      `Changeset '${changeset.name}' is an upgrade record: the list of relationships a spec migration dropped. It never lands, so nothing is staged into it.`,
+      ErrorCategory.USER,
+      refusal.suggestions
+    );
+  }
+  return changeset;
+}
+
+/**
+ * The model a write works on: the cached one, or, when the call names a changeset, the model as that
+ * changeset leaves it (Model.asChangeset). A call that writes holds the project's write lock.
+ */
+export async function loadModelFor(target: WriteTarget): Promise<Model> {
+  const model = await loadModel(target.rootPath);
+  if (target.changeset === undefined) return model;
+  const changeset = await resolveWriteChangeset(new StagingAreaManager(model.rootPath, model), target.changeset);
+  addCallNote(namedChangesetNote(target.changeset));
+  return model.asChangeset(changeset);
+}
+
+/** `answer`, naming the changeset the call named when it says none (nothing was staged, or a dry run). */
+export function withNamedChangeset<T extends { changeset?: unknown }>(model: Model, answer: T): T {
+  const named = model.getNamedChangeset();
+  return named && answer.changeset === undefined ? { ...answer, changeset: named.name } : answer;
+}
+
+/** The tools whose writes a ready call can send to a changeset that isn't the active one. */
+const STAGING_TOOLS = new Set(["model_add", "model_update", "model_delete", "relationship_add", "relationship_delete", "gap_accept", "gap_reopen"]);
+
+/** Ready calls that write to `plan` whatever changeset is active when they are sent (#2249); as they are when the plan takes no more writes. */
+export function callsInto<C extends { tool: string; arguments: Record<string, unknown> }>(plan: { id?: string; status: string }, calls: C[]): C[] {
+  if (plan.status !== "staged") return calls;
+  return calls.map((call) =>
+    STAGING_TOOLS.has(call.tool) ? { ...call, arguments: { ...call.arguments, changeset: plan.id } } : call
+  );
+}
+
+/** Where the ready calls of a plan that takes no more writes go: they name no changeset (callsInto). */
+export function closedPlanNote(plan: { name: string }): string {
+  return `"${plan.name}" takes no more writes: to take any of these, make a new plan with changeset_create and pass it as changeset on the call that writes.`;
+}
+
+/** What a call that named its changeset is told: the calls its answer suggests may not repeat the name. */
+function namedChangesetNote(named: string): string {
+  return (
+    `This call named changeset '${named}': pass changeset: '${named}' on any write it suggests, or that goes to the active changeset. ` +
+    "To read what it stages, use changeset_show or model_trace with it; model_show and model_search read the active one."
+  );
 }
 
 /** The active changeset when it can still accept changes, else null. */

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798497753825-vlxdlpcou",
+  "changesetName": "write-to-a-named-changeset-2249-as-built",
+  "gitHead": "34b8a7552450ad2d65adb0d7dd39e48cde002e0b",
+  "since": "origin/main",
+  "base": "3bba634d1f34de14a051c9b38f788089b9561238",
+  "layers": null,
+  "writtenAt": "2026-12-28T23:28:02.112Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.model-as-changeset",
+      "file": "cli/src/core/model.ts",
+      "symbol": "Model.asChangeset",
+      "name": "Model.asChangeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mutation-handler-staged-into",
+      "file": "cli/src/core/mutation-handler.ts",
+      "symbol": "MutationHandler.stagedInto",
+      "name": "MutationHandler.stagedInto",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.load-model-for",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "loadModelFor",
+      "name": "loadModelFor",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resolve-write-changeset",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "resolveWriteChangeset",
+      "name": "resolveWriteChangeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.write-target",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "WriteTarget",
+      "name": "WriteTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249",
+      "file": "cli/tests/unit/mcp/codebase-tests.test.ts",
+      "symbol": "codebase_tests > reads from and accepts into the changeset it names, leaving the active one alone (#2249)",
+      "name": "codebase_tests > reads from and accepts into the changeset it names, leaving the active one alone (#2249)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a changeset a write can't go to > refuses a landed, recorded or discarded changeset, saying what to do instead",
+      "name": "a changeset a write can't go to > refuses a landed, recorded or discarded changeset, saying what to do instead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-name-more-than-one-changeset-has-with-their-ids",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a changeset a write can't go to > refuses a name more than one changeset has, with their ids",
+      "name": "a changeset a write can't go to > refuses a name more than one changeset has, with their ids",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a changeset a write can't go to > refuses an unknown or empty name with the staged choices",
+      "name": "a changeset a write can't go to > refuses an unknown or empty name with the staged choices",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > does not mix calls to different changesets made at the same time",
+      "name": "a write that names its changeset > does not mix calls to different changesets made at the same time",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-only-mode-with-none-active",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > is allowed in changeset-only mode with none active",
+      "name": "a write that names its changeset > is allowed in changeset-only mode with none active",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > leaves the active changeset as it was when the call fails partway",
+      "name": "a write that names its changeset > leaves the active changeset as it was when the call fails partway",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > names the plan that holds an element when model_add is refused",
+      "name": "a write that names its changeset > names the plan that holds an element when model_add is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > needs no active changeset, and writes nothing to the base model",
+      "name": "a write that names its changeset > needs no active changeset, and writes nothing to the base model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > places a workflow step in the named changeset",
+      "name": "a write that names its changeset > places a workflow step in the named changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > reads the model as the named changeset leaves it: its own elements link, the active plan's don't",
+      "name": "a write that names its changeset > reads the model as the named changeset leaves it: its own elements link, the active plan's don't",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > sees what the named changeset depends on, and the active plan sees a write to one it depends on",
+      "name": "a write that names its changeset > sees what the named changeset depends on, and the active plan sees a write to one it depends on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > stages into the named changeset with every tool, says so, and leaves the active one as it was",
+      "name": "a write that names its changeset > stages into the named changeset with every tool, says so, and leaves the active one as it was",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-takes-the-id-as-well-as-the-name",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > takes the id as well as the name",
+      "name": "a write that names its changeset > takes the id as well as the name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.add-call-note",
+      "file": "cli/src/mcp/shortened-ids.ts",
+      "symbol": "addCallNote",
+      "name": "addCallNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.collecting-call-notes",
+      "file": "cli/src/mcp/shortened-ids.ts",
+      "symbol": "collectingCallNotes",
+      "name": "collectingCallNotes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.calls-into",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "callsInto",
+      "name": "callsInto",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-named-changeset",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "withNamedChangeset",
+      "name": "withNamedChangeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > changeset_adopt_unplanned's calls for an accepted gap write to the plan",
+      "name": "a write that names its changeset > changeset_adopt_unplanned's calls for an accepted gap write to the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > names the changeset also when nothing was staged, and says how to go on with it",
+      "name": "a write that names its changeset > names the changeset also when nothing was staged, and says how to go on with it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > reads a long id in a batch file as the named changeset's element",
+      "name": "a write that names its changeset > reads a long id in a batch file as the named changeset's element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged",
+      "name": "a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.closed-plan-note",
+      "file": "cli/src/mcp/tools/changeset-shared.ts",
+      "symbol": "closedPlanNote",
+      "name": "closedPlanNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name",
+      "name": "a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about",
+      "file": "cli/tests/unit/mcp/named-changeset-writes.test.ts",
+      "symbol": "a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about",
+      "name": "a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.delete-relationship-batch::accesses::data-model.objectschema.relationships-relationship",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-leaves-elements-outside-the-milestone-alone-with-no-875c13f4::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.changeset-verify-dogfood-regressions-a-planned-description-update-the-as-built-worded-differently-5c55d8f7::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-refuses-a-section-of-the-other-form-ed46a824::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-sections-and-limit-with-detail-full-2163-returns-only-the-sections-named-whole-1e8c9084::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-with-no-as-built-record-says-how-to-make-one::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145::tests::application.applicationservice.changeset-verify-handler",
+    "testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-removes-a-gone-files-location-the-base-gained-50afb6a8::tests::application.applicationservice.model-update-handler"
+  ],
+  "suggestedDeletes": []
+}

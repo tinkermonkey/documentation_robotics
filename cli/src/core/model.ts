@@ -1,3 +1,4 @@
+import type { Changeset } from "./changeset.js";
 import { Layer } from "./layer.js";
 import { Manifest, mergeChangesetHistory, readChangesetHistoryEntry } from "./manifest.js";
 import { Element } from "./element.js";
@@ -265,6 +266,8 @@ export class Model {
   private virtualProjectionEngine?: VirtualProjectionEngine;
   /** ID of the currently active changeset, or null if none is active. Set during load(). */
   private _activeChangesetId: string | null = null;
+  /** The changeset a write names, on the view asChangeset() makes for it; null on every other model. */
+  private _namedChangeset: { id: string; name: string } | null = null;
   /** Layer names that exist only in staged changes (not yet committed to base model). */
   private _stagedLayerNames: Set<string> = new Set();
   /**
@@ -357,14 +360,106 @@ export class Model {
    */
   asBase(): Model {
     if (!this._activeChangesetId) return this;
-    // A shallow copy that keeps the prototype: the data fields are the view's own, so a spread of it (a layer-narrowed
-    // validation) still has the manifest and rootPath.
+    // A layer-narrowed validation spreads the view, so it needs the manifest and rootPath as fields of its own.
+    return this.committedView();
+  }
+
+  /**
+   * Projects a staged changeset onto this model: `getLayer` answers its layers as the changeset (and
+   * those it depends on) leaves them, and `relationships` holds what they stage. The committed
+   * layers and relationships stay readable (getBaseLayer, getBaseRelationships).
+   */
+  private async projectChangeset(changeset: Changeset, storage: StagedChangesetStorage): Promise<void> {
+    this._activeChangesetId = changeset.id;
+    // Keep the committed relationships before the active changeset's are merged in
+    // below, for views that apply a changeset themselves (ChangesetGraph).
+    this._baseRelationships = this.relationships.getAll();
+    // What a changeset it depends on stages shows here too, as if landed (#1292).
+    const { chain } = await loadDependencyChain(storage, changeset);
+    for (const change of changesWithDependencies(chain, changeset)) {
+      // Track layer names for getLayerNames()
+      if (
+        change.type === "add" ||
+        change.type === "update" ||
+        change.type === "delete"
+      ) {
+        this._stagedLayerNames.add(change.layerName);
+      }
+
+      // Inject staged relationship-adds into this.relationships so that
+      // read commands (list, show, export) transparently see staged relationships.
+      if (change.type === "relationship-add" && change.after) {
+        const rel = change.after as {
+          source: string;
+          target: string;
+          predicate: string;
+          layer: string;
+          targetLayer?: string;
+          category?: "structural" | "behavioral";
+          properties?: Record<string, unknown>;
+        };
+        // Only inject if not already in relationships.yaml (prevents duplicates
+        // if the marker is stale after a partial commit or manual edit).
+        const alreadyPresent = this.relationships.find(
+          rel.source,
+          rel.target,
+          rel.predicate
+        );
+        if (alreadyPresent.length === 0) {
+          this.relationships.add({
+            source: rel.source,
+            target: rel.target,
+            predicate: rel.predicate,
+            layer: rel.layer,
+            ...(rel.targetLayer ? { targetLayer: rel.targetLayer } : {}),
+            category: rel.category ?? "structural",
+            ...(rel.properties ? { properties: rel.properties } : {}),
+          });
+        }
+      }
+
+      // Remove staged relationship-deletes from this.relationships so that
+      // read commands see the relationship as already deleted.
+      if (change.type === "relationship-delete" && change.before) {
+        const rel = change.before as {
+          source: string;
+          target: string;
+          predicate?: string;
+        };
+        this.relationships.delete(rel.source, rel.target, rel.predicate);
+      }
+    }
+  }
+
+  /** A shallow copy of this model with no changeset projected. It keeps the prototype, and its data fields are its own. */
+  private committedView(): Model {
     const view = Object.assign(Object.create(Object.getPrototypeOf(this)), this) as Model;
     view._activeChangesetId = null;
+    view._namedChangeset = null;
     view._stagedLayerNames = new Set();
     view.relationships = new Relationships(this.getBaseRelationships());
     view._baseRelationships = null;
     return view;
+  }
+
+  /**
+   * The model as `changeset` leaves it, whatever changeset is active (#2249): a write that names its
+   * changeset reads and validates against this, and StagingAreaManager.getWriteTarget sends what is
+   * written through it to that changeset. A view for one call: its projection is its own, so it is
+   * read from what is on disk now and two calls naming different changesets share nothing.
+   */
+  async asChangeset(changeset: Changeset): Promise<Model> {
+    const view = this.committedView();
+    view.layers = new Map(this.layers);
+    view.virtualProjectionEngine = undefined;
+    view._namedChangeset = { id: changeset.id, name: changeset.name };
+    await view.projectChangeset(changeset, new StagedChangesetStorage(this.rootPath));
+    return view;
+  }
+
+  /** The changeset a write through this model names (see {@link asChangeset}); null when writes go to the active one. */
+  getNamedChangeset(): { id: string; name: string } | null {
+    return this._namedChangeset;
   }
 
   /**
@@ -1612,65 +1707,7 @@ export class Model {
             // discarded or deleted since) is no active changeset: projecting it would send a
             // base write into a projected copy of the layer, which is saved nowhere (#1218).
             if (changeset && changeset.status === "staged") {
-              model._activeChangesetId = activeId;
-              // Keep the committed relationships before the active changeset's are merged in
-              // below, for views that apply a changeset themselves (ChangesetGraph).
-              model._baseRelationships = model.relationships.getAll();
-              // What a changeset it depends on stages shows here too, as if landed (#1292).
-              const { chain } = await loadDependencyChain(storage, changeset);
-              for (const change of changesWithDependencies(chain, changeset)) {
-                // Track layer names for getLayerNames()
-                if (
-                  change.type === "add" ||
-                  change.type === "update" ||
-                  change.type === "delete"
-                ) {
-                  model._stagedLayerNames.add(change.layerName);
-                }
-
-                // Inject staged relationship-adds into model.relationships so that
-                // read commands (list, show, export) transparently see staged relationships.
-                if (change.type === "relationship-add" && change.after) {
-                  const rel = change.after as {
-                    source: string;
-                    target: string;
-                    predicate: string;
-                    layer: string;
-                    targetLayer?: string;
-                    category?: "structural" | "behavioral";
-                    properties?: Record<string, unknown>;
-                  };
-                  // Only inject if not already in relationships.yaml (prevents duplicates
-                  // if the marker is stale after a partial commit or manual edit).
-                  const alreadyPresent = model.relationships.find(
-                    rel.source,
-                    rel.target,
-                    rel.predicate
-                  );
-                  if (alreadyPresent.length === 0) {
-                    model.relationships.add({
-                      source: rel.source,
-                      target: rel.target,
-                      predicate: rel.predicate,
-                      layer: rel.layer,
-                      ...(rel.targetLayer ? { targetLayer: rel.targetLayer } : {}),
-                      category: rel.category ?? "structural",
-                      ...(rel.properties ? { properties: rel.properties } : {}),
-                    });
-                  }
-                }
-
-                // Remove staged relationship-deletes from model.relationships so that
-                // read commands see the relationship as already deleted.
-                if (change.type === "relationship-delete" && change.before) {
-                  const rel = change.before as {
-                    source: string;
-                    target: string;
-                    predicate?: string;
-                  };
-                  model.relationships.delete(rel.source, rel.target, rel.predicate);
-                }
-              }
+              await model.projectChangeset(changeset, storage);
             }
           } catch (err) {
             // Changeset loading or processing failed — re-throw with context

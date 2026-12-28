@@ -47,7 +47,7 @@ A review's DR check, and the verify step of a plan, run in a fresh subagent: you
 3. `codebase_extract` with `since` set to the PR's base (a `since` other than the reconciled commit makes a verification record; don't pass the plan's name as `changeset`), read `interpret` and the cards, read the code behind them, then `changeset_verify` and `changeset_adopt_source_references` as the `dr_change_planning` skill says. `codebase_verify` checks the api, data-store, technology and testing layers against the code.
 4. Report what you checked, corrected and couldn't settle. The as-built changeset your extraction made is yours to dispose of: when the task says to leave no record (a review-only check), discard it with `changeset_discard` and `confirm: true` once you have reported; otherwise ask the user whether to keep it or discard it. Never discard a changeset you didn't make, and don't use `dr changeset revert` through Bash in its place. If a code-check tool is truly not there (not in your tool list and not loadable with ToolSearch), say which one, and that the check is incomplete; never report it as passed.
 
-Some sessions only allow changes through a changeset: a write with no active changeset is refused with a message saying to call `changeset_create` first. Do that and retry; don't fall back to Bash or to editing files.
+Some sessions only allow changes through a changeset: a write with no active changeset (and none named as `changeset`) is refused with a message saying to call `changeset_create` first. Do that and retry; don't fall back to Bash or to editing files.
 
 ## Running dr through Bash
 
