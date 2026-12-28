@@ -52,35 +52,23 @@ export function readSymbolInFile(root: string, file: string, symbol: string): Sy
     return code === "ENOENT" || code === "ENOTDIR" ? { state: "gone" } : { state: "unread", why: `the file could not be read (${code ?? "unknown error"})` };
   }
   const read = lookFor(file, symbol, COMMENTED_SOURCE.test(file) ? withoutComments(file, text) : text, text);
-  return read.state === "lacks" ? (declaredInDocComment(file, symbol, text) ?? read) : read;
+  return read.state === "lacks" ? (namedInTypeComment(file, symbol, text) ?? read) : read;
 }
 
 /**
- * A type, or a member of one, that a JavaScript file declares in a doc comment (`@typedef {Object} Order`,
- * `@callback Done`), which TypeScript reads as a declaration: there the comment is the code. Read from the
- * comment's text, since the parser drops the properties that follow another tag.
+ * JavaScript declares types in its doc comments (`@typedef`, `@callback` and their properties), which TypeScript
+ * reads as declarations: a name found in such a comment is not absent. It is named there, for the agent to read:
+ * the comment's text is not parsed for what it declares.
  */
-function declaredInDocComment(file: string, symbol: string, text: string): SymbolInFile | null {
-  if (!/\.[cm]?jsx?$/i.test(file) || !/@(?:typedef|callback)\b/.test(text)) return null;
+function namedInTypeComment(file: string, symbol: string, text: string): SymbolInFile | null {
+  const TYPE_TAG = /@(?:typedef|callback)\b/;
+  if (!/\.[cm]?jsx?$/i.test(file) || !TYPE_TAG.test(text)) return null;
+  const comments = docComments(file, text).filter((comment) => TYPE_TAG.test(comment.text));
   const parts = symbol.split(/[.#]/);
-  if (!parts.every((part) => IDENTIFIER.test(part))) return null;
-  const braces = "(?:\\{[\\s\\S]*?\\}\\s*)?";
-  // The type's name, which may hold dots (`ns.Order`), then the members asked for, each a property tag or a key of its `{{…}}`.
-  for (let split = parts.length; split > 0; split--) {
-    const name = escapeRegExp(parts.slice(0, split).join("."));
-    const type = new RegExp(`@(?:typedef|callback)\\s+${braces}(?:[\\w$]+[.~#])*${name}(?![\\w$.])`);
-    const members = parts
-      .slice(split)
-      .map(escapeRegExp)
-      .map((m) => new RegExp(`@prop(?:erty)?\\s+${braces}\\[?(?:[\\w$\\[\\]]+\\.)*${m}(?![\\w$])|[{,;]\\s*${m}\\??\\s*:`));
-    for (const comment of docComments(file, text)) {
-      const at = type.exec(comment.text);
-      if (at && members.every((member) => member.test(comment.text))) {
-        return { state: "names", line: comment.line + lineAt(comment.text, at.index) - 1, declares: true };
-      }
-    }
-  }
-  return null;
+  if (!parts.every((part) => IDENTIFIER.test(part) && comments.some((comment) => wholeWord(part).test(comment.text)))) return null;
+  const name = wholeWord(parts[parts.length - 1]);
+  const comment = comments.find((c) => name.test(c.text))!;
+  return { state: "names", line: comment.line + lineAt(comment.text, name.exec(comment.text)!.index) - 1, declares: false };
 }
 
 /** The symbol in `code`, the file's `text` as it is to be searched. */
