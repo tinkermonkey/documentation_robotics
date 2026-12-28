@@ -4515,6 +4515,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.mcp-session-root
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mcp-session-root
   target: application.applicationfunction.mcp-session-root-checkouts-under
   predicate: assigned-to
   layer: application
@@ -19985,6 +19990,18 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.disagreement-note
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.disagreement-note
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.discover-checkouts
   target: data-model.objectschema.checkout
   predicate: accesses
@@ -24101,6 +24118,12 @@
   target: application.applicationservice.version-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.git-checkout-top
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.gold-cards
   target: application.applicationfunction.ranking-points
@@ -28517,6 +28540,60 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.known-checkout
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: data-model.objectschema.session-checkout-resolver
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.describe-checkout
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.find-project-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.git-checkout-top
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.mcp-session-root-checkouts-under
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.nearest-checkouts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: application.applicationfunction.served-root-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-session-root-checkout-disagreement
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.mcp-session-root-conflicting-roots
   target: data-model.objectschema.checkout-ref
   predicate: accesses
@@ -28561,12 +28638,27 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.auto-index-if-missing
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.changeset-only-refusal
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.current-mcp-session
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.deferred-input-schema
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.disagreement-note
   predicate: depends-on
   layer: application
   category: structural
@@ -28587,6 +28679,11 @@
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.mcp-session-registration-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: depends-on
   layer: application
   category: structural
@@ -28621,6 +28718,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.when-project-root-settled
   predicate: depends-on
   layer: application
@@ -28634,6 +28736,12 @@
   target: application.applicationfunction.with-writing-tool
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.measure-drift
   target: application.applicationfunction.count-drift-commits
@@ -46755,6 +46863,24 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: data-model.objectschema.checkout-disagreement
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unnamed-checkout-refusal
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.unreferenced-elements
   target: data-model.objectschema.changeset-brief
   predicate: accesses
@@ -52795,6 +52921,11 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.checkout-disagreement
+  target: data-model.objectschema.known-checkout
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.codebase-extract-args
   target: data-model.objectschema.link-filter
   predicate: references
@@ -53489,6 +53620,11 @@
   category: structural
 - source: motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out
   target: motivation.principle.no-unseen-limits
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-write-never-picks-between-disagreeing-folders
+  target: motivation.goal.one-dr-per-user
   predicate: realizes
   layer: motivation
   category: structural
@@ -54609,6 +54745,12 @@
   category: structural
 - source: product.feature.mcp-server
   target: motivation.requirement.a-checkout-build-never-starts-or-takes-over-the-shared-dr-process
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.mcp-server
+  target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -57253,6 +57395,90 @@
   category: structural
 - source: testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-a-function-2478-still-counts-a-call-from-c1928d97
   target: application.applicationfunction.weak-call-keys
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f
+  target: application.applicationfunction.unnamed-checkout-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb
+  target: application.applicationfunction.mcp-tool-registry-register-all
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89945,42 +90171,6 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.changeset-graph-build
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.clear-model-cache
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.load-extraction-coverage
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.model-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationfunction.verify-layers
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-in-step-only-for-what-886e7d0d
-  target: application.applicationservice.model-add-handler
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-no-create-table-was-6ad64798
   target: application.applicationfunction.verify-layers
   predicate: tests
@@ -90054,6 +90244,42 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-not-checked-with-why-676f8f92
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.changeset-graph-build
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.clear-model-cache
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.load-extraction-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-status-checked-and-in-step-checked-and-drifted-or-not-checked-1180-says-partial-not-in-step-df7b993c
   target: application.applicationservice.model-add-handler
   predicate: tests
   layer: testing
@@ -91818,7 +92044,25 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.disagreement-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
   target: application.applicationfunction.encode-session-env
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.mcp-session-root-checkout-disagreement
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-keeps-the-default-checkout-for-a-bridge-started-in-a-folder-no-project-220c5273
+  target: application.applicationfunction.unnamed-checkout-refusal
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91879,6 +92123,12 @@
   category: structural
 - source: testing.testcasesketch.mcp-on-the-central-process-refuses-a-session-whose-working-directory-is-gone-by-name-never-acting-93906c99
   target: application.applicationcomponent.central-mcp-endpoint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-on-the-central-process-refuses-a-write-with-no-root-path-when-the-roots-name-a-worktree-and-the-b01f0613
+  target: application.applicationfunction.unnamed-checkout-refusal
   predicate: tests
   layer: testing
   targetLayer: application
@@ -102893,7 +103143,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-is-bae9ccd8
+- source: testing.testcasesketch.server-instructions-says-which-layers-codebase-verify-checks-and-that-a-layer-it-could-not-check-259fcc16
   target: application.applicationfunction.create-dr-mcp-server
   predicate: tests
   layer: testing
@@ -112981,6 +113231,18 @@
   category: structural
 - source: testing.testcasesketch.what-could-not-be-checked-is-said-never-left-to-read-as-no-overlap-without-a-base-index-the-02d79d7b
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-each-tool-says-it-writes-2341-agrees-with-the-tools-dr-bot-may-only-read-with-and-tells-the-5b4ef74b
+  target: application.applicationfunction.registered-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-each-tool-says-it-writes-2341-is-said-by-every-tool
+  target: application.applicationfunction.registered-tools
   predicate: tests
   layer: testing
   targetLayer: application

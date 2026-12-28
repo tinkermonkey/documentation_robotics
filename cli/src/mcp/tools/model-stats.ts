@@ -81,5 +81,6 @@ export const modelStatsTool: McpToolDefinition<typeof inputSchema> = {
     "changeset active the numbers are the model as the changeset leaves it (view says which); the validation " +
     "counts are model_validate's (errors: -1 with an error when validation could not run).",
   inputSchema,
+  writes: () => false,
   handler: modelStatsHandler,
 };

@@ -199,5 +199,7 @@ export const modelExportTool: McpToolDefinition<typeof inputSchema> = {
     "Read the file, or read the export through this call with offset (and limit): a page of lines, as many as fit 15 KB, each page naming the call for the next. " +
     "The export is the model on disk, without the active changeset's staged changes.",
   inputSchema,
+  // Without offset or limit it writes the export to a file.
+  writes: (args) => args.offset === undefined && args.limit === undefined,
   handler: modelExportHandler,
 };

@@ -323,5 +323,6 @@ export const codebaseQueryTool: McpToolDefinition<typeof inputSchema> = {
     "Needs an index (codebase_index): one stale in some source files still answers, with a warning that names them and the call that refreshes it; no index, or one stale as a whole, refuses. Lists are pages with the true total (page.total) and the next offset, never cut off. " +
     "What the graph shows is evidence to check against the code, not a verdict; read-only.",
   inputSchema,
+  writes: () => false,
   handler: codebaseQueryHandler,
 };

@@ -136,5 +136,6 @@ export const changesetMergeTool: McpToolDefinition<typeof inputSchema> = {
     "accepted gaps with the elements, to review and land like any other. Nothing is merged for you: overlaps and pairings are " +
     "yours to decide, and notChecked says what it did not look at. Counts are whole; limit and offset page the lists.",
   inputSchema,
+  writes: (args) => args.stage === true,
   handler: changesetMergeHandler,
 };

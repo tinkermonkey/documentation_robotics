@@ -270,6 +270,7 @@ export const specTypeTool: McpToolDefinition<typeof inputSchema> = {
     "model_add and relationship_add. type also takes a type's dotted id ('product.feature') without layer. With " +
     "element, the relationships that element accepted as gaps are marked accepted, with the reason.",
   inputSchema,
+  writes: () => false,
   handler: specTypeHandler,
 };
 

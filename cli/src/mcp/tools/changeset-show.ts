@@ -106,5 +106,6 @@ export const changesetShowTool: McpToolDefinition<typeof inputSchema> = {
     "review.decisions: per change (sequence) keep, drop or ask with the reviewer's note; current is false when the " +
     "change was rewritten or unstaged since the verdict.",
   inputSchema,
+  writes: () => false,
   handler: changesetShowHandler,
 };

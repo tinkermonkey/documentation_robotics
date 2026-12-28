@@ -4532,6 +4532,25 @@ data-model.objectschema.checkout-context-pool-options:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.checkout-disagreement:
+  id: 715b48d6-648f-46c0-9402-c0655992c838
+  path: data-model.objectschema.checkout-disagreement
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckoutDisagreement
+  description: "What a session knows when its folders disagree about the checkout: the one served, the others its folders are in (none when the server was started in no checkout), and why, as a sentence."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: CheckoutDisagreement
+  metadata:
+    created_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T16:23:56.401Z
+    version: 1
 data-model.objectschema.checkout-ref:
   id: d76626b1-f519-4255-bc92-fa469b0667a7
   path: data-model.objectschema.checkout-ref
@@ -12404,6 +12423,25 @@ data-model.objectschema.kind-row:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.known-checkout:
+  id: 7dfdc59b-20c2-40fe-b9b9-bfcf7a868026
+  path: data-model.objectschema.known-checkout
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KnownCheckout
+  description: "A checkout a session knows of (one of its folders is in it, it is the default served, or it is under the folder the server started in): the rootPath that names it, where the session has it from and, when the registry knows it, what it is."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/project-root.ts
+        symbol: KnownCheckout
+  metadata:
+    created_at: 2026-12-28T16:52:00.096Z
+    updated_at: 2026-12-28T16:52:00.096Z
+    version: 1
 data-model.objectschema.label-decision:
   id: 6c043de6-0431-4036-8c3c-4cabf5b0ad7d
   path: data-model.objectschema.label-decision
@@ -14142,6 +14180,7 @@ data-model.objectschema.mcp-tool-definition:
   type: objectschema
   layer_id: data-model
   name: McpToolDefinition
+  description: "One MCP tool: its name, description, input schema and handler, and `writes`, which says for a call's arguments whether it writes, stages or indexes in the checkout it runs in. The dispatch reads it to refuse a write that names no rootPath when the session's folders disagree about the checkout."
   attributes:
     type: object
   source_reference:
@@ -14151,8 +14190,8 @@ data-model.objectschema.mcp-tool-definition:
         symbol: McpToolDefinition
   metadata:
     created_at: 2026-11-20T15:06:23.131Z
-    updated_at: 2026-11-20T15:06:23.131Z
-    version: 1
+    updated_at: 2026-12-28T18:15:28.477Z
+    version: 2
 data-model.objectschema.mention-row:
   id: 3bbb5377-25b9-4e16-ab03-f7dcaeaf077b
   path: data-model.objectschema.mention-row
