@@ -143,8 +143,8 @@ describe("MCP on the central process", () => {
     const work = await connect({ roots: [path.join(feature, "documentation-robotics")] });
     const other = await connect({ roots: [beta] });
 
-    // A plan staged in the worktree's session only.
-    const created = await call(work, "changeset_create", { name: "feature-plan" });
+    // A plan staged from the worktree's session. alpha has two worktrees, so the write names its own (#2701).
+    const created = await call(work, "changeset_create", { name: "feature-plan", rootPath: feature });
     expect(created.project).toBe("alpha");
     expect(created.checkout).toBe("feature");
 
