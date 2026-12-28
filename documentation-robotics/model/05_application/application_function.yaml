@@ -2341,7 +2341,7 @@ application.applicationfunction.auto-index-if-missing:
   type: applicationfunction
   layer_id: application
   name: autoIndexIfMissing
-  description: On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it when the session's folders disagree about the checkout (#2341).
+  description: "On an MCP tool call in a checkout that has a DR model but no code index (a new git worktree), starts the background codebase_index job once, without blocking. Skips when DR_AUTO_INDEX is off, an index exists, a run is in flight or the last run failed; a failed start is logged and recorded so project_status shows it. The dispatch does not call it for a call with no rootPath that could mean another checkout (the session's folders disagree, #2341, the repository has more than one worktree, #2701, or git can't list its worktrees), so in a repository with more than one worktree it starts from a call that names rootPath or from a pinned session."
   source_reference:
     provenance: extracted
     locations:
@@ -2349,8 +2349,8 @@ application.applicationfunction.auto-index-if-missing:
         symbol: autoIndexIfMissing
   metadata:
     created_at: 2026-12-12T19:07:54.513Z
-    updated_at: 2026-12-28T18:15:28.493Z
-    version: 2
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 3
 application.applicationfunction.backend-settings:
   id: a2876813-f2a8-48cf-adef-8104a88a1fe8
   path: application.applicationfunction.backend-settings
@@ -11873,7 +11873,7 @@ application.applicationfunction.disagreement-note:
   type: applicationfunction
   layer_id: application
   name: disagreementNote
-  description: "The note on a read that names no rootPath in a session whose folders disagree: the checkout it read, and that a write needs rootPath."
+  description: "The note on a read that names no rootPath when it could mean another checkout: the checkout it read, why, and that a write needs rootPath."
   source_reference:
     provenance: extracted
     locations:
@@ -11881,8 +11881,8 @@ application.applicationfunction.disagreement-note:
         symbol: disagreementNote
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.discover-checkouts:
   id: c52d27cd-c754-476b-96a4-c85602e4620e
   path: application.applicationfunction.discover-checkouts
@@ -21471,6 +21471,23 @@ application.applicationfunction.list-within-budget:
     created_at: 2026-12-24T13:10:47.473Z
     updated_at: 2026-12-24T13:10:47.473Z
     version: 1
+application.applicationfunction.list-worktrees:
+  id: 622009bf-ced2-4d33-9478-3c86a2886690
+  path: application.applicationfunction.list-worktrees
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: listWorktrees
+  description: "The worktrees of the repository a folder is in, as git worktree list --porcelain has them (path, branch, whether bare), uncached: the one reading of that list, for checkout discovery and for the refusal of a write that names no rootPath."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-worktrees.ts
+        symbol: listWorktrees
+  metadata:
+    created_at: 2026-12-28T19:50:34.836Z
+    updated_at: 2026-12-28T19:50:34.836Z
+    version: 1
 application.applicationfunction.listed-cards:
   id: 0e3b3a66-3f0a-46fa-a51c-590843c9e0d8
   path: application.applicationfunction.listed-cards
@@ -22591,7 +22608,7 @@ application.applicationfunction.mcp-session-root-checkout-disagreement:
   type: applicationfunction
   layer_id: application
   name: McpSessionRoot.checkoutDisagreement
-  description: "Whether the folders the session knows (the client's roots, the folder the server was started in, the checkout served) disagree about the checkout, with the checkouts it knows and why: roots in several checkouts, roots and start folder in different ones, or no roots and a start folder outside the checkout served. A folder counts when it is in a checkout that holds a model or belongs to a farm project. Undefined when they agree, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
+  description: "Whether a call that names no rootPath could mean another checkout than the one served, with the checkouts to choose from and why: the client's roots in several checkouts, roots and start folder in different ones, no roots and a start folder outside the checkout served, or a served repository with more than one worktree (a subagent in one of them shares the connection). Lists the repository's worktrees (at most 20, counting the rest) with the rootPath that names each. A client root or start folder is listed when it is in a checkout that holds a model or belongs to a farm project (with no roots, a start folder outside the served checkout counts either way). A linked worktree counts while its folder is still a checkout, with or without a model; the main worktree counts unless the repository is bare. When git can't list the worktrees of the served checkout, it says why and a write is refused. Undefined when the folders agree and git lists one checkout or the served root is not in git, when the session is pinned (DR_MCP_ROOT_PATH), or when the served root is gone."
   source_reference:
     provenance: extracted
     locations:
@@ -22599,8 +22616,8 @@ application.applicationfunction.mcp-session-root-checkout-disagreement:
         symbol: McpSessionRoot.checkoutDisagreement
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.mcp-session-root-checkouts-under:
   id: fc829920-f73d-4c54-ba7f-f6fe1cf37ee0
   path: application.applicationfunction.mcp-session-root-checkouts-under
@@ -22710,7 +22727,7 @@ application.applicationfunction.mcp-tool-registry-register-all:
   type: applicationfunction
   layer_id: application
   name: McpToolRegistry registerAll
-  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, changeset-only writes), reads the untruncated id of a long name as the stored id (#2248) and names the checkout on the result. A read whose folders disagree is noted and starts no automatic index.
+  description: Registers every model tool onto the given MCP server instance. Its dispatch refuses a call before the tool runs (the chat's limits, a bad input, a rootPath that is not an existing folder, a write with no rootPath when the session's folders disagree about the checkout, the repository has more than one worktree or git can't list its worktrees, changeset-only writes), reads the untruncated id of a long name as the stored id (#2248) and names the checkout on the result. A read in that case is noted and starts no automatic index.
   source_reference:
     provenance: extracted
     locations:
@@ -22718,8 +22735,8 @@ application.applicationfunction.mcp-tool-registry-register-all:
         symbol: McpToolRegistry.registerAll
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-28T19:39:21.250Z
-    version: 4
+    updated_at: 2026-12-28T21:42:36.789Z
+    version: 5
 application.applicationfunction.measure-drift:
   id: 1deab455-0e3b-44ad-a809-22af50a3d955
   path: application.applicationfunction.measure-drift
@@ -41780,7 +41797,7 @@ application.applicationfunction.unnamed-checkout-refusal:
   type: applicationfunction
   layer_id: application
   name: unnamedCheckoutRefusal
-  description: "The refusal of a call that writes and names no rootPath in a session whose folders disagree: says nothing was written, and gives each known checkout as the rootPath to pass on this and every later write, without saying which is right."
+  description: "The refusal of a call that writes and names no rootPath when it could mean another checkout (the session's folders disagree, the repository has more than one worktree, or git can't list its worktrees): says nothing was written and why, and gives each known checkout, and up to 20 of the repository's other worktrees (counting the rest), as the rootPath to pass on this and every later write, without saying which is right."
   source_reference:
     provenance: extracted
     locations:
@@ -41788,8 +41805,8 @@ application.applicationfunction.unnamed-checkout-refusal:
         symbol: unnamedCheckoutRefusal
   metadata:
     created_at: 2026-12-28T16:23:56.400Z
-    updated_at: 2026-12-28T16:23:56.400Z
-    version: 1
+    updated_at: 2026-12-28T21:42:36.767Z
+    version: 2
 application.applicationfunction.unreferenced-elements:
   id: 5ba33dfc-85d7-499c-9d76-6787503c76a6
   path: application.applicationfunction.unreferenced-elements

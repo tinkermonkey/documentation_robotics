@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** the refusal lists the worktrees; the same call with `rootPath` runs; a repository with one checkout and a session pinned with `DR_MCP_ROOT_PATH` are unchanged; reads answer and name the checkout they read.
 created: 2026-12-28T19:50:30.274Z
-status: staged
+modified: 2026-12-28T21:42:45.983Z
+status: committed
 baseSnapshot: v2:sha256:9568726f95597648b7443cd332fdbab3bd22cff2c472b6dcfc3aae59284432f3
 origin:
   kind: plan

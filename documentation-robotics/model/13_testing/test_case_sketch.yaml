@@ -628,23 +628,23 @@ testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-
     created_at: 2026-12-28T17:11:56.837Z
     updated_at: 2026-12-28T17:11:56.837Z
     version: 1
-testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c:
-  id: bc68776a-da68-4972-b7b9-3663313813df
-  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-fc01777c
+testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73:
+  id: 44c4a315-9232-4faf-8f07-19dfcb4f0101
+  path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+  name: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
-        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree
+        symbol: a call that writes and names no rootPath (#2341) > runs with no refusal and no note when the session's folders agree on a repository with one checkout
   metadata:
     created_at: 2026-12-28T16:23:56.401Z
-    updated_at: 2026-12-28T16:23:56.401Z
+    updated_at: 2026-12-28T20:14:34.859Z
     version: 1
 testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb:
   id: 91b9a6f1-547a-48f3-83c2-708fc10a3308
@@ -50290,6 +50290,168 @@ testing.testcasesketch.ids-that-differ-only-by-hyphens-names-share-an-id-the-sam
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3:
+  id: 982c773c-1f8e-4d31-8b3c-aa45b0cb8a74
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > answers a read, says which checkout it read, and starts no automatic index
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74:
+  id: ed4e9b40-40c4-47a9-9c87-7a659b18ead9
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: "in a repository with more than one worktree (#2701) > counts a bare repository's worktrees, not the repository: one is one checkout, two are two"
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b:
+  id: 225f81b9-3fe4-4d40-9416-2fa2ba0b9a80
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > is one checkout when every linked worktree's folder is gone
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661:
+  id: b0a58e1b-f98e-48b8-bee9-62b274f477e4
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > lists a worktree with no model or a detached one, and leaves out one whose folder is gone
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a:
+  id: ad6ee1e2-5b81-444e-bb52-f0c4b711160b
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > names a bounded number of worktrees and counts the rest
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602:
+  id: f64a64c5-0098-4f9d-887b-c7e1ab8a484f
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > never offers as rootPath the git folder that git names the main worktree by
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > never offers as rootPath the git folder that git names the main worktree by
+  metadata:
+    created_at: 2026-12-28T20:30:49.808Z
+    updated_at: 2026-12-28T20:30:49.808Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session:
+  id: 62e59071-0ca1-489c-9ad1-743aa9e75dd9
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > never refuses a pinned session
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > never refuses a pinned session
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602:
+  id: 8ef0d31e-95f7-4b25-ae10-340e52d93634
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > refuses a write with no rootPath though the folders agree, lists the worktrees, and runs it where rootPath says
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
+    version: 1
+testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6:
+  id: 5b9660d7-79fb-4919-86f0-747130aa1535
+  path: testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/checkout-disagreement.test.ts
+        symbol: in a repository with more than one worktree (#2701) > refuses when git can't list the worktrees, saying why, and runs with rootPath
+  metadata:
+    created_at: 2026-12-28T20:15:17.524Z
+    updated_at: 2026-12-28T20:15:17.524Z
     version: 1
 testing.testcasesketch.in-cli-terms-drops-an-argument-hint-that-describes-the-tools-argument-a-command-having-no-such-ce97727e:
   id: 061166dd-1fe1-4d07-beb4-d4a424fb3b54
