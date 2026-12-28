@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798501425638-go3cf6m5b",
+  "changesetName": "extract-7fd996e..4dd7f84",
+  "gitHead": "4dd7f8469556896755c61ab2fccf1f0b5fedd55b",
+  "since": "origin/main",
+  "base": "7fd996ecd07b2603426c62f701e4c37e8cbd1b55",
+  "layers": null,
+  "writtenAt": "2026-12-28T23:44:48.368Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.software-without-code",
+      "file": "cli/src/core/unverifiable-classification.ts",
+      "symbol": "softwareWithoutCode",
+      "name": "softwareWithoutCode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-with-code-graph",
+      "file": "cli/src/mcp/tools/verify-code-graph.ts",
+      "symbol": "verifyWithCodeGraph",
+      "name": "verifyWithCodeGraph",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target",
+      "name": "a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a data shape that names another as a member type (#2734) > lists the link with the member, the line and the file",
+      "name": "a data shape that names another as a member type (#2734) > lists the link with the member, the line and the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a link to software the project runs (#2722) > applies to software services and external components alike",
+      "name": "a link to software the project runs (#2722) > applies to software services and external components alike",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built",
+      "name": "a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a link to software the project runs (#2722) > lists the link as unverifiable, with the reason and the other end's file",
+      "name": "a link to software the project runs (#2722) > lists the link as unverifiable, with the reason and the other end's file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a link to software the project runs (#2722) > still says an element that should have a source reference lacks one",
+      "name": "a link to software the project runs (#2722) > still says an element that should have a source reference lacks one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call",
+      "name": "a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a use written in a closure (#2734) > lists a call a returned object's function makes, with the property, the line and the file",
+      "name": "a use written in a closure (#2734) > lists a call a returned object's function makes, with the property, the line and the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a use written in a closure (#2734) > lists a link a nested handler's call shows, whichever way the predicate runs",
+      "name": "a use written in a closure (#2734) > lists a link a nested handler's call shows, whichever way the predicate runs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b",
+      "file": "cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts",
+      "symbol": "dr changeset verify and changeset_verify on one plan (#2735) > both list the call path between a missing link's ends, and place the leads by the graph's symbol lines",
+      "name": "dr changeset verify and changeset_verify on one plan (#2735) > both list the call path between a missing link's ends, and place the leads by the graph's symbol lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc",
+      "file": "cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts",
+      "symbol": "dr changeset verify and changeset_verify on one plan (#2735) > both say what was not read when no analyzer can be",
+      "name": "dr changeset verify and changeset_verify on one plan (#2735) > both say what was not read when no analyzer can be",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a",
+      "file": "cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts",
+      "symbol": "dr changeset verify and changeset_verify on one plan (#2735) > prints the call paths in the command's text report",
+      "name": "dr changeset verify and changeset_verify on one plan (#2735) > prints the call paths in the command's text report",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

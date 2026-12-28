@@ -1,0 +1,17 @@
+id: changeset-1798500481333-9ywtq4nh6
+name: verify-lists-links-it-cannot-look-for
+description: |-
+  Verify lists a planned link it can't look for, instead of counting it missing, and `dr changeset verify` reads the same code graph as the MCP tool (#2722, #2734, #2735).
+
+  **In scope:**
+  - A link with an end that is software the project runs, with no code or source reference of its own, is unverifiable with the reason.
+  - A link whose call is written in a closure the function returns, and a reference between two data shapes where one names the other as a member type, are listed to check with the line and the file.
+  - One path gathers the code graph's call paths and symbol lines for both the command and the MCP tool.
+
+  **Done when:** a link really absent from the code still reads as missing, and both surfaces give the same evidence for one plan.
+created: 2026-12-28T23:28:01.433Z
+status: staged
+baseSnapshot: v2:sha256:d3a116c19836398c6f93f64918fda32a20b5cabb9238a826a603a5ed57e41d8a
+origin:
+  kind: plan
+purpose: plan
