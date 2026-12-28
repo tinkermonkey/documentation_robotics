@@ -388,7 +388,7 @@ const RECORDED_SHOWN = 10;
  * What the call's items leave behind for later runs, what each covers and how to undo it (#2305): a none item is recorded for this
  * worktree symbol by symbol, and a kept item is a rule in the project's file.
  */
-export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[], /** The kept items whose rule the file held under another name. */ heldAs: ReadonlyMap<string, string> = new Map(), /** Whether a kept item changed the file. */ fileWritten = false): Record<string, unknown> {
+export function whatWasRecorded(decided: CompiledDecide, results: readonly DecideResult[], /** The kept items whose rule the file held under another name. */ heldAs: ReadonlyMap<string, string> = new Map(), /** Whether a kept item of the call, a reject included, changed the file. */ fileWritten = false): Record<string, unknown> {
   const resultAt = new Map(results.map((r) => [r.index, r] as const));
   const rows = decided.rules.flatMap(({ index, compiled }) => {
     const r = resultAt.get(index);
@@ -417,7 +417,7 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
     ...(keepsNone
       ? {
           rulesFile:
-            `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${fileWritten ? "written for the kept ones only" : "not changed"}. ` +
+            `${keepsNone} none item(s) were recorded as not elements for this worktree (not in git); ${PROJECT_RULES_FILE} was ${fileWritten ? "changed only by this call's keep: true items" : "not changed"}. ` +
             "keep: true on a where or relationship item writes it to that file for every later run and checkout.",
         }
       : {}),

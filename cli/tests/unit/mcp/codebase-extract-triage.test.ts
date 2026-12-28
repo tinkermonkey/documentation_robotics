@@ -314,7 +314,7 @@ describe("codebase_extract decide: bulk decisions by a stated rule", () => {
     const run = ok(await handler({ confirm: true, decide: [{ ...NOT_PRODUCT, keep: true }, { ...EXPORTED_FUNCTIONS, keep: true, name: "exported-functions" }, LOCAL_FUNCTIONS], detail: "full", rootPath }));
 
     expect(run.decide).toMatchObject({ total: 3, counts: { kept: 2, applied: 1 } });
-    expect(run.decide.rulesFile).toContain("extraction-rules.yaml was written for the kept ones only");
+    expect(run.decide.rulesFile).toContain("extraction-rules.yaml was changed only by this call's keep: true items");
     expect(run.staged.adds).toBe(3);
     expect(run.undecided.items.map((c: any) => c.symbol).sort()).toEqual(["PlanOptions", "ReportRow"]);
     const staged = (await changesetOf(run.changeset.id)).changes.filter((c) => c.type === "add");

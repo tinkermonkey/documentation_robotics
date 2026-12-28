@@ -4211,6 +4211,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const notKept = new Map<number, { cards: number; why: string }>();
         /** Rules the kept reject items write, once the call's checks pass (none in a preview). */
         const rulesToKeep: ProjectRule[] = [];
+        /** Whether this call changed the rules file, by a kept decide or reject item. */
+        let rulesFileWritten = false;
+        const keepRejectRule = async (rule: ProjectRule) => {
+          const saved = await saveProjectRule(projectRoot, rule);
+          rulesFileWritten ||= !saved.duplicateOf || saved.replaced;
+          keptUnder(rule.name, saved.duplicateOf);
+        };
         const rejectedAt = new Date().toISOString();
         const keepAt = (index: number) => rejectItems[index]?.keep === true;
         // A files item in a call with decide waits for the run: decide applies first, and the item
@@ -4526,7 +4533,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         // Kept reject items go in the project's rules file (a preview writes nothing), and a run applies them.
         if (!preview && rulesToKeep.length) {
-          for (const rule of rulesToKeep) keptUnder(rule.name, (await saveProjectRule(projectRoot, rule)).duplicateOf);
+          for (const rule of rulesToKeep) await keepRejectRule(rule);
           if (!paging && !decisionsOnly) fileRules = await loadProjectRules(projectRoot);
         }
         if (!preview && (pruned || cleared || clearedRelationships || recordedNow.length || recordedRelationshipsNow.length)) {
@@ -5869,7 +5876,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         waitingDecisions.push(...decisionsThatWait);
         // Rules the file already held under another name: saved, but not by this call.
         const heldAlready = new Map<string, string>();
-        let rulesFileWritten = false;
 
         // A where item that covers more than the agent was shown waits for confirm, and only it (#1941, #2552). With nothing else to apply, the answer says just that.
         const othersApplied = decideResults.some((r) => r.status === "applied" || r.kept) || !!args.acceptLinks?.length || !!args.acceptDeletes?.length || rejectItems.length > problemAt.size || cleared + clearedRelationships > 0;
@@ -6179,7 +6185,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (wrote) await writeDecisions(projectRoot, decisions);
         }
         if (!preview && !heldForWarming) {
-          for (const rule of rulesToKeep.slice(keptBeforeDeferred)) keptUnder(rule.name, (await saveProjectRule(projectRoot, rule)).duplicateOf);
+          for (const rule of rulesToKeep.slice(keptBeforeDeferred)) await keepRejectRule(rule);
         }
 
         // How far a since range reaches (git can't say: just the counts), and the few folders that

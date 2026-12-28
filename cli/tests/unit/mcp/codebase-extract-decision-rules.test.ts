@@ -622,7 +622,7 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
   it("replaces a kept rule when another already says the same: the old one goes, and the answer names the one that holds it", async () => {
     await writeFile(RULES(), `version: 1\nrules:\n  - {name: a, where: {files: ${PLAN}}, as: none, reason: x}\n  - {name: b, where: {files: ${REPORT}}, as: none, reason: x}\n`);
     const run = await decideAll([{ where: { files: REPORT }, as: "none", reason: "x", keep: true, name: "a" }, { where: { files: "design/**" }, as: "none", reason: "x" }]);
-    expect(run.decide.rulesFile).toContain("written for the kept ones only");
+    expect(run.decide.rulesFile).toContain("changed only by this call's keep: true items");
     expect(run.decide.keptRules.items).toEqual([expect.objectContaining({ rule: "b" })]);
     expect(run.rules.savedByThisCall).toBeUndefined();
     const text = await readFile(RULES(), "utf-8");
@@ -670,5 +670,16 @@ describe("codebase_extract: the rules hold at the edges (#2660)", () => {
     h.changes.value = inRange("src/app/routes.ts");
     const run = await decideAll([{ card: "GET /owners", element: "api.operation.owners-route", reason: "x" }], { since: "main", changeset: "as-built", intent: "x", plan: "the-plan" }, h);
     expect(run.decide.results[0]).toMatchObject({ status: "applied", id: "api.operation.owners-route", staged: 1 });
+  }, SLOW);
+
+  it("says the rules file changed when a kept reject item of the call wrote it", async () => {
+    const handler = handlerOf();
+    ok(await handler({ rootPath } as any));
+    for (const reject of [{ card: `${PLAN}#tally`, reason: "y", keep: true }, { files: REPORT, reason: "y", keep: true }]) {
+      await rm(RULES(), { force: true });
+      const run = ok(await handler({ rootPath, confirm: true, clearRejected: true, reject: [reject], decide: [{ where: { files: "design/**" }, as: "none", reason: "x" }] } as any));
+      expect(await readFile(RULES(), "utf-8")).toContain("as: none");
+      expect(run.decide.rulesFile).toContain("extraction-rules.yaml was changed only by this call's keep: true items");
+    }
   }, SLOW);
 });
