@@ -4021,6 +4021,78 @@ testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-an
     created_at: 2026-12-28T18:38:23.954Z
     updated_at: 2026-12-28T18:38:23.954Z
     version: 1
+testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-after-a-step-that-has-none-and-00ed4c2c:
+  id: 3cce394e-d1bf-441c-a464-2f943c337f75
+  path: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-after-a-step-that-has-none-and-00ed4c2c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a step placed beside an accepted gap (#2343) > leaves out the hand-off after a step that has none, and says how to add it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: a step placed beside an accepted gap (#2343) > leaves out the hand-off after a step that has none, and says how to add it
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-before-a-step-nothing-flows-to-on-998ef84a:
+  id: 38922b07-9b9a-4dc2-a4c0-56187bd001f2
+  path: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-leaves-out-the-hand-off-before-a-step-nothing-flows-to-on-998ef84a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a step placed beside an accepted gap (#2343) > leaves out the hand-off before a step nothing flows to on purpose
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: a step placed beside an accepted gap (#2343) > leaves out the hand-off before a step nothing flows to on purpose
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-already-contradicted-8d7d360d:
+  id: d264f2af-03dd-4529-aa82-3e897a1a31f9
+  path: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-already-contradicted-8d7d360d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is already contradicted: the step has one that way"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is already contradicted: the step has one that way"
+  metadata:
+    created_at: 2026-12-28T18:20:54.887Z
+    updated_at: 2026-12-28T18:20:54.887Z
+    version: 1
+testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-flagged-it-is-missing-64adbb13:
+  id: 875c79c7-8629-400f-a7c9-a91e8946457c
+  path: testing.testcasesketch.a-step-placed-beside-an-accepted-gap-2343-stages-the-hand-off-when-the-gap-is-flagged-it-is-missing-64adbb13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is flagged: it is missing and wanted"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: "a step placed beside an accepted gap (#2343) > stages the hand-off when the gap is flagged: it is missing and wanted"
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
 testing.testcasesketch.a-subsets-counts-1346-a-slice-carries-the-whole-plans-notes-which-may-concern-its-items-review:
   id: f025e189-e6cc-4c47-92de-d9d1f0959fd5
   path: testing.testcasesketch.a-subsets-counts-1346-a-slice-carries-the-whole-plans-notes-which-may-concern-its-items-review
@@ -53415,6 +53487,24 @@ testing.testcasesketch.mcp-answers-are-unchanged-the-handlers-still-answer-in-mc
     created_at: 2026-12-14T02:34:25.716Z
     updated_at: 2026-12-14T02:34:25.716Z
     version: 1
+testing.testcasesketch.mcp-changeset-tools-changeset-show-includes-the-revision-origin-and-the-reviewers-verdicts-with-9b0a2ced:
+  id: e06e7ae8-549e-402b-aea9-56300f784702
+  path: testing.testcasesketch.mcp-changeset-tools-changeset-show-includes-the-revision-origin-and-the-reviewers-verdicts-with-9b0a2ced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP changeset tools > changeset_show > includes the revision, origin and the reviewer's verdicts with their notes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-tools.test.ts
+        symbol: MCP changeset tools > changeset_show > includes the revision, origin and the reviewer's verdicts with their notes
+  metadata:
+    created_at: 2026-12-28T18:20:54.887Z
+    updated_at: 2026-12-28T18:20:54.887Z
+    version: 1
 testing.testcasesketch.mcp-error-hints-model-add-attribute-errors-point-at-spec-type-with-arguments-that-work:
   id: 3b23b6ff-3d3f-4d94-9adb-719a64a0d018
   path: testing.testcasesketch.mcp-error-hints-model-add-attribute-errors-point-at-spec-type-with-arguments-that-work
@@ -60596,6 +60686,132 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-w
     created_at: 2026-12-28T18:38:23.953Z
     updated_at: 2026-12-28T18:38:23.953Z
     version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-commits-stacked-updates-as-one-change:
+  id: 8cb72dc6-e27e-4b14-9544-63ce77a4e0bb
+  path: testing.testcasesketch.one-element-is-counted-once-2319-commits-stacked-updates-as-one-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > commits stacked updates as one change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > commits stacked updates as one change
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-counts-a-delete-and-then-an-add-of-one-element-once-and-says-why-5a11b231:
+  id: 5b624bde-2ca4-48d0-8797-ed332ea90caf
+  path: testing.testcasesketch.one-element-is-counted-once-2319-counts-a-delete-and-then-an-add-of-one-element-once-and-says-why-5a11b231
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > counts a delete and then an add of one element once, and says why there are more entries
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > counts a delete and then an add of one element once, and says why there are more entries
+  metadata:
+    created_at: 2026-12-28T18:20:54.888Z
+    updated_at: 2026-12-28T18:20:54.888Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-counts-stacked-updates-once-and-says-how-many-entries-there-are:
+  id: eb2b5cbb-daa8-4245-935c-3f179a6fd19c
+  path: testing.testcasesketch.one-element-is-counted-once-2319-counts-stacked-updates-once-and-says-how-many-entries-there-are
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > counts stacked updates once, and says how many entries there are
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > counts stacked updates once, and says how many entries there are
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-counts-what-each-element-and-link-comes-to:
+  id: 39d7ab56-ac29-4bfa-b72b-751d75f5cc76
+  path: testing.testcasesketch.one-element-is-counted-once-2319-counts-what-each-element-and-link-comes-to
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > counts what each element and link comes to
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > counts what each element and link comes to
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-discards-stacked-updates-as-one-change:
+  id: 0caeb783-2662-48af-81be-b41d99b1a8cd
+  path: testing.testcasesketch.one-element-is-counted-once-2319-discards-stacked-updates-as-one-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > discards stacked updates as one change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > discards stacked updates as one change
+  metadata:
+    created_at: 2026-12-28T18:20:54.888Z
+    updated_at: 2026-12-28T18:20:54.888Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-folds-stacked-updates-into-one-on-the-next-update:
+  id: 67fcd30f-2f65-4697-8618-fc855c52109e
+  path: testing.testcasesketch.one-element-is-counted-once-2319-folds-stacked-updates-into-one-on-the-next-update
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > folds stacked updates into one on the next update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > folds stacked updates into one on the next update
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
+    version: 1
+testing.testcasesketch.one-element-is-counted-once-2319-keeps-the-source-reference-an-earlier-stacked-update-set-when-it-ce5d91c8:
+  id: b9ab1164-e504-4b81-954f-179a305dc8d9
+  path: testing.testcasesketch.one-element-is-counted-once-2319-keeps-the-source-reference-an-earlier-stacked-update-set-when-it-ce5d91c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one element is counted once (#2319) > keeps the source reference an earlier stacked update set when it folds them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one element is counted once (#2319) > keeps the source reference an earlier stacked update set when it folds them
+  metadata:
+    created_at: 2026-12-28T18:20:54.888Z
+    updated_at: 2026-12-28T18:20:54.888Z
+    version: 1
 testing.testcasesketch.one-entry-per-line-still-reads-a-file-written-in-block-style:
   id: 30136fba-b867-4f64-b0a3-1e27e1b6c337
   path: testing.testcasesketch.one-entry-per-line-still-reads-a-file-written-in-block-style
@@ -60667,6 +60883,24 @@ testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.one-revision-in-every-tool-2323-is-the-same-in-changeset-show-and-changeset-brief:
+  id: de5ff2b5-488e-4972-b61e-8e09fe220d9e
+  path: testing.testcasesketch.one-revision-in-every-tool-2323-is-the-same-in-changeset-show-and-changeset-brief
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one revision in every tool (#2323) > is the same in changeset_show and changeset_brief
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: one revision in every tool (#2323) > is the same in changeset_show and changeset_brief
+  metadata:
+    created_at: 2026-12-28T17:58:39.154Z
+    updated_at: 2026-12-28T17:58:39.154Z
     version: 1
 testing.testcasesketch.only-the-latest-as-built-record-is-judged-2572-does-not-warn-about-an-earlier-run-once-a-later-one-ba812bdf:
   id: 9b2ba420-9c95-47c9-b83e-556288951ff5
@@ -82774,6 +83008,132 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with:
+  id: 4fb994cb-96c8-462e-857c-7ee6ed92fb9b
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-accepted-as-the-id-of-the-element-it-is-sent-with
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > is accepted as the id of the element it is sent with
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > is accepted as the id of the element it is sent with
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-answered-by-model-add-as-requested-name-to-stored-id:
+  id: 8cce6d2f-9f35-46c8-b75f-09eb26f25525
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-answered-by-model-add-as-requested-name-to-stored-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > is answered by model_add as requested name to stored id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > is answered by model_add as requested name to stored id
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-read-in-a-batch-file-too:
+  id: 3c14ae16-69e6-4ee9-ae77-3a311d72202b
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-read-in-a-batch-file-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > is read in a batch file too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > is read in a batch file too
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-what-shortened-element-id-cuts-to-the-stored-id-and-d4b74550:
+  id: 651afc62-b571-4aa1-ad4f-7015323ec9e8
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-is-what-shortened-element-id-cuts-to-the-stored-id-and-d4b74550
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > is what shortenedElementId cuts to the stored id, and nothing else is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > is what shortenedElementId cuts to the stored id, and nothing else is
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-reaches-the-element-in-later-calls-which-say-how-it-was-read:
+  id: b70d28c7-46bb-4a8b-925f-36ebed505011
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-reaches-the-element-in-later-calls-which-say-how-it-was-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > reaches the element in later calls, which say how it was read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > reaches the element in later calls, which say how it was read
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-an-element-holds-the-untruncated-id-itself:
+  id: d977b786-d414-4a6f-95c4-7c32ba5175dd
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-an-element-holds-the-untruncated-id-itself
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > stays as sent when an element holds the untruncated id itself
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > stays as sent when an element holds the untruncated id itself
+  metadata:
+    created_at: 2026-12-28T18:20:54.888Z
+    updated_at: 2026-12-28T18:20:54.888Z
+    version: 1
+testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-nothing-holds-the-shortened-id:
+  id: 69ef93d5-b193-4b3f-ba6f-f94d847b5f63
+  path: testing.testcasesketch.the-untruncated-id-of-a-long-name-2248-stays-as-sent-when-nothing-holds-the-shortened-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/staged-edits-read-back.test.ts
+        symbol: the untruncated id of a long name (#2248) > stays as sent when nothing holds the shortened id
+  metadata:
+    created_at: 2026-12-28T17:58:39.155Z
+    updated_at: 2026-12-28T17:58:39.155Z
     version: 1
 testing.testcasesketch.the-upgrade-record-on-the-changeset-endpoints-is-listed-as-a-record-that-can-only-be-discarded-45ee82db:
   id: 3f5db8fa-2d41-4f90-abe6-283e5e30e2da

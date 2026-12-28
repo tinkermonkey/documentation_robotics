@@ -134,14 +134,16 @@ const inputSchema = {
       "Single form, for a product.workflowstep: place it right after this existing step. It takes that step's " +
         "sequence + 1, joins the workflow that composes it, takes over its flows-to hand-offs (that step flows to the " +
         "new one, the new one to what it flowed to), and later steps are renumbered where their sequence collides. " +
-        "Send no sequence."
+        "A hand-off that would contradict that step's accepted gap is not added: inserted.flowsTo.skipped names it, " +
+        "with the calls that would add it. Send no sequence."
     ),
   before: z
     .string()
     .optional()
     .describe(
       "Single form, for a product.workflowstep: place it right before this existing step (it takes its sequence). With " +
-        "after, the two name one flows-to hand-off to split."
+        "after, the two name one flows-to hand-off to split. A hand-off into it that would contradict its accepted gap " +
+        "is left out, as with after."
     ),
   file: z
     .string()
@@ -231,8 +233,9 @@ export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSp
     ]);
   }
 
-  // An id is derived from the name; one sent is read only when it is that id (#2333).
-  if (spec.id !== undefined && spec.id !== elementPath) {
+  // An id is derived from the name; one sent is read only when it is that id (#2333), or the id a long
+  // name derives before it is cut, which names the same element (#2248).
+  if (spec.id !== undefined && spec.id !== elementPath && spec.id !== derived.uncutId) {
     throw new CLIError(`The id '${spec.id}' is not the id the name "${spec.name}" derives: ${elementPath}`, ErrorCategory.USER, [
       `Ids come from names (layer.type.kebab-name): send the name alone and the id is ${elementPath}`,
       `To have the id '${spec.id}', give the element the name that derives it`,
@@ -547,6 +550,9 @@ export interface IdNoteSummary {
 /** How many ids each idNotes entry shows. */
 export const ID_NOTE_SAMPLE = 5;
 
+/** How many long names a batch answer maps to their ids unless `limit` or detail: "full" asks for more. */
+export const SHORTENED_IDS_LISTED = 50;
+
 /** What a sent element would change in the element already there, or nothing: it is there as sent. */
 function differencesFrom(
   existing: { description?: string; attributes?: Record<string, unknown>; sourceReference?: unknown },
@@ -585,6 +591,8 @@ async function addElementBatch(
   const graph = await ChangesetGraph.build(model, changeset);
 
   const prepared: PreparedElement[] = [];
+  /** The position and stored id of each element whose name is too long for its plain id. */
+  const longNamed = new Map<number, string>();
   /** What each pending element was sent as, to tell a repeat from a conflicting one. */
   const sentAs = new Map<string, { spec: ElementSpec; prepared: PreparedElement }>();
   const pending = new Map<string, PendingElement>();
@@ -649,6 +657,7 @@ async function addElementBatch(
       });
       continue;
     }
+    if (item.uncutId) longNamed.set(index, item.id);
     const existing = graph.getElement(item.id);
     if (existing && existing.status !== "deleted") {
       // Sent again as it is there (a retry after a partial failure): a no-op, like a relationship
@@ -790,8 +799,18 @@ async function addElementBatch(
         const { notes: _notes, ...rest } = result;
         return own.length > 0 ? { ...rest, notes: own } : rest;
       });
+  // The requested name and stored id of each long name the call added or found, so nothing has to be
+  // read back to link them (#2248). A list, not a map by name: two types can share a name.
+  const stored = results.filter((r) => longNamed.has(r.index) && r.status !== "invalid");
+  const shortenedListed = report.verbose ? stored.length : Math.max(SHORTENED_IDS_LISTED, report.limit ?? 0);
   return {
     ...(active ? { changeset: active.name } : {}),
+    ...(stored.length > 0
+      ? {
+          shortenedIds: stored.slice(0, shortenedListed).map((r) => ({ name: r.name, id: longNamed.get(r.index)! })),
+          ...(stored.length > shortenedListed ? { shortenedIdsNotListed: stored.length - shortenedListed } : {}),
+        }
+      : {}),
     elements: {
       ...batchReport(items, { ...report, written, settled: ["unchanged"], byCause: true }),
       ...(idNotes.size > 0
@@ -905,7 +924,8 @@ export const modelAddTool: McpToolDefinition<typeof inputSchema> = {
     "capital of a run that a lowercase letter follows ('HTTPServer' → http-server; a plural acronym such as 'URLs' stays whole); the same name " +
     "gives the same id in codebase_extract. A relationship may name an element by its id, by that id without " +
     "hyphens or by its name, when exactly one element matches; relationships.readByName says how each such " +
-    "reference was read; so is the untruncated id of a name too long for an id (its own id is cut and hashed). A relationship naming an element this call refused, for another description or source reference than the one there, is reported, never linked to the element already there. For elements and for relationships, statuses are staged (or added with no changeset " +
+    "reference was read. A name too long for an id is stored under a cut, hashed one: a list's shortenedIds gives each such name " +
+    "with its id, and an id argument holding the untruncated id (layer.type.whole-kebab-name) is read as that one. A relationship naming an element this call refused, for another description or source reference than the one there, is reported, never linked to the element already there. For elements and for relationships, statuses are staged (or added with no changeset " +
     "active), unchanged (already there as sent), duplicate (repeated in the list), restored (relationships whose " +
     "deletion the changeset had staged) and invalid. " +
     BATCH_RESULT_DESCRIPTION +
