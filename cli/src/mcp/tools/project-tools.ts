@@ -1199,8 +1199,14 @@ async function legacyMarkerReport(
   };
 }
 
-async function outsideModelReport(projectRoot: string, scan: UpgradeScan, modelOnly: boolean) {
-  const outside = await scanOutsideModel(projectRoot, scan);
+async function outsideModelReport(
+  projectRoot: string,
+  scan: UpgradeScan,
+  modelOnly: boolean,
+  dotDr: ProjectUpgradeArgs["gitignore"]
+) {
+  // As the apply would be called: a gitignore choice already given decides what it adds and asks nothing
+  const outside = await scanOutsideModel(projectRoot, scan, { dotDr: modelOnly ? undefined : dotDr, modelOnly });
   let decision: ReturnType<typeof gitignoreDecision> | undefined;
   // modelOnly takes no gitignore choice, so it asks for none
   if (outside.gitignore?.decision && !modelOnly) {
@@ -1465,7 +1471,7 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
                 },
               }
             : {}),
-          ...(await outsideModelReport(projectRoot, scan, args.modelOnly === true)),
+          ...(await outsideModelReport(projectRoot, scan, args.modelOnly === true, args.gitignore)),
           ...(gitignoreNotApplied(args).length > 0 ? { warnings: gitignoreNotApplied(args) } : {}),
           ...(await integrationsReport(projectRoot, { upgrade: upgradesIntegrations(args) })),
           next:

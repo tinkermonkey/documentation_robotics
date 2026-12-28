@@ -175,7 +175,7 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     expect(dotDrStatus().adds).toEqual(EXPECTED.adds);
   });
 
-  it("names the other files where .dr/spec is a symbolic link", async () => {
+  it("names what git will show where .dr/spec is a symbolic link, which the install replaces", async () => {
     await rename(join(tempDir.path, ".dr/spec"), join(tempDir.path, "spec-elsewhere"));
     await symlink("../spec-elsewhere", join(tempDir.path, ".dr/spec"));
     git("rm", "-r", "-q", "--cached", ".dr/spec");
@@ -183,7 +183,15 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     git("commit", "-qm", "link");
     const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
     expect(preview.stdout).not.toContain("couldn't be checked");
-    expect(planned(preview.stdout)).toEqual({ rewrites: [".dr/README.md", ".dr/manifest.json"], removes: [], adds: [] });
+    expect(planned(preview.stdout).removes).toEqual([".dr/spec"]);
+    expect((await runDr(["upgrade", "--yes", "--model-only"], { cwd: tempDir.path })).exitCode).toBe(0);
+    expect(planned(preview.stdout)).toEqual(dotDrStatus());
+  });
+
+  it("leaves out of the adds what another rule ignores under keep-tracked", async () => {
+    await writeFile(join(tempDir.path, ".git/info/exclude"), "product.json\n");
+    const preview = await runDr(["upgrade", "--dry-run", "--dot-dr", "keep-tracked"], { cwd: tempDir.path });
+    expect(planned(preview.stdout).adds).toEqual([]);
   });
 
   it("does not take a repository git refuses to read for one that tracks nothing", async () => {
@@ -228,6 +236,10 @@ describe("project_upgrade where git tracks .dr/ (#2445)", () => {
     // modelOnly takes no gitignore choice, so the preview asks for none
     expect(preview.gitignore).toBeUndefined();
     expect((await upgrade({})).gitignore.options).toBeDefined();
+    // A preview given the choice lists what that apply adds, and asks nothing
+    const chosen = await upgrade({ gitignore: "untrack" });
+    expect(chosen.outsideModel.specReferenceInGit.adds).toEqual([]);
+    expect(chosen.gitignore).toBeUndefined();
     expect(git("status", "--porcelain")).toBe("");
 
     const applied = await upgrade({ apply: true, modelOnly: true, gitignore: "untrack" });

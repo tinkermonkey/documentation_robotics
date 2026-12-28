@@ -18,7 +18,12 @@ import { fileURLToPath } from "url";
 import { compareSpecVersions, getCliBundledSpecVersion } from "./spec-version.js";
 import fs from "fs/promises";
 import { existsSync } from "fs";
-import { gitIgnoredAmong, gitTrackedDotDrFiles, type DotDrTrackedChoice } from "../core/dot-dr-ignore.js";
+import {
+  gitIgnoredAmong,
+  gitTrackedDotDrFiles,
+  isSymbolicLink,
+  type DotDrTrackedChoice,
+} from "../core/dot-dr-ignore.js";
 
 /**
  * Resolve the directory containing the CLI's bundled compiled spec files.
@@ -164,19 +169,21 @@ export async function specReferenceWrites(
   // manifest.json and README.md carry the time of the install, so it always changes them
   const written = [...bundled.keys(), `.dr/${REFERENCE_MANIFEST}`, `.dr/${REFERENCE_README}`];
   const inGit = new Set(tracked);
+  // The install puts a folder where a linked .dr/spec was: the link goes, and every file is new
+  const linkedSpec = isSymbolicLink(join(projectRoot, ".dr", "spec"));
   const rewrites: string[] = [];
   const adds: string[] = [];
   for (const file of written) {
     const source = bundled.get(file);
     const onDisk = join(projectRoot, file);
     if (!inGit.has(file)) {
-      if (!existsSync(onDisk)) adds.push(file);
+      if ((linkedSpec && source !== undefined) || !existsSync(onDisk)) adds.push(file);
     } else if (source === undefined || !(await sameBytes(onDisk, source))) {
       rewrites.push(file);
     }
   }
   const removes = tracked
-    .filter((f) => f.startsWith(".dr/spec/") && !bundled.has(f) && existsSync(join(projectRoot, f)))
+    .filter((f) => (linkedSpec && f === ".dr/spec") || (f.startsWith(".dr/spec/") && !bundled.has(f) && existsSync(join(projectRoot, f))))
     .sort();
   const ignored = await gitIgnoredAmong(projectRoot, adds, options.dotDr);
   return { tracked: tracked.length, rewrites, removes, adds: adds.filter((f) => !ignored.has(f)) };

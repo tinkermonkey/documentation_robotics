@@ -19,7 +19,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { lstatSync } from "node:fs";
+import { existsSync, lstatSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -137,6 +137,15 @@ function git(
   throw new Error(`git ${args[0]} did not run: ${failure?.message ?? "unknown error"}`);
 }
 
+/** Whether git has a repository to read from here: GIT_DIR, or a `.git` in this folder or one above. */
+function hasRepository(projectRoot: string): boolean {
+  if (process.env.GIT_DIR) return true;
+  for (let folder = path.resolve(projectRoot); ; folder = path.dirname(folder)) {
+    if (existsSync(path.join(folder, ".git"))) return true;
+    if (folder === path.dirname(folder)) return false;
+  }
+}
+
 /**
  * True inside a git work tree with git installed. Throws where git refuses to read a repository
  * that is there (another owner's, a broken worktree link): that is not "git tracks nothing".
@@ -145,7 +154,8 @@ function inGitWorkTree(projectRoot: string): boolean {
   const result = git(projectRoot, ["rev-parse", "--is-inside-work-tree"]);
   if (!result) return false;
   if (result.status === 0) return result.stdout.trim() === "true";
-  if (/not a git repository \(or any/.test(result.stderr)) return false;
+  // Older git writes "Not". With no .git at or above, git failing (broken tooling) hides nothing
+  if (/not a git repository \(or any/i.test(result.stderr) || !hasRepository(projectRoot)) return false;
   throw new Error(`git could not read the repository: ${result.stderr.trim() || `exit ${result.status}`}`);
 }
 
@@ -175,21 +185,30 @@ export function gitTrackedDotDrFiles(projectRoot: string): string[] {
   return inGitWorkTree(projectRoot) ? trackedUnderDotDr(projectRoot) : [];
 }
 
-/** Whether a folder on the way to this path (relative to the project root) is a symbolic link. */
-function beyondSymlink(projectRoot: string, file: string): boolean {
-  const folders = file.split("/").slice(0, -1);
-  return folders.some((_, index) => {
-    try {
-      return lstatSync(path.join(projectRoot, ...folders.slice(0, index + 1))).isSymbolicLink();
-    } catch {
-      return false;
-    }
-  });
+export function isSymbolicLink(file: string): boolean {
+  try {
+    return lstatSync(file).isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
+
+/** The ones of these untracked paths git ignores as things stand. */
+function checkIgnore(projectRoot: string, files: string[]): string[] {
+  if (files.length === 0) return [];
+  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], files.join("\0") + "\0");
+  // Exit 0: some are ignored; 1: none; anything else: an error.
+  if (!result || result.status === 1) return [];
+  if (result.status !== 0) {
+    throw new Error(`git check-ignore failed: ${result.stderr.trim() || `exit ${result.status}`}`);
+  }
+  return result.stdout.split("\0").filter(Boolean);
 }
 
 /**
- * Which of these untracked paths `git status` won't show after a run that applies `choice`: what
- * the rule it writes ignores, what is ignored as things stand, and what is behind a symbolic link.
+ * Which of these untracked paths `git status` won't show after a run that installs the spec
+ * reference and applies `choice`: what the rule it writes ignores, and what is ignored as things
+ * stand.
  */
 export async function gitIgnoredAmong(
   projectRoot: string,
@@ -197,25 +216,27 @@ export async function gitIgnoredAmong(
   choice?: DotDrTrackedChoice
 ): Promise<Set<string>> {
   if (files.length === 0) return new Set();
-  // git tracks nothing past a link, and check-ignore fails when asked about it
-  const hidden = new Set(files.filter((file) => beyondSymlink(projectRoot, file)));
-  const rest = files.filter((file) => !hidden.has(file));
+  // git tracks nothing in a linked .dr/
+  if (isSymbolicLink(path.join(projectRoot, ".dr"))) return new Set(files);
+  // The install puts a folder where a linked .dr/spec was, but until then check-ignore refuses to
+  // look past the link: what will be there goes as .dr/ as a whole does
+  const linkedSpec = isSymbolicLink(path.join(projectRoot, ".dr", "spec"));
+  const folderIgnored = () => gitSaysIgnored(projectRoot) === true;
+  const ignoredNow = (paths: string[]) => {
+    const past = linkedSpec ? paths.filter((file) => file.startsWith(".dr/spec/")) : [];
+    const asked = checkIgnore(projectRoot, paths.filter((file) => !past.includes(file)));
+    return new Set(past.length > 0 && folderIgnored() ? [...asked, ...past] : asked);
+  };
+
   const rule = choice ? await ensureDotDrIgnored(projectRoot, { tracked: choice, dryRun: true }) : undefined;
-  if (rule?.wouldWrite) {
-    // The rule isn't written yet, so check-ignore can't answer: /.dr/ hides them all, and
-    // keep-tracked leaves what it re-includes
-    const kept = (rule.keptTracked ?? []).map((line) => line.slice("!/".length));
-    const reincluded = (file: string) => kept.some((entry) => (entry.endsWith("/") ? file.startsWith(entry) : file === entry));
-    return new Set([...hidden, ...rest.filter((file) => !reincluded(file))]);
-  }
-  if (rest.length === 0) return hidden;
-  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], rest.join("\0") + "\0");
-  // Exit 0: some are ignored; 1: none; anything else: an error.
-  if (!result || result.status === 1) return hidden;
-  if (result.status !== 0) {
-    throw new Error(`git check-ignore failed: ${result.stderr.trim() || `exit ${result.status}`}`);
-  }
-  return new Set([...hidden, ...result.stdout.split("\0").filter(Boolean)]);
+  if (!rule?.wouldWrite) return ignoredNow(files);
+  // The rule isn't written yet, so check-ignore can't answer: /.dr/ hides them all, and
+  // keep-tracked leaves what it re-includes
+  const kept = (rule.keptTracked ?? []).map((line) => line.slice("!/".length).replace(/\/$/, ""));
+  const reincluded = new Set(files.filter((file) => kept.some((entry) => file === entry || file.startsWith(`${entry}/`))));
+  // Other rules still apply to what is re-included; git can say which where .dr/ isn't ignored today
+  const alsoIgnored = folderIgnored() ? new Set<string>() : ignoredNow([...reincluded]);
+  return new Set(files.filter((file) => !reincluded.has(file) || alsoIgnored.has(file)));
 }
 
 /** The path a `.gitignore` pattern names, without its negation, anchors or a trailing slash. */
