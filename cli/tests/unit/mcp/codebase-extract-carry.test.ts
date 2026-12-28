@@ -18,6 +18,7 @@ import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHa
 import { inTurn } from "../../../src/mcp/tools/codebase-extract-turn.js";
 import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -365,6 +366,18 @@ describe("a new decision on a check-again card", () => {
     expect(cardOf(await run(), "Helpers")).toBeUndefined();
   }, SLOW);
 
+  it("is refused for its own attributes only, not for another card's of the same element", async () => {
+    await shared();
+    const answer = await run({
+      decide: [
+        { ...SERVICE, name: "Pet Service" },
+        { card: "Helpers", as: "application.applicationservice", element: OWNER_SERVICE, attributes: { serviceType: "nonsense" }, reason: "part of it" },
+      ],
+    });
+    expect(answer.decide.counts).toEqual({ applied: 1, "invalid-attributes": 1 });
+    expect(cardOf(answer, "Helpers").checkAgain.decided).toBe(PET);
+  }, SLOW);
+
   it("takes a name that gives the same id", async () => {
     const id = await changedSince("OwnerService", [SERVICE]);
     await run({ decide: [{ ...SERVICE, name: "Owner Service" }] });
@@ -373,16 +386,18 @@ describe("a new decision on a check-again card", () => {
   }, SLOW);
 
   it("that makes nothing, as another element names the symbol, leaves the element", async () => {
-    const first = await run({ decide: [ENTITY] });
+    const first = await run({ decide: [ENTITY, { ...ENTITY, card: "Helpers" }] });
+    const schemas = (await stagedIds(first.changeset.id)).sort();
     ok(await changesetActivateHandler({ changeset: first.changeset.id, rootPath: root } as any));
     ok(await modelAddHandler({ layer: "application", type: "applicationservice", name: "Owners", attributes: { serviceType: "synchronous" }, sourceFile: OWNER_FILE, sourceSymbol: "Owner", sourceProvenance: "manual", rootPath: root } as any));
-    node("Owner").source += "\n// more";
+    ok(await modelUpdateHandler({ id: "application.applicationservice.owners", addSourceLocation: { file: HELPERS_FILE, symbol: "Helpers" }, rootPath: root } as any));
+    for (const n of ["Owner", "Helpers"]) node(n).source += "\n// more";
     await commitCode();
     await run();
-    const answer = await run({ decide: [{ card: "Owner", as: "application.applicationcomponent", attributes: { type: "internal" }, reason: "a component" }] });
+    const answer = await run({ decide: ["Owner", "Helpers"].map((card) => ({ card, as: "application.applicationcomponent", attributes: { type: "internal" }, reason: "a component" })) });
     expect(answer.carried.replaced).toBeUndefined();
-    expect(cardOf(answer, "Owner").reason).toContain("application.applicationservice.owners names this symbol too");
-    expect(await stagedIds(first.changeset.id)).toContain(SCHEMA);
+    for (const symbol of ["Owner", "Helpers"]) expect(cardOf(answer, symbol).reason).toContain("application.applicationservice.owners names this symbol too");
+    expect(await stagedIds(first.changeset.id)).toEqual(expect.arrayContaining(schemas));
   }, SLOW);
 
   it("names the links that went with the element it replaces", async () => {

@@ -5542,7 +5542,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           refusedSame = await refusedAttributes(carriedDecisions, applied.extraction.symbols, ofThisCall, before, refusedAdds);
           await settle(refusedSame.length ? new Set(refusedSame.map((n) => n.key)) : undefined);
           // A decision that would stage nothing replaces nothing: its card keeps the element it has, and says why.
-          const nothing = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, refusedAdds);
+          const nothing = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, before, refusedAdds);
           notReplaced = [...refusedSame, ...nothing];
           if (nothing.length) {
             putBack();

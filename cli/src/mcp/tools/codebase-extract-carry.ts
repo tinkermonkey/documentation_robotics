@@ -397,8 +397,16 @@ export async function refusedAttributes(
     const add: PlannedElement = { id, layer, type, name, ...(description ? { description } : {}), attributes: { ...attributes, ...t.attributes }, symbol: s, rule: t.rule };
     return [{ key, cardId: s.card.id, rule: t.rule.replace(PROJECT_RULE_PREFIX, ""), add }];
   });
-  const why = await refused(again.map((a) => a.add));
-  return again.flatMap(({ key, cardId, rule, add }) => (why.has(add.id) ? [{ key, cardId, rule, ...why.get(add.id)! }] : []));
+  const out: NotReplaced[] = [];
+  // Two cards can stand for one element, and each answers for its own attributes: no pass holds an id twice.
+  for (let left = again; left.length; ) {
+    const first = new Map(left.map((a) => [a.add.id, a] as const).reverse());
+    const pass = [...first.values()];
+    const why = await refused(pass.map((a) => a.add));
+    for (const { key, cardId, rule, add } of pass) if (why.has(add.id)) out.push({ key, cardId, rule, ...why.get(add.id)! });
+    left = left.filter((a) => first.get(a.add.id) !== a);
+  }
+  return out;
 }
 
 /** Notes the decisions settled so far, with the changeset's edits. The function it answers with puts them back. */
@@ -445,7 +453,8 @@ type RefusedAdds = (adds: PlannedElement[]) => Promise<ReadonlyMap<string, { err
 export async function replacedByNothing(
   done: CarriedEdits,
   symbols: readonly ExtractedSymbol[],
-  plan: Pick<ElementPlan, "adds" | "elementOf" | "retyped">,
+  plan: Pick<ElementPlan, "adds" | "elementOf">,
+  graph: ChangesetGraph,
   refused: RefusedAdds
 ): Promise<NotReplaced[]> {
   const keys = new Set(done.replaced.map((r) => decisionKey(r.file, r.symbol)));
@@ -453,13 +462,14 @@ export async function replacedByNothing(
     const key = decisionKey(s.card.file_path, sourceSymbolOf(s));
     if (s.tier0?.kind !== "decide" || !keys.has(key)) return [];
     const id = plan.elementOf.get(s.qualifiedName);
-    return [{ key, cardId: s.card.id, rule: s.tier0.rule.replace(PROJECT_RULE_PREFIX, ""), id, add: plan.adds.find((a) => a.id === id) }];
+    return [{ key, cardId: s.card.id, rule: s.tier0.rule.replace(PROJECT_RULE_PREFIX, ""), id, add: plan.adds.find((a) => a.id === id), type: `${s.tier0.layer}.${s.tier0.type}` }];
   });
   const why = await refused(decided.flatMap((d) => (d.add ? [d.add] : [])));
-  return decided.flatMap(({ key, cardId, rule, id, add }) => {
+  return decided.flatMap(({ key, cardId, rule, id, add, type }) => {
     if (id && !add) {
       // One the model has already is that element now, unless it is of another type: then nothing was made of the decision.
-      return plan.retyped.some((r) => r.id === id && decisionKey(r.file, r.symbol) === key) ? [{ key, cardId, rule, errors: [], sent: [], heldBy: id }] : [];
+      const holder = graph.getElement(id);
+      return holder && `${holder.layer}.${holder.type}` !== type ? [{ key, cardId, rule, errors: [], sent: [], heldBy: id }] : [];
     }
     const { errors, sent } = add ? (why.get(add.id) ?? { errors: [], sent: [] }) : { errors: [], sent: [] };
     return add && !errors.length ? [] : [{ key, cardId, rule, errors, sent }];
