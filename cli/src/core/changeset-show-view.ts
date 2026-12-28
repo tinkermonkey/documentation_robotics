@@ -31,8 +31,7 @@ function sourceFilesOf(change: Change | StagedChange): string[] {
   return files;
 }
 
-/** Changes per operation, for each layer that has any, in the order layers first appear. */
-/** Each layer's distinct elements and links by operation, counted as the totals are. */
+/** Each layer's distinct elements and links by operation, counted as the totals are, in the order layers first appear. */
 function countsByLayer(changes: ReadonlyArray<Change | StagedChange>): Record<string, Record<string, number>> {
   const layers = new Map<string, Array<Change | StagedChange>>();
   for (const change of changes) layers.set(change.layerName, [...(layers.get(change.layerName) ?? []), change]);
@@ -124,7 +123,8 @@ export async function changesetShowView(
   if (totals.stagedEntries !== undefined) {
     notes.push(
       `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
-        "one has several (an older version stacked its updates): the last takes effect, and the next model_update of the element folds them."
+        "one has several (a delete and then an add of it, or updates an older version stacked): the last takes effect, and the " +
+        "next model_update of an element folds its stacked updates."
     );
   }
   const unknown = unknownFilterNote(filter);

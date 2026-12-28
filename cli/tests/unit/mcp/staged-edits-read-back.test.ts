@@ -13,6 +13,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { randomUUID } from "node:crypto";
 import { countStagedChanges } from "../../../src/core/changeset-summary.js";
 import type { StagedChange } from "../../../src/core/changeset.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
@@ -112,6 +113,24 @@ describe("the untruncated id of a long name (#2248)", () => {
     expect((await stored()).changeset.changes.filter((c) => c.type === "relationship-add")).toHaveLength(0);
   });
 
+  it("stays as sent when an element holds the untruncated id itself", async () => {
+    await call("model_add", { elements: [fn(LONG_NAME)] });
+    const { manager, changeset } = await stored();
+    const [cut] = changeset.changes as StagedChange[];
+    const { sequenceNumber: _sequence, ...rest } = cut;
+    // As an older release, which cut no ids, staged it.
+    changeset.changes.push({
+      ...rest,
+      elementId: uncut,
+      after: { ...(cut.after as Record<string, unknown>), id: randomUUID(), path: uncut, description: "uncut" },
+      sequenceNumber: cut.sequenceNumber + 1,
+    } as StagedChange);
+    await (manager as unknown as { storage: { save(c: unknown): Promise<void> } }).storage.save(changeset);
+    const shown = await call("model_show", { id: uncut });
+    expect(shown.element.path ?? shown.element.id).toBe(uncut);
+    expect(shown.argumentNotes).toBeUndefined();
+  });
+
   it("is read in a batch file too", async () => {
     await call("model_add", { elements: [fn(LONG_NAME)] });
     await writeFile(join(rootPath, "batch.json"), JSON.stringify({ updates: [{ id: uncut, description: "From a file." }] }));
@@ -196,12 +215,37 @@ describe("one element is counted once (#2319)", () => {
     expect(only.after).toMatchObject({ description: "second", attributes: { documentation: "how" } });
   });
 
+  it("keeps the source reference an earlier stacked update set when it folds them", async () => {
+    const id = await stacked();
+    const { manager, changeset } = await stored();
+    const [first, second] = changeset.changes as StagedChange[];
+    const reference = { provenance: "manual", locations: [{ file: "src/a.ts" }] };
+    (first.after as Record<string, unknown>).source_reference = reference;
+    delete (second.after as Record<string, unknown>).source_reference;
+    await (manager as unknown as { storage: { save(c: unknown): Promise<void> } }).storage.save(changeset);
+    await call("model_update", { id, attributePatch: { documentation: "how" } });
+    const [only] = (await stored()).changeset.changes as StagedChange[];
+    expect((only.after as any).source_reference).toEqual(reference);
+  });
+
   it("commits stacked updates as one change", async () => {
     await stacked();
     const committed = await call("changeset_commit", { changeset: "stack" });
     expect(committed.changes).toBe(1);
     expect(committed.byOperation).toEqual({ update: 1 });
     expect(committed.stagedEntries).toBe(2);
+  });
+
+  it("counts a delete and then an add of one element once, and says why there are more entries", async () => {
+    await call("changeset_create", { name: "seed" });
+    await call("model_add", fn("replaced"));
+    await call("changeset_commit", { changeset: "seed" });
+    await call("changeset_create", { name: "replace" });
+    await call("model_delete", { id: "application.applicationfunction.replaced" });
+    await call("model_add", fn("replaced"));
+    const shown = await call("changeset_show");
+    expect(shown.totals).toMatchObject({ add: 1, delete: 0, total: 1, stagedEntries: 2 });
+    expect(shown.more).toContain("a delete and then an add");
   });
 
   it("discards stacked updates as one change", async () => {
@@ -260,6 +304,15 @@ describe("a step placed beside an accepted gap (#2343)", () => {
     const answer = await place({ before: S("one") });
     expect(answer.inserted.flowsTo.skipped.map((s: any) => s.link)).toEqual([`${S("three")} -> ${S("one")}`]);
     expect(await flows()).toEqual([]);
+  });
+
+  it("stages the hand-off when the gap is already contradicted: the step has one that way", async () => {
+    await twoSteps();
+    await accept(S("two"), "outgoing");
+    await call("relationship_add", { source: S("two"), predicate: "flows-to", target: S("one") });
+    const answer = await place({ after: S("two") });
+    expect(answer.inserted.flowsTo.skipped).toBeUndefined();
+    expect(await flows()).toContain(`${S("two")}::flows-to::${S("three")}`);
   });
 
   it("stages the hand-off when the gap is flagged: it is missing and wanted", async () => {
