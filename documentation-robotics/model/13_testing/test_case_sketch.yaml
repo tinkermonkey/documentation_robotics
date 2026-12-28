@@ -2723,6 +2723,24 @@ testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623:
+  id: b7bf471c-13c1-4cf9-aa0c-1a8d56efa44b
+  path: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a record's changes are read in both forms, with their symbols and quoting (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a record's changes are read in both forms, with their symbols and quoting (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5:
   id: fe900af0-d83e-4d49-8957-5d9e6ca52a37
   path: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-a-bad-key-inside-a-list-item-names-the-item-the-keys-df848cf5
@@ -2884,6 +2902,24 @@ testing.testcasesketch.a-release-pr-with-the-plugin-bump-and-another-source-edit
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
     updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6:
+  id: a6cf399b-cb66-4c29-b102-55bee5d80e37
+  path: testing.testcasesketch.a-releases-version-bump-adds-no-drift-not-the-file-and-not-a-commit-of-a-file-that-also-changed-c9d87fa6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: "a release's version bump adds no drift: not the file, and not a commit of a file that also changed otherwise (#2624)"
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
     version: 1
 testing.testcasesketch.a-renamed-file-in-same-file-evidence-2391-reads-an-element-that-names-the-files-old-path-at-its-new-c189c581:
   id: 4cf1a12f-6f71-4ec3-9406-059b7e4cf7a4
@@ -3822,6 +3858,24 @@ testing.testcasesketch.a-staged-relationship-that-names-an-end-by-an-id-only-the
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587:
+  id: 52a6d706-d90f-4c33-9844-da0dc3bd28bf
+  path: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a stamp at the commit a branch left main at reads like any other, and counts the branch's own commits (#2079)
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
     version: 1
 testing.testcasesketch.a-subsets-counts-1346-a-slice-carries-the-whole-plans-notes-which-may-concern-its-items-review:
   id: f025e189-e6cc-4c47-92de-d9d1f0959fd5
@@ -60164,23 +60218,23 @@ testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-nam
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
-testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf:
-  id: 511f7c0f-da05-4cc8-b4ac-75c4bfc7efe9
-  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-builds-the-same-git-commands-and-reads-388eefcf
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf:
+  id: 1c4eea8d-ba00-4868-9de2-803b980352f2
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)
+  name: one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/drift-rule.test.ts
-        symbol: one drift rule for project_status and the CI check (#2352) > builds the same git commands and reads their output alike (#2447)
+        symbol: one drift rule for project_status and the CI check (#2352) > doesn't credit a file with a recorded element that never reached the model, and lists it the same way (#2623)
   metadata:
-    created_at: 2026-12-26T23:20:01.661Z
-    updated_at: 2026-12-26T23:20:01.661Z
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-finds-the-same-landing-and-covers-the-same-62e616a2:
   id: ed22eb49-9151-49d4-98ad-9fc233740b7c
@@ -60200,6 +60254,42 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-f
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
     version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54:
+  id: 9a850a59-4fca-47e0-85f1-27e05ce0b5d3
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-an-element-a-merge-lost-and-not-one-a-920aff54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > lists an element a merge lost, and not one a commit took out of the model again (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802:
+  id: ee89d0fd-7056-4599-920c-f4af32b0a672
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-lists-the-commits-with-their-files-and-db93f802
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > lists the commits with their files, and counts by file and commit (#2447)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-picks-the-same-baseline-and-gives-the-same-d624bc65:
   id: a8d42e02-3a0b-40ac-9208-07846a875647
   path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-picks-the-same-baseline-and-gives-the-same-d624bc65
@@ -60218,23 +60308,41 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-p
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
-testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d:
-  id: de123789-b8ef-4ad7-88b5-d4803389e2b2
-  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-c2ec977d
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202:
+  id: 8a661aad-a6fe-4c8b-8297-d273386a9d0d
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-reads-a-stamps-commits-and-orders-the-4c751202
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike
+  name: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/drift-rule.test.ts
-        symbol: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits and orders the baseline candidates alike
+        symbol: one drift rule for project_status and the CI check (#2352) > reads a stamp's commits, and orders the baseline candidates
   metadata:
-    created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02:
+  id: bf052c4d-47b0-4c9c-9786-46877987d1ac
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-takes-only-the-version-bumps-out-of-the-eab60a02
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > takes only the version bumps out of the commits, without reading every manifest change (#2624)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-uses-the-same-commit-limit-and-project-c70b0a0c:
   id: a15ccb5c-6ed2-413d-9b17-41903721ba3c
@@ -60253,6 +60361,78 @@ testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-u
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a:
+  id: 63b447fa-14de-48d9-b7fd-6aaa4d577cc6
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-3ab51b8a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > looks for the symbol as a whole word, and a test by its title
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470:
+  id: ba7706a3-5dba-4ba3-9ec3-d5492a0b899d
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-8f3b5470
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads another element at the same source as a rename only when the record doesn't add both
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663:
+  id: 65bad18e-51dc-4c22-ac40-131b68ab5084
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-97e70663
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: "one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > reads source locations from YAML as it is written: quoted, folded, in either order"
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
+testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0:
+  id: 8e2cb10f-54d8-4961-8875-a28da515254e
+  path: testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-which-recorded-elements-reached-the-model-df0624a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/drift-rule.test.ts
+        symbol: one drift rule for project_status and the CI check (#2352) > which recorded elements reached the model (#2623) > takes one a landed record deletes as reached, and doesn't hold a file back when git can't say
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.one-entry-per-line-still-reads-a-file-written-in-block-style:
   id: 30136fba-b867-4f64-b0a3-1e27e1b6c337
@@ -64513,6 +64693,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2:
+  id: 8b449237-e29e-46ff-9f9d-0628926c18aa
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-32f38fd2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > leaves a version-only bump of a manifest out of the drift, committed or not (#2624)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-3f4ae446:
   id: bf610996-0707-4fbd-8adf-05fbcf6a796d
   path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-3f4ae446
@@ -64566,6 +64764,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc:
+  id: 88c26a01-0308-4dcd-bf8f-b0fc81979520
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-a-verified-landed-plan-reconciles-the-dba4e8dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > a verified, landed plan reconciles the files its as-built record covers (#2025) > counts a file whose recorded element never reached the model, and lists the element (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.953Z
+    updated_at: 2026-12-28T18:38:23.953Z
     version: 1
 testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-counts-drift-from-the-code-the-f0bb7ab6:
   id: e7887ef3-d6f4-469d-b3f1-c7b7e00f87e1
@@ -80668,6 +80884,24 @@ testing.testcasesketch.the-dr-mcp-bridge-after-an-upgrade-2181-stays-when-ensure
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623:
+  id: f0a04bca-f897-48bd-8b91-19c140d475b2
+  path: testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short-2623
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the drift text names the elements to read and stays short (#2623)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: the drift text names the elements to read and stays short (#2623)
+  metadata:
+    created_at: 2026-12-28T18:38:23.954Z
+    updated_at: 2026-12-28T18:38:23.954Z
     version: 1
 testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
   id: ec73220b-af40-4956-928e-af6338193d9e

@@ -291,7 +291,7 @@ Include what applies:
 - **Specification changes:** an impact assessment
 - **CLI changes:** testing evidence
 - **Breaking changes:** a migration guide
-- **Model-relevant source changes** (`cli/src`, `spec/schemas`, `spec/layers`, `integrations`, `scripts` and the other paths in `scripts/dr-model-check.mjs`): a change to `documentation-robotics/`, or a `## DR model check` section recording a zero-card extract, as [CLAUDE.md](CLAUDE.md) describes. CI checks it.
+- **Model-relevant source changes** (`cli/src`, `spec/schemas`, `spec/layers`, `integrations`, `scripts` and the other paths in `scripts/dr-model-check.mjs`): a change to `documentation-robotics/`, or a `## DR model check` section recording a zero-card extract, as [CLAUDE.md](CLAUDE.md) describes. CI checks it; running `scripts/dr-model-check.mjs` yourself needs Node 22.18 or later.
 
 ### 3. Review Process
 
