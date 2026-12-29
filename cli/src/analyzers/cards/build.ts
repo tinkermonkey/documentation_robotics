@@ -104,6 +104,17 @@ export const SOURCE_EXT = new RegExp(`\\.(${SOURCE_EXTENSIONS.join("|")})$`, "i"
 /** Build output and vendored dependencies: never cards. The default for `dr analyzer classify`. */
 export const VENDOR_EXCLUDE = /(^|\/)(dist|build|node_modules|vendor|\.venv|venv|__pycache__)(\/|$)/;
 
+/** Source files of the other languages codebase-memory-mcp indexes (spec/analyzers/cbm/analyzer.json), and header and module variants: indexed, never cards. */
+export const INDEXED_EXT = /\.(mts|cts|kts|c|cc|cpp|cxx|h|hh|hpp|hxx|lua|dart|groovy)$/i;
+
+/**
+ * Whether extraction reads `file` (from the codebase root) for cards, by its path: a source or infrastructure file,
+ * not vendored or built. A `since` run also reads a file an element of the model names.
+ */
+export function isExtractedFile(file: string): boolean {
+  return (SOURCE_EXT.test(file) || INFRA_FILE.test(file)) && !VENDOR_EXCLUDE.test(file);
+}
+
 /**
  * The harness's sampling exclusion: vendor paths plus tests, fixtures, examples and scripts, so
  * labelled card sets are about application code. Tests are not excluded in production, where the

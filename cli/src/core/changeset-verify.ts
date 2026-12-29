@@ -68,7 +68,7 @@ import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
-import { classifyUnseenElements, softwareWithoutCode } from "./unverifiable-classification.js";
+import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason } from "./unverifiable-classification.js";
 import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { settleRemovedLinks } from "./removed-links.js";
@@ -313,7 +313,7 @@ export interface UnverifiableElement {
   name: string;
   op: PlannedElementChange["op"];
   reason: string;
-  /** For a planned update of a found element: the fields extraction doesn't write. */
+  /** For a planned update of a found element: the fields the build can't show, since extraction doesn't write them or doesn't read the element's files. */
   fields?: FieldDifference[];
   /** With `fields`: the built element it was paired with. */
   built?: string;
@@ -1074,6 +1074,11 @@ export interface VerifyOptions {
    * extraction produced nothing of its type for that code (a plain dict, a shape a function checks).
    */
   declaredSymbol?: (planned: VerifyElement) => DeclaredSymbol | null;
+  /**
+   * When the built side came from extraction: why a planned change can't be called missing (or a delete not done), when
+   * its source files are ones extraction doesn't read (#2819). Asked last, once nothing else places the element.
+   */
+  unreadSource?: (planned: PlannedElementChange) => string | undefined;
   /**
    * Elements the plan's dependsOn plans stage, by id, with the name of the plan that stages each (#1760).
    * They are in no as-built record and not in the base, so a link to one is read through its plan:
@@ -2648,6 +2653,23 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
+  /** A planned change nothing else placed, in files extraction doesn't read (#2819): asked last, just before it would be missing. */
+  const markUnread = (planned: PlannedElementChange, update?: { built: string; fields: FieldDifference[] }): boolean => {
+    const reason = options.unreadSource?.(planned);
+    if (reason === undefined) return false;
+    unverifiableIds.set(planned.id, reason);
+    report.elements.unverifiable.push({
+      planned: planned.id,
+      layer: planned.layer,
+      type: planned.type,
+      name: planned.name,
+      op: planned.op,
+      reason,
+      ...update,
+    });
+    return true;
+  };
+
   /** A planned element whose source reference names a symbol the build holds: found, though no element of its type was staged for it. */
   const markDeclared = (planned: PlannedElementChange): boolean => {
     const hit = planned.op === "delete" ? null : options.declaredSymbol?.(planned);
@@ -2760,6 +2782,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason, candidates });
         continue;
       }
+      if (planned.op === "add" && markUnread(planned)) continue;
       report.elements.missing.push({
         planned: planned.id,
         layer: planned.layer,
@@ -2834,7 +2857,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       // to something else is a divergence, reported below with both values.
       const touched = unmet.some((f) => buildTouched(planned, builtElement, f.field));
       if (unmet.length === checkable.length && !touched) {
-        if (markUnverifiable(planned)) continue;
+        if (markUnverifiable(planned) || markUnread(planned, { built: mapping.built, fields: unmet })) continue;
         report.elements.missing.push({
           planned: planned.id,
           layer: planned.layer,
@@ -2898,6 +2921,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         (report.elements.deletionsToCheck ??= []).push({ planned: planned.id, built: still.id });
         continue;
       }
+      if (markUnread(planned)) continue;
       report.elements.deletionsNotDone.push({ planned: planned.id, built: still.id });
     } else {
       claimed.add(planned.id);
@@ -3795,6 +3819,8 @@ export async function verifyChangesetInModel(
   // What the as-built side's extraction record says it only suggested (links, deletions): the agent decides those.
   let suggested: VerifyOptions["suggested"];
   let handStaged: ReadonlySet<string> | undefined;
+  /** The files the as-built record staged or offered something from: extraction read them, whatever their kind. */
+  let readFiles: ReadonlySet<string> | undefined;
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -3823,6 +3849,7 @@ export async function verifyChangesetInModel(
         );
       }
     } else {
+      readFiles = new Set([...record.staged, ...record.cards, ...record.earlierCards].flatMap((c) => (c.file ? [c.file] : [])));
       suggested = { links: new Set(record.suggestedLinks), deletes: new Set(record.suggestedDeletes) };
       defaultedFields = new Map(
         record.staged.filter((st) => st.defaulted?.length).map((st) => [st.id, new Map(st.defaulted!.map((k) => [k, st.attributes?.[k]]))])
@@ -4031,6 +4058,7 @@ export async function verifyChangesetInModel(
     ...(suggested ? { suggested } : {}),
     ...(handStaged ? { handStaged } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
+    ...(observability ? { unreadSource: (planned: PlannedElementChange) => unreadSourceReason(planned, { codebaseRoot: model.codebaseRoot, readFiles }) } : {}),
     ...(limitedTo ? { limitedTo } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),

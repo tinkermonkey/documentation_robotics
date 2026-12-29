@@ -1580,7 +1580,11 @@ writes itself proves little: a copy of the plan matches by definition.
   was declared before ("exists from before the range": whether the range changed the symbol is not
   known); a planned delete of an element
   with no source reference; a data-store collection that is not a table (a file); and an element
-  sourced to files in a language the code index doesn't read (shell scripts). The files the index
+  sourced to files in a language the code index doesn't read (shell scripts); and a planned change whose source
+  files are all ones extraction doesn't read, by the same rule extraction uses (TOML, JSON, a workflow file, a
+  vendored folder), with the files to read (#2819). The last needs at least one of the files to be there, and
+  doesn't cover a file the as-built record staged or offered something from, an operation with a route, or
+  code in an indexed language that doesn't name the symbol: those still read missing. The files the index
   skipped are in `extraction.unindexedFiles` and a note: the agent extracts, models and verifies
   them by reading the code. The evidence is the file's text, not the code graph.
 - **A link is missing only on evidence that the code lacks it** (#2803). Extraction doesn't derive every link

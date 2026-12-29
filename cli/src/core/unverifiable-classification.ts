@@ -20,14 +20,19 @@
  * - `unindexed-language`: a planned element sourced to files in a language the code index doesn't
  *   read (shell scripts). The agent extracts, models and verifies them by reading the code (#1319).
  *
+ * What is left before an element is called missing is {@link unreadSourceReason}: its source files are of a kind
+ * extraction doesn't read (TOML, JSON, a workflow file), so no as-built record can hold it (#2819).
+ *
  * The evidence is the file's text, not the code graph: the index is an aid, and where it can't
  * see, the agent does the work.
  *
  * A planned link can also be one the code can't be searched for: {@link softwareWithoutCode} (#2722).
  */
 
+import { statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { INDEXED_EXT, SOURCE_EXT, isExtractedFile } from "../analyzers/cards/build.js";
 import { codeChangesSince } from "../analyzers/code-changes.js";
 import { rejectionIsCertain, rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
 import type { SourceReference } from "../types/source-reference.js";
@@ -144,6 +149,58 @@ async function readInside(root: string, file: string): Promise<string | undefine
   } catch {
     return undefined;
   }
+}
+
+/** What is at a source location: a file, nothing, or something that is not a file inside the root (a folder, a path outside it). */
+function fileAt(root: string, file: string): "file" | "gone" | "other" {
+  const abs = path.resolve(root, file);
+  if (path.isAbsolute(file) || !abs.startsWith(path.resolve(root) + path.sep)) return "other";
+  try {
+    return statSync(abs).isFile() ? "file" : "other";
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === "ENOENT" || code === "ENOTDIR" ? "gone" : "other";
+  }
+}
+
+/**
+ * Why an element the build doesn't show can't be called missing: extraction reads none of its source files, by the
+ * rule extraction itself uses ({@link isExtractedFile}), and at least one is there (#2819). The reason names the files.
+ * Undefined when the gap is real, or may be: every file is gone; one is a file extraction reads (`readFiles` are those
+ * the as-built record staged or offered something from, whatever their kind) or not a file; the element is an operation
+ * with a route, which extraction finds by the route whatever file it is sourced to; or a file in a language the
+ * code index reads doesn't name the symbol.
+ */
+export function unreadSourceReason(
+  element: UnseenCandidate,
+  context: { codebaseRoot: string; readFiles?: ReadonlySet<string> }
+): string | undefined {
+  const locations = locationsOf(element);
+  if (locations.length === 0) return undefined;
+  const { http_method, http_path, method, path: route } = element.attributes ?? {};
+  if (element.layer === "api" && element.type === "operation" && (http_method || http_path || method || route)) return undefined;
+
+  const present = new Set<string>();
+  const gone = new Set<string>();
+  const unnamed: string[] = [];
+  for (const { file, symbol } of locations) {
+    if (isExtractedFile(file) || context.readFiles?.has(file)) return undefined;
+    const at = fileAt(context.codebaseRoot, file);
+    if (at === "other") return undefined;
+    (at === "file" ? present : gone).add(file);
+    if (at === "gone" || !symbol || readSymbolInFile(context.codebaseRoot, file, symbol).state !== "lacks") continue;
+    if (SOURCE_EXT.test(file) || INDEXED_EXT.test(file)) return undefined;
+    unnamed.push(`${file} doesn't name ${symbol}`);
+  }
+  if (present.size === 0) return undefined;
+  const files = [...present].join(", ");
+  return (
+    `extraction doesn't read ${files}, by its rule for source and infrastructure files, so no as-built record can show ` +
+    (element.op === "delete" ? "that it is gone" : element.op === "update" ? "this update" : "it") +
+    `: read ${files} and check ${element.op === "delete" ? "that what it stood for is gone" : "it against the plan"}` +
+    (gone.size > 0 ? `. Not there: ${[...gone].join(", ")}` : "") +
+    (unnamed.length > 0 ? `. By its text, ${unnamed.join("; ")}` : "")
+  );
 }
 
 /**

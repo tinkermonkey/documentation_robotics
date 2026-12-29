@@ -553,7 +553,9 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     git("commit", "-q", "-m", "base");
     git("checkout", "-q", "-b", "feature");
     await writeFile(join(rootPath, "README.md"), "# project\n");
-    git("add", "README.md");
+    await mkdirAsync(join(rootPath, "jobs"), { recursive: true });
+    await writeFile(join(rootPath, "jobs", "nightly.toml"), "[job]\nname = \"nightly\"\n");
+    git("add", "README.md", "jobs");
     git("commit", "-q", "-m", "build");
     const plan = ok(await changesetCreateHandler({ name: "model-existing", description: "Model code that exists and a file.", rootPath }));
     const add = (extra: Record<string, unknown>) => modelAddHandler({ rootPath, sourceProvenance: "manual", ...extra } as any).then(ok);
@@ -565,6 +567,8 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     await add({ layer: "data-store", type: "collection", name: "farm manifest", attributes: { collectionType: "COLLECTION" } });
     // Built as a shell script, which the index doesn't read.
     await add({ layer: "application", type: "applicationfunction", name: "start_server", sourceFile: "scripts/start.sh", sourceSymbol: "start_server" });
+    // Built in the range, as a file extraction reads no card from (#2819).
+    await add({ layer: "technology", type: "artifact", name: "nightly job", attributes: { artifactType: "configuration" }, sourceFile: "jobs/nightly.toml" });
     ok(await changesetDeactivateHandler({ rootPath }));
     const first = ok(await extract({ changeset: "model-existing-as-built" }));
     if (!first.changeset?.id) ok(await changesetCreateHandler({ name: "model-existing-as-built", rootPath }));
@@ -590,6 +594,7 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     expect(unverifiable.get("application.applicationfunction.spec-changes-for")).toContain("exists, unchanged in the range");
     expect(unverifiable.get("data-store.collection.farm-manifest")).toContain("not a table");
     expect(unverifiable.get("application.applicationfunction.start-server")).toContain("extract, model and verify it by reading the code");
+    expect(unverifiable.get("technology.artifact.nightly-job")).toContain("read jobs/nightly.toml");
     expect(report.elements.missing.map((m: any) => m.planned)).toEqual(["application.applicationfunction.not-written"]);
     expect(report.extraction.unindexedFiles).toEqual(["scripts/start.sh"]);
     expect(report.notes.join("\n")).toContain("in a language the code index doesn't read (scripts/start.sh)");
