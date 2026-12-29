@@ -2,7 +2,8 @@ id: changeset-1798501425638-go3cf6m5b
 name: extract-7fd996e..4dd7f84
 description: As-built record of verify listing links it can't look for, and the CLI verifying with the code graph
 created: 2026-12-28T23:43:45.731Z
-status: staged
+modified: 2026-12-29T02:16:55.637Z
+status: recorded
 baseSnapshot: v2:sha256:d28f18016402cf93cb24ff2c528654d19c42693a874d36a52bf14caf7ac594fc
 origin:
   kind: extract

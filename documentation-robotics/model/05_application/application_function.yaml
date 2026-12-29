@@ -1456,11 +1456,12 @@ application.applicationfunction.apply-link-evidence:
   layer_id: application
   name: applyLinkEvidence
   description: |-
-    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729):
-    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does an `accesses` or `depends-on` link whose target it names only inside a closure, with the line and the files. A union shows a function holds its members only when every part is the shape;
+    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729, #2734):
+    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show whose target is named only inside a closure whose uses the graph doesn't give to the function (a named nested function, an arrow a variable or property holds, or a function outside any other, such as a `memo` callback), with the line and the files. `serves` is read from the called end's code, `realizes` from either. A union shows a function holds its members only when every part is the shape;
+    - a link between two data shapes where one names the other as a member type (an interface or type alias member, a class field or parameter property) leaves `missing` too, since the graph records no edge from the shape for it;
     - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the files: what the case refers to, or the factory whose result it calls;
     - a link a sketch rename carried over, held under the old id and still referred to by the renamed case, is a probable match, unless the case's title only matches as a pattern.
-    The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
+    A near match the built side holds between the same elements stays listed. The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
   source_reference:
     provenance: manual
     locations:
@@ -1468,8 +1469,8 @@ application.applicationfunction.apply-link-evidence:
         symbol: applyLinkEvidence
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 application.applicationfunction.apply-project-rules:
   id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
   path: application.applicationfunction.apply-project-rules
@@ -5962,7 +5963,7 @@ application.applicationfunction.changeset-verify-format-verify-report:
   type: applicationfunction
   layer_id: application
   name: changeset-verify formatVerifyReport
-  description: Human-readable rendering of a verify report.
+  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, and links with a call path between their ends."
   source_reference:
     provenance: extracted
     locations:
@@ -5970,8 +5971,8 @@ application.applicationfunction.changeset-verify-format-verify-report:
         symbol: formatVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-11-20T15:06:32.643Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 2
 application.applicationfunction.changeset-verify-interpret:
   id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
   path: application.applicationfunction.changeset-verify-interpret
@@ -10017,7 +10018,7 @@ application.applicationfunction.create-link-reader:
   type: applicationfunction
   layer_id: application
   name: createLinkReader
-  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure, and what a test case refers to or calls through a factory's result."
+  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure the graph gives the use to, whether a data shape names another as a member type, and what a test case refers to or calls through a factory's result."
   source_reference:
     provenance: manual
     locations:
@@ -10025,8 +10026,8 @@ application.applicationfunction.create-link-reader:
         symbol: createLinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 application.applicationfunction.create-open-router-model:
   id: f0e0368d-8dd4-4f64-a532-a07b5339fed4
   path: application.applicationfunction.create-open-router-model
@@ -37491,6 +37492,23 @@ application.applicationfunction.snapshot-storage-save:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
     version: 1
+application.applicationfunction.software-without-code:
+  id: bc0c905a-6fe9-4663-afcb-b11fa9dc9bb0
+  path: application.applicationfunction.software-without-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: softwareWithoutCode
+  description: "Says whether an element is software the project runs that names no source file: system software, a technology service or an external application component. A planned link to such software that an extraction-built side lacks, with both ends built, is unverifiable rather than missing, since there is no code of its own to search (#2722)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/unverifiable-classification.ts
+        symbol: softwareWithoutCode
+  metadata:
+    created_at: 2026-12-28T23:28:18.388Z
+    updated_at: 2026-12-28T23:28:18.388Z
+    version: 1
 application.applicationfunction.some-files:
   id: 1f4aa46d-bccc-4486-a3f8-c9720bf5fe21
   path: application.applicationfunction.some-files
@@ -43349,7 +43367,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722)."
   source_reference:
     provenance: extracted
     locations:
@@ -43357,8 +43375,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-28T20:43:55.654Z
-    version: 4
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 5
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -43511,6 +43529,23 @@ application.applicationfunction.verify-sections:
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
+    version: 1
+application.applicationfunction.verify-with-code-graph:
+  id: 0ead4b34-f660-488e-8abd-e13df6bf0bc7
+  path: application.applicationfunction.verify-with-code-graph
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verifyWithCodeGraph
+  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/verify-code-graph.ts
+        symbol: verifyWithCodeGraph
+  metadata:
+    created_at: 2026-12-28T23:28:18.388Z
+    updated_at: 2026-12-28T23:28:18.388Z
     version: 1
 application.applicationfunction.version-get-cli-version:
   id: 0bf8cf38-221b-4a20-997a-2d742d522f55
