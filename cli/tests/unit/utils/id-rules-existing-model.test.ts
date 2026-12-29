@@ -18,21 +18,17 @@ import { describe, it, expect } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { EARLIER_ID_RULES, deriveElementId, earlierElementIds, existingElementsIn, existingUnderEarlierId } from "../../../src/utils/id-generator.js";
+import { EARLIER_ID_RULES, deriveElementId, earlierElementIds, existingElementsIn, existingUnderEarlierId, idTheNameGives } from "../../../src/utils/id-generator.js";
 
 const MODEL_DIR = join(import.meta.dir, "..", "..", "..", "..", "documentation-robotics", "model");
 
 /**
- * Elements whose id no rule ever derived from the name they carry now: renamed with model_update
+ * Elements whose id no rule ever derived from the name they carry now (the ones `model_validate`
+ * warns about as `id-name-mismatch`): renamed with model_update
  * (a rename keeps the id), or made with `dr add <id-name> --name <shown>`. Adding their name again
  * makes a new element, as it always did. List an id here only for one of those two reasons.
  */
-const NAME_AND_ID_UNRELATED: string[] = [
-  // Renamed by plans landed in PR 1366 (an update renames, the id stays):
-  "motivation.requirement.only-an-overlapping-base-change-blocks-a-landing", // drift-warns-landing-always-confirmable
-  "application.applicationfunction.read-viewer-record", // viewer-lifecycle: readViewerRecords
-  "application.applicationfunction.plan-decisions", // extraction-triage-by-rule: compileDecide
-];
+const NAME_AND_ID_UNRELATED: string[] = [];
 
 interface ModelElement {
   id: string;
@@ -76,12 +72,9 @@ describe("id rules against this repository's model", () => {
         sameId.push(element.id);
         continue;
       }
-      // The name gives another id today. If another element already holds that id the add is
-      // refused as "already exists"; otherwise the guard must name this element.
-      const guard = existing.byId(derived.id)
-        ? { existing: element.id }
-        : existingUnderEarlierId(element.layer, element.type, element.name, derived.id, existing);
-      if (guard.existing === element.id) underEarlierId.push(element.id);
+      // The name gives another id today. The rule the stale-id warnings use (idTheNameGives): the add
+      // of that name finds this element, or is refused because another element holds the id.
+      if (!idTheNameGives(element, existing)) underEarlierId.push(element.id);
       else if (!NAME_AND_ID_UNRELATED.includes(element.id)) wouldBeCopied.push(`${element.id} ("${element.name}" → ${derived.id})`);
     }
 

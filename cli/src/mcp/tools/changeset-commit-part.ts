@@ -205,7 +205,7 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
     }
     const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath });
     if ("answer" in target) return jsonResult({ ...base, status: "nothing-to-commit", ...target.answer });
-    const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview");
+    const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview", changeset);
     return jsonResult({
       ...base,
       status: "ready-to-commit",
@@ -238,7 +238,7 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
   try {
     const needs = await manager.partNeedsRefusal(changeset, part);
     if (needs) throw needs;
-    landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout });
+    landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout, planOfPart: changeset });
   } catch (error) {
     // Nothing landed: the plan is as it was, and the part's changeset goes.
     await manager.discard(part.id!).catch((discardError) => console.error(`[mcp] could not discard the part '${part.name}': ${getErrorMessage(discardError)}`));

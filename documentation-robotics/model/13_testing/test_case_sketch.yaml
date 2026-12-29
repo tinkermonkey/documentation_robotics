@@ -51868,6 +51868,60 @@ testing.testcasesketch.id-rules-against-this-repositorys-model-needs-every-rule-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.id-the-name-gives-is-nothing-for-an-id-the-name-gives-or-one-an-earlier-naming-rule-gave-it:
+  id: 88b17f96-ec6f-4f21-90d4-0e371f85453b
+  path: testing.testcasesketch.id-the-name-gives-is-nothing-for-an-id-the-name-gives-or-one-an-earlier-naming-rule-gave-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it
+  metadata:
+    created_at: 2026-12-28T22:44:03.808Z
+    updated_at: 2026-12-28T22:44:03.808Z
+    version: 1
+testing.testcasesketch.id-the-name-gives-is-nothing-when-another-element-holds-that-id-or-the-name-gives-none:
+  id: 65edf9ed-4387-4ce0-87af-0d8e10e0100a
+  path: testing.testcasesketch.id-the-name-gives-is-nothing-when-another-element-holds-that-id-or-the-name-gives-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is nothing when another element holds that id, or the name gives none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is nothing when another element holds that id, or the name gives none
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.id-the-name-gives-is-the-id-the-name-gives-when-the-name-has-moved-on:
+  id: 343e0013-f95b-4857-a873-69e0cee087c3
+  path: testing.testcasesketch.id-the-name-gives-is-the-id-the-name-gives-when-the-name-has-moved-on
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is the id the name gives when the name has moved on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is the id the name gives when the name has moved on
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
 testing.testcasesketch.identifiers-hashes-a-form-another-entity-already-holds:
   id: 3c468245-e11b-4b4e-969c-c423d1bbdbe9
   path: testing.testcasesketch.identifiers-hashes-a-form-another-entity-already-holds
@@ -53944,6 +53998,186 @@ testing.testcasesketch.label-default-suggestion-taking-it-is-the-agents-decision
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.landing-a-changeset-a-call-that-stops-partway-names-what-the-landing-it-never-made-would-have-linked:
+  id: 33775c53-9943-480c-93c1-95392e54e338
+  path: testing.testcasesketch.landing-a-changeset-a-call-that-stops-partway-names-what-the-landing-it-never-made-would-have-linked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > a call that stops partway names what the landing it never made would have linked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > a call that stops partway names what the landing it never made would have linked
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-a-part-names-the-plan-for-the-fix-before-it-lands-and-after-the-plan-that-stays-6baf3949:
+  id: 9d3c36a0-b44b-4d7a-b68e-9a95b6a7d586
+  path: testing.testcasesketch.landing-a-changeset-a-part-names-the-plan-for-the-fix-before-it-lands-and-after-the-plan-that-stays-6baf3949
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged"
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-after-a-landing-the-call-that-lists-the-rest-names-the-changeset-that-landed:
+  id: 528d13b5-f3e2-4413-ab50-c79526901651
+  path: testing.testcasesketch.landing-a-changeset-after-a-landing-the-call-that-lists-the-rest-names-the-changeset-that-landed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > after a landing, the call that lists the rest names the changeset that landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > after a landing, the call that lists the rest names the changeset that landed
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-landing-several-in-one-call-a-sketch-the-later-one-composes-is-not-named:
+  id: f74a7d61-e933-4199-86e4-04e9f3c0fa25
+  path: testing.testcasesketch.landing-a-changeset-landing-several-in-one-call-a-sketch-the-later-one-composes-is-not-named
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > landing several in one call, a sketch the later one composes is not named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > landing several in one call, a sketch the later one composes is not named
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-nothing-for-a-rename-that-moves-the-id-or-a-change-that-leaves-an-old-36cb578e:
+  id: b52454c7-d078-4f42-9875-13c3d0e17a40
+  path: testing.testcasesketch.landing-a-changeset-names-nothing-for-a-rename-that-moves-the-id-or-a-change-that-leaves-an-old-36cb578e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-the-first-five-of-many-and-how-to-list-them:
+  id: 246a676f-9ef8-4cab-8f94-bf2c5458266e
+  path: testing.testcasesketch.landing-a-changeset-names-the-first-five-of-many-and-how-to-list-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names the first five of many, and how to list them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names the first five of many, and how to list them
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-the-renamed-element-and-the-loose-sketch-in-the-preview-with-the-fix-in-1e59142c:
+  id: e69a8048-07d9-48af-9cbf-2849814facf8
+  path: testing.testcasesketch.landing-a-changeset-names-the-renamed-element-and-the-loose-sketch-in-the-preview-with-the-fix-in-1e59142c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-previewing-and-landing-a-part-names-nothing-for-a-sketch-whose-link-stays-80d7b62f:
+  id: 48d4b955-eea7-462f-9c4a-ffc8d1ee5fd4
+  path: testing.testcasesketch.landing-a-changeset-previewing-and-landing-a-part-names-nothing-for-a-sketch-whose-link-stays-80d7b62f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-several-in-one-call-each-sketch-and-id-is-named-once-by-the-landing-that-left-75863867:
+  id: 58e8e9cb-5f7b-40d0-953a-c61b0e459353
+  path: testing.testcasesketch.landing-a-changeset-several-in-one-call-each-sketch-and-id-is-named-once-by-the-landing-that-left-75863867
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-several-in-one-call-that-make-the-same-rename-say-it-once:
+  id: 1a553419-ba21-4131-b6a3-fce43a1da29b
+  path: testing.testcasesketch.landing-a-changeset-several-in-one-call-that-make-the-same-rename-say-it-once
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > several in one call that make the same rename say it once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > several in one call that make the same rename say it once
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
 testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-a-write-at-the-end-of-a-landing-after-fdde6afd:
   id: e66f4616-7f94-41cc-acf4-244d61327bc9
   path: testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-a-write-at-the-end-of-a-landing-after-fdde6afd
@@ -54321,6 +54555,42 @@ testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edite
   metadata:
     created_at: 2026-12-14T22:42:37.993Z
     updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit:
+  id: 069631f2-3a34-4880-9dd6-39182914068f
+  path: testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing outside MCP names a loose test sketch > dr changeset commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/landing-left-behind.test.ts
+        symbol: landing outside MCP names a loose test sketch > dr changeset commit
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
+    version: 1
+testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-the-viewers-commit-endpoint:
+  id: 187c1d08-3277-4676-9516-0303bc984cc9
+  path: testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-the-viewers-commit-endpoint
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing outside MCP names a loose test sketch > the viewer's commit endpoint
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/landing-left-behind.test.ts
+        symbol: landing outside MCP names a loose test sketch > the viewer's commit endpoint
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
     version: 1
 testing.testcasesketch.landing-part-of-a-plan-1388-chooses-the-part-by-source-reference:
   id: 43520af1-4083-4ba8-a066-81436dd63f97
@@ -62768,6 +63038,42 @@ testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-mod
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
     version: 1
+testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid:
+  id: e59fd531-84f0-44e4-8054-458c34279c11
+  path: testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > counts both with the first few and the call that fixes each, and stays valid
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > counts both with the first few and the call that fixes each, and stays valid
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.model-validate-dr-validates-text-names-the-first-five-and-says-where-the-rest-are-verbose-names-all:
+  id: a32025f1-8151-459b-adb6-d1cfb15b0292
+  path: testing.testcasesketch.model-validate-dr-validates-text-names-the-first-five-and-says-where-the-rest-are-verbose-names-all
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > dr validate's text names the first five and says where the rest are; --verbose names all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > dr validate's text names the first five and says where the rest are; --verbose names all
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
 testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b:
   id: 18873c28-3021-4acf-bd51-1009db5fd57b
   path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b
@@ -62875,6 +63181,42 @@ testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-c
   metadata:
     created_at: 2026-12-13T17:33:44.120Z
     updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-lists-each-kind-and-names-the-first-five-of-many:
+  id: e9b87690-2cb2-42d7-af9c-8e14d567404d
+  path: testing.testcasesketch.model-validate-lists-each-kind-and-names-the-first-five-of-many
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > lists each kind, and names the first five of many
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > lists each kind, and names the first five of many
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.model-validate-says-nothing-once-the-id-follows-the-name-and-the-sketch-is-composed:
+  id: 04c2f61c-f725-4d60-8e45-bbb5a915ab1e
+  path: testing.testcasesketch.model-validate-says-nothing-once-the-id-follows-the-name-and-the-sketch-is-composed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > says nothing once the id follows the name and the sketch is composed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > says nothing once the id follows the name and the sketch is composed
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
     version: 1
 testing.testcasesketch.model-validate-summary-by-default-1215-asks-them-for-a-document-reference-under-strict-and-says-so-32588d37:
   id: 37197e53-7a1f-409a-9b45-89d189420f7d
@@ -88354,6 +88696,96 @@ testing.testcasesketch.the-viewers-deep-link-paths-load-the-viewers-page-without
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-derives-from-the-ids-type-segment-when-the-stored-type-is-short-568e9458:
+  id: 0e9ed478-ae5f-4a86-9b27-a4d3116707d5
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-derives-from-the-ids-type-segment-when-the-stored-type-is-short-568e9458
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-flags-an-id-whose-type-segment-names-another-type-than-the-d88c4422:
+  id: 92b6aeeb-e5ff-4b22-bb9b-f948eee09e84
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-flags-an-id-whose-type-segment-names-another-type-than-the-d88c4422
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-leaves-a-name-that-is-no-name-to-the-validator:
+  id: 2dc3f11d-f7c0-44a6-8187-7b44b1e15447
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-leaves-a-name-that-is-no-name-to-the-validator
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > leaves a name that is no name to the validator
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > leaves a name that is no name to the validator
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-reads-a-link-that-names-its-ends-by-uuid:
+  id: c924f8fd-45ad-40de-84a8-4165ac7e1c8d
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-reads-a-link-that-names-its-ends-by-uuid
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > reads a link that names its ends by UUID
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > reads a link that names its ends by UUID
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-says-nothing-of-a-sketch-that-accepts-having-no-coverage-target-8ee1a592:
+  id: 4377b575-2572-4251-9ef2-2e6f72d304e9
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-says-nothing-of-a-sketch-that-accepts-having-no-coverage-target-8ee1a592
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one
+  metadata:
+    created_at: 2026-12-28T23:12:02.489Z
+    updated_at: 2026-12-28T23:12:02.489Z
     version: 1
 testing.testcasesketch.the-write-guard-has-a-command-for-each-tool-that-stages-updates-deletes-or-lands-and-none-for-one-d2b6e4aa:
   id: 325fb303-1c0c-4af8-a140-05ef54a1e700

@@ -7,6 +7,7 @@ import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, keptHint, mergedFields, mergeSummary } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
+import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
@@ -417,11 +418,15 @@ export async function landsOverOverlaps(
 }
 
 /**
- * What a landing has not been checked against (core/verify-note.ts), as the MCP tool warns it: said
- * before the landing, never a refusal.
+ * What a landing has not been checked against (core/verify-note.ts) and what it leaves to link or
+ * rename (core/landing-left-behind.ts), as the MCP tool warns them: said before the landing, never a
+ * refusal.
  */
-async function sayUnverified(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
-  const warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset });
+async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
+  const warnings = [
+    ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
+    ...(await landingLeftBehind({ model, changeset })),
+  ];
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
 }
@@ -509,7 +514,7 @@ export async function changesetApplyCommand(
       handleInfo("Not applied. Nothing was written.");
       return;
     }
-    const unverified = await sayUnverified(manager, model, changeset);
+    const landingWarned = await sayLandingWarnings(manager, model, changeset);
     const entries = [...changeset.changes];
     const result = await manager.apply(model, changesetId, {
       validate: options?.validate,
@@ -529,7 +534,7 @@ export async function changesetApplyCommand(
       committed: countedCommitted(entries, result.committed),
       failed: result.failed,
       validationPassed: result.validation.passed,
-      ...(unverified.length > 0 ? { warnings: unverified } : {}),
+      ...(landingWarned.length > 0 ? { warnings: landingWarned } : {}),
     };
     reportCommitValidation(result, applyDetails);
     reportDeactivation(result, applyDetails);
@@ -1985,7 +1990,7 @@ export async function changesetCommitCommand(
           console.log();
         }
 
-        const unverified = await sayUnverified(stagingManager, model, changeset);
+        const landingWarned = await sayLandingWarnings(stagingManager, model, changeset);
 
         const entries = [...changeset.changes];
 
@@ -2010,7 +2015,7 @@ export async function changesetCommitCommand(
             committedCount: countedCommitted(entries, result.committed),
             stagedChanges: countedChanges(entries).total,
             validationPassed: result.validation.passed,
-            ...(unverified.length > 0 ? { warnings: unverified } : {}),
+            ...(landingWarned.length > 0 ? { warnings: landingWarned } : {}),
           };
           reportCommitValidation(result, commitDetails);
           reportDeactivation(result, commitDetails);

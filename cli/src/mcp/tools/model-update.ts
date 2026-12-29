@@ -38,7 +38,7 @@ import { SchemaValidator, suggestNodeTypes } from "../../validators/schema-valid
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions, getErrorMessage } from "../../utils/errors.js";
 import { requiredAttributesLine } from "../../utils/required-attributes.js";
 import { effectiveAttributePatch, resolveAttributeUpdate } from "../../utils/attribute-patch.js";
-import { deriveElementId } from "../../utils/id-generator.js";
+import { deriveElementId, idTypeSegment } from "../../utils/id-generator.js";
 import { checkNewId, renameElementId, type RenameOutcome } from "./model-rename.js";
 import { loadModelFor, withNamedChangeset, writeChangesetSchema } from "./changeset-shared.js";
 import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
@@ -481,7 +481,9 @@ export async function updateElement(
       : undefined;
   // renameId: the id the new name derives (for the new type, when the type changes too), so a long
   // name's hashed id needs no copying from a warning (#2052).
-  const derivedId = args.renameId && args.name ? deriveElementId(layerName, changedType ?? element.type, args.name) : undefined;
+  // With no type change, a stored short type must not reach the id.
+  const ownType = idTypeSegment(layerName, currentId, element.type);
+  const derivedId = args.renameId && args.name ? deriveElementId(layerName, changedType ?? ownType, args.name) : undefined;
   if (derivedId && !derivedId.slug) {
     throw new CLIError(`The name "${args.name}" derives no id`, ErrorCategory.USER, [
       "A name needs letters or digits to make an id; send newId to name the id yourself",
@@ -539,7 +541,9 @@ export async function updateElement(
   }
 
   // Refused before anything is staged: the rest of the update would otherwise land and the rename not.
-  if (rename) await checkNewId(model, layerName, element, rename, changedType ?? element.type);
+  // A newId may spell a short stored type as it is stored, or in the long form the id has.
+  const keptType = changedType ?? (rename?.startsWith(`${layerName}.${element.type}.`) ? element.type : ownType);
+  if (rename) await checkNewId(model, layerName, element, rename, keptType);
 
   let attributesDropped: string[] = [];
 
@@ -673,7 +677,7 @@ export async function updateElement(
 
   // A name changed and the id left as it was: it no longer matches (#1594).
   if (!rename && args.name && !restUnchanged) {
-    const derived = deriveElementId(layerName, element.type, args.name);
+    const derived = deriveElementId(layerName, idTypeSegment(layerName, element.path || element.id, element.type), args.name);
     if (derived.slug && derived.id !== (element.path || element.id)) {
       warnings.push(`The id ${element.path || element.id} no longer matches the name: renameId: true (or newId: ${derived.id}) renames it, with its relationships`);
     }
