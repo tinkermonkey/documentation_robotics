@@ -190,12 +190,14 @@ export function acceptedLinks(
 
 /**
  * Why only its id takes a suggested delete, or undefined when any matching item does: an element the plan updates is probably
- * a rename (#1712), one a card in another file names may have moved (#2260), and a test may have been renamed (#2057).
+ * a rename (#1712), one whose symbol another file declares or has a card for may have moved (#2260, #2381), a test may have
+ * been renamed (#2057), and one with a location still in the code may only need the other removed (#2317).
  */
-export function idOnlyReason(d: CandidateDelete): "plannedUpdate" | "movedTo" | "renamedTo" | undefined {
+export function idOnlyReason(d: CandidateDelete): "plannedUpdate" | "movedTo" | "renamedTo" | "otherLocations" | undefined {
   if (d.plannedUpdate) return "plannedUpdate";
   if (d.movedTo?.length) return "movedTo";
   if (d.renamedTo?.length) return "renamedTo";
+  if (d.otherLocations?.length) return "otherLocations";
   return undefined;
 }
 
@@ -205,7 +207,7 @@ function conditionsHold(item: AcceptDeleteItem, d: CandidateDelete): boolean {
   const evidence = list(item.evidence);
   const files = list(item.files);
   const given = !!evidence || !!files || !!item.ids;
-  return given && (!evidence || evidence.includes(d.evidence)) && (!files || fileMatches(d.file, files)) && (!item.ids || item.ids.includes(d.id));
+  return given && (!evidence || evidence.includes(d.evidence)) && (!files || [d, ...(d.alsoGone ?? [])].some((gone) => fileMatches(gone.file, files))) && (!item.ids || item.ids.includes(d.id));
 }
 
 function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {

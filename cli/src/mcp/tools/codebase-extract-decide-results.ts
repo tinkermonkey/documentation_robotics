@@ -85,7 +85,7 @@ const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, s
   "invalid-attributes": "They stay open: the schema refuses an attribute sent. Send the item again with a value it accepts.",
   modelled: "An element already names the symbol. Change it with model_update.",
   recorded: "Recorded earlier as not an element. clearRejected takes that back.",
-  "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element or with element for the one it is.",
+  "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element (separate: true when the element lost the symbol) or with element for the one it is.",
   "outside-layers": "The type is in a layer this run does not cover. Run without layers, or with its layer.",
 };
 
@@ -311,7 +311,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const suggested = symbol && suggestionFor(symbol);
     return !!suggested && suggested.as !== "narrow";
   };
-  const stillUndecided = new Map(plan.undecided.map((c) => [c.cardId, c.kind] as const));
+  const stillUndecided = new Map(plan.undecided.map((c) => [c.cardId, c] as const));
   for (const d of decided.byCard.values()) {
     const got = plan.byRule.get(cardRuleName(d.index));
     const needs = needsAttributesByRule.get(cardRuleName(d.index)) ?? 0;
@@ -322,9 +322,12 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const planned = inPlan && got?.staged.length && got.staged[0] !== inPlan ? inPlan : undefined;
     // An add beside an element of its type in the same file: said on the result, with the update that would add it there (#2089).
     const sameFileAdd = plan.adds.find((a) => a.id === got?.staged[0] && a.sameFile?.length && a.symbol.card.file_path);
+    // A card for a symbol that probably moved, decided without element: held, with the element the model has offered (#2381).
+    const movedFrom = !done && !d.element && d.decision.kind !== "none" ? stillUndecided.get(d.card.cardId)?.movedFrom : undefined;
     decideResults.push({
       index: d.index,
-      status: done ? (preview ? "would-apply" : "applied") : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
+      status: done ? (preview ? "would-apply" : "applied") : movedFrom ? "held" : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
+      ...(movedFrom ? { hold: "moved-symbol" as const } : {}),
       as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
       ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : got?.updated.length ? { id: got.updated[0], updated: 1 } : {}),
       ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
@@ -341,7 +344,10 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(done
         ? {}
         : {
-            reason: sentBad.length
+            reason: movedFrom
+              ? `${d.card.symbol} may be ${movedFrom.map((m) => m.id).join(" or ")} moved (the model has it in ${movedFrom[0].file}, where the code no longer has it), so nothing was staged: ` +
+                `send {card, element: "${movedFrom[0].id}"} instead of as to give that element this location, or, if this is a separate symbol, send the same item with separate: true to stage it as an element of its own`
+              : sentBad.length
               ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
                 "(requiredAttributes says what the type requires and the values each takes)"
               : needs
@@ -350,7 +356,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
               : d.decision.kind === "suggestion" && !takesSuggestion(d.card.cardId)
               ? `${d.card.symbol} carries no single suggestion to take: decide it with a layer.type, or none`
               : stillUndecided.has(d.card.cardId)
-              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)}) but this item did not decide it: the type is in a layer this run does not cover, another element names its code, or the range did not change it. ` +
+              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)!.kind}) but this item did not decide it: the type is in a layer this run does not cover, another element names its code, or the range did not change it. ` +
                 "Run without layers (or with its layer), or leave since out, and send the item again"
               : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
             ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
