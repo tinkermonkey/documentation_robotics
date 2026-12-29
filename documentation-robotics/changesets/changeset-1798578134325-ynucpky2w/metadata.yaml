@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** a deleted, damaged or missing analyzer index is indexed again with the reason, and a committed change to an Ansible task file reads stale.
 created: 2026-12-29T21:02:14.395Z
-status: staged
+modified: 2026-12-29T23:12:21.801Z
+status: committed
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: plan

@@ -2,7 +2,8 @@ id: changeset-1798580312896-4ay218tm2
 name: extract-ae186b9..bb67634
 description: "As-built record of the index-freshness fix (#2812, #2815) on branch 2812-analyzer-index-freshness, read from the code since origin/main."
 created: 2026-12-29T21:38:32.966Z
-status: staged
+modified: 2026-12-29T23:12:21.911Z
+status: recorded
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: extract

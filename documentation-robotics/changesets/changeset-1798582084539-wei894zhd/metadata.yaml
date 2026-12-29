@@ -2,7 +2,8 @@ id: changeset-1798582084539-wei894zhd
 name: extract-ae186b9..eaf62c0
 description: "Verification record: the build of the fresh-index-is-held plan (#2812, #2815) as of eaf62c01f."
 created: 2026-12-29T22:08:04.620Z
-status: staged
+modified: 2026-12-29T23:12:21.923Z
+status: recorded
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: extract

@@ -7061,6 +7061,96 @@ testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4:
+  id: 4ea4216a-6302-4300-977b-92aaee5f130c
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing
+  metadata:
+    created_at: 2026-12-29T21:43:04.568Z
+    updated_at: 2026-12-29T21:43:04.568Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2:
+  id: de4b06d7-a65a-4e89-a23f-0426177220dd
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59:
+  id: 04ad4e62-bb86-473e-891f-e4f37b7105e3
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-index-first-indexes-again-however-fresh-the-cf0ec484:
+  id: 25cb1eea-1959-496f-a9f4-7c47e682d93f
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-index-first-indexes-again-however-fresh-the-cf0ec484
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > indexFirst indexes again, however fresh the record reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > indexFirst indexes again, however fresh the record reads
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e:
+  id: 6b904ef0-48d7-40b9-b99a-cb5f24d68c3c
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
 testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623:
   id: b7bf471c-13c1-4cf9-aa0c-1a8d56efa44b
   path: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
@@ -16991,6 +17081,42 @@ testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-s
     created_at: 2026-12-14T15:39:42.150Z
     updated_at: 2026-12-14T15:39:42.150Z
     version: 1
+testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced:
+  id: 54b7f860-66e0-4ebf-8cbc-53a41d7ce6eb
+  path: testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer.test.ts
+        symbol: CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef:
+  id: b98fd8e5-65d2-4c3f-a8a7-c1fcd0ee67a0
+  path: testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/cbm-analyzer.test.ts
+        symbol: CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh
+  metadata:
+    created_at: 2026-12-29T22:12:18.760Z
+    updated_at: 2026-12-29T22:12:18.760Z
+    version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files:
   id: 5e539b6a-ad0c-4aab-bfd0-9c5810c2e500
   path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files
@@ -17224,6 +17350,114 @@ testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-
   metadata:
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory:
+  id: d7e1b179-3506-4129-b5b0-0c706ea87896
+  path: testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > asks index_status once, by the directory
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > asks index_status once, by the directory
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23:
+  id: 7e4d801d-42f6-4b3c-a227-9ebd1165cc8f
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-for-an-index-the-analyzer-says-to-rebuild-unreadable-tables-or-a-e0843c33:
+  id: 96989a02-1353-4ca8-859f-0c68c5d81906
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-for-an-index-the-analyzer-says-to-rebuild-unreadable-tables-or-a-e0843c33
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "cbmHoldsIndex (#2812) > is false for an index the analyzer says to rebuild: unreadable tables, or a corrupt store"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: "cbmHoldsIndex (#2812) > is false for an index the analyzer says to rebuild: unreadable tables, or a corrupt store"
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-when-the-analyzer-answers-for-a-project-above-the-folder-as-it-does-c747f3c8:
+  id: 4605182a-aedf-44e2-bb80-b2ebe4039b60
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-when-the-analyzer-answers-for-a-project-above-the-folder-as-it-does-c747f3c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > is false when the analyzer answers for a project above the folder, as it does for a worktree with no index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > is false when the analyzer answers for a project above the folder, as it does for a worktree with no index
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint:
+  id: 1226b7ae-159e-4f73-8238-b3f3971096fb
+  path: testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on:
+  id: abedbc82-1a3d-4c60-95be-0afe83836aff
+  path: testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > passes another failure on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > passes another failure on
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
     version: 1
 testing.testcasesketch.cbm-infrastructure-mapping-1081-maps-the-infrastructure-labels-cbm-extracts:
   id: 21dfda4f-244a-4960-b6bf-0009a18caed6
@@ -59168,6 +59402,24 @@ testing.testcasesketch.index-freshness-bug-11-calls-the-index-stale-when-commits
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80:
+  id: 8b60a4ec-0cd5-4cdd-99c9-6996b0f262f6
+  path: testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)"
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
 testing.testcasesketch.index-freshness-bug-11-covers-every-language-the-analyzer-reads-and-leaves-out-vendored-and-built-fc7d5b84:
   id: 789ea71b-9105-45af-88d0-a6a0b3190ee3
   path: testing.testcasesketch.index-freshness-bug-11-covers-every-language-the-analyzer-reads-and-leaves-out-vendored-and-built-fc7d5b84
@@ -59221,6 +59473,24 @@ testing.testcasesketch.index-freshness-bug-11-gives-extract-a-freshness-that-fol
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3:
+  id: cdcc8bc1-6bc0-433f-8579-42ee836865f0
+  path: testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
     version: 1
 testing.testcasesketch.index-freshness-bug-11-is-stale-when-another-analyzer-version-built-the-index-at-the-same-head:
   id: 58d9b631-58d3-4de2-a555-877f41155af7
@@ -59311,6 +59581,24 @@ testing.testcasesketch.index-freshness-bug-11-keeps-the-index-fresh-when-commits
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815:
+  id: c4bc2f61-7156-45dd-adea-5b8c0459f087
+  path: testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
     version: 1
 testing.testcasesketch.index-freshness-bug-11-lists-the-uncommitted-files-the-index-read-apart-from-edits-it-hasnt-seen-3e16d02e:
   id: 19e8f08a-ce17-48f9-a242-7d1acf3d4701
@@ -95212,6 +95500,42 @@ testing.testcasesketch.the-idle-rule-runs-the-limit-from-the-last-activity:
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8:
+  id: bee27b6f-a6ff-4ed3-8199-e9d48a7bd2e7
+  path: testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/codebase-index-freshness.test.ts
+        symbol: the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812:
+  id: 99f25049-a59d-49b9-b872-9bddf2b34444
+  path: testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the index path end to end > says the index is fresh only when the analyzer holds it (#2812)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/codebase-index-freshness.test.ts
+        symbol: the index path end to end > says the index is fresh only when the analyzer holds it (#2812)
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
     version: 1
 testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b:
   id: 6dcae080-41a4-48d9-a462-9f4f3391de54
