@@ -285,8 +285,15 @@ A changeset is for a change to the model; a change to behavior only, which leave
      `reject` the wrong ones. A call is how the code runs, not what the architecture relates, so add the
      links the code shows that no edge suggested.
    - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a
-     symbol gone from a file that had it): confirm in the code (a moved or renamed file is not a deletion),
-     then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`.
+     symbol gone from a file that had it): confirm in the code (moved or renamed code is not a deletion),
+     then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`. `movedTo` names the files that
+     declare the symbol now: give that element the new location (a `decide` item on the card with
+     `element`, or `model_update`) instead of adding a second one. `stillAt` names the locations still
+     there: remove the one that is gone. `plannedDeletesNotListed` says why an element the plan deletes is
+     not suggested.
+   - `linksWithoutCalls` are the model's links that a call supported at `since` and none does now: read
+     each caller and `relationship_delete` the ones that are no longer true. A call made under another
+     name is not seen, so they are to check, not drift.
    - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
      decisions stand and need not be sent again. A card whose code changed since you decided it comes back
      first, with `checkAgain`: read it and decide it again. `carried` names the test sketches that followed a

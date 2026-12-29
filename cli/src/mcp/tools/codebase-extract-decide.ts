@@ -107,7 +107,7 @@ export const decideItemSchema = strictItem("A decide[] item", {
     .min(1)
     .optional()
     .describe(
-      "With card, instead of as: the id of the element the card is, one the plan has (the card stages under the plan's id and name) or one the model has (the card's code becomes one more source location of it). " +
+      "With card, instead of as: the id of the element the card is, one the plan has (the card stages under the plan's id and name) or one the model has (the card's code becomes one more source location of it, and replaces one that held the same symbol and no longer does: it moved). " +
         "A test sketch takes one test: a case written once and run over many rows (it.each, a loop) is one test, and any other live test keeps a sketch of its own."
     ),
   description: z.string().min(1).optional().describe("With card: the element's description, as you read the code. It wins over the docstring."),
