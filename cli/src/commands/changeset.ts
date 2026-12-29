@@ -8,6 +8,7 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, keptHint, mergedFields, mergeSummary, ON_CONFLICT, type OnConflict } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
+import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
@@ -424,8 +425,8 @@ export async function landsOverOverlaps(
 
 /**
  * What the base branch changed of what the plan changes (core/branch-model-changes.ts), what a landing
- * has not been checked against (core/verify-note.ts) and what it leaves to link or
- * rename (core/landing-left-behind.ts), as the MCP tool warns them: said before the landing, never a
+ * has not been checked against (core/verify-note.ts) and what it leaves to link, rename
+ * (core/landing-left-behind.ts) or sketch (core/landing-tests-without-sketch.ts), as the MCP tool warns them: said before the landing, never a
  * refusal.
  */
 async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
@@ -434,6 +435,7 @@ async function sayLandingWarnings(manager: StagingAreaManager, model: Model, cha
     ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
     ...(await landingLeftBehind({ model, changeset })),
+    ...(await landingTestsWithoutSketch({ manager, model, changeset })),
   ];
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;

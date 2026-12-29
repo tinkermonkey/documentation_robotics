@@ -81,6 +81,83 @@ afterEach(async () => {
   await rm(rootPath, { recursive: true, force: true });
 });
 
+describe("landing names the test cases its range added that no sketch names (#2419)", () => {
+  const TEST = "tests/orders.test.ts";
+  const tests = (...titles: string[]) => titles.map((t) => `it("${t}", () => {});\n`).join("");
+  const writeTests = async (...titles: string[]) => {
+    await mkdir(join(rootPath, "tests"), { recursive: true });
+    await writeFile(join(rootPath, TEST), tests(...titles));
+  };
+  const sketch = async (title: string, inChangeset: string) => {
+    await changesetActivateHandler({ changeset: inChangeset, rootPath });
+    const added = await modelAddHandler({ layer: "testing", type: "testcasesketch", name: title, attributes: { status: "implemented" }, sourceFile: TEST, sourceSymbol: title, sourceProvenance: "extracted", rootPath });
+    expect(added.isError).toBeFalsy();
+    await changesetDeactivateHandler({ rootPath });
+  };
+
+  it("in the verify, the preview and the landing, which still lands", async () => {
+    await writeTests("lists");
+    commitAll("a test");
+    git("branch", "-f", "main");
+    const plan = await changeset("plan");
+    await changeset("record", { verifies: plan });
+    await writeCode();
+    await writeTests("lists", "exports", "refunds");
+
+    const verified = await verify("record");
+    expect(verified.testsWithoutSketch).toMatchObject({ files: 1, new: 2, older: 1, first: [`${TEST} (2 new, 1 older)`] });
+    expect(verified.summary.elements.missing).toBe(0);
+    const section = parse(await changesetVerifyHandler({ changeset: "plan", against: "record", sections: ["testsWithoutSketch"], rootPath }));
+    expect(section.testFilesWithoutSketch.files).toEqual([{ file: TEST, new: ["exports", "refunds"], older: ["lists"] }]);
+
+    const warning = `2 test case(s) added since main, in 1 file(s), have no test case sketch: ${TEST} (2 new, 1 older)`;
+    expect((await preview()).summary).toContain(warning);
+    const landed = await land();
+    expect(landed.status).toBe("committed");
+    expect(warnings(landed)).toContain(warning);
+  });
+
+  it("not once the plan or its record sketches them, nor when only older cases lack one", async () => {
+    await writeTests("lists");
+    commitAll("a test");
+    git("branch", "-f", "main");
+    const plan = await changeset("plan");
+    await changeset("record", { verifies: plan });
+    await writeCode();
+    await writeTests("lists", "exports", "refunds");
+    await sketch("exports", "plan");
+    await sketch("refunds", "record");
+
+    const verified = await verify("record");
+    expect(verified.testsWithoutSketch).toMatchObject({ new: 0, older: 1 });
+    expect((await preview()).summary).not.toContain("no test case sketch");
+  });
+
+  it("once for a call that lands several plans, after the last of them", async () => {
+    const first = await changeset("first");
+    const second = await changeset("second", undefined, "import-orders");
+    await changeset("first-record", { verifies: first });
+    await changeset("second-record", { verifies: second }, "import-orders");
+    await writeCode();
+    await writeTests("exports", "refunds");
+    await sketch("exports", "second");
+    await verify("first-record", "first");
+    await verify("second-record", "second");
+
+    const landed = parse(await changesetCommitHandler({ changesets: ["first", "second"], rootPath }));
+    expect(landed.landed.map((l: any) => warnings(l).split("no test case sketch: ").length - 1)).toEqual([0, 1]);
+    expect(warnings(landed.landed[1])).toContain("1 test case(s) added since main");
+  });
+
+  it("not when the plan has no verify on record: the landing says to run one", async () => {
+    await changeset("plan");
+    await writeCode();
+    await writeTests("exports");
+    expect((await preview()).summary).toContain("no verify on record");
+    expect((await preview()).summary).not.toContain("no test case sketch");
+  });
+});
+
 describe("landing a plan says what it was checked against (#2432)", () => {
   it("warns, and still lands, when the plan has no verify on record", async () => {
     await changeset("plan");
@@ -190,7 +267,7 @@ describe("landing a plan says what it was checked against (#2432)", () => {
 
     await verify("as-built");
     expect(yaml.parse(await noteText(plan))).toMatchObject({ built: 1 });
-    expect(warnings(await preview())).not.toContain("no verify on record");
+    expect((await preview()).summary).not.toContain("no verify on record");
   });
 
   it("writes nothing in a read-only chat, and says so", async () => {

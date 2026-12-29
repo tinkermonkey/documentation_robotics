@@ -55,6 +55,16 @@ describe("findCallPath (#1464)", () => {
     { qn: "p.other", file: "src/other.ts", name: "other", start: 1, end: 3 },
   ];
 
+  it("reads what a symbol calls once per graph, however many searches start there (#2446)", async () => {
+    const g = graph(nodes, [["p.h", "p.helper"], ["p.helper", "p.leaf"]]);
+    const asked: string[] = [];
+    const counted: CardGraph = { ...g, rows: (cypher) => (asked.push(cypher), g.rows(cypher)) };
+    const from = { file: "src/handler.ts", symbol: "handler" };
+    expect(await findCallPath(counted, from, { file: "src/leaf.ts", symbol: "leaf" })).not.toBeNull();
+    expect(await findCallPath(counted, from, { file: "src/other.ts", symbol: "other" })).toBeNull();
+    expect(asked.length).toBe(new Set(asked).size);
+  });
+
   it("finds a path through a private helper no element names", async () => {
     const g = graph(nodes, [["p.h", "p.helper"], ["p.helper", "p.leaf"]]);
     expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" })).toEqual([

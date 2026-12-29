@@ -1097,6 +1097,7 @@ const VerificationCountsSchema = z.object({
   deletionsNotDone: z.number().int(),
   deletionsToCheck: z.number().int().optional().describe('Planned relationship deletes of links the built side still has, to check in the code'),
   unverifiable: z.number().int(),
+  renamed: z.number().int().optional().describe('Planned changes read as part of a rename: the delete of the old id, or the links the rename moved'),
 }).passthrough();
 
 export const ChangesetVerificationSchema = z.object({
@@ -1138,7 +1139,18 @@ export const ChangesetVerificationSchema = z.object({
     deletionsNotDone: z.array(z.object({ planned: VerifyRelationshipSchema, built: VerifyRelationshipSchema }).passthrough()),
     deletionsToCheck: z.array(z.object({ planned: VerifyRelationshipSchema, built: VerifyRelationshipSchema, reason: z.string() }).passthrough()).optional()
       .describe('Planned relationship deletes of links the built side still has: not "not done", to check in the files named'),
+    testsToCheck: z.array(z.object({
+      planned: VerifyRelationshipSchema, reason: z.string(),
+      reading: z.enum(['refers', 'path', 'no-path', 'not-followed'] as const).optional().describe('How the test case reaches what it tests'),
+      path: z.array(z.string()).optional().describe('The way there, as file#symbol, when helpers or calls lead to it'),
+    }).passthrough()).optional().describe('Planned tests links the build does not show: not missing, to check in the test'),
   }),
+  renames: z.array(z.object({
+    from: z.string(), to: z.string(), links: z.array(z.object({}).passthrough()), reason: z.string(), stillInCode: z.array(z.string()).optional(),
+  }).passthrough()).optional().describe("Planned renames of an element's id, each read as one change with the links it moved"),
+  testsWithoutSketch: z.array(z.object({
+    file: z.string(), new: z.array(z.string()), older: z.array(z.string()), atRunTime: z.array(z.string()).optional(),
+  }).passthrough()).optional().describe('Test cases in changed test files that no test case sketch names, the ones the range added apart from older ones'),
   warning: z.string().optional().describe('Set when the comparison says little about the code'),
   notes: z.array(z.string()),
 }).passthrough();

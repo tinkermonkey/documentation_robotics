@@ -32,6 +32,7 @@
 
 import { readDecisionsText } from "./extraction-decisions.js";
 import { readExtractionSummary } from "./extraction-summary.js";
+import { plannedRenames, type PlannedRename } from "./planned-renames.js";
 import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, sharedSourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
@@ -60,13 +61,18 @@ import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
 import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
-import { elementLocations, testTitleFound } from "./code-matcher.js";
+import { casesTitled, elementLocations, testTitleFound } from "./code-matcher.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
+import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
-import type { SymbolLines } from "../analyzers/call-path.js";
+import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode } from "./unverifiable-classification.js";
 import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
+import { codeChangesSince } from "../analyzers/code-changes.js";
+import { settleRemovedLinks } from "./removed-links.js";
+import { caseCount, SKETCH_OR_SILENCE, testFileText, testsNotModelled, testsWithoutSketch, type TestFileWithoutSketch } from "./tests-without-sketch.js";
+import { readTestsLinks, type TestsLinkReading } from "./tests-link-evidence.js";
 import { recordedRejections } from "../analyzers/recorded-rejections.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
 import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
@@ -122,6 +128,8 @@ export interface VerifyElement {
   description?: string;
   attributes: Record<string, unknown>;
   sourceReference?: SourceReference;
+  /** When the element was created, from its record: a rename carries it over (#2742). */
+  createdAt?: string;
 }
 
 export interface VerifyRelationship {
@@ -357,6 +365,14 @@ export interface DivergentRelationship extends RelationshipMatch {
   takeBuilt?: TakeBuiltCall[];
 }
 
+/** A planned `tests` link the build doesn't show, with what the code shows of it (#1413, #2446). */
+export interface TestsLinkToCheck extends MissingRelationship {
+  /** What the test file and the code graph show (see TestsLinkReading); absent when they were not read. */
+  reading?: TestsLinkReading;
+  /** The way from the test case to what it tests, as `file#symbol`, when helpers or calls lead there. */
+  path?: string[];
+}
+
 export interface MissingRelationship {
   planned: VerifyRelationship;
   reason: string;
@@ -426,6 +442,11 @@ export interface CategoryCounts {
   deletionsNotDone: number;
   /** Planned changes extraction can't see; counted in no other category. */
   unverifiable: number;
+  /**
+   * Planned changes read as part of a rename (#2742), counted in none of the other categories: for elements the old
+   * ids' deletes, for relationships the delete and the add of each link moved (one of the two where the link is compared as well).
+   */
+  renamed?: number;
   /** Relationships only: planned `tests` links to check (#1413), counted in none of the other categories. */
   testsToCheck?: number;
   /** Planned changes extraction only suggested and the agent hasn't decided (#1492): for the agent to check, counted in none of the other categories. */
@@ -454,21 +475,31 @@ export interface VerifyConfidence {
 
 const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
 
-/** Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with. */
-function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
-  const matchedIds = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
-  const uncompared = report.relationships.missing.filter(({ planned }) => matchedIds.has(planned.source) && matchedIds.has(planned.target));
+/** Moves the missing links between two elements the build has to unverifiable, for an as-built side that holds no relationship to compare them with. */
+function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
+  // An end the plan leaves alone is in the build as it was in the model (#2742).
+  const inPlan = new Set(plan.elements.map((e) => e.id));
+  const present = new Set([
+    ...[...report.elements.matched, ...report.elements.divergent].map((m) => m.planned),
+    ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id)),
+  ]);
+  const uncompared = report.relationships.missing.filter(({ planned }) => present.has(planned.source) && present.has(planned.target));
   if (uncompared.length === 0) return;
   report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
   for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
   report.noBuiltRelationships = uncompared.length;
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
 
+/** The planned link changes the report's renames stand for. */
+const renamedLinkCount = (renames: VerifyReport["renames"]) => (renames ?? []).flatMap((r) => r.links).reduce((n, link) => n + (link.compared ? 1 : 2), 0);
+
 /** The relationship counts of a report: the categories, and each list of links left for the agent to check. */
-function relationshipCounts(planned: number, r: VerifyReport["relationships"]): CategoryCounts {
+function relationshipCounts(planned: number, { relationships: r, renames }: Pick<VerifyReport, "relationships" | "renames">): CategoryCounts {
+  const renamed = renamedLinkCount(renames);
   return {
     ...countCategories(planned, r),
+    ...(renamed ? { renamed } : {}),
     ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
     ...(r.suggestedToCheck?.length ? { suggestedToCheck: r.suggestedToCheck.length } : {}),
     ...(r.callPathsToCheck?.length ? { callPathsToCheck: r.callPathsToCheck.length } : {}),
@@ -849,7 +880,7 @@ export interface VerifyReport {
      * Planned `tests` links the build doesn't show (#1413): not missing, and
      * not accepted away. For the agent to check (see TESTS_LINKS_TO_CHECK_NOTE). Absent when none.
      */
-    testsToCheck?: MissingRelationship[];
+    testsToCheck?: TestsLinkToCheck[];
     /** Planned links the build doesn't show that extraction suggested and the agent hasn't accepted or rejected (#1492). Absent when none. */
     suggestedToCheck?: MissingRelationship[];
     /** Planned links the build doesn't show directly whose ends the code graph connects through calls (#1464), each with the path. Absent when none. */
@@ -857,6 +888,8 @@ export interface VerifyReport {
     /** Planned deletes of links the built side still has: for the agent to check, not "not done" (#2400). Absent when none. */
     deletionsToCheck?: RelationshipDeletionToCheck[];
   };
+  /** The plan's renames of an element's id, each with the links it moved (#2742): see RENAMES_NOTE. Absent when none. */
+  renames?: PlannedRename[];
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
   /**
@@ -880,6 +913,11 @@ export interface VerifyReport {
    * Never drift and never counted missing. Each is read as new or changed, new first (#2613).
    */
   unreferencedChangedFiles?: UnreferencedFileLead[];
+  /**
+   * Changed test files with cases no test case sketch names (the plan's, the as-built record's or the model's), by file,
+   * the cases the range added apart from the older ones (#2419). Never drift and never counted missing.
+   */
+  testsWithoutSketch?: TestFileWithoutSketch[];
   /** For a plan that changes only descriptions: what could be checked (#1383). */
   descriptionOnly?: DescriptionOnlyCheck;
   /**
@@ -1035,6 +1073,7 @@ export const VERIFY_SECTIONS = [
   "divergent",
   "probable",
   "matched",
+  "renames",
   "unverifiable",
   "testsToCheck",
   "suggestedToCheck",
@@ -1047,6 +1086,7 @@ export const VERIFY_SECTIONS = [
   "acceptedGaps",
   "onChangedFiles",
   "unreferencedChangedFiles",
+  "testsWithoutSketch",
   "notes",
 ] as const;
 
@@ -1129,6 +1169,9 @@ export const ON_CHANGED_FILES_SHOWN = 10;
 /** Unreferenced files shown in the header; the section lists them all. */
 export const UNREFERENCED_FILES_SHOWN = 20;
 
+/** Test files with cases no sketch names shown in the header; the section lists them all. */
+export const TEST_FILES_SHOWN = 10;
+
 /** The header's view of unreferencedChangedFiles (#2613): the counts per reading and the first files, new ones first. */
 export interface UnreferencedChangedFilesHeader {
   total: number;
@@ -1139,6 +1182,19 @@ export interface UnreferencedChangedFilesHeader {
   first: UnreferencedFileLead[];
   /** The call that lists them all, when more are not shown. */
   next?: string;
+}
+
+/** The header's view of testsWithoutSketch (#2419): the counts and a line per file. */
+export interface TestsWithoutSketchHeader {
+  files: number;
+  new: number;
+  older: number;
+  /** Cases titled at run time, when there are some. */
+  atRunTime?: number;
+  /** `file (n new, m older)`, files with new cases first. */
+  first: string[];
+  /** The call that names every case. */
+  next: string;
 }
 
 /** The header every compact form starts with: what was compared, the counts and how far the evidence goes. */
@@ -1156,6 +1212,8 @@ export interface VerifyHeader {
   onChangedFiles?: OnChangedFilesHeader;
   /** Files the range changed that no element references (#2389): leads to check, not drift. */
   unreferencedChangedFiles?: UnreferencedChangedFilesHeader;
+  /** Changed test files with cases no sketch names (#2419): to sketch or to set aside, not drift. */
+  testsWithoutSketch?: TestsWithoutSketchHeader;
   /** Plan changes only descriptions: what was checked (the per-element detail is in detail: "full"). */
   descriptionOnly?: Omit<DescriptionOnlyCheck, "elements" | "withoutSourceReference"> & { withoutSourceReference: number };
   /** With ids or layers: the summary above is over this subset; wholePlan has the whole plan's. */
@@ -1163,9 +1221,16 @@ export interface VerifyHeader {
   wholePlan?: VerifyReport["wholePlan"];
 }
 
+/** What an entry of renames stands for (#2742). */
+export const RENAMES_NOTE =
+  "renames lists the plan's renames of an element's id. Each stages a delete, an add and, for each link, one of both: they are read as one change, and counted as renamed. " +
+  "Extraction renames nothing, so the as-built side may still have the old id: by itself that is not a deletion left undone. stillInCode names code the old id named and the new one doesn't that is still there: read whether the build left it behind. The new id is listed with the other planned elements, and links the plan adds or drops beside the rename are checked as usual.";
+
 /** What checking a planned `tests` link means (#1413). */
 export const TESTS_LINKS_TO_CHECK_NOTE =
-  "testsToCheck lists planned tests links the build doesn't show: not missing, and not accepted away. Check each in the code: " +
+  "testsToCheck lists planned tests links the build doesn't show: not missing, and not accepted away. reading says what the test file and the code graph show: refers (the case names the target), " +
+  "path (helpers or calls lead there: path lists them, as file#symbol), no-path (neither shows a way) or not-followed (the way can't be followed or looked for, as when the test starts another process; the reason says why). " +
+  "A call is not yet a check. Check each in the code: " +
   "is the link accurate, or did extraction miss it? Fix the model if it is wrong. Once it is accurate, decide whether a test is " +
   "missing and needs writing, or the plan specified a test that isn't needed (unstage the link).";
 
@@ -1178,6 +1243,7 @@ export const SUGGESTED_TO_CHECK_NOTE =
 /** What checking a planned relationship delete means (#2400). */
 export const DELETIONS_TO_CHECK_NOTE =
   "deletionsToCheck lists planned relationship deletes whose link the built side still has. Extraction stages no relationship deletes, so that is no evidence either way: " +
+  "one whose call the range removed, with no other path of calls left, is a probable match instead (never a tests link: a test can get there unseen); the ones here the code doesn't settle that way, and a reason that names a removed call says what is still open. They are " +
   "not missing and not 'not done'. Read the files named: if the code no longer has the link, the delete is built and the plan's own delete lands it (nothing to stage in the as-built record); " +
   "if the code still has it, the delete is not done.";
 
@@ -1193,6 +1259,12 @@ export const UNREFERENCED_CHANGED_FILES_NOTE =
   "Files the as-built range changed that no element's source reference names: leads to read, never drift and never missing. Decide for each whether the model should describe it. " +
   "reading says how each stands in the range: new (added whole, so nothing in the model can describe it yet, listed first), unplaced (git could not say whether it existed at the base: new or changed is yours to check) " +
   "or changed (an existing file the range edited; lines counts the new-side lines it touched, 0 when it only deleted, and is given for source files only: git places no lines for a document or a data file).";
+
+/** What an entry of testsWithoutSketch asks for (#2419). */
+export const TESTS_WITHOUT_SKETCH_NOTE =
+  "Test cases in files the range changed that no test case sketch names, in the plan, the as-built record or the model: never drift and never missing. " +
+  "new are cases the range added and older ones the file already had, listed as written; atRunTime names those of either titled when they run (it.each, a template, a variable). " +
+  `A sketch of a suite or of the whole file covers the cases in it. ${SKETCH_OR_SILENCE}.`;
 
 /** What checking a planned link with a call path between its ends means (#1464). */
 export const CALL_PATHS_TO_CHECK_NOTE =
@@ -1211,6 +1283,9 @@ export interface CompactVerifyReport extends VerifyHeader {
   divergent: string[];
   /** Probable matches to confirm in the code, `planned → built: reason` (divergent ones are under divergent). */
   probable: string[];
+  /** `old id → new id (n links moved)` per planned rename (renamesNote says how it is read). Absent when none. */
+  renames?: string[];
+  renamesNote?: string;
   /** Planned deletions that still exist: the element's id, or the relationship. */
   deletionsNotDone?: string[];
   /** Planned changes extraction can't see, one line per reason (no plan edit needed). */
@@ -1272,9 +1347,11 @@ export interface VerifySectionsReport extends VerifyHeader {
   divergent?: Pair<DivergentElement, DivergentRelationship>;
   probable?: Pair<ElementMatch | DivergentElement, RelationshipMatch | DivergentRelationship>;
   matched?: Pair<ElementMatch, RelationshipMatch>;
+  /** The plan's renames, each with the links it moved (see RENAMES_NOTE). */
+  renames?: { note: string; renames: PlannedRename[] };
   unverifiable?: Pair<UnverifiableElement, UnverifiableRelationship>;
   /** Planned tests links to check (see TESTS_LINKS_TO_CHECK_NOTE). */
-  testsToCheck?: { note: string; relationships: MissingRelationship[] };
+  testsToCheck?: { note: string; relationships: TestsLinkToCheck[] };
   /** Planned links and deletions extraction suggested and nobody has decided (see SUGGESTED_TO_CHECK_NOTE). */
   suggestedToCheck?: { note: string; relationships: MissingRelationship[]; deletions: DeletionNotDone[] };
   /** Planned links with a call path between their ends (see CALL_PATHS_TO_CHECK_NOTE). */
@@ -1290,6 +1367,8 @@ export interface VerifySectionsReport extends VerifyHeader {
   changedFileLeads?: { note: string; leads: ChangedFileLead[] };
   /** Every file the range changed that no element references, a page of them (the header counts them). */
   unreferencedFiles?: { note: string; files: UnreferencedFileLead[] };
+  /** Every changed test file with cases no sketch names, each case by its title, a page of files (the header counts them). */
+  testFilesWithoutSketch?: { note: string; files: TestFileWithoutSketch[] };
   notes?: string[];
   /** The page this result holds of its lists (`unplanned.elements`, ...): see CompactVerifyReport.page. */
   page: MultiListPage;
@@ -1393,6 +1472,22 @@ function unverifiableLines(report: VerifyReport): string[] {
   ];
 }
 
+/** `old id → new id (n links moved)`. */
+export const renameText = (n: PlannedRename) =>
+  `${n.from} → ${n.to} (${n.links.length} ${plural(n.links.length, "link", "links")} moved${n.stillInCode ? `; still in the code: ${n.stillInCode.join(", ")}` : ""})`;
+
+/** A line per tests link; links that share a reason are grouped, so that what can't be checked is said once (#2446). */
+export function testsLines(links: TestsLinkToCheck[]): string[] {
+  const byReason = new Map<string, TestsLinkToCheck[]>();
+  for (const link of links) byReason.set(link.reason, [...(byReason.get(link.reason) ?? []), link]);
+  return [...byReason].map(([reason, items]) => {
+    // The files to read, unless the reason already names them.
+    const unsaid = [...new Set(items.flatMap((m) => m.files ?? []))].filter((f) => !reason.includes(f));
+    const read = unsaid.length ? ` (read ${firstIds(unsaid)})` : "";
+    return items.length === 1 ? `${relLine(items[0].planned)}: ${reason}${read}` : `${reason} (${items.length} tests links: ${firstIds(items.map((m) => relLine(m.planned)))})${read}`;
+  });
+}
+
 /** The call that lists one section whole, from the call's own arguments (no paging arguments: the section starts at its first page). */
 function sectionCall(section: VerifySection, callArgs: Record<string, unknown> | undefined): string {
   const kept = Object.entries(callArgs ?? {}).filter(([key, value]) => value !== undefined && !["sections", "offset", "limit", "detail"].includes(key));
@@ -1424,6 +1519,18 @@ function unreferencedFilesHeader(leads: UnreferencedFileLead[], callArgs: Record
   };
 }
 
+function testsWithoutSketchHeader(files: TestFileWithoutSketch[], callArgs: Record<string, unknown> | undefined): TestsWithoutSketchHeader {
+  const atRunTime = caseCount(files, "atRunTime");
+  return {
+    files: files.length,
+    new: caseCount(files, "new"),
+    older: caseCount(files, "older"),
+    ...(atRunTime ? { atRunTime } : {}),
+    first: files.slice(0, TEST_FILES_SHOWN).map(testFileText),
+    next: sectionCall("testsWithoutSketch", callArgs),
+  };
+}
+
 function headerOf(
   report: VerifyReport & { plannedChangeset?: { id: string; name: string } },
   callArgs?: Record<string, unknown>
@@ -1438,6 +1545,7 @@ function headerOf(
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.onChangedFiles?.length ? { onChangedFiles: onChangedFilesHeader(report.onChangedFiles, callArgs) } : {}),
     ...(report.unreferencedChangedFiles?.length ? { unreferencedChangedFiles: unreferencedFilesHeader(report.unreferencedChangedFiles, callArgs) } : {}),
+    ...(report.testsWithoutSketch?.length ? { testsWithoutSketch: testsWithoutSketchHeader(report.testsWithoutSketch, callArgs) } : {}),
     ...(report.descriptionOnly
       ? {
           descriptionOnly: {
@@ -1463,6 +1571,16 @@ export function filterKeeper(filter: VerifyFilter | undefined) {
   return { keep, keepRel, narrows: !!(ids || layers) };
 }
 
+/** The filter with both ids of each rename it names one of: they are one element. */
+function withRenamedIds(filter: VerifyFilter, renames: VerifyReport["renames"]): VerifyFilter {
+  const both = (ids: string[]) => [...new Set([...ids, ...(renames ?? []).flatMap((r) => (ids.includes(r.from) || ids.includes(r.to) ? [r.from, r.to] : []))])];
+  return {
+    ...filter,
+    ...(filter.ids ? { ids: both(filter.ids) } : {}),
+    ...(filter.milestone ? { milestone: { ...filter.milestone, elements: both(filter.milestone.elements) } } : {}),
+  };
+}
+
 /**
  * The report narrowed to the items `filter` keeps (#1346). The summary is computed over those items,
  * never the whole plan's: a slice of a big plan reads as complete when its own elements are. The
@@ -1470,7 +1588,7 @@ export function filterKeeper(filter: VerifyFilter | undefined) {
  * `subset` says what the numbers cover. A report the filter doesn't narrow is returned as it is.
  */
 export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: VerifyFilter | undefined): R {
-  const { keep, keepRel, narrows } = filterKeeper(filter);
+  const { keep, keepRel, narrows } = filterKeeper(filter && withRenamedIds(filter, report.renames));
   if (!narrows || !filter || report.subset) return report;
   const e = report.elements;
   const r = report.relationships;
@@ -1495,14 +1613,17 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     ...(r.callPathsToCheck ? { callPathsToCheck: r.callPathsToCheck.filter((m) => keepRel(m.planned)) } : {}),
     ...(r.deletionsToCheck ? { deletionsToCheck: r.deletionsToCheck.filter((m) => keepRel(m.planned)) } : {}),
   };
-  // Every planned change is in exactly one of these lists.
+  // The links a rename moved go with it.
+  const renames = report.renames?.filter((n) => keep(n.from, n.to)) ?? [];
+  // Every planned change is in exactly one of these lists, or in a rename.
   const plannedIn = (s: { matched: unknown[]; divergent: unknown[]; missing: unknown[]; unverifiable: unknown[]; deletionsNotDone: unknown[] }) =>
     s.matched.length + s.divergent.length + s.missing.length + s.unverifiable.length + s.deletionsNotDone.length;
   // Planned changes the agent is left to check are in none of them (tests links, suggested links and deletions).
   const planned = {
-    elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0),
+    elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0) + renames.length,
     relationships:
       plannedIn(relationships) +
+      renamedLinkCount(renames) +
       (relationships.testsToCheck?.length ?? 0) +
       (relationships.suggestedToCheck?.length ?? 0) +
       (relationships.callPathsToCheck?.length ?? 0) +
@@ -1511,9 +1632,10 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
   const summary = {
     elements: {
       ...countCategories(planned.elements, elements),
+      ...(renames.length ? { renamed: renames.length } : {}),
       ...(elements.deletionsToCheck?.length ? { suggestedToCheck: elements.deletionsToCheck.length } : {}),
     },
-    relationships: relationshipCounts(planned.relationships, relationships),
+    relationships: relationshipCounts(planned.relationships, { relationships, renames }),
   };
   const registered = elements.unverifiable.filter((u) => u.registeredByName).length;
   if (registered > 0) summary.elements.missingUnlessRegisteredByName = registered;
@@ -1562,6 +1684,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     summary,
     elements,
     relationships,
+    renames: renames.length ? renames : undefined,
     subset: {
       filter: shownFilter(filter),
       planned,
@@ -1752,16 +1875,23 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
     probable: cappedList(probable, "probable", counts, pager),
+    ...(report.renames?.length
+      ? {
+          renames: cappedList(
+            report.renames.map(renameText),
+            "renames",
+            counts,
+            pager
+          ),
+          renamesNote: RENAMES_NOTE,
+        }
+      : {}),
     ...(deletionsNotDone.length > 0 ? { deletionsNotDone: cappedList(deletionsNotDone, "deletionsNotDone", counts, pager) } : {}),
     unverifiable: cappedList(unverifiable, "unverifiable", counts, pager),
     ...(report.relationships.testsToCheck?.length
       ? {
           testsToCheck: cappedList(
-            report.relationships.testsToCheck.map((m) => {
-              // The files to read, unless the reason already names them.
-              const unsaid = m.files?.filter((f) => !m.reason.includes(f)) ?? [];
-              return `${relLine(m.planned)}: ${m.reason}${unsaid.length ? ` (read ${unsaid.join(", ")})` : ""}`;
-            }),
+            testsLines(report.relationships.testsToCheck),
             "testsToCheck",
             counts,
             pager
@@ -1867,7 +1997,7 @@ export function verifySections(
     elements: pager.list(`${section}.elements`, lists.elements),
     relationships: pager.list(`${section}.relationships`, lists.relationships),
   });
-  const { keep, keepRel } = filterKeeper(filter);
+  const { keep, keepRel } = filterKeeper(filter && withRenamedIds(filter, whole.renames));
   const pick = <E, R>(elements: E[], relationships: R[], elementIds: (e: E) => string[], rels: (r: R) => VerifyRelationship[]) => ({
     elements: elements.filter((e) => keep(...elementIds(e))),
     relationships: relationships.filter((r) => keepRel(...rels(r))),
@@ -1907,6 +2037,9 @@ export function verifySections(
         break;
       case "matched":
         out.matched = paged("matched", pick(e.matched, r.matched, matchIds, relMatch));
+        break;
+      case "renames":
+        out.renames = { note: RENAMES_NOTE, renames: pager.list("renames", report.renames ?? []) };
         break;
       case "unverifiable":
         out.unverifiable = paged("unverifiable", pick(e.unverifiable, r.unverifiable, (u) => [u.planned], (u) => [u.planned]));
@@ -2030,6 +2163,13 @@ export function verifySections(
         }
         out.unreferencedFiles = { note: UNREFERENCED_CHANGED_FILES_NOTE, files: pager.list("unreferencedChangedFiles", report.unreferencedChangedFiles) };
         break;
+      case "testsWithoutSketch":
+        if (!report.testsWithoutSketch) {
+          notes.push("No testsWithoutSketch: every case in the test files the range changed has a sketch, or a rule sets its file aside (or the as-built range is unknown).");
+          break;
+        }
+        out.testFilesWithoutSketch = { note: TESTS_WITHOUT_SKETCH_NOTE, files: pager.list("testsWithoutSketch", report.testsWithoutSketch) };
+        break;
       case "notes":
         out.notes = pager.list("notes", report.notes);
         break;
@@ -2121,7 +2261,7 @@ export function planFromChangeset(
       if (change.type === "add" && previous?.op !== "delete") {
         elements.set(id, { ...record, op: "add" });
       } else if (previous?.op === "add") {
-        elements.set(id, { ...record, op: "add" });
+        elements.set(id, { ...(previous.createdAt ? { createdAt: previous.createdAt } : {}), ...record, op: "add" });
       } else {
         const before =
           previous?.before ??
@@ -2501,6 +2641,50 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const deletions = plan.elements.filter((e) => e.op === "delete");
   const plannedElementById = new Map(plan.elements.map((e) => [e.id, e]));
 
+  // A rename is one change (#2742): its delete and the links it moved are folded into it, and only the new id is looked for.
+  const { renames, unpaired } = plannedRenames(plan);
+  const renamedFrom = new Map(renames.map((r) => [r.to, r.from]));
+  const beforeRename = (r: VerifyRelationship): VerifyRelationship => ({
+    source: renamedFrom.get(r.source) ?? r.source,
+    predicate: r.predicate,
+    target: renamedFrom.get(r.target) ?? r.target,
+  });
+  // A link the build itself deleted is not one the rename kept: both its changes are checked as usual.
+  const builtDeleted = new Set((built.changedRelationships ?? []).filter((r) => r.change === "deleted").map(relKey));
+  for (const rename of renames) rename.links = rename.links.filter((link) => !builtDeleted.has(relKey(beforeRename(link))));
+  if (renames.length > 0) report.renames = renames;
+  const foldedElements = new Set(renamedFrom.values());
+  const foldedLinks = new Set(renames.flatMap((r) => r.links).flatMap((link) => [`delete ${relKey(beforeRename(link))}`, ...(link.compared ? [] : [`add ${relKey(link)}`])]));
+  if (unpaired.length > 0) {
+    notes.push(
+      `${unpaired.length} planned delete(s) may be renames (${firstIds(unpaired.map((u) => u.from))}): each shares its created date with an element the plan adds, but nothing says which, ` +
+        "so they are checked as deletes and adds. If one is a rename, its old id still in the build is not a deletion left undone."
+    );
+  }
+  /** The id the build still has a renamed element under, when it doesn't have the new one: its links are compared there. */
+  const underOldId = (id: string): string | undefined => {
+    const old = renamedFrom.get(id);
+    return old !== undefined && !builtById.has(id) && builtById.has(old) ? old : undefined;
+  };
+  /** A renamed element the build has under its old id, for the same code: extraction renames nothing, so that is no evidence against the plan. */
+  const markRenamed = (planned: PlannedElementChange): boolean => {
+    const old = underOldId(planned.id);
+    if (old === undefined) return false;
+    const files = sourceFiles(planned);
+    if (files.length > 0 && sharedSourceFiles(planned, builtById.get(old)!).length === 0) return false;
+    report.elements.unverifiable.push({
+      planned: planned.id,
+      layer: planned.layer,
+      type: planned.type,
+      name: planned.name,
+      op: planned.op,
+      reason:
+        `the plan renames ${old}, and the build still has the element under that id: extraction renames nothing, so read ` +
+        (files.length > 0 ? `${files.join(", ")} to confirm the new name` : "the code to confirm the new name"),
+    });
+    return true;
+  };
+
   const matching = matchPlannedElements(plan, built, { matchBySource });
   const ambiguous = matching.ambiguous;
   for (const [id, pairing] of matching.pairs) {
@@ -2528,7 +2712,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         continue;
       }
       // Elements of its type were staged in its file: they are the candidates, not a symbol the text shows.
-      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || (!ambiguous.has(planned.id) && (markDeclared(planned) || markInFile(planned)))) continue;
+      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || markRenamed(planned) || (!ambiguous.has(planned.id) && (markDeclared(planned) || markInFile(planned)))) continue;
       const candidates = ambiguous.get(planned.id);
       if (candidates && planned.op !== "delete") {
         // Several built elements could be it (a module-level element against per-symbol cards, #1776): extraction can't choose, the agent reads the code.
@@ -2706,6 +2890,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   }
 
   for (const planned of deletions) {
+    if (foldedElements.has(planned.id)) {
+      claimed.add(planned.id);
+      continue;
+    }
     const still = builtById.get(planned.id);
     if (still) {
       claimed.add(still.id);
@@ -2737,7 +2925,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   // --- Relationships, through the element matches.
   const builtRels = new Map(built.relationships.map((r) => [relKey(r), r]));
   const claimedRels = new Set<string>();
-  const mapId = (id: string) => elementMap.get(id)?.built ?? id;
+  const mapId = (id: string) => elementMap.get(id)?.built ?? underOldId(id) ?? id;
   const probableEndpoints = (rel: VerifyRelationship): string[] =>
     [rel.source, rel.target]
       .filter((id, i, all) => all.indexOf(id) === i)
@@ -2780,11 +2968,12 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
-  const mapRel = (planned: PlannedRelationshipChange): VerifyRelationship => ({
-    source: mapId(planned.source),
-    predicate: planned.predicate,
-    target: mapId(planned.target),
-  });
+  // A renamed sketch's tests link is looked for under the new id only: the old one in the base says nothing of the test (applyLinkEvidence reads it).
+  const comparedLinks = new Set(renames.flatMap((r) => r.links).filter((link) => link.compared).map(relKey));
+  const mapRel = (planned: PlannedRelationshipChange): VerifyRelationship => {
+    const source = planned.op === "add" && comparedLinks.has(relKey(planned)) ? (elementMap.get(planned.source)?.built ?? planned.source) : mapId(planned.source);
+    return { source, predicate: planned.predicate, target: mapId(planned.target) };
+  };
   const matchInfoFor = (planned: PlannedRelationshipChange) => {
     const probable = probableEndpoints(planned);
     return probable.length > 0
@@ -2799,7 +2988,11 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const unresolved: PlannedRelationshipChange[] = [];
   const changedRelKeys = built.changedRelationships ? new Set(built.changedRelationships.map((r) => relKey(r))) : undefined;
   let alreadyInBaseRelationships = 0;
+  for (const link of renames.flatMap((r) => r.links)) {
+    if (!link.compared) for (const r of [link, beforeRename(link), { ...link, source: mapId(link.source), target: mapId(link.target) }]) claimedRels.add(relKey(r));
+  }
   for (const planned of plan.relationships) {
+    if (foldedLinks.has(`${planned.op} ${relKey(planned)}`)) continue;
     const mapped = mapRel(planned);
     const found = builtRels.get(relKey(mapped));
     if (!found || claimedRels.has(relKey(found))) {
@@ -2919,7 +3112,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     // Near matches that may predate the change: listed, not claimed.
     const candidates = built.changedRelationships ? [] : built.relationships.filter(isAlternative).map(strip);
     const absent = [planned.source, planned.target].filter(
-      (id) => missingEndpoints.has(id) || (!elementMap.has(id) && !builtById.has(id))
+      (id) => missingEndpoints.has(id) || (!elementMap.has(id) && !builtById.has(mapId(id)))
     );
     // An end that names no source file can't be placed by extraction's code, so a link to it can't be
     // found there either (#1253): said, with the fix, when the cause may be that. Software the project runs
@@ -3002,9 +3195,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
 
   report.summary.elements = {
     ...countCategories(plan.elements.length, report.elements),
+    ...(renames.length ? { renamed: renames.length } : {}),
     ...(report.elements.deletionsToCheck?.length ? { suggestedToCheck: report.elements.deletionsToCheck.length } : {}),
   };
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
   // Unplanned items carry the calls that add them to the plan, for the agent to send if it agrees.
   const plannedIdOf = new Map([...elementMap].map(([plannedId, pairing]) => [pairing.built, plannedId]));
   /** The id the plan (or the base model) knows a built element by, if it is in either. */
@@ -3210,7 +3404,7 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
       toFile,
     });
   }
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
   return found.size;
 }
 
@@ -3254,8 +3448,8 @@ function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: Cod
  *   whose target is named only inside a closure whose uses the graph doesn't give to the function, and
  *   a link between two data shapes where one names the other as a member type, with the line and the
  *   files;
- * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
- *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
+ * - a planned `tests` link the build lacks, listed to check, says what the test's text and the code graph
+ *   show, with the files (tests-link-evidence.ts). A link a sketch rename
  *   carried over is a probable match when the built side or the base model holds it under the old id
  *   and the renamed case still refers to the target.
  * A link the code shows nothing of is left as it was. The summary and counts are worked out again.
@@ -3265,7 +3459,7 @@ export async function applyLinkEvidence(
   plan: Plan,
   built: BuiltSide,
   root: string,
-  options: { callPaths?: CallPathFinder; baseRelationships?: () => Promise<BuiltRelationship[]> } = {}
+  options: { callPaths?: CallPathFinder; symbolLines?: SymbolLinesFinder; baseRelationships?: () => Promise<BuiltRelationship[]> } = {}
 ): Promise<void> {
   /** A reading that fails is said once, and the links it would have settled stay listed as they were. */
   const attempt = async <T>(what: string, run: () => Promise<T>, otherwise: T): Promise<T> => {
@@ -3329,56 +3523,33 @@ export async function applyLinkEvidence(
       (r) => r.op === "delete" && r.predicate === "tests" && r.target === link.target && deletedSketches.has(r.source) && symbolOf(r.source)?.file === file
     )?.source;
   const carried = new Set<MissingRelationship>();
-  for (const { entry, test, target } of tests) {
-    if (!test) continue;
-    const reading = reader.testCase(test, target);
-    if (!reading) continue;
-    const old = carriedFrom(entry.planned, test.file);
+  const placed = (symbols: CodeRef[]) => attempt("The code graph was not asked which symbols it has", () => placedSymbols(options.symbolLines, symbols), null);
+  const evidence = await readTestsLinks(
+    tests.map(({ entry, test, target }) => ({ test, target, targetId: entry.planned.target })),
+    reader,
+    { ...(find ? { find: (pairs) => attempt<Array<string[] | null> | null>("The code graph was not asked for the calls behind tests links", () => find(pairs), null) } : {}), placed }
+  );
+  for (const [i, { entry, test, target }] of tests.entries()) {
+    const { reading, path: steps, says, certain } = evidence[i];
+    const old = test && carriedFrom(entry.planned, test.file);
     const rename = old ? ` The rename of ${old} carried this link over.` : "";
-    if (!reading.found) {
-      entry.reason += `.${rename} ${test.file} has no test case titled "${test.symbol}" (renamed, removed or titled at run time): read the file`;
+    const isOld = (r: BuiltRelationship) => r.predicate === "tests" && r.source === builtId(old!) && r.target === builtId(entry.planned.target);
+    // A case found only by a title pattern is not shown to be the one the link is about.
+    const held = old && certain ? (built.relationships.find(isOld) ?? (await baseRelationships()).find(isOld)) : undefined;
+    if (held) {
+      carried.add(entry);
+      matches.push({
+        planned: entry.planned,
+        built: strip(held),
+        op: "add",
+        match: "probable",
+        reason: `carried over by the rename of ${old}: the link is held under that id, and the renamed test case still refers to ${target!.symbol}: confirm it in ${test!.file}`,
+      });
       continue;
     }
-    const unsure = reading.exact ? "" : " (the title only matches as a pattern: check which case is meant)";
-    if (reading.refersAt !== null) {
-      const at = `${target!.symbol} (${test.file}:${reading.refersAt})`;
-      const isOld = (r: BuiltRelationship) => r.predicate === "tests" && r.source === builtId(old!) && r.target === builtId(entry.planned.target);
-      // A case found only by a title pattern is not shown to be the one the link is about.
-      const held = old && reading.exact ? (built.relationships.find(isOld) ?? (await baseRelationships()).find(isOld)) : undefined;
-      if (held) {
-        carried.add(entry);
-        matches.push({
-          planned: entry.planned,
-          built: strip(held),
-          op: "add",
-          match: "probable",
-          reason: `carried over by the rename of ${old}: the link is held under that id, and the renamed test case still refers to ${at}; confirm it in the test`,
-        });
-      } else entry.reason += `.${rename} The test case refers to ${at}${unsure}: read the test to confirm the link`;
-      continue;
-    }
-    // A call to what a factory returns: the graph shows the call to the factory only.
-    let why: string | undefined;
-    let factory = target ? reading.factories.find((f) => f.refersToTarget) : undefined;
-    if (factory) why = `${factory.name} refers to ${target!.symbol}`;
-    else if (target && find && reading.factories.length) {
-      const asked = reading.factories.map((f) => ({ from: { file: f.file, symbol: f.name }, to: target }));
-      const paths = await attempt("The code graph was not asked for the calls behind a test's factory", () => find(asked), []);
-      const at = paths.findIndex((path) => path && path.length > 1);
-      if (at >= 0) {
-        factory = reading.factories[at];
-        why = `calls join ${factory.name} to it: ${paths[at]!.join(" -> ")}`;
-      }
-    }
-    if (!factory && target) {
-      factory = reading.factories.find((f) => f.file === target.file);
-      if (factory) why = `${factory.name} is declared in ${target.file}, where ${target.symbol} is`;
-    }
-    if (factory) {
-      entry.reason += `.${rename} The test calls what ${factory.name} returns (${test.file}:${factory.line}), which the code graph does not follow, and ${why}${unsure}: read the test for the call`;
-    } else if (old) {
-      entry.reason += `.${rename} The renamed case's text shows no reference to ${target?.symbol ?? entry.planned.target}: read it in ${test.file}`;
-    }
+    entry.reading = reading;
+    if (steps) entry.path = steps;
+    entry.reason += `.${rename} ${says}`;
   }
 
   if (unnamed.size === 0 && carried.size === 0) return;
@@ -3386,7 +3557,66 @@ export async function applyLinkEvidence(
   report.relationships.matched.push(...matches);
   report.relationships.missing = report.relationships.missing.filter((m) => !unnamed.has(m));
   if (carried.size) report.relationships.testsToCheck = report.relationships.testsToCheck!.filter((m) => !carried.has(m));
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+}
+
+/** Which of these symbols the code graph has, as `file#symbol`, or null when it can't say. */
+async function placedSymbols(symbolLines: SymbolLinesFinder | undefined, symbols: CodeRef[]): Promise<ReadonlySet<string> | null> {
+  const lines = await symbolLines?.([...new Set(symbols.map((s) => s.file))]);
+  return lines ? new Set(symbols.filter((s) => symbolsNamed(lines.get(s.file) ?? [], s.symbol).length > 0).map((s) => `${s.file}#${s.symbol}`)) : null;
+}
+
+/** Notes, on each rename, the code the old id named and the new one doesn't that its files still have (#2742). */
+export function readCodeLeftByRenames(report: VerifyReport, plan: Plan, textOf: (file: string) => string | null): void {
+  const locationsOf = (op: "add" | "delete", id: string) => elementLocations(plan.elements.find((e) => e.op === op && e.id === id));
+  for (const rename of report.renames ?? []) {
+    const renamed = locationsOf("add", rename.to);
+    const now = new Set(renamed.map((l) => `${l.file}#${l.symbol ?? ""}`));
+    const left = locationsOf("delete", rename.from).flatMap(({ file, symbol }) => {
+      const text = symbol && !now.has(`${file}#${symbol}`) ? textOf(file) : null;
+      return text && stillHolds(file, text, symbol!, renamed.flatMap((l) => (l.file === file && l.symbol ? [l.symbol] : []))) ? [`${file}#${symbol}`] : [];
+    });
+    if (left.length) rename.stillInCode = left;
+  }
+}
+
+/** Whether a test file has the case or suite a sketch names: by its titles where they can be read, else by the text. */
+export function holdsTestCase(root: string, file: string, title: string): boolean {
+  const text = JS_SOURCE.test(file) ? textUnder(root, file) : null;
+  return text === null ? fileHoldsSymbol(root, file, title) : testTitleFound(testNamesIn(file, text), title);
+}
+
+/** Whether a file has a test of this title, as written, that none of the new titles names too, or declares this symbol. */
+function stillHolds(file: string, text: string, symbol: string, renamedTo: readonly string[]): boolean {
+  const cases = TEST_FILE.test(file) && JS_SOURCE.test(file) ? testNamesIn(file, text).cases.map((name) => ({ name, atRunTime: false })) : [];
+  const titled = casesTitled(cases, symbol);
+  if (titled.length === 0) return fileDeclares(file, text, symbol, "any");
+  const now = new Set(renamedTo.flatMap((title) => casesTitled(cases, title)));
+  return titled.some((c) => !now.has(c));
+}
+
+const COMPOSED_CASE_FOUND =
+  "the sketch's test case is in the file it names; which coverage target composes it is the model's choice, so no code shows this link";
+
+/**
+ * Says, of each planned `composes` link to a test case sketch extraction can't show, whether the sketch's file has the
+ * case it names (#2446). The link stays unverifiable either way, with one reason for all the links it is true of.
+ */
+export function readComposedSketches(report: VerifyReport, plan: Plan, built: BuiltSide, holds: (file: string, symbol: string) => boolean): void {
+  const { symbolOf, typeOf } = linkEnds(report, plan, built);
+  for (const entry of report.relationships.unverifiable) {
+    const { predicate, target } = entry.planned;
+    if (entry.op !== "add" || predicate !== "composes" || typeOf(target) !== "testcasesketch" || entry.reason === REL_ALREADY_IN_BASE_REASON) continue;
+    const at = symbolOf(target);
+    if (!at) {
+      entry.reason = "the sketch names no test case (no source file and symbol), so its test could not be looked for: set them with model_update, then verify again";
+      continue;
+    }
+    entry.files = [at.file];
+    entry.reason = holds(at.file, at.symbol)
+      ? COMPOSED_CASE_FOUND
+      : `${at.file} has no test case of the title the sketch names (renamed, removed or titled at run time): read the file`;
+  }
 }
 
 /**
@@ -3528,6 +3758,8 @@ export async function verifyChangesetInModel(
   let changedBuildHunks: Map<string, LineRanges> | undefined;
   /** Whether git says the range added a file whole (#2613). */
   let addedInRange: BuildFiles["addedInRange"];
+  /** What the range changed, with each file at its base. */
+  let changes: BuildFiles["changes"];
   /** Why the build's files were not all searched, when they were not. */
   let unsearched: string | undefined;
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
@@ -3546,6 +3778,7 @@ export async function verifyChangesetInModel(
     changedBuildFiles = read.changed;
     changedBuildHunks = read.hunks;
     addedInRange = read.addedInRange;
+    changes = read.changes;
     if (read.note) {
       notes.push(read.note);
       unsearched = read.note;
@@ -3579,6 +3812,16 @@ export async function verifyChangesetInModel(
           };
         },
       };
+    }
+  }
+
+  // A record extraction left no trace of still names its range, for what is read from the code itself (#2742, #2419).
+  const range = "changeset" in options.against ? options.against.changeset.scope?.since : undefined;
+  if (!changes && range) {
+    try {
+      changes = await codeChangesSince(model.codebaseRoot, range);
+    } catch (error) {
+      notes.push(`What the range changed could not be read (${error instanceof Error ? error.message : String(error)}), so planned link deletes and test cases without a sketch were not checked against it.`);
     }
   }
 
@@ -3638,10 +3881,12 @@ export async function verifyChangesetInModel(
     ...(dependencyElements.size > 0 ? { dependencyElements } : {}),
   });
   report.extraction = extraction;
+  let graphAnswers = !!options.callPaths;
   if (options.callPaths) {
     try {
       await applyCallPaths(report, plan, built, options.callPaths);
     } catch (error) {
+      graphAnswers = false;
       // Evidence is optional: without the code graph a missing link stays missing, and the report says why.
       notes.push(`Call paths between the ends of missing links were not looked for: ${error instanceof Error ? error.message : String(error)}`);
     }
@@ -3774,6 +4019,29 @@ export async function verifyChangesetInModel(
       );
     }
   }
+  if ("changeset" in options.against && changes) {
+    try {
+      const deleted = new Set(plan.elements.filter((e) => e.op === "delete").map((e) => e.id));
+      const { files, notRead } = await testsWithoutSketch({
+        root: model.codebaseRoot,
+        changes,
+        elements: [...plan.elements.filter((e) => e.op !== "delete"), ...built.elements.filter((e) => !deleted.has(e.id))],
+        notModelled: await testsNotModelled(model.rootPath),
+      });
+      if (files.length > 0) {
+        report.testsWithoutSketch = files;
+        report.notes.push(
+          `${files.length} changed test file(s) hold cases no test case sketch names: ${caseCount(files, "new")} the range added, ${caseCount(files, "older")} older` +
+            `${caseCount(files, "atRunTime") ? `; ${caseCount(files, "atRunTime")} of them titled at run time` : ""} (testsWithoutSketch). Not drift and not missing.`
+        );
+      }
+      if (notRead.length > 0) {
+        report.notes.push(`${notRead.length} changed test file(s) are not JavaScript or TypeScript, so their cases are not listed: read which are new and have no sketch (${firstIds(notRead.map((f) => `${f.file}, ${f.sketches} sketch(es)`))}).`);
+      }
+    } catch (error) {
+      report.notes.push(`The changed test files were not checked for cases without a sketch: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
   if (unindexedFiles.length > 0) {
     extraction.unindexedFiles = unindexedFiles;
     const list = unindexedFiles.length > 10 ? `${unindexedFiles.slice(0, 10).join(", ")} and ${unindexedFiles.length - 10} more` : unindexedFiles.join(", ");
@@ -3817,17 +4085,37 @@ export async function verifyChangesetInModel(
     if (handStaged) report.notes.push(handStaged);
     // An as-built side with no relationship at all has nothing to compare the plan's links between matched
     // elements with: they are unverifiable (after any call path found for them), never missing (#2276, #1759).
-    if ((built.changedRelationships ?? built.relationships).length === 0) moveUncomparedLinks(report, plan);
+    if ((built.changedRelationships ?? built.relationships).length === 0) moveUncomparedLinks(report, plan, built);
     if (report.noBuiltRelationships) {
       report.notes.push(
-        `The as-built changeset has no relationships, so ${report.noBuiltRelationships} planned link(s) between matched elements were not compared with anything: ` +
+        `The as-built changeset has no relationships, so ${report.noBuiltRelationships} planned link(s) between elements the build has were not compared with anything: ` +
           "they are listed as unverifiable (not missing). Read them in the code, or run codebase_extract again with acceptLinks to stage the links it suggests, then verify again."
       );
     }
   }
+  if (changes) {
+    try {
+      const settled = await settleRemovedLinks({
+        report,
+        plan,
+        built,
+        changes,
+        fileText: (file) => textUnder(model.codebaseRoot, file),
+        root: model.codebaseRoot,
+        ...(graphAnswers ? { callPaths: options.callPaths, placed: (symbols: CodeRef[]) => placedSymbols(options.symbolLines, symbols) } : {}),
+        ...(suggested ? { suggested: suggested.links } : {}),
+      });
+      if (settled) report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+    } catch (error) {
+      report.notes.push(`The code behind planned link deletes was not read: ${error instanceof Error ? error.message : String(error)}`);
+    }
+  }
+  readComposedSketches(report, plan, built, (file, symbol) => holdsTestCase(model.codebaseRoot, file, symbol));
+  readCodeLeftByRenames(report, plan, (file) => textUnder(model.codebaseRoot, file));
   try {
     await applyLinkEvidence(report, plan, built, model.codebaseRoot, {
       callPaths: options.callPaths,
+      symbolLines: options.symbolLines,
       baseRelationships: async () => (await builtFromBase(model)).relationships,
     });
   } catch (error) {
@@ -4109,6 +4397,17 @@ async function extractionRule(
 
 /** The description codebase_extract gives the changesets it creates. */
 const EXTRACTION_MARKER = /Staged by codebase_extract/;
+
+/** A file's text under the codebase root, or null. */
+function textUnder(root: string, file: string): string | null {
+  const abs = path.resolve(root, file);
+  if (path.relative(root, abs).startsWith("..")) return null;
+  try {
+    return readFileSync(abs, "utf8");
+  } catch {
+    return null;
+  }
+}
 
 /**
  * Whether the file under the codebase root holds the symbol: its name (the last segment) as text, or,
@@ -4718,6 +5017,12 @@ export function fromGraphElement(element: GraphElement): VerifyElement {
   };
 }
 
+/** The `created_at` of a staged record's metadata. */
+function createdAtOf(record: Record<string, unknown> | undefined): string | undefined {
+  const at = (record?.metadata as { created_at?: unknown } | undefined)?.created_at;
+  return typeof at === "string" && at ? at : undefined;
+}
+
 function toVerifyElement(record: Record<string, unknown>, layerName: string, id: string): VerifyElement {
   const str = (value: unknown): string | undefined =>
     typeof value === "string" && value.length > 0 ? value : undefined;
@@ -4733,6 +5038,7 @@ function toVerifyElement(record: Record<string, unknown>, layerName: string, id:
         ? (record.attributes as Record<string, unknown>)
         : {},
     ...(stagedSourceReference(record) ? { sourceReference: stagedSourceReference(record) } : {}),
+    ...(createdAtOf(record) ? { createdAt: createdAtOf(record) } : {}),
   };
 }
 
