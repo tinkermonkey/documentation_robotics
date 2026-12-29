@@ -342,12 +342,12 @@ product.milestone.n-0-25-0-every-change-lands-intact:
   layer_id: product
   name: 0.25.0 — Every change lands intact
   attributes:
-    status: proposed
-    documentation: "CLI 0.25.0: a plan stages, lands and is checked without losing or inventing anything, from the first staged edit to the landing on main. Criteria still to be set."
+    status: completed
+    documentation: "CLI 0.25.0: a plan stages, lands and is checked without losing or inventing anything, from the first staged edit to the landing on main. Criteria: a staged edit reads back as written, with one entry per element, one revision in every tool and a warning when an id no longer follows its name; a plan lands whole, in part, after its slices or beside a relayout on main, and its landing record reaches main; adopted source references keep every location that still resolves and flag the ones that don't; tools write only to the session's checkout, and only what the call asked for; extraction over a range accounts for every changed file and flags every element the range changed; verify says which drift is the branch's own, and never calls unchecked code in step or absent; CLI 0.25.0 is published from the package its release gate tested. Reached on 2026-12-29, with all seven criteria met."
   metadata:
     created_at: 2026-12-22T15:31:39.033Z
-    updated_at: 2026-12-22T15:31:39.033Z
-    version: 1
+    updated_at: 2026-12-29T20:24:40.100Z
+    version: 2
 product.milestone.one-dr-process-per-user:
   id: ff343b9f-920e-484e-9989-79e4db290437
   path: product.milestone.one-dr-process-per-user

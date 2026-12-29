@@ -1,0 +1,15 @@
+id: changeset-1798575380192-cuxkbdnim
+name: n-0-25-0-milestone-completed
+description: |-
+  CLI 0.25.0 is published to npm from `06bf76dea`, but the model still says the milestone is only proposed and its criteria are not set.
+
+  **In scope:** `product.milestone.n-0-25-0-every-change-lands-intact`: status to `completed`, and its text rewritten as what the milestone is and then its criteria, as `product.milestone.n-0-24-0-one-tool-contract` has.
+
+  **Done when:** the model describes the released milestone and validates with no errors. No code, version or changelog change.
+created: 2026-12-29T20:16:20.265Z
+modified: 2026-12-29T20:24:40.141Z
+status: committed
+baseSnapshot: v2:sha256:89cf46dd18dd7b1d23d4501e1ef1350e3bc330d186451b1d44972514299fa6fa
+origin:
+  kind: plan
+purpose: plan
