@@ -61,7 +61,7 @@ Edits keep what they don't change.
 
 ### Fixed
 
-- **`changeset_verify` no longer counts a link it can't look for as missing (#2722, #2734):** a link to software the project runs with no source reference (`technology.systemsoftware.git serves <component>`), a link whose target is named only in a function an object's property holds (what a returned object's method calls), a `realizes` or `serves` link made by a nested handler's call, and a `references` between two data shapes where one names the other as a member type all read as missing. They are listed under `unverifiable`, with the reason and the files. A link the code really lacks still reads as missing.
+- **`changeset_verify` no longer counts a link it can't look for as missing (#2722, #2734):** against a built side from extraction, a link to software the project runs with no source reference (`technology.systemsoftware.git serves <component>`); a link whose target is named only in a function an object's property holds (what a returned object's method calls), a `realizes` or `serves` link made by a nested handler's call, and a `references` between two data shapes where one names the other as a member type all read as missing. They are listed under `unverifiable`, with the reason and the files. A link the code really lacks still reads as missing.
 
 - **`dr changeset verify` gives the same evidence as `changeset_verify` (#2735):** it read no code graph, so it had no `callPathsToCheck` and could not place changed-file leads by their symbols' lines. Both now verify through one path. The command's text report also prints the lists it left out: links and deletions extraction suggested and nobody decided, and links with a call path between their ends.
 

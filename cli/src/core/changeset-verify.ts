@@ -2977,7 +2977,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         reason:
           `${software.join(" and ")} ${software.length > 1 ? "are" : "is"} software the project runs, with no source reference, ` +
           `so the code can't be searched for this link: ${files.length ? `read ${files.join(", ")}` : "read the code, configuration or deployment"} to confirm it.` +
-          (candidates.length > 0 ? " A relationship between the same elements exists, but it may predate the change." : "") +
+          (candidates.length > 0 ? ` ${NEAR_MATCH}` : "") +
           sourceHint,
         ...(files.length ? { files } : {}),
         ...(candidates.length > 0 ? { candidates } : {}),
@@ -3214,6 +3214,9 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   return found.size;
 }
 
+/** Said where the built side holds another link between the same two elements. */
+const NEAR_MATCH = "A relationship between the same elements exists, but it may predate the change.";
+
 /** The relationships a use inside a closure could show: what a call, a reference or a render in code becomes. */
 const CLOSURE_PREDICATES = new Set(["accesses", "composes", "depends-on", "flows-to", "realizes", "serves", "triggers", "uses"]);
 /**
@@ -3231,7 +3234,7 @@ function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: Cod
       const [user, used] = end === "source" ? [from, to] : [to, from];
       const use = reader.unnamedUse(user, used);
       if (use?.closure) {
-        return `${user.symbol} names ${used.symbol} only inside ${use.closure} (${user.file}:${use.line}), and the code graph gives that use to ${use.closure}`;
+        return `${user.symbol} names ${used.symbol} only inside ${use.closure} (${user.file}:${use.line}), and the code graph doesn't give that use to ${user.symbol}`;
       }
       // Holding a value of a class or type is not shown to be a dependency the graph missed: only an access is that.
       if (use && predicate === "accesses") {
@@ -3248,8 +3251,9 @@ function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: Cod
  * could have shown counts as missing (#2707, #2713, #2729, #2734):
  * - an `accesses` link whose function holds the data shape without ever naming it (an object literal,
  *   an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show
- *   whose target is named only inside a closure the graph gives the use to, and a link between two data
- *   shapes where one names the other as a member type, with the line and the files;
+ *   whose target is named only inside a closure whose uses the graph doesn't give to the function, and
+ *   a link between two data shapes where one names the other as a member type, with the line and the
+ *   files;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
  *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
  *   carried over is a probable match when the built side or the base model holds it under the old id
@@ -3308,7 +3312,14 @@ export async function applyLinkEvidence(
     if (!why) continue;
     unnamed.add(entry);
     const files = [...new Set([from.file, to.file])];
-    listed.push({ planned: entry.planned, op: "add", reason: `${why}: read ${files.join(" and ")} to confirm it`, files });
+    const reason = `${why}: read ${files.join(" and ")} to confirm it`;
+    listed.push({
+      planned: entry.planned,
+      op: "add",
+      reason: entry.candidates ? `${reason}. ${NEAR_MATCH}` : reason,
+      files,
+      ...(entry.candidates ? { candidates: entry.candidates } : {}),
+    });
   }
 
   // The sketches the plan renames: their links are deleted, and added again from the new sketch.

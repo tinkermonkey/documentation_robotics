@@ -245,16 +245,31 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     /** A declaration whose function or value is its initializer: a variable, an object's property, a class field. */
     const holdsItsValue = (node: TS.Node): node is TS.VariableDeclaration | TS.PropertyAssignment | TS.PropertyDeclaration =>
       ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node);
+    /** Whether a function between `node` and `code`, `code` itself included, is written around it. */
+    const inFunction = (node: TS.Node): boolean => {
+      for (let up = node.parent; up; up = up.parent) {
+        if (ts.isFunctionLike(up)) return true;
+        if (up === code) return false;
+      }
+      return false;
+    };
     /**
-     * The name the graph knows a function inside `code` by: it gets the uses written in it. An arrow held by no
-     * variable or property (a callback, `return () => ...`) has no name, and nor has a function expression with no
-     * name of its own, held or not: the graph gives their uses to the enclosing code.
+     * The name a function inside `code` is known by when the graph doesn't give the uses written in it to `code`.
+     * A named function has its own, and so has an arrow a variable or property holds. An arrow no name holds
+     * (a callback, `return () => ...`) gives its uses to the code around it, and so does an unnamed function
+     * expression inside a function; one held outside any function gives them to the module.
      */
+    const ownName = (node: TS.Node): string | null => {
+      if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
+      if (ts.isFunctionExpression(node) && node.name) return node.name.text;
+      if (!(ts.isArrowFunction(node) || ts.isFunctionExpression(node)) || !holdsItsValue(node.parent)) return null;
+      return ts.isFunctionExpression(node) && inFunction(node) ? null : nameOf(node.parent);
+    };
     const closureName = (node: TS.Node): string | null => {
       if (node === code || (holdsItsValue(code) && node === code.initializer)) return null;
-      if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
-      if (ts.isFunctionExpression(node)) return node.name?.text ?? null;
-      return ts.isArrowFunction(node) && holdsItsValue(node.parent) ? nameOf(node.parent) : null;
+      const name = ownName(node);
+      // A function by the code's own name (`const Button = memo(function Button() {})`) is the code to the graph.
+      return name === nameOf(code) ? null : name;
     };
     const visit = (node: TS.Node, closure: string | null): void => {
       // `typeof target` names a function as a type, and calls nothing.
@@ -284,16 +299,24 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const find = (node: TS.Node, member: TS.Node): UnnamedUse | null => {
       // `extends` is inheritance, not a member.
       if (ts.isHeritageClause(node)) return null;
-      const within = ts.isTypeElement(node) || ts.isClassElement(node) || ts.isParameter(node) ? node : member;
+      const within = ts.isTypeElement(node) ? node : member;
       if (ts.isIdentifier(node) && symbolAt(reached.checker, node) === reached.wanted) {
         return { line: lineOf(node), expression: shown(within) };
       }
       return ts.forEachChild(node, (child) => find(child, within) ?? undefined) ?? null;
     };
-    /** A class's members with a type of their own: its fields and the constructor's parameter properties, never a body. */
+    /**
+     * What a class's members say they are: its fields (by their type, or what they are constructed as), its index
+     * signatures and the constructor's parameter properties. Never a body.
+     */
     const fieldsOf = (node: TS.ClassDeclaration) =>
-      node.members.flatMap((m): Array<[TS.TypeNode, TS.Node]> => {
-        if (ts.isPropertyDeclaration(m)) return m.type ? [[m.type, m]] : [];
+      node.members.flatMap((m): Array<[TS.Node, TS.Node]> => {
+        if (ts.isPropertyDeclaration(m)) {
+          if (m.type) return [[m.type, m]];
+          const made = m.initializer && ts.isNewExpression(m.initializer) ? m.initializer : null;
+          return made ? [made.expression, ...(made.typeArguments ?? [])].map((part): [TS.Node, TS.Node] => [part, m]) : [];
+        }
+        if (ts.isIndexSignatureDeclaration(m)) return [[m.type, m]];
         if (!ts.isConstructorDeclaration(m)) return [];
         return m.parameters.flatMap((p): Array<[TS.TypeNode, TS.Node]> => (p.type && ts.getModifiers(p)?.length ? [[p.type, p]] : []));
       });
@@ -307,6 +330,8 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         : ts.isInterfaceDeclaration(node)
           ? node.members.map((m): [TS.Node, TS.Node] => [m, m])
           : [[node.type, node]];
+      // A type parameter's constraint or default names a shape too, and the graph shows that no better.
+      roots.push(...(node.typeParameters ?? []).map((p): [TS.Node, TS.Node] => [p, p]));
       for (const [root, member] of roots) {
         const use = find(root, member);
         if (use) return use;

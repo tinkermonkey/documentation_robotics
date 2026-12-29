@@ -1440,8 +1440,9 @@ writes itself proves little: a copy of the plan matches by definition.
   with the files to read:
   - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an
     inferred result), with the line (#2707);
-  - a link whose target is named only inside a closure the graph gives the use to (a named nested function,
-    or an arrow a variable or an object's property holds), with the line (#2734). `serves` runs from the
+  - a link whose target is named only inside a closure whose uses the graph doesn't give to the function (a
+    named nested function, an arrow a variable or an object's property holds, or an unnamed function
+    expression held outside any function), with the line (#2734). `serves` runs from the
     called end, so the caller is the target; `realizes` is read in both directions;
   - a link between two data shapes where one names the other as a member type (an interface or type alias
     member, a class field or constructor parameter property), with the line: the graph records no edge from
