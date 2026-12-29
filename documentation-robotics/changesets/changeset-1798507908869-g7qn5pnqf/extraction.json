@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798507908869-g7qn5pnqf",
+  "changesetName": "asbuilt-2767-moved-and-deleted",
+  "gitHead": "04ee615a0606eea78a609bc607770049a6fa6d94",
+  "since": "origin/main",
+  "base": "499cc0bf64cf35d61844b917b6c1db57f063a682",
+  "layers": null,
+  "writtenAt": "2026-12-29T01:35:17.474Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.declared-now-in",
+      "file": "cli/src/analyzers/moved-symbols.ts",
+      "symbol": "declaredNowIn",
+      "name": "declaredNowIn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.moved-symbols-declares-symbol",
+      "file": "cli/src/analyzers/moved-symbols.ts",
+      "symbol": "declaresSymbol",
+      "name": "moved-symbols declaresSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.links-without-calls",
+      "file": "cli/src/analyzers/removed-calls.ts",
+      "symbol": "linksWithoutCalls",
+      "name": "linksWithoutCalls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.links-to-check",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "linksToCheck",
+      "name": "linksToCheck",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mark-planned",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "markPlanned",
+      "name": "markPlanned",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.planned-deletes-not-listed",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "plannedDeletesNotListed",
+      "name": "plannedDeletesNotListed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.planned-side",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "plannedSide",
+      "name": "plannedSide",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.why-not-suggested",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "whyNotSuggested",
+      "name": "whyNotSuggested",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.declared-now-input",
+      "file": "cli/src/analyzers/moved-symbols.ts",
+      "symbol": "DeclaredNowInput",
+      "name": "DeclaredNowInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.body",
+      "file": "cli/src/analyzers/removed-calls.ts",
+      "symbol": "Body",
+      "name": "Body",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.links-without-calls-input",
+      "file": "cli/src/analyzers/removed-calls.ts",
+      "symbol": "LinksWithoutCallsInput",
+      "name": "LinksWithoutCallsInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-without-call",
+      "file": "cli/src/analyzers/removed-calls.ts",
+      "symbol": "LinkWithoutCall",
+      "name": "LinkWithoutCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-check-input",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "LinkCheckInput",
+      "name": "LinkCheckInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.planned-side",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "PlannedSide",
+      "name": "PlannedSide",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.suggestion-context",
+      "file": "cli/src/mcp/tools/codebase-extract-deletes.ts",
+      "symbol": "SuggestionContext",
+      "name": "SuggestionContext",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went",
+      "name": "a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}",
+      "name": "a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there",
+      "name": "a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it",
+      "name": "a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it",
+      "name": "an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce",
+      "file": "cli/tests/unit/analyzers/moved-and-deleted-code.test.ts",
+      "symbol": "an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it",
+      "name": "an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper",
+      "name": "a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not",
+      "name": "a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now",
+      "name": "a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is not listed when no call supported it at the base",
+      "name": "a link whose call the range removed (#2712) > is not listed when no call supported it at the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook",
+      "name": "a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name",
+      "name": "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-language-it-cant-parse-by-the-declarations-d1a8d13c",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > reads a language it can't parse by the declaration's indented lines",
+      "name": "a link whose call the range removed (#2712) > reads a language it can't parse by the declaration's indented lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > reads a test case by its title",
+      "name": "a link whose call the range removed (#2712) > reads a test case by its title",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > reads the call whichever way the link points",
+      "name": "a link whose call the range removed (#2712) > reads the call whichever way the link points",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44",
+      "file": "cli/tests/unit/analyzers/removed-calls.test.ts",
+      "symbol": "a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show",
+      "name": "a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef",
+      "file": "cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts",
+      "symbol": "a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element",
+      "name": "a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5",
+      "file": "cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts",
+      "symbol": "a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone",
+      "name": "a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19",
+      "file": "cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts",
+      "symbol": "a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested",
+      "name": "a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-confirm",
+      "file": "cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts",
+      "symbol": "a since run over moved and deleted code > stages the card as its own element with confirm",
+      "name": "a since run over moved and deleted code > stages the card as its own element with confirm",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.plan-elements::accesses::application.dataobject.extraction-coverage",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-confirm::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}
