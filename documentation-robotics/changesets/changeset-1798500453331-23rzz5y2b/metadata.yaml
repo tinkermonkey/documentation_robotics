@@ -2,7 +2,8 @@ id: changeset-1798500453331-23rzz5y2b
 name: as-built-2732
 description: "As-built record of the #2732 fix: one merge for the landing and the changeset's view."
 created: 2026-12-28T23:27:33.420Z
-status: staged
+modified: 2026-12-29T02:38:09.482Z
+status: recorded
 baseSnapshot: v2:sha256:f530811da0429ced89ee1c5b1cb642c121ed16f8402d15e365831ed8a613c3c9
 origin:
   kind: extract
@@ -10,4 +11,4 @@ purpose: verification
 verifies: changeset-1798499677042-77h6e9ysq
 scope:
   since: origin/main
-  codeCommit: 7bf42414907f519305ac2d490ea332b8f3c3afd3
+  codeCommit: 3a22fd7d4f1555d240cf3fcb4caa6a645e85f9e7

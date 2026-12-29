@@ -1262,6 +1262,42 @@ testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empt
     created_at: 2026-12-28T22:47:30.504Z
     updated_at: 2026-12-28T22:47:30.504Z
     version: 1
+testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39:
+  id: 6d92e1b2-a0ab-42db-a8cb-201b8ecd560d
+  path: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset an older version staged (#2732) > lands as it did, keeping the base's value where the plan holds the one it first found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a changeset an older version staged (#2732) > lands as it did, keeping the base's value where the plan holds the one it first found
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it:
+  id: 0aeec9e7-31f9-494f-bd0e-0d1035aacf03
+  path: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset an older version staged (#2732) > lands whole when it records no before, as the view shows it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a changeset an older version staged (#2732) > lands whole when it records no before, as the view shows it
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
 testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list:
   id: e0f2dce7-59e9-42f7-b9f9-2b1a27d22bfa
   path: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list
@@ -1513,6 +1549,24 @@ testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart
   metadata:
     created_at: 2026-12-29T00:12:22.858Z
     updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
+testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da:
+  id: 5e5fcba2-acd9-4621-9faf-3d5cd3ef675b
+  path: testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset that depends on another (#2732) > reads what the one it depends on stages as the base its landing will meet
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a changeset that depends on another (#2732) > reads what the one it depends on stages as the base its landing will meet
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
     version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
@@ -1827,6 +1881,42 @@ testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-is-fla
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
     updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1:
+  id: c665c109-69ce-4484-8537-b643090623be
+  path: testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a field the plan never changed (#2732) > is named in the preview and the landing, with the value kept, the plan's and how to land that one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a field the plan never changed (#2732) > is named in the preview and the landing, with the value kept, the plan's and how to land that one
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-bases-newer-value-also-after-the-plan-3b1108c8:
+  id: 9bcee230-b4e5-42ae-9ee8-400173f1144f
+  path: testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-bases-newer-value-also-after-the-plan-3b1108c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a field the plan never changed (#2732) > shows and lands the base's newer value, also after the plan writes another field and the base moves again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a field the plan never changed (#2732) > shows and lands the base's newer value, also after the plan writes another field and the base moves again
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
     version: 1
 testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd:
   id: 20b58027-c36b-4659-b6cf-eeacfe8ebcc1
@@ -5211,6 +5301,24 @@ testing.testcasesketch.a-staged-relationship-that-names-an-end-by-an-id-only-the
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against:
+  id: 9f88f1ea-f05f-4040-be4f-5bc42b3bf412
+  path: testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a staged update whose before is not an element (#2732) > lands, since it has nothing to merge against
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: a staged update whose before is not an element (#2732) > lands, since it has nothing to merge against
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587:
   id: 52a6d706-d90f-4c33-9844-da0dc3bd28bf
   path: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
@@ -8057,6 +8165,42 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254:
+  id: f404338d-75b8-44fd-8ead-f216eeab496b
+  path: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element the plan adds and updates (#2732) > lands an update of an element the plan deletes and adds again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element the plan adds and updates (#2732) > lands an update of an element the plan deletes and adds again
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9:
+  id: 79828256-8093-493e-acf1-a459236958ef
+  path: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element the plan adds and updates (#2732) > shows the base's element when the base gained it first, since the landing skips the add
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element the plan adds and updates (#2732) > shows the base's element when the base gained it first, since the landing skips the add
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged:
   id: fe966c67-2c0b-45fb-8a4d-70fb317bee95
   path: testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged
@@ -8904,6 +9048,24 @@ testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
     updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5:
+  id: 59003766-e4a7-46a7-a0e1-aae5e2a7d0a3
+  path: testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an update staged by another tool than model_update (#2732) > lands a value set back over the plan's own, with the base at ${base}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an update staged by another tool than model_update (#2732) > lands a value set back over the plan's own, with the base at ${base}
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
     version: 1
 testing.testcasesketch.an-upgrade-that-drops-relationships-writes-one-staged-record-naming-each-one-what-retired-it-and-64448c0f:
   id: 5959806e-6a86-4fb0-8a00-38776a884d8c
@@ -23598,6 +23760,24 @@ testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-
   metadata:
     created_at: 2026-12-21T16:02:12.235Z
     updated_at: 2026-12-21T16:02:12.235Z
+    version: 1
+testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb:
+  id: a4109e49-e37a-4fe8-9cc4-5b7556d89302
+  path: testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract: a base edit after the changeset first updated the element (#2732) > stages the code's value over the base's once, and finds nothing left to update on the next run"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract.test.ts
+        symbol: "codebase_extract: a base edit after the changeset first updated the element (#2732) > stages the code's value over the base's once, and finds nothing left to update on the next run"
+  metadata:
+    created_at: 2026-12-29T01:23:16.992Z
+    updated_at: 2026-12-29T01:23:16.992Z
     version: 1
 testing.testcasesketch.codebase-extract-a-card-item-names-its-element-2534-2628-2417-adds-the-cards-code-to-an-element-the-7bfadba9:
   id: a7427581-e237-4122-a0ba-047aa875b6f1
@@ -50752,6 +50932,78 @@ testing.testcasesketch.fold-helper-cards-1910-uses-the-owner-the-plan-named-for-
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.fold-update-keeps-what-the-update-only-saw-out-of-the-plans-change:
+  id: a7d596c5-bd91-4e7d-8cbc-6856acdbd6cc
+  path: testing.testcasesketch.fold-update-keeps-what-the-update-only-saw-out-of-the-plans-change
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: foldUpdate > keeps what the update only saw out of the plan's change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: foldUpdate > keeps what the update only saw out of the plan's change
+  metadata:
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
+    version: 1
+testing.testcasesketch.fold-update-leaves-a-field-the-plan-itself-changed-and-sets-back-as-untouched:
+  id: 7f3757c9-0a9e-4361-b712-6c4e77ac306f
+  path: testing.testcasesketch.fold-update-leaves-a-field-the-plan-itself-changed-and-sets-back-as-untouched
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: foldUpdate > leaves a field the plan itself changed and sets back as untouched
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: foldUpdate > leaves a field the plan itself changed and sets back as untouched
+  metadata:
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
+    version: 1
+testing.testcasesketch.fold-update-reads-a-field-set-back-to-the-value-first-found-over-a-newer-one-as-changed-from-the-eb41be7c:
+  id: 008d222d-ae93-4f13-981b-e5485debca61
+  path: testing.testcasesketch.fold-update-reads-a-field-set-back-to-the-value-first-found-over-a-newer-one-as-changed-from-the-eb41be7c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: foldUpdate > reads a field set back to the value first found, over a newer one, as changed from the newer one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: foldUpdate > reads a field set back to the value first found, over a newer one, as changed from the newer one
+  metadata:
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
+    version: 1
+testing.testcasesketch.fold-update-removes-a-cleared-attribute-and-nothing-else:
+  id: dd225e2f-4939-453e-9039-ea6095fb9a9d
+  path: testing.testcasesketch.fold-update-removes-a-cleared-attribute-and-nothing-else
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: foldUpdate > removes a cleared attribute and nothing else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: foldUpdate > removes a cleared attribute and nothing else
+  metadata:
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
+    version: 1
 testing.testcasesketch.folded-for-reading-folds-in-a-since-run-and-says-so:
   id: abae770b-7f2c-4fde-981f-1796231b05ad
   path: testing.testcasesketch.folded-for-reading-folds-in-a-since-run-and-says-so
@@ -55095,6 +55347,24 @@ testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edite
   metadata:
     created_at: 2026-12-14T22:42:37.993Z
     updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020:
+  id: 72a539e8-e27d-487f-896b-1f7074067c7c
+  path: testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landingMerges > says a field lands from the plan when a later stacked update changes it over the base's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: landingMerges > says a field lands from the plan when a later stacked update changes it over the base's
+  metadata:
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
     version: 1
 testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit:
   id: 069631f2-3a34-4880-9dd6-39182914068f
@@ -59961,41 +60231,41 @@ testing.testcasesketch.merge-run-lists-keeps-this-passs-items-and-the-earlier-ru
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
     version: 1
-testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field:
-  id: 3a50861d-a527-4c43-910e-1685012f5c7c
-  path: testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field
+testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses:
+  id: 6e185940-4090-4f58-84fe-b9b42930b7a8
+  path: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: mergeStagedUpdate > gives no data on a conflict, naming the field
+  name: mergeStagedUpdate > has the plan's value for a field in conflict, which the landing refuses
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/landing-merge.test.ts
-        symbol: mergeStagedUpdate > gives no data on a conflict, naming the field
+        symbol: mergeStagedUpdate > has the plan's value for a field in conflict, which the landing refuses
   metadata:
-    created_at: 2026-12-14T22:42:37.994Z
-    updated_at: 2026-12-14T22:42:37.994Z
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
     version: 1
-testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before:
-  id: 1315931d-2f59-4fbb-b28d-94a3477d7a60
-  path: testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before
+testing.testcasesketch.merge-staged-update-lands-an-update-that-records-no-before-whole:
+  id: 0da61487-e1f4-4e4b-9d7c-e84099df0b36
+  path: testing.testcasesketch.merge-staged-update-lands-an-update-that-records-no-before-whole
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before
+  name: mergeStagedUpdate > lands an update that records no before whole
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/landing-merge.test.ts
-        symbol: mergeStagedUpdate > gives no data when nothing was edited, so the snapshot lands whole as before
+        symbol: mergeStagedUpdate > lands an update that records no before whole
   metadata:
-    created_at: 2026-12-14T22:42:37.994Z
-    updated_at: 2026-12-14T22:42:37.994Z
+    created_at: 2026-12-28T23:32:52.908Z
+    updated_at: 2026-12-28T23:32:52.908Z
     version: 1
 testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417:
   id: 02f3c2aa-e973-4f06-b864-06b0f8b3627d
@@ -60014,6 +60284,24 @@ testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-e
   metadata:
     created_at: 2026-12-14T22:42:37.994Z
     updated_at: 2026-12-14T22:42:37.994Z
+    version: 1
+testing.testcasesketch.merge-staged-update-lands-the-snapshot-whole-where-the-base-edited-nothing:
+  id: 4ea03f49-9c89-4662-b4f9-296d94f85cdb
+  path: testing.testcasesketch.merge-staged-update-lands-the-snapshot-whole-where-the-base-edited-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: mergeStagedUpdate > lands the snapshot whole where the base edited nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: mergeStagedUpdate > lands the snapshot whole where the base edited nothing
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
     version: 1
 testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7:
   id: 951acd2e-19bc-402d-b954-ca0742bd576b
@@ -76375,6 +76663,132 @@ testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-su
     created_at: 2026-12-21T16:02:54.879Z
     updated_at: 2026-12-21T16:02:54.879Z
     version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057:
+  id: b992af4b-8496-4823-aabd-4d473a254dff
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > and back keeps what the base changed in between, and lands the plan's own change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > and back keeps what the base changed in between, and lands the plan's own change
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages:
+  id: 1406f2ac-2021-49e4-8296-a146591b01cf
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > compares with what the changeset it depends on stages
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > compares with what the changeset it depends on stages
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41:
+  id: 66789735-4129-4795-817d-c7cffde86cc8
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > is refused when the call itself sends another value for a field the base changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > is refused when the call itself sends another value for a field the base changed
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679:
+  id: 5f81f73b-d7dc-447b-a42f-f1296bc9a3ad
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > is refused when the changeset it depends on changed the same field since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > is refused when the changeset it depends on changed the same field since
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9:
+  id: a1f14cdb-6792-4b32-980c-c8dff5bebc37
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > is refused while a field is in conflict, and works once it is settled
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > is refused while a field is in conflict, and works once it is settled
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b:
+  id: 3b273183-9c87-4271-abe5-9e47e6ab2d3d
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > of an element the changeset it depends on adds moves that element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > of an element the changeset it depends on adds moves that element
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5:
+  id: 3a26212b-2d6c-4523-b023-2d80528d7b0a
+  path: testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming an element the base edited (#2732) > onto a deleted id and back keeps what the base changed in between
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: renaming an element the base edited (#2732) > onto a deleted id and back keeps what the base changed in between
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
 testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order:
   id: 81882a7f-79f9-48c1-9848-baa9743aed2b
   path: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order
@@ -90713,6 +91127,42 @@ testing.testcasesketch.unverifiable-planned-changes-d1-treats-planned-deletions-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622:
+  id: 6205bc9d-33ff-4b4d-bd7a-07cd7bd25335
+  path: testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: updates an older version stacked (#2732) > land the base's newer value for a field a later one only saw, also after an unrelated update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: updates an older version stacked (#2732) > land the base's newer value for a field a later one only saw, also after an unrelated update
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer:
+  id: f8b45d01-288e-4ed7-8a23-89d1b7244ac3
+  path: testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: updates an older version stacked (#2732) > read the same as one element and as part of its layer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: updates an older version stacked (#2732) > read the same as one element and as part of its layer
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 testing.testcasesketch.updates-to-an-element-of-an-obsolete-type-dr-update-with-attributes-only-goes-through-and-warns-a652f3f7:
   id: d07158ec-db7b-401c-a907-e4fef0dc2f5c
   path: testing.testcasesketch.updates-to-an-element-of-an-obsolete-type-dr-update-with-attributes-only-goes-through-and-warns-a652f3f7
@@ -100328,6 +100778,294 @@ testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown:
   metadata:
     created_at: 2026-12-28T22:43:18.635Z
     updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806:
+  id: 44111eb5-bfe1-42be-9b4a-47d0b5f07b0c
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > does the same for an attribute, in a list of updates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > does the same for an attribute, in a list of updates
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-description-cleared-that-the-base-added:
+  id: 3eecd395-7162-4d1d-b74b-861e9ce1aa24
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-description-cleared-that-the-base-added
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands a description cleared that the base added
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands a description cleared that the base added
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-field-set-back-to-the-value-the-plan-184d7cf3:
+  id: 74bbc767-419b-4900-9eb3-4ed7a05e493a
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-field-set-back-to-the-value-the-plan-184d7cf3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands a field set back to the value the plan first found, and never calls it unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands a field set back to the value the plan first found, and never calls it unchanged
+  metadata:
+    created_at: 2026-12-28T23:32:52.909Z
+    updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-source-reference-cleared-that-the-base-144841fb:
+  id: eff4859f-37e0-43b5-be7f-fdef5d56ac38
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-source-reference-cleared-that-the-base-144841fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands a source reference cleared that the base added
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands a source reference cleared that the base added
+  metadata:
+    created_at: 2026-12-28T23:32:52.910Z
+    updated_at: 2026-12-28T23:32:52.910Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-an-attribute-removed-that-the-base-added:
+  id: 42d4d9a9-2904-4aef-90b5-cc8f80189093
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-an-attribute-removed-that-the-base-added
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands an attribute removed that the base added
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands an attribute removed that the base added
+  metadata:
+    created_at: 2026-12-28T23:32:52.910Z
+    updated_at: 2026-12-28T23:32:52.910Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-first-value-again-after-the-plan-and-cba75ae1:
+  id: 445889ba-a676-489b-82a8-9bd245b57e0d
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-first-value-again-after-the-plan-and-cba75ae1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands the first value again after the plan and the base made the same change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands the first value again after the plan and the base made the same change
+  metadata:
+    created_at: 2026-12-28T23:32:52.910Z
+    updated_at: 2026-12-28T23:32:52.910Z
+    version: 1
+testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-value-a-patch-brings-back-naming-the-91e5321a:
+  id: ee2cda5e-110b-4a62-8365-cf776770595d
+  path: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-value-a-patch-brings-back-naming-the-91e5321a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the changeset's view shows is what lands (#2732) > lands the value a patch brings back, naming the base's it replaces
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the changeset's view shows is what lands (#2732) > lands the value a patch brings back, naming the base's it replaces
+  metadata:
+    created_at: 2026-12-28T23:32:52.910Z
+    updated_at: 2026-12-28T23:32:52.910Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111:
+  id: af51c557-9e8a-4f85-a669-91c5abc27a1c
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > a refused reopen is settled the way the refusal says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > a refused reopen is settled the way the refusal says
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051:
+  id: d6b0a568-f996-488d-845f-e089906b12f0
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > a refused reopen whose connection the plan adds is settled the way the refusal says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > a refused reopen whose connection the plan adds is settled the way the refusal says
+  metadata:
+    created_at: 2026-12-29T02:19:54.155Z
+    updated_at: 2026-12-29T02:19:54.155Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0:
+  id: fcb3e58c-c468-4159-8dd1-85c643e60127
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > keeps a gap the base accepted when the plan takes its own back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > keeps a gap the base accepted when the plan takes its own back
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0:
+  id: ac395a1a-7c9f-4dfc-9d99-d38ac1ff937a
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > lands a gap accepted beside one of the base's, and never the base's as its own once the base dropped it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > lands a gap accepted beside one of the base's, and never the base's as its own once the base dropped it
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b:
+  id: 4959e8ea-3d27-420b-b0dc-9f45b481e689
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > lands neither of two gaps the plan takes back, ${order.map((g) => g.otherType).join(" first, then ")}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > lands neither of two gaps the plan takes back, ${order.map((g) => g.otherType).join(" first, then ")}
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d:
+  id: e7ce0df6-cf2a-4e48-b92a-47234fadd40e
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > lands the plan taking back a gap the base accepted, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > lands the plan taking back a gap the base accepted, and says so
+  metadata:
+    created_at: 2026-12-29T01:23:16.992Z
+    updated_at: 2026-12-29T01:23:16.992Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0:
+  id: 347c34eb-6d9a-4030-9710-9566b9aee554
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > names accepted gaps the base gained, and how they are set
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > names accepted gaps the base gained, and how they are set
+  metadata:
+    created_at: 2026-12-29T01:23:16.992Z
+    updated_at: 2026-12-29T01:23:16.992Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5:
+  id: 64f3ecf1-3f50-4995-b8aa-93821990116c
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > says how to land the plan's source reference, and doing so lands it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > says how to land the plan's source reference, and doing so lands it
+  metadata:
+    created_at: 2026-12-29T01:23:16.992Z
+    updated_at: 2026-12-29T01:23:16.992Z
+    version: 1
+testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136:
+  id: ea23b7c3-c31b-4ad2-9540-6b3f9f8885d8
+  path: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what the preview says about a field that stays the base's (#2732) > says so when another gap call lands a gap again that the base took back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: what the preview says about a field that stays the base's (#2732) > says so when another gap call lands a gap again that the base took back
+  metadata:
+    created_at: 2026-12-29T01:23:16.992Z
+    updated_at: 2026-12-29T01:23:16.992Z
     version: 1
 testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process:
   id: b6d5078a-d3cf-4869-a6ab-11d985ef9b95

@@ -382,6 +382,7 @@ application.applicationcomponent.changeset-graph:
   type: applicationcomponent
   layer_id: application
   name: ChangesetGraph
+  description: The model as a changeset leaves it, with each element's and link's status, for the brief, changeset_show, impact and verify. An update shows the element its landing would leave, and a field the plan did not change reads as the base has it now, before and after (#2732). A committed changeset's update shows what it landed.
   attributes:
     type: internal
   source_reference:
@@ -391,8 +392,8 @@ application.applicationcomponent.changeset-graph:
         symbol: ChangesetGraph
   metadata:
     created_at: 2026-11-20T15:04:11.737Z
-    updated_at: 2026-11-20T15:04:11.737Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 2
 application.applicationcomponent.changeset-validator:
   id: d3eee067-0a76-475a-992e-e61072cb92b6
   path: application.applicationcomponent.changeset-validator
