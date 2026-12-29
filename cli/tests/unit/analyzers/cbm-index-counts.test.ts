@@ -6,7 +6,8 @@
  */
 
 import { describe, expect, it } from "bun:test";
-import { settleIndexCounts, type IndexCountTools } from "../../../src/analyzers/cbm-analyzer.js";
+import { cbmHoldsIndex, settleIndexCounts, type IndexCountTools } from "../../../src/analyzers/cbm-analyzer.js";
+import { assertToolResult, CbmNoIndexError, CbmToolError } from "../../../src/analyzers/cbm-responses.js";
 
 const ROOT = "/work/app";
 
@@ -91,5 +92,41 @@ describe("settleIndexCounts", () => {
   it("keeps waiting through an index_status call that errors", async () => {
     const { fake } = tools([new Error("socket closed"), { status: "ready", nodes: 3, edges: 2 }]);
     expect(await settleIndexCounts(fake, { status: "indexing", project: "work-app" }, ROOT, { sleep: noSleep })).toEqual({ nodes: 3, edges: 2, joined: true });
+  });
+});
+
+describe("cbmHoldsIndex (#2812)", () => {
+  // codebase-memory-mcp 0.13.0's answer to a call that names a project it has no index of.
+  const NOT_FOUND = { error: "project not found or not indexed", hint: 'Run list_projects to see indexed projects, then pass project="<name>".', available_projects: [] };
+  const answers = (answer: () => Record<string, unknown>) => ({ indexStatus: async () => answer() });
+
+  it("asks index_status once, by the directory", async () => {
+    const { fake, asked } = tools([{ status: "ready", nodes: 8, edges: 9 }]);
+    expect(await cbmHoldsIndex(fake, ROOT)).toBe(true);
+    expect(asked).toEqual([ROOT]);
+  });
+
+  it("is false for a project the analyzer doesn't have, or one with an empty or failed index", async () => {
+    expect(await cbmHoldsIndex(answers(() => (assertToolResult("index_status", NOT_FOUND), {})), ROOT)).toBe(false);
+    expect(await cbmHoldsIndex(answers(() => ({ status: "ready", nodes: 0 })), ROOT)).toBe(false);
+    expect(await cbmHoldsIndex(answers(() => ({ status: "failed" })), ROOT)).toBe(false);
+  });
+
+  it("passes another failure on", async () => {
+    await expect(cbmHoldsIndex(answers(() => (assertToolResult("index_status", { error: "database is locked" }), {})), ROOT)).rejects.toThrow("database is locked");
+  });
+
+  it("names the missing index and the next call, not the analyzer's own hint", () => {
+    let error: unknown;
+    try {
+      assertToolResult("query_graph", NOT_FOUND);
+    } catch (e) {
+      error = e;
+    }
+    expect(error).toBeInstanceOf(CbmNoIndexError);
+    expect(error).toBeInstanceOf(CbmToolError);
+    expect((error as CbmNoIndexError).message).toContain("holds no index of this project");
+    expect((error as CbmNoIndexError).suggestions?.join(" ")).toContain("codebase_index");
+    expect((error as CbmNoIndexError).suggestions?.join(" ")).not.toContain("list_projects");
   });
 });

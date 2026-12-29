@@ -11,6 +11,8 @@
  *   (and an `indexed_at`, which codebase-memory-mcp sets when a run finishes)
  * - "indexing-once": `indexing` to the first index_repository call, then as "ok"
  * - "empty": `{ project, status: "indexed", nodes: 0, edges: 0 }`
+ * - "gone": as "ok", but index_status says it holds no index of the project, as after the index was
+ *   deleted or the cache cleared (codebase-memory-mcp 0.13.0's answer, #2812)
  * It reads no code and keeps no state between processes beyond a counter file in FAKE_CBM_STATE.
  */
 
@@ -51,6 +53,7 @@ function callTool(name, args) {
     return { project: projectName(), status: "indexed", nodes: 5, edges: 7 };
   }
   if (name === "index_status") {
+    if (mode === "gone") return { error: "project not found or not indexed", hint: 'Run list_projects to see indexed projects, then pass project="<name>".', available_projects: [] };
     return turnOf("index_status") < 2
       ? { project: args.project, status: "indexing" }
       : { project: args.project, status: "ready", nodes: 6, edges: 8, root_path: root, indexed_at: "2026-01-01T00:00:00Z" };

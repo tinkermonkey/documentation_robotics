@@ -28,6 +28,7 @@ import {
   readSession,
   writeSession,
   writeStatus,
+  indexDoubt,
   readIndexMeta,
   indexMetaPath,
 } from "../analyzers/session-state.js";
@@ -325,6 +326,18 @@ Examples:
             project_root: actualProjectRoot,
             index_meta_path: indexMetaPath(actualProjectRoot, analyzerName),
           };
+          // The record says a run indexed the project, not that the analyzer still has it (#2812)
+          const doubt =
+            status.indexed && status.detected.installed
+              ? await indexDoubt(backend, actualProjectRoot, { codebaseRoot: model.codebaseRoot })
+              : undefined;
+          if (doubt) {
+            const { index_meta, ...rest } = status as Extract<AnalyzerStatus, { indexed: true }>;
+            status =
+              doubt.held === false
+                ? { ...rest, indexed: false, fresh: false, reason: doubt.reason }
+                : { ...rest, index_meta, fresh: false, reason: doubt.reason };
+          }
         } else {
           const detected = await backend.detect();
           status = {
@@ -387,6 +400,9 @@ Examples:
             console.log(
               `Fresh: ${status.fresh ? ansis.green("✓ Yes") : ansis.yellow("✗ No (use --force to reindex)")}`
             );
+            if (status.reason) {
+              console.log(ansis.yellow(`Why: ${status.reason}`));
+            }
 
             if (status.last_indexed) {
               console.log(`Last indexed: ${ansis.dim(status.last_indexed)}`);
@@ -395,6 +411,9 @@ Examples:
               console.log(`Indexed with: ${ansis.dim(status.index_meta.analyzer_version)}`);
             }
           } else {
+            if (status.reason) {
+              console.log(ansis.yellow(`Why: ${status.reason}`));
+            }
             console.log(ansis.dim("Run `dr analyzer index` to index the project"));
           }
         }

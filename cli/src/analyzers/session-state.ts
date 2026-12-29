@@ -19,6 +19,8 @@
 import { promises as fs } from "fs";
 import * as path from "path";
 import type { SessionState, IndexMeta, AnalyzerStatus } from "./types.js";
+import type { AnalyzerBackend, AnalyzerCodebaseOptions } from "./base-analyzer.js";
+import { NO_INDEX_CAUSES } from "./cbm-responses.js";
 
 /**
  * Validate analyzer name to prevent path traversal attacks
@@ -396,6 +398,26 @@ export async function removeIndexMeta(baseDir: string | undefined, analyzerName:
  */
 export function indexHoldsNoCode(meta: Pick<IndexMeta, "node_count">): boolean {
   return !(meta.node_count > 0);
+}
+
+/**
+ * What an analyzer says against a recorded index (#2812): the record says a run indexed the code, not
+ * that the analyzer still has it. Undefined when it holds it, or can't be asked. `held: false` when it
+ * holds no index; `held: "unknown"` when asking it failed. One call.
+ */
+export async function indexDoubt(
+  backend: Pick<AnalyzerBackend, "holdsIndex"> | undefined,
+  projectRoot: string,
+  options: AnalyzerCodebaseOptions
+): Promise<{ held: false | "unknown"; reason: string } | undefined> {
+  if (!backend?.holdsIndex) return undefined;
+  try {
+    if (await backend.holdsIndex(projectRoot, options)) return undefined;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { held: "unknown", reason: `couldn't ask the analyzer whether it still holds this index: ${message}` };
+  }
+  return { held: false, reason: `the analyzer holds no index of this project (${NO_INDEX_CAUSES})` };
 }
 
 /**

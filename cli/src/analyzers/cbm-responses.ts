@@ -118,6 +118,22 @@ export class CbmToolError extends CLIError {
   }
 }
 
+/** Why the analyzer can hold no index of code DR has a record of indexing (#2812). */
+export const NO_INDEX_CAUSES = "it was never indexed here, or the index was deleted, its cache cleared, or written with another CBM_CACHE_DIR";
+
+/** CBM answered that it has no index of the project a call names (#2812): the answer says what to do, not what CBM's hint does. */
+export class CbmNoIndexError extends CbmToolError {
+  constructor(tool: string, detail: string) {
+    super(tool, detail);
+    this.name = "CbmNoIndexError";
+    this.message = `The code is not indexed: codebase-memory-mcp holds no index of this project (${NO_INDEX_CAUSES})`;
+    this.exitCode = ErrorCategory.USER;
+    this.suggestions = [
+      "Call codebase_index with wait: 30 (then with status: true and wait: 30 until job.state is done), or run `dr analyzer index`, then try again",
+    ];
+  }
+}
+
 /**
  * A paged read that CBM answered `stale_cursor` on every restart: the project was reindexed
  * under it again and again (#2111). A system condition, not a mistake in the call: it says to
@@ -172,6 +188,7 @@ export function assertToolResult(tool: string, raw: unknown): void {
   if (!isObj(raw)) return;
   const hint = typeof raw.hint === "string" ? raw.hint : undefined;
   if (typeof raw.error === "string") {
+    if (/project not found or not indexed/i.test(raw.error)) throw new CbmNoIndexError(tool, raw.error);
     throw new CbmToolError(tool, raw.error, hint);
   }
   if (raw.status === "error") {

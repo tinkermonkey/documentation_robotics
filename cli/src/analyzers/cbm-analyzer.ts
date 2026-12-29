@@ -58,7 +58,9 @@ import { toKebabCase } from "../utils/id-generator.js";
 import {
   CbmTools,
   CbmIndexChangedError,
+  CbmNoIndexError,
   CbmToolError,
+  NO_INDEX_CAUSES,
   ROUTE_EDGE_TYPES_QUERY,
   ROUTE_FIELDS,
   ROUTE_HANDLERS_QUERY,
@@ -484,12 +486,34 @@ export class CbmAnalyzer implements AnalyzerBackend {
   }
 
   /**
+   * Whether the analyzer holds an index of the codebase (cbmHoldsIndex): the metadata DR keeps says a run
+   * indexed it, not that the analyzer still has it (#2812). One call.
+   *
+   * @throws CLIError when the analyzer is not installed or does not answer
+   */
+  async holdsIndex(projectRoot: string, options?: AnalyzerCodebaseOptions): Promise<boolean> {
+    const detection = await this.detect(projectRoot);
+    if (!detection.installed) {
+      throw cbmNotInstalledError(detection);
+    }
+    const client = new StdioClient();
+    try {
+      client.spawn(detection.binary_path);
+      await client.initialize({ name: "dr-cli", version: await getCliVersion() });
+      return await cbmHoldsIndex(new CbmTools(client), options?.codebaseRoot ?? projectRoot);
+    } finally {
+      client.close();
+    }
+  }
+
+  /**
    * Index a project or update the index
    *
    * Creates a project entry in the CBM backend if it doesn't already exist,
    * indexes the repository, and writes freshness metadata.
    *
-   * Skips indexing if the index is fresh (git HEAD matches) unless --force is set.
+   * Skips indexing, unless --force is set, when the recorded index is fresh (git HEAD matches) and the
+   * analyzer still holds it.
    *
    * @param projectRoot Absolute path to the project root
    * @param options Optional configuration including force flag and codebase root
@@ -504,22 +528,6 @@ export class CbmAnalyzer implements AnalyzerBackend {
 
     // Get current status (passing codebaseRoot option)
     const status = await this.status(projectRoot, { codebaseRoot: effectiveCodebaseRoot });
-
-    // Skip if fresh and not forced
-    if (status.indexed && status.fresh && !options?.force) {
-      handleWarning("Index is fresh. Use --force to reindex.", [
-        `Last indexed: ${status.last_indexed}`,
-      ]);
-
-      // Return the existing metadata
-      const meta = status.index_meta;
-      return {
-        node_count: meta.node_count,
-        edge_count: meta.edge_count,
-        git_head: meta.git_head,
-        timestamp: meta.timestamp,
-      };
-    }
 
     // Use detection result from status() instead of re-detecting
     const detection = status.detected;
@@ -540,40 +548,23 @@ export class CbmAnalyzer implements AnalyzerBackend {
 
       const tools = new CbmTools(client);
 
-      // Check if project is already indexed using list_projects
-      // This validates the acceptance criterion and prevents duplicate project creation
-      const projects = await tools.listProjects();
-      const projectExists = projects.some((p) => p.root_path === effectiveCodebaseRoot);
+      // Skip if fresh and not forced, and the analyzer still holds what the metadata records (#2812)
+      if (status.indexed && status.fresh && !options?.force) {
+        if (await cbmHoldsIndex(tools, effectiveCodebaseRoot)) {
+          handleWarning("Index is fresh. Use --force to reindex.", [
+            `Last indexed: ${status.last_indexed}`,
+          ]);
 
-      // Prevent duplicate CBM entries if project exists and index is fresh.
-      // Per FR-3.3, --force is only needed to override a fresh index, not for stale re-indexing.
-      // list_projects check prevents duplicate entries; freshness is already checked at line 313.
-      if (projectExists && status.fresh && !options?.force) {
-        handleWarning(
-          "Project already indexed in CBM backend with fresh index.",
-          ["Use --force to re-index the project"]
-        );
-
-        // Return actual index metadata instead of fabricated zeros
-        // Guard against index_meta being undefined (can happen if metadata is corrupted or deleted)
-        if (!status.index_meta) {
-          throw new CLIError(
-            "Project exists in CBM backend but local metadata is missing",
-            ErrorCategory.VALIDATION,
-            [
-              "Use --force to re-index and regenerate metadata",
-              "Or manually delete the project from CBM backend and re-index"
-            ]
-          );
+          // Return the existing metadata
+          const meta = status.index_meta;
+          return {
+            node_count: meta.node_count,
+            edge_count: meta.edge_count,
+            git_head: meta.git_head,
+            timestamp: meta.timestamp,
+          };
         }
-
-        const meta = status.index_meta;
-        return {
-          node_count: meta.node_count,
-          edge_count: meta.edge_count,
-          git_head: meta.git_head,
-          timestamp: meta.timestamp,
-        };
+        console.log(`codebase-memory-mcp holds no index of ${effectiveCodebaseRoot} (${NO_INDEX_CAUSES}): indexing it again`);
       }
 
       // Get current git HEAD from the effective codebase root
@@ -749,7 +740,9 @@ export class CbmAnalyzer implements AnalyzerBackend {
    *
    * list_projects returns { name, root_path } per entry. search_graph and other
    * query tools require the internal `name`, not the absolute `root_path`.
-   * Falls back to the absolute path with a warning if the project is not found.
+   * A root it doesn't list is read by its path when the analyzer holds an index of it.
+   *
+   * @throws CbmNoIndexError when the analyzer holds no index of the root
    */
   private async resolveProjectName(
     client: StdioClient | CbmTools,
@@ -759,13 +752,9 @@ export class CbmAnalyzer implements AnalyzerBackend {
     const projects = await tools.listProjects();
     const match = projects.find((p) => p.root_path === codebaseRoot);
     if (!match) {
-      handleWarning(
-        "Project not found in CBM backend; using absolute path as project identifier",
-        [
-          `Codebase root: ${codebaseRoot}`,
-          "Run `dr analyzer index` to ensure the project is indexed",
-        ]
-      );
+      // The analyzer also takes a directory as the project (a root spelled through a symlink, say): ask it
+      // before reading by path, so code it holds no index of says so instead of reading as an empty graph (#2812).
+      if (!(await cbmHoldsIndex(tools, codebaseRoot))) throw new CbmNoIndexError("index_status", "project not found or not indexed");
       return codebaseRoot;
     }
     return match.name;
@@ -968,7 +957,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         return { ...result, total: result.rows.length };
       } catch (error) {
         // The index changed under the read on every restart: a system condition that says to repeat the call
-        if (error instanceof CbmIndexChangedError) throw error;
+        if (error instanceof CbmIndexChangedError || error instanceof CbmNoIndexError) throw error;
         // CBM rejected the query (syntax error, unsupported clause): surface its message
         if (error instanceof CbmToolError) {
           throw new CLIError(`Query failed: ${error.detail}`, ErrorCategory.USER, error.suggestions);
@@ -2968,6 +2957,21 @@ export async function ensureCbmIgnore(codebaseRoot: string, projectRoot: string)
 
 /** The longest a run waits for another process's index of the same code before it gives up. */
 const MAX_SETTLE_MS = 30 * 60 * 1000;
+
+/**
+ * Whether codebase-memory-mcp holds an index of the code at `codebaseRoot`: one index_status call, which
+ * takes the directory as the project and matches it exactly (not a parent folder's index). False when it
+ * says it has none, or a failed or empty one.
+ */
+export async function cbmHoldsIndex(tools: Pick<IndexCountTools, "indexStatus">, codebaseRoot: string): Promise<boolean> {
+  try {
+    const answer = await tools.indexStatus(codebaseRoot);
+    return answer.status !== "failed" && answer.nodes !== 0;
+  } catch (error) {
+    if (error instanceof CbmNoIndexError) return false;
+    throw error;
+  }
+}
 
 /** index_repository and index_status statuses that mean a run is still under way. */
 const CBM_INDEX_UNDER_WAY = new Set(["indexing", "busy", "pending", "queued", "running"]);

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`fresh` means the analyzer holds an index of the project.** `dr analyzer index`, `dr analyzer status` and `codebase_index` read only DR's own record of the last run, so after the analyzer's index was deleted or its cache cleared they said the index was fresh. They now ask the analyzer (one call): `dr analyzer index` and `codebase_index` index again and say why, and a status read says the code is not indexed. `codebase_query` and the other graph reads say "The code is not indexed" and name the call, instead of the analyzer's own "project not found" (#2812). `project_status` still reads local files only.
+- **A committed change to a YAML file makes the index stale.** Only source code counted, so a change to an Ansible task file, a workflow or a Kubernetes manifest, which the graph holds, left the index reading fresh. YAML and other declarative and configuration files the analyzer makes nodes from now count, as do decision records; other documentation, generated files (lockfiles, snapshots, changelog fragments) and files the analyzer skips don't. So do uncommitted edits to them. What the model drift counts as code is unchanged (#2815).
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.

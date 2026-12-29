@@ -771,16 +771,27 @@ describe("CbmAnalyzer", () => {
       // Mock status to return fresh index
       const originalStatus = analyzer.status.bind(analyzer);
       (analyzer as any).status = async () => statusStub;
+      const { spawn, initialize, invokeTool, close } = StdioClient.prototype;
+      const called: string[] = [];
+      StdioClient.prototype.spawn = function () { /* noop — no subprocess */ };
+      StdioClient.prototype.initialize = async function () { return { capabilities: {} }; };
+      StdioClient.prototype.invokeTool = async function (name: string) {
+        called.push(name);
+        return { project: "p", status: "ready", nodes: 10, edges: 15 };
+      };
+      StdioClient.prototype.close = function () { /* noop */ };
 
       try {
         const result = await analyzer.index(tempDir);
 
-        // Should return existing metadata without calling further methods
+        // Returns the recorded metadata after asking, in one call, that the analyzer still holds it (#2812)
         expect(result.git_head).toBe("abc123");
         expect(result.node_count).toBe(10);
         expect(result.edge_count).toBe(15);
+        expect(called).toEqual(["index_status"]);
       } finally {
-        // Restore original method
+        // Restore original methods
+        Object.assign(StdioClient.prototype, { spawn, initialize, invokeTool, close });
         (analyzer as any).status = originalStatus;
       }
     });

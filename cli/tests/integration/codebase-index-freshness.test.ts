@@ -130,6 +130,27 @@ describe("the index path end to end", () => {
     expect(again.index.joined).toBeUndefined();
   }, 90000);
 
+  it("indexes again when the analyzer no longer holds the recorded index, and says why (#2812)", async () => {
+    await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date().toISOString(), node_count: 9, edge_count: 9 }, project, "cbm");
+    const childEnv = { ...env, FAKE_CBM_MODE: "gone" };
+
+    const before = JSON.parse((await runDr(["analyzer", "status", "--json"], { cwd: project, env: childEnv, throwOnError: true })).stdout);
+    expect(before).toMatchObject({ indexed: false, fresh: false, reason: expect.stringContaining("holds no index of this project") });
+
+    const run = await runDr(["analyzer", "index"], { cwd: project, env: childEnv, throwOnError: true });
+    expect(run.stdout).toContain("indexing it again");
+    expect(run.stdout + run.stderr).not.toContain("Index is fresh");
+    expect((await readIndexMeta(project, "cbm"))?.node_count).toBe(5);
+  }, 60000);
+
+  it("says the index is fresh only when the analyzer holds it (#2812)", async () => {
+    await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date().toISOString(), node_count: 9, edge_count: 9 }, project, "cbm");
+    // The fake answers index_status "indexing" twice, then ready: it holds the project either way.
+    const run = await runDr(["analyzer", "index"], { cwd: project, env, throwOnError: true });
+    expect(run.stdout + run.stderr).toContain("Index is fresh");
+    expect((await readIndexMeta(project, "cbm"))?.node_count).toBe(9);
+  }, 60000);
+
   it("fails a run that indexed no code, and leaves no metadata that reads fresh (#1345)", async () => {
     // An earlier index at this very commit, as a forced re-index would find.
     await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date().toISOString(), node_count: 9, edge_count: 9 }, project, "cbm");

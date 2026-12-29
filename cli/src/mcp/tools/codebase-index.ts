@@ -29,7 +29,7 @@ import {
 import type { Model } from "../../core/model.js";
 import { cancelIndexJobFill, failureSuperseded, fillRunning, readIndexJob, startIndexJob, type IndexJob } from "../../analyzers/index-job.js";
 import { fillProgress } from "../../analyzers/classifier/status.js";
-import { readSession, writeSession } from "../../analyzers/session-state.js";
+import { indexDoubt, readSession, removeIndexMeta, writeSession } from "../../analyzers/session-state.js";
 import { currentGitHead, type IndexFreshness } from "../../analyzers/active-analyzer.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { analyzerInstallGuide } from "../../analyzers/install-guide.js";
@@ -223,9 +223,16 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
         const waited = args.wait && args.wait > 0 && (current?.state === "running" || onFill);
         const startedWaiting = Date.now();
         const settled = waited ? await waitForJob(projectRoot, current, deadline, deps, context?.signal, onFill) : current;
-        const { freshness, judgement } = analyzer
+        let { freshness, judgement }: { freshness: IndexFreshness; judgement: IndexJudgement | null } = analyzer
           ? await assessIndex(projectRoot, analyzer, codebaseRoot, deps)
-          : { freshness: { indexed: false, fresh: false } as const, judgement: null };
+          : { freshness: { indexed: false, fresh: false }, judgement: null };
+        // A status call says fresh only of an index the analyzer still holds (#2812); a call that would skip
+        // the run has asked already, and an index stale by the rule is re-indexed anyway.
+        const doubt =
+          args.status && settled?.state !== "running" && analyzer && judgement && judgement.state !== "stale"
+            ? await indexDoubt(await deps.getAnalyzer(analyzer), projectRoot, { codebaseRoot })
+            : undefined;
+        if (doubt?.held === false) ({ freshness, judgement } = { freshness: { indexed: false, fresh: false }, judgement: null });
         // Only a project that has opted into federation hears about it, or one whose file is unreadable.
         const { config: crossRepo, warning: crossRepoWarning } = analyzer
           ? await loadCrossRepoConfig(projectRoot, analyzer)
@@ -246,8 +253,14 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
           started,
           job: settled && job,
           ...(waited ? { waitedSeconds: Math.round((Date.now() - startedWaiting) / 1000) } : {}),
-          index: describeIndex(freshness, judgement),
-          next: nextStep(settled, freshness, judgement),
+          index: {
+            ...describeIndex(freshness, judgement),
+            ...(doubt ? { fresh: false, reason: doubt.reason, ...(doubt.held === "unknown" ? { state: "unknown" } : {}) } : {}),
+          },
+          next:
+            doubt?.held === "unknown"
+              ? "Call codebase_index with wait: 30: it asks the analyzer again and reports what is wrong."
+              : nextStep(settled, freshness, judgement),
           // What starting a run did to .cbmignore, so an automatic run's write is said too (#2334);
           // not beside a run no process ever started, whose record keeps it for the next one.
           ...(ignoreFile && settled?.pid !== null ? { ignoreFile } : {}),
@@ -319,13 +332,22 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
       }
 
       let editedSinceIndex = false;
+      let indexingAgain: string | undefined;
       if (!args.force && !crossRepoChanged) {
         const { judgement } = await assessIndex(projectRoot, analyzer, codebaseRoot, deps);
         if (judgement?.state === "fresh") {
-          return report(analyzer, false, job, {
-            ...(discovered ? { discovered: true } : {}),
-            message: "The index is fresh; nothing to do. Pass force: true to re-index anyway.",
-          });
+          const doubt = await indexDoubt(await deps.getAnalyzer(analyzer), projectRoot, { codebaseRoot });
+          // An analyzer that can't be asked can't index either: say what it said.
+          if (doubt?.held === "unknown") throw new CLIError(`The index can't be checked: ${doubt.reason}`, ErrorCategory.SYSTEM);
+          if (!doubt) {
+            return report(analyzer, false, job, {
+              ...(discovered ? { discovered: true } : {}),
+              message: "The index is fresh; nothing to do. Pass force: true to re-index anyway.",
+            });
+          }
+          // The record describes nothing the analyzer has: drop it, so nothing reads it as an index (#2812).
+          await removeIndexMeta(projectRoot, analyzer);
+          indexingAgain = `Indexing again: ${doubt.reason}.`;
         }
         editedSinceIndex = judgement?.state === "fresh-with-uncommitted-edits";
       }
@@ -339,6 +361,7 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
       });
       return report(analyzer, started, current, {
         ...(discovered ? { discovered: true } : {}),
+        ...(indexingAgain ? { message: indexingAgain } : {}),
         ...(replaced ? { replaced } : {}),
         ...(ignoreFile ? { ignoreFile } : {}),
       });
@@ -615,7 +638,7 @@ export const codebaseIndexTool: McpToolDefinition<typeof inputSchema> = {
     "(index.state: fresh, fresh-with-uncommitted-edits or stale). With wait (seconds, at most " +
     `${MAX_WAIT_SECONDS}) it blocks until the run ends or the wait does; without it, it returns at once. Start with ` +
     "wait: 30, then call it with status: true, wait: 30 until job.state is done or failed. A call while a run " +
-    "is in flight returns that run; force: true stops it and starts over. Skips a fresh index unless force: true. " +
+    "is in flight returns that run; force: true stops it and starts over. Skips a fresh index the analyzer still holds, unless force: true. " +
     "Selects an installed analyzer if none is. Writes .dr/analyzers/; for codebase-memory-mcp it keeps documentation-robotics/ and " +
     ".dr/ out of the index with a .cbmignore at the codebase root that it hides from git through the repository's local exclude, so " +
     "the working tree is unchanged and nothing needs committing; a .cbmignore the developer tracks is never edited, and ignoreFile.missing " +
