@@ -257,8 +257,9 @@ export class ChangesetGraph {
       graph.missingDependencies = missing;
       for (const dependency of chain) {
         for (const { change } of sequencedChanges(dependency)) graph.apply(change);
+        // Each lands before the next, which then skips an add of an element that is there.
+        graph.settleDependencies();
       }
-      graph.settleDependencies();
     }
 
     // Up to a revision, changes unstaged after it count again (from their tombstones).

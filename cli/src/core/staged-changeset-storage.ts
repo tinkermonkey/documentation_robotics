@@ -34,6 +34,7 @@ import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changes
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import { foldStacked, foldUpdate } from "./staged-snapshot-fold.js";
+import type { RebasedField } from "./landing-merge.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
@@ -135,8 +136,16 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
   }
 }
 
-/** The element a staged change is of, as the landing will meet it (its `toJSON`); undefined when the base has none. */
-export type BaseElement = (change: Pick<StagedChange, "elementId" | "layerName">) => Record<string, unknown> | undefined;
+/** The base a landing will meet, for a write to fold repeat updates by (#2732). */
+export interface LandingBase {
+  /** The element a staged change is of (its `toJSON`); undefined when the base has none. */
+  element(change: Pick<StagedChange, "elementId" | "layerName">): Record<string, unknown> | undefined;
+  /** Filled by the write: the fields whose value now lands over a newer one of the base's. */
+  rebased: ElementRebase[];
+}
+
+/** A field of an element whose staged value lands over a newer one of the base's. */
+export type ElementRebase = RebasedField & { id: string };
 
 /**
  * When `change` is an update of an element the changeset already updates (and does nothing else to),
@@ -156,7 +165,7 @@ export type BaseElement = (change: Pick<StagedChange, "elementId" | "layerName">
 function foldIntoStagedUpdate(
   changeset: Changeset,
   change: Omit<StagedChange, "sequenceNumber">,
-  base: BaseElement | undefined,
+  base: LandingBase | undefined,
   unsaved: ReadonlySet<number> = new Set()
 ): number | null {
   if (change.type !== "update" || !change.before || !change.after) return null;
@@ -172,10 +181,13 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
+  const { before, after, rebased } = foldUpdate({ before: existing.before!, after: existing.after! }, { before: change.before, after: change.after }, base?.element(change));
+  base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
-    ...foldUpdate({ before: existing.before!, after: existing.after! }, { before: change.before, after: change.after }, base?.(change)),
+    before,
+    after,
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;
@@ -830,7 +842,7 @@ export class StagedChangesetStorage {
    * @returns The assigned sequence number for the change
    * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
    */
-  async addChange(id: string, change: Omit<StagedChange, "sequenceNumber">, base?: BaseElement): Promise<number> {
+  async addChange(id: string, change: Omit<StagedChange, "sequenceNumber">, base?: LandingBase): Promise<number> {
     const changesetPath = this.getChangesetPath(id);
     const lock = new FileLock(changesetPath);
 
@@ -911,7 +923,7 @@ export class StagedChangesetStorage {
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
     removals: string[] = [],
-    base?: BaseElement
+    base?: LandingBase
   ): Promise<number[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     const changesetPath = this.getChangesetPath(id);

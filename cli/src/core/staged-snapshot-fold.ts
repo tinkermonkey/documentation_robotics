@@ -1,7 +1,7 @@
 // The one rule for folding an update into the snapshot an earlier staged change holds: shared by
 // MutationHandler (a repeat update, an update of an add) and the staged-changeset storage (#2053, #2238).
 
-import { fieldsOf, sameField, takeFields } from "./landing-merge.js";
+import { fieldsOf, landingOver, sameField, setBackFields, takeFields, type RebasedField } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -48,21 +48,19 @@ interface Update {
  * Folds a later update of an element into the one already staged. `before` stays the staged one's, with
  * one exception (#2732): a field the update sets to the value the plan first found, while the base has
  * another, is a change from the base's value. Left as it was, the plan would read as never having changed
- * the field and the landing would keep the base's.
+ * the field and the landing would keep the base's. `rebased` lists those that land over the base's.
  *
  * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
  * that is not the plan's own can only have come from the base.
  */
-export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Update {
+export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Update & { rebased: RebasedField[] } {
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
-  const now = base && fieldsOf(base);
-  const decided = [...new Set([...seen.keys(), ...left.keys()])].filter((field) => {
-    const [was, value, over] = [found.get(field), left.get(field), seen.get(field)];
-    if (sameField(over, value) || !sameField(value, was)) return false;
-    return now ? !sameField(now.get(field), was) : !sameField(over, planned.get(field));
-  });
-  return { before: decided.length > 0 ? takeFields(staged.before, now ?? seen, decided) : staged.before, after };
+  const now = base ? fieldsOf(base) : new Map([...seen].map(([field, value]) => [field, sameField(value, planned.get(field)) ? found.get(field) : value]));
+  const set = setBackFields(found, seen, left, now);
+  const fields = [...set.keys()];
+  if (fields.length === 0) return { before: staged.before, after, rebased: [] };
+  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(set, now) };
 }
 
 /**

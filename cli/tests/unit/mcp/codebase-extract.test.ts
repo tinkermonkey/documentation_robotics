@@ -6172,7 +6172,9 @@ describe("codebase_extract: a base edit after the changeset first updated the el
     for (const [file, text] of Object.entries(await baseModelFiles())) {
       if (text.includes("http_path: ")) writeFileSync(file, text.replace(/http_path: .*/, "http_path: /wrong"));
     }
-    expect((await run()).staged.updated.items).toEqual([{ id: "api.operation.show-owner", fields: ["attributes.http_path"] }]);
+    const second = (await run()).staged;
+    expect(second.updated.items).toEqual([{ id: "api.operation.show-owner", fields: ["attributes.http_path"] }]);
+    expect(second.resolvedConflicts).toEqual([{ id: "api.operation.show-owner", field: "attributes.http_path", base: "/wrong" }]);
     clearModelCache();
     const shown = (await (await Model.load(rootPath)).getLayer("api"))!.getElement("api.operation.show-owner")!;
     expect(shown.attributes.http_path).toBe("/owners/{ownerId}");

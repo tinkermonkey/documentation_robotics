@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage, type BaseElement } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type ElementRebase, type LandingBase } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { branchChangesets } from "./branch-changes.js";
@@ -723,18 +723,22 @@ export class StagingAreaManager {
    * The elements these updates are of, as the landing will meet them (the base, with the changesets this
    * one depends on landed), for the storage to fold a repeat update by (#2732).
    */
-  private async landingBase(changeset: Changeset, changes: ReadonlyArray<Omit<StagedChange, "sequenceNumber">>): Promise<BaseElement | undefined> {
+  private async landingBase(changeset: Changeset, changes: ReadonlyArray<Omit<StagedChange, "sequenceNumber">>): Promise<LandingBase | undefined> {
     const names = new Set(changes.filter((c) => c.type === "update").map((c) => c.layerName));
     if (names.size === 0 || typeof this.model?.getBaseLayer !== "function") return undefined;
     const engine = await this.getProjectionEngine();
     const layers = new Map<string, Awaited<ReturnType<typeof engine.projectDependencies>>>();
     for (const name of names) layers.set(name, await engine.projectDependencies(this.model, changeset, name));
-    return ({ layerName, elementId }) => layers.get(layerName)?.getElement(elementId)?.toJSON() as unknown as Record<string, unknown> | undefined;
+    return {
+      element: ({ layerName, elementId }) => layers.get(layerName)?.getElement(elementId)?.toJSON() as unknown as Record<string, unknown> | undefined,
+      rebased: [],
+    };
   }
 
   /**
    * Stage several changes in one write, in order (see {@link stage}), and rewrite staged ones in
    * place (see {@link restage}) in the same write. The changeset must be in 'staged' status.
+   * Returns the fields whose value lands over a newer one of the base's, for the caller to report (#2732).
    */
   async stageMany(
     changesetId: string,
@@ -742,8 +746,8 @@ export class StagingAreaManager {
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
     /** Element ids whose staged changes are unstaged in the same write (see StagedChangesetStorage.addChanges). */
     removals: string[] = []
-  ): Promise<void> {
-    if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return;
+  ): Promise<ElementRebase[]> {
+    if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
     const changeset = await this.load(changesetId);
@@ -754,12 +758,13 @@ export class StagingAreaManager {
       throw changesetNotStagedError(changeset);
     }
     const now = new Date().toISOString();
+    const base = await this.landingBase(changeset, changes);
     await this.storage.addChanges(
       changesetId,
       changes.map((change) => ({ ...change, timestamp: change.timestamp || now })),
       rewrites.map((r) => ({ elementId: r.elementId, change: { ...r.change, timestamp: r.change.timestamp || now } })),
       removals,
-      await this.landingBase(changeset, changes)
+      base
     );
     const engine = await this.getProjectionEngine();
     if (removals.length > 0) await engine.invalidateOnUnstage(changesetId);
@@ -771,6 +776,7 @@ export class StagingAreaManager {
         if (!change.type.startsWith("relationship-")) this.model.noteStagedLayer(changesetId, change.layerName);
       }
     }
+    return base?.rebased ?? [];
   }
 
   /**
@@ -1138,8 +1144,13 @@ export class StagingAreaManager {
     let overlaps = false;
     let described: ChangesetDrift | undefined;
     try {
-      const { describeDrift, contentFreeSentence, tryReadBaseIndex } = await import("./changeset-base-index.js");
-      if (hashChanged || (await tryReadBaseIndex(this.rootPath, changeset.id!)).index?.rebaselined) {
+      const { describeDrift, contentFreeSentence, tryReadBaseIndex, unhashedMerges } = await import("./changeset-base-index.js");
+      // Nor does the hash see an edit to accepted gaps or references, which a landing merges.
+      if (
+        hashChanged ||
+        (await tryReadBaseIndex(this.rootPath, changeset.id!)).index?.rebaselined ||
+        unhashedMerges(await readLandingMerges(this.model, changeset)).length > 0
+      ) {
         const { ChangesetGraph } = await import("./changeset-graph.js");
         described = await describeDrift(this.model, await ChangesetGraph.build(this.model, changeset), undefined, {
           overlapWarning: false,

@@ -163,6 +163,7 @@ import { Element } from "../../core/element.js";
 import type { Model } from "../../core/model.js";
 import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
@@ -6726,6 +6727,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const stages = batch.length > 0 || rewrites.length > 0;
         const hasWork = stages || undecided.length > 0 || plan.candidateDeletes.length > 0 || suggestedLinks.length > 0;
         let created = false;
+        // Updates whose value lands over a newer one of the base's (#2732).
+        let resolvedConflicts: ElementRebase[] = [];
         let active = !!changeset && activeId === changeset.id;
         // With intent the caller has a confirmed purpose for the changeset: it is created for the
         // cards too, so their elements are staged into one of the right purpose, with no changeset_create detour.
@@ -6749,7 +6752,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           try {
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
             assertAgentDecided(batch);
-            await manager.stageMany(changeset.id!, batch, rewrites);
+            resolvedConflicts = await manager.stageMany(changeset.id!, batch, rewrites);
           } catch (error) {
             // A changeset this run made and couldn't fill is not left behind.
             if (created) await manager.delete(changeset.id!).catch(() => undefined);
@@ -7282,6 +7285,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               relationships: relationships.length,
               byLayer: byLayer(adds, stagedUpdates, relationships),
               ...(stagedUpdates.length ? { updated: capped(updatedList, bulk, "updated") } : {}),
+              ...(resolvedConflicts.length ? { resolvedConflicts } : {}),
               ...(stagedDeletes.length
                 ? {
                     deleted: capped(stagedDeletes, bulk, "deleted"),

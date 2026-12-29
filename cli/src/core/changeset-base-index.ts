@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { keptHint, mergeSummary, readLandingMerges, type FieldMerge } from "./landing-merge.js";
+import { isElementRecord, keptHint, mergeSummary, readLandingMerges, type FieldMerge, type LandingMerge } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -224,11 +224,9 @@ async function readMerges(
 ): Promise<void> {
   try {
     const merges = await readLandingMerges(model, changeset);
-    // The content hash leaves out accepted gaps and references: an element the base edited only there is
-    // an overlap too, since the landing merges it.
-    for (const merge of merges) {
+    for (const merge of unhashedMerges(merges)) {
       const id = graph.resolve(merge.elementId);
-      if (merge.base.length + merge.conflicts.length > 0 && !graph.dependencyElementIds.has(id)) flag(id);
+      if (!graph.dependencyElementIds.has(id)) flag(id);
     }
     for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
@@ -301,17 +299,6 @@ const NO_BASE_INDEX_WARNING =
   "No base index was recorded for this changeset (it predates them, or was imported), so what changed in the base " +
   "cannot be listed beyond the staged changes it overlaps. changeset_update with rebaseline: \"preview\" shows what " +
   "it can, and rebaseline: true records an index from the base as it is now.";
-
-/**
- * Whether a staged change's `before` is an element as it was (an element's toJSON), which its
- * content can be compared with. Some writers record something else there (farm sync records the
- * source file it read), which would always read as changed.
- */
-export function isElementRecord(before: unknown): before is Record<string, unknown> {
-  if (!before || typeof before !== "object") return false;
-  const record = before as Record<string, unknown>;
-  return typeof record.type === "string" && (typeof record.name === "string" || typeof record.path === "string");
-}
 
 /**
  * The elements a changeset first changes with no element record of what it changed (its first
@@ -480,6 +467,14 @@ function indexPath(rootPath: string, changesetId: string): string {
  */
 export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
   await writeBaseIndexIgnore(rootPath, changesetId, BASE_INDEX_IGNORE);
+}
+
+/** The fields `contentHash` leaves out that a landing merges all the same. */
+const UNHASHED = new Set(["accepted_gaps", "references"]);
+
+/** The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too. */
+export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
+  return merges.filter((merge) => [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {

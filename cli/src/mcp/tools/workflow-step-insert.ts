@@ -26,6 +26,7 @@ import type { ChangesetGraph, GraphRelationship } from "../../core/changeset-gra
 import { ChangesetGraph as Graph } from "../../core/changeset-graph.js";
 import { planRelationshipBatch, relationshipDeleteChange, stagedRelationshipKeys } from "../../core/relationship-staging.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { deleteRelationshipHandler } from "../../commands/relationship.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -43,6 +44,8 @@ export interface WorkflowStepPlacement {
 }
 
 export interface WorkflowStepInsertOutcome extends SingleAddOutcome {
+  /** Later steps whose new sequence lands over a newer one of the base's (#2732). */
+  resolvedConflicts?: ElementRebase[];
   inserted: {
     after?: string;
     before?: string;
@@ -276,6 +279,7 @@ export async function insertWorkflowStep(
   }
 
   let outcome: SingleAddOutcome;
+  let resolved: ElementRebase[] = [];
   if (active) {
     // In a changeset, one write: the step, the later steps' sequences (folded into a staged add, or
     // an update), the hand-offs it replaces removed (an add this changeset made is unstaged) and the
@@ -305,7 +309,7 @@ export async function insertWorkflowStep(
       else changes.push(relationshipDeleteChange(rel));
     }
     changes.push(...plan.changes);
-    await manager.stageMany(active.id!, changes, rewrites, [...new Set(removals)]);
+    resolved = await manager.stageMany(active.id!, changes, rewrites, [...new Set(removals)]);
     await reloadModel(rootPath);
     outcome = { status: "staged", changeset: active.name, id: newId, layer: "product", type: STEP, name: spec.name };
   } else {
@@ -326,6 +330,7 @@ export async function insertWorkflowStep(
 
   return {
     ...outcome,
+    ...(resolved.length > 0 ? { resolvedConflicts: resolved } : {}),
     inserted: {
       ...(after ? { after } : {}),
       ...(before ? { before } : {}),

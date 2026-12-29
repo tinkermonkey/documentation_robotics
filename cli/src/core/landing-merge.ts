@@ -117,6 +117,50 @@ export function takeFields(before: Record<string, unknown>, from: Fields, fields
   return next;
 }
 
+/** Fields that are lists of entries a call adds or takes out one at a time (gap_accept, gap_reopen). */
+const ENTRY_LISTS = new Set(["accepted_gaps", "references"]);
+
+function entryKey(field: string, entry: unknown): string {
+  if (field !== "accepted_gaps" || !isPlainObject(entry)) return stable(entry);
+  return stable([entry.direction, entry.predicate, entry.other_spec_node_id]);
+}
+
+/** The base's list with the entries a call added, replaced or took out, so an entry of the base's the call never saw stays. */
+function withEntriesOf(field: string, seen: unknown, left: unknown, now: unknown): unknown[] {
+  const [before, after, base] = [seen, left, now].map((list) => (Array.isArray(list) ? list : []));
+  const had = new Set(before.map(stable));
+  const added = after.filter((entry) => !had.has(stable(entry)));
+  const kept = new Set(after.map((entry) => entryKey(field, entry)));
+  const gone = new Set([...before.map((entry) => entryKey(field, entry)).filter((key) => !kept.has(key)), ...added.map((entry) => entryKey(field, entry))]);
+  return [...base.filter((entry) => !gone.has(entryKey(field, entry))), ...added];
+}
+
+/**
+ * The fields an update set to the value the plan first found (`found`) while the base has another (#2732),
+ * with the value to leave: the plan would read as never having changed them. `seen` and `left` are the element as
+ * the update found and left it, `now` as the landing will meet it.
+ */
+export function setBackFields(found: Fields, seen: Fields, left: Fields, now: Fields): Fields {
+  const fields: Fields = new Map();
+  for (const field of new Set([...seen.keys(), ...left.keys()])) {
+    const [was, value] = [found.get(field), left.get(field)];
+    if (sameField(seen.get(field), value) || !sameField(value, was) || sameField(now.get(field), was)) continue;
+    fields.set(field, ENTRY_LISTS.has(field) ? withEntriesOf(field, seen.get(field), value, now.get(field)) : value);
+  }
+  return fields;
+}
+
+/** Of the fields that were set, those whose value lands over the base's, with what the base has. */
+export function landingOver(set: Fields, now: Fields): RebasedField[] {
+  return [...set.keys()]
+    .filter((field) => !sameField(now.get(field), set.get(field)))
+    .sort()
+    .map((field) => ({ field, base: now.get(field) ?? null }));
+}
+
+/** What names or places an element rather than describes it: an edit there is no value to choose between. */
+const IDENTITY = new Set(["id", "path", "layer_id", "spec_node_id"]);
+
 /** A field a landing leaves as the base has it. */
 export interface KeptField {
   field: string;
@@ -142,7 +186,7 @@ export interface FieldMerge {
   base: string[];
   /** Fields both sides changed to different values: the landing is refused. */
   conflicts: string[];
-  /** Each field of `base`, with the value kept and the one the plan holds (#2732). */
+  /** Each field of `base` that describes the element, with the value kept and the one the plan holds (#2732). */
   kept?: KeptField[];
 }
 
@@ -212,14 +256,25 @@ export function mergeStagedUpdate(
   }
   return {
     ...merge,
-    kept: merge.base.map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) })),
+    kept: merge.base.filter((field) => !IDENTITY.has(field)).map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) })),
     record,
   };
 }
 
-/** A staged change's `before` as a record to merge against, or undefined when it recorded none. */
+/**
+ * Whether a staged change's `before` is an element as it was (an element's toJSON), which its
+ * content can be compared with. Some writers record something else there (farm sync records the
+ * source file it read), which would always read as changed.
+ */
+export function isElementRecord(before: unknown): before is Record<string, unknown> {
+  if (!before || typeof before !== "object") return false;
+  const record = before as Record<string, unknown>;
+  return typeof record.type === "string" && (typeof record.name === "string" || typeof record.path === "string");
+}
+
+/** A staged change's `before` as a record to merge against, or undefined when it recorded no element. */
 export function recordedBefore(change: Pick<Change, "before">): Record<string, unknown> | undefined {
-  return isPlainObject(change.before) ? change.before : undefined;
+  return isElementRecord(change.before) ? change.before : undefined;
 }
 
 /** A field sent again on a staged update that conflicted with the base: now read as changed from the base's value. */
@@ -273,6 +328,9 @@ export function resolvedWarning(resolved: ReadonlyArray<RebasedField>): string {
  * edits still stay. A different value sent for the first time for a field the base had changed is
  * left to the landing to refuse: it may have been written without seeing the base's.
  *
+ * `set` holds the settled fields with the value the update should leave: the one the call left, or for a
+ * list of entries (accepted gaps) the base's list with the call's own entries changed.
+ *
  * `earlier` is what the staged update left before this call, `call` the element as the call found it (the
  * changeset's view) and as it leaves it, `base` the element's `toJSON()` as the landing will meet it. `rebased` lists only the fields whose value lands over the base's.
  */
@@ -282,20 +340,13 @@ export function rebaseRestated(
   call: { before: Record<string, unknown>; after: Record<string, unknown> },
   base: Record<string, unknown>,
   restated: (field: string) => boolean
-): { before: Record<string, unknown>; rebased: RebasedField[] } {
+): { before: Record<string, unknown>; set: Fields; rebased: RebasedField[] } {
   const [found, seen, left, now] = [before, call.before, call.after, base].map(fieldsOf);
-  const settled = new Set(mergeStagedUpdate(before, earlier, base).conflicts.filter(restated));
-  for (const field of new Set([...seen.keys(), ...left.keys()])) {
-    const [value, was] = [left.get(field), found.get(field)];
-    if (!sameField(seen.get(field), value) && sameField(value, was) && !sameField(now.get(field), was)) settled.add(field);
+  const set = setBackFields(found, seen, left, now);
+  for (const field of mergeStagedUpdate(before, earlier, base).conflicts.filter(restated)) {
+    if (!set.has(field)) set.set(field, left.get(field));
   }
-  const fields = [...settled].sort();
-  return {
-    before: fields.length > 0 ? takeFields(before, now, fields) : before,
-    rebased: fields
-      .filter((field) => !sameField(now.get(field), left.get(field)))
-      .map((field) => ({ field, base: now.get(field) ?? null })),
-  };
+  return { before: set.size > 0 ? takeFields(before, now, [...set.keys()]) : before, set, rebased: landingOver(set, now) };
 }
 
 /** One staged update that lands on an element the base edited. */
@@ -439,7 +490,7 @@ const SENDABLE = new Set(["name", "description", "type", SOURCE_REFERENCE]);
  * never touched. Null when it keeps none.
  */
 export function keptHint(merges: ReadonlyArray<FieldMerge>, when: "before" | "after"): string | null {
-  const fields = [...new Set(merges.flatMap((merge) => merge.base))].sort();
+  const fields = [...new Set(merges.flatMap((merge) => (merge.kept ?? []).map(({ field }) => field)))].sort();
   if (fields.length === 0) return null;
   const sendable = fields.filter((field) => field.startsWith(ATTRIBUTE_PREFIX) || SENDABLE.has(field));
   const ways = [

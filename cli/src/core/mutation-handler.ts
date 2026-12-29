@@ -20,7 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { rebaseRestated, type RebasedField } from "./landing-merge.js";
+import { rebaseRestated, takeFields, type RebasedField } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -150,7 +150,7 @@ export class MutationHandler {
     // The base the landing will meet: with the changesets this one depends on landed first.
     const { model, layerName, elementId } = this.context;
     const base = (await model.getVirtualProjectionEngine().projectDependencies(model, changeset, layerName))?.getElement(elementId);
-    if (!base) return { before, rebased: [] as RebasedField[] };
+    if (!base) return { before, set: new Map<string, unknown>(), rebased: [] as RebasedField[] };
     return rebaseRestated(before, earlier, call, base.toJSON() as unknown as Record<string, unknown>, restated);
   }
 
@@ -288,13 +288,13 @@ export class MutationHandler {
       if (earlier) {
         const after = foldIntoSnapshot(earlier.after!, this.context.before, this.context.after);
         const call = { before: this.context.before, after: this.context.after };
-        const { before, rebased } = await this.rebase(activeChangeset, earlier.before!, earlier.after!, call, options.restated);
+        const { before, set, rebased } = await this.rebase(activeChangeset, earlier.before!, earlier.after!, call, options.restated);
         await this.stagingManager.restage(activeChangeset.id, earlier.elementId, {
           type: "update",
           elementId: earlier.elementId,
           layerName: earlier.layerName,
           before,
-          after,
+          after: takeFields(after, set, [...set.keys()]),
           timestamp: new Date().toISOString(),
         });
         this.rebasedFields = rebased;
@@ -335,10 +335,15 @@ export class MutationHandler {
       (c) => c.type === "update" && c.elementId === elementId
     ) as StagedChange | undefined;
     if (!folded?.before || !folded.after) return;
-    const { before, rebased } = await this.rebase(changeset, earlier.before, earlier.after, call, restated);
+    const { before, set, rebased } = await this.rebase(changeset, earlier.before, earlier.after, call, restated);
     if (before === earlier.before) return;
     const { sequenceNumber: _sequence, ...change } = folded;
-    await this.stagingManager.restage(changeset.id, elementId, { ...change, before, timestamp: new Date().toISOString() });
+    await this.stagingManager.restage(changeset.id, elementId, {
+      ...change,
+      before,
+      after: takeFields(folded.after, set, [...set.keys()]),
+      timestamp: new Date().toISOString(),
+    });
     this.rebasedFields = rebased;
   }
 

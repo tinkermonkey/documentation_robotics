@@ -298,18 +298,19 @@ describe("updates an older version stacked (#2732)", () => {
 
 describe("an update staged by another tool than model_update (#2732)", () => {
   /** Stages `priority: high`, the value the plan first found, straight on the staging area. */
-  async function stageHigh(): Promise<void> {
+  async function stageHigh() {
     const model = await Model.load(rootPath);
     const before = (await model.getLayer("product"))!.getElement(THING)!.toJSON() as any;
-    await new StagingAreaManager(rootPath, model).stage((await plan()).id!, {
+    const rebased = await new StagingAreaManager(rootPath, model).stageMany((await plan()).id!, [{
       type: "update",
       elementId: THING,
       layerName: "product",
       before,
       after: { ...before, attributes: { ...before.attributes, priority: "high" } },
       timestamp: new Date().toISOString(),
-    });
+    }]);
     clearModelCache();
+    return rebased;
   }
 
   for (const base of ["low", "medium"]) {
@@ -317,7 +318,7 @@ describe("an update staged by another tool than model_update (#2732)", () => {
       await start({ description: "original" });
       await ok("model_update", { id: THING, attributePatch: { priority: "low" } });
       await baseEdits({ attributePatch: { priority: base } });
-      await stageHigh();
+      expect(await stageHigh()).toEqual([{ id: THING, field: "attributes.priority", base }]);
       expect((await landsAsShown()).attributes.priority).toBe("high");
     });
   }
@@ -348,18 +349,60 @@ describe("an element the plan adds and updates (#2732)", () => {
   });
 });
 
-describe("what the preview says about a field that stays the base's (#2732)", () => {
-  it("names accepted gaps the base gained, and how they are set", async () => {
+describe("a staged update whose before is not an element (#2732)", () => {
+  it("lands, since it has nothing to merge against", async () => {
     await start({ description: "original" });
+    await rewritePlan((changes) => {
+      const update = changes.find((c) => c.type === "update");
+      update.before = { sourceFile: "src/costs.ts", syncSource: "codebase" };
+      update.after.description = "synced";
+    });
+    expect((await landsAsShown()).description).toBe("synced");
+  });
+});
+
+describe("what the preview says about a field that stays the base's (#2732)", () => {
+  const gap = (otherType: string, predicate: string) => ({ element: THING, direction: "outgoing", predicate, otherType });
+  const persona = gap("product.persona", "serves");
+  const milestone = gap("product.milestone", "scheduled-for");
+
+  /** Another changeset accepts gaps on the element and lands; the plan is active again afterwards. */
+  async function baseAccepts(...gaps: Array<Record<string, unknown>>): Promise<void> {
     await ok("changeset_deactivate");
     await ok("changeset_create", { name: "other", description: "The base moves" });
-    await ok("gap_accept", { element: THING, direction: "outgoing", predicate: "serves", otherType: "product.persona", reason: "Not needed" });
+    for (const accepted of gaps) await ok("gap_accept", { ...accepted, reason: "Not needed" });
     await ok("changeset_commit", { changeset: "other" });
     await ok("changeset_activate", { changeset: "plan" });
-    const preview = JSON.stringify(await ok("changeset_commit_preview", { changeset: "plan" }));
-    expect(preview).not.toContain("Drift: none");
-    expect(preview).toContain("'accepted_gaps' stays");
-    expect(preview).toContain("gap_accept");
+  }
+
+  const gapsLanded = async (): Promise<string[]> =>
+    ((await (await Model.load(rootPath)).getBaseLayer("product"))!.getElement(THING)!.accepted_gaps ?? []).map((g) => g.other_spec_node_id);
+
+  it("names accepted gaps the base gained, and how they are set", async () => {
+    await start({ description: "original" });
+    await baseAccepts(persona);
+    const preview = await ok("changeset_commit_preview", { changeset: "plan" });
+    expect(JSON.stringify(preview)).not.toContain("Drift: none");
+    expect(JSON.stringify(preview)).toContain("'accepted_gaps' stays");
+    expect(JSON.stringify(preview)).toContain("gap_accept");
+    expect(JSON.stringify(preview)).toContain('"drifted":true');
+  });
+
+  it("keeps a gap the base accepted when the plan takes its own back", async () => {
+    await start({ description: "original" });
+    await ok("gap_accept", { ...milestone, reason: "Not planned" });
+    await baseAccepts(persona, milestone);
+    expect((await ok("gap_reopen", milestone)).remaining).toBe(1);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect(await gapsLanded()).toEqual(["product.persona"]);
+  });
+
+  it("lands the plan taking back a gap the base accepted, and says so", async () => {
+    await start({ description: "original" });
+    await baseAccepts(persona);
+    expect((await ok("gap_reopen", persona)).resolvedConflicts).toMatchObject([{ field: "accepted_gaps" }]);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect(await gapsLanded()).toEqual([]);
   });
 
   it("says how to land the plan's source reference, and doing so lands it", async () => {

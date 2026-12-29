@@ -147,17 +147,21 @@ describe("foldUpdate", () => {
 
   it("keeps what the update only saw out of the plan's change", () => {
     const folded = foldUpdate(staged, { before: seen, after: { ...seen, name: "plan again" } });
-    expect(folded).toEqual({ before: element(), after: element({ name: "plan again" }) });
+    expect(folded).toEqual({ before: element(), after: element({ name: "plan again" }), rebased: [] });
   });
 
   it("reads a field set back to the value first found, over a newer one, as changed from the newer one", () => {
     const folded = foldUpdate(staged, { before: seen, after: { ...seen, description: element().description } });
-    expect(folded).toEqual({ before: element({ description: "base" }), after: element({ name: "plan" }) });
+    expect(folded).toEqual({
+      before: element({ description: "base" }),
+      after: element({ name: "plan" }),
+      rebased: [{ field: "description", base: "base" }],
+    });
   });
 
   it("leaves a field the plan itself changed and sets back as untouched", () => {
     const folded = foldUpdate(staged, { before: seen, after: { ...seen, name: element().name } });
-    expect(folded).toEqual({ before: element(), after: element() });
+    expect(folded).toEqual({ before: element(), after: element(), rebased: [] });
   });
 
   it("removes a cleared attribute and nothing else", () => {
