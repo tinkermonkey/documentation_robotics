@@ -152,7 +152,7 @@ describe("Electron is not read by DR (#1492)", () => {
 
 describe("changeset_verify says an as-built side staged by hand from cards is not thin (#1320)", () => {
   const missing = ["a", "b", "c"].map((x) => ({ planned: { source: `x.${x}`, target: `y.${x}`, predicate: "serves" } }));
-  const report = { elements: { matched: [], divergent: [] }, relationships: { missing } } as never;
+  const report = { elements: { matched: [], divergent: [] }, relationships: { missing, unverifiable: [] } } as never;
   const built = { elements: [] } as never;
   const share = (fromCards?: number) =>
     ({ elements: { total: 4, byProvenance: {}, fromExtraction: 4, ...(fromCards ? { fromCards } : {}), agentAdded: 0 } }) as never;
