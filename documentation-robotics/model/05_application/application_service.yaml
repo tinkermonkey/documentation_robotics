@@ -1028,7 +1028,7 @@ application.applicationservice.create-codebase-extract-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseExtractHandler
-  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls. A staged update whose value lands over a newer one of the base's is named in resolvedConflicts (#2732)."
+  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls. A staged update whose value lands over a newer one of the base's is named in resolvedConflicts (#2732). A since run also lists the planned deletes it does not suggest, with why, and the model's links whose calls the range removed (#2317, #2712)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1038,8 +1038,8 @@ application.applicationservice.create-codebase-extract-handler:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 4
+    updated_at: 2026-12-29T03:25:01.595Z
+    version: 5
 application.applicationservice.create-codebase-index-handler:
   id: d02bdb3a-d137-446e-ab03-46cde916335d
   path: application.applicationservice.create-codebase-index-handler

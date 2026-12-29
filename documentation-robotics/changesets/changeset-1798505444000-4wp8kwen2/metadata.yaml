@@ -1,0 +1,20 @@
+id: changeset-1798505444000-4wp8kwen2
+name: moved-and-deleted-code-is-flagged
+description: |-
+  A `codebase_extract` run with `since` lists, for the agent to decide, every element whose code the range moved or deleted, and the model links whose calls it removed. Evidence only: nothing is matched, staged or deleted until the agent decides.
+
+  **In scope** (#2658, #2317, #2381, #2712):
+  - A symbol the range moved is listed with the file that declares it now, though the old file still imports or re-exports it.
+  - A decide on a moved symbol's card offers the element the model has instead of staging a second one.
+  - An element with a location in a deleted file is listed, though another location is still there.
+  - A planned delete the run does not suggest, and an `acceptDeletes` id that matches nothing, say why.
+  - Model links a call supported at the base and none supports now are listed to check, read from the text at the base and now.
+
+  **Done when:** each case has a test that failed before, and a real range of this repository gives its counts.
+created: 2026-12-29T00:50:44.083Z
+modified: 2026-12-29T03:25:11.623Z
+status: committed
+baseSnapshot: v2:sha256:fbdbe125f2a8bdd3a1d664a34c871af12034556ae0d88b927880d8eb3d276ea9
+origin:
+  kind: plan
+purpose: plan
