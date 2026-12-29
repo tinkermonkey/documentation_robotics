@@ -2,7 +2,8 @@ id: changeset-1798487702571-1rokf9qik
 name: as-built-2660-decision-rules
 description: "As-built record of #2660 (decisions follow one set of rules), read from the branch's code since origin/main, to verify the plan decisions-work-from-a-saved-run. Never landed."
 created: 2026-12-28T19:55:02.647Z
-status: staged
+modified: 2026-12-29T00:11:04.342Z
+status: recorded
 baseSnapshot: v2:sha256:7f0a2d6e71570a1defc1ba5a03ffaa880101e24e913bbcd5c2cbff965442ac5b
 origin:
   kind: extract

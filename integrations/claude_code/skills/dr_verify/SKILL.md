@@ -62,7 +62,10 @@ moved since the model was last reconciled (code drift), and the active changeset
 ## 2. Check the model itself
 
 `model_validate`: schema, naming, reference and relationship rules, against the active changeset's
-view when one is active. Report the errors and warnings as they are.
+view when one is active. Report the errors and warnings as they are. Two warnings name a likely fix:
+`id-name-mismatch` (an element whose name no longer gives its id; `model_update` with `renameId: true`
+renames it) and `uncomposed-sketch` (a test case sketch no coverage target composes). Each is for you
+or the user to decide, never applied for you.
 
 ## 3. Check the model against the code
 

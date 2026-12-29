@@ -1124,6 +1124,25 @@ data-model.objectschema.arm-card:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
+data-model.objectschema.as-built-run:
+  id: 4bde117b-9e18-4712-bb28-7e88773f4fad
+  path: data-model.objectschema.as-built-run
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AsBuiltRun
+  description: A staged as-built changeset with its run's record, its purpose and the plan it was compared with.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: AsBuiltRun
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
 data-model.objectschema.as-built-share:
   id: 1a09d565-9fac-4237-838b-e496ee867321
   path: data-model.objectschema.as-built-share
@@ -2904,6 +2923,44 @@ data-model.objectschema.cardinality-info:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
     version: 1
+data-model.objectschema.carried-decisions:
+  id: f1c98a53-c3e6-42ad-8e67-71e5467df09b
+  path: data-model.objectschema.carried-decisions
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CarriedDecisions
+  description: "What a run found of the decisions made before it: cards to check again, staged items gone, renamed or to check, and decisions kept without a hash, which can't be compared (#2653)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: CarriedDecisions
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+data-model.objectschema.carried-edits:
+  id: 3d5aa8f4-0161-42f0-b51e-99c465a5cbdc
+  path: data-model.objectschema.carried-edits
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CarriedEdits
+  description: "What a run did with the staged items their code moved on from: dropped, renamed, confirmed or replaced, for its answer (#2653)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: CarriedEdits
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
 data-model.objectschema.catalog-migration-result:
   id: 3057cb92-48a0-4f15-b0dd-485c2c1a79ee
   path: data-model.objectschema.catalog-migration-result
@@ -4421,6 +4478,25 @@ data-model.objectschema.chat-tool-lists:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.check-again:
+  id: 7b360741-cbdd-4ff4-b6ba-d763dc20f6bf
+  path: data-model.objectschema.check-again
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CheckAgain
+  description: "What was decided before for a card whose code changed since: the staged element or none, the reason given, and a kept rule that says otherwise (#2653)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: CheckAgain
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
 data-model.objectschema.checked-element:
   id: 0d36193a-ef45-4a8c-b1d8-c79799c5bb9e
   path: data-model.objectschema.checked-element
@@ -5221,6 +5297,30 @@ data-model.objectschema.code-evidence-sections-report:
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
     updated_at: 2026-12-23T03:08:26.483Z
+    version: 1
+data-model.objectschema.code-hashes:
+  id: 7479285e-9661-48a0-b741-ffb295b1ca9d
+  path: data-model.objectschema.code-hashes
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeHashes
+  description: "What a symbol's own code was when it was decided (#2653): codeHash over its whole source with blank lines and indentation left out, and bodyHash over the same source without the symbol's name or the test's title, which pairs a renamed symbol with its staged element. Computed when a run builds its cards, from the uncut source, and copied onto the record a decision already has (StagedBySymbol, NotElementDecision). A record without them can't be compared: its decision stands and is listed to check."
+  attributes:
+    type: object
+    properties:
+      codeHash:
+        type: string
+      bodyHash:
+        type: string
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/code-hash.ts
+        symbol: CodeHashes
+  metadata:
+    created_at: 2026-12-28T21:54:12.011Z
+    updated_at: 2026-12-28T21:54:12.011Z
     version: 1
 data-model.objectschema.code-link-evidence:
   id: b879890a-d432-4ffb-a1bc-21406d4acf50
@@ -12708,6 +12808,25 @@ data-model.objectschema.landed-source:
     created_at: 2026-12-23T15:29:28.838Z
     updated_at: 2026-12-23T15:29:28.838Z
     version: 1
+data-model.objectschema.landing-left-behind-args:
+  id: 75c9b0fb-28ae-4c88-a6df-83fc1de69bc8
+  path: data-model.objectschema.landing-left-behind-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Landing Left Behind Args
+  description: "What the check of one landing reads: the model, the changeset being landed or its part, whether it is only previewed, and the plan a part is taken from, whose links count as on the way."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: LandingLeftBehindArgs
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
+    version: 1
 data-model.objectschema.landing-merge:
   id: 013abbe9-3e97-4c55-b8f4-50901f09a146
   path: data-model.objectschema.landing-merge
@@ -13229,6 +13348,25 @@ data-model.objectschema.lead-candidate:
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
+    version: 1
+data-model.objectschema.left-behind:
+  id: eb2f9ff0-9451-43ed-857a-9a6609586498
+  path: data-model.objectschema.left-behind
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Left Behind
+  description: "What one landing leaves to rename or link, as read before it: the changeset, the misnamed elements with the id each name gives, and the loose sketches."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: LeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.576Z
+    updated_at: 2026-12-28T23:47:15.576Z
     version: 1
 data-model.objectschema.left-out-by-layers:
   id: 431f57f3-7334-4cf7-8ce9-8b2ca2a67278
@@ -16765,6 +16903,25 @@ data-model.objectschema.plan-coverage-item:
   metadata:
     created_at: 2026-11-20T16:56:25.767Z
     updated_at: 2026-11-20T16:56:25.767Z
+    version: 1
+data-model.objectschema.plan-in-force:
+  id: 28f7fb06-2406-4d7e-a523-a0e551ffe779
+  path: data-model.objectschema.plan-in-force
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlanInForce
+  description: The plan a run's as-built side is compared with, and whether the call named it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-changeset.ts
+        symbol: PlanInForce
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
     version: 1
 data-model.objectschema.plan-options:
   id: 969a4c82-62b2-4e94-8b11-558612eeac86

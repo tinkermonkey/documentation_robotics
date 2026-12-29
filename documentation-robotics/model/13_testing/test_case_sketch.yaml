@@ -2191,6 +2191,26 @@ testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-elem
     created_at: 2026-12-15T17:55:02.936Z
     updated_at: 2026-12-15T17:55:02.936Z
     version: 1
+testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards:
+  id: 998d21b5-bcf1-4fcc-b02f-2d822e1acf32
+  path: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A later run keeps decisions and asks again about changed cards
+  description: After an edit to decided symbols, past the lines a card shows, their cards come first with what was decided and keep coming back, the element still staged, until they are decided again.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > ask again about a card whose code changed, past the lines a card shows, until it is decided
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
 testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-deleted-by-a-save-pr-1266-review-keeps-the-types-24443b4d:
   id: aff47452-e5a9-41c9-9d06-8f748b5d4f65
   path: testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-deleted-by-a-save-pr-1266-review-keeps-the-types-24443b4d
@@ -2768,6 +2788,222 @@ testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected:
   metadata:
     created_at: 2026-12-28T15:05:37.218Z
     updated_at: 2026-12-28T15:05:37.218Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-by-the-elements-id-stays-answered-too:
+  id: 0350a5d1-fc15-447e-a5a8-e72453924237
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-by-the-elements-id-stays-answered-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > by the element's id stays answered too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > by the element's id stays answered too
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-goes-with-a-reject-and-a-new-decision-of-the-same-call:
+  id: ea2dbbea-e953-4755-9b00-c9dd6bf571fe
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-goes-with-a-reject-and-a-new-decision-of-the-same-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > goes with a reject and a new decision of the same call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > goes with a reject and a new decision of the same call
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-is-refused-for-its-own-attributes-only-not-for-another-cards-4aa64aed:
+  id: 805a0dfc-8d5b-4b15-8e66-0b2ccd840f2e
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-is-refused-for-its-own-attributes-only-not-for-another-cards-4aa64aed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > is refused for its own attributes only, not for another card's of the same element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > is refused for its own attributes only, not for another card's of the same element
+  metadata:
+    created_at: 2026-12-29T00:07:31.736Z
+    updated_at: 2026-12-29T00:07:31.736Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-is-the-agents-to-send-a-kept-rule-that-says-otherwise-is-only-2a49955c:
+  id: 11c2fb58-2732-45b3-9c96-bb86fe67e1d8
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-is-the-agents-to-send-a-kept-rule-that-says-otherwise-is-only-2a49955c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a new decision on a check-again card > is the agent's to send: a kept rule that says otherwise is only named on the card"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "a new decision on a check-again card > is the agent's to send: a kept rule that says otherwise is only named on the card"
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-names-the-links-that-went-with-the-element-it-replaces:
+  id: 4f16fa4c-0e4e-429a-88c1-b21e3e500270
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-names-the-links-that-went-with-the-element-it-replaces
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > names the links that went with the element it replaces
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > names the links that went with the element it replaces
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-takes-the-attributes-it-sends-or-says-why-it-3ed30163:
+  id: a062d7df-8083-432d-846e-1c4739d41961
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-takes-the-attributes-it-sends-or-says-why-it-3ed30163
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > of the same type takes the attributes it sends, or says why it can't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > of the same type takes the attributes it sends, or says why it can't
+  metadata:
+    created_at: 2026-12-28T23:36:08.616Z
+    updated_at: 2026-12-28T23:36:08.616Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-under-another-name-renames-the-element-links-e097e797:
+  id: 7190a3f9-5e3e-4bfb-bab9-8960078948af
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-under-another-name-renames-the-element-links-e097e797
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > of the same type under another name renames the element, links included
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > of the same type under another name renames the element, links included
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-takes-a-name-that-gives-the-same-id:
+  id: 42b9195d-6ffb-4d8a-916a-c73a4bb0ac20
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-takes-a-name-that-gives-the-same-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > takes a name that gives the same id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > takes a name that gives the same id
+  metadata:
+    created_at: 2026-12-28T23:54:57.529Z
+    updated_at: 2026-12-28T23:54:57.529Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-that-cant-be-staged-leaves-the-element-and-says-what-it-lacks:
+  id: 28cca996-236e-4ffe-b8e2-21551ab4d349
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-that-cant-be-staged-leaves-the-element-and-says-what-it-lacks
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > that can't be staged leaves the element, and says what it lacks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > that can't be staged leaves the element, and says what it lacks
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-that-makes-nothing-as-another-element-names-the-symbol-leaves-4aced9b8:
+  id: 9452682d-cc97-426c-a53f-3f7448f392fc
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-that-makes-nothing-as-another-element-names-the-symbol-leaves-4aced9b8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > that makes nothing, as another element names the symbol, leaves the element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > that makes nothing, as another element names the symbol, leaves the element
+  metadata:
+    created_at: 2026-12-28T23:54:57.529Z
+    updated_at: 2026-12-28T23:54:57.529Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23:
+  id: b8458eaf-68bc-4a49-8f49-f303236913db
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > that renames an element of two symbols keeps the other one's card
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > that renames an element of two symbols keeps the other one's card
+  metadata:
+    created_at: 2026-12-28T23:54:57.529Z
+    updated_at: 2026-12-28T23:54:57.529Z
+    version: 1
+testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c:
+  id: df1c842a-c962-4eff-bc7b-f887a6a0a1fe
+  path: testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new decision on a check-again card > that renames an element of two symbols takes the other's decision too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: a new decision on a check-again card > that renames an element of two symbols takes the other's decision too
+  metadata:
+    created_at: 2026-12-28T23:54:57.530Z
+    updated_at: 2026-12-28T23:54:57.530Z
     version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
@@ -4558,6 +4794,26 @@ testing.testcasesketch.a-staged-delete-and-the-relationships-the-base-gained-sin
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.a-staged-item-whose-symbol-is-gone-is-dropped:
+  id: 6f628079-aa5c-4cf7-83ac-32ed98a0b7b6
+  path: testing.testcasesketch.a-staged-item-whose-symbol-is-gone-is-dropped
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A staged item whose symbol is gone is dropped
+  description: "A test that was both renamed and edited: the old sketch is unstaged with its links and listed, and the test under its new name is a new card."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > a test renamed and edited is dropped, and its code is a new card
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.a-staged-relationship-that-names-an-end-by-an-id-only-the-removed-element-could-resolve-is-an-7d38a510:
   id: f95e6cd3-6ee7-4517-a5ca-8cb7d2a1181e
@@ -11944,6 +12200,42 @@ testing.testcasesketch.cards-two-groups-share-in-part-stay-open-and-are-listed:
   metadata:
     created_at: 2026-12-28T14:52:58.078Z
     updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
+testing.testcasesketch.carried-links-keeps-the-links-of-an-element-that-only-lost-a-location:
+  id: ff4f512a-c481-4e01-b4b2-6d030f7414dd
+  path: testing.testcasesketch.carried-links-keeps-the-links-of-an-element-that-only-lost-a-location
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: carriedLinks > keeps the links of an element that only lost a location
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: carriedLinks > keeps the links of an element that only lost a location
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+testing.testcasesketch.carry-decisions-names-a-copy-as-a-look-alike-while-the-originals-name-is-still-in-the-file-and-00451e3c:
+  id: 7925c977-a623-488f-8dc7-01fcbf35feab
+  path: testing.testcasesketch.carry-decisions-names-a-copy-as-a-look-alike-while-the-originals-name-is-still-in-the-file-and-00451e3c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: carryDecisions > names a copy as a look-alike while the original's name is still in the file, and follows nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: carryDecisions > names a copy as a look-alike while the original's name is still in the file, and follows nothing
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
     version: 1
 testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-gives-start-up-advice-when-the-binary-could-6cef8e01:
   id: c3df1f1f-efcc-48a2-88a4-e413160ccebd
@@ -22623,6 +22915,42 @@ testing.testcasesketch.code-drift-is-reconciled-only-by-an-as-built-landing-1094
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.code-hashes-is-the-same-for-moved-and-re-indented-code-and-differs-for-an-edit:
+  id: 71ad0634-5c99-49d2-8e6d-85a1e96bbc82
+  path: testing.testcasesketch.code-hashes-is-the-same-for-moved-and-re-indented-code-and-differs-for-an-edit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codeHashes > is the same for moved and re-indented code, and differs for an edit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: codeHashes > is the same for moved and re-indented code, and differs for an edit
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+testing.testcasesketch.code-hashes-leaves-out-the-symbols-own-name-as-a-whole-word-only:
+  id: 345988d2-8e16-4346-aa5c-874273819425
+  path: testing.testcasesketch.code-hashes-leaves-out-the-symbols-own-name-as-a-whole-word-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codeHashes > leaves out the symbol's own name as a whole word only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: codeHashes > leaves out the symbol's own name as a whole word only
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
 testing.testcasesketch.code-matcher-2351-indexes-by-method-and-path-only-the-operations-that-name-no-code-when-asked:
   id: dcb9d417-61f5-466b-9c09-8415b35d6900
   path: testing.testcasesketch.code-matcher-2351-indexes-by-method-and-path-only-the-operations-that-name-no-code-when-asked
@@ -24780,23 +25108,24 @@ testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-says-the-p
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
-testing.testcasesketch.codebase-extract-leaves-the-extraction-changeset-active-and-returns-the-one-active-before:
-  id: 2d09ca32-d692-4968-84d0-fa31bdb44e7b
-  path: testing.testcasesketch.codebase-extract-leaves-the-extraction-changeset-active-and-returns-the-one-active-before
+testing.testcasesketch.codebase-extract-leaves-the-active-plan-active-and-names-it-2472:
+  id: 8defff02-9045-41b5-92de-ccabd586642e
+  path: testing.testcasesketch.codebase-extract-leaves-the-active-plan-active-and-names-it-2472
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract > leaves the extraction changeset active and returns the one active before
+  name: codebase_extract > leaves the active plan active, and names it (#2472)
+  description: With a plan active, a run that stages leaves the plan active and says so in its answer.
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: codebase_extract > leaves the extraction changeset active and returns the one active before
+        symbol: codebase_extract > leaves the active plan active, and names it (#2472)
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T23:23:56.173Z
     version: 1
 testing.testcasesketch.codebase-extract-limits-the-run-to-files-changed-since-a-ref:
   id: 2f0f2ba9-19cf-4276-a4cd-fe4809106246
@@ -26126,23 +26455,24 @@ testing.testcasesketch.codebase-extract-review-fixes-b3-matches-each-element-to-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-review-fixes-b4-returns-previous-active-on-later-runs-too-while-that-changeset-is-23e532dd:
-  id: 920f476d-2ccf-40eb-a2da-3a423b0f3f7d
-  path: testing.testcasesketch.codebase-extract-review-fixes-b4-returns-previous-active-on-later-runs-too-while-that-changeset-is-23e532dd
+testing.testcasesketch.codebase-extract-review-fixes-b4-names-the-plan-on-later-runs-too-while-it-is-staged:
+  id: 6019d08e-157b-4118-aea0-0cc45aa3b166
+  path: testing.testcasesketch.codebase-extract-review-fixes-b4-names-the-plan-on-later-runs-too-while-it-is-staged
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract review fixes > B4: returns previousActive on later runs too, while that changeset is staged"
+  name: "codebase_extract review fixes > B4: names the plan on later runs too, while it is staged"
+  description: A second run names the active plan as the first did, and its next step is changeset_verify, not a commit.
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: "codebase_extract review fixes > B4: returns previousActive on later runs too, while that changeset is staged"
+        symbol: "codebase_extract review fixes > B4: names the plan on later runs too, while it is staged"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T23:23:57.151Z
     version: 1
 testing.testcasesketch.codebase-extract-review-fixes-b5-with-nothing-to-stage-creates-and-activates-nothing:
   id: 8743d382-509f-4631-88d8-539d0e6ffe84
@@ -26198,23 +26528,24 @@ testing.testcasesketch.codebase-extract-review-fixes-doesnt-match-a-route-to-an-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-review-fixes-keeps-the-plan-the-first-run-replaced-in-the-record-when-a-later-run-8921a8ac:
-  id: 1d901c36-4705-4e83-88c4-822d82d71244
-  path: testing.testcasesketch.codebase-extract-review-fixes-keeps-the-plan-the-first-run-replaced-in-the-record-when-a-later-run-8921a8ac
+testing.testcasesketch.codebase-extract-review-fixes-keeps-the-plan-the-first-run-was-compared-with-when-a-later-run-1dbda08d:
+  id: f00d7255-c368-412c-86c3-d64e6a0ee368
+  path: testing.testcasesketch.codebase-extract-review-fixes-keeps-the-plan-the-first-run-was-compared-with-when-a-later-run-1dbda08d
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract review fixes > keeps the plan the first run replaced in the record when a later run happens under another plan
+  name: codebase_extract review fixes > keeps the plan the first run was compared with when a later run happens under another plan
+  description: A run into the same as-built changeset with another plan active leaves that plan active, and the record and the verify step still name the plan of the first run.
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: codebase_extract review fixes > keeps the plan the first run replaced in the record when a later run happens under another plan
+        symbol: codebase_extract review fixes > keeps the plan the first run was compared with when a later run happens under another plan
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T23:23:58.674Z
     version: 1
 testing.testcasesketch.codebase-extract-review-fixes-names-a-since-run-after-its-range-apart-from-a-whole-codebase-run-at-e26b923f:
   id: 84d7ad02-318e-477a-a204-5a9256455aef
@@ -26270,23 +26601,24 @@ testing.testcasesketch.codebase-extract-review-fixes-warns-about-uncommitted-sou
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-review-of-pr-1061-a-page-call-with-no-changeset-reads-the-active-extraction-run-9e5c4ae9:
-  id: 871d6795-5a58-43a5-9041-8b4e8c95177b
-  path: testing.testcasesketch.codebase-extract-review-of-pr-1061-a-page-call-with-no-changeset-reads-the-active-extraction-run-9e5c4ae9
+testing.testcasesketch.codebase-extract-review-of-pr-1061-a-page-call-with-no-changeset-reads-the-run-made-last-though-an-d5171886:
+  id: d01471df-c735-4645-b868-0db9e103094f
+  path: testing.testcasesketch.codebase-extract-review-of-pr-1061-a-page-call-with-no-changeset-reads-the-run-made-last-though-an-d5171886
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_extract review of PR 1061 > a page call with no changeset reads the active extraction run, even when another run has cards at this commit
+  name: codebase_extract review of PR 1061 > a page call with no changeset reads the run made last, though an earlier one is active
+  description: After a whole-code run and a run with since, a page call that names no changeset reads the one with since.
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: codebase_extract review of PR 1061 > a page call with no changeset reads the active extraction run, even when another run has cards at this commit
+        symbol: codebase_extract review of PR 1061 > a page call with no changeset reads the run made last, though an earlier one is active
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T23:23:59.642Z
     version: 1
 testing.testcasesketch.codebase-extract-review-of-pr-1061-a-reject-call-records-decisions-only-and-a-run-into-a-since-8a4c6ba5:
   id: b9301ff5-b60b-4c11-add8-6973219e9a12
@@ -27206,23 +27538,24 @@ testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-d-is-extracti
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
-testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-that-only-leaves-cards-gives-the-verify-4213a407:
-  id: ee022c0c-91b8-4775-96f9-b3dec5254c72
-  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-that-only-leaves-cards-gives-the-verify-4213a407
+testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-that-only-leaves-cards-gives-the-verify-a5e4d288:
+  id: 0f3e2f0b-62ac-4b72-80f7-450e4394d037
+  path: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-that-only-leaves-cards-gives-the-verify-a5e4d288
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "codebase_extract round-2 fixes (wave 3) > verify mode: a run that only leaves cards gives the verify wording, and to reactivate the plan"
+  name: "codebase_extract round-2 fixes (wave 3) > verify mode: a run that only leaves cards gives the verify wording, and leaves the plan active"
+  description: A run that stages nothing makes no changeset, and its next steps name the as-built changeset to decide into, the verify call and the plan that is still active.
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-extract.test.ts
-        symbol: "codebase_extract round-2 fixes (wave 3) > verify mode: a run that only leaves cards gives the verify wording, and to reactivate the plan"
+        symbol: "codebase_extract round-2 fixes (wave 3) > verify mode: a run that only leaves cards gives the verify wording, and leaves the plan active"
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
-    updated_at: 2026-11-24T21:39:56.349Z
+    updated_at: 2026-12-28T23:24:00.746Z
     version: 1
 testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-with-nothing-to-stage-or-decide-says-so-and-08ca4d61:
   id: 0f5c6ad2-716d-4dcc-8cda-bd50f54edfeb
@@ -34251,6 +34584,206 @@ testing.testcasesketch.decisions-kept-per-worktree-2104-keeps-the-checkouts-own-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-22T21:08:04.676Z
+    version: 1
+testing.testcasesketch.decisions-sent-at-the-same-time-2692-an-answer-stands-when-its-turn-cant-be-marked-at-the-end:
+  id: 85b1c844-8cce-4c20-a513-713cf46bb16b
+  path: testing.testcasesketch.decisions-sent-at-the-same-time-2692-an-answer-stands-when-its-turn-cant-be-marked-at-the-end
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions sent at the same time (#2692) > an answer stands when its turn can't be marked at the end
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions sent at the same time (#2692) > an answer stands when its turn can't be marked at the end
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-sent-at-the-same-time-2692-from-separate-processes-are-all-in-the-record-too:
+  id: 44418ec9-51a9-4622-a09c-ee4b2665a0f1
+  path: testing.testcasesketch.decisions-sent-at-the-same-time-2692-from-separate-processes-are-all-in-the-record-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions sent at the same time (#2692) > from separate processes are all in the record too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions sent at the same time (#2692) > from separate processes are all in the record too
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-sent-at-the-same-time-are-all-recorded:
+  id: 4ad57faa-4d66-4a11-85d7-764643dcaed4
+  path: testing.testcasesketch.decisions-sent-at-the-same-time-are-all-recorded
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Decisions sent at the same time are all recorded
+  description: "Decide calls that run at once: the changeset and its record hold every decision (#2692)."
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions sent at the same time (#2692) > are all staged and all in the record
+  metadata:
+    created_at: 2026-12-28T21:54:12.012Z
+    updated_at: 2026-12-28T21:54:12.012Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-a-cleared-rejection-is-an-open-card-not-a-check-again-one:
+  id: f5a057af-91ec-4134-b5bf-373ac84ca8cb
+  path: testing.testcasesketch.decisions-through-later-runs-2454-a-cleared-rejection-is-an-open-card-not-a-check-again-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > a cleared rejection is an open card, not a check-again one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > a cleared rejection is an open card, not a check-again one
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-a-run-that-leaves-such-a-decision-unread-keeps-the-commit-it-94e316d7:
+  id: 0d7d216a-2a66-42c2-a157-be7fcdfe864b
+  path: testing.testcasesketch.decisions-through-later-runs-2454-a-run-that-leaves-such-a-decision-unread-keeps-the-commit-it-94e316d7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > a run that leaves such a decision unread keeps the commit it stands for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > a run that leaves such a decision unread keeps the commit it stands for
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-asks-about-a-model-add-element-whose-code-changed-too:
+  id: ad634175-5b4c-402d-acf9-3c9e24a6eb11
+  path: testing.testcasesketch.decisions-through-later-runs-2454-asks-about-a-model-add-element-whose-code-changed-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > asks about a model_add element whose code changed too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > asks about a model_add element whose code changed too
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c:
+  id: 9f30a4fd-9a16-41c4-9aa5-92a270b54831
+  path: testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > go on into the same as-built changeset after a commit, without being sent again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > go on into the same as-built changeset after a commit, without being sent again
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-list-a-decision-kept-without-its-codes-hash-once-and-compare-from-ea3e1054:
+  id: e62f9512-314d-4d68-97e9-31e55978052e
+  path: testing.testcasesketch.decisions-through-later-runs-2454-list-a-decision-kept-without-its-codes-hash-once-and-compare-from-ea3e1054
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > list a decision kept without its code's hash once, and compare from then on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > list a decision kept without its code's hash once, and compare from then on
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-offer-a-new-card-and-never-apply-a-decision-to-it:
+  id: c968164f-e660-4ed9-b2fb-c65e6038a764
+  path: testing.testcasesketch.decisions-through-later-runs-2454-offer-a-new-card-and-never-apply-a-decision-to-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > offer a new card, and never apply a decision to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > offer a new card, and never apply a decision to it
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-reject-answers-a-check-again-card-and-it-stays-answered:
+  id: 13dc2a46-7e7f-449f-a870-1822cdd1ea57
+  path: testing.testcasesketch.decisions-through-later-runs-2454-reject-answers-a-check-again-card-and-it-stays-answered
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > reject answers a check-again card, and it stays answered
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > reject answers a check-again card, and it stays answered
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.decisions-through-later-runs-2454-replace-the-staged-element-when-a-check-again-card-is-decided-as-7b04b0b4:
+  id: 7b71fc90-a4c4-4e7b-9e35-c24976887fad
+  path: testing.testcasesketch.decisions-through-later-runs-2454-replace-the-staged-element-when-a-check-again-card-is-decided-as-7b04b0b4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: decisions through later runs (#2454) > replace the staged element when a check-again card is decided as something else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: decisions through later runs (#2454) > replace the staged element when a check-again card is decided as something else
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
     version: 1
 testing.testcasesketch.deep-links-sketch:
   id: f800a33c-1b4c-45f9-8afb-616c2f96eac0
@@ -50777,6 +51310,42 @@ testing.testcasesketch.golden-copy-cache-repair-1220-takes-the-age-of-a-killed-b
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.gone-staged-items-never-says-a-route-or-a-variable-is-gone-while-its-file-is-there:
+  id: 2fe7e15e-c971-4f77-af5b-e34c78518529
+  path: testing.testcasesketch.gone-staged-items-never-says-a-route-or-a-variable-is-gone-while-its-file-is-there
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: goneStagedItems > never says a route or a variable is gone while its file is there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: goneStagedItems > never says a route or a variable is gone while its file is there
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:35:34.689Z
+    version: 1
+testing.testcasesketch.gone-staged-items-says-gone-only-for-a-missing-file-or-a-file-read-that-has-the-symbol-nowhere:
+  id: c8ca50ae-e4c1-4296-9dc5-1717702b1e47
+  path: testing.testcasesketch.gone-staged-items-says-gone-only-for-a-missing-file-or-a-file-read-that-has-the-symbol-nowhere
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: goneStagedItems > says gone only for a missing file, or a file read that has the symbol nowhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: goneStagedItems > says gone only for a missing file, or a file read that has the symbol nowhere
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
 testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-counts-findings-groups-elements-and-kinds-over-0cc7f931:
   id: d06648d0-7262-4019-9dd4-734fefb34ba7
   path: testing.testcasesketch.group-consumed-apis-and-count-consumed-apis-2056-counts-findings-groups-elements-and-kinds-over-0cc7f931
@@ -51298,6 +51867,60 @@ testing.testcasesketch.id-rules-against-this-repositorys-model-needs-every-rule-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.id-the-name-gives-is-nothing-for-an-id-the-name-gives-or-one-an-earlier-naming-rule-gave-it:
+  id: 88b17f96-ec6f-4f21-90d4-0e371f85453b
+  path: testing.testcasesketch.id-the-name-gives-is-nothing-for-an-id-the-name-gives-or-one-an-earlier-naming-rule-gave-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is nothing for an id the name gives, or one an earlier naming rule gave it
+  metadata:
+    created_at: 2026-12-28T22:44:03.808Z
+    updated_at: 2026-12-28T22:44:03.808Z
+    version: 1
+testing.testcasesketch.id-the-name-gives-is-nothing-when-another-element-holds-that-id-or-the-name-gives-none:
+  id: 65edf9ed-4387-4ce0-87af-0d8e10e0100a
+  path: testing.testcasesketch.id-the-name-gives-is-nothing-when-another-element-holds-that-id-or-the-name-gives-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is nothing when another element holds that id, or the name gives none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is nothing when another element holds that id, or the name gives none
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.id-the-name-gives-is-the-id-the-name-gives-when-the-name-has-moved-on:
+  id: 343e0013-f95b-4857-a873-69e0cee087c3
+  path: testing.testcasesketch.id-the-name-gives-is-the-id-the-name-gives-when-the-name-has-moved-on
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: idTheNameGives > is the id the name gives when the name has moved on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: idTheNameGives > is the id the name gives when the name has moved on
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
     version: 1
 testing.testcasesketch.identifiers-hashes-a-form-another-entity-already-holds:
   id: 3c468245-e11b-4b4e-969c-c423d1bbdbe9
@@ -53375,6 +53998,186 @@ testing.testcasesketch.label-default-suggestion-taking-it-is-the-agents-decision
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.landing-a-changeset-a-call-that-stops-partway-names-what-the-landing-it-never-made-would-have-linked:
+  id: 33775c53-9943-480c-93c1-95392e54e338
+  path: testing.testcasesketch.landing-a-changeset-a-call-that-stops-partway-names-what-the-landing-it-never-made-would-have-linked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > a call that stops partway names what the landing it never made would have linked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > a call that stops partway names what the landing it never made would have linked
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-a-part-names-the-plan-for-the-fix-before-it-lands-and-after-the-plan-that-stays-6baf3949:
+  id: 9d3c36a0-b44b-4d7a-b68e-9a95b6a7d586
+  path: testing.testcasesketch.landing-a-changeset-a-part-names-the-plan-for-the-fix-before-it-lands-and-after-the-plan-that-stays-6baf3949
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged"
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-after-a-landing-the-call-that-lists-the-rest-names-the-changeset-that-landed:
+  id: 528d13b5-f3e2-4413-ab50-c79526901651
+  path: testing.testcasesketch.landing-a-changeset-after-a-landing-the-call-that-lists-the-rest-names-the-changeset-that-landed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > after a landing, the call that lists the rest names the changeset that landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > after a landing, the call that lists the rest names the changeset that landed
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-landing-several-in-one-call-a-sketch-the-later-one-composes-is-not-named:
+  id: f74a7d61-e933-4199-86e4-04e9f3c0fa25
+  path: testing.testcasesketch.landing-a-changeset-landing-several-in-one-call-a-sketch-the-later-one-composes-is-not-named
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > landing several in one call, a sketch the later one composes is not named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > landing several in one call, a sketch the later one composes is not named
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-nothing-for-a-rename-that-moves-the-id-or-a-change-that-leaves-an-old-36cb578e:
+  id: b52454c7-d078-4f42-9875-13c3d0e17a40
+  path: testing.testcasesketch.landing-a-changeset-names-nothing-for-a-rename-that-moves-the-id-or-a-change-that-leaves-an-old-36cb578e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names nothing for a rename that moves the id, or a change that leaves an old name's mismatch alone
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-the-first-five-of-many-and-how-to-list-them:
+  id: 246a676f-9ef8-4cab-8f94-bf2c5458266e
+  path: testing.testcasesketch.landing-a-changeset-names-the-first-five-of-many-and-how-to-list-them
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names the first five of many, and how to list them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names the first five of many, and how to list them
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-names-the-renamed-element-and-the-loose-sketch-in-the-preview-with-the-fix-in-1e59142c:
+  id: e69a8048-07d9-48af-9cbf-2849814facf8
+  path: testing.testcasesketch.landing-a-changeset-names-the-renamed-element-and-the-loose-sketch-in-the-preview-with-the-fix-in-1e59142c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > names the renamed element and the loose sketch in the preview, with the fix in the plan, and lands all the same
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-previewing-and-landing-a-part-names-nothing-for-a-sketch-whose-link-stays-80d7b62f:
+  id: 48d4b955-eea7-462f-9c4a-ffc8d1ee5fd4
+  path: testing.testcasesketch.landing-a-changeset-previewing-and-landing-a-part-names-nothing-for-a-sketch-whose-link-stays-80d7b62f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-several-in-one-call-each-sketch-and-id-is-named-once-by-the-landing-that-left-75863867:
+  id: 58e8e9cb-5f7b-40d0-953a-c61b0e459353
+  path: testing.testcasesketch.landing-a-changeset-several-in-one-call-each-sketch-and-id-is-named-once-by-the-landing-that-left-75863867
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.landing-a-changeset-several-in-one-call-that-make-the-same-rename-say-it-once:
+  id: 1a553419-ba21-4131-b6a3-fce43a1da29b
+  path: testing.testcasesketch.landing-a-changeset-several-in-one-call-that-make-the-same-rename-say-it-once
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a changeset > several in one call that make the same rename say it once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: landing a changeset > several in one call that make the same rename say it once
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
 testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-a-write-at-the-end-of-a-landing-after-fdde6afd:
   id: e66f4616-7f94-41cc-acf4-244d61327bc9
   path: testing.testcasesketch.landing-a-changeset-while-writes-stage-into-it-1437-refuses-a-write-at-the-end-of-a-landing-after-fdde6afd
@@ -53752,6 +54555,42 @@ testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edite
   metadata:
     created_at: 2026-12-14T22:42:37.993Z
     updated_at: 2026-12-14T22:42:37.993Z
+    version: 1
+testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit:
+  id: 069631f2-3a34-4880-9dd6-39182914068f
+  path: testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing outside MCP names a loose test sketch > dr changeset commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/landing-left-behind.test.ts
+        symbol: landing outside MCP names a loose test sketch > dr changeset commit
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
+    version: 1
+testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-the-viewers-commit-endpoint:
+  id: 187c1d08-3277-4676-9516-0303bc984cc9
+  path: testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-the-viewers-commit-endpoint
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing outside MCP names a loose test sketch > the viewer's commit endpoint
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/landing-left-behind.test.ts
+        symbol: landing outside MCP names a loose test sketch > the viewer's commit endpoint
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
     version: 1
 testing.testcasesketch.landing-part-of-a-plan-1388-chooses-the-part-by-source-reference:
   id: 43520af1-4083-4ba8-a066-81436dd63f97
@@ -62199,6 +63038,42 @@ testing.testcasesketch.model-validate-base-true-2164-validates-the-committed-mod
     created_at: 2026-12-23T14:01:24.510Z
     updated_at: 2026-12-23T14:01:24.510Z
     version: 1
+testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid:
+  id: e59fd531-84f0-44e4-8054-458c34279c11
+  path: testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > counts both with the first few and the call that fixes each, and stays valid
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > counts both with the first few and the call that fixes each, and stays valid
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.model-validate-dr-validates-text-names-the-first-five-and-says-where-the-rest-are-verbose-names-all:
+  id: a32025f1-8151-459b-adb6-d1cfb15b0292
+  path: testing.testcasesketch.model-validate-dr-validates-text-names-the-first-five-and-says-where-the-rest-are-verbose-names-all
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > dr validate's text names the first five and says where the rest are; --verbose names all
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > dr validate's text names the first five and says where the rest are; --verbose names all
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
 testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b:
   id: 18873c28-3021-4acf-bd51-1009db5fd57b
   path: testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-checked-2020-changeset-keeps-the-elements-ef1a7a3b
@@ -62306,6 +63181,42 @@ testing.testcasesketch.model-validate-ids-and-changeset-narrow-to-the-elements-c
   metadata:
     created_at: 2026-12-13T17:33:44.120Z
     updated_at: 2026-12-13T17:33:44.120Z
+    version: 1
+testing.testcasesketch.model-validate-lists-each-kind-and-names-the-first-five-of-many:
+  id: e9b87690-2cb2-42d7-af9c-8e14d567404d
+  path: testing.testcasesketch.model-validate-lists-each-kind-and-names-the-first-five-of-many
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > lists each kind, and names the first five of many
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > lists each kind, and names the first five of many
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
+    version: 1
+testing.testcasesketch.model-validate-says-nothing-once-the-id-follows-the-name-and-the-sketch-is-composed:
+  id: 04c2f61c-f725-4d60-8e45-bbb5a915ab1e
+  path: testing.testcasesketch.model-validate-says-nothing-once-the-id-follows-the-name-and-the-sketch-is-composed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_validate > says nothing once the id follows the name and the sketch is composed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: model_validate > says nothing once the id follows the name and the sketch is composed
+  metadata:
+    created_at: 2026-12-28T22:44:03.809Z
+    updated_at: 2026-12-28T22:44:03.809Z
     version: 1
 testing.testcasesketch.model-validate-summary-by-default-1215-asks-them-for-a-document-reference-under-strict-and-says-so-32588d37:
   id: 37197e53-7a1f-409a-9b45-89d189420f7d
@@ -67938,6 +68849,24 @@ testing.testcasesketch.project-status-an-active-as-built-changeset-final-review-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-an-active-as-built-changeset-final-review-sends-an-active-plan-with-a-staged-as-96ff47c2:
+  id: 24959af1-f71f-446b-ace4-0c32e5d4a8ee
+  path: testing.testcasesketch.project-status-an-active-as-built-changeset-final-review-sends-an-active-plan-with-a-staged-as-96ff47c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > an active as-built changeset (final review) > sends an active plan with a staged as-built record to verify (#2472)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > an active as-built changeset (final review) > sends an active plan with a staged as-built record to verify (#2472)
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
 testing.testcasesketch.project-status-answers-a-list-call-with-an-empty-page-and-the-reason-when-the-section-has-nothing-296a89a5:
   id: 2cd6ab4e-949e-4aa8-89a9-5a6b37d0eefd
   path: testing.testcasesketch.project-status-answers-a-list-call-with-an-empty-page-and-the-reason-when-the-section-has-nothing-296a89a5
@@ -72528,6 +73457,62 @@ testing.testcasesketch.read-safe-permissions-in-git-hub-copilot-launch-paths-vis
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card:
+  id: 2b7428e4-49b0-432a-9a9c-965507b42424
+  path: testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Reading on after a cut page repeats and skips no card
+  description: Following the call each cut page gives reads every card once.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: reading on after a page cut for size (#2431) > following the calls reads every card once
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
+testing.testcasesketch.reading-on-after-a-page-cut-for-size-2431-a-decide-with-a-view-reads-from-its-offset:
+  id: 2d435e86-064b-4b7b-914d-58bdfa42216f
+  path: testing.testcasesketch.reading-on-after-a-page-cut-for-size-2431-a-decide-with-a-view-reads-from-its-offset
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading on after a page cut for size (#2431) > a decide with a view reads from its offset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: reading on after a page cut for size (#2431) > a decide with a view reads from its offset
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.reading-on-after-a-page-cut-for-size-2431-starts-at-the-first-card-not-shown-at-every-size:
+  id: 834342b0-4a73-44cf-b161-6207b8ce4b04
+  path: testing.testcasesketch.reading-on-after-a-page-cut-for-size-2431-starts-at-the-first-card-not-shown-at-every-size
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading on after a page cut for size (#2431) > starts at the first card not shown, at every size
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: reading on after a page cut for size (#2431) > starts at the first card not shown, at every size
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
 testing.testcasesketch.reading-the-model-through-the-active-changeset-keeps-staged-relationships-labelled-after-the-model-e47f38b1:
   id: 3183fe09-39df-46ae-8d20-c3251952281c
   path: testing.testcasesketch.reading-the-model-through-the-active-changeset-keeps-staged-relationships-labelled-after-the-model-e47f38b1
@@ -74759,6 +75744,60 @@ testing.testcasesketch.renamed-attribute-values-technology-node-node-type-spec-0
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone:
+  id: e8a710d6-ba90-411c-b933-7ef2dc5da2c0
+  path: testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renamedStagedItems > follows into another file only under the same name, once the old file is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: renamedStagedItems > follows into another file only under the same name, once the old file is gone
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+testing.testcasesketch.renamed-staged-items-follows-nothing-when-two-could-be-it-when-two-claim-it-or-with-no-hash:
+  id: 7aa17eee-4efe-4fb3-8b6d-0ce15353b6f8
+  path: testing.testcasesketch.renamed-staged-items-follows-nothing-when-two-could-be-it-when-two-claim-it-or-with-no-hash
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renamedStagedItems > follows nothing when two could be it, when two claim it, or with no hash
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: renamedStagedItems > follows nothing when two could be it, when two claim it, or with no hash
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
+    version: 1
+testing.testcasesketch.renamed-staged-items-follows-one-new-symbol-of-the-same-kind-and-body-in-the-same-file:
+  id: cf933c12-7904-4f2e-a937-5bf46de0c164
+  path: testing.testcasesketch.renamed-staged-items-follows-one-new-symbol-of-the-same-kind-and-body-in-the-same-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renamedStagedItems > follows one new symbol of the same kind and body in the same file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts
+        symbol: renamedStagedItems > follows one new symbol of the same kind and body in the same file
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
     version: 1
 testing.testcasesketch.renamed-test-titles-2057-offers-the-near-titles-else-the-only-unpaired-one-beside-the-only-missing-fc2552a6:
   id: 654094f7-d5a5-4a28-892f-970dafca829f
@@ -80410,6 +81449,312 @@ testing.testcasesketch.staged-changeset-storage-should-throw-error-when-deleting
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3:
+  id: 2de09386-d95e-4548-b6e5-8346a59c1ba2
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > a decision, a preview and a run narrowed to some layers drop nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > a decision, a preview and a run narrowed to some layers drop nothing
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-followed-rename-is-kept-when-the-run-is-cut-off-37717d6f:
+  id: 6052839c-afa2-416c-b939-173adc26cf83
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-followed-rename-is-kept-when-the-run-is-cut-off-37717d6f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > a followed rename is kept when the run is cut off before its record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > a followed rename is kept when the run is cut off before its record
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-renamed-tests-sketch-follows-the-test:
+  id: 10edbe83-346f-46e9-807f-ffdf13b6d469
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-renamed-tests-sketch-follows-the-test
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > a renamed test's sketch follows the test
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > a renamed test's sketch follows the test
+  metadata:
+    created_at: 2026-12-28T23:24:49.658Z
+    updated_at: 2026-12-28T23:24:49.658Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-view-says-so-when-the-agent-unstaged-a-check-f66077e0:
+  id: 328a53d6-8772-4cc1-b69f-3c3d2c1e67cb
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-view-says-so-when-the-agent-unstaged-a-check-f66077e0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > a view says so when the agent unstaged a check-again card's element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > a view says so when the agent unstaged a check-again card's element
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-an-element-the-agent-unstaged-is-not-staged-again:
+  id: a804cf04-a31f-45ad-8fa7-f7688b9980bf
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-an-element-the-agent-unstaged-is-not-staged-again
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > an element the agent unstaged is not staged again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > an element the agent unstaged is not staged again
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-does-not-read-a-runs-own-unstaging-cut-off-before-474b7dbd:
+  id: 1f7398ba-9629-4325-a357-3e4982dc568f
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-does-not-read-a-runs-own-unstaging-cut-off-before-474b7dbd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > does not read a run's own unstaging, cut off before its record, as the agent's decision
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > does not read a run's own unstaging, cut off before its record, as the agent's decision
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-deleted-and-offers-16fd2099:
+  id: 534b632e-cc0b-4caf-b15c-e3b482187a0d
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-deleted-and-offers-16fd2099
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > drops an element whose file is deleted, and offers the symbol again when it comes back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > drops an element whose file is deleted, and offers the symbol again when it comes back
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-still-there-with-6ac7cd81:
+  id: 462e7d12-6b31-48d0-8480-9f90de00368b
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-still-there-with-6ac7cd81
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > drops an element whose file is still there with nothing in it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > drops an element whose file is still there with nothing in it
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-a-type-script-test-through-a-new-title-6ebe774e:
+  id: 46b71ae2-ded8-4676-9c81-e4d4ab81b4c7
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-a-type-script-test-through-a-new-title-6ebe774e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > follows a TypeScript test through a new title and a new describe
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > follows a TypeScript test through a new title and a new describe
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-neither-of-two-new-tests-with-the-same-6a08302f:
+  id: 5d856663-13ee-419f-8789-3e38b7581b09
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-neither-of-two-new-tests-with-the-same-6a08302f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > follows neither of two new tests with the same body
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > follows neither of two new tests with the same body
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-keeps-an-element-whose-file-cbmignore-now-leaves-96de21e8:
+  id: 31a43221-c41a-4c41-9348-a80c873eb8f6
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-keeps-an-element-whose-file-cbmignore-now-leaves-96de21e8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > keeps an element whose file .cbmignore now leaves out of the index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > keeps an element whose file .cbmignore now leaves out of the index
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-a-followed-rename-in-the-record-when-the-567da0dd:
+  id: e5cc97b5-19f8-4384-9068-9c3d8f28b307
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-a-followed-rename-in-the-record-when-the-567da0dd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > leaves a followed rename in the record when the write fails after the changeset was saved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > leaves a followed rename in the record when the write fails after the changeset was saved
+  metadata:
+    created_at: 2026-12-28T23:36:08.616Z
+    updated_at: 2026-12-28T23:36:08.616Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-the-record-as-it-was-when-the-changeset-94f18bc7:
+  id: 50607e4d-74d1-437e-839c-70d8d153cdbd
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-the-record-as-it-was-when-the-changeset-94f18bc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > leaves the record as it was when the changeset can't be written
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > leaves the record as it was when the changeset can't be written
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-an-added-element-that-names-no-code-to-b86c14cf:
+  id: 235070a7-cdd6-48c5-bc4b-d9ae6e54d8c9
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-an-added-element-that-names-no-code-to-b86c14cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > lists an added element that names no code to check, not to delete
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > lists an added element that names no code to check, not to delete
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-and-keeps-one-the-file-still-names-or-the-bece9518:
+  id: cf1fc393-c3d2-4b22-9afa-66f8f34577f9
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-and-keeps-one-the-file-still-names-or-the-bece9518
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > lists, and keeps, one the file still names or the agent added by hand
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > lists, and keeps, one the file still names or the agent added by hand
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-what-is-past-the-first-20-by-its-list:
+  id: efd5314f-839d-4206-847f-6b1caba9f524
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-what-is-past-the-first-20-by-its-list
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > lists what is past the first 20 by its list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > lists what is past the first 20 by its list
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-says-nothing-of-a-decision-record-that-is-still-14c18405:
+  id: bbdf3995-f14e-466e-9797-9c61ec7e43f5
+  path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-says-nothing-of-a-decision-record-that-is-still-14c18405
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: staged items whose symbol is gone or renamed (#2454) > says nothing of a decision record that is still there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: staged items whose symbol is gone or renamed (#2454) > says nothing of a decision record that is still there
+  metadata:
+    created_at: 2026-12-28T23:36:08.616Z
+    updated_at: 2026-12-28T23:36:08.616Z
+    version: 1
 testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker:
   id: 992f1191-5f5e-4fa1-91fa-753fb521dd29
   path: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
@@ -82975,6 +84320,98 @@ testing.testcasesketch.the-account-of-the-range-in-narrower-and-long-runs-2632-a
   metadata:
     created_at: 2026-12-28T15:18:04.680Z
     updated_at: 2026-12-28T15:18:04.680Z
+    version: 1
+testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-compares-with-the-plan-an-active-as-built-record-verifies-e4e9464a:
+  id: f84c345d-3293-40c9-b07d-72c73713870c
+  path: testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-compares-with-the-plan-an-active-as-built-record-verifies-e4e9464a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the active plan and empty runs (#2472, #2284) > compares with the plan an active as-built record verifies, not with the record"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "the active plan and empty runs (#2472, #2284) > compares with the plan an active as-built record verifies, not with the record"
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-gives-a-staged-record-that-found-no-plan-the-one-named-ee765527:
+  id: 1e321ea1-5fae-4b28-8356-160bcd69391f
+  path: testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-gives-a-staged-record-that-found-no-plan-the-one-named-ee765527
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the active plan and empty runs (#2472, #2284) > gives a staged record that found no plan the one named later (#2667)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "the active plan and empty runs (#2472, #2284) > gives a staged record that found no plan the one named later (#2667)"
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-makes-no-verification-changeset-active-when-nothing-was-da7d7ed2:
+  id: 54d649d0-8185-42fc-bb96-e36b772aa5ee
+  path: testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-makes-no-verification-changeset-active-when-nothing-was-da7d7ed2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the active plan and empty runs (#2472, #2284) > makes no verification changeset active when nothing was, and a reconcile active only then"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "the active plan and empty runs (#2472, #2284) > makes no verification changeset active when nothing was, and a reconcile active only then"
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-names-the-plan-in-a-record-whose-waiting-run-knew-none-2667:
+  id: c460c2c1-4eea-437e-b105-6d348e3e48ca
+  path: testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-names-the-plan-in-a-record-whose-waiting-run-knew-none-2667
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the active plan and empty runs (#2472, #2284) > names the plan in a record whose waiting run knew none (#2667)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "the active plan and empty runs (#2472, #2284) > names the plan in a record whose waiting run knew none (#2667)"
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.the-active-plan-stays-active-and-an-empty-run-leaves-no-folder:
+  id: 1adb2482-ef67-4611-9471-e65d1cb47a3b
+  path: testing.testcasesketch.the-active-plan-stays-active-and-an-empty-run-leaves-no-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: The active plan stays active and an empty run leaves no folder
+  description: With a plan active, a run that stages nothing leaves the plan active and makes no changeset folder, with an intent too.
+  attributes:
+    status: automated
+    implementationFormat: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: "the active plan and empty runs (#2472, #2284) > leaves the plan active and makes no changeset for a run that stages nothing, with intent too"
+  metadata:
+    created_at: 2026-12-28T14:52:58.078Z
+    updated_at: 2026-12-28T14:52:58.078Z
     version: 1
 testing.testcasesketch.the-analyzer-verify-report-codebase-verify-dr-analyzer-verify-json-markdown-and-text-each-say-how-0f3ec2ea:
   id: b979f316-f2f8-4a83-88e0-a027a75a068e
@@ -86162,6 +87599,42 @@ testing.testcasesketch.the-real-process-table-lists-this-process-and-reads-a-pro
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.the-record-a-run-goes-on-with-is-none-for-a-ref-that-moved-with-head-another-branchs-or-another-d6de4dac:
+  id: 9ef3b54e-d826-487a-a220-723a75b41274
+  path: testing.testcasesketch.the-record-a-run-goes-on-with-is-none-for-a-ref-that-moved-with-head-another-branchs-or-another-d6de4dac
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the record a run goes on with > is none for a ref that moved with HEAD, another branch's or another plan's, or a run of more layers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: the record a run goes on with > is none for a ref that moved with HEAD, another branch's or another plan's, or a run of more layers
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
+testing.testcasesketch.the-record-a-run-goes-on-with-is-none-when-records-of-two-plans-fit-and-no-plan-is-in-force:
+  id: 91e09e55-de11-490a-a50b-83e22caf1f2c
+  path: testing.testcasesketch.the-record-a-run-goes-on-with-is-none-when-records-of-two-plans-fit-and-no-plan-is-in-force
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the record a run goes on with > is none when records of two plans fit and no plan is in force
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: the record a run goes on with > is none when records of two plans fit and no plan is in force
+  metadata:
+    created_at: 2026-12-28T23:24:49.659Z
+    updated_at: 2026-12-28T23:24:49.659Z
+    version: 1
 testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7:
   id: 8eca29c0-5cec-4073-b1e5-0ebe0407e29f
   path: testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-is-a-call-codebase-extracts-74f5fcd7
@@ -87223,6 +88696,96 @@ testing.testcasesketch.the-viewers-deep-link-paths-load-the-viewers-page-without
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-derives-from-the-ids-type-segment-when-the-stored-type-is-short-568e9458:
+  id: 0e9ed478-ae5f-4a86-9b27-a4d3116707d5
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-derives-from-the-ids-type-segment-when-the-stored-type-is-short-568e9458
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-flags-an-id-whose-type-segment-names-another-type-than-the-d88c4422:
+  id: 92b6aeeb-e5ff-4b22-bb9b-f948eee09e84
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-flags-an-id-whose-type-segment-names-another-type-than-the-d88c4422
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one
+  metadata:
+    created_at: 2026-12-29T00:11:17.403Z
+    updated_at: 2026-12-29T00:11:17.403Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-leaves-a-name-that-is-no-name-to-the-validator:
+  id: 2dc3f11d-f7c0-44a6-8187-7b44b1e15447
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-leaves-a-name-that-is-no-name-to-the-validator
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > leaves a name that is no name to the validator
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > leaves a name that is no name to the validator
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-reads-a-link-that-names-its-ends-by-uuid:
+  id: c924f8fd-45ad-40de-84a8-4165ac7e1c8d
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-reads-a-link-that-names-its-ends-by-uuid
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > reads a link that names its ends by UUID
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > reads a link that names its ends by UUID
+  metadata:
+    created_at: 2026-12-28T23:12:02.488Z
+    updated_at: 2026-12-28T23:12:02.488Z
+    version: 1
+testing.testcasesketch.the-warnings-on-a-hand-edited-model-says-nothing-of-a-sketch-that-accepts-having-no-coverage-target-8ee1a592:
+  id: 4377b575-2572-4251-9ef2-2e6f72d304e9
+  path: testing.testcasesketch.the-warnings-on-a-hand-edited-model-says-nothing-of-a-sketch-that-accepts-having-no-coverage-target-8ee1a592
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts
+        symbol: the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one
+  metadata:
+    created_at: 2026-12-28T23:12:02.489Z
+    updated_at: 2026-12-28T23:12:02.489Z
     version: 1
 testing.testcasesketch.the-write-guard-has-a-command-for-each-tool-that-stages-updates-deletes-or-lands-and-none-for-one-d2b6e4aa:
   id: 325fb303-1c0c-4af8-a140-05ef54a1e700

@@ -96,7 +96,9 @@ describe("change-planning integration", () => {
         expect(text).toMatch(
           /`relationships: \[(?:\.\.\.|\{source, predicate, target, properties\?\})\]`/
         );
-        expect(text).toContain('`sourceProvenance: "extracted"`');
+        // Cards are placed with decide, whose decisions stand in later runs (#2454); model_add is for what no card shows.
+        expect(text).toMatch(/with\s+`decide`\s+too\s+\(`as`,\s+`name`,\s+`attributes`\)/);
+        expect(text).toContain('`sourceProvenance: "manual"`');
         expect(text).toMatch(/no code\s+yet[^.]*no source fields/);
         expect(text).toContain('`detail: "full"`');
       });

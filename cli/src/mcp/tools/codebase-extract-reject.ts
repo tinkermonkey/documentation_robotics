@@ -4,6 +4,7 @@
  */
 
 import { z } from "zod";
+import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import { strictItem } from "../strict-schema.js";
 import { decisionKey, parseRouteReference, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { Changeset, type StagedChange } from "../../core/changeset.js";
@@ -170,6 +171,7 @@ export interface Rejectable {
   cardId?: string;
   qualifiedName?: string;
   elementId?: string;
+  code?: CodeHashes;
 }
 
 /**
@@ -236,6 +238,8 @@ export interface FoundReject {
   file: string | null;
   symbol: string;
   label?: string;
+  /** What its code hashed to, when a run read it: the decision keeps it. */
+  code?: CodeHashes;
   reason: string;
   index: number;
   elementId?: string;
@@ -287,9 +291,9 @@ export function cardsToReject(
   evidence: RejectEvidence
 ): { found: FoundReject[]; problems: RejectProblem[] } {
   const known: Rejectable[] = [
-    ...(stored?.cards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
-    ...(stored?.earlierCards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName })),
-    ...(stored?.staged ?? []).map((s) => ({ file: s.file, symbol: s.symbol, label: s.label, elementId: s.id })),
+    ...(stored?.cards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName, ...(c.code ? { code: c.code } : {}) })),
+    ...(stored?.earlierCards ?? []).map((c) => ({ file: c.file, symbol: c.symbol, label: c.label, cardId: c.cardId, qualifiedName: c.qualifiedName, ...(c.code ? { code: c.code } : {}) })),
+    ...(stored?.staged ?? []).map((s) => ({ file: s.file, symbol: s.symbol, label: s.label, elementId: s.id, ...(s.code ? { code: s.code } : {}) })),
     ...fromChangeset,
   ];
   const found: FoundReject[] = [];
@@ -309,7 +313,9 @@ export function cardsToReject(
     // An element id names the element: every symbol it names (one per source location).
     const ofElement = known.filter((k) => k.elementId === ref.card);
     if (ofElement.length) {
-      for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, reason: ref.reason, index: ref.index, elementId: ref.card });
+      // The card's hash over the element's: a check-again card has the code as it is now.
+      const codeNow = (d: Rejectable) => known.find((k) => !k.elementId && k.code && decisionKey(k.file, k.symbol) === decisionKey(d.file, d.symbol))?.code ?? d.code;
+      for (const d of distinctSymbols(ofElement)) found.push({ file: d.file, symbol: d.symbol, label: d.label, ...(codeNow(d) ? { code: codeNow(d) } : {}), reason: ref.reason, index: ref.index, elementId: ref.card });
       continue;
     }
     const byCard = known.filter((k) => k.cardId === ref.card);
@@ -317,7 +323,7 @@ export function cardsToReject(
       ? byCard
       : known.filter((k) => namesCode(k, ref.card));
     const distinct = distinctSymbols(matches);
-    if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, reason: ref.reason, index: ref.index });
+    if (distinct.length === 1) found.push({ file: distinct[0].file, symbol: distinct[0].symbol, label: distinct[0].label, ...(distinct[0].code ? { code: distinct[0].code } : {}), reason: ref.reason, index: ref.index });
     else if (distinct.length > 1) {
       problems.push({
         index: ref.index,
@@ -539,7 +545,7 @@ export function filesReject(
 
 /** A "not an element" decision for one symbol, as every path that records one writes it. */
 export function notElementRecord(
-  card: { file: string | null; symbol: string; label?: string },
+  card: { file: string | null; symbol: string; label?: string; code?: CodeHashes },
   reason: string,
   how: NotElementDecision["how"],
   changeset: { name: string; id?: string | null },
@@ -549,6 +555,7 @@ export function notElementRecord(
     file: card.file,
     symbol: card.symbol,
     ...(card.label ? { label: card.label } : {}),
+    ...(card.code ? { code: card.code } : {}),
     reason,
     how,
     changeset: changeset.name,

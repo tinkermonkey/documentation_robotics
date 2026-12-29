@@ -703,8 +703,8 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       const { h } = await busy(1);
       const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, detail: "compact" }));
       expect(run.changeset).toBeNull();
-      expect(run.message).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main" and intent: "/);
-      expect(run.next[0]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and intent: "/);
+      expect(run.message).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main" and your decisions/);
+      expect(run.next[0]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and your decisions/);
     },
     SLOW
   );

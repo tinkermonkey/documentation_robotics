@@ -9,6 +9,7 @@ import { writeExtractionSummary } from "../../core/extraction-summary.js";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type IncrementalBasis } from "./codebase-extract-incremental.js";
+import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
 import { decisionKey, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -38,9 +39,8 @@ export interface StoredCards {
   baseModified?: string;
   /** A since run: what its cards were read with, so a later run of the range can carry them for files the commits since left alone (#2565). */
   basis?: IncrementalBasis;
+  /** The plan a since run was compared with: the one it named, or the one in force then. */
   previousActive?: { id: string; name: string } | null;
-  /** The run named its plan (`plan`), so previousActive is that plan and the run left the active changeset alone (#1352). */
-  planNamed?: boolean;
   /** The purpose the run declared, and for a verification record the plan it verifies (core/changeset-purpose.ts). */
   purpose?: ChangesetPurpose;
   verifies?: string;
@@ -96,6 +96,8 @@ export interface StoredCards {
    * decision ({@link NotRelationshipDecision}).
    */
   stagedRelationships?: string[];
+  /** Elements the run is unstaging: written before it does, so a run cut off half way isn't read as the agent unstaging them. */
+  leaving?: string[];
 }
 
 /** A card of an earlier run, as the card was (older records kept only the identifying fields). */
@@ -117,6 +119,10 @@ export interface StagedBySymbol {
    * with its model and probabilities), or `agent` for a card the agent staged. Absent in older records.
    */
   origin?: ChangeOrigin;
+  /** What the symbol's code hashed to when it was last decided: a later run compares it (#2454). Absent in older records and for code no run read. */
+  code?: CodeHashes;
+  /** With no `code`: the commit the record was at when a run last read the symbol, kept while later runs don't read it. */
+  readAt?: string;
 }
 
 /** An element's name and attributes for its {@link StagedBySymbol} entry. */
@@ -134,6 +140,10 @@ export interface NotElementDecision {
   file: string | null;
   symbol: string;
   label?: string;
+  /** What the symbol's code hashed to when it was decided: when it changes, the card is offered again (#2454). Absent in older records and for code no run read. */
+  code?: CodeHashes;
+  /** With no `code`: as {@link StagedBySymbol.readAt}. */
+  readAt?: string;
   reason: string;
   /** `rejected`: the agent passed it in `reject`. `unstaged`: extraction staged it and it was unstaged. */
   how: "rejected" | "unstaged";
@@ -390,6 +400,7 @@ export async function recordLandedUnstages(
         file: st.file,
         symbol: st.symbol,
         ...(st.label ? { label: st.label } : {}),
+        ...(st.code ? { code: st.code } : {}),
         reason: `${st.id} was staged by codebase_extract, unstaged, and '${landed.name}' landed without it`,
         how: "unstaged",
         changeset: landed.name,
@@ -456,4 +467,13 @@ export function stagedRelationshipAdds(changeset: Changeset | null, graph?: Chan
     if (triple) keys.add(relationshipKey(resolvedTriple(triple, graph)));
   }
   return keys;
+}
+
+/** The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them. */
+export function runCallArgs(run: { changeset?: string; since?: string | null; layers?: string[] | null }): string {
+  return [
+    ...(run.changeset ? [`changeset: "${run.changeset}"`] : []),
+    ...(run.since ? [`since: "${run.since}"`] : []),
+    ...(run.layers?.length ? [`layers: ${JSON.stringify(run.layers)}`] : []),
+  ].join(", ");
 }

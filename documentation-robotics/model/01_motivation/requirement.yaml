@@ -628,6 +628,23 @@ motivation.requirement.an-upgrade-changes-only-what-it-says:
     created_at: 2026-11-20T18:10:01.918Z
     updated_at: 2026-12-28T21:59:53.096Z
     version: 2
+motivation.requirement.decisions-stay-with-their-as-built-changeset:
+  id: 34ac0b82-5091-407c-a31b-04ab08fc45da
+  path: motivation.requirement.decisions-stay-with-their-as-built-changeset
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Decisions stay with their as-built changeset
+  description: What an agent decided for an as-built changeset holds through later runs into it, without a rule for the whole project. A card whose code changed comes back as check again, and its decision stands until the agent sends another. New cards are offered. A staged item whose symbol was renamed follows it; one whose symbol is gone is dropped and listed; one the run can't settle stays and is listed to check.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2653 (#2454). A run of the same since and plan goes into the as-built changeset that range already has."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model:
   id: 9562292e-2589-4351-90f4-12422b54c9cb
   path: motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model
@@ -772,6 +789,23 @@ motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-m
   metadata:
     created_at: 2026-11-20T16:56:25.745Z
     updated_at: 2026-11-20T16:56:25.745Z
+    version: 1
+motivation.requirement.extraction-never-replaces-an-active-plan:
+  id: accb5d0c-2e07-4648-bfeb-ee1b90626dbf
+  path: motivation.requirement.extraction-never-replaces-an-active-plan
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction never replaces an active plan
+  description: A run leaves the active changeset active. With nothing active, a bootstrap or a reconcile becomes active, so that model_add does not write straight to the model. The answer says which changeset is active, so the agent knows where its next write goes. A run that stages nothing leaves nothing in the tracked tree.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2653 (#2472, #2284, #2667)."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
     version: 1
 motivation.requirement.extraction-offers-only-reported-declarations-as-candidates:
   id: ccced842-9d54-4b36-a912-7ce78715cec8
@@ -961,9 +995,9 @@ motivation.requirement.one-sketch-stands-for-several-tests-only-in-a-parameteriz
     created_at: 2026-12-28T14:52:58.073Z
     updated_at: 2026-12-28T14:52:58.073Z
     version: 1
-motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
-  id: 1214a779-73a8-463e-95cf-8ce4681faf4a
-  path: motivation.requirement.only-an-overlapping-base-change-blocks-a-landing
+motivation.requirement.only-an-overlapping-base-change-warns-at-a-landing:
+  id: 34aceb95-35ff-46ba-91b2-558126e23c47
+  path: motivation.requirement.only-an-overlapping-base-change-warns-at-a-landing
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
@@ -975,7 +1009,7 @@ motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
     documentation: "Acceptance: a drifted changeset lands from changeset_commit and the viewer's Apply without force, and each shows what overlapped and what landing did about it. From the CLI it lands when a person at a terminal says yes to the listed overlaps, or with --force; with no terminal and a real overlap dr changeset commit refuses with a non-zero exit and the list, and with no overlap it lands and exits 0. A staged update or delete is compared with the base through the element state it recorded when it was staged, so an update restaged on the current base is not an overlap, and one staged on an older base still is after a re-baseline. A staged delete of an element the base has a relationship on that the plan stages no delete for is an overlap, read from the base as it is now. A change to an element at a link's end that keeps its id is not an overlap (the id carries its layer and type); a removed end is. Without a base index, what changed cannot be listed and the landing says so. The CLI, changeset_commit, the viewer's Apply, project_status and the viewer API's drift field all read the one rule (StagingAreaManager.detectDrift). Validation errors the changeset introduces and records (verification, upgrade) are still refused. Not covered, as before: fields outside the content hash (accepted gaps, metadata, references)."
   metadata:
     created_at: 2026-11-18T20:52:36.711Z
-    updated_at: 2026-11-18T20:52:36.711Z
+    updated_at: 2026-12-28T22:25:13.009Z
     version: 1
 motivation.requirement.only-the-overreaching-decision-is-held:
   id: 68d6e1a4-f6ae-4f0b-8253-0e51b060c40c
@@ -1040,6 +1074,21 @@ motivation.requirement.projects-resolve-through-one-registry:
   metadata:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land:
+  id: 589c1a94-bac1-473a-9cc1-b163d945ef21
+  path: motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Stale ids and uncomposed sketches are named before they land
+  description: "An element whose name no longer gives its id (an id an earlier naming rule gave does not count) and a test case sketch no coverage target composes are named by model_validate, and by changeset_commit_preview and changeset_commit when the changeset being landed makes one, with the call that fixes it. Both are warnings: nothing is refused, renamed or linked until the agent or the user decides."
+  attributes:
+    requirementType: functional
+    priority: medium
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
     version: 1
 motivation.requirement.telemetry-names-its-project-and-checkout:
   id: bb4d59a0-104c-42c2-9d43-2c05c82a89e6
