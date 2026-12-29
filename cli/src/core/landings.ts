@@ -201,7 +201,7 @@ export async function writeLanding(
  * after its first landing (a changeset is set back to staged only once it has landed, so a discard
  * of the same name after that is the marker). A landing file holds a name and no id, so a record
  * older than the changeset (`since`, when it was created) is another one's of that name and stays;
- * the caller does not call this while two changesets share the name (#2738). A reland lands the plan again; leaving the earlier
+ * while two changesets share the name the caller passes `dryRun`, which only names the records (#2738). A reland lands the plan again; leaving the earlier
  * record beside the new one said it landed twice, and a record a merge of main brought back was
  * removed by hand. A record carrying a `reconciled` stamp stays unless the new landing made one:
  * it is the drift baseline. A file this CLI cannot read is left alone.
