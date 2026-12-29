@@ -85,7 +85,7 @@ See `cli/README.md` for complete setup and usage documentation.
 
 ## DR practice: this repo keeps its own model
 
-`documentation-robotics/` is DR's model of this codebase, and a change to the code carries its model check. Use the dr MCP tools (pass `rootPath` from a worktree); `project_status` says what to call next.
+`documentation-robotics/` is DR's model of this codebase, and a change to the code carries its model check. Use the dr MCP tools (pass `rootPath` on every call: writes need it while the repository has more than one worktree); `project_status` says what to call next.
 
 1. **Index a new worktree first.** `codebase_index` (then `status: true` until `job.state` is `done`) before extracting, verifying or planning against the code.
 2. **Plan as a changeset before the first source edit.** `/dr-plan`: `changeset_create`, stage the model changes the work implies (`spec_type` for the type, link each new element to what it realizes or serves), pressure-test with `changeset_brief` and `changeset_impact`. A change with no model effect still gets the check in step 4.
