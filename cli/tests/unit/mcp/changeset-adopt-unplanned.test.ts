@@ -218,6 +218,31 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(shown).toContain("other");
   });
 
+  it("leaves a built element that may be a planned one under another name for the agent to take by id (#2693)", async () => {
+    // Planned in src/b.ts as formatRows; the build has `other` there, and no formatRows.
+    await call("model_add", {
+      changeset: "plan",
+      layer: "application",
+      type: "applicationfunction",
+      name: "formatRows",
+      sourceFile: "src/b.ts",
+      sourceSymbol: "formatRows",
+      sourceProvenance: "extracted"
+    });
+    const other = "application.applicationfunction.other";
+    const said = JSON.parse(
+      text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built", confirm: true }))
+    );
+    expect(said.counts).toMatchObject({ elements: 1, notTaken: 1 });
+    expect(said.notTaken[0].what).toBe(other);
+    expect(said.notTaken[0].why).toContain("application.applicationfunction.format-rows");
+    expect(text(await call("changeset_show", { changeset: "plan" }))).not.toContain(other);
+    const [taken] = said.notTaken[0].calls;
+    const then = JSON.parse(text(await call(taken.tool, taken.arguments)));
+    expect(then.counts).toMatchObject({ elements: 1, notTaken: 0 });
+    expect(text(await call("changeset_show", { changeset: "plan" }))).toContain(other);
+  });
+
   it("files narrows the elements, and a link goes only with the elements taken", async () => {
     const said = JSON.parse(
       text(

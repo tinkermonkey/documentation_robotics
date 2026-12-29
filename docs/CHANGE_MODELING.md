@@ -1525,9 +1525,11 @@ writes itself proves little: a copy of the plan matches by definition.
 - Elements match by id; then by layer, type and name, ignoring case and separators; then by layer
   and name with a different type; then by a shared source file. Anything but an exact id is
   `probable`, with a reason. An ambiguous match is not guessed: it is reported missing, with the
-  candidates. A shared file alone pairs no two elements that name different symbols in it: they
-  must also read alike (description and name), and the planned symbol must no longer be declared
-  (#2693). Test sketches name titles, not symbols, and pair on the file as before.
+  candidates. A shared file alone pairs no two elements that name different symbols in it (a
+  qualified name, `Order.cancel`, keeps its type; a path is compared whole): they must also read
+  alike (description and name), and the planned element's own symbol (the first it names there)
+  must not be found declared, where verify or `codebase_extract` can read the file (#2693). Test
+  sketches name titles, not symbols, and pair on the file as before.
 - Relationships match through the element matches. A different predicate or a reversed direction
   is a divergence, not a missing relationship plus an unplanned one.
 - An element that existed before the plan (in its base index) is never a candidate for a planned
@@ -1798,7 +1800,8 @@ writes itself proves little: a copy of the plan matches by definition.
   `model_add` batch and one `relationship_add` batch (a link goes with the elements taken), the fields
   the as-built record updated as one `model_update` batch and, with `deletes: true`, the element and link
   deletes. What it won't take by itself is listed in `notTaken` with the calls that do: a delete without
-  `deletes`, a field the plan gave a value of its own, an accepted gap, a field no call sets. The agent
+  `deletes`, a field the plan gave a value of its own, an accepted gap, a field no call sets, a built
+  element that may be a planned one under another name (taken when `ids` names it). The agent
   still decides what belongs. For a change with no plan (a review fix
   after a landing), `changeset_create` the plan, `codebase_extract` with `since`, then this tool.
 

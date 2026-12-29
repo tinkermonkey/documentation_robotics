@@ -672,6 +672,20 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(mixed).toContain(`Extraction can't produce ${TARGET}`);
   });
 
+  it("asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("hand-added-workflow");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await mkdir(join(rootPath, ".github", "workflows"), { recursive: true });
+    await writeFile(join(rootPath, ".github", "workflows", "ci.yml"), "name: ci\n");
+    // A type extraction produces, but not from this file.
+    await add({ layer: "application", type: "applicationfunction", name: "graph-node-degree-computation", sourceFile: ".github/workflows/ci.yml", sourceProvenance: "extracted" });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "hand-added-workflow" }, rootPath }));
+    const note = report.notes.find((n: string) => n.includes("share an id with the plan's adds"));
+    expect(note).toContain(`Extraction can't produce ${PLAN_FUNCTION}`);
+    expect(note).not.toContain("extract again with codebase_extract");
+  });
+
   it("bug 3: an element staged from a card and named after it counts as extracted", async () => {
     await stageShapedPlan();
     const id = await createAsBuilt("honest-as-built");

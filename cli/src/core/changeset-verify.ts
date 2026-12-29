@@ -3843,6 +3843,8 @@ export async function verifyChangesetInModel(
   let handStaged: ReadonlySet<string> | undefined;
   /** The files the as-built record staged or offered something from: extraction read them, whatever their kind. */
   let readFiles: ReadonlySet<string> | undefined;
+  /** The plan's adds the as-built record holds by hand, noted once what extraction read is known. */
+  let copied: readonly string[] = [];
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -3882,6 +3884,7 @@ export async function verifyChangesetInModel(
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
       handStaged = new Set((share.agentAdded ?? []).map((a) => a.id));
+      copied = share.copiedFromPlan ?? [];
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
@@ -3903,9 +3906,6 @@ export async function verifyChangesetInModel(
             "since (a commit after the extract). Its cards still name what extraction offered then; run codebase_extract " +
             "on this changeset again if the code changed since."
         );
-      }
-      if (share.copiedFromPlan?.length) {
-        notes.push(copiedFromPlanNote(share.copiedFromPlan, built, observability));
       }
     }
     warning = asBuiltWarning(extraction.asBuilt!, extraction.applied);
@@ -4078,6 +4078,7 @@ export async function verifyChangesetInModel(
     ignoredFiles: offersUnread ? cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]) : undefined,
     keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
   };
+  if (copied.length) notes.push(copiedFromPlanNote(copied, built, observability, unreadContext));
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
@@ -4957,10 +4958,13 @@ export function handStagedNote(report: VerifyReport, built: BuiltSide, share: As
  * again is advised only for what extraction could stage: a type no rule produces gets in by hand
  * (#2727). An operation that only lacks a route or source reference can still be extracted.
  */
-function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observability: ObservabilityCheck | undefined): string {
+function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observability: ObservabilityCheck | undefined, unread: UnreadSourceContext): string {
   const cannot = copied.filter((id) => {
     const element = built.changedElements?.find((e) => e.id === id);
-    const verdict = element ? observability?.element(element) : undefined;
+    if (!element) return false;
+    // A producible type whose files extraction makes no cards from (#2819) is hand-added too.
+    if (unreadSourceReason({ ...element, op: "add" }, unread) !== undefined) return true;
+    const verdict = observability?.element(element);
     return !!verdict && !verdict.observable && !verdict.unlocated;
   });
   const can = copied.filter((id) => !cannot.includes(id));

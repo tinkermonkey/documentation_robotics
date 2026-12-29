@@ -587,7 +587,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "Every answer carries `interpret`: what each list is, where each pairing or suggestion came from, that the judgement is yours, and how to start. " +
     "Evidence for the agent to judge, with a `confidence` that says how far it goes (there is no one-word verdict: you judge). Compare a planned changeset (changeset) with what was built (against; default the plan's only staged as-built record, said in the notes): the as-built changeset, made from " +
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
-    "ignoring case and separators, then by source file; relationships match through those element matches. The " +
+    "ignoring case and separators, then by source file (not on the file alone where each names another symbol); relationships match through those element matches. The " +
     "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
     "re-exports, source files it makes no cards from, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +

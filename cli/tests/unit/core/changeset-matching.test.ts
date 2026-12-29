@@ -280,6 +280,22 @@ describe("matchPlannedElements, a shared file and different symbols (#2693)", ()
     expect(matchPlannedElements(plan(fn("exporter", "Exporter.run")), built(fn("go", "run"))).pairs.size).toBe(1);
   });
 
+  it("does not read one method name on two types, or two paths' last segments, as one symbol", () => {
+    for (const [mine, theirs] of [["OrderService.cancel", "InvoiceService.cancel"], ["/orders/:id", "/customers/:id"]]) {
+      expect(matchPlannedElements(plan(fn("cancel-order", mine)), built(fn("void-invoice", theirs))).pairs.size).toBe(0);
+    }
+    expect(matchPlannedElements(plan(fn("show-order", "/orders/:id")), built(fn("detail-view", "/orders/{orderId}"))).pairs.size).toBe(1);
+  });
+
+  it("asks whether the element's own symbol is declared, not a companion's", () => {
+    const planned = fn("format-rows", "formatRows");
+    planned.sourceReference!.locations.push({ file: FILE, symbol: "RowOptions" });
+    // The type beside it stays; the function is built under another name.
+    const stillDeclared = (p: { sourceReference?: { locations: Array<{ symbol?: string }> } }) => p.sourceReference!.locations.some((l) => l.symbol === "RowOptions");
+    const matched = matchPlannedElements(plan(planned), built(fn("format-table-rows", "formatTableRows")), { stillDeclared });
+    expect(matched.pairs.get(id("format-rows"))).toMatchObject({ built: id("format-table-rows") });
+  });
+
   it("does not pair by file while the planned symbol is still declared", () => {
     const planned = plan(fn("format-rows", "formatRows"));
     const side = built(fn("format-table-rows", "formatTableRows"));
