@@ -1,0 +1,24 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798546163373-hegadp8hd
+  name: extract-1738452..f765122
+at: 2026-12-29T12:29:49.058Z
+commit: ea65ba6e23f558ff2294cbd1d87f6bd3f176494b
+judged:
+  - 0a70668fb8
+  - 136bde6c96
+  - 5af5b934a2
+  - 5cadd62db7
+  - 5f97dffee0
+  - 629a44bb58
+  - 70cb1b0e57
+  - 8b6127a269
+  - 8ed87c07ef
+  - 993e80e268
+  - c3f3bdb8de
+  - d42b4d5f58
+  - e91877615b
+built: 7
+missing: 0
+unverifiable: 6

@@ -11,6 +11,8 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **A verify against a record limited by files says nothing of the code it did not read (#2444):** planned `tests` links, call paths and link deletes with an end outside the files were still listed to check, and notes counted elements and links as missing, moved, unbuilt or registered by name that the record could not speak for. Those items are now unverifiable before any note is written. Source-reference candidates are still offered from the whole range, as leads.
+
 - **The layer skills' copies are checked on every pull request:** the testing-layer skill in the test baseline had fallen behind the plugin's, which release preparation would have stopped on. The copy is updated, and CI now runs `npm run check:skill-relationships`.
 
 - **A changeset being made is no longer read as corrupted (#2791):** a call that read the changesets while another was creating one could fail with "Changeset … is corrupted (missing changes.yaml)" and advice to check the disk, as parallel `codebase_extract` decisions could. A new changeset's folder is now written under a hidden name and renamed into place, and a discarded one leaves in one step, so a reader finds it whole or not there. `changeset_list` and `project_status` no longer report another write's lock folder as a changeset that may be corrupted. A folder that really lacks a file is reported as before. Discarding or deleting a changeset now waits for a staged change being written into it, and is refused while it is being landed (wait for the landing to finish): either could otherwise leave half a folder behind.
