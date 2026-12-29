@@ -102,6 +102,30 @@ describe("changeset_commit on a committed changeset (#1662)", () => {
       expect(parse(await changesetCommitHandler({ changeset: "add-goal", rootPath })).status).toBe("already-landed");
     });
   });
+  it("replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)", async () => {
+    await withProject(async (rootPath) => {
+      await landed(rootPath);
+      // As an older dr recorded it: in manifest.yaml, with no landing file
+      const manifestPath = join(rootPath, "documentation-robotics", "model", "manifest.yaml");
+      const [record] = (await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"));
+      const entry = yaml.parse(await readFile(join(landingsDir(rootPath), record), "utf8"));
+      await rm(join(landingsDir(rootPath), record));
+      const other = { name: "other-plan", committed_at: "2000-01-01T00:00:00.000Z", action: "committed" };
+      const manifest = yaml.parse(await readFile(manifestPath, "utf8"));
+      await writeFile(manifestPath, yaml.stringify({ ...manifest, changeset_history: [other, entry] }));
+      await writeFile(goalFile(rootPath), "{}\n");
+      clearModelCache();
+
+      const again = parse(await changesetCommitHandler({ changeset: "add-goal", reland: true, rootPath }));
+      expect(again.status).toBe("committed");
+      expect(yaml.parse(await readFile(manifestPath, "utf8")).changeset_history).toEqual([other]);
+      expect((await readdir(landingsDir(rootPath))).filter((f) => f.includes("add-goal"))).toHaveLength(1);
+      clearModelCache();
+      const model = await Model.load(rootPath);
+      expect((model.manifest.changeset_history ?? []).filter((e) => e.name === "add-goal")).toHaveLength(1);
+    });
+  });
+
   it("replaces the plan's earlier landing record with the reland's, and names its removal to commit (#2240)", async () => {
     await withProject(async (rootPath) => {
       await landed(rootPath);

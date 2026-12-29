@@ -721,6 +721,8 @@ describe("JSON Output on Mutating Commands", () => {
       const json = JSON.parse(result.stdout.trim());
       expect(json.status).toBe("ok");
       expect(json.changesetName).toBe("apply-test");
+      // What the landing wrote, for whoever commits it (#2324)
+      expect(json.filesToCommit).toContainEqual(expect.stringMatching(/landings\/.*-committed-apply-test\.yaml$/));
       expect(json.committed).toBeGreaterThanOrEqual(0);
       expect(result.stdout).not.toContain("\x1b");
     });

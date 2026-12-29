@@ -12816,7 +12816,7 @@ data-model.objectschema.landed-on-branch:
   type: objectschema
   layer_id: data-model
   name: LandedOnBranch
-  description: "The plans landed on this branch since its base and their as-built verification records: id and name of each, with the base and merge base they were read from."
+  description: "The plans landed on this branch since its base and their as-built verification records: id and name of each, with the base and merge base they were read from, and mergedAfter when a merge brought model changes in after a landing."
   attributes:
     type: object
   source_reference:
@@ -12826,8 +12826,8 @@ data-model.objectschema.landed-on-branch:
         symbol: LandedOnBranch
   metadata:
     created_at: 2026-12-23T15:27:27.808Z
-    updated_at: 2026-12-23T15:27:27.808Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.019Z
+    version: 2
 data-model.objectschema.landed-part:
   id: 8dde5878-a53b-4cab-b695-9c767bc39d97
   path: data-model.objectschema.landed-part

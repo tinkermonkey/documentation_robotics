@@ -10,6 +10,7 @@ import path from "node:path";
 import { parse } from "yaml";
 import { Model } from "./model.js";
 import { readChangesetHistoryEntry } from "./manifest.js";
+import { landingFileNames } from "./landings.js";
 
 /** What manifest.yaml still holds that the landing files and computed counts replace. */
 export interface ManifestVolatileData {
@@ -42,11 +43,20 @@ export async function manifestVolatileData(projectRoot: string): Promise<Manifes
   return { historyEntries, reconciled, counts };
 }
 
-/** Write the landing files and the slimmer manifest: a load and a save, which keep every entry. */
-export async function moveManifestVolatileData(projectRoot: string): Promise<ManifestVolatileData | null> {
+/**
+ * Write the landing files and the slimmer manifest: a load and a save that moves history, which
+ * keeps every entry. `landingFiles` names the files it wrote, relative to the project root: they
+ * go in the commit with the manifest (#2324).
+ */
+export async function moveManifestVolatileData(projectRoot: string): Promise<(ManifestVolatileData & { landingFiles: string[] }) | null> {
   const before = await manifestVolatileData(projectRoot);
   if (!before) return null;
+  const had = new Set(await landingFileNames(projectRoot));
   const model = await Model.load(projectRoot, { lazyLoad: true });
-  await model.saveManifest();
-  return before;
+  await model.saveManifest({ moveHistory: true });
+  const landingFiles = [...(await landingFileNames(projectRoot))]
+    .filter((file) => !had.has(file))
+    .map((file) => path.join("documentation-robotics", "model", "landings", file))
+    .sort();
+  return { ...before, landingFiles };
 }

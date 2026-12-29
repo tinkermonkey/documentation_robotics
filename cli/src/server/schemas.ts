@@ -930,7 +930,9 @@ export const ChangesetActionResultSchema = z.object({
   linksDeleted: z.number().int().optional()
     .describe('Commit with a body only: relationships deleted with the deletes named in deleteBlockedLinks'),
   warnings: z.array(z.string()).optional()
-    .describe('Commit only: what the plan was not checked against (no verify on record, a last one that failed or found nothing, changes staged since it) and as-built records that name no plan. Nothing here refuses the commit'),
+    .describe('Commit only: what the plan was not checked against (no verify on record, a last one that failed or found nothing, changes staged since it), as-built records that name no plan, and what the base branch changed that the plan changes too. Nothing here refuses the commit'),
+  filesToCommit: z.array(z.string()).optional()
+    .describe('Commit only: the files the landing wrote, its landing record among them, relative to the project root: they go in the git commit with the code'),
 });
 
 export const ChangesetCommitRefusedSchema = z.object({
