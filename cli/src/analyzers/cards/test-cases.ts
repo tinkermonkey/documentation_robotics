@@ -300,15 +300,16 @@ function followsHelper(meaning: Meaning | undefined, defined: number): boolean {
 function makes(helper: ScopedBody, r: CallRow): boolean {
   if (r.type === "CALLS") {
     if (!r.callee) return false;
-    // The graph writes `client?.fetch`, `client!.check` and `new Mgr(root).commit`.
-    const callee = r.callee.replace(/[?!]\./g, ".");
-    return callee.includes("(") ? helper.calls.some((c) => calledName(c) === calledName(callee)) : helper.calls.includes(callKey(callee));
+    // The graph writes `new Mgr(root).commit` for what a case's call names spell `commit`.
+    return helper.calls.includes(r.callee.includes("(") ? calledName(r.callee) : callKey(r.callee));
   }
   const route = routeOf(r);
   const urlPath = route?.path ?? r.callee;
   return !!urlPath && quotesUrl(helper.text, urlPath, route?.method ?? null);
 }
 
+const PARAMETER = "it is a parameter here, so the text doesn't say which function it runs";
+const ELSEWHERE = "a suite this call isn't written in gives it its value, so the text doesn't say what it holds here";
 const SEVERAL = "several functions of this file have that name and the text doesn't say which this is, so none is followed";
 
 /** A route callee's method and path, from CBM's `__route__METHOD__/path` name. */
@@ -328,7 +329,8 @@ function calledName(callee: string): string {
  * receiver, so a case calling `FarmManifest.load()` doesn't make CBM's `Model.load`.
  */
 function callKey(callee: string): string {
-  const parts = callee.split(".");
+  // The graph writes `client?.fetch` and `client!.check`; a case's call names have neither mark.
+  const parts = callee.replace(/[?!]\./g, ".").split(".");
   return parts.length >= 2 ? parts.slice(-2).join(".") : callee;
 }
 
@@ -521,7 +523,8 @@ export async function collectJsTestCases(
         const defined = !spelled ? 0 : onObject ? scopes.members(spelled) : scopes.definitions(spelled);
         let helpers: Array<ScopedBody | undefined> = meaning?.kind === "helper" ? meaning.bodies : [undefined];
         if (name && !followsHelper(meaning, defined)) {
-          if (meaning?.kind === "parameter" && defined) unsure?.(name, "it is a parameter here, so the text doesn't say which function it runs");
+          if (meaning?.kind === "parameter" && defined) unsure?.(name, PARAMETER);
+          else if (meaning?.kind === "elsewhere") unsure?.(name, ELSEWHERE);
           else if (meaning?.kind === "value") unsure?.(name, SEVERAL);
           return;
         }
@@ -542,7 +545,10 @@ export async function collectJsTestCases(
         }
         return;
       }
-      if ((meaning?.kind === "helper" && !meaning.imported) || meaning?.kind === "parameter") return;
+      // A parameter the file also imports the name of (`twice(load)`) may be given the import: say so.
+      if (meaning?.kind === "parameter" && scopes.imports(name!)) unsure?.(name!, PARAMETER);
+      if (meaning?.kind === "elsewhere") unsure?.(name!, ELSEWHERE);
+      if ((meaning?.kind === "helper" && !meaning.imported) || meaning?.kind === "parameter" || meaning?.kind === "elsewhere") return;
       if (meaning?.kind === "made" && !mayBeMade(body!, name!, r.calleeFile)) return;
       if (production(r)) out.push(r);
     };

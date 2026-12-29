@@ -404,6 +404,89 @@ describe("collectJsTestCases with shapes a reader could get wrong", () => {
     expect(of("c")).not.toContain("apply");
   });
 
+  it("gives each name of a destructured callback parameter its own value", async () => {
+    const { of } = await collect(
+      [
+        `import { createA, createB } from "./thing";`,
+        `const withBoth = (body: any) => body({ a: createA(), b: createB() });`,
+        `withBoth(({ a, b }: any) => { it("uses a", () => { a(); }); it("uses b", () => { b(); }); });`,
+      ].join("\n"),
+      ["createA", "createB"].map((name) => ({ ...call(name, 2), from: `${MODULE}.withBoth` }))
+    );
+    expect(of("uses a")).toEqual(["createA"]);
+    expect(of("uses b")).toEqual(["createB"]);
+  });
+
+  it("keeps the link to a function of a module the test loads late", async () => {
+    const { of } = await collect(
+      [
+        `const fresh = async () => { vi.resetModules(); return import("./save"); };`,
+        `const kept = async () => { const mod = await import("./save"); return mod; };`,
+        `it("loads", async () => { const { save } = await fresh(); save(); });`,
+        `it("holds", async () => { const { save } = await kept(); save(); });`,
+        `it("requires", () => { const { save } = jest.requireActual("./save"); save(); });`,
+        `it("imports", async () => { const { save } = await vi.importActual<any>("./save"); save(); });`,
+      ].join("\n"),
+      [call("save", 3)]
+    );
+    for (const name of ["loads", "holds", "requires", "imports"]) expect(of(name)).toEqual(["save"]);
+  });
+
+  it("takes what a hook assigns over the value the let started with", async () => {
+    const { of } = await collect(
+      [
+        `import { createA, createB } from "./thing";`,
+        `let go = createA();`,
+        `describe("set", () => { beforeEach(() => { go = createB(); }); it("c", () => { go(); }); });`,
+        `describe("kept", () => { it("d", () => { go(); }); });`,
+      ].join("\n"),
+      [call("createA", 2), call("createB", 3)]
+    );
+    expect(of("set > c")).toEqual(["createB"]);
+    expect(of("kept > d")).toEqual(["createA"]);
+  });
+
+  it("follows a helper above the suites into the let one suite sets, and into none of several", async () => {
+    const rows = [
+      { to: `${MODULE}.run`, toName: "run", toFile: FILE, callee: "run", line: 4 },
+      { from: `${MODULE}.run`, to: `${LIB}.go`, toName: "go", callee: "go", line: 3 },
+      call("createA", 4),
+      call("createB", 5),
+    ];
+    const head = [`import { createA, createB } from "./thing";`, `let go: any;`, `const run = () => go();`];
+    const suite = (name: string, factory: string) =>
+      `describe("${name}", () => { beforeEach(() => { go = ${factory}(); }); it("c", () => { run(); }); });`;
+    const one = await collect([...head, suite("a", "createA")].join("\n"), rows);
+    expect(one.of("a > c")).toContain("createA");
+    const two = await collect([...head, suite("a", "createA"), suite("b", "createB")].join("\n"), rows);
+    expect(two.of("a > c")).not.toContain("go");
+    expect(two.tc.symbols.find((s) => s.card.name === "a > c")!.card.notFollowed?.map((n) => n.call)).toEqual(["go"]);
+  });
+
+  it("links both cases that make the same optional call", async () => {
+    const { of } = await collect(
+      [`import { client } from "./thing";`, `it("one", () => { client?.fetchAll(); });`, `it("two", () => { client!.fetchAll(); });`].join("\n"),
+      [{ to: `${LIB}.client.fetchAll`, toName: "fetchAll", callee: "client?.fetchAll", line: 2 }]
+    );
+    expect(of("one")).toEqual(["fetchAll"]);
+    expect(of("two")).toEqual(["fetchAll"]);
+  });
+
+  it("does not take a constructed object's method for another object's of the same name", async () => {
+    const block = (name: string, body: string) => `describe("${name}", () => { const check = () => ${body}; it("c", () => { check(); }); });`;
+    const { tc } = await collect(
+      [`import { git, Mgr } from "./thing";`, block("a", "git.commit()"), block("b", "new Mgr(1).commit()")].join("\n"),
+      [
+        { to: `${MODULE}.check`, toName: "check", toFile: FILE, callee: "check", line: 2 },
+        { from: `${MODULE}.check`, to: `${LIB}.git.commit`, toName: "commit", callee: "git.commit", line: 2 },
+        { from: `${MODULE}.check`, to: `${LIB}.Mgr.commit`, toName: "commit", callee: "new Mgr(1).commit", line: 3 },
+      ]
+    );
+    const targets = (title: string) => tc.calls.filter((c) => c.title === title).map((c) => c.calleeQn);
+    expect(targets("a > c")).toEqual([`${LIB}.git.commit`]);
+    expect(targets("b > c")).toEqual([`${LIB}.Mgr.commit`]);
+  });
+
   it("reads no file through a link that leads out of the project", async () => {
     const dir = mkdtempSync(join(tmpdir(), "dr-test-link-"));
     const outside = join(mkdtempSync(join(tmpdir(), "dr-test-outside-")), "x.test.ts");

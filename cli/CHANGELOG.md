@@ -91,7 +91,7 @@ Edits keep what they don't change.
   - In a `since` run or one scoped to files, a test file the code graph holds no node for still gives its cases; their cards say the calls were not read.
   - A case's call to a helper follows the helper visible where it is made, so same-named helpers in other `describe` blocks no longer add their calls to it. `codebase_verify` and `changeset_verify` read cases the same way.
   - A call of a value a factory made (`const handle = createHandler(deps)`, then `handle(x)`) is linked to the factory, through hooks, destructuring, local helpers and wrappers.
-  - A case's mock or parameter is no longer linked to the production function of the same name.
+  - A case's `vi.fn()` mock or parameter is no longer linked to the production function of the same name. An optional call (`client?.fetch()`) is linked from every case that makes it, not only the one on the graph's line.
   - An open test case card lists under `notFollowed` calls that could not be followed, and why. Not every one is listed: read the case.
   - A changed route or test suite also counts as changed in a `since` run, so it keeps its links.
 

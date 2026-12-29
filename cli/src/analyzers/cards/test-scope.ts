@@ -36,6 +36,8 @@ export type Meaning =
   | { kind: "imported" }
   /** A parameter of the code, or of a function around it. */
   | { kind: "parameter" }
+  /** A `let` that only suites' hooks this code isn't in give a value. */
+  | { kind: "elsewhere" }
   /** A value read from something else: the text doesn't say which function it is. */
   | { kind: "value" }
   /** No declaration of the name is visible where it is called. */
@@ -85,6 +87,7 @@ interface Bound {
   value?: true;
   unseen?: true;
   parameter?: true;
+  elsewhere?: true;
 }
 
 export function readTestScopes(ts: typeof TS, fileName: string, text: string): TestScopes {
@@ -144,7 +147,12 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     e = unwrap(e);
     if (ts.isPropertyAccessExpression(e)) return loads(e.expression);
     if (!ts.isCallExpression(e)) return undefined;
-    if (e.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(e.expression) && e.expression.text === "require")) {
+    const callee = e.expression;
+    // `jest.requireActual` and `vi.importActual` give the module itself, past any mock of it.
+    const actual =
+      ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) &&
+      /^(jest\.requireActual|vi\.importActual)$/.test(`${callee.expression.text}.${callee.name.text}`);
+    if (actual || callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require")) {
       const [module] = e.arguments;
       return module && ts.isStringLiteralLike(module) ? module.text : "";
     }
@@ -164,23 +172,35 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     return !owner;
   };
 
-  /** The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. */
-  const assignments = new Map<TS.Node, { value: TS.Expression; owner: TS.Node | undefined }[]>();
+  /** The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. `plain`: by `=`. */
+  type Assigned = { value: TS.Expression; owner: TS.Node | undefined; plain: boolean };
+  const assignments = new Map<TS.Node, Assigned[]>();
   const assigned = (decl: TS.VariableDeclaration, scope: TS.Node, name: string) => {
     const known = assignments.get(decl);
     if (known) return known;
-    const out: { value: TS.Expression; owner: TS.Node | undefined }[] = [];
+    const out: Assigned[] = [];
     assignments.set(decl, out);
     const visit = (n: TS.Node): void => {
       if (
         ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && n.left.text === name &&
         (n.operatorToken.kind === ts.SyntaxKind.EqualsToken || n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken || n.operatorToken.kind === ts.SyntaxKind.BarBarEqualsToken) &&
         declarationOf(n.left, name)?.decl === decl
-      ) out.push({ value: n.right, owner: testScopeOf(n) });
+      ) out.push({ value: n.right, owner: testScopeOf(n), plain: n.operatorToken.kind === ts.SyntaxKind.EqualsToken });
       ts.forEachChild(n, visit);
     };
     visit(scope);
     return out;
+  };
+
+  /**
+   * Whether an assignment that runs for `at` has replaced what the declaration holds by then: a value given by `=`
+   * from outside the suite or case `at` is in, as a hook gives it. Emptying it (`= null`) replaces nothing.
+   */
+  const replaces = (assignments: readonly Assigned[], at: TS.Node): boolean => {
+    const scope = testScopeOf(at);
+    return assignments.some(
+      (a) => a.plain && a.owner !== scope && a.value.kind !== ts.SyntaxKind.NullKeyword && !(ts.isIdentifier(a.value) && a.value.text === "undefined")
+    );
   };
 
   const nameOf = (n: TS.PropertyName | TS.BindingName): string | undefined => (ts.isIdentifier(n) || ts.isStringLiteralLike(n) ? n.text : undefined);
@@ -192,6 +212,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     add(into.made, from.made);
     into.imported ??= from.imported;
     if (from.parameter) into.parameter = true;
+    if (from.elsewhere) into.elsewhere = true;
     if (from.value || from.unseen) into.value = true;
   };
 
@@ -209,8 +230,13 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     if (ts.isCallExpression(e)) {
       for (const fn of fnsOf(e.expression, depth + 1)) for (const r of returned(fn)) add(out, objectsOf(r, depth + 1));
     } else if (ts.isIdentifier(e)) {
-      const decl = declarationOf(e, e.text)?.decl;
-      if (decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && decl.initializer) add(out, objectsOf(decl.initializer, depth + 1));
+      const found = declarationOf(e, e.text);
+      const decl = found?.decl;
+      if (decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
+        const here = decl.parent.flags & ts.NodeFlags.Const ? [] : assigned(decl, found.scope, e.text).filter((a) => runsFor(a.owner, e));
+        if (decl.initializer && !replaces(here, e)) add(out, objectsOf(decl.initializer, depth + 1));
+        for (const { value } of here) add(out, objectsOf(value, depth + 1));
+      }
     }
     return out;
   };
@@ -248,7 +274,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     const module = loads(e);
     if (isFn(e)) bound.fns.push(e);
     else if (module !== undefined) bound.imported = module;
-    else if (ts.isCallExpression(e)) bound.made.push(e);
+    else if (ts.isCallExpression(e)) takeCall(bound, e, depth);
     else if (ts.isIdentifier(e)) {
       if (e.text !== "undefined" && depth < MEMBER_DEPTH) merge(bound, boundAt(e, e.text, depth + 1));
     } else if (ts.isPropertyAccessExpression(e)) {
@@ -256,6 +282,21 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       if (member) merge(bound, member);
       else bound.value = true;
     } else if (e.kind !== ts.SyntaxKind.NullKeyword) bound.value = true;
+  };
+
+  /** A call's value: the module a function of the file loads and returns (`await fresh()`), else what the call made. */
+  const takeCall = (bound: Bound, call: TS.CallExpression, depth: number): void => {
+    for (const fn of depth < DEPTH ? fnsOf(call.expression, depth + 1) : []) {
+      for (const value of returned(fn)) {
+        const e = unwrap(value);
+        const module = loads(e) ?? (ts.isIdentifier(e) ? boundAt(e, e.text, depth + 1).imported : undefined);
+        if (module !== undefined) {
+          bound.imported = module;
+          return;
+        }
+      }
+    }
+    bound.made.push(call);
   };
 
   /**
@@ -275,7 +316,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       const parameter = fn.parameters[slot]?.name;
       if (!parameter || !ts.isIdentifier(parameter) || !fn.body) continue;
       const visit = (n: TS.Node): void => {
-        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === parameter.text) {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && declarationOf(n.expression, n.expression.text)?.decl === fn.parameters[slot]) {
           const given = n.arguments[callback.parameters.indexOf(decl)];
           if (given && property) {
             const member = boundMember(given, property, depth + 1);
@@ -288,7 +329,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     }
   };
 
-  const cache = new Map<TS.Node, Map<TS.Node | undefined, Bound>>();
+  // By declaration, then name (one destructuring declares several), then suite.
+  const cache = new Map<TS.Node, Map<string, Map<TS.Node | undefined, Bound>>>();
   const boundAt = (from: TS.Node, name: string, depth = 0): Bound => {
     const found = declarationOf(from, name);
     if (!found) return { fns: [], made: [], unseen: true };
@@ -296,9 +338,11 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     const reassigned = ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && !(decl.parent.flags & ts.NodeFlags.Const);
     // A `let` holds what the suites around the use gave it, so it is read once per suite or case.
     const at = reassigned ? testScopeOf(from) : undefined;
-    const reads = cache.get(decl) ?? new Map<TS.Node | undefined, Bound>();
-    cache.set(decl, reads);
-    const cached = ts.isVariableDeclaration(decl) && !ts.isIdentifier(decl.name) ? undefined : reads.get(at);
+    const names = cache.get(decl) ?? new Map<string, Map<TS.Node | undefined, Bound>>();
+    cache.set(decl, names);
+    const reads = names.get(name) ?? new Map<TS.Node | undefined, Bound>();
+    names.set(name, reads);
+    const cached = reads.get(at);
     if (cached) return cached;
     const bound: Bound = { fns: [], made: [] };
     reads.set(at, bound);
@@ -312,8 +356,19 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     else if (ts.isImportEqualsDeclaration(decl)) {
       bound.imported = ts.isExternalModuleReference(decl.moduleReference) && ts.isStringLiteralLike(decl.moduleReference.expression) ? decl.moduleReference.expression.text : "";
     } else if (ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
-      if (decl.initializer) take(bound, decl.initializer, depth);
-      if (reassigned) for (const { value, owner } of assigned(decl, scope, name)) if (runsFor(owner, from)) take(bound, value, depth);
+      const all = reassigned ? assigned(decl, scope, name) : [];
+      const here = all.filter((a) => runsFor(a.owner, from));
+      if (decl.initializer && !replaces(here, from)) take(bound, decl.initializer, depth);
+      if (reassigned) {
+        for (const { value } of here) take(bound, value, depth);
+        if (!here.length && all.length && !bound.fns.length && !bound.made.length && bound.imported === undefined && !bound.value) {
+          // A helper written above the suites runs for the case that calls it: with one suite below it
+          // setting the `let`, that is the value; with several, the text doesn't say which.
+          const below = all.filter((a) => runsFor(at, a.value));
+          if (new Set(below.map((a) => a.owner)).size === 1) for (const { value } of below) take(bound, value, depth);
+          else bound.elsewhere = true;
+        }
+      }
     } else if (ts.isVariableDeclaration(decl) && decl.initializer) {
       // Destructured: a property of an object the file writes, else part of what a call returned or of a module.
       const element = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => ts.isIdentifier(el.name) && el.name.text === name) : undefined;
@@ -323,7 +378,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       const module = loads(e);
       if (member) merge(bound, member);
       else if (module !== undefined) bound.imported = module;
-      else if (ts.isCallExpression(e)) bound.made.push(e);
+      else if (ts.isCallExpression(e)) takeCall(bound, e, depth);
       else bound.value = true;
     }
     if (!bound.fns.length && !bound.made.length && bound.imported === undefined) bound.value = true;
@@ -350,9 +405,20 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       return ts.isIdentifier(e) ? boundAt(e, e.text).made : [];
     });
 
+  const readMakers = new Map<TS.CallExpression, Maker[][]>();
   /** The calls, of another file's functions or globals, that made the value `call` returns. */
   const makers = (call: TS.CallExpression, depth: number): Maker[] => {
     if (depth > DEPTH) return [];
+    const byDepth = readMakers.get(call) ?? readMakers.set(call, []).get(call)!;
+    if (!byDepth[depth]) {
+      // Read once: a factory that returns its own calls in many branches would otherwise be read for each path.
+      const out: Maker[] = [];
+      add(out, makersOf(call, depth));
+      byDepth[depth] = out;
+    }
+    return byDepth[depth];
+  };
+  const makersOf = (call: TS.CallExpression, depth: number): Maker[] => {
     let callee: TS.Expression = unwrap(call.expression);
     if (ts.isCallExpression(callee)) return makers(callee, depth + 1);
     // `load.bind(x)` is `load`.
@@ -399,6 +465,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       if (imported) return { kind: "imported" };
       if (bound.some((b) => b.made.length)) return { kind: "made" };
       if (bound.some((b) => b.parameter)) return { kind: "parameter" };
+      if (bound.some((b) => b.elsewhere)) return { kind: "elsewhere" };
       return { kind: bound.some((b) => b.value) ? "value" : "unseen" };
     };
     const member = (spelled: string): ScopedBody[] => {
@@ -436,12 +503,13 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       visit(at);
       return out;
     };
+    let madeValues: MadeCall[] | undefined;
     const body: ScopedBody = {
       calls: callsUnder(ts, code),
       text: code.getText(),
       means: meaningOf,
       member,
-      made: () => madeIn(code, new Set(), 0),
+      made: () => (madeValues ??= madeIn(code, new Set(), 0)),
     };
     bodies.set(code, body);
     return body;
@@ -485,7 +553,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       return !!file?.statements.some((s) => {
         if (!ts.isImportDeclaration(s)) return false;
         const named = s.importClause?.namedBindings;
-        return s.importClause?.name?.text === name || (!!named && ts.isNamedImports(named) && named.elements.some((el) => el.name.text === name));
+        // `import { handle as realHandle }` imports `handle` too.
+        return s.importClause?.name?.text === name || (!!named && ts.isNamedImports(named) && named.elements.some((el) => el.name.text === name || el.propertyName?.text === name));
       });
     },
   };
