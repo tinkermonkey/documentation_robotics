@@ -1227,7 +1227,7 @@ product.feature.unstage-and-discard-changes:
   type: feature
   layer_id: product
   name: Unstage and discard changes
-  description: 'MCP: changeset_unstage (element, relationship, or one end), changeset_discard (confirm: true). CLI: dr changeset unstage/discard/delete. changeset_unstage reports what it removed compactly: the count per operation and one line per change (the first 25 of each item, the rest counted); detail: "full" returns each removed change as an object (its type, element, layer and the relationship it names).'
+  description: 'MCP: changeset_unstage (element, relationship, or one end), changeset_discard (confirm: true). CLI: dr changeset unstage/discard/delete. changeset_unstage reports what it removed compactly: the count per operation and one line per change (the first 25 of each item, the rest counted); detail: "full" returns each removed change as an object (its type, element, layer and the relationship it names). A discard or delete waits for a write into the changeset to finish, and is refused while the changeset is being landed (#2791).'
   attributes:
     priority: medium
     status: delivered
@@ -1238,8 +1238,8 @@ product.feature.unstage-and-discard-changes:
       - file: cli/src/mcp/tools/changeset-editing.ts
   metadata:
     created_at: 2026-11-09T21:54:57.176Z
-    updated_at: 2026-11-09T21:54:57.176Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.706Z
+    version: 2
 product.feature.upgrade-drop-record:
   id: a7cedc7c-9612-4ec9-82d0-34708eae28d2
   path: product.feature.upgrade-drop-record

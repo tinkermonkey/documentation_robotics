@@ -1,0 +1,14 @@
+id: changeset-1798534497919-vtvdffgx5
+name: extract-9e7f967..ba1115a
+description: "As-built record of the #2791 change: a changeset folder is published and removed in one step, so a reader finds it whole or not there."
+created: 2026-12-29T08:54:57.984Z
+modified: 2026-12-29T09:46:53.129Z
+status: recorded
+baseSnapshot: v2:sha256:d5e62a6d0329fe02c48099371af9c35e90496549a7c7e654b865d2740c36b7bf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798532557840-10gxv5efu
+scope:
+  since: origin/main
+  codeCommit: f3ed5c268ca934ae026908fe8edc83368c50492f

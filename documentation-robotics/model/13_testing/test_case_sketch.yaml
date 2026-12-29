@@ -1550,6 +1550,256 @@ testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
     version: 1
+testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left:
+  id: 08d95de3-7ed5-463c-abac-bda430fd8046
+  path: testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being created (#2791) > is not listed from the hidden folder a killed write left
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being created (#2791) > is not listed from the hidden folder a killed write left
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is:
+  id: 25fd5993-5393-42c8-bb80-4ce8221b44e1
+  path: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being created (#2791) > is not there either when it is first written by save, as an import is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being created (#2791) > is not there either when it is first written by save, as an import is
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files:
+  id: dc723c52-9418-485b-9bcc-0a4d374bb4b9
+  path: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being created (#2791) > is not there to any reader between its two files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being created (#2791) > is not there to any reader between its two files
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-created-2791-is-whole-when-two-calls-create-one-id-at-once-and-leaves-nothing-71236d17:
+  id: a4729df2-6c73-4963-bd83-7bebfe39f796
+  path: testing.testcasesketch.a-changeset-being-created-2791-is-whole-when-two-calls-create-one-id-at-once-and-leaves-nothing-71236d17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being created (#2791) > is whole when two calls create one id at once, and leaves nothing behind
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being created (#2791) > is whole when two calls create one id at once, and leaves nothing behind
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-created-2791-leaves-no-folder-when-its-write-fails:
+  id: 6f390897-e351-4c2d-ba12-a384b7bcf4c0
+  path: testing.testcasesketch.a-changeset-being-created-2791-leaves-no-folder-when-its-write-fails
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being created (#2791) > leaves no folder when its write fails
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being created (#2791) > leaves no folder when its write fails
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted:
+  id: df7a2d4e-3cd1-4569-88b3-c156dc8e7d39
+  path: testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > is not there to any reader while its files are deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > is not there to any reader while its files are deleted
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299:
+  id: 5f932f8f-30d4-4989-b565-7983c3e19513
+  path: testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > is refused while the changeset is being landed, before anything else is done
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > is refused while the changeset is being landed, before anything else is done
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79:
+  id: 322e4db7-ffc1-4685-8406-419f3c5ba7e5
+  path: testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > is still read when a side file goes as it is read, as a revert removes them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > is still read when a side file goes as it is read, as a revert removes them
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited:
+  id: 2059bad2-d36c-4e2b-b573-38746afe4024
+  path: testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > leaves a plan that landed while its discard waited
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > leaves a plan that landed while its discard waited
+  accepted_gaps:
+    - direction: outgoing
+      predicate: tests
+      other_spec_node_id: application.applicationservice
+      reason: The case calls StagingAreaManager.discard directly; it runs no CLI command or MCP handler.
+      decided_by: agent
+      decided_at: 2026-12-29T09:26:01.619Z
+      changeset: changeset-1798532557840-10gxv5efu
+  metadata:
+    created_at: 2026-12-29T09:25:01.095Z
+    updated_at: 2026-12-29T09:25:01.095Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read:
+  id: a2711c5a-db38-49bb-9fc9-9fa3787055ca
+  path: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > reads as not there, and is not reported, when it goes as ${file} is read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > reads as not there, and is not reported, when it goes as ${file} is read
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae:
+  id: 8d2d0514-243d-400e-8420-654fab63c923
+  path: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > reads as not there when it goes between the look for its folder and for its files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > reads as not there when it goes between the look for its folder and for its files
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd:
+  id: 9bbacef1-7fd8-47df-83f7-bacc18695f6d
+  path: testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > refuses to discard a landed plan with the refusal the viewer answers 409 for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > refuses to discard a landed plan with the refusal the viewer answers 409 for
+  accepted_gaps:
+    - direction: outgoing
+      predicate: tests
+      other_spec_node_id: application.applicationservice
+      reason: The case calls StagingAreaManager.discard directly; it runs no CLI command or MCP handler.
+      decided_by: agent
+      decided_at: 2026-12-29T09:45:04.861Z
+      changeset: changeset-1798532557840-10gxv5efu
+  metadata:
+    created_at: 2026-12-29T09:44:56.104Z
+    updated_at: 2026-12-29T09:44:56.104Z
+    version: 1
+testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700:
+  id: ef07c5de-9d13-45e1-9320-c9e5da4eb75a
+  path: testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset being removed (#2791) > waits for a write under way, which would otherwise leave half a folder behind
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset being removed (#2791) > waits for a write under way, which would otherwise leave half a folder behind
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
 testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list:
   id: e0f2dce7-59e9-42f7-b9f9-2b1a27d22bfa
   path: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list
@@ -1819,6 +2069,42 @@ testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-o
   metadata:
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing:
+  id: 1a7e3316-daf4-4457-bfc6-1753ff68b5d5
+  path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset that is damaged > is still reported when ${file} is missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset that is damaged > is still reported when ${file} is missing
+  metadata:
+    created_at: 2026-12-29T08:56:58.483Z
+    updated_at: 2026-12-29T08:56:58.483Z
+    version: 1
+testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty:
+  id: 8b911200-30c8-479c-a250-60000a0c4906
+  path: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset that is damaged > is still reported when its folder is empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a changeset that is damaged > is still reported when its folder is empty
+  metadata:
+    created_at: 2026-12-29T08:56:58.484Z
+    updated_at: 2026-12-29T08:56:58.484Z
     version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
@@ -9676,6 +9962,24 @@ testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-f
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted:
+  id: 327e17cb-1373-4cb6-ba9c-5f28ab85c8de
+  path: testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write's lock beside the changesets (#2791) > is not listed as a changeset that may be corrupted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-folder-whole.test.ts
+        symbol: a write's lock beside the changesets (#2791) > is not listed as a changeset that may be corrupted
+  metadata:
+    created_at: 2026-12-29T08:56:58.484Z
+    updated_at: 2026-12-29T08:56:58.484Z
     version: 1
 testing.testcasesketch.a-zero-card-record-on-a-drifted-base-passes-with-no-drift-note:
   id: 311faa17-ab71-4e02-96b5-f8ae444f3e05
@@ -18973,6 +19277,32 @@ testing.testcasesketch.changeset-commit-discard-api-refuses-to-act-on-a-changese
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696:
+  id: a95e5016-1c6e-44eb-aa88-29be6e04c154
+  path: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset commit/discard API > refuses to discard a changeset being landed (409), saying what to do, and leaves it active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-actions-api.test.ts
+        symbol: changeset commit/discard API > refuses to discard a changeset being landed (409), saying what to do, and leaves it active
+  accepted_gaps:
+    - direction: outgoing
+      predicate: tests
+      other_spec_node_id: application.applicationservice
+      reason: The case posts to the viewer's discard route; it runs no CLI command or MCP handler.
+      decided_by: agent
+      decided_at: 2026-12-29T09:26:04.764Z
+      changeset: changeset-1798532557840-10gxv5efu
+  metadata:
+    created_at: 2026-12-29T09:25:01.094Z
+    updated_at: 2026-12-29T09:25:01.094Z
     version: 1
 testing.testcasesketch.changeset-commit-discard-api-reports-a-landed-changeset-it-could-not-deactivate-instead-of-failing:
   id: 25aa618a-dfdb-4889-9ef7-149fd9d1a271
