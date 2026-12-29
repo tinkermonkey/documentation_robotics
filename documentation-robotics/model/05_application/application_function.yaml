@@ -8139,7 +8139,7 @@ application.applicationfunction.collect-landed-on-branch:
   type: applicationfunction
   layer_id: application
   name: collectLandedOnBranch
-  description: "project_status changesets.landedOnBranch: the plans whose landing this branch carries since it left its base (their folders added or changed since the merge base, committed or not), and each plan's kept as-built record, so task: review has a landed plan to read. Evidence for the agent; nothing is decided."
+  description: "project_status changesets.landedOnBranch: the plans whose landing this branch carries since it left its base (their folders added or changed since the merge base, committed or not), and each plan's kept as-built record, so task: review has a landed plan to read. mergedAfter says when a merge brought model changes in after one landed, with the text that names an element it deleted (#2634). Evidence for the agent; nothing is decided."
   source_reference:
     provenance: manual
     locations:
@@ -8147,8 +8147,8 @@ application.applicationfunction.collect-landed-on-branch:
         symbol: collectLandedOnBranch
   metadata:
     created_at: 2026-12-23T15:27:27.808Z
-    updated_at: 2026-12-23T15:27:27.808Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.018Z
+    version: 2
 application.applicationfunction.collect-legacy-marker:
   id: 68b0fc1e-f991-42e2-b333-dc79320ceba5
   path: application.applicationfunction.collect-legacy-marker
@@ -8273,7 +8273,7 @@ application.applicationfunction.collect-untracked-landings:
   type: applicationfunction
   layer_id: application
   name: collect-untracked-landings
-  description: "project_status: committed or recorded changesets whose folder git doesn't track (#1367); a verification or upgrade record's untracked base-index.json is not counted, its design keeps it out of git (#2326)."
+  description: "project_status: what a landing wrote that git would leave out of the commit: the folders of committed or recorded changesets git doesn't track (#1367), and landing records in model/landings/ that are staged, changed or untracked (#2324), with what to do. A verification or upgrade record's untracked base-index.json is not counted: its design keeps it out of git (#2326)."
   source_reference:
     provenance: manual
     locations:
@@ -8281,8 +8281,8 @@ application.applicationfunction.collect-untracked-landings:
         symbol: collectUntrackedLandings
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-12-23T15:48:08.025Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.011Z
+    version: 3
 application.applicationfunction.collect-viewer:
   id: 9b8a71c6-52cb-4772-87bd-b8a99793053b
   path: application.applicationfunction.collect-viewer
@@ -13785,7 +13785,7 @@ application.applicationfunction.ensure-dot-dr-ignored:
   type: applicationfunction
   layer_id: application
   name: ensureDotDrIgnored
-  description: "Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip). Git doesn't read a `.gitignore` that is a link: it reports one where nothing git does read ignores what is in `.dr/`, and for keep-tracked's lines written through it in any case."
+  description: "Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip). Its block takes the place of the file's own lines about `.dr/`, except one that ignores a `tier1.json`, which may hold keys. Git doesn't read a `.gitignore` that is a link: it reports one where nothing git does read ignores what is in `.dr/`, and for keep-tracked's lines written through it in any case."
   source_reference:
     provenance: extracted
     locations:
@@ -13793,8 +13793,8 @@ application.applicationfunction.ensure-dot-dr-ignored:
         symbol: ensureDotDrIgnored
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-12-29T02:57:19.691Z
-    version: 2
+    updated_at: 2026-12-29T04:18:08.669Z
+    version: 3
 application.applicationfunction.ensure-merge-rules-for-write:
   id: ddc04d24-d415-4321-a66f-ae8c4f3029da
   path: application.applicationfunction.ensure-merge-rules-for-write
@@ -15532,7 +15532,7 @@ application.applicationfunction.files-to-commit:
   type: applicationfunction
   layer_id: application
   name: files-to-commit
-  description: "The paths a landing puts in the commit (#1367, #2188): the model files written (a layer file in a new layer folder included), relationships.yaml, manifest.yaml, the landing record, the changeset's folder, annotations landed and as-built records marked recorded. The preview and the landing share it."
+  description: "The paths a landing puts in the commit (#1367, #2188): the model files written (a layer file in a new layer folder included), relationships.yaml, manifest.yaml, the landing record, the changeset's folder, annotations landed and as-built records marked recorded. The preview, the landing, the CLI's commit and apply and the viewer's Apply share it (#2324)."
   source_reference:
     provenance: manual
     locations:
@@ -15540,8 +15540,8 @@ application.applicationfunction.files-to-commit:
         symbol: filesToCommit
   metadata:
     created_at: 2026-11-27T17:11:09.892Z
-    updated_at: 2026-11-27T17:11:09.892Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.019Z
+    version: 2
 application.applicationfunction.files-under:
   id: fd5ec364-c9bd-469e-8416-07b87e2a4a20
   path: application.applicationfunction.files-under
@@ -17643,6 +17643,23 @@ application.applicationfunction.git:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.git-add-risk:
+  id: 94ed077e-cc24-4c37-b488-25af71697990
+  path: application.applicationfunction.git-add-risk
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitAddRisk
+  description: "Whether git would add a file under the project: null where git ignores it or there is no repository; else tracked, would-add (with the ! line that matches it, when one does) or unknown (git isn't installed, or can't read a .git). Unknown is never read as ignored."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: gitAddRisk
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
+    version: 1
 application.applicationfunction.git-checkout-top:
   id: fddf9c14-194b-4779-a2a7-05e2471980ca
   path: application.applicationfunction.git-checkout-top
@@ -17718,7 +17735,7 @@ application.applicationfunction.git-ignores:
   type: applicationfunction
   layer_id: application
   name: gitIgnores
-  description: Whether git ignores a path, by its rules alone (check-ignore without the index); false too where git couldn't say. `dr analyzer tier1 enable` asks it about tier1.json itself, not about .dr/, which a rule can leave ignored while the file is re-included, and writes no key where git doesn't ignore the file; the .dr/ rules ask it about a file under .dr/ before reporting a linked .gitignore.
+  description: Whether git ignores a path, by its rules alone (check-ignore without the index); false too where git couldn't say. The .dr/ rules ask it about a file under .dr/ before reporting a linked .gitignore.
   source_reference:
     provenance: extracted
     locations:
@@ -17726,8 +17743,8 @@ application.applicationfunction.git-ignores:
         symbol: gitIgnores
   metadata:
     created_at: 2026-12-29T01:15:26.536Z
-    updated_at: 2026-12-29T01:15:26.536Z
-    version: 1
+    updated_at: 2026-12-29T04:18:08.633Z
+    version: 2
 application.applicationfunction.git-last-change:
   id: af401d88-32b9-48bb-8915-b036e4d522bc
   path: application.applicationfunction.git-last-change
@@ -17797,6 +17814,23 @@ application.applicationfunction.git-tracked-dot-dr-files:
   metadata:
     created_at: 2026-12-28T19:08:48.225Z
     updated_at: 2026-12-28T19:08:48.225Z
+    version: 1
+application.applicationfunction.git-unavailable:
+  id: 3624b9e3-212a-4ee1-9411-382c6deb8029
+  path: application.applicationfunction.git-unavailable
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitUnavailable
+  description: git isn't installed though there is a .git, so what git would do can't be asked.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: gitUnavailable
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
     version: 1
 application.applicationfunction.git-with-timeout:
   id: fdcc75d8-a68c-4db4-9b12-061d95010191
@@ -18683,6 +18717,23 @@ application.applicationfunction.holds-for-warming:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.holds-key:
+  id: 47c075cc-e44b-473c-ba8b-49d7335fac9e
+  path: application.applicationfunction.holds-key
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: holdsKey
+  description: "Whether tier1.json's content holds a key: any value under credentials other than an empty string or null."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/classifier/config.ts
+        symbol: holdsKey
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
     version: 1
 application.applicationfunction.host-of:
   id: 14b1a2b0-a9e7-4e06-b977-3c7902bf8c2d
@@ -20909,6 +20960,23 @@ application.applicationfunction.kept-rule-conflicts:
     created_at: 2026-12-28T20:09:17.043Z
     updated_at: 2026-12-28T20:09:17.043Z
     version: 1
+application.applicationfunction.key-risk:
+  id: 6cf507b3-fd05-42b7-9d63-3aede0756ad6
+  path: application.applicationfunction.key-risk
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keyRisk
+  description: Why tier1.json must hold no key as things stand, and what to do about it (one ignore line for the file, after git rm --cached -f where tracked; a nested rule to remove; a linked .gitignore is said); null where git won't add it. Never quotes the file.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/classifier/config.ts
+        symbol: keyRisk
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
+    version: 1
 application.applicationfunction.kind-rows:
   id: 36f85555-6766-45b6-9339-075e049ed2b8
   path: application.applicationfunction.kind-rows
@@ -21488,6 +21556,23 @@ application.applicationfunction.layer-criteria:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.layer-entry-texts:
+  id: c26c5a9c-fdc5-4e29-b378-8d38e3e18922
+  path: application.applicationfunction.layer-entry-texts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerEntryTexts
+  description: The text of each top-level entry of a layer file by its key, cut without parsing any of it, so a status check reads only the entries it has to.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/layer-file-text.ts
+        symbol: layerEntryTexts
+  metadata:
+    created_at: 2026-12-29T02:23:25.965Z
+    updated_at: 2026-12-29T02:23:25.965Z
     version: 1
 application.applicationfunction.layer-file-text:
   id: f79470b6-fdad-47d6-98c0-d552235422e7
@@ -23637,6 +23722,23 @@ application.applicationfunction.merge-summary:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-29T02:37:59.325Z
     version: 2
+application.applicationfunction.merged-after-landing:
+  id: ee975263-4428-4822-a605-fcc81fdd5382
+  path: application.applicationfunction.merged-after-landing
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergedAfterLanding
+  description: "For the plans landed on this branch: the first-parent merges after each landing that brought model changes in, and the text they brought that names an element the plan deleted, by id or name, and is still in the model. The merge that brought the landing into the branch is not one after it; a merge a later landing follows is named only for text still to check, and an element the model holds again is not read as deleted. The branch's history is read once. Listed for the agent to check, never drift."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/branch-model-changes.ts
+        symbol: mergedAfterLanding
+  metadata:
+    created_at: 2026-12-29T01:32:09.237Z
+    updated_at: 2026-12-29T01:32:09.237Z
+    version: 1
 application.applicationfunction.merged-fields:
   id: 4ceb3e13-3b22-4491-ac61-deafe21d841c
   path: application.applicationfunction.merged-fields
@@ -24716,7 +24818,7 @@ application.applicationfunction.model-save-manifest:
   type: applicationfunction
   layer_id: application
   name: Model saveManifest
-  description: Save the manifest to disk (documentation-robotics/model/manifest.yaml)
+  description: Save the manifest to disk (documentation-robotics/model/manifest.yaml). Each new landing history entry is written as its own file under model/landings/. History an older dr left in the manifest stays there, so a landing writes no record for it; only the manifest upgrade moves it (moveHistory).
   source_reference:
     provenance: extracted
     locations:
@@ -24724,8 +24826,8 @@ application.applicationfunction.model-save-manifest:
         symbol: Model.saveManifest
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.011Z
+    version: 2
 application.applicationfunction.model-save-relationships:
   id: 7ba0de51-9e76-4882-9a13-203341c5ff52
   path: application.applicationfunction.model-save-relationships
@@ -24987,7 +25089,7 @@ application.applicationfunction.move-manifest-volatile-data:
   type: applicationfunction
   layer_id: application
   name: moveManifestVolatileData
-  description: Move an older manifest's history, stamp and counts out of it by a load and a save, losing no history entry.
+  description: Move an older manifest's history, stamp and counts out of it by a load and a save that moves history, losing no history entry. Names the landing files it wrote, so the upgrade can say to commit them.
   source_reference:
     provenance: manual
     locations:
@@ -24995,8 +25097,8 @@ application.applicationfunction.move-manifest-volatile-data:
         symbol: moveManifestVolatileData
   metadata:
     created_at: 2026-12-03T15:18:48.787Z
-    updated_at: 2026-12-03T15:18:48.787Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.011Z
+    version: 2
 application.applicationfunction.move-uncompared-links:
   id: 281ff56e-2c59-4c02-b6d4-0c2b86d80b9e
   path: application.applicationfunction.move-uncompared-links
@@ -28217,6 +28319,23 @@ application.applicationfunction.plan-as-built-refusal:
   metadata:
     created_at: 2026-12-15T12:54:20.574Z
     updated_at: 2026-12-15T12:54:20.574Z
+    version: 1
+application.applicationfunction.plan-conflicts-with-base:
+  id: f33067f4-8590-4298-9486-f22204ec77a6
+  path: application.applicationfunction.plan-conflicts-with-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: planConflictsWithBase
+  description: "What a staged plan changes that the base branch also changed since the branch left it, in a way that will conflict: an update of a field the base changed to something else, a delete of what the base edited, an update of what the base removed, or an add the base made differently. Reads only the model files both touch, at the merge base and at the base branch. Where git finds no commit the two share (a shallow clone) it says it can't tell."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/branch-model-changes.ts
+        symbol: planConflictsWithBase
+  metadata:
+    created_at: 2026-12-29T01:32:09.237Z
+    updated_at: 2026-12-29T01:32:09.237Z
     version: 1
 application.applicationfunction.plan-coverage:
   id: 7ea4edc6-b093-4f7a-a6aa-75757904b952
@@ -32214,6 +32333,23 @@ application.applicationfunction.rehearse-model-upgrade:
     created_at: 2026-11-20T18:10:42.351Z
     updated_at: 2026-11-20T18:10:42.351Z
     version: 1
+application.applicationfunction.reincluding-rule:
+  id: 924fcd34-af49-4e33-8ee5-d5fac1d3444f
+  path: application.applicationfunction.reincluding-rule
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reincludingRule
+  description: The ! line that re-includes a file or a folder it is in, for the message.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: reincludingRule
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
+    version: 1
 application.applicationfunction.reject-routes-call-for:
   id: 1dea9d3d-1f12-468d-9655-39a39cf0237d
   path: application.applicationfunction.reject-routes-call-for
@@ -33095,7 +33231,7 @@ application.applicationfunction.remove-landings-of:
   type: applicationfunction
   layer_id: application
   name: removeLandingsOf
-  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240). A record holds a name and no id, so one older than the changeset stays; while two changesets share the name the landing only asks which records it would remove, and names them (#2738).
+  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote), from model/landings/ and from the changeset_history an older dr left in manifest.yaml (#2324), so a reland replaces its landing record instead of leaving the stale one beside the new (#2240). A record holds a name and no id, so one older than the changeset stays; while two changesets share the name the landing only asks which records it would remove, and names them (#2738).
   source_reference:
     provenance: manual
     locations:
@@ -33103,8 +33239,8 @@ application.applicationfunction.remove-landings-of:
         symbol: removeLandingsOf
   metadata:
     created_at: 2026-12-16T14:22:22.303Z
-    updated_at: 2026-12-29T01:26:19.696Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.052Z
+    version: 3
 application.applicationfunction.remove-server-record:
   id: 1a1c4638-552b-4f78-9dbd-acd2fee67fbf
   path: application.applicationfunction.remove-server-record
@@ -34328,7 +34464,7 @@ application.applicationfunction.resolve-tier1:
   type: applicationfunction
   layer_id: application
   name: resolveTier1
-  description: Read and check `tier1.json` (section 2).
+  description: Read and check `tier1.json` (section 2). Warns when a file holding a key is one git tracks or would add, as it becomes after a git init or a changed rule, or git can't say.
   source_reference:
     provenance: extracted
     locations:
@@ -34336,8 +34472,8 @@ application.applicationfunction.resolve-tier1:
         symbol: resolveTier1
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
-    updated_at: 2026-11-20T15:07:47.609Z
-    version: 1
+    updated_at: 2026-12-29T04:18:08.633Z
+    version: 2
 application.applicationfunction.resolve-tier1mode:
   id: e98593a6-8576-45c0-9dfb-d4ec2a311ec5
   path: application.applicationfunction.resolve-tier1mode
@@ -34666,7 +34802,7 @@ application.applicationfunction.review-step:
   type: applicationfunction
   layer_id: application
   name: reviewStep
-  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the plan landed on this branch with its as-built record (changeset_verify), else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
+  description: "The next step for a session reviewing a change (task: review): the active changeset's brief, else the plan landed on this branch, checked with changeset_verify against the code (its as-built record's changes are in the base, so comparing with the record reads nothing), else the one staged plan to read with changeset_brief and show with review_open, else the staged plans to pick from; code drift and the index are information, never the step."
   source_reference:
     provenance: extracted
     locations:
@@ -34674,8 +34810,8 @@ application.applicationfunction.review-step:
         symbol: reviewStep
   metadata:
     created_at: 2026-11-25T16:08:10.393Z
-    updated_at: 2026-12-23T15:48:08.025Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.011Z
+    version: 3
 application.applicationfunction.revision-check:
   id: 2c4515cc-2531-41bd-bcfa-51ba5eaa19e9
   path: application.applicationfunction.revision-check
@@ -36743,7 +36879,7 @@ application.applicationfunction.set-tier1value:
   type: applicationfunction
   layer_id: application
   name: setTier1Value
-  description: Change one setting in `tier1.json`, keeping everything else (keys included) and mode 0600.
+  description: Change one setting in `tier1.json`, keeping everything else (keys included) and mode 0600. It writes through `writeTier1File`, so it refuses and leaves the file as it is where the file holds a key and git tracks it, would add it or can't say.
   source_reference:
     provenance: extracted
     locations:
@@ -36751,8 +36887,8 @@ application.applicationfunction.set-tier1value:
         symbol: setTier1Value
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
-    updated_at: 2026-11-20T15:07:47.609Z
-    version: 1
+    updated_at: 2026-12-29T04:18:08.655Z
+    version: 2
 application.applicationfunction.set-up:
   id: e4d27f91-d374-4419-b3a8-4a52140b5468
   path: application.applicationfunction.set-up
@@ -41026,7 +41162,7 @@ application.applicationfunction.suggest-next-step:
   type: applicationfunction
   layer_id: application
   name: suggestNextStep
-  description: "The one thing to do next, in order. With a plan active and a staged as-built record that verifies it, that is changeset_verify against the record: an extraction no longer makes its record active (#2653). An active as-built changeset still reads as before."
+  description: "The one thing to do next, in order. With a plan active and a staged as-built record that verifies it, that is changeset_verify against the record: an extraction no longer makes its record active (#2653). An active as-built changeset still reads as before. It appends what a landing left behind: what is not committed, what the base branch changed of the active plan, and what a merge brought in after a landing."
   source_reference:
     provenance: extracted
     locations:
@@ -41034,8 +41170,8 @@ application.applicationfunction.suggest-next-step:
         symbol: suggestNextStep
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-12-29T00:10:54.399Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.018Z
+    version: 3
 application.applicationfunction.suggest-node-types:
   id: 6b54691b-9bef-4e5f-b157-29d5358d32a9
   path: application.applicationfunction.suggest-node-types
@@ -45831,7 +45967,7 @@ application.applicationfunction.write-tier1file:
   type: applicationfunction
   layer_id: application
   name: writeTier1File
-  description: Write `tier1.json` with mode 0600
+  description: "Write `tier1.json` with mode 0600. The file's one writer: it writes no file holding a key where git tracks it or would add it, or where there is a .git and git can't say."
   source_reference:
     provenance: extracted
     locations:
@@ -45839,8 +45975,8 @@ application.applicationfunction.write-tier1file:
         symbol: writeTier1File
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
-    updated_at: 2026-11-20T15:07:47.609Z
-    version: 1
+    updated_at: 2026-12-29T04:18:08.633Z
+    version: 2
 application.applicationfunction.write-worktree-snapshot:
   id: 405e3394-2cca-47a5-97b3-fa5b1cd7a039
   path: application.applicationfunction.write-worktree-snapshot

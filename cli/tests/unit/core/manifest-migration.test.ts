@@ -35,7 +35,16 @@ describe("manifest volatile data migration", () => {
       const scan = await scanUpgrades(rootPath, { targetBundledSpec: true });
       expect(scan.actions.some((a) => a.type === "manifest")).toBe(true);
 
-      await moveManifestVolatileData(rootPath);
+      // A plain save leaves the history where it is (#2324)
+      await (await Model.load(rootPath, { lazyLoad: true })).saveManifest();
+      expect(await readLandings(rootPath)).toEqual([]);
+      expect((await manifestVolatileData(rootPath))?.historyEntries).toBe(2);
+
+      const moved = await moveManifestVolatileData(rootPath);
+      expect(moved?.landingFiles).toEqual([
+        "documentation-robotics/model/landings/20260101T000000000Z-committed-one.yaml",
+        "documentation-robotics/model/landings/20260102T000000000Z-committed-two.yaml",
+      ]);
       expect(await manifestVolatileData(rootPath)).toBeNull();
       const landings = await readLandings(rootPath);
       expect(landings.map((l) => l.entry.name)).toEqual(["one", "two"]);

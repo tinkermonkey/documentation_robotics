@@ -752,7 +752,19 @@
   targetLayer: application
   category: structural
 - source: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+  target: application.applicationfunction.files-to-commit
+  predicate: realizes
+  layer: api
+  targetLayer: application
+  category: structural
+- source: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
   target: application.applicationfunction.landing-left-behind
+  predicate: realizes
+  layer: api
+  targetLayer: application
+  category: structural
+- source: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+  target: application.applicationfunction.plan-conflicts-with-base
   predicate: realizes
   layer: api
   targetLayer: application
@@ -16472,6 +16484,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-changesets
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-changesets
   target: application.applicationfunction.staged-changeset-storage-list
   predicate: depends-on
   layer: application
@@ -17125,6 +17142,11 @@
   category: structural
 - source: application.applicationfunction.collect-landed-on-branch
   target: application.applicationfunction.base-ref-warning
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-landed-on-branch
+  target: application.applicationfunction.merged-after-landing
   predicate: depends-on
   layer: application
   category: structural
@@ -22568,12 +22590,23 @@
   layer: application
   category: structural
 - source: application.applicationfunction.ensure-dot-dr-ignored
+  target: application.applicationfunction.git-unavailable
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-dot-dr-ignored
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.ensure-dot-dr-ignored
   target: motivation.requirement.a-decision-about-tracked-files-is-the-users
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.ensure-dot-dr-ignored
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -23560,6 +23593,16 @@
 - source: application.applicationfunction.files-to-commit
   target: application.applicationfunction.landing-file-name-pattern
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-to-commit
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.files-to-commit
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.files-to-commit
@@ -25356,6 +25399,22 @@
   target: application.applicationservice.version-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.git-add-risk
+  target: application.applicationfunction.git-unavailable
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.git-add-risk
+  target: application.applicationfunction.reincluding-rule
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.git-add-risk
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.git-checkout-top
   target: motivation.requirement.a-write-never-picks-between-disagreeing-folders
@@ -28035,6 +28094,29 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.key-risk
+  target: data-model.objectschema.key-risk
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.key-risk
+  target: data-model.objectschema.tier1paths
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.key-risk
+  target: application.applicationfunction.git-add-risk
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.key-risk
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.kind-rows
   target: data-model.objectschema.kind-row
@@ -30758,6 +30840,16 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.merged-after-landing
+  target: application.applicationfunction.layer-entry-texts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merged-after-landing
+  target: application.applicationservice.project-status-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.merged-fields
   target: data-model.objectschema.landing-merge
   predicate: accesses
@@ -32332,6 +32424,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.move-manifest-volatile-data
+  target: application.applicationfunction.landing-file-names
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.move-manifest-volatile-data
   target: application.applicationfunction.manifest-volatile-data
@@ -34843,6 +34940,36 @@
   category: structural
 - source: application.applicationfunction.plan-as-built-refusal
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationfunction.layer-entry-texts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-conflicts-with-base
+  target: application.applicationservice.project-status-handler
   predicate: realizes
   layer: application
   category: structural
@@ -41129,7 +41256,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.resolve-tier1
+  target: application.applicationfunction.holds-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-tier1
   target: application.applicationfunction.is-tracked-by-git
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-tier1
+  target: application.applicationfunction.key-risk
   predicate: depends-on
   layer: application
   category: structural
@@ -41172,6 +41309,12 @@
   target: application.applicationfunction.tier1paths
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.resolve-tier1
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.resolve-tier1mode
   target: data-model.objectschema.spec-criteria
@@ -49396,7 +49539,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.tier1commands
-  target: application.applicationfunction.git-ignores
+  target: application.applicationfunction.holds-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tier1commands
+  target: application.applicationfunction.key-risk
   predicate: depends-on
   layer: application
   category: structural
@@ -53208,6 +53356,22 @@
   target: application.applicationfunction.assert-no-symlink
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.write-tier1file
+  target: application.applicationfunction.holds-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-tier1file
+  target: application.applicationfunction.key-risk
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-tier1file
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.write-worktree-snapshot
   target: data-model.objectschema.worktree-snapshot
@@ -57331,6 +57495,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.status-says-what-a-landing-left-behind
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.telemetry-names-its-project-and-checkout
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -57856,6 +58025,12 @@
   category: structural
 - source: product.feature.commit-preview
   target: motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.status-says-what-a-landing-left-behind
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -58613,6 +58788,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.project-status
+  target: motivation.requirement.status-says-what-a-landing-left-behind
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.project-status
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -59067,6 +59248,12 @@
   category: structural
 - source: product.milestone.n-0-24-0-one-tool-contract
   target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.milestone.n-0-25-0-every-change-lands-intact
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -60505,6 +60692,48 @@
   target: application.applicationcomponent.visualization-server
   predicate: serves
   layer: technology
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b
+  target: application.applicationfunction.plan-conflicts-with-base
+  predicate: tests
+  layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde
@@ -62001,6 +62230,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e
+  target: application.applicationfunction.model-save-manifest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
   target: motivation.requirement.decisions-stay-with-their-as-built-changeset
   predicate: satisfies
@@ -62397,6 +62632,60 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2
+  target: application.applicationfunction.merged-after-landing
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read
   target: motivation.requirement.a-merged-run-gives-the-cards-of-a-full-read
   predicate: satisfies
@@ -62705,6 +62994,18 @@
   category: structural
 - source: testing.testcasesketch.a-plan-applied-before-its-build-1307-still-matches-by-id-when-the-as-built-changeset-itself-adds-1b531405
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
+  target: application.applicationfunction.merge-model-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
+  target: application.applicationfunction.relayout-model-files
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70863,6 +71164,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01
+  target: application.applicationfunction.remove-landings-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1
   target: application.applicationservice.changeset-commit-handler
   predicate: tests
@@ -71757,6 +72064,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4
+  target: application.applicationfunction.model-save-manifest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524
   target: application.applicationfunction.landings-dir
   predicate: tests
@@ -71764,12 +72077,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524
-  target: application.applicationfunction.staging-area-manager-commit
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d
   target: application.applicationfunction.staging-area-manager-commit
   predicate: tests
   layer: testing
@@ -84903,6 +85210,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7
+  target: application.applicationfunction.collect-untracked-landings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer
   target: application.applicationfunction.has-visualize-argument
   predicate: tests
@@ -87129,13 +87442,97 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
-  target: application.applicationfunction.git-ignores
+- source: testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b
+  target: application.applicationfunction.resolve-tier1
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: application.applicationfunction.git-unavailable
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  target: application.applicationfunction.write-tier1file
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-outright-when-git-tracks-tier1-json-even-with-dr-in-gitignore-fbea3af6
   target: application.applicationfunction.tier1commands
   predicate: tests
   layer: testing
@@ -87143,6 +87540,156 @@
   category: structural
 - source: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a
   target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766
+  target: application.applicationfunction.key-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  target: application.applicationfunction.write-tier1file
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90526,6 +91073,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-comment-about-something-else-alone-a-dr-extension-dr-version-drawio
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766
   target: application.applicationfunction.ensure-dot-dr-ignored
   predicate: tests
   layer: testing
@@ -95723,6 +96282,12 @@
   category: structural
 - source: testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-with-a-file-of-its-own-as-extraction-does-f2968ac6
   target: application.applicationfunction.is-served-route
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d
+  target: application.applicationservice.changeset-apply-command
   predicate: tests
   layer: testing
   targetLayer: application
@@ -101691,6 +102256,126 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a
+  target: application.applicationfunction.resolve-tier1
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb
+  target: application.applicationfunction.key-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove
+  target: application.applicationfunction.key-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75
+  target: application.applicationfunction.set-tier1value
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e
+  target: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e
+  target: application.applicationfunction.git-add-risk
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e
+  target: application.applicationfunction.write-tier1file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197
   target: application.applicationfunction.no-usable-analyzers-report
   predicate: tests
@@ -105149,6 +105834,12 @@
   category: structural
 - source: testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-and-flags-one-whose-base-moved-under-what-bd17e239
   target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d
+  target: application.applicationfunction.collect-untracked-landings
   predicate: tests
   layer: testing
   targetLayer: application
@@ -123323,6 +124014,145 @@
   category: structural
 - source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
   target: application.applicationfunction.virtual-projection-engine-project-layer
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: application.applicationfunction.collect-untracked-landings
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: application.applicationfunction.merged-after-landing
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: application.applicationfunction.model-save-manifest
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-landing-leaves-behind
+  target: application.applicationfunction.plan-conflicts-with-base
   predicate: covers
   layer: testing
   targetLayer: application

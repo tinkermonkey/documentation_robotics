@@ -129,6 +129,28 @@ function splitEntries(text: string): { preamble: string; blocks: Block[]; data: 
 }
 
 /**
+ * The text of each top-level entry of a layer file by its key, cut without parsing any of it: for
+ * reading a few entries of a large file, or finding which ones two versions of it differ in.
+ */
+export function layerEntryTexts(text: string): Map<string, string> {
+  const entries = new Map<string, string>();
+  let key: string | null = null;
+  let block: string[] = [];
+  const close = () => {
+    if (key !== null) entries.set(key, block.join("\n").trimEnd());
+  };
+  for (const line of text.split("\n")) {
+    if (ENTRY_LINE.test(line)) {
+      close();
+      key = keyOfLine(line);
+      block = [line];
+    } else block.push(line);
+  }
+  close();
+  return entries;
+}
+
+/**
  * A layer file's text (LF line breaks) cut into its leading lines and one block of text per
  * top-level entry, in file order, or null when it doesn't cut that way (see splitEntries). The
  * merge driver uses it to put conflict markers around one entry (#1937).

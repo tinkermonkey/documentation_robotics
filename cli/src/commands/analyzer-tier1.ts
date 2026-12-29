@@ -11,7 +11,8 @@
  *   allowed upstream, each pinned to it)
  * - cache status | cache clear
  *
- * A person runs these; no MCP tool writes `tier1.json`. Nothing here prints a key.
+ * A person runs these; no MCP tool writes `tier1.json`. Nothing here prints a key, or writes one
+ * into a file git would add (`writeTier1File`).
  */
 import { Command } from "commander";
 import { isCancel, password } from "@clack/prompts";
@@ -23,7 +24,8 @@ import {
   credentialEnv,
   DEFAULT_CONCURRENCY,
   DEFAULT_MONTHLY_CAP_USD,
-  defaultGit,
+  holdsKey,
+  keyRisk,
   formatDay,
   formatUsd,
   MAX_CONCURRENCY,
@@ -59,7 +61,7 @@ import {
   type ProbeResult,
 } from "../analyzers/classifier/index.js";
 import { readSession } from "../analyzers/session-state.js";
-import { dotDrIgnoreWarnings, ensureDotDrIgnored, gitIgnores } from "../core/dot-dr-ignore.js";
+import { dotDrIgnoreWarnings, ensureDotDrIgnored } from "../core/dot-dr-ignore.js";
 import { Model } from "../core/model.js";
 import { CLIError, ErrorCategory, getErrorMessage, ModelNotFoundError } from "../utils/errors.js";
 import { findProjectRoot } from "../utils/project-paths.js";
@@ -87,13 +89,6 @@ async function projectContext(name?: string): Promise<{ projectRoot: string; ana
 function userError(e: unknown): never {
   if (e instanceof CLIError || e instanceof ModelNotFoundError) throw e;
   throw new CLIError(e instanceof Error ? e.message : String(e), ErrorCategory.USER);
-}
-
-/** The ignore rule that decides `.dr/`'s fate, from `git check-ignore -v` (a `!` rule un-ignores it). */
-function deciding(projectRoot: string, rel: string): string | null {
-  const r = defaultGit(projectRoot, ["check-ignore", "-v", "--no-index", "--", rel]);
-  const line = r?.stdout.split("\n").find((l) => l.trim());
-  return line ? line.split("\t")[0] : null;
 }
 
 function printProbe(probe: ProbeResult): void {
@@ -199,7 +194,7 @@ Examples:
         if (tracked.length) {
           const dirRel = path.posix.dirname(paths.configRelative);
           throw new CLIError(`git tracks ${tracked.length} file(s) under ${dirRel}/ (${tracked.slice(0, 3).join(", ")}${tracked.length > 3 ? ", ..." : ""}), so Tier 1 won't write tier1.json there`, ErrorCategory.USER, [
-            `Untrack them: git rm -r --cached ${dirRel}`,
+            `Untrack them: git rm -r --cached -f ${dirRel}`,
             "If tier1.json was committed with keys, rotate them: they are in the history",
           ]);
         }
@@ -217,22 +212,6 @@ Examples:
           }
           console.log(ansis.yellow(`  Could not check that .dr/ is git-ignored: ${getErrorMessage(error)}`));
         }
-        // Unchecked counts as not ignored: no key is written. git is asked about the file itself,
-        // which a rule can re-include though .dr/ is ignored
-        const notIgnored = ignore
-          ? ignore.gitChecked
-            ? !gitIgnores(projectRoot, paths.configRelative)
-            : ignore.negated
-          : true;
-        const interactive = !options.useEnv && process.stdin.isTTY === true && process.stdout.isTTY === true;
-        if (notIgnored && interactive) {
-          const rule = deciding(projectRoot, paths.configRelative);
-          throw new CLIError(".dr/ is not git-ignored, so keys won't be written to tier1.json", ErrorCategory.USER, [
-            rule ? `This rule un-ignores it: ${rule}` : "Another ignore file un-ignores it",
-            "Remove the rule (DR adds /.dr/ to .gitignore), or pass --use-env to keep the keys in the environment",
-          ]);
-        }
-
         // Keep keys already in the file for the same provider, unless new ones are entered.
         let previous: Record<string, unknown> | null = null;
         if (existsSync(paths.config)) previous = await readTier1File(paths).catch(() => null);
@@ -240,6 +219,25 @@ Examples:
         if (previous && previous.provider === provider && previous.credentials && typeof previous.credentials === "object") {
           for (const [k, v] of Object.entries(previous.credentials as Record<string, unknown>)) if (typeof v === "string" && v) credentials[k] = v;
         }
+        const interactive = !options.useEnv && process.stdin.isTTY === true && process.stdout.isTTY === true;
+
+        // Unchecked counts as not ignored: no key is written. Outside git, a `!.dr/` line would
+        // let a later `git init` add the file
+        const risk = keyRisk(paths);
+        const negated = !!ignore && !ignore.gitChecked && ignore.negated;
+        const notIgnored = !ignore || risk !== null || negated;
+        const noKeys = () => {
+          const why = risk?.why ?? (negated ? `${ignore?.path} un-ignores .dr/ (a "!" line)` : "whether git would add tier1.json couldn't be checked");
+          return new CLIError(`${why}, so keys won't be written to tier1.json`, ErrorCategory.USER, [
+            `To fix it, ${risk?.fix ?? (negated ? "remove that line" : "fix what stopped the check")}, then run this again`,
+            holdsKey(previous)
+              ? `The key already in tier1.json is still there: \`dr analyzer tier1 disable --name ${name}\` deletes it, then enable with --use-env to keep keys in the environment`
+              : "Or pass --use-env to keep the keys in the environment",
+            ...(risk?.detail ? [risk.detail] : []),
+          ]);
+        };
+        if (notIgnored && interactive) throw noKeys();
+
         if (!interactive && !options.useEnv) console.log(ansis.dim("No terminal to prompt for keys on: the environment supplies them (as with --use-env)."));
         if (interactive) {
           for (const [cred, variable] of Object.entries(credentialEnv(provider))) {
@@ -260,11 +258,7 @@ Examples:
           ...(concurrency !== undefined ? { concurrency } : typeof previous?.concurrency === "number" ? { concurrency: previous.concurrency } : {}),
           ...(upstreams ? { openrouter: { only: upstreams, allowFallbacks: false, dataCollection: "deny", ...(options.zdr ? { zdr: true } : {}) } } : {}),
         };
-        if (Object.keys(credentials).length && notIgnored) {
-          throw new CLIError(".dr/ is not git-ignored, so keys won't be written to tier1.json", ErrorCategory.USER, [
-            "Fix the ignore rule, or delete tier1.json and enable with --use-env",
-          ]);
-        }
+        if (Object.keys(credentials).length && notIgnored) throw noKeys();
         await writeTier1File(paths, content);
 
         console.log(ansis.green(`✓ Tier 1 enabled: ${providerDisplayName(provider)} ${registered.name} (${registered.id}), written to ${paths.configRelative} (mode 600)`));
@@ -412,6 +406,8 @@ Examples:
       try {
         const { projectRoot, analyzer: name, codebaseRoot } = await projectContext(options.name);
         const session = await openTier1(projectRoot, name, { codebaseRoot });
+        // On stderr, so --json stays one JSON value; before any refusal, which would hide them
+        for (const w of session.state === "ready" ? session.warnings : (session.block.warnings ?? [])) console.error(ansis.yellow(w));
         if (session.state !== "ready") throw new CLIError(`Tier 1 is ${session.state}: ${session.block.reason}`, ErrorCategory.USER);
         if (!probeAffordable(session)) {
           throw new CLIError(

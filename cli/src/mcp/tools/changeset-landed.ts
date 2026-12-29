@@ -86,6 +86,15 @@ export interface LandingWrites {
   replacedLandings?: string[];
 }
 
+/** A landing's writes, from what `StagingAreaManager.commit` reported. */
+export function landingWrites(result: { landingFile?: string; annotationsLanded?: number; recordedChangesetIds?: string[] }): LandingWrites {
+  return {
+    ...(result.landingFile ? { landingFile: result.landingFile } : {}),
+    annotationsLanded: (result.annotationsLanded ?? 0) > 0,
+    ...(result.recordedChangesetIds ? { recordedChangesetIds: result.recordedChangesetIds } : {}),
+  };
+}
+
 /**
  * What a landing puts in the commit (#1367, #2188), relative to the project root: the model files
  * its changes are written to (a layer file the landing creates among them), relationships.yaml,

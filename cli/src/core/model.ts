@@ -1070,13 +1070,14 @@ export class Model {
   }
 
   /**
-   * Save the manifest to disk (documentation-robotics/model/manifest.yaml)
+   * Save the manifest to disk (documentation-robotics/model/manifest.yaml). `moveHistory` is the
+   * manifest upgrade's: it moves the history an older dr wrote there into landing files.
    */
-  async saveManifest(): Promise<void> {
-    return trackModelWrite(this.rootPath, this, () => this.writeManifest());
+  async saveManifest(options: { moveHistory?: boolean } = {}): Promise<void> {
+    return trackModelWrite(this.rootPath, this, () => this.writeManifest(options.moveHistory === true));
   }
 
-  private async writeManifest(): Promise<void> {
+  private async writeManifest(moveHistory: boolean): Promise<void> {
     assertBaseModelWritable();
     await assertRunningCodeInstalled();
     this.manifest.updateModified();
@@ -1118,25 +1119,29 @@ export class Model {
     }
 
     // The history is one file per landing (core/landings.ts), not a list in this shared file:
-    // two branches that each land a changeset then merge without a conflict here (#1619). Every
-    // entry in memory gets its file; an entry already on disk keeps the one it has. Entries this
-    // CLI cannot read stay in the manifest as written.
-    const onDisk = mergeChangesetHistory(
-      await readChangesetHistoryOnDisk(manifestPath, yaml.parse),
-      this.manifest.changeset_history ?? []
-    );
+    // two branches that each land a changeset then merge without a conflict here (#1619). History an
+    // older dr left in the manifest stays there until the upgrade moves it: moving it on any save
+    // wrote a landing file for every old landing, which no commit of the save's own files held
+    // (#2324). So a save writes a file only for an entry the manifest doesn't list.
+    const listed = await readChangesetHistoryOnDisk(manifestPath, yaml.parse);
+    const onDisk = mergeChangesetHistory(listed, this.manifest.changeset_history ?? []);
     this.manifest.changeset_history = onDisk.readable;
+    // readable is what the manifest lists, then what it doesn't
+    const unlisted = onDisk.readable.slice(mergeChangesetHistory(listed, []).readable.length);
     const reconciled = this.manifest.reconciled;
     await ensureDir(`${this.rootPath}/documentation-robotics/model`);
     const existingLandings = await landingFileNames(this.rootPath);
-    for (const entry of onDisk.readable) {
+    for (const entry of moveHistory ? onDisk.readable : unlisted) {
       const carries =
         reconciled !== undefined && entry.action === "committed" && entry.name === reconciled.changeset && entry.committed_at === reconciled.landed_at;
       await writeLanding(this.rootPath, entry, carries ? reconciled : undefined, this.createdPaths, existingLandings);
     }
-    const unreadable = onDisk.entries.filter((raw) => readChangesetHistoryEntry(raw) === null);
-    if (unreadable.length > 0) {
-      yamlData.changeset_history = unreadable;
+    // Moved, only the entries this CLI cannot read stay, as written
+    const stays: unknown[] = moveHistory
+      ? onDisk.entries.filter((raw) => readChangesetHistoryEntry(raw) === null)
+      : Array.isArray(listed) ? listed : [];
+    if (stays.length > 0) {
+      yamlData.changeset_history = stays;
     }
 
     if (this.manifest.models && Object.keys(this.manifest.models).length > 0) {
