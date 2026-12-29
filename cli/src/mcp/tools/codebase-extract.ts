@@ -3640,7 +3640,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           decides: decideItems.length > 0 || acceptsInRun,
           isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
         });
-        if (chosen) args.changeset = chosen.name;
+        // The record is chosen by id: it goes on by id where its name would be refused as shared (#2738).
+        if (chosen) args.changeset = (await manager.resolve(chosen.name).catch(noneWhenShared)) ? chosen.name : chosen.id;
       };
       const readsRecord = args.list !== undefined || (args.page ?? 1) > 1 || args.view !== undefined;
       const onlyRejects = !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
@@ -3717,8 +3718,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
       // The changeset: the one named; else, for a page or decisions call, the active extraction
       // changeset (it has a cards file); else the default name for this commit (and range).
-      let name = args.changeset ?? "";
       let changeset: Changeset | null = args.changeset ? await manager.resolve(args.changeset) : null;
+      let name = changeset?.name ?? args.changeset ?? "";
       if (!args.changeset && (paging || decisionsOnly)) {
         const activeId = await manager.getActiveId();
         const active = activeId ? await manager.load(activeId) : null;
