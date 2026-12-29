@@ -5951,12 +5951,13 @@ paths:
                   - error
         "409":
           description:
-            "Changeset is not staged, or (commit) it is a verification record
-            or an upgrade record, which is never landed. Or (commit) the plan
-            and the base both changed the same field of an element (the error
-            names them; see the drift's overlapping[].merge.conflicts): nothing
-            is applied until the plan's change is restaged on the base's. For no
-            other drift: a drifted changeset lands"
+            "Changeset is not staged, or two changesets have the name in the
+            path (the error lists their ids), or (commit) it is a verification
+            record or an upgrade record, which is never landed. Or (commit) the
+            plan and the base both changed the same field of an element (the
+            error names them; see the drift's overlapping[].merge.conflicts):
+            nothing is applied until the plan's change is restaged on the
+            base's. For no other drift: a drifted changeset lands"
           content:
             application/json:
               schema:
@@ -6314,12 +6315,13 @@ paths:
                   - error
         "409":
           description:
-            "Changeset is not staged, or (commit) it is a verification record
-            or an upgrade record, which is never landed. Or (commit) the plan
-            and the base both changed the same field of an element (the error
-            names them; see the drift's overlapping[].merge.conflicts): nothing
-            is applied until the plan's change is restaged on the base's. For no
-            other drift: a drifted changeset lands"
+            "Changeset is not staged, or two changesets have the name in the
+            path (the error lists their ids), or (commit) it is a verification
+            record or an upgrade record, which is never landed. Or (commit) the
+            plan and the base both changed the same field of an element (the
+            error names them; see the drift's overlapping[].merge.conflicts):
+            nothing is applied until the plan's change is restaged on the
+            base's. For no other drift: a drifted changeset lands"
           content:
             application/json:
               schema:

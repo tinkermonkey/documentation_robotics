@@ -462,7 +462,8 @@ Tools report odd input and carry on instead of failing. Read the report each tim
   plan), pass its id or name as `changeset` to `model_add`, `model_update`, `model_delete`,
   `relationship_add`, `relationship_delete`, `gap_accept`, `gap_reopen` or `codebase_tests`. The call
   reads the model as that changeset leaves it and the active one stays as it was, so don't switch the
-  active changeset for it.
+  active changeset for it. A name two changesets share (two merged branches each made one) is refused,
+  with their ids: pass the id.
 - `changeset_unstage` reports `not-staged` when there was nothing to drop.
 - In a changeset-only session (DrBot with `--with-changesets`), a write with no active changeset is
   refused. Call `changeset_create`, or name a staged one as `changeset`, and retry.

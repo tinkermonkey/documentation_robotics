@@ -1298,6 +1298,222 @@ testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-f
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one:
+  id: a26ef506-0d4a-4f40-b49b-a7a1a84d15cd
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > discards nothing by that name, and by id the right one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > discards nothing by that name, and by id the right one
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10:
+  id: 9e063634-ba7f-4fe7-ad2b-df5a9ebf486a
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f:
+  id: 754a1982-9323-45b5-a5fd-7826bc991014
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one
+  metadata:
+    created_at: 2026-12-29T00:26:05.817Z
+    updated_at: 2026-12-29T00:26:05.817Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102:
+  id: e8e4d309-864b-4692-aadf-2ba360254958
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan
+  metadata:
+    created_at: 2026-12-29T00:49:22.554Z
+    updated_at: 2026-12-29T00:49:22.554Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b:
+  id: 4caa87b0-cb60-4331-aa02-6a4fdf9eada4
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7:
+  id: 372f48fb-ad8b-4f78-a083-c9e1aa8d60e7
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057:
+  id: 556de93b-65e1-4377-976f-2f21d4a6f8e0
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id:
+  id: 216efc43-9869-4d2b-99eb-1f38a43b3580
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42:
+  id: d20da2a6-26b6-4405-83b2-076609bb9bf6
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land:
+  id: 1459986a-b846-4876-bba5-1f35255d7c1e
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > keeps both landing records when the two land
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > keeps both landing records when the two land
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4:
+  id: 8135d887-ee43-4e37-b22c-d582ec97e5ac
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids:
+  id: 4b863191-7302-4785-a356-1b87293b6000
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
   path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
@@ -7552,6 +7768,24 @@ testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the
   metadata:
     created_at: 2026-12-28T15:21:34.972Z
     updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none:
+  id: edc808a7-04e8-4e4d-94ed-2c2c62ff4ed3
+  path: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: An as-built record whose name a second changeset shares goes on by id when the call names none
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an as-built record whose name a second changeset shares (#2738) > goes on by id when the call names no changeset, instead of being refused
+  metadata:
+    created_at: 2026-12-29T01:04:57.794Z
+    updated_at: 2026-12-29T01:04:57.794Z
     version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3

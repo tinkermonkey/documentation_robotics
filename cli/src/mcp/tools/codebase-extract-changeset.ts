@@ -27,7 +27,7 @@ export interface PlanInForce {
  */
 export async function planInForce(projectRoot: string, manager: StagingAreaManager, named?: string): Promise<PlanInForce | null> {
   if (named) {
-    const plan = await manager.load(named);
+    const plan = await manager.resolve(named);
     return plan ? { id: plan.id!, name: plan.name, named: true } : null;
   }
   const activeId = await manager.getActiveId();
