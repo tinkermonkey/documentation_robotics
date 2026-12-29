@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTempWorkdir, runDr, stripAnsi } from "../../helpers/cli-runner.js";
 
@@ -54,6 +54,28 @@ describe("dr analyzer tier1", () => {
     expect(readFileSync(configPath(), "utf8")).not.toContain(FAKE_TOKEN);
     expect(readFileSync(join(dir.path, ".gitignore"), "utf8")).toBe("node_modules/\n");
   });
+
+  for (const linked of [false, true]) {
+    const where = linked ? "a linked .gitignore beside info/exclude" : ".gitignore";
+    it(`enable keeps no key in a tier1.json that ${where} leaves git seeing`, async () => {
+      const rules = "/.dr/*\n!/.dr/analyzers/\n";
+      if (linked) {
+        rmSync(join(dir.path, ".gitignore"));
+        writeFileSync(join(dir.path, "rules"), rules);
+        symlinkSync("rules", join(dir.path, ".gitignore"));
+        writeFileSync(join(dir.path, ".git/info/exclude"), rules);
+      } else {
+        writeFileSync(join(dir.path, ".gitignore"), rules);
+      }
+      const before = JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { CLOUDFLARE_API_TOKEN: FAKE_TOKEN } });
+      mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
+      writeFileSync(configPath(), before);
+      const r = await dr(["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--use-env", "--no-test"], CREDS);
+      expect(r.exitCode).not.toBe(0);
+      expect(out(r)).toContain(".dr/ is not git-ignored, so keys won't be written to tier1.json");
+      expect(readFileSync(configPath(), "utf8")).toBe(before);
+    });
+  }
 
   it("is off by default and says provider variables are set and unused", async () => {
     const r = await dr(["analyzer", "tier1", "status", "--json"], CREDS);

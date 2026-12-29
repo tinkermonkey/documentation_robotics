@@ -252,12 +252,9 @@ export function assertRepositoryReadable(projectRoot: string): void {
   inGitWorkTree(projectRoot);
 }
 
-/**
- * Whether git ignores a file directly under `.dr/`. `/.dr/*` doesn't match the folder itself, so
- * asking about `.dr/` can't tell.
- */
-function gitIgnoresInDotDr(projectRoot: string): boolean {
-  return git(projectRoot, ["check-ignore", "-q", "--no-index", ".dr/dr-probe"])?.status === 0;
+/** Whether git ignores this path. False too where git couldn't say. */
+export function gitIgnores(projectRoot: string, file: string): boolean {
+  return git(projectRoot, ["check-ignore", "-q", "--no-index", "--", file])?.status === 0;
 }
 
 /** git's verdict on `.dr/`: true ignored, false not ignored, null when git couldn't say. */
@@ -552,7 +549,8 @@ export async function ensureDotDrIgnored(
   // git doesn't read a .gitignore that is a link, so DR's lines in one have no effect; an
   // exclude file of git's own may still ignore what is in .dr/
   const linked = gitChecked && isSymbolicLink(file);
-  const unreadLines = linked && !gitIgnoresInDotDr(projectRoot);
+  // A file directly under .dr/: `/.dr/*` doesn't match the folder itself
+  const unreadLines = linked && !gitIgnores(projectRoot, ".dr/dr-probe");
   const unread = unreadLines ? { linkedRules: true } : {};
 
   // The developer's own arrangement: `!/.dr/`, or `/.dr/*` with paths re-included
@@ -625,7 +623,9 @@ export async function ensureDotDrIgnored(
         gitignore: textWith(block),
       });
       const showing = unignored.length > 0 ? { unignored } : {};
-      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...wouldWrite(block) };
+      // Its re-include lines do nothing through a link, whatever else ignores .dr/
+      const unreadBlock = linked ? { linkedRules: true } : {};
+      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...wouldWrite(block), ...unreadBlock };
       const replaced = replacedBy(block);
       await writeBlock(block);
       return {
@@ -634,7 +634,7 @@ export async function ensureDotDrIgnored(
         ignored: !unreadLines,
         applied: choice,
         keptTracked,
-        ...unread,
+        ...unreadBlock,
         ...showing,
         ...withReplaced(replaced),
       };

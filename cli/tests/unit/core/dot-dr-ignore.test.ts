@@ -585,4 +585,18 @@ describe("the files a choice un-ignores under .dr/ (#2746)", () => {
     expect(result.decision).toBeDefined();
     expect(dotDrIgnoreWarnings(result).join(" ")).toContain("make it a regular file");
   });
+
+  it.serial("warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "");
+    await write(".git/info/exclude", "/.dr/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    for (const dryRun of [true, false]) {
+      const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked", dryRun });
+      expect(result.linkedRules).toBe(true);
+    }
+  });
 });
