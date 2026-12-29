@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798516380683-55z78txud",
   "changesetName": "verify-reads-renames-and-new-tests-as-built",
-  "gitHead": "fb536837ce369c4c970b5a3903509953c7912784",
+  "gitHead": "3f0d23286287b8e2fa8a02fa67377613a1a0add9",
   "since": "origin/main",
-  "base": "6e256783d33aeebaaa6ea794ee627d74fdabc39e",
+  "base": "3a6f4644b6679dd57c289abd2751d94922685ca9",
   "layers": null,
-  "writtenAt": "2026-12-29T03:55:07.171Z",
+  "writtenAt": "2026-12-29T04:35:09.516Z",
   "staged": [
     {
       "id": "application.applicationfunction.read-composed-sketches",
@@ -497,7 +497,8 @@
   ],
   "updated": [],
   "candidateDeletes": [
-    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9"
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9",
+    "testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-unless-a-sketch-is-e0c990d2"
   ],
   "suggestedLinks": [
     "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
@@ -519,6 +520,7 @@
     "testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91::tests::application.applicationfunction.plan-from-changeset",
     "testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85::tests::application.applicationfunction.apply-link-evidence",
     "testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194::tests::product.feature.changeset-verify",
     "testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one::tests::application.applicationfunction.plan-from-changeset",
     "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b::tests::application.applicationfunction.narrow-verify-report",
     "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b::tests::application.applicationfunction.plan-from-changeset",
@@ -567,5 +569,7 @@
     "testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so::tests::application.applicationfunction.plan-from-changeset",
     "testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531::tests::application.applicationfunction.plan-from-changeset"
   ],
-  "suggestedDeletes": []
+  "suggestedDeletes": [
+    "testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-unless-a-sketch-is-e0c990d2"
+  ]
 }

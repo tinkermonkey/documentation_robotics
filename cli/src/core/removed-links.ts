@@ -119,10 +119,9 @@ async function otherWays(
     const all = new Map(locationsOf(id).flatMap(({ file, symbol }) => (symbol ? [[`${file}#${symbol}`, { file, symbol }] as const] : [])));
     return [...all.values()].filter(({ file, symbol }) => isSketch(id) || fileText(file)?.includes(symbol.split(".").pop()!));
   };
-  /** The files an element names without a symbol, but those it also names a symbol of. */
+  /** The files an element names without a symbol: any code in them may make the call. */
   const wholeFiles = (id: string) => {
-    const at = locationsOf(id);
-    return [...new Set(at.flatMap(({ file, symbol }) => (!symbol && fileText(file) !== null && !at.some((l) => l.file === file && l.symbol) ? [file] : [])))];
+    return [...new Set(locationsOf(id).flatMap(({ file, symbol }) => (!symbol && fileText(file) !== null ? [file] : [])))];
   };
   const ends = links.map((link) => ({ link, from: refs(link.source), to: refs(link.target), test: isSketch(link.source) }));
   const pairs = ends.flatMap(({ from, to, test }, n) => (test ? [] : from.flatMap((f) => to.map((t) => ({ n, from: f, to: t })))));

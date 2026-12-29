@@ -76,6 +76,7 @@ describe("a planned link delete", () => {
     ["the code graph can't say what it has", [["land", "depends-on", "lock"], { callPaths: none, placed: async () => null }], "could not be shown to have src/land.ts#land"],
     ["another place the source names still leads there", [["land", "depends-on", "lock"], { elements: TWO_PLACES, callPaths: async (pairs) => pairs.map((p) => (p.from.symbol === "check" ? ["src/check.ts#check", "src/lock.ts#lock"] : null)) }], "calls still join the ends another way"],
     ["the source also names a whole file", [["land", "depends-on", "lock"], { elements: ELEMENTS.map((e) => (e.name === "land" ? { ...e, sourceReference: { provenance: "extracted", locations: [{ file: "src/land.ts", symbol: "land" }, { file: "src/check.ts" }] } as never } : e)), callPaths: none }], "names the whole of src/check.ts"],
+    ["the source names its own file whole too", [["land", "depends-on", "lock"], { elements: ELEMENTS.map((e) => (e.name === "land" ? { ...e, sourceReference: { provenance: "extracted", locations: [{ file: "src/land.ts", symbol: "land" }, { file: "src/land.ts" }] } as never } : e)), callPaths: none }], "names the whole of src/land.ts"],
     ["extraction suggests the link", [["land", "depends-on", "lock"], { callPaths: none, suggested: true }], "extraction suggests the link"],
     ["a call does not show the predicate gone", [["land", "references", "lock"], { callPaths: none }], "a call alone does not show"],
     ["the call ran the other way", [["lock", "depends-on", "land"], { callPaths: none }], "a call alone does not show"],

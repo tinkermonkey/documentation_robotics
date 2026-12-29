@@ -105,6 +105,7 @@ describe("test cases without a sketch", () => {
     const lacking = async (title: string) => (await testsWithoutSketch({ root, changes: changesOf([FILE]), elements: [sketch(title)] })).files[0].new;
     expect(await lacking("charges $5")).toEqual(["charges nothing when free"]);
     expect(await lacking("charges nothing when free")).toEqual(["charges $5"]);
+    expect(await lacking("charges $6")).toEqual(["charges $5", "charges nothing when free"]);
   });
 
   it("takes a sketch of a repeated title for the case of that number", async () => {

@@ -1243,7 +1243,7 @@ export const SUGGESTED_TO_CHECK_NOTE =
 /** What checking a planned relationship delete means (#2400). */
 export const DELETIONS_TO_CHECK_NOTE =
   "deletionsToCheck lists planned relationship deletes whose link the built side still has. Extraction stages no relationship deletes, so that is no evidence either way: " +
-  "one whose call the range removed, with no other path of calls left, is a probable match instead; the ones here the code doesn't settle that way, and a reason that names a removed call says what is still open. They are " +
+  "one whose call the range removed, with no other path of calls left, is a probable match instead (never a tests link: a test can get there unseen); the ones here the code doesn't settle that way, and a reason that names a removed call says what is still open. They are " +
   "not missing and not 'not done'. Read the files named: if the code no longer has the link, the delete is built and the plan's own delete lands it (nothing to stage in the as-built record); " +
   "if the code still has it, the delete is not done.";
 
@@ -3586,12 +3586,13 @@ export function holdsTestCase(root: string, file: string, title: string): boolea
   return text === null ? fileHoldsSymbol(root, file, title) : testTitleFound(testNamesIn(file, text), title);
 }
 
-/** Whether a file has a test of this title that none of the new titles names too, or declares this symbol. */
+/** Whether a file has a test of this title, as written, that none of the new titles names too, or declares this symbol. */
 function stillHolds(file: string, text: string, symbol: string, renamedTo: readonly string[]): boolean {
-  if (!TEST_FILE.test(file) || !JS_SOURCE.test(file)) return fileDeclares(file, text, symbol, "any");
-  const cases = testNamesIn(file, text).cases.map((name) => ({ name }));
+  const cases = TEST_FILE.test(file) && JS_SOURCE.test(file) ? testNamesIn(file, text).cases.map((name) => ({ name, atRunTime: false })) : [];
+  const titled = casesTitled(cases, symbol);
+  if (titled.length === 0) return fileDeclares(file, text, symbol, "any");
   const now = new Set(renamedTo.flatMap((title) => casesTitled(cases, title)));
-  return casesTitled(cases, symbol).some((c) => !now.has(c));
+  return titled.some((c) => !now.has(c));
 }
 
 const COMPOSED_CASE_FOUND =

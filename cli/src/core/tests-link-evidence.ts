@@ -113,7 +113,7 @@ export async function readTestsLinks(
       const lacking = starts(link).filter((from) => !placed.has(label(from)));
       out[i] = {
         reading: "not-followed",
-        says: `The code graph has no ${lacking.slice(0, 3).map(label).join(", ")}${lacking.length > 3 ? ` and ${lacking.length - 3} more` : ""}, which the test case leads to, and shows no path of calls to ${target.symbol} from the rest${unsure}: read the test`,
+        says: `The code graph has no ${lacking.slice(0, 3).map(label).join(", ")}${lacking.length > 3 ? ` and ${lacking.length - 3} more` : ""}, which the test case leads to, and shows no path of calls to ${target.symbol} from the rest${reading.callsLeft ? `; ${reading.callsLeft} more were not asked` : ""}${unsure}: read the test`,
       };
     } else if (reading.callsLeft) {
       out[i] = {

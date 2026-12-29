@@ -222,6 +222,14 @@ describe("which delete became which add", () => {
     expect(left("export function readViewerState() {}\n").renames![0].stillInCode).toBeUndefined();
   });
 
+  it("names an old helper left in a test folder", () => {
+    const at = (symbol: string) => ({ file: "tests/helpers/run.ts", symbol });
+    const plan = planOf([del(OLD, at("oldRun")), add(NEW, at("newRun"))]);
+    const report = verifyChangeset(plan, builtOf([], []));
+    readCodeLeftByRenames(report, plan, () => "export function oldRun() {}\nexport function newRun() {}\n");
+    expect(report.renames![0].stillInCode).toEqual(["tests/helpers/run.ts#oldRun"]);
+  });
+
   it("does not name a test case whose title was only written out", () => {
     const [was, is] = ["testing.testcasesketch.saves", "testing.testcasesketch.orders-saves"];
     const plan = planOf([del(was, { file: "tests/a.test.ts", symbol: "saves" }), add(is, { file: "tests/a.test.ts", symbol: "orders > saves" })]);
@@ -229,6 +237,10 @@ describe("which delete became which add", () => {
     readCodeLeftByRenames(report, plan, () => 'describe("orders", () => {\n  it("saves", () => {});\n});\n');
     expect(report.renames).toHaveLength(1);
     expect(report.renames![0].stillInCode).toBeUndefined();
+    const priced = planOf([del(was, { file: "tests/a.test.ts", symbol: "charges $5" }), add(is, { file: "tests/a.test.ts", symbol: "charges five" })]);
+    const read = verifyChangeset(priced, builtOf([], []));
+    readCodeLeftByRenames(read, priced, () => 'it("charges five", () => {});\nit("charges nothing", () => {});\n');
+    expect(read.renames![0].stillInCode).toBeUndefined();
   });
 
   it("leaves a tie as the deletes and adds it is staged as, and says so", () => {

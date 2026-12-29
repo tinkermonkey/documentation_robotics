@@ -148,6 +148,9 @@ describe("a planned tests link", () => {
     expect(many.reading).toBe("not-followed");
     expect(many.reason).toContain("leads to 60 of the project's functions");
     expect(many.reason).toContain(`from the first ${asked.size} (`);
+    const lacking: SymbolLinesFinder = async (files) => new Map([...(await everyLine(files))].map(([f, symbols]) => [f, symbols.filter((s) => s.name !== "step1")]));
+    const [some] = links(await read(["steps > takes 60"], { find: none, lines: lacking }));
+    expect(some.reason).toContain(`from the rest; ${60 - asked.size} more were not asked`);
   });
 
   it("does not take a regular expression's exec for a process", async () => {
