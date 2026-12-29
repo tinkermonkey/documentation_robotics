@@ -36,18 +36,19 @@ const META = {
 /** The merge base each since ref of these tests starts at. */
 const BASES: Record<string, string> = {
   main: "abc1234",
-  other: "def5678",
-  // Another name for main's range.
-  alias: "abc1234"
+  other: "def5678"
 };
 
 let rootPath: string;
 /** HEAD as the tool reads it: a test moves it with `commit`. */
 let head = HEAD;
+/** Source files changed by the commits since the index was taken; null when git can't say. */
+let committed: string[] | null = [];
 
 beforeEach(async () => {
   clearModelCache();
   head = HEAD;
+  committed = [];
   const dir = join(
     tmpdir(),
     `dr-mcp-next-call-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -124,6 +125,7 @@ function extractor(graph: FakeProject, changed: string[] = []) {
     drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
     isAlive: () => true,
     gitHead: () => head,
+    committedChanges: async () => committed,
     codeChanges: async (_root, since) => ({
       base: BASES[since] ?? "0000000",
       changed: files,
@@ -333,46 +335,61 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     expect(read.scope.since ?? null).toBeNull();
   });
 
-  it("reads the saved preview for another name of its range", async () => {
+  it("reads a later page from the saved preview, by the hint of the first", async () => {
     const extract = extractor(project(12));
-    await extract({
+    const first = await extract({
       since: "main",
-      changeset: "ran",
-      intent: "a run",
-      decide: [
-        {
-          where: { name: "doThing1" },
-          as: "application.applicationfunction",
-          reason: "a function"
-        }
-      ],
-      confirm: true
-    });
-    const call = {
-      changeset: "ran",
-      since: "alias",
       preview: true,
       view: {},
       pageSize: 5
-    };
-    const first = await extract(call);
+    });
+    expect(first.next).toContain(
+      "preview: true, view: {}, page: 2, pageSize: 5"
+    );
     const at = await previewedAt();
     await Bun.sleep(5);
-    await extract({ ...call, page: 2 });
+    const second = await extract({
+      preview: true,
+      view: {},
+      page: 2,
+      pageSize: 5
+    });
+    expect(second.undecided.page).toBe(2);
     expect(await previewedAt()).toBe(at);
-    expect(first.next).toContain("page: 2, pageSize: 5");
   });
 
-  it("says a preview's decisions are applied to what it reads", async () => {
+  it("reads a preview's decisions by its next step, and previews without them for a read naming since", async () => {
     const extract = extractor(project(3));
-    await extract({
+    const preview = await extract({
       since: "main",
       preview: true,
       decide: [{ where: { name: "doThing1" }, as: "none", reason: "a helper" }]
     });
-    const read = await extract({ since: "main", preview: true, view: {} });
+    const read = await extract(argsOf(preview.next[0]));
     expect(read.undecided.total).toBe(2);
     expect(read.note).toContain("decisions applied");
+    const named = await extract({ since: "main", preview: true, view: {} });
+    expect(named.undecided.total).toBe(3);
+  });
+
+  it("previews again for a read naming since, so it takes in a re-index at the same commit", async () => {
+    const graph = project(3);
+    const extract = extractor(graph, [fileOf(3)]);
+    const call = { since: "main", preview: true, view: {} };
+    expect((await extract(call)).undecided.total).toBe(3);
+    graph.nodes.push(...project(4).nodes.slice(3));
+    expect((await extract(call)).undecided.total).toBe(4);
+  });
+
+  it("on an index stale in some files, asks for codebase_index before the call", async () => {
+    const extract = extractor(project(3));
+    // A commit changed one file the index holds, and nothing re-indexed it.
+    head = "2222222222222222222222222222222222222222";
+    committed = [fileOf(0)];
+    const read = await extract({ since: "main", preview: true, view: {} });
+    expect(read.stale.note).toContain(
+      'Run codebase_index, then call codebase_extract with preview: true, since: "main", view: {}'
+    );
   });
 
   it("on a stale index, asks for codebase_index and the same call, never a run", async () => {
@@ -385,6 +402,7 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     };
     await extract(call);
     head = "2222222222222222222222222222222222222222";
+    committed = null;
     clearModelCache();
     const refused = await extract(call).then(
       () => "",

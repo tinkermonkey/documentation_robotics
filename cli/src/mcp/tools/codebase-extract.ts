@@ -2541,9 +2541,8 @@ function previewReadNote(stored: StoredCards): string {
 }
 
 /** The call that reads the cards a preview would leave (#2833): it stages and records nothing, as the preview did. */
-function previewCardsStep(cards: number, run: Parameters<typeof runCallArgs>[0]): string {
-  const args = runCallArgs(run);
-  return `To read the ${cards} card(s) it would leave, staging and recording nothing, call codebase_extract with preview: true, ${args ? `${args}, ` : ""}view: {}.`;
+function previewCardsStep(cards: number): string {
+  return `To read the ${cards} card(s) it would leave, staging and recording nothing, call codebase_extract with preview: true, view: {}.`;
 }
 
 function untouchedStep(untouched: number): string {
@@ -3385,9 +3384,9 @@ function pastFirst(args: CodebaseExtractArgs): boolean {
  * own changeset, since and layers. (A list or later page is not refused: readsRecordOnly; nor is an index stale in only some files: #2603.)
  */
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
-  if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
-  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
   if (args.preview === true) return "A preview call never indexes first: run codebase_index, then repeat this call.";
+  if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
+  const reads = args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
   // Beside list: "notElements", files filters the list and limits no run.
   const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: args.list === "notElements" ? undefined : args.files, forAdded: args.forAdded });
   return (
@@ -4906,10 +4905,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
           // For a preview read it is the preview again: a read-only reader is never sent to a run that stages (#2833).
-          const { head: _previewedAt, ...previewedWith } = stored.previewOf ?? {};
-          const runCall = previewRead
-            ? ["preview: true", runCallArgs({ ...previewedWith, since: stored.since })].filter(Boolean).join(", ")
-            : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
+          const previewArgs = previewRead ? runCallArgs({ ...stored.previewOf, since: stored.since }) : "";
+          const runCall = previewRead ? ["preview: true", previewArgs].filter(Boolean).join(", ") : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
           const refresh = `${runCall}, view: {}`;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
@@ -4937,7 +4934,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (!stale && indexJudgement.state === "stale") {
             stale = {
               index: "stale",
-              note: `The index is stale (${indexJudgement.reason}); this read takes '${runName}' as it was recorded. Call codebase_extract with ${refresh} to index and read the code as it is now.`,
+              note:
+                `The index is stale (${indexJudgement.reason}); this read takes '${runName}' as it was recorded. ` +
+                // A preview never indexes, and one naming no run arguments is made again before it is read.
+                (!previewRead
+                  ? `Call codebase_extract with ${refresh} to index and read the code as it is now.`
+                  : `Run codebase_index, then call codebase_extract with ${previewArgs ? refresh : "preview: true, and read it with preview: true, view: {}"}.`),
             };
           }
           const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
@@ -6826,7 +6828,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...(asked ? { files: asked } : {}),
                       ...(args.forAdded ? { forAdded: true as const } : {}),
                       ...(decideItems.length ? { decided: true as const } : {}),
-                      head: (deps.gitHead ?? currentGitHead)(codebaseRoot),
                     },
                   }
                 : {}),
@@ -6924,7 +6925,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               next: [
                 ...(preview
                   ? [
-                      ...(summary.cards ? [previewCardsStep(summary.cards, { changeset: namedChangeset === undefined ? undefined : target, since, layers: args.layers, files: asked, forAdded: args.forAdded })] : []),
+                      ...(summary.cards ? [previewCardsStep(summary.cards)] : []),
                       "To run it, call codebase_extract with the same arguments and no preview.",
                     ]
                   : [
@@ -7970,7 +7971,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
     }));
   };
-  return withPreviewBeforeRead(withListAfterDecision(runHandler), deps);
+  return withPreviewBeforeRead(withListAfterDecision(runHandler));
 }
 
 /**
@@ -8020,52 +8021,34 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
 }
 
 /**
- * A preview read (preview with view, list or page) naming a since, changeset, layers, files or forAdded the saved preview was not made
- * with, or one made at another commit, or with none saved: previewed with those arguments first, then read, so a preview follows what
- * it is given (#2826). One naming none of them reads the saved preview. A preview stages and records nothing.
+ * A preview read (preview with view, list or page) that names a since, changeset, layers, files or forAdded previews with them first,
+ * then reads that preview; one that names none reads the last preview (#2826). Nothing decides whether a saved preview matches the
+ * arguments: two runs differ in too many ways for that (a changeset's limit, a reconcile, a re-index). A preview stages and records nothing.
  */
-function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>, deps: CodebaseToolDeps) {
+function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
     const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, ...previewArgs } = rawArgs;
     const reads = rawArgs.preview === true && (view !== undefined || list !== undefined || (page ?? 1) > 1);
     const { since, layers, files, changeset, forAdded } = previewArgs;
     const names = since !== undefined || !!layers?.length || files !== undefined || changeset !== undefined || forAdded === true;
-    // The recorded decisions are not the preview's, and a call that decides, accepts or rejects is run as it was.
+    // A call that decides, accepts or rejects is run as it was, and beside list: "notElements" files filters the list.
     const acts = !!(rawArgs.decide?.length || rawArgs.acceptLinks || rawArgs.acceptDeletes || rawArgs.reject?.length || rawArgs.file) || rawArgs.clearRejected !== undefined;
     if (!reads || !names || acts || list === "notElements" || list === "notRelationships") return run(rawArgs, context);
-    let previewPath: string;
-    let follows: (saved: StoredCards) => boolean;
-    try {
-      const roots = await canonicalRoots(await loadModel(rawArgs.rootPath));
-      previewPath = path.join(extractDir(roots.projectRoot), PREVIEW_FILE);
-      const asked = askedEntries(files, roots.codebaseRoot);
-      const head = (deps.gitHead ?? currentGitHead)(roots.codebaseRoot);
-      const narrows = !!layers?.length || files !== undefined || forAdded === true;
-      // since and changeset left out mean any; what narrows the preview must be the same, so part of a range is never read as the whole.
-      follows = ({ previewOf: of, since: savedSince, changesetName, layers: savedLayers, limitedTo }) =>
-        !!of &&
-        of.head === head &&
-        // of.since too: a preview into a changeset keeps the run's since, whichever name for the range the call used.
-        (since === undefined || since === savedSince || since === of.since) &&
-        (changeset === undefined || changeset === of.changeset || changeset === changesetName) &&
-        sameLayers(layers ?? null, of.layers ?? null) &&
-        sameLimit(asked, of.files) &&
-        !!forAdded === !!of.forAdded &&
-        // A read that doesn't name the preview's changeset asked for none of the limits that changeset's run gave it.
-        (changeset !== undefined || of.changeset === undefined || (sameLimit(asked, limitedTo?.asked) && sameLayers(layers ?? null, savedLayers))) &&
-        // Layers or files with no since and no changeset are a preview of the whole codebase, not of the saved one's range.
-        !(narrows && since === undefined && changeset === undefined && (of.since !== undefined || of.changeset !== undefined));
-    } catch {
-      // Arguments or a model the run refuses: it says why.
-      return run(rawArgs, context);
-    }
-    const saved = await readJson<StoredCards>(previewPath);
-    if (saved && follows(saved)) return run(rawArgs, context);
+    const savedAt = async () => {
+      try {
+        const { projectRoot } = await canonicalRoots(await loadModel(rawArgs.rootPath));
+        return (await readJson<StoredCards>(path.join(extractDir(projectRoot), PREVIEW_FILE)))?.createdAt;
+      } catch {
+        // A model the run refuses: the preview says why.
+        return undefined;
+      }
+    };
+    const before = await savedAt();
     const previewed = await run(previewArgs, context);
     if (previewed.isError) return previewed;
     // A preview that did not finish (a detect_changes job or a Tier-1 fill still running) saved nothing: its answer says what to do.
-    const now = await readJson<StoredCards>(previewPath);
-    return !now || now.createdAt === saved?.createdAt ? previewed : run(rawArgs, context);
+    const now = await savedAt();
+    return now === undefined || now === before ? previewed : run(rawArgs, context);
   };
 }
 
