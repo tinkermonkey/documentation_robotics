@@ -1007,7 +1007,7 @@ describe("codebase_extract", () => {
     clearModelCache();
     const model = await Model.load(rootPath);
     expect(await new StagingAreaManager(rootPath, model).getActiveId()).toBe(plan.id);
-    expect(result.next[0]).toContain(`changeset_activate with "${result.changeset.id}" before adding by hand, and with "${plan.id}" after`);
+    expect(result.next[0]).toContain(`pass changeset: "${result.changeset.id}" to model_add`);
     // The plan's own changes are not part of the as-built changeset.
     expect((await changesetOf(plan.id)).changes).toHaveLength(0);
   });

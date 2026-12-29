@@ -166,7 +166,7 @@ describe("SERVER_INSTRUCTIONS", () => {
   it("verifies only after the build is committed, and lands the plan, not the as-built (round 2)", () => {
     expect(SERVER_INSTRUCTIONS).toContain("Don't extract or verify during the build");
     expect(SERVER_INSTRUCTIONS).toContain("Verify as its own step, once the build's code is committed to git");
-    expect(SERVER_INSTRUCTIONS).toContain("The plan stays active: to model_add into the as-built, name it as changeset");
+    expect(SERVER_INSTRUCTIONS).toContain("To add to the as-built, name it as changeset. After a commit, extract again: decisions stand.");
     expect(SERVER_INSTRUCTIONS).toContain("never written by hand or copied from the plan");
     expect(SERVER_INSTRUCTIONS).toContain("the as-built changeset is a record, never landed");
     expect(SERVER_INSTRUCTIONS).toContain("Ask the user about cards you can't place, in one short list");
