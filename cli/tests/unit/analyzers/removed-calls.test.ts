@@ -235,6 +235,10 @@ describe("a link whose call the range removed (#2712)", () => {
     const cpp = { caller: ["a/outer.hpp#Outer"], callee: ["m/inner.hpp#Inner"] };
     const exported = "class Outer {\n    class API_EXPORT Inner {\n        Inner() {\n        }\n    };\n};\n";
     expect(await read(cpp, { "a/outer.hpp": "class Outer {\n};\n", "m/inner.hpp": "" }, { "a/outer.hpp": exported }, [link("caller", "callee")])).toEqual([]);
+    // An all-capitals name reads like a macro.
+    const java = { caller: ["a/Outer.java#Outer"], callee: ["m/AST.java#AST"] };
+    const sealed = "class Outer {\n    sealed class AST permits Leaf {\n        AST() {\n        }\n    }\n}\n";
+    expect(await read(java, { "a/Outer.java": "class Outer {\n}\n", "m/AST.java": "" }, { "a/Outer.java": sealed }, [link("caller", "callee")])).toEqual([]);
   });
 
   it("follows a method called on a construction of the caller's own class", async () => {
