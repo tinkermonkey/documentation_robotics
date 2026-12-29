@@ -12816,7 +12816,7 @@ data-model.objectschema.landed-on-branch:
   type: objectschema
   layer_id: data-model
   name: LandedOnBranch
-  description: "The plans landed on this branch since its base and their as-built verification records: id and name of each, with the base and merge base they were read from."
+  description: "The plans landed on this branch since its base and their as-built verification records: id and name of each, with the base and merge base they were read from, and mergedAfter when a merge brought model changes in after a landing."
   attributes:
     type: object
   source_reference:
@@ -12826,8 +12826,8 @@ data-model.objectschema.landed-on-branch:
         symbol: LandedOnBranch
   metadata:
     created_at: 2026-12-23T15:27:27.808Z
-    updated_at: 2026-12-23T15:27:27.808Z
-    version: 1
+    updated_at: 2026-12-29T03:59:23.019Z
+    version: 2
 data-model.objectschema.landed-part:
   id: 8dde5878-a53b-4cab-b695-9c767bc39d97
   path: data-model.objectschema.landed-part
@@ -19823,7 +19823,7 @@ data-model.objectschema.rename-outcome:
   type: objectschema
   layer_id: data-model
   name: RenameOutcome
-  description: "What a rename did: the old and new id, the changeset it was staged into (null when it was written to the model), how many relationships moved, whether it restored an element the changeset deleted, and the elements whose attributes still mention the old id."
+  description: "What a rename did: the old and new id, the changeset it was staged into (null when it was written to the model), how many relationships moved, whether it restored an element the changeset deleted, which of its fields take the base's value instead of the deleted one's, and the elements whose attributes still mention the old id."
   attributes:
     type: object
   source_reference:
@@ -19833,8 +19833,8 @@ data-model.objectschema.rename-outcome:
         symbol: RenameOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-28T23:36:38.630Z
-    version: 2
+    updated_at: 2026-12-29T03:41:58.830Z
+    version: 3
 data-model.objectschema.renamed-title:
   id: 539c4c9e-a067-4a3d-b40c-42e8a1fa8fed
   path: data-model.objectschema.renamed-title

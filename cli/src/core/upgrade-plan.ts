@@ -345,7 +345,7 @@ function manifestAction(volatile: ManifestVolatileData, toVersion: string): Upgr
     toVersion,
     details: [
       `${volatile.historyEntries} history entr${volatile.historyEntries === 1 ? "y" : "ies"} become one file each in ` +
-        "documentation-robotics/model/landings/; nothing is lost",
+        "documentation-robotics/model/landings/; nothing is lost. Commit them with manifest.yaml",
       ...(volatile.reconciled ? ["the reconciled stamp moves into the landing that made it"] : []),
       ...(volatile.counts ? ["per-type element counts and the updated timestamp are no longer stored (counts are worked out when read)"] : []),
     ],

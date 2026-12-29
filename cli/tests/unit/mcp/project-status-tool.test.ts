@@ -2227,10 +2227,11 @@ describe("project_status", () => {
               plans: [{ id: planId, name: "add-refunds", record: { id: record.id, name: record.name } }],
             });
             expect(data.nextStep.tool).toBe("changeset_verify");
-            expect(data.nextStep.args).toEqual({ changeset: planId, against: record.id, rootPath });
+            // Not against the record: its changes are in the base since the landing, so it would check nothing (#2687)
+            expect(data.nextStep.args).toEqual({ changeset: planId, against: { code: true }, rootPath });
             expect(data.nextStep.then).toEqual({ tool: "changeset_show", args: { changeset: planId, rootPath } });
             expect(data.nextStep.summary).toContain('Plan "add-refunds" landed on this branch since it left main');
-            expect(data.nextStep.summary).toContain(`as-built verification record "${record.name}" is kept beside it`);
+            expect(data.nextStep.summary).toContain(`comparing with its as-built record "${record.name}" would check nothing`);
             expect(data.nextStep.summary).not.toContain("No changeset is staged");
 
             // On the base branch itself nothing landed on a branch: the plan is part of what was there.
