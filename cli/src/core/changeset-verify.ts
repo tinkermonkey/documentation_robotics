@@ -33,7 +33,7 @@
 import { readDecisionsText } from "./extraction-decisions.js";
 import { readExtractionSummary } from "./extraction-summary.js";
 import { plannedRenames, type PlannedRename } from "./planned-renames.js";
-import { applyRecordLimit, limitedRecordNote } from "./limited-record.js";
+import { applyRecordLimit, limitedRecordNote, OUTSIDE_LIMIT_REASON } from "./limited-record.js";
 import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, sharedSourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
@@ -1024,6 +1024,8 @@ export interface VerifyOptions {
    */
   suggested?: { links: ReadonlySet<string>; deletes: ReadonlySet<string> };
   /** Match elements of the same layer and type that share a source file (default true). */
+  /** The files an as-built record was limited to (#2444): what it can't place in them is unverifiable, before anything counts it. */
+  limitedTo?: readonly string[];
   matchBySource?: boolean;
   /**
    * When the built side came from extraction: the as-built elements the agent staged (extraction's share `agentAdded`). A
@@ -2707,7 +2709,6 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     );
   }
 
-  const lifecycleMoves: string[] = [];
   for (const planned of live) {
     const mapping = elementMap.get(planned.id);
     if (!mapping) {
@@ -2835,9 +2836,6 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     const differences = fields.filter((f) => !isLifecycleMove(f) && !informational.includes(f));
     if (lifecycle.length > 0) {
       match.lifecycle = lifecycle;
-      for (const f of lifecycle) {
-        lifecycleMoves.push(`${planned.id} ${f.field} ${String(f.planned)} → ${String(f.built)}`);
-      }
     }
     if (informational.length > 0) match.notes = informational;
     if (differences.length > 0) {
@@ -2850,7 +2848,6 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   // Evidence, not a match (#1531): a planned element still missing, whose symbol a built element of
   // its type names in another file. Nothing is paired, claimed or reclassified here.
   const moveSearchPool = (built.changedElements ?? built.elements).filter((e) => e.change !== "deleted");
-  let movedCount = 0;
   for (const entry of report.elements.missing) {
     if (entry.op === "delete") continue;
     const planned = plannedElementById.get(entry.planned);
@@ -2858,44 +2855,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     const found = movedCandidatesFor(planned, moveSearchPool, claimed);
     if (found.length === 0) continue;
     entry.movedCandidates = found;
-    movedCount++;
   }
-  if (movedCount > 0) {
-    notes.push(`${movedCount} missing planned element${movedCount === 1 ? "" : "s"} may have moved to another file (movedCandidates on each). ${MOVED_CANDIDATES_NOTE}`);
-  }
-
-  if (lifecycleMoves.length > 0) {
-    notes.push(
-      `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
-        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}.`
-    );
-  }
-
-  const matchedAll = [...report.elements.matched, ...report.elements.divergent];
-  const described = matchedAll.filter((m) => m.notes?.some((f) => f.field === "description"));
-  if (described.length > 0) {
-    notes.push(
-      `${described.length} matched element${described.length === 1 ? " has a description that differs" : "s have descriptions that differ"} ` +
-        "from the plan's (under notes on each match). Descriptions are not compared: no need to edit the plan to " +
-        "match the build's text."
-    );
-  }
-  const renamed = matchedAll.filter((m) => m.notes?.some((f) => f.field === "name"));
-  if (renamed.length > 0) {
-    notes.push(
-      `${renamed.length} matched element${renamed.length === 1 ? " is" : "s are"} paired by source file${renamed.length === 1 ? "" : "s"} ` +
-        "and carry the code's name, not the plan's (under notes on each match). A planned concept name against a " +
-        "built symbol name is not a divergence: no need to rename either."
-    );
-  }
-  const unwritten = [...report.elements.matched, ...report.elements.divergent].filter((m) => m.unverifiableFields);
-  if (unwritten.length > 0) {
-    notes.push(
-      `${unwritten.length} matched element${unwritten.length === 1 ? " has" : "s have"} planned fields extraction ` +
-        "doesn't write (under unverifiableFields on each match): check them in the code or the review."
-    );
-  }
-
   for (const planned of deletions) {
     if (foldedElements.has(planned.id)) {
       claimed.add(planned.id);
@@ -3198,6 +3158,49 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         report.relationships.unplanned.push({ ...strip(rel), change: "present" });
       }
     }
+  }
+
+  // A limited record speaks only for its files (#2444): moved before the counts and every note written from these lists.
+  if (options.limitedTo) {
+    report.limitedRecord = { files: options.limitedTo.length, unverifiable: applyRecordLimit(report, plan, built, options.limitedTo) };
+  }
+
+  const movedCount = report.elements.missing.filter((m) => m.movedCandidates).length;
+  if (movedCount > 0) {
+    notes.push(`${movedCount} missing planned element${movedCount === 1 ? "" : "s"} may have moved to another file (movedCandidates on each). ${MOVED_CANDIDATES_NOTE}`);
+  }
+
+  const matchedAll = [...report.elements.matched, ...report.elements.divergent];
+  const lifecycleMoves = matchedAll.flatMap((m) => (m.lifecycle ?? []).map((f) => `${m.planned} ${f.field} ${String(f.planned)} → ${String(f.built)}`));
+  if (lifecycleMoves.length > 0) {
+    notes.push(
+      `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
+        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}.`
+    );
+  }
+
+  const described = matchedAll.filter((m) => m.notes?.some((f) => f.field === "description"));
+  if (described.length > 0) {
+    notes.push(
+      `${described.length} matched element${described.length === 1 ? " has a description that differs" : "s have descriptions that differ"} ` +
+        "from the plan's (under notes on each match). Descriptions are not compared: no need to edit the plan to " +
+        "match the build's text."
+    );
+  }
+  const renamed = matchedAll.filter((m) => m.notes?.some((f) => f.field === "name"));
+  if (renamed.length > 0) {
+    notes.push(
+      `${renamed.length} matched element${renamed.length === 1 ? " is" : "s are"} paired by source file${renamed.length === 1 ? "" : "s"} ` +
+        "and carry the code's name, not the plan's (under notes on each match). A planned concept name against a " +
+        "built symbol name is not a divergence: no need to rename either."
+    );
+  }
+  const unwritten = matchedAll.filter((m) => m.unverifiableFields);
+  if (unwritten.length > 0) {
+    notes.push(
+      `${unwritten.length} matched element${unwritten.length === 1 ? " has" : "s have"} planned fields extraction ` +
+        "doesn't write (under unverifiableFields on each match): check them in the code or the review."
+    );
   }
 
   report.summary.elements = {
@@ -3613,7 +3616,7 @@ export function readComposedSketches(report: VerifyReport, plan: Plan, built: Bu
   const { symbolOf, typeOf } = linkEnds(report, plan, built);
   for (const entry of report.relationships.unverifiable) {
     const { predicate, target } = entry.planned;
-    if (entry.op !== "add" || predicate !== "composes" || typeOf(target) !== "testcasesketch" || entry.reason === REL_ALREADY_IN_BASE_REASON) continue;
+    if (entry.op !== "add" || predicate !== "composes" || typeOf(target) !== "testcasesketch" || entry.reason === REL_ALREADY_IN_BASE_REASON || entry.reason === OUTSIDE_LIMIT_REASON) continue;
     const at = symbolOf(target);
     if (!at) {
       entry.reason = "the sketch names no test case (no source file and symbol), so its test could not be looked for: set them with model_update, then verify again";
@@ -3756,6 +3759,9 @@ export async function verifyChangesetInModel(
     }
   }
 
+  // A record limited by files speaks only for those (#2444): what the range changed elsewhere is not read through it.
+  const limitedTo = "changeset" in options.against ? options.against.changeset.scope?.limitedTo : undefined;
+  const limitedFiles = limitedTo ? new Set(limitedTo) : null;
   // The build's own files, for what extraction can't stage: something the code registers by a
   // name string (unverifiable, not missing), and the files a planned add with no source reference
   // may live in (build-evidence.ts). Read only when the built side came from extraction.
@@ -3769,6 +3775,8 @@ export async function verifyChangesetInModel(
   let changes: BuildFiles["changes"];
   /** Why the build's files were not all searched, when they were not. */
   let unsearched: string | undefined;
+  /** The build's files a symbol or a name is looked for in: those the record read. */
+  const recordFiles = () => (limitedFiles ? buildFiles.filter((f) => limitedFiles.has(f.file)) : buildFiles);
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
   const mayBeRegistered = new Map<string, RegisteredByName>();
   const descriptionOnly = isDescriptionOnlyPlan(plan);
@@ -3791,10 +3799,12 @@ export async function verifyChangesetInModel(
       unsearched = read.note;
     }
     const builtIds = new Set(built.elements.map((e) => e.id));
+    // A limited record can only call an element missing when it names files and the record read them all.
+    const judged = (e: VerifyElement) => !limitedFiles || (sourceFiles(e).length > 0 && sourceFiles(e).every((f) => limitedFiles.has(f)));
     const byName = new Map(
       adds
-        .filter((e) => !builtIds.has(e.id))
-        .map((e) => [e.id, registeredByName(e, buildFiles)] as const)
+        .filter((e) => !builtIds.has(e.id) && judged(e))
+        .map((e) => [e.id, registeredByName(e, recordFiles())] as const)
         .filter((entry): entry is readonly [string, NonNullable<ReturnType<typeof registeredByName>>] => entry[1] !== null)
     );
     if (byName.size > 0 && observability) {
@@ -3822,9 +3832,6 @@ export async function verifyChangesetInModel(
     }
   }
 
-  // A record limited by files speaks only for those (#2444): what the range changed elsewhere is not read through it.
-  const limitedTo = "changeset" in options.against ? options.against.changeset.scope?.limitedTo : undefined;
-  const limitedFiles = limitedTo ? new Set(limitedTo) : null;
   /** Every file the range changed, for what is said of the range itself. */
   const rangeChangedFiles = changedBuildFiles;
   if (limitedFiles) {
@@ -3893,7 +3900,8 @@ export async function verifyChangesetInModel(
     defaultedFields,
     ...(suggested ? { suggested } : {}),
     ...(handStaged ? { handStaged } : {}),
-    ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
+    ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, recordFiles(), changedBuildFiles) } : {}),
+    ...(limitedTo ? { limitedTo } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),
     ...(dependencyElements.size > 0 ? { dependencyElements } : {}),
@@ -3918,15 +3926,6 @@ export async function verifyChangesetInModel(
     });
     report.descriptionOnly = check;
     report.notes.push(descriptionOnlyText(check));
-  }
-  // What a limited record can't judge is moved before anything below counts the lists or writes a note about them.
-  let limitNote: string | undefined;
-  if (limitedTo) {
-    const moved = applyRecordLimit(report, plan, built, limitedTo);
-    report.summary.elements = { ...report.summary.elements, ...countCategories(plan.elements.length, report.elements) };
-    report.summary.relationships = relationshipCounts(plan.relationships.length, report);
-    report.limitedRecord = { files: limitedTo.length, unverifiable: moved };
-    limitNote = limitedRecordNote(limitedTo, moved);
   }
   // A plan applied before its build is in the base the build is read against (#1307): said first, and never a clean match.
   const committed = planned.status === "committed";
@@ -3983,7 +3982,8 @@ export async function verifyChangesetInModel(
   if ("changeset" in options.against) {
     const built_ = (built.changedElements ?? []).length;
     const unbuilt = report.elements.missing.length + report.elements.unverifiable.length;
-    if (!report.subset && plan.elements.length >= 10 && built_ * 4 <= plan.elements.length && unbuilt * 2 >= plan.elements.length) {
+    // Not said of a limited record: what it holds is small because of the limit, and the rest may well be built.
+    if (!report.subset && !report.limitedRecord && plan.elements.length >= 10 && built_ * 4 <= plan.elements.length && unbuilt * 2 >= plan.elements.length) {
       const matchedIds = [...report.elements.matched, ...report.elements.divergent].map((m) => m.planned).slice(0, 10);
       report.notes.push(
         `The as-built record holds ${built_} change(s) against a plan of ${plan.elements.length} elements, so most of the plan reads as missing or unverifiable. ` +
@@ -4236,7 +4236,7 @@ export async function verifyChangesetInModel(
   }
   await addAcceptedGapsCheck(model, planned, built, report);
   if (recordBehindNote) report.notes.unshift(recordBehindNote);
-  if (limitNote) report.notes.unshift(limitNote);
+  if (report.limitedRecord) report.notes.unshift(limitedRecordNote(limitedTo!, report.limitedRecord.unverifiable));
   return { plannedChangeset: { id: planned.id, name: planned.name }, ...report };
 }
 

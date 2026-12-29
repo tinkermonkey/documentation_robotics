@@ -11,10 +11,13 @@ import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { verifyChangesetInModel } from "../../../src/core/changeset-verify.js";
 import { applyRecordLimit } from "../../../src/core/limited-record.js";
 import { Model } from "../../../src/core/model.js";
+import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { relationshipDeleteHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
-import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -441,6 +444,89 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(report.relationships.unverifiable.map((u: any) => u.planned.predicate).sort()).toEqual(["depends-on", "tests"]);
     expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 0, unverifiable: 2 });
     expect(report.notes.join("\n")).not.toContain("missing planned relationship");
+  });
+
+  it("writes no note that counts an element outside its files as moved, unbuilt or registered by name", async () => {
+    write(OWNER_FILE, source("owner") + 'void x() { register("pet-sync"); }\n');
+    commit("register by name");
+    await indexed();
+    const plan = ok(await changesetCreateHandler({ name: "plan", rootPath }));
+    const service = (name: string, file?: string, symbol?: string) => ({
+      layer: "application",
+      type: "applicationservice",
+      name,
+      description: `${name}.`,
+      attributes: { serviceType: "synchronous" },
+      ...(file ? { sourceFile: file, sourceSymbol: symbol, sourceProvenance: "manual" } : {}),
+    });
+    ok(
+      await modelAddHandler({
+        rootPath,
+        elements: [
+          service("Pet Sync"),
+          service("Legacy Proprietor", OWNER_FILE, "OwnerService"),
+          ...Array.from({ length: 10 }, (_, i) => service(`Thing ${i}`, OWNER_FILE, `Thing${i}`)),
+        ],
+      })
+    );
+    clearModelCache();
+    const limited = await stageLimited(handler(), SERVICE_FILE, "Owner Service");
+    clearModelCache();
+
+    const report = ok(await changesetVerifyHandler({ rootPath, changeset: plan.id ?? "plan", against: { changeset: limited.changeset.id }, detail: "full" } as any));
+    expect(report.summary.elements).toMatchObject({ planned: 12, missing: 0, unverifiable: 12 });
+    expect(report.summary.elements.missingUnlessRegisteredByName).toBeUndefined();
+    expect(report.limitedRecord.unverifiable).toBe(12);
+    const notes = report.notes.join("\n");
+    expect(notes).not.toContain("may have moved");
+    expect(notes).not.toContain("registers it by name");
+    expect(notes).not.toContain("most of the plan reads as missing");
+  });
+
+  it("leaves a link delete with an end outside its files unverifiable, though the range removed the call", async () => {
+    write("src/a.ts", 'import { bee } from "./b.js";\nexport function ay() {\n  return bee();\n}\n');
+    write("src/b.ts", "export function bee() {\n  return 1;\n}\n");
+    const from = commit("ay calls bee");
+    write("src/a.ts", "export function ay() {\n  return 2;\n}\n");
+    commit("ay no longer calls bee");
+    const [a, b] = ["application.applicationservice.ay-service", "application.applicationservice.bee-service"];
+    const service = (name: string, file: string, symbol: string) => ({
+      layer: "application",
+      type: "applicationservice",
+      name,
+      description: `${name}.`,
+      attributes: { serviceType: "synchronous" },
+      sourceFile: file,
+      sourceSymbol: symbol,
+      sourceProvenance: "manual",
+    });
+    ok(
+      await modelAddHandler({
+        rootPath,
+        elements: [service("Ay Service", "src/a.ts", "ay"), service("Bee Service", "src/b.ts", "bee")],
+        relationships: [{ source: a, predicate: "depends-on", target: b }],
+      })
+    );
+    clearModelCache();
+    const plan = ok(await changesetCreateHandler({ name: "plan", rootPath }));
+    ok(await relationshipDeleteHandler({ rootPath, source: a, target: b, predicate: "depends-on" } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    const built = ok(await changesetCreateHandler({ name: "built", rootPath }));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    clearModelCache();
+    const storage = new StagedChangesetStorage(rootPath);
+    const asBuilt = (await storage.load(built.id))!;
+    (asBuilt as any).scope = { since: from, limitedTo: ["src/a.ts"] };
+
+    const report = await verifyChangesetInModel(await Model.load(rootPath), {
+      planned: (await storage.load(plan.id))!,
+      against: { changeset: asBuilt },
+      callPaths: async (pairs) => pairs.map(() => null),
+      symbolLines: async (files) => new Map(files.map((f) => [f, [{ qualifiedName: f.endsWith("a.ts") ? "ay" : "bee", name: f.endsWith("a.ts") ? "ay" : "bee", start: 1, end: 3 }]])),
+    });
+    expect(report.relationships.matched).toEqual([]);
+    expect(report.relationships.unverifiable.map((u) => u.op)).toEqual(["delete"]);
+    expect(report.limitedRecord?.unverifiable).toBe(1);
   });
 
   it("moves a call path or a link delete to check unless both ends are in its files", () => {

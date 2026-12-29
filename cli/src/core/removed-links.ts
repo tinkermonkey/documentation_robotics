@@ -10,6 +10,7 @@ import { CALL_PATH_LIMITS } from "../analyzers/call-path.js";
 import type { BuiltSide, CallPathFinder, Plan, RelationshipMatch, VerifyElement, VerifyRelationship, VerifyReport } from "./changeset-verify.js";
 import { elementLocations, type CodeLocation } from "./code-matcher.js";
 import { createLinkReader, type CodeRef } from "./link-evidence.js";
+import { OUTSIDE_LIMIT_REASON } from "./limited-record.js";
 import { readTestsLinks } from "./tests-link-evidence.js";
 
 /** The predicates a call from the source to the target shows by itself, so that its going shows the link gone. */
@@ -40,7 +41,8 @@ const keyOf = (r: VerifyRelationship) => `${r.source}::${r.predicate}::${r.targe
 export async function settleRemovedLinks({ report, plan, built, changes, fileText, root, callPaths, placed, suggested }: RemovedLinksInput): Promise<boolean> {
   const toCheck = report.relationships.deletionsToCheck ?? [];
   // An end extraction can't see leaves the delete unverifiable; the code answers for it all the same.
-  const unseen = report.relationships.unverifiable.filter((u) => u.op === "delete");
+  // What a limited record's files left out is not read (#2444).
+  const unseen = report.relationships.unverifiable.filter((u) => u.op === "delete" && u.reason !== OUTSIDE_LIMIT_REASON);
   const entries = [...toCheck.map((entry) => ({ entry, built: entry.built })), ...unseen.map((entry) => ({ entry, built: entry.planned }))];
   if (entries.length === 0) return false;
 
