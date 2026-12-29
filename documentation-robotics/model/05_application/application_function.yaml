@@ -22,7 +22,7 @@ application.applicationfunction.accept-deletes-report:
   type: applicationfunction
   layer_id: application
   name: acceptDeletesReport
-  description: "What an acceptDeletes call answers (#2588): per item what it matched and, when nothing, why; heldBack lists the likely renames and moves the items' conditions held for but only an id takes, each with why and the exact acceptDeletes ids call."
+  description: "What an acceptDeletes call answers (#2588): per item what it matched and, when nothing, why, id by id for an ids item (#2317); heldBack lists the likely renames and moves the items' conditions held for but only an id takes, each with why and the exact acceptDeletes ids call."
   source_reference:
     provenance: extracted
     locations:
@@ -30,8 +30,8 @@ application.applicationfunction.accept-deletes-report:
         symbol: acceptDeletesReport
   metadata:
     created_at: 2026-12-24T13:10:47.472Z
-    updated_at: 2026-12-24T13:10:47.472Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.478Z
+    version: 2
 application.applicationfunction.accept-shortened-ids:
   id: 461c2f2f-0810-4fd6-86c0-08eeadc001a4
   path: application.applicationfunction.accept-shortened-ids
@@ -56,7 +56,7 @@ application.applicationfunction.accepted-deletes:
   type: applicationfunction
   layer_id: application
   name: acceptedDeletes
-  description: "The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all), and the ones an item's evidence, files or all would take but leaves out because only an id takes them (heldBack: a likely rename or move, renamedTo, movedTo or a planned update, #2588), so the answer names them with the call that takes them instead of staging nothing silently."
+  description: "The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all), and the ones an item's evidence, files or all would take but leaves out because only an id takes them (heldBack: a likely rename or move, renamedTo, movedTo or a planned update, or an element with code still there, otherLocations; #2588, #2317), so the answer names them with the call that takes them instead of staging nothing silently. files matches any of an element's gone locations."
   source_reference:
     provenance: extracted
     locations:
@@ -64,8 +64,8 @@ application.applicationfunction.accepted-deletes:
         symbol: acceptedDeletes
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
-    updated_at: 2026-12-24T13:18:11.040Z
-    version: 2
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 3
 application.applicationfunction.accepted-gap-info:
   id: 94d59390-8a06-4d15-a783-ea8415237e0f
   path: application.applicationfunction.accepted-gap-info
@@ -8731,7 +8731,7 @@ application.applicationfunction.compile-decide:
   type: applicationfunction
   layer_id: application
   name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). Instead of naming one it can say separate: true, its own element though an element lost the same symbol; never with element (#2381). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
   source_reference:
     provenance: manual
     locations:
@@ -8739,8 +8739,8 @@ application.applicationfunction.compile-decide:
         symbol: compileDecide
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T22:25:13.045Z
-    version: 2
+    updated_at: 2026-12-29T03:25:01.595Z
+    version: 3
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -10653,7 +10653,7 @@ application.applicationfunction.decide-results-of:
   type: applicationfunction
   layer_id: application
   name: decideResultsOf
-  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
   source_reference:
     provenance: manual
     locations:
@@ -10661,8 +10661,8 @@ application.applicationfunction.decide-results-of:
         symbol: decideResultsOf
   metadata:
     created_at: 2026-12-28T19:24:42.463Z
-    updated_at: 2026-12-28T19:24:42.463Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 2
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -10815,6 +10815,23 @@ application.applicationfunction.declared-env-value:
   metadata:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
+    version: 1
+application.applicationfunction.declared-now-in:
+  id: eddff999-66c8-4156-aa11-e009468ee3f0
+  path: application.applicationfunction.declared-now-in
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: declaredNowIn
+  description: "The files of a since run's range that declare a symbol now and did not at the base: where code the range moved went (#2381). Read from the text of each, so an import or a re-export left behind doesn't count as a declaration."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/moved-symbols.ts
+        symbol: declaredNowIn
+  metadata:
+    created_at: 2026-12-29T00:50:55.353Z
+    updated_at: 2026-12-29T00:50:55.353Z
     version: 1
 application.applicationfunction.declared-symbol:
   id: 03dd4049-26ca-4339-b78d-557c4fc706ba
@@ -15169,6 +15186,23 @@ application.applicationfunction.fields-of:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.file-declares:
+  id: edf603e6-b6c4-40a6-a96b-9f6dbec0c12f
+  path: application.applicationfunction.file-declares
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: fileDeclares
+  description: Whether a file's text declares a symbol, a dotted one as the member of its owner. JS and TS are parsed, and a file that only passes the symbol on (an import, a re-export, an alias of it) doesn't declare it; the scope "any" also counts local forms, for asking whether a file still has the symbol at all. Other languages are scanned for each part of the name.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/moved-symbols.ts
+        symbol: fileDeclares
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T03:00:47.489Z
+    version: 1
 application.applicationfunction.file-exists:
   id: 657d523c-5b8e-402f-9ac3-dc5e1ceaefe9
   path: application.applicationfunction.file-exists
@@ -17899,6 +17933,23 @@ application.applicationfunction.golden-copy-cache-manager-reset-instance:
     created_at: 2026-11-20T15:08:21.758Z
     updated_at: 2026-11-20T15:08:21.758Z
     version: 1
+application.applicationfunction.gone-locations:
+  id: fd709f85-c2f6-4e72-aad1-9dfa2d54ebf6
+  path: application.applicationfunction.gone-locations
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: goneLocations
+  description: Every location of a candidate delete where the code is gone.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: goneLocations
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
 application.applicationfunction.gone-staged-items:
   id: 86f3a5f0-3388-4d25-90de-765b4c65ff63
   path: application.applicationfunction.gone-staged-items
@@ -18674,7 +18725,7 @@ application.applicationfunction.id-only-reason:
   type: applicationfunction
   layer_id: application
   name: idOnlyReason
-  description: "Why a suggested delete is taken only by its id (plannedUpdate, movedTo or renamedTo): a likely rename or move that all, evidence and files leave out (#2588)."
+  description: "Why a candidate delete is taken only by its id: the plan updates the element, its symbol is declared in another file (movedTo), a test with a near title is in the same file (renamedTo), or some of its code is still there (otherLocations)."
   source_reference:
     provenance: extracted
     locations:
@@ -18682,8 +18733,8 @@ application.applicationfunction.id-only-reason:
         symbol: idOnlyReason
   metadata:
     created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-24T13:10:47.473Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.478Z
+    version: 2
 application.applicationfunction.id-the-name-gives:
   id: cd78ff0a-deb3-4fd7-89a8-1f9e8ead1b29
   path: application.applicationfunction.id-the-name-gives
@@ -21828,6 +21879,56 @@ application.applicationfunction.links-against-accepted-gaps:
     created_at: 2026-12-28T17:34:09.122Z
     updated_at: 2026-12-28T23:36:38.630Z
     version: 2
+application.applicationfunction.links-to-check:
+  id: 74ea576d-62b1-48ce-8bcf-ff5a004a671b
+  path: application.applicationfunction.links-to-check
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linksToCheck
+  description: Gives linksWithoutCalls the run's unchanged links, their elements' code locations at the base and now, and the elements gone as a whole, and marks a link the plan already deletes (#2712). Passes on the links and the symbols that could not be read.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: linksToCheck
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+application.applicationfunction.links-to-check-note:
+  id: b4059e90-cc57-4a3d-9a3f-d6b51a7b1183
+  path: application.applicationfunction.links-to-check-note
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linksToCheckNote
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: linksToCheckNote
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
+application.applicationfunction.links-without-calls:
+  id: 889fc0ba-4e49-44a8-a166-5ec5faafd8d1
+  path: application.applicationfunction.links-without-calls
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: linksWithoutCalls
+  description: "The model links between elements naming code that a call supported at the range's base and none supports now (#2712), each with the call the base had. Read from the text of both, without indexing the base. In JavaScript and TypeScript a method is told apart from another class's method of the same name by its receiver; in other languages a link is listed only when the caller's file no longer names the callee. Also names the symbols whose code could not be read. Listed for the agent to check: never staged and never counted as drift."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/removed-calls.ts
+        symbol: linksWithoutCalls
+  metadata:
+    created_at: 2026-12-29T00:50:55.353Z
+    updated_at: 2026-12-29T00:50:55.353Z
+    version: 1
 application.applicationfunction.list-all-call:
   id: ec33d0f3-757f-473c-9193-03e08cd6335c
   path: application.applicationfunction.list-all-call
@@ -22924,6 +23025,23 @@ application.applicationfunction.mark-index-job-phase:
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
+    version: 1
+application.applicationfunction.mark-planned:
+  id: 98d733d2-8efb-4548-a91f-8a3f8da8fbdd
+  path: application.applicationfunction.mark-planned
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: markPlanned
+  description: "Says on each suggested delete whether the plan the run verifies updates the element (plannedUpdate) or deletes it (#1712, #2317)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: markPlanned
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 application.applicationfunction.markdown-exporter-export:
   id: 2aeeb726-50fb-4848-8101-d1323cce4097
@@ -24937,7 +25055,7 @@ application.applicationfunction.moved-from-evidence:
   type: applicationfunction
   layer_id: application
   name: movedFromEvidence
-  description: "Finds, for a card whose symbol no element is matched to, the existing element of the same type that names the same symbol in a file that is gone (a candidate delete): the card carries it as movedFrom and its reason points at the element's update, so the agent decides between updating it and adding a second element. Evidence only (#2260)."
+  description: "Finds, for a card whose symbol no element is matched to, the existing element that names the same symbol in a file where the code no longer has it (a candidate delete): the card carries it as movedFrom and its reason points at the element's update, and the delete names the card in movedTo, beside the files the range declares the symbol in (#2381). The agent decides between updating the element and adding a second one. Evidence only (#2260)."
   source_reference:
     provenance: manual
     locations:
@@ -24945,8 +25063,8 @@ application.applicationfunction.moved-from-evidence:
         symbol: movedFromEvidence
   metadata:
     created_at: 2026-12-15T14:15:18.307Z
-    updated_at: 2026-12-15T14:15:18.307Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 2
 application.applicationfunction.mutation-handler-add-step:
   id: 50ae63b5-b96a-460d-bdb4-51da69e62788
   path: application.applicationfunction.mutation-handler-add-step
@@ -28208,7 +28326,7 @@ application.applicationfunction.plan-elements:
   type: applicationfunction
   layer_id: application
   name: planElements
-  description: "Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670). A card whose decide item names an element is planned as that element, a route's too: never matched to one of a like name or to the one that names its handler, and two cards that name one element are two locations of it (#2660)."
+  description: "Plan the element changes. Planned from a saved run, an element whose file the run doesn't hold is listed as unjudged, never as a candidate delete (#2670). A card whose decide item names an element is planned as that element, a route's too: never matched to one of a like name or to the one that names its handler, and two cards that name one element are two locations of it (#2660). The card replaces a location that held the same symbol and no longer does. A card decided without element for a symbol an element lost is held until the decision names that element or says separate: true; the call's confirm does not release it (#2381). With a since range, a candidate delete says where its symbol is declared now (movedTo), and an element with a location moved or deleted while others stay is listed with otherLocations (#2317)."
   source_reference:
     provenance: extracted
     locations:
@@ -28216,8 +28334,8 @@ application.applicationfunction.plan-elements:
         symbol: planElements
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-28T21:28:19.046Z
-    version: 3
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 4
 application.applicationfunction.plan-fetch:
   id: a6ef9427-c5a7-4638-af4a-6b6a35f0ae02
   path: application.applicationfunction.plan-fetch
@@ -28500,6 +28618,23 @@ application.applicationfunction.plan-to-proposal-document:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.planned-deletes-not-suggested:
+  id: b23a780f-7825-4592-85b9-e5d9df0b27b9
+  path: application.applicationfunction.planned-deletes-not-suggested
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plannedDeletesNotSuggested
+  description: The elements the plan deletes that the run neither suggests nor staged as a delete, each with why.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: plannedDeletesNotSuggested
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T03:00:48.146Z
+    version: 1
 application.applicationfunction.planned-references:
   id: ec85ade9-c9c5-41ac-a0ee-9f1e60050b06
   path: application.applicationfunction.planned-references
@@ -28516,6 +28651,23 @@ application.applicationfunction.planned-references:
   metadata:
     created_at: 2026-12-28T16:19:16.512Z
     updated_at: 2026-12-28T16:19:16.512Z
+    version: 1
+application.applicationfunction.planned-side:
+  id: 2cd39d06-412c-4850-addf-f4e1863c5a1c
+  path: application.applicationfunction.planned-side
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plannedSide
+  description: What the plan a since run is compared with adds, updates and deletes, and the links it deletes, by element id and relationship key.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: plannedSide
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 application.applicationfunction.plans-in-overlaps:
   id: a3f399fe-9e8c-47d7-861c-8fd6d9623266
@@ -44638,6 +44790,23 @@ application.applicationfunction.why-not-indexed-first:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-28T18:30:44.134Z
     version: 4
+application.applicationfunction.why-not-suggested:
+  id: c00756f4-3321-48ce-8040-7e9bfecbf2fe
+  path: application.applicationfunction.why-not-suggested
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: whyNotSuggested
+  description: "Why a codebase_extract run suggests no delete for an element: what a planned delete the run doesn't list, or an acceptDeletes id that matches nothing, is answered with (#2317)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: whyNotSuggested
+  metadata:
+    created_at: 2026-12-29T00:50:55.353Z
+    updated_at: 2026-12-29T00:50:55.353Z
+    version: 1
 application.applicationfunction.wilson:
   id: 23fe47d2-b86a-4f5b-8964-bc1232de2328
   path: application.applicationfunction.wilson

@@ -1051,13 +1051,36 @@ What it stages is only what differs from the model, the base plus the extraction
   agent can still decide it as its own element. The element's candidate delete carries `movedTo`, and
   `acceptDeletes` with `all` leaves it out. A symbol an agent rule decides takes the same path. This is
   evidence from a name and a type, never a match: nothing is updated, staged or deleted until the agent decides.
+  A `decide` item on such a card with `element` gives that element the new location in place of the old
+  one. One without `element` is held, so no second element is staged by mistake: `separate: true` on that
+  item stages it as its own element, and `confirm` does not release it ([#2381](https://github.com/tinkermonkey/documentation_robotics/issues/2381)).
+- **Where moved code went is read from the range.** With `since`, `movedTo` also names the files of the
+  range that declare the symbol now and did not at the base, so it is listed when the old file still
+  imports or re-exports the name, and when no card asks. A declaration is read from the text: an import
+  or a re-export is not one.
 - **Deletes are never staged.** An element is a candidate delete, with its evidence, when its file
   was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
   `symbol-missing` when the file had the name there, `reference-never-matched` when it didn't (the
   range removed nothing; the element's reference was wrong before it). The agent stages
-  `model_delete` for the ones that are really gone.
+  `model_delete` for the ones that are really gone. With `since`, an element with several locations is
+  also listed when the range deleted, renamed or moved one of them: the others are in `otherLocations`
+  and further gone ones in `alsoGone`, and the agent removes or replaces those locations or deletes the
+  element ([#2317](https://github.com/tinkermonkey/documentation_robotics/issues/2317)). An element the
+  plan deletes and the run does not suggest is in `plannedDeletesNotSuggested` with why, and so is each
+  `acceptDeletes` id that names no suggestion.
+- **Links whose calls are gone are listed, never staged.** With `since`, `linksToCheck` lists the model's
+  links between elements that name code where one's code called the other's at the base and does not
+  now ([#2712](https://github.com/tinkermonkey/documentation_robotics/issues/2712)). Both sides are read
+  from the text of each element's own code, with the helpers beside it that the model holds no element
+  for and a test file's hooks, so the base needs no index. A method is told from another class's by its
+  receiver as far as the text says, and `stillUsed` says what may still hold the two together. Outside
+  JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at
+  all, and a call written without parentheses is not seen there. A call
+  made under another name (an alias, a dispatch table, an injected dependency, an event) is not seen, a
+  link no call ever supported is not read, nor are the links of an element that is gone, and the note
+  names the code that could not be read. It is not drift.
 
 `since` (a git ref) limits the run to the files changed between its merge base with HEAD and the
 working tree, and a route with no file of its own is read only when its handler is in one of them.
@@ -1120,7 +1143,7 @@ and accepts what is really gone with `acceptDeletes` (by evidence, files or ids)
 delete with the relationships that name it, marked `origin: {by: agent, suggestedBy:
 candidate-delete:<evidence>}` and listed in `staged.deleted`. An element other elements still
 reference is not staged and says so. A likely rename or move (`renamedTo`, `movedTo`, or an element the
-plan updates) is taken only by its id: `all`, an evidence kind or files leave it out, and the answer's
+plan updates), or an element with other locations (`otherLocations`), is taken only by its id: `all`, an evidence kind or files leave it out, and the answer's
 `deletes.heldBack` names each one, why, and the exact `acceptDeletes: [{ids: [...]}]` call. An item that
 matched nothing says why in its `message`, and a shape `acceptDeletes` doesn't take is refused with the
 forms it takes ([#2588](https://github.com/tinkermonkey/documentation_robotics/issues/2588)). Relationships work the same way: the edge mapping's links

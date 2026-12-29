@@ -107,8 +107,15 @@ export const decideItemSchema = strictItem("A decide[] item", {
     .min(1)
     .optional()
     .describe(
-      "With card, instead of as: the id of the element the card is, one the plan has (the card stages under the plan's id and name) or one the model has (the card's code becomes one more source location of it). " +
+      "With card, instead of as: the id of the element the card is, one the plan has (the card stages under the plan's id and name) or one the model has (the card's code becomes one more source location of it, and replaces one that held the same symbol and no longer does: it moved). " +
         "A test sketch takes one test: a case written once and run over many rows (it.each, a loop) is one test, and any other live test keeps a sketch of its own."
+    ),
+  separate: z
+    .literal(true)
+    .optional()
+    .describe(
+      "With card and as: the card is an element of its own, though an element of the model names its symbol in a place the code no longer has it. " +
+        "Without it such an item is held (hold: \"moved-symbol\"), with that element offered, so one symbol is not staged twice."
     ),
   description: z.string().min(1).optional().describe("With card: the element's description, as you read the code. It wins over the docstring."),
   as: z
@@ -185,8 +192,8 @@ export interface DecideResult extends BatchItemResult {
   inView?: number;
   /** The cards it covers and did not decide, grouped by why (#2660). Cards that wait or that the range did not touch have counts of their own. */
   skipped?: SkippedCards[];
-  /** Why a held item waits for confirm: it covers cards no answer of this run listed. */
-  hold?: "beyond-view";
+  /** Why a held item waits: `beyond-view` covers cards no answer of this run listed (confirm: true); `moved-symbol` would stage a second element (element, or separate: true). */
+  hold?: "beyond-view" | "moved-symbol";
   /** A held item: the symbols it covers beyond your view, a page of them (file#symbol). */
   symbols?: string[];
   symbolsPage?: { total: number; offset: number; returned: number };
@@ -253,6 +260,8 @@ export interface CompiledDecide {
       description?: string;
       /** The element of the plan or the model the item says the card is. */
       element?: DecisionTarget;
+      /** The item says the card is an element of its own, though its symbol probably moved. */
+      separate?: true;
     }
   >;
   /** Items that can't be applied as sent. */
@@ -314,13 +323,17 @@ export function compileDecide(
       problem("invalid", `names ${named.length ? named.join(" and ") : "none of where, card and relationship"}: each item names exactly one of them`);
       return;
     }
-    if (item.card === undefined && (item.element !== undefined || item.description !== undefined)) {
-      const sent = [...(item.element !== undefined ? ["element"] : []), ...(item.description !== undefined ? ["description"] : [])].join(" and ");
+    if (item.card === undefined && (item.element !== undefined || item.description !== undefined || item.separate !== undefined)) {
+      const sent = [...(item.element !== undefined ? ["element"] : []), ...(item.description !== undefined ? ["description"] : []), ...(item.separate !== undefined ? ["separate"] : [])].join(" and ");
       problem("invalid", `${sent} is about one element, and ${named[0]} may cover many: decide each card with card`);
       return;
     }
     if (item.as === undefined && item.element === undefined) {
       problem("invalid", item.card !== undefined ? "says neither as (a layer.type, none or suggestion) nor element (the id of the element the card is)" : "has no as: a layer.type, none or suggestion");
+      return;
+    }
+    if (item.element !== undefined && item.separate) {
+      problem("invalid", "element says the card is that element, and separate says it is an element of its own: send one of them");
       return;
     }
     if (item.card !== undefined) {
@@ -390,6 +403,7 @@ export function compileDecide(
           ...(item.name ? { name: item.name } : {}),
           ...(item.description ? { description: item.description } : {}),
           ...(target ? { element: target } : {}),
+          ...(item.separate ? { separate: true as const } : {}),
         });
       } catch (error) {
         problem("invalid", error instanceof Error ? error.message : String(error), ["spec_type lists a layer's types"]);
@@ -456,7 +470,11 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
         const suggested = suggestionFor(s);
         if (!suggested || suggested.as === "narrow") return s;
         const outcome = outcomeOfAccepted(suggested, d.rule, d.attributes);
-        return { ...s, acceptedFrom: suggested.rule, tier0: outcome.kind === "decide" ? { ...outcome, ...(d.name ? { name: d.name } : {}), ...(d.description ? { description: d.description } : {}) } : outcome };
+        return {
+          ...s,
+          acceptedFrom: suggested.rule,
+          tier0: outcome.kind === "decide" ? { ...outcome, ...(d.name ? { name: d.name } : {}), ...(d.description ? { description: d.description } : {}), ...(d.separate ? { separate: d.separate } : {}) } : outcome,
+        };
       }
       const tier0: Tier0Outcome =
         d.decision.kind === "none"
@@ -469,6 +487,7 @@ export function withCardDecisions(extraction: ExtractionGraph, byCard: CompiledD
               ...(d.name ? { name: d.name } : {}),
               ...(d.description ? { description: d.description } : {}),
               ...(d.element ? { element: { id: d.element.id, name: d.element.name } } : {}),
+              ...(d.separate ? { separate: d.separate } : {}),
               rule: d.rule,
               confidence: "high",
             };
