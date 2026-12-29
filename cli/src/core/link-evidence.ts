@@ -484,6 +484,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const isGivenByCall = (node: TS.Node): boolean => {
       // What is read from such a value (`f.name`) is as little the project's.
       if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node)) return isGivenByCall(node.expression);
+      if (ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) return isGivenByCall(node.parent.expression);
       const declaration = ts.isIdentifier(node) ? checker.getSymbolAtLocation(node)?.valueDeclaration : undefined;
       const callback = declaration && ts.isParameter(declaration) && !declaration.type ? declaration.parent : undefined;
       const call = callback && (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) ? callback.parent : undefined;
