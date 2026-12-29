@@ -87,6 +87,7 @@ import { alreadyLandedResult, changesMissingFromBase, filesToCommit, notInBaseRe
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart, type PartArgs } from "./changeset-commit-part.js";
 import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
+import { baseConflictsWarning, planConflictsWithBase } from "../../core/branch-model-changes.js";
 import { removeLandingsOf } from "../../core/landings.js";
 import { changesetsNamed } from "../../core/changeset-lookup.js";
 import { runGit } from "./codebase-shared.js";
@@ -456,6 +457,7 @@ async function landingWarnings(target: LandingTarget, options: { preview?: boole
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
+  const conflicts = planConflictsWithBase(target.rootPath, target.changeset);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
   // Several landings in one call: found here, said once they are all in (changesetCommitHandler).
   const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
@@ -475,6 +477,7 @@ async function landingWarnings(target: LandingTarget, options: { preview?: boole
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
+    ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...unverified,
     ...recordsBehind,
     ...leftBehind,
@@ -1024,7 +1027,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. It also warns, never refusing, about elements it gave a name that no longer gives their id (renameId: true renames one) and test case sketches it added that no coverage target composes (with the call that links them); changeset_commit_preview says both while the fix can still go into the plan. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan changing what the base branch changed since this branch left it lands with a warning naming the elements that will conflict. A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. It also warns, never refusing, about elements it gave a name that no longer gives their id (renameId: true renames one) and test case sketches it added that no coverage target composes (with the call that links them); changeset_commit_preview says both while the fix can still go into the plan. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
@@ -1098,7 +1101,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
-    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan; elements it gives a name that no longer gives their id, each with the rename that fixes it, and test case sketches it adds that no coverage target composes, with the call that links them (each a count and the first few, and how to read the rest). stillWriting says when something writes into it now, " +
+    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan, what the base branch changed since this branch left it that the plan changes too; elements it gives a name that no longer gives their id, each with the rename that fixes it, and test case sketches it adds that no coverage target composes, with the call that links them (each a count and the first few, and how to read the rest). stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing. linksToBase lists the links it takes to elements " +

@@ -6095,8 +6095,17 @@ paths:
                     description:
                       "Commit only: what the plan was not checked against (no verify on
                       record, a last one that failed or found nothing, changes
-                      staged since it) and as-built records that name no plan.
+                      staged since it), as-built records that name no plan, and
+                      what the base branch changed that the plan changes too.
                       Nothing here refuses the commit"
+                  filesToCommit:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      "Commit only: the files the landing wrote, its landing record among
+                      them, relative to the project root: they go in the git
+                      commit with the code"
                 required:
                   - id
                   - name
@@ -6517,8 +6526,17 @@ paths:
                     description:
                       "Commit only: what the plan was not checked against (no verify on
                       record, a last one that failed or found nothing, changes
-                      staged since it) and as-built records that name no plan.
+                      staged since it), as-built records that name no plan, and
+                      what the base branch changed that the plan changes too.
                       Nothing here refuses the commit"
+                  filesToCommit:
+                    type: array
+                    items:
+                      type: string
+                    description:
+                      "Commit only: the files the landing wrote, its landing record among
+                      them, relative to the project root: they go in the git
+                      commit with the code"
                 required:
                   - id
                   - name

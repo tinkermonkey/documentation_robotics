@@ -25,6 +25,7 @@ import { Command, Option } from "commander";
 import * as prompts from "@clack/prompts";
 import path from "path";
 import { mergeConflictRefusal } from "../core/model-merge-conflicts.js";
+import { baseConflictsWarning, planConflictsWithBase } from "../core/branch-model-changes.js";
 import { findProjectRoot } from "../utils/project-paths.js";
 import { isTelemetryEnabled, startSpan, endSpan, startActiveSpan } from "../telemetry/index.js";
 import { CLIError, ErrorCategory, getErrorMessage, handleSuccess, handleInfo, handleWarning } from "../utils/errors.js";
@@ -33,6 +34,7 @@ import { findElementLayer } from "../utils/element-utils.js";
 import { LANDED_PLAN_NEXT_STEP } from "../core/changeset-write-refusal.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
 import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
+import { filesToCommit, landingWrites } from "../mcp/tools/changeset-landed.js";
 
 /**
  * Generate a unique ID for imported changesets
@@ -419,18 +421,26 @@ export async function landsOverOverlaps(
 }
 
 /**
- * What a landing has not been checked against (core/verify-note.ts) and what it leaves to link or
- * rename (core/landing-left-behind.ts) or sketch (core/landing-tests-without-sketch.ts), as the MCP tool warns them: said before the landing, never a
+ * What the base branch changed of what the plan changes (core/branch-model-changes.ts), what a landing
+ * has not been checked against (core/verify-note.ts) and what it leaves to link, rename
+ * (core/landing-left-behind.ts) or sketch (core/landing-tests-without-sketch.ts), as the MCP tool warns them: said before the landing, never a
  * refusal.
  */
 async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
+  const conflicts = planConflictsWithBase(model.rootPath, changeset);
   const warnings = [
+    ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
     ...(await landingLeftBehind({ model, changeset })),
     ...(await landingTestsWithoutSketch({ manager, model, changeset })),
   ];
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
+}
+
+/** The files a landing wrote: nothing commits them for the person, so they are named (#2324). */
+function sayFilesToCommit(files: string[]): void {
+  if (!isJson()) console.log(ansis.dim(`Not yet in git. Commit these with the code: git add ${files.join(" ")}`));
 }
 
 /**
@@ -540,6 +550,8 @@ export async function changesetApplyCommand(
     };
     reportCommitValidation(result, applyDetails);
     reportDeactivation(result, applyDetails);
+    const written = await filesToCommit(model.rootPath, changeset, landingWrites(result));
+    applyDetails.filesToCommit = written;
 
     if (result.failed > 0) {
       applyDetails.errors = result.validation.errors;
@@ -561,6 +573,7 @@ export async function changesetApplyCommand(
 
     if (result.failed === 0) {
       handleInfo(ansis.dim(`Changeset marked as committed`));
+      sayFilesToCommit(written);
     }
 
     if (isTelemetryEnabled && span) {
@@ -2021,6 +2034,8 @@ export async function changesetCommitCommand(
           };
           reportCommitValidation(result, commitDetails);
           reportDeactivation(result, commitDetails);
+          const written = await filesToCommit(model.rootPath, changeset, landingWrites(result));
+          commitDetails.filesToCommit = written;
 
           if ((result.skipped ?? 0) > 0) {
             commitDetails.skipped = result.skipped;
@@ -2090,6 +2105,7 @@ export async function changesetCommitCommand(
           }
 
           handleSuccess(`Committed ${countedCommitted(entries, result.committed)} change(s)`, commitDetails, { verbose: true });
+          sayFilesToCommit(written);
           await restore();
 
           if (!isJson()) {

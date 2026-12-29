@@ -59,6 +59,13 @@ import {
 } from "../../utils/running-code.js";
 import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
 import { indexProbe, installedAnalyzer, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
+import {
+  baseConflictsWarning,
+  mergedAfterLanding,
+  mergedAfterLandingNote,
+  planConflictsWithBase,
+  type MergedAfterLanding,
+} from "../../core/branch-model-changes.js";
 import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { isExtractionChangeset } from "./codebase-extract.js";
 import { parse as parseYaml } from "yaml";
@@ -861,6 +868,8 @@ export type ChangesetsSection =
        * review of the branch's PR reads. Absent when none did, or on a checkout with no base branch.
        */
       landedOnBranch?: LandedOnBranch;
+      /** What the base branch changed that the active plan changes too, so that they will conflict (#2349). */
+      baseConflicts?: string;
     };
 
 /** A plan landed on this branch and the as-built verification record kept for it, when there is one. */
@@ -880,12 +889,16 @@ export interface LandedOnBranch {
   plans: LandedPlan[];
   /** Set when `base` is a local branch behind its upstream: the shared `sinceWarning` of codebase_extract and codebase_verify (#2546). */
   sinceWarning?: string;
+  /** A merge brought model changes in after a plan landed, and what of its text names what the plan deleted (#2634). */
+  mergedAfter?: MergedAfterLanding & { mentionsTotal?: number; note: string };
 }
 
-/** Landed changesets whose folder is not in git (#1367). */
+/** What landings wrote that git would leave out of the commit (#1367, #2324). */
 export interface UntrackedChangesets {
-  /** The changeset folders, relative to the project root. */
+  /** The landed changeset folders git doesn't track, relative to the project root. */
   folders: string[];
+  /** The landing records in model/landings/ that are not committed: how many, and the first of them. */
+  records?: { total: number; files: string[] };
   /** What it means and what to do. */
   note: string;
 }
@@ -893,15 +906,48 @@ export interface UntrackedChangesets {
 /** The changesets folder, relative to the project root. */
 const CHANGESETS_DIR = "documentation-robotics/changesets";
 
+/** Where the landing records are, relative to the project root. */
+const LANDINGS_DIR = "documentation-robotics/model/landings";
+
+/** How many landing records project_status names: an upgrade writes one for every old landing. */
+const RECORDS_NAMED = 10;
+
 /** A kept verification or upgrade record: it never lands, so its base index is never committed. */
 function isRecord(changeset: Changeset): boolean {
   return changeset.status === "recorded" || (changeset.purpose !== undefined && isRecordPurpose(changeset.purpose));
 }
 
+/** The lines of a git listing that are paths under `dir`; git quotes a path with unusual characters. */
+function pathsUnder(dir: string, stdout: string): string[] {
+  return stdout
+    .split("\n")
+    .map((line) => line.trim().replace(/^"|"$/g, ""))
+    .filter((file) => file.startsWith(`${dir}/`));
+}
+
 /**
- * Landed (committed or recorded) changesets whose folder git shows as untracked: the landing wrote
- * the model but the folder that says what landed would be left out of the commit. Null when none, or
- * when git can't say (never a guess). A staged changeset's folder is untracked too, until its PR.
+ * The landing records that are staged, changed or untracked, sorted: a landing's record goes in the
+ * commit that lands the changeset. Empty when git can't say.
+ */
+async function uncommittedLandingRecords(git: GitRunner, projectRoot: string): Promise<string[]> {
+  // ls-files and --relative print paths relative to the project root, wherever it sits in the repository
+  const [worktree, index] = await Promise.all([
+    git(["ls-files", "--others", "--modified", "--deleted", "--exclude-standard", "--", LANDINGS_DIR], projectRoot),
+    git(["diff", "--cached", "--name-only", "--relative", "--", LANDINGS_DIR], projectRoot),
+  ]);
+  return [...new Set([worktree, index].flatMap((result) => (result.ok ? pathsUnder(LANDINGS_DIR, result.stdout) : [])))].sort();
+}
+
+/** "a, b, c and 4 more" */
+function firstThree(files: string[]): string {
+  return `${files.slice(0, 3).join(", ")}${files.length > 3 ? ` and ${files.length - 3} more` : ""}`;
+}
+
+/**
+ * Landed (committed or recorded) changesets whose folder git shows as untracked, and landing records
+ * not committed: the landing wrote the model but what says it landed would be left out of the commit.
+ * Null when there are none, or when git can't say (never a guess). A staged changeset's folder is
+ * untracked too, until its PR.
  */
 export async function collectUntrackedLandings(
   ctx: Pick<StatusContext, "projectRoot" | "git">,
@@ -910,28 +956,33 @@ export async function collectUntrackedLandings(
   if (!ctx.projectRoot) return null;
   const landedChangesets = changesets.filter((c) => c.status === "committed" || c.status === "recorded");
   const landed = new Set(landedChangesets.map((c) => c.id));
-  if (landed.size === 0) return null;
   // A record's index stays out of git by design (#2298, #2303): its untracked base-index.json is not a file to add (#2326).
   const keepsIndexOut = new Set(landedChangesets.filter(isRecord).map((c) => c.id));
-  // ls-files prints paths relative to the project root, wherever the project sits in the repository
-  // (git status prints them from the repository's root).
-  const status = await ctx.git(["ls-files", "--others", "--exclude-standard", "--", CHANGESETS_DIR], ctx.projectRoot);
-  if (!status.ok) return null;
   const folders = new Set<string>();
-  for (const line of status.stdout.split("\n")) {
-    const rest = line.trim().replace(/^"|"$/g, "");
-    const [id, ...inside] = rest.startsWith(`${CHANGESETS_DIR}/`) ? rest.slice(CHANGESETS_DIR.length + 1).split("/") : [];
-    if (!id || !landed.has(id)) continue;
-    if (keepsIndexOut.has(id) && inside.join("/") === BASE_INDEX_FILE) continue;
-    folders.add(`${CHANGESETS_DIR}/${id}`);
+  if (landed.size > 0) {
+    // ls-files prints paths relative to the project root, wherever the project sits in the repository
+    // (git status prints them from the repository's root).
+    const status = await ctx.git(["ls-files", "--others", "--exclude-standard", "--", CHANGESETS_DIR], ctx.projectRoot);
+    for (const file of status.ok ? pathsUnder(CHANGESETS_DIR, status.stdout) : []) {
+      const [id, ...inside] = file.slice(CHANGESETS_DIR.length + 1).split("/");
+      if (!id || !landed.has(id)) continue;
+      if (keepsIndexOut.has(id) && inside.join("/") === BASE_INDEX_FILE) continue;
+      folders.add(`${CHANGESETS_DIR}/${id}`);
+    }
   }
-  if (folders.size === 0) return null;
+  const records = await uncommittedLandingRecords(ctx.git, ctx.projectRoot);
   const list = [...folders].sort();
+  if (list.length === 0 && records.length === 0) return null;
+  const said = [
+    ...(records.length > 0
+      ? [`${records.length} landing record(s) in ${LANDINGS_DIR}/ are not committed (${firstThree(records.map((file) => path.basename(file)))}).`]
+      : []),
+    ...(list.length > 0 ? [`${list.length} landed changeset folder(s) are not tracked by git (${firstThree(list)}).`] : []),
+  ];
   return {
     folders: list,
-    note:
-      `${list.length} landed changeset folder(s) are not tracked by git (${list.slice(0, 3).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}). ` +
-      "Commit them with the model files so the PR shows what landed: git add documentation-robotics.",
+    ...(records.length > 0 ? { records: { total: records.length, files: records.slice(0, RECORDS_NAMED) } } : {}),
+    note: `${said.join(" ")} Commit them with the model files so the PR shows what landed: git add documentation-robotics.`,
   };
 }
 
@@ -975,7 +1026,24 @@ export async function collectLandedOnBranch(
   }
   if (plans.length === 0) return undefined;
   const sinceWarning = baseRefWarning(projectRoot, base);
-  return { base, mergeBase, plans, ...(sinceWarning ? { sinceWarning } : {}) };
+  const found = await mergedAfterLanding(projectRoot, mergeBase, changesets.filter((c) => plans.some((plan) => plan.id === c.id)));
+  return {
+    base,
+    mergeBase,
+    plans,
+    ...(sinceWarning ? { sinceWarning } : {}),
+    // The note names the first three; the list, the first ten
+    ...(found
+      ? {
+          mergedAfter: {
+            ...found,
+            mentions: found.mentions.slice(0, RECORDS_NAMED),
+            ...(found.mentions.length > RECORDS_NAMED ? { mentionsTotal: found.mentions.length } : {}),
+            note: mergedAfterLandingNote(found),
+          },
+        }
+      : {}),
+  };
 }
 
 /**
@@ -1140,6 +1208,9 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
   const legacyMarker = await collectLegacyMarker(ctx, nameOf);
   const untracked = await collectUntrackedLandings(ctx, changesets);
   const landedOnBranch = await collectLandedOnBranch(ctx, changesets);
+  // Asked of the plan about to land, the active one: what the base branch changed of what it changes (#2349)
+  const plan = active?.status === "staged" && stagedEntries.find((e) => e.id === active.id)?.asBuilt !== true ? active : undefined;
+  const conflicts = plan ? planConflictsWithBase(projectRoot, plan) : undefined;
   return {
     status: "ok",
     active: active && active.status === "staged" ? stagedEntries.find((e) => e.id === active.id) ?? null : null,
@@ -1156,6 +1227,7 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
     ...(legacyMarker ? { legacyMarker } : {}),
     ...(untracked ? { untracked } : {}),
     ...(landedOnBranch ? { landedOnBranch } : {}),
+    ...(conflicts ? { baseConflicts: baseConflictsWarning(conflicts) } : {}),
   };
 }
 

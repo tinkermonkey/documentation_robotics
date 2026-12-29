@@ -58,6 +58,8 @@ import type { ProjectRegistry } from "../core/project-registry.js";
 import { CheckoutContext, checkoutKey, type CheckoutSubscriber } from "./checkout-context.js";
 import type { CentralActivity, HandoverRequest, HandoverResult, HandoverState } from "./central-server-contract.js";
 import { runningToolCalls, toolCallsInFlight } from "../mcp/tool-calls-in-flight.js";
+import { filesToCommit, landingWrites } from "../mcp/tools/changeset-landed.js";
+import { baseConflictsWarning, planConflictsWithBase } from "../core/branch-model-changes.js";
 import { assertRunningCodeInstalled, RunningCodeChangedError, withRunningCodeChecked, withWritingTool } from "../utils/running-code.js";
 import { CheckoutContextPool } from "./checkout-context-pool.js";
 import { DrBotLauncher, JSONRPC_ERRORS } from "./dr-bot-launcher.js";
@@ -4001,6 +4003,8 @@ export class VisualizationServer {
     } = {};
     // What the plan was not checked against (#2432), read before the landing moves its records; never a refusal.
     let warnings: string[] = [];
+    // What the landing wrote, which nothing commits for them: the reviewer is told (#2324).
+    let written: string[] | undefined;
     try {
       if (restoreOnFailure) {
         // A fresh model without the dropped changes (inside the try, so a failure puts them back).
@@ -4012,6 +4016,8 @@ export class VisualizationServer {
         // The elements and sketches it leaves to rename or link, of what is still staged (#2382, #2443).
         const staged = (await manager.load(changesetId)) ?? changeset;
         warnings.push(...(await landingLeftBehind({ model, changeset: staged })), ...(await landingTestsWithoutSketch({ manager, model, changeset: staged })));
+        const conflicts = planConflictsWithBase(model.rootPath, staged);
+        if (conflicts) warnings.push(baseConflictsWarning(conflicts));
         // Only errors the changeset introduces block; the base model's own are counted.
         // Checked once for the whole commit: a CLI change partway through never half-lands it.
         const commit = await withRunningCodeChecked(() =>
@@ -4020,6 +4026,7 @@ export class VisualizationServer {
             ...(progress ? { onProgress: progress.onProgress } : {}),
           })
         );
+        written = await filesToCommit(model.rootPath, (await manager.load(changesetId)) ?? changeset, landingWrites(commit));
         result = {
           committed: commit.committed,
           skipped: commit.skipped ?? 0,
@@ -4081,6 +4088,7 @@ export class VisualizationServer {
       ...result,
       ...(reviewResult ?? {}),
       ...(warnings.length > 0 ? { warnings } : {}),
+      ...(written ? { filesToCommit: written } : {}),
     });
   }
 
