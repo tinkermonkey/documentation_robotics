@@ -425,10 +425,11 @@ export function landingMerges(
 type BaseElement = (layer: string, elementId: string) => Record<string, unknown> | undefined;
 
 /**
- * The plan's changes as a landing that keeps the base makes them (#2337): each field both the plan and
- * the base changed is put back to what the update was staged on, so the base's value stays, and the
- * landing, its validation and its committed record carry only what lands (a record that still held
- * the plan's value would read as landed and lost). `merges` names each value kept beside the plan's.
+ * The plan's changes as a landing that keeps the base makes them (#2337): for each field both the plan
+ * and the base changed, the update's `before` and `after` both take the base's value, so the landing,
+ * its validation and its committed record carry only what lands, and the record shows the value that
+ * stands (one that still held the plan's would read as landed and lost). `merges` names each value
+ * kept beside the plan's.
  */
 export function changesKeepingBase<T extends Staged>(
   changes: ReadonlyArray<T>,
@@ -436,7 +437,7 @@ export function changesKeepingBase<T extends Staged>(
 ): { changes: T[]; merges: LandingMerge[] } {
   const { merges, settled } = walkMerges(changes, baseElement, "keep-base");
   return {
-    changes: changes.map((change) => (settled.has(change) ? { ...change, after: settled.get(change) } : change)),
+    changes: changes.map((change) => (settled.has(change) ? { ...change, ...settled.get(change) } : change)),
     merges,
   };
 }
@@ -445,9 +446,11 @@ function walkMerges(
   changes: ReadonlyArray<Staged>,
   baseElement: BaseElement,
   onConflict: OnConflict
-): { merges: LandingMerge[]; settled: Map<Staged, Record<string, unknown>> } {
+): { merges: LandingMerge[]; settled: Map<Staged, { before: Record<string, unknown>; after: Record<string, unknown> }> } {
   const merges: LandingMerge[] = [];
-  const settled = new Map<Staged, Record<string, unknown>>();
+  const settled = new Map<Staged, { before: Record<string, unknown>; after: Record<string, unknown> }>();
+  // Per element, the fields already left as the base's: a later update that doesn't change one must not record the old value.
+  const left = new Map<string, Set<string>>();
   const current = new Map<string, Record<string, unknown> | undefined>();
   const ordered = changes
     .map((change, index) => ({ change, index }))
@@ -465,7 +468,14 @@ function walkMerges(
     }
     const before = recordedBefore(change);
     const merge = mergeStagedUpdate(before, change.after, now, onConflict);
-    if (before && merge.settled.length > 0) settled.set(change, takeFields(change.after, fieldsOf(before), merge.settled));
+    const stale = [...(left.get(key) ?? [])].filter((field) => merge.base.includes(field));
+    const fields = [...new Set([...merge.settled, ...stale])];
+    if (before && fields.length > 0) {
+      // Both sides of the record take the base's value: the plan reads as not having changed the field.
+      const values = fieldsOf(now);
+      settled.set(change, { before: takeFields(before, values, fields), after: takeFields(change.after, values, fields) });
+      left.set(key, new Set([...(left.get(key) ?? []), ...merge.settled]));
+    }
     // A field an earlier update left as the base's and this one changes lands from the plan after all.
     for (const earlier of merges) {
       if (earlier.elementId !== change.elementId || earlier.layer !== change.layerName) continue;

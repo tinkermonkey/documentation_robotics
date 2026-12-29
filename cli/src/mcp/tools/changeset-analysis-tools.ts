@@ -860,7 +860,8 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "conflict only where both change a field to different values (the later landing is refused unless it asks for " +
     "onConflict: \"keep-base\"), with a combined entry saying which fields each changed. Each overlap has a severity " +
     "(conflict: cannot both land as they are; ordered; agrees; info). It suggests a landing order (dependsOn, an element's " +
-    "adder before what links to it, a delete last, and of two adds of one element the one with a source reference first); " +
+    "adder before what links to it, a delete last, and where two add one element or change one field of it, the one that " +
+    "alone sets a source reference first); " +
     "an element or link the base already holds is no reason to put its changeset first, since its add is skipped. " +
     "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first, " +
     "and by default a page is as many overlaps as keep the answer within 15 KB, each page naming the call for the next. " +

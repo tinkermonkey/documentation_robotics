@@ -870,9 +870,9 @@ function landingSentence(drift: ChangesetDriftEntry): string {
   if (drift.landing === "unknown") return "Whether it can land can't be told until its drift can be checked.";
   if (drift.landing === LANDING_WHEN_DRIFT_BLOCKS) {
     return (
-      "Landing it is refused, and writes nothing, until the plan's change is restaged on the base's: the plan and the base " +
-      "both changed the same field of an element (changeset_brief with sections: [\"drift\"] names the fields; " +
-      "send each again with model_update)."
+      "Landing it is refused, and writes nothing: the plan and the base both changed the same field of an element " +
+      "(changeset_brief with sections: [\"drift\"] names the fields). changeset_commit with onConflict: \"keep-base\" keeps " +
+      "the base's and lands the rest; or send each again with model_update."
     );
   }
   return drift.landing === "allowed-with-warning"

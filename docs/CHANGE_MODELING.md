@@ -339,8 +339,9 @@ supposed to confirm it, and git already shows everything that changed.
 - The order suggested for several changesets (`changeset_overlaps`, and the landing's `overlaps` when
   it differs from the order asked) puts dependencies first, an element's adder before what links to it
   and a delete last. It reads the base too (#2338): an element the base already holds is no reason to
-  land its adder first, since that add is skipped. Of two differing adds of one element, the changeset
-  whose version has a source reference goes first, where no harder constraint says otherwise.
+  land its adder first, since that add is skipped. Where two changesets add one element differently, or
+  both change one field of it, the one that alone sets a source reference goes first (what lands first
+  stands), where no harder constraint says otherwise.
 - The result names the paths to commit (#1367): `filesToCommit` lists the model files the landing
   wrote, `manifest.yaml`, and each changeset's own folder under `documentation-robotics/changesets/`,
   which git doesn't track yet. `landedOn` names the branch. `project_status` warns
@@ -400,9 +401,10 @@ supposed to confirm it, and git already shows everything that changed.
   A field both changed stays the base's; the plan's other fields land; adds of elements and links the
   base has are skipped as ever, and deletes are not affected. It applies per field, so a source
   reference or another list is kept whole. The preview, the result's `merged` and the CLI name each
-  value kept beside the plan's (`kept`, marked `bothChanged`). The committed record holds the plan's
-  change without the kept fields (the update's `after` has the value it was staged on), so it reads as
-  landed. An element left with nothing to land is not rewritten. Of several changesets in one call, the
+  value kept beside the plan's (`kept`, marked `bothChanged`). The committed record shows the base's
+  value as both the `before` and the `after` of a kept field, so it reads as
+  landed. An element left with nothing to land is not rewritten, and the preview names it. A list
+  (`accepted_gaps`, `references`) is one field: keeping the base's keeps its whole list. Of several changesets in one call, the
   option holds for all of them: land the slices first. The preview of a plan that is refused says which
   values the option would keep.
 - The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:

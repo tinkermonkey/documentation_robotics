@@ -750,7 +750,8 @@ describe("project_status", () => {
 
     await ok(await changesetActivateHandler({ changeset: "parked-plan", rootPath }));
     const active = await status(rootPath);
-    expect(active.nextStep.summary).toContain("Landing it is refused, and writes nothing, until the plan's change is restaged");
+    expect(active.nextStep.summary).toContain("Landing it is refused, and writes nothing: the plan and the base both changed");
+    expect(active.nextStep.summary).toContain('onConflict: "keep-base"');
     expect(active.nextStep.summary).not.toContain(DRIFTED_LANDING_WORDS);
   });
 

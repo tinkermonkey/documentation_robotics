@@ -344,8 +344,10 @@ export function refusal(message: string, suggestions: string[]): CLIError {
   return new CLIError(message, ErrorCategory.USER, suggestions, { operation: "changeset_commit" });
 }
 
-/** Wraps a StagingAreaManager error (plain Error) so the agent sees what blocked the commit. */
-/** `name` is the changeset the caller asked for: of a part, the plan's, since the part's changeset goes with the refusal. */
+/**
+ * Wraps a StagingAreaManager error (plain Error) so the agent sees what blocked the commit. `name` is the
+ * changeset the caller asked for: of a part, the plan's, since the part's changeset goes with the refusal.
+ */
 function commitError(error: unknown, name: string, part = false): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
@@ -606,6 +608,13 @@ export async function summarizeLanding(
     .catch((error) => ({ annotations: [], problems: [`the staged annotations could not be read: ${getErrorMessage(error)}`] }));
   // A staged annotation that can't be read would not land: the summary says so.
   warnings.push(...stagedRead.problems.map((p) => `Staged annotation not landing: ${p}`));
+  // The counts above are the plan's: with keep-base, an update can be left with nothing to land (#2337).
+  const leftAsIs = (drift?.overlapping.elements ?? [])
+    .filter(({ merge }) => merge && merge.plan.length === 0 && merge.conflicts.length === 0 && merge.kept?.some((k) => k.bothChanged))
+    .map((element) => element.id);
+  if (leftAsIs.length > 0) {
+    warnings.push(`Left as the base has it, so nothing is written there (the base changed every field the plan did): ${leftAsIs.join(", ")}.`);
+  }
   const verified = await verifiedWith(target.rootPath, changeset.id!);
   const message = landingSummaryText(changeset, drift, hash, preExistingErrors, warnings, emptyLine, stagedRead.annotations, verified);
   return {
@@ -623,7 +632,8 @@ const onConflictField = z
     "What to do with a field both the plan and the base changed. \"refuse\" (default): nothing lands, and the refusal names each field " +
       "with both values. \"keep-base\": the base's value stays for that field and the plan's other fields still land, for a plan " +
       "landing after the slices built from it; the result names each value kept beside the plan's (kept, bothChanged). Adds of " +
-      "elements and links the base already has are skipped either way, and deletes are not affected."
+      "elements and links the base already has are skipped either way, and deletes are not affected. It applies to every " +
+      "changeset in the call: of several, the one landed first stands, so land what was built before the plan."
   );
 
 const inputSchema = {
@@ -1082,7 +1092,7 @@ export async function changesetCommitPreviewHandler(
         : {}),
       next: isChangesetOnly()
         ? "This session can't commit (changeset-only mode). Tell the user it is ready; they land it in the viewer with Apply."
-        : "When the user asks to land it, call changeset_commit.",
+        : `When the user asks to land it, call changeset_commit${args.onConflict === "keep-base" ? ' with onConflict: "keep-base"' : ""}.`,
     });
   });
 }

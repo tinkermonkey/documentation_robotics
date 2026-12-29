@@ -218,7 +218,8 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
       next:
         (plan.linksToBase.length > 0
           ? "Check partial.linksToBase against the code: each lands with the part, and one that isn't built yet goes in leaveStaged (preview again). "
-          : "") + "When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing and leaveStaged).",
+          : "") +
+        `When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing and leaveStaged)${args.onConflict === "keep-base" ? ' and onConflict: "keep-base"' : ""}.`,
     });
   } finally {
     await manager.discard(part.id!).catch((error) => console.error(`[mcp] could not discard the preview part '${part.name}': ${getErrorMessage(error)}`));

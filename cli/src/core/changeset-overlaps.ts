@@ -8,12 +8,12 @@
  * things a drift report cannot see before a landing: how two updates of one element merge, and a
  * link that ends on an element another changeset changes.
  *
- * It compares staged changes, asks the base only which elements and links it already holds
- * (`baseHolds`, #2338: an add of one is skipped at landing, so it is no reason to land first), and
+ * It compares staged changes, asks the base only which elements it already holds (`baseHolds`,
+ * #2338: an add of one is skipped at landing, so it is no reason to land first), and
  * decides nothing: nothing is merged. Where two changes cannot both land as they are it says so, and
  * lists what one combined change would carry (the agent writes it). A landing order is a suggestion
- * that satisfies the constraints it can see; of two adds of one element, the version with a source
- * reference is put first, since the later add is skipped.
+ * that satisfies the constraints it can see; where two changesets add or change the same field of one
+ * element and only one has a source reference for it, that one is preferred first: what lands first stands.
  */
 
 import type { Changeset, StagedChange } from "./changeset.js";
@@ -21,6 +21,7 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
 import { contentHash, overlapConsequence, type BaseIndex, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
+import { fieldsOf as recordFields, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
 
@@ -101,6 +102,11 @@ interface ElementTouch {
   after?: GraphElement;
   /** The element as the changeset's first change found it (absent for an add). */
   before?: GraphElement;
+  /** `before` and `after` as the changes record them, which is what landing merges. */
+  beforeRecord?: Record<string, unknown>;
+  afterRecord?: Record<string, unknown>;
+  /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
+  replaced?: boolean;
 }
 
 interface Footprint {
@@ -143,15 +149,28 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
     const known = elements.get(id);
     const record = (value: unknown) =>
       value && typeof value === "object" ? elementFromRecord(value as Record<string, unknown>, change.layerName, id) : undefined;
+    const afterRecord = change.after as Record<string, unknown> | undefined;
     if (change.type === "add") {
       // A delete then an add leaves an element the base had, replaced.
-      elements.set(id, known?.op === "delete" ? { op: "update", before: known.before, after: record(change.after) } : { op: "add", after: record(change.after) });
+      elements.set(
+        id,
+        known?.op === "delete"
+          ? { op: "update", before: known.before, after: record(change.after), beforeRecord: known.beforeRecord, afterRecord, replaced: true }
+          : { op: "add", after: record(change.after), afterRecord }
+      );
     } else if (change.type === "update") {
-      elements.set(id, { op: known?.op === "add" ? "add" : "update", before: known?.before ?? record(change.before), after: record(change.after) ?? known?.after });
+      elements.set(id, {
+        op: known?.op === "add" ? "add" : "update",
+        before: known?.before ?? record(change.before),
+        after: record(change.after) ?? known?.after,
+        beforeRecord: known?.beforeRecord ?? recordedBefore(change),
+        afterRecord: afterRecord ?? known?.afterRecord,
+        ...(known?.replaced ? { replaced: true } : {}),
+      });
     } else {
       // An element the changeset added and deletes again is nothing to land.
       if (known?.op === "add") elements.delete(id);
-      else elements.set(id, { op: "delete", before: known?.before ?? record(change.before) });
+      else elements.set(id, { op: "delete", before: known?.before ?? record(change.before), beforeRecord: known?.beforeRecord ?? recordedBefore(change) });
     }
   }
   return { changeset, elements, relationships };
@@ -175,6 +194,38 @@ function differing(a: Map<string, unknown>, b: Map<string, unknown>): string[] {
   return [...new Set([...a.keys(), ...b.keys()])].filter((field) => !same(a.get(field), b.get(field))).sort();
 }
 
+/** Two updates that each record the element they were staged on, which landing merges field by field. */
+type Recorded = ElementTouch & { beforeRecord: Record<string, unknown>; afterRecord: Record<string, unknown> };
+
+const isRecorded = (touch: ElementTouch): touch is Recorded => touch.op === "update" && !!touch.beforeRecord && !!touch.afterRecord;
+
+/**
+ * What two updates of one element change, and the fields landing the second would refuse, read with
+ * the landing's own merge (accepted gaps, references and the other fields a graph element leaves out
+ * included). The fields carry the names a refusal gives them.
+ */
+function mergeUpdates(a: Recorded, b: Recorded) {
+  const changed = (t: Recorded): string[] => mergeStagedUpdate(t.beforeRecord, t.afterRecord, t.beforeRecord).plan;
+  // The element as the first leaves it on what the second was staged on.
+  const landed = a.replaced ? a.afterRecord : mergeStagedUpdate(a.beforeRecord, a.afterRecord, b.beforeRecord).record;
+  return {
+    changedByA: changed(a),
+    changedByB: changed(b),
+    refused: mergeStagedUpdate(b.beforeRecord, b.afterRecord, landed).conflicts,
+    base: recordFields(a.beforeRecord),
+    fa: recordFields(a.afterRecord),
+    fb: recordFields(b.afterRecord),
+  };
+}
+
+/** Whether a change writes a source reference the element didn't have so: an add with one, or an update that sets one. */
+function setsSourceReference(touch: ElementTouch): boolean {
+  if (touch.op === "add") return hasSourceReference(touch.after);
+  if (!touch.afterRecord) return false;
+  const after = recordFields(touch.afterRecord).get("source_reference");
+  return after !== undefined && after !== null && !sameField(recordFields(touch.beforeRecord ?? {}).get("source_reference"), after);
+}
+
 /**
  * What each of two changesets changed of one element, field by field, compared with the element as
  * they found it: what landing merges, and the fields it refuses (both changed them differently).
@@ -184,15 +235,15 @@ function combine(
   a: ElementTouch,
   b: ElementTouch
 ): CombinedChange {
+  const merged = isRecorded(a) && isRecorded(b) ? mergeUpdates(a, b) : undefined;
   const baseElement = a.before ?? b.before;
-  const base = fieldsOf(baseElement);
-  const fa = fieldsOf(a.after);
-  const fb = fieldsOf(b.after);
-  const changedByA = baseElement ? differing(base, fa) : [...fa.keys()];
-  const changedByB = baseElement ? differing(base, fb) : [...fb.keys()];
+  const base = merged?.base ?? fieldsOf(baseElement);
+  const fa = merged?.fa ?? fieldsOf(a.after);
+  const fb = merged?.fb ?? fieldsOf(b.after);
+  const changedByA = merged?.changedByA ?? (baseElement ? differing(base, fa) : [...fa.keys()]);
+  const changedByB = merged?.changedByB ?? (baseElement ? differing(base, fb) : [...fb.keys()]);
   const both = changedByA.filter((f) => changedByB.includes(f));
-  const conflicts: FieldChange[] = both
-    .filter((f) => !same(fa.get(f), fb.get(f)))
+  const conflicts: FieldChange[] = (merged?.refused ?? both.filter((f) => !same(fa.get(f), fb.get(f))))
     .map((field) => ({ field, ...(base.has(field) ? { base: base.get(field) } : {}), values: { [name.a]: fa.get(field), [name.b]: fb.get(field) } }));
   const keeps: FieldChange[] = [
     ...changedByA.filter((f) => !changedByB.includes(f)).map((field) => ({ field, ...(base.has(field) ? { base: base.get(field) } : {}), values: { [name.a]: fa.get(field) } })),
@@ -215,6 +266,14 @@ function combine(
 /** Whether two elements' content is the same, as drift compares it. */
 function sameContent(a?: GraphElement, b?: GraphElement): boolean {
   return !!a && !!b && contentHash(a) === contentHash(b);
+}
+
+/** Whether two changes leave one element the same, what the content hash leaves out (accepted gaps) included. */
+function sameResult(a: ElementTouch, b: ElementTouch): boolean {
+  if (!sameContent(a.after, b.after)) return false;
+  if (!a.afterRecord || !b.afterRecord) return true;
+  const [fa, fb] = [recordFields(a.afterRecord), recordFields(b.afterRecord)];
+  return ["accepted_gaps", "references"].every((field) => sameField(fa.get(field), fb.get(field)));
 }
 
 interface RawOverlap {
@@ -245,14 +304,16 @@ interface RawOverlap {
   /** The changeset that must land last (a delete), when it is not an ordering of necessity. */
   last?: "a" | "b";
   combined?: CombinedChange;
-  /** Of two differing adds, the one whose version alone has a source reference: it should land first. */
+  /** Of two differing adds or updates, the one that alone writes a source reference: it should land first. */
   sourced?: "a" | "b";
   /** Each side's update records the element it was staged on, so landing it later merges field by field. */
   merges?: { a: boolean; b: boolean };
+  /** Each side deletes the element and adds it again, so landing it later replaces what the other landed. */
+  replaces?: { a: boolean; b: boolean };
 }
 
 /** What the base already has, as `captureBaseIndex` reads it. */
-export type BaseHolds = Pick<BaseIndex, "elements" | "relationships">;
+export type BaseHolds = Pick<BaseIndex, "elements">;
 
 const hasSourceReference = (element: GraphElement | undefined): boolean => (element?.sourceReference?.locations?.length ?? 0) > 0;
 
@@ -284,7 +345,7 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
       out.push({ ...base, kind: "delete-vs-change", last: ta.op === "delete" ? "a" : "b" });
     } else if (ta.op === "add" && tb.op === "add") {
       if (held(id)) out.push({ ...base, kind: "both-add-held" });
-      else if (sameContent(ta.after, tb.after)) out.push({ ...base, kind: "same-add" });
+      else if (sameResult(ta, tb)) out.push({ ...base, kind: "same-add" });
       else {
         const [sa, sb] = [hasSourceReference(ta.after), hasSourceReference(tb.after)];
         out.push({ ...base, kind: "both-full-change", combined: combine(names, ta, tb), ...(sa !== sb ? { sourced: sa ? "a" : "b" } : {}) });
@@ -292,10 +353,20 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
     } else if ((ta.op === "add" || tb.op === "add") && held(id)) {
       // The add is skipped wherever it lands: only the update touches the base's element.
       out.push({ ...base, kind: "add-held" });
-    } else if (sameContent(ta.after, tb.after)) {
+    } else if (sameResult(ta, tb)) {
       out.push({ ...base, kind: "same-add" });
     } else {
-      const raw: RawOverlap = { ...base, kind: "both-full-change", combined: combine(names, ta, tb), merges: { a: !!ta.before, b: !!tb.before } };
+      const combined = combine(names, ta, tb);
+      const raw: RawOverlap = {
+        ...base,
+        kind: "both-full-change",
+        combined,
+        merges: { a: !!ta.before, b: !!tb.before },
+        ...(ta.replaced || tb.replaced ? { replaces: { a: !!ta.replaced, b: !!tb.replaced } } : {}),
+      };
+      // Where the later of the two would be refused, what lands first stands: the as-built version.
+      const [sa, sb] = [setsSourceReference(ta), setsSourceReference(tb)];
+      if (combined.conflicts.length > 0 && sa !== sb && !raw.replaces) raw.sourced = sa ? "a" : "b";
       // An update of an element the other adds can only land after that add.
       if (ta.op === "add" && tb.op === "update") raw.before = "a";
       if (ta.op === "update" && tb.op === "add") raw.before = "b";
@@ -349,7 +420,7 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
 
 /**
  * Of each pair, which should land first so that fewer versions with a source reference are lost to a
- * skipped add: a preference, as `[first, then, why]`.
+ * skipped add or a refused update: a preference, as `[first, then, why]`.
  */
 function sourcedFirst(raws: RawOverlap[]): Array<[string, string, string]> {
   const pairs = new Map<string, { a: string; b: string; a_ids: string[]; b_ids: string[] }>();
@@ -365,7 +436,7 @@ function sourcedFirst(raws: RawOverlap[]): Array<[string, string, string]> {
     if (a_ids.length === b_ids.length) continue;
     const [first, then, ids] = a_ids.length > b_ids.length ? [a, b, a_ids] : [b, a, b_ids];
     const what = ids.length === 1 ? ids[0] : `${ids.length} elements (${ids[0]}, ...)`;
-    preferred.push([first, then, `both add ${what}, only '${first}' with a source reference, and the later add is skipped`]);
+    preferred.push([first, then, `only '${first}' sets a source reference for ${what}, and what lands first stands`]);
   }
   return preferred;
 }
@@ -408,7 +479,12 @@ function orderChangesets(
     from === to || (!seen.has(from) && !!seen.add(from) && constraints.some(([x, y]) => x === from && reaches(y, to, seen)));
   for (const [first, then, why] of sourcedFirst(raws)) {
     if (!reaches(then, first)) constraints.push([first, then, why]);
-    else if (!reaches(first, then)) notes.push(`'${first}' would go before '${then}' (${why}), but '${then}' has to land first.`);
+    else if (!reaches(first, then)) {
+      notes.push(
+        `'${first}' would go before '${then}' (${why}), but the order already puts '${then}' first ` +
+          "(a dependency, an added element, a delete, or another such preference)."
+      );
+    }
   }
   while (remaining.length > 0) {
     const ready = remaining.find((n) => !constraints.some(([first, then]) => then === n && remaining.includes(first)));
@@ -484,6 +560,14 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
           resolve: raw.sourced ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
         };
       }
+      if (raw.replaces?.[later]) {
+        return {
+          reason: "changed-in-base",
+          severity: "conflict",
+          consequence: `${prefix}'${names.later}' deletes this element and adds it again, so it lands whole and replaces what '${names.earlier}' landed, silently.`,
+          resolve: `Land '${names.later}' first, or stage one change that carries both (see combined), and unstage the element from the other.`,
+        };
+      }
       if (!raw.merges?.[later]) {
         return {
           reason: "changed-in-base",
@@ -505,7 +589,9 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
         reason: "changed-in-base",
         severity: "conflict",
         consequence: `${prefix}Both change ${fields.join(", ")} to different values: landing '${names.later}' is refused, unless it keeps the base's (onConflict: "keep-base"), which leaves '${names.earlier}''s and lands the rest of '${names.later}'.`,
-        resolve: `If '${names.later}' is a plan and '${names.earlier}' was built from it, land it with onConflict: "keep-base". Otherwise stage one update with the values that should stand (see combined), and unstage the element from the other.`,
+        resolve:
+          (raw.sourced && raw.sourced !== earlier ? `'${names.later}' is the one with the source reference: land it first. ` : "") +
+          `If '${names.later}' is a plan and '${names.earlier}' was built from it, land it with onConflict: "keep-base". Otherwise stage one update with the values that should stand (see combined), and unstage the element from the other.`,
       };
     }
     case "delete-vs-change": {
@@ -735,7 +821,7 @@ export function computeChangesetOverlaps(changesets: Changeset[], options: Overl
     suggestedOrder: order,
     orderNotes: notes,
     notChecked: [
-      "The staged changes are compared with each other; of the base, only which elements and links it already holds is read. What each changeset would do to the base is the drift report's (changeset_brief with sections: [\"drift\"]).",
+      "The staged changes are compared with each other; of the base, only which elements it already holds is read. What each changeset would do to the base is the drift report's (changeset_brief with sections: [\"drift\"]).",
       "Elements are matched by id: two changesets that stage the same thing under different names are not seen as overlapping.",
     ],
   };
