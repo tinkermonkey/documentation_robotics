@@ -359,7 +359,7 @@ describe("the shared argument vocabulary (#2171)", () => {
   it("answers changeset_update sent an element's fields with the calls that change a staged element (#2297)", () => {
     const message = refusal("changeset_update", { id: "api.operation.export", description: "d" });
     expect(message).toContain("changeset_update edits the changeset itself");
-    expect(message).toContain("changeset_activate the changeset, then model_update the element");
+    expect(message).toContain("model_update the element with this changeset");
   });
 });
 

@@ -520,6 +520,21 @@ motivation.requirement.a-staged-edit-reads-back-as-written:
     created_at: 2026-12-28T17:34:09.122Z
     updated_at: 2026-12-28T17:34:09.122Z
     version: 1
+motivation.requirement.a-write-can-name-its-changeset:
+  id: 3dcf797f-f262-48af-8c7f-8d61fadfdaa5
+  path: motivation.requirement.a-write-can-name-its-changeset
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A write can name its changeset
+  description: A tool that stages into a changeset takes the changeset by id or name, stages there, and leaves the active changeset as it was, also when the call fails. It validates against, and answers from, the model as the named changeset leaves it, and the answer names that changeset. A name that no changeset or more than one has, and a changeset that is not staged, is refused with the choices or what to do instead; nothing is created (#2249).
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-28T22:12:52.478Z
+    updated_at: 2026-12-28T22:12:52.478Z
+    version: 1
 motivation.requirement.a-write-never-picks-between-disagreeing-folders:
   id: 39079379-6c61-4f18-a2e1-b590a480964f
   path: motivation.requirement.a-write-never-picks-between-disagreeing-folders

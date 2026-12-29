@@ -34,7 +34,8 @@ import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { canonicalRoots } from "./codebase-shared.js";
 import { modelAddHandler, prepareElement } from "./model-add.js";
 import { relationshipAddHandler, previewChangeset } from "./relationship-tools.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, writeChangesetSchema } from "./changeset-shared.js";
+import { jsonResult, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 /** Entries per list by default. A page size, never a cut-off: `page.totals` has the true lengths. */
 export const TESTS_PAGE_SIZE = 25;
@@ -69,6 +70,7 @@ const inputSchema = {
   acceptLinks: z.array(acceptLinkItem).optional().describe("Accept suggested tests links (sketch tests element) as your own decision, by keys, target, files or all: true."),
   limit: limitArgument(`The most entries of each list to return (default ${TESTS_PAGE_SIZE}; any size is accepted). A page size, not a cut-off: page.totals are the true lengths.`),
   offset: z.number().int().min(0).optional().describe("Skip this many of each list: repeat the call with the same arguments and page.nextOffset."),
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -103,6 +105,8 @@ interface Plan {
   stats: ReturnType<typeof suggestTests>["stats"];
   notRead: { sketches: number; files: number; unreadable: number };
   coverageModel?: string;
+  /** The changeset the call named, for the answer to say. */
+  named: { changeset?: string };
 }
 
 interface ClusterTarget {
@@ -114,10 +118,10 @@ interface ClusterTarget {
 }
 
 async function plan(args: CodebaseTestsArgs): Promise<Plan & { codebaseRoot: string; rootPath: string | undefined }> {
-  const model = await loadModel(args.rootPath);
+  const model = await loadModelFor(args);
   const { codebaseRoot } = await canonicalRoots(model);
   const manager = new StagingAreaManager(model.rootPath, model);
-  const active = await manager.getActive();
+  const active = args.changeset === undefined ? await manager.getActive() : await manager.getWriteTarget();
   const graph = await ChangesetGraph.build(model, active ?? (previewChangeset() as Changeset));
   const live = [...graph.elements.values()].filter((e) => e.status !== "deleted");
 
@@ -224,6 +228,7 @@ async function plan(args: CodebaseTestsArgs): Promise<Plan & { codebaseRoot: str
     ...(models.length === 1 ? { coverageModel: models[0] } : {}),
     codebaseRoot,
     rootPath: args.rootPath,
+    named: args.changeset !== undefined && active ? { changeset: active.name } : {},
   };
 }
 
@@ -327,22 +332,22 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
         }
         if (!clusters.length) staged.clusters = { matched: 0, note: "No cluster matched the items." };
         else {
-          const result = await modelAddHandler({ elements: [...elements.values()], relationships: [...relationships.values()], rootPath: args.rootPath });
+          const result = await modelAddHandler({ elements: [...elements.values()], relationships: [...relationships.values()], changeset: args.changeset, rootPath: args.rootPath });
           staged.clusters = { accepted: clusters.length, coverageTargetsAdded: elements.size, relationshipsStaged: relationships.size, sketchesLeftWhereTheyAre: skipped, result: parsed(result) };
-          if (result.isError) return jsonResult({ isError: true, ...staged }, { compact: true });
+          if (result.isError) return jsonResult({ isError: true, ...p.named, ...staged }, { compact: true });
         }
       }
       if (args.acceptLinks?.length) {
         const links = selectLinks(args.acceptLinks, p.links);
         if (!links.length) staged.links = { matched: 0, note: "No suggested link matched the items." };
         else {
-          const result = await relationshipAddHandler({ relationships: links.map((l) => ({ source: l.sketch, predicate: "tests", target: l.target })), rootPath: args.rootPath });
+          const result = await relationshipAddHandler({ relationships: links.map((l) => ({ source: l.sketch, predicate: "tests", target: l.target })), changeset: args.changeset, rootPath: args.rootPath });
           staged.links = { accepted: links.length, result: parsed(result) };
-          if (result.isError) return jsonResult({ isError: true, ...staged }, { compact: true });
+          if (result.isError) return jsonResult({ isError: true, ...p.named, ...staged }, { compact: true });
         }
       }
       return jsonResult(
-        { ...staged, next: "Call codebase_tests again for what is left; changeset_brief shows the testing layer as the plan now leaves it. Nothing else was staged.", evidence: EVIDENCE },
+        { ...p.named, ...staged, next: "Call codebase_tests again for what is left; changeset_brief shows the testing layer as the plan now leaves it. Nothing else was staged.", evidence: EVIDENCE },
         { compact: true }
       );
     }
@@ -356,6 +361,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
       const members = paged.list("members", c.members);
       return jsonResult(
         {
+          ...p.named,
           cluster: clusterView(c, members),
           accepts: {
             elementAdded: c.target.exists ? undefined : { id: c.target.id, type: "testing.testcoveragetarget", targetType: c.target.targetType },
@@ -378,6 +384,7 @@ export async function codebaseTestsHandler(args: CodebaseTestsArgs): Promise<Cal
     const sketchesInClusters = p.clusters.reduce((n, c) => n + c.members.length, 0);
     return jsonResult(
       {
+        ...p.named,
         sketches: p.stats.sketches,
         summary: {
           clusters: p.clusters.length,

@@ -42,6 +42,7 @@ import {
   type RelationshipDeleteArgs
 } from "./relationship-tools.js";
 import { recordUpdates, type NotTaken } from "../../core/record-updates.js";
+import { callsInto, closedPlanNote } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { withSequenceNumbers } from "../../core/changeset.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -329,19 +330,19 @@ export async function changesetAdoptUnplannedHandler(
     const takeDelete = (id: string): NotTaken => ({
       what: id,
       why: "the build deleted it, and deletes is not set: check it is gone from the code (its links go with it)",
-      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.name, against, deletes: true, ids: [id], confirm: true } }]
+      calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.id, against, deletes: true, ids: [id], confirm: true } }]
     });
     const notTaken: NotTaken[] = [
-      ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls })),
+      ...recorded.notTaken.filter((n) => picks(args, n, n.file)).map(({ what, why, calls }) => ({ what, why, calls: callsInto(planned, calls) })),
       ...selection.collisions.map(({ item, add }) => ({
         what: item.id,
         why: "its name derives the same id as another element taken: send it under a name of its own",
-        calls: [{ tool: "model_add", arguments: add.arguments }]
+        calls: callsInto(planned, [{ tool: "model_add", arguments: add.arguments }])
       })),
       ...selection.keptRelationshipDeletes.map((link) => ({
         what: `${link.source} --${link.predicate}--> ${link.target}`,
         why: "the build removed the link, and deletes is not set",
-        calls: [{ tool: "relationship_delete", arguments: { ...link } }]
+        calls: callsInto(planned, [{ tool: "relationship_delete", arguments: { ...link } }])
       })),
       ...selection.keptDeletes.map(takeDelete)
     ];
@@ -429,9 +430,9 @@ export async function changesetAdoptUnplannedHandler(
       selection.relationships.length +
       selection.relationshipDeletes.length +
       selection.deletes.length;
-    // Their calls write to the active changeset, which is not the plan until it is activated.
+    const closed = planned.status !== "staged";
     const notTakenNext = notTaken.length
-      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it; those write to the active changeset, so activate "${planned.name}" first.`
+      ? ` notTaken lists ${notTaken.length} more, each with the calls that take it${closed ? "" : ` into "${planned.name}"`}.`
       : "";
     if (!args.confirm || total === 0) {
       return jsonResult(
@@ -443,8 +444,11 @@ export async function changesetAdoptUnplannedHandler(
               ? notTaken.length
                 ? "Nothing to take by this call."
                 : "Nothing to take: the plan has everything the build added and changed that these filters pick (or there are no unplanned items). Check files, types, layers and ids."
-              : `Preview only: nothing is staged. Read the code behind these, then send the same call with confirm: true to stage them into "${planned.name}" (it becomes the active changeset). Narrow with files, types, layers or ids first if some don't belong. Deletes of elements and links need deletes: true.`) +
-            notTakenNext
+              : closed
+                ? "Preview only: nothing is staged. Read the code behind these."
+                : `Preview only: nothing is staged. Read the code behind these, then send the same call with confirm: true to stage them into "${planned.name}" (it becomes the active changeset). Narrow with files, types, layers or ids first if some don't belong. Deletes of elements and links need deletes: true.`) +
+            notTakenNext +
+            (closed && (total > 0 || notTaken.length > 0) ? ` ${closedPlanNote(planned)}` : "")
         },
         { compact: true }
       );
@@ -452,8 +456,8 @@ export async function changesetAdoptUnplannedHandler(
 
     const model = await reloadModel(args.rootPath);
     const manager = new StagingAreaManager(model.rootPath, model);
-    const previousActive = (await manager.getActive())?.name;
-    if (previousActive !== planned.name) {
+    const previousActive = await manager.getActive();
+    if (previousActive?.id !== planned.id) {
       await manager.setActive(planned.id);
       await reloadModel(args.rootPath);
     }
@@ -538,8 +542,9 @@ export async function changesetAdoptUnplannedHandler(
         ...summary,
         staged: true,
         activeChangeset: planned.name,
-        ...(previousActive && previousActive !== planned.name
-          ? { previousActive }
+        ...(previousActive && previousActive.id !== planned.id
+          ? // The id when the name would find the plan instead.
+            { previousActive: previousActive.name === planned.name ? previousActive.id : previousActive.name }
           : {}),
         results,
         next: `Staged into "${planned.name}", now the active changeset.${notTaken.length ? ` notTaken lists ${notTaken.length} this call did not take, each with the calls that do.` : ""} Run changeset_verify again to see what is still unplanned, and changeset_adopt_source_references for the references. The as-built changeset is the record: never land it.`

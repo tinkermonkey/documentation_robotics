@@ -1208,6 +1208,60 @@ testing.testcasesketch.a-card-with-no-visibility-is-addressed-as-none-2182-decid
     created_at: 2026-12-14T22:37:29.791Z
     updated_at: 2026-12-14T22:37:29.791Z
     version: 1
+testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c:
+  id: 702947ce-435b-4d61-8b67-9e1bfcb03fa2
+  path: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset a write can't go to > refuses a landed, recorded or discarded changeset, saying what to do instead
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a changeset a write can't go to > refuses a landed, recorded or discarded changeset, saying what to do instead
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
+testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-name-more-than-one-changeset-has-with-their-ids:
+  id: dd98b1a6-5ad3-4a04-8405-2f655905a626
+  path: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-name-more-than-one-changeset-has-with-their-ids
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset a write can't go to > refuses a name more than one changeset has, with their ids
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a changeset a write can't go to > refuses a name more than one changeset has, with their ids
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
+testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices:
+  id: dc4a4bb5-6828-429f-b7ce-f518e1f6c41a
+  path: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset a write can't go to > refuses an unknown or empty name with the staged choices
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a changeset a write can't go to > refuses an unknown or empty name with the staged choices
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
 testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list:
   id: e0f2dce7-59e9-42f7-b9f9-2b1a27d22bfa
   path: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-names-the-file-that-failed-in-load-and-in-changeset-list
@@ -6054,6 +6108,294 @@ testing.testcasesketch.a-write-refused-on-a-process-whose-installed-cli-changed-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca:
+  id: 2e0fb8dc-4f65-4b5f-a332-b97c48818a6c
+  path: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > changeset_adopt_unplanned writes to the plan named by id, not to an active one of the same name
+  metadata:
+    created_at: 2026-12-28T23:28:25.242Z
+    updated_at: 2026-12-28T23:28:25.242Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f:
+  id: 5f0371d9-dfe9-432a-be4e-31021f645be7
+  path: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > changeset_adopt_unplanned's calls for an accepted gap write to the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > changeset_adopt_unplanned's calls for an accepted gap write to the plan
+  metadata:
+    created_at: 2026-12-28T23:12:41.797Z
+    updated_at: 2026-12-28T23:12:41.797Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about:
+  id: b9c0eefd-b147-4400-853e-89130fbbd088
+  path: testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > changeset_brief's call to reopen a gap names the plan it is about
+  metadata:
+    created_at: 2026-12-28T23:28:25.242Z
+    updated_at: 2026-12-28T23:28:25.242Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time:
+  id: 92d044a1-663a-4bde-bb03-9773af0eea72
+  path: testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > does not mix calls to different changesets made at the same time
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > does not mix calls to different changesets made at the same time
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-only-mode-with-none-active:
+  id: 6be689df-3266-43fe-b1b4-8bf061ea3483
+  path: testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-only-mode-with-none-active
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > is allowed in changeset-only mode with none active
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > is allowed in changeset-only mode with none active
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway:
+  id: a342972d-8484-4efd-994d-b6e177eee2dd
+  path: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > leaves the active changeset as it was when the call fails partway
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > leaves the active changeset as it was when the call fails partway
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef:
+  id: 07fa1157-1625-4d77-bf85-473608190ed8
+  path: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > names the changeset also when nothing was staged, and says how to go on with it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > names the changeset also when nothing was staged, and says how to go on with it
+  metadata:
+    created_at: 2026-12-28T23:12:41.797Z
+    updated_at: 2026-12-28T23:12:41.797Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused:
+  id: dd3f3933-fb69-48a0-bae4-9d474cba1d31
+  path: testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > names the plan that holds an element when model_add is refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > names the plan that holds an element when model_add is refused
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model:
+  id: 4eda6810-2668-45cc-b2fe-3166074e7292
+  path: testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > needs no active changeset, and writes nothing to the base model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > needs no active changeset, and writes nothing to the base model
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset:
+  id: 807a7b47-439e-49d1-9ebe-2ff0e5114092
+  path: testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > places a workflow step in the named changeset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > places a workflow step in the named changeset
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element:
+  id: f062af87-4d14-4aef-9222-fb8364837b72
+  path: testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > reads a long id in a batch file as the named changeset's element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > reads a long id in a batch file as the named changeset's element
+  metadata:
+    created_at: 2026-12-28T23:12:41.797Z
+    updated_at: 2026-12-28T23:12:41.797Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd:
+  id: 78e0d974-fadf-4a15-83b7-d98173136c25
+  path: testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a write that names its changeset > reads the model as the named changeset leaves it: its own elements link, the active plan's don't"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: "a write that names its changeset > reads the model as the named changeset leaves it: its own elements link, the active plan's don't"
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7:
+  id: 4e662792-36d5-4807-869d-eb094c293376
+  path: testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > sees what the named changeset depends on, and the active plan sees a write to one it depends on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > sees what the named changeset depends on, and the active plan sees a write to one it depends on
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32:
+  id: d58cc5d4-9940-49c8-abd2-4be98c8cd33a
+  path: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > stages into the named changeset with every tool, says so, and leaves the active one as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > stages into the named changeset with every tool, says so, and leaves the active one as it was
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-takes-the-id-as-well-as-the-name:
+  id: 1be4d570-5d2c-42bd-8156-ebf038185bc8
+  path: testing.testcasesketch.a-write-that-names-its-changeset-takes-the-id-as-well-as-the-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > takes the id as well as the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > takes the id as well as the name
+  metadata:
+    created_at: 2026-12-28T22:47:30.505Z
+    updated_at: 2026-12-28T22:47:30.505Z
+    version: 1
+testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6:
+  id: 1b8c0ded-a7e7-45e2-b18a-a6907be52a7e
+  path: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/named-changeset-writes.test.ts
+        symbol: a write that names its changeset > verify's ready calls write to the plan whichever changeset is active, and name it only while it is staged
+  metadata:
+    created_at: 2026-12-28T23:12:41.797Z
+    updated_at: 2026-12-28T23:12:41.797Z
     version: 1
 testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-does-not-link-27e94183:
   id: a0ed406a-535c-4684-b017-ac31d1204cb7
@@ -30215,6 +30557,24 @@ testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-
   metadata:
     created_at: 2026-12-03T19:47:16.558Z
     updated_at: 2026-12-03T19:47:16.558Z
+    version: 1
+testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249:
+  id: d68c45b1-6d4d-4a8b-ac70-974cf75d0a99
+  path: testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_tests > reads from and accepts into the changeset it names, leaving the active one alone (#2249)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: codebase_tests > reads from and accepts into the changeset it names, leaving the active one alone (#2249)
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
     version: 1
 testing.testcasesketch.codebase-tests-refuses-an-accept-item-that-names-nothing:
   id: 01960aa1-de81-49d2-8a95-3fd7558f357a
