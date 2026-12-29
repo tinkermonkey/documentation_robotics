@@ -103,7 +103,7 @@ export interface LinkReader {
 const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** A module a bundler reads as a file, which holds no code. */
 const ASSET = /\.(css|s[ac]ss|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|mp[34]|json|ya?ml|md|txt|html|graphql|gql|wasm)(\?.*)?$/i;
-/** The methods that put a value in a map, a set or a list. */
+/** The methods that put a value in a map, a set or a list. A function may be kept by any method. */
 const PUTS = /^(set|add|push|unshift)$/;
 /** How far into a type's unions and type arguments the shape is looked for: `Promise<Array<Shape | null>>`. */
 const TYPE_DEPTH = 4;
@@ -278,10 +278,14 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         const put = (into: TS.Expression, values: readonly TS.Expression[]) => {
           const held = ts.isElementAccessExpression(into) ? into.expression : into;
           const symbol = symbolAt(checker, ts.isPropertyAccessExpression(held) ? held.name : held);
-          if (symbol && values.length) found.set(symbol, [...(found.get(symbol) ?? []), ...values]);
+          if (values.length && symbol?.declarations?.some((d) => isProject(d.getSourceFile()))) found.set(symbol, [...(found.get(symbol) ?? []), ...values]);
         };
         if (ts.isBinaryExpression(node) && ASSIGNS.has(node.operatorToken.kind)) put(node.left, [node.right]);
-        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && PUTS.test(node.expression.name.text)) put(node.expression.expression, node.arguments);
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+          // Any method may keep a function it is given (`bus.on("saved", save)`); a value is kept by one that says so.
+          const keeps = PUTS.test(node.expression.name.text);
+          put(node.expression.expression, node.arguments.filter((a) => keeps || checker.getTypeAtLocation(a).getCallSignatures().length));
+        }
         ts.forEachChild(node, visit);
       };
       visit(file);
@@ -485,7 +489,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     /** A value given a type where it stands (`JSON.parse(t) as Config`), or a list that starts empty and takes its type from what is put in it. */
     const isTypedByPlace = (node: TS.Expression): boolean => {
       const place = checker.getContextualType(node);
-      if (place && !(place.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter))) return true;
+      if (place && !(place.flags & (ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter)) && !holdsUntyped(place) && !holds(place, 0, true)) return true;
       const declared = ts.isIdentifier(node) ? checker.getSymbolAtLocation(node)?.valueDeclaration : node.parent;
       return !!declared && ts.isVariableDeclaration(declared) && !declared.type && !!declared.initializer && ts.isArrayLiteralExpression(declared.initializer) && !declared.initializer.elements.length;
     };
