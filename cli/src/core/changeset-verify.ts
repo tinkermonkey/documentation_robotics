@@ -32,6 +32,7 @@
 
 import { readDecisionsText } from "./extraction-decisions.js";
 import { readExtractionSummary } from "./extraction-summary.js";
+import { plannedRenames, type PlannedRename } from "./planned-renames.js";
 import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, sharedSourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
@@ -122,6 +123,8 @@ export interface VerifyElement {
   description?: string;
   attributes: Record<string, unknown>;
   sourceReference?: SourceReference;
+  /** When the element was created, from its record: a rename carries it over (#2742). */
+  createdAt?: string;
 }
 
 export interface VerifyRelationship {
@@ -426,6 +429,11 @@ export interface CategoryCounts {
   deletionsNotDone: number;
   /** Planned changes extraction can't see; counted in no other category. */
   unverifiable: number;
+  /**
+   * Planned changes read as part of a rename (#2742), counted in none of the other categories: for elements the old
+   * ids' deletes, for relationships the delete and the add of each link moved (one of the two where the link is compared as well).
+   */
+  renamed?: number;
   /** Relationships only: planned `tests` links to check (#1413), counted in none of the other categories. */
   testsToCheck?: number;
   /** Planned changes extraction only suggested and the agent hasn't decided (#1492): for the agent to check, counted in none of the other categories. */
@@ -462,13 +470,18 @@ function moveUncomparedLinks(report: VerifyReport, plan: Plan): void {
   report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
   for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
   report.noBuiltRelationships = uncompared.length;
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
 
+/** The planned link changes the report's renames stand for. */
+const renamedLinkCount = (renames: VerifyReport["renames"]) => (renames ?? []).flatMap((r) => r.links).reduce((n, link) => n + (link.compared ? 1 : 2), 0);
+
 /** The relationship counts of a report: the categories, and each list of links left for the agent to check. */
-function relationshipCounts(planned: number, r: VerifyReport["relationships"]): CategoryCounts {
+function relationshipCounts(planned: number, { relationships: r, renames }: Pick<VerifyReport, "relationships" | "renames">): CategoryCounts {
+  const renamed = renamedLinkCount(renames);
   return {
     ...countCategories(planned, r),
+    ...(renamed ? { renamed } : {}),
     ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
     ...(r.suggestedToCheck?.length ? { suggestedToCheck: r.suggestedToCheck.length } : {}),
     ...(r.callPathsToCheck?.length ? { callPathsToCheck: r.callPathsToCheck.length } : {}),
@@ -857,6 +870,8 @@ export interface VerifyReport {
     /** Planned deletes of links the built side still has: for the agent to check, not "not done" (#2400). Absent when none. */
     deletionsToCheck?: RelationshipDeletionToCheck[];
   };
+  /** The plan's renames of an element's id, each with the links it moved (#2742): see RENAMES_NOTE. Absent when none. */
+  renames?: PlannedRename[];
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
   /**
@@ -1035,6 +1050,7 @@ export const VERIFY_SECTIONS = [
   "divergent",
   "probable",
   "matched",
+  "renames",
   "unverifiable",
   "testsToCheck",
   "suggestedToCheck",
@@ -1163,6 +1179,11 @@ export interface VerifyHeader {
   wholePlan?: VerifyReport["wholePlan"];
 }
 
+/** What an entry of renames stands for (#2742). */
+export const RENAMES_NOTE =
+  "renames lists the plan's renames of an element's id. Each stages a delete, an add and, for each link, one of both: they are read as one change, and counted as renamed. " +
+  "Extraction renames nothing, so the as-built side may still have the old id: that is not a deletion left undone. The new id is listed with the other planned elements, and links the plan adds or drops beside the rename are checked as usual.";
+
 /** What checking a planned `tests` link means (#1413). */
 export const TESTS_LINKS_TO_CHECK_NOTE =
   "testsToCheck lists planned tests links the build doesn't show: not missing, and not accepted away. Check each in the code: " +
@@ -1211,6 +1232,9 @@ export interface CompactVerifyReport extends VerifyHeader {
   divergent: string[];
   /** Probable matches to confirm in the code, `planned → built: reason` (divergent ones are under divergent). */
   probable: string[];
+  /** `old id → new id (n links moved)` per planned rename (renamesNote says how it is read). Absent when none. */
+  renames?: string[];
+  renamesNote?: string;
   /** Planned deletions that still exist: the element's id, or the relationship. */
   deletionsNotDone?: string[];
   /** Planned changes extraction can't see, one line per reason (no plan edit needed). */
@@ -1272,6 +1296,8 @@ export interface VerifySectionsReport extends VerifyHeader {
   divergent?: Pair<DivergentElement, DivergentRelationship>;
   probable?: Pair<ElementMatch | DivergentElement, RelationshipMatch | DivergentRelationship>;
   matched?: Pair<ElementMatch, RelationshipMatch>;
+  /** The plan's renames, each with the links it moved (see RENAMES_NOTE). */
+  renames?: { note: string; renames: PlannedRename[] };
   unverifiable?: Pair<UnverifiableElement, UnverifiableRelationship>;
   /** Planned tests links to check (see TESTS_LINKS_TO_CHECK_NOTE). */
   testsToCheck?: { note: string; relationships: MissingRelationship[] };
@@ -1463,6 +1489,16 @@ export function filterKeeper(filter: VerifyFilter | undefined) {
   return { keep, keepRel, narrows: !!(ids || layers) };
 }
 
+/** The filter with both ids of each rename it names one of: they are one element. */
+function withRenamedIds(filter: VerifyFilter, renames: VerifyReport["renames"]): VerifyFilter {
+  const both = (ids: string[]) => [...new Set([...ids, ...(renames ?? []).flatMap((r) => (ids.includes(r.from) || ids.includes(r.to) ? [r.from, r.to] : []))])];
+  return {
+    ...filter,
+    ...(filter.ids ? { ids: both(filter.ids) } : {}),
+    ...(filter.milestone ? { milestone: { ...filter.milestone, elements: both(filter.milestone.elements) } } : {}),
+  };
+}
+
 /**
  * The report narrowed to the items `filter` keeps (#1346). The summary is computed over those items,
  * never the whole plan's: a slice of a big plan reads as complete when its own elements are. The
@@ -1470,7 +1506,7 @@ export function filterKeeper(filter: VerifyFilter | undefined) {
  * `subset` says what the numbers cover. A report the filter doesn't narrow is returned as it is.
  */
 export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: VerifyFilter | undefined): R {
-  const { keep, keepRel, narrows } = filterKeeper(filter);
+  const { keep, keepRel, narrows } = filterKeeper(filter && withRenamedIds(filter, report.renames));
   if (!narrows || !filter || report.subset) return report;
   const e = report.elements;
   const r = report.relationships;
@@ -1495,14 +1531,17 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     ...(r.callPathsToCheck ? { callPathsToCheck: r.callPathsToCheck.filter((m) => keepRel(m.planned)) } : {}),
     ...(r.deletionsToCheck ? { deletionsToCheck: r.deletionsToCheck.filter((m) => keepRel(m.planned)) } : {}),
   };
-  // Every planned change is in exactly one of these lists.
+  // The links a rename moved go with it.
+  const renames = report.renames?.filter((n) => keep(n.from, n.to)) ?? [];
+  // Every planned change is in exactly one of these lists, or in a rename.
   const plannedIn = (s: { matched: unknown[]; divergent: unknown[]; missing: unknown[]; unverifiable: unknown[]; deletionsNotDone: unknown[] }) =>
     s.matched.length + s.divergent.length + s.missing.length + s.unverifiable.length + s.deletionsNotDone.length;
   // Planned changes the agent is left to check are in none of them (tests links, suggested links and deletions).
   const planned = {
-    elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0),
+    elements: plannedIn(elements) + (elements.deletionsToCheck?.length ?? 0) + renames.length,
     relationships:
       plannedIn(relationships) +
+      renamedLinkCount(renames) +
       (relationships.testsToCheck?.length ?? 0) +
       (relationships.suggestedToCheck?.length ?? 0) +
       (relationships.callPathsToCheck?.length ?? 0) +
@@ -1511,9 +1550,10 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
   const summary = {
     elements: {
       ...countCategories(planned.elements, elements),
+      ...(renames.length ? { renamed: renames.length } : {}),
       ...(elements.deletionsToCheck?.length ? { suggestedToCheck: elements.deletionsToCheck.length } : {}),
     },
-    relationships: relationshipCounts(planned.relationships, relationships),
+    relationships: relationshipCounts(planned.relationships, { relationships, renames }),
   };
   const registered = elements.unverifiable.filter((u) => u.registeredByName).length;
   if (registered > 0) summary.elements.missingUnlessRegisteredByName = registered;
@@ -1562,6 +1602,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
     summary,
     elements,
     relationships,
+    renames: renames.length ? renames : undefined,
     subset: {
       filter: shownFilter(filter),
       planned,
@@ -1752,6 +1793,17 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
     probable: cappedList(probable, "probable", counts, pager),
+    ...(report.renames?.length
+      ? {
+          renames: cappedList(
+            report.renames.map((n) => `${n.from} → ${n.to} (${n.links.length} ${plural(n.links.length, "link", "links")} moved)`),
+            "renames",
+            counts,
+            pager
+          ),
+          renamesNote: RENAMES_NOTE,
+        }
+      : {}),
     ...(deletionsNotDone.length > 0 ? { deletionsNotDone: cappedList(deletionsNotDone, "deletionsNotDone", counts, pager) } : {}),
     unverifiable: cappedList(unverifiable, "unverifiable", counts, pager),
     ...(report.relationships.testsToCheck?.length
@@ -1867,7 +1919,7 @@ export function verifySections(
     elements: pager.list(`${section}.elements`, lists.elements),
     relationships: pager.list(`${section}.relationships`, lists.relationships),
   });
-  const { keep, keepRel } = filterKeeper(filter);
+  const { keep, keepRel } = filterKeeper(filter && withRenamedIds(filter, whole.renames));
   const pick = <E, R>(elements: E[], relationships: R[], elementIds: (e: E) => string[], rels: (r: R) => VerifyRelationship[]) => ({
     elements: elements.filter((e) => keep(...elementIds(e))),
     relationships: relationships.filter((r) => keepRel(...rels(r))),
@@ -1907,6 +1959,9 @@ export function verifySections(
         break;
       case "matched":
         out.matched = paged("matched", pick(e.matched, r.matched, matchIds, relMatch));
+        break;
+      case "renames":
+        out.renames = { note: RENAMES_NOTE, renames: pager.list("renames", report.renames ?? []) };
         break;
       case "unverifiable":
         out.unverifiable = paged("unverifiable", pick(e.unverifiable, r.unverifiable, (u) => [u.planned], (u) => [u.planned]));
@@ -2121,7 +2176,7 @@ export function planFromChangeset(
       if (change.type === "add" && previous?.op !== "delete") {
         elements.set(id, { ...record, op: "add" });
       } else if (previous?.op === "add") {
-        elements.set(id, { ...record, op: "add" });
+        elements.set(id, { ...(previous.createdAt ? { createdAt: previous.createdAt } : {}), ...record, op: "add" });
       } else {
         const before =
           previous?.before ??
@@ -2501,6 +2556,50 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const deletions = plan.elements.filter((e) => e.op === "delete");
   const plannedElementById = new Map(plan.elements.map((e) => [e.id, e]));
 
+  // A rename is one change (#2742): its delete and the links it moved are folded into it, and only the new id is looked for.
+  const { renames, unpaired } = plannedRenames(plan);
+  const renamedFrom = new Map(renames.map((r) => [r.to, r.from]));
+  const beforeRename = (r: VerifyRelationship): VerifyRelationship => ({
+    source: renamedFrom.get(r.source) ?? r.source,
+    predicate: r.predicate,
+    target: renamedFrom.get(r.target) ?? r.target,
+  });
+  // A link the build itself deleted is not one the rename kept: both its changes are checked as usual.
+  const builtDeleted = new Set((built.changedRelationships ?? []).filter((r) => r.change === "deleted").map(relKey));
+  for (const rename of renames) rename.links = rename.links.filter((link) => !builtDeleted.has(relKey(beforeRename(link))));
+  if (renames.length > 0) report.renames = renames;
+  const foldedElements = new Set(renamedFrom.values());
+  const foldedLinks = new Set(renames.flatMap((r) => r.links).flatMap((link) => [`delete ${relKey(beforeRename(link))}`, ...(link.compared ? [] : [`add ${relKey(link)}`])]));
+  if (unpaired.length > 0) {
+    notes.push(
+      `${unpaired.length} planned delete(s) may be renames (${firstIds(unpaired.map((u) => u.from))}): each shares its created date with an element the plan adds, but nothing says which, ` +
+        "so they are checked as deletes and adds. If one is a rename, its old id still in the build is not a deletion left undone."
+    );
+  }
+  /** The id the build still has a renamed element under, when it doesn't have the new one: its links are compared there. */
+  const underOldId = (id: string): string | undefined => {
+    const old = renamedFrom.get(id);
+    return old !== undefined && !builtById.has(id) && builtById.has(old) ? old : undefined;
+  };
+  /** A renamed element the build has under its old id, for the same code: extraction renames nothing, so that is no evidence against the plan. */
+  const markRenamed = (planned: PlannedElementChange): boolean => {
+    const old = underOldId(planned.id);
+    if (old === undefined) return false;
+    const files = sourceFiles(planned);
+    if (files.length > 0 && sharedSourceFiles(planned, builtById.get(old)!).length === 0) return false;
+    report.elements.unverifiable.push({
+      planned: planned.id,
+      layer: planned.layer,
+      type: planned.type,
+      name: planned.name,
+      op: planned.op,
+      reason:
+        `the plan renames ${old}, and the build still has the element under that id: extraction renames nothing, so read ` +
+        (files.length > 0 ? `${files.join(", ")} to confirm the new name` : "the code to confirm the new name"),
+    });
+    return true;
+  };
+
   const matching = matchPlannedElements(plan, built, { matchBySource });
   const ambiguous = matching.ambiguous;
   for (const [id, pairing] of matching.pairs) {
@@ -2528,7 +2627,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         continue;
       }
       // Elements of its type were staged in its file: they are the candidates, not a symbol the text shows.
-      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || (!ambiguous.has(planned.id) && (markDeclared(planned) || markInFile(planned)))) continue;
+      if (markUnwrittenUpdate(planned) || markUnverifiable(planned) || markRenamed(planned) || (!ambiguous.has(planned.id) && (markDeclared(planned) || markInFile(planned)))) continue;
       const candidates = ambiguous.get(planned.id);
       if (candidates && planned.op !== "delete") {
         // Several built elements could be it (a module-level element against per-symbol cards, #1776): extraction can't choose, the agent reads the code.
@@ -2706,6 +2805,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   }
 
   for (const planned of deletions) {
+    if (foldedElements.has(planned.id)) {
+      claimed.add(planned.id);
+      continue;
+    }
     const still = builtById.get(planned.id);
     if (still) {
       claimed.add(still.id);
@@ -2737,7 +2840,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   // --- Relationships, through the element matches.
   const builtRels = new Map(built.relationships.map((r) => [relKey(r), r]));
   const claimedRels = new Set<string>();
-  const mapId = (id: string) => elementMap.get(id)?.built ?? id;
+  const mapId = (id: string) => elementMap.get(id)?.built ?? underOldId(id) ?? id;
   const probableEndpoints = (rel: VerifyRelationship): string[] =>
     [rel.source, rel.target]
       .filter((id, i, all) => all.indexOf(id) === i)
@@ -2780,11 +2883,12 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
-  const mapRel = (planned: PlannedRelationshipChange): VerifyRelationship => ({
-    source: mapId(planned.source),
-    predicate: planned.predicate,
-    target: mapId(planned.target),
-  });
+  // A renamed sketch's tests link is looked for under the new id only: the old one in the base says nothing of the test (applyLinkEvidence reads it).
+  const comparedLinks = new Set(renames.flatMap((r) => r.links).filter((link) => link.compared).map(relKey));
+  const mapRel = (planned: PlannedRelationshipChange): VerifyRelationship => {
+    const source = planned.op === "add" && comparedLinks.has(relKey(planned)) ? (elementMap.get(planned.source)?.built ?? planned.source) : mapId(planned.source);
+    return { source, predicate: planned.predicate, target: mapId(planned.target) };
+  };
   const matchInfoFor = (planned: PlannedRelationshipChange) => {
     const probable = probableEndpoints(planned);
     return probable.length > 0
@@ -2799,7 +2903,11 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const unresolved: PlannedRelationshipChange[] = [];
   const changedRelKeys = built.changedRelationships ? new Set(built.changedRelationships.map((r) => relKey(r))) : undefined;
   let alreadyInBaseRelationships = 0;
+  for (const link of renames.flatMap((r) => r.links)) {
+    if (!link.compared) for (const r of [link, beforeRename(link), { ...link, source: mapId(link.source), target: mapId(link.target) }]) claimedRels.add(relKey(r));
+  }
   for (const planned of plan.relationships) {
+    if (foldedLinks.has(`${planned.op} ${relKey(planned)}`)) continue;
     const mapped = mapRel(planned);
     const found = builtRels.get(relKey(mapped));
     if (!found || claimedRels.has(relKey(found))) {
@@ -2919,7 +3027,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     // Near matches that may predate the change: listed, not claimed.
     const candidates = built.changedRelationships ? [] : built.relationships.filter(isAlternative).map(strip);
     const absent = [planned.source, planned.target].filter(
-      (id) => missingEndpoints.has(id) || (!elementMap.has(id) && !builtById.has(id))
+      (id) => missingEndpoints.has(id) || (!elementMap.has(id) && !builtById.has(mapId(id)))
     );
     // An end that names no source file can't be placed by extraction's code, so a link to it can't be
     // found there either (#1253): said, with the fix, when the cause may be that. Software the project runs
@@ -3002,9 +3110,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
 
   report.summary.elements = {
     ...countCategories(plan.elements.length, report.elements),
+    ...(renames.length ? { renamed: renames.length } : {}),
     ...(report.elements.deletionsToCheck?.length ? { suggestedToCheck: report.elements.deletionsToCheck.length } : {}),
   };
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
   // Unplanned items carry the calls that add them to the plan, for the agent to send if it agrees.
   const plannedIdOf = new Map([...elementMap].map(([plannedId, pairing]) => [pairing.built, plannedId]));
   /** The id the plan (or the base model) knows a built element by, if it is in either. */
@@ -3210,7 +3319,7 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
       toFile,
     });
   }
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
   return found.size;
 }
 
@@ -3386,7 +3495,7 @@ export async function applyLinkEvidence(
   report.relationships.matched.push(...matches);
   report.relationships.missing = report.relationships.missing.filter((m) => !unnamed.has(m));
   if (carried.size) report.relationships.testsToCheck = report.relationships.testsToCheck!.filter((m) => !carried.has(m));
-  report.summary.relationships = relationshipCounts(plan.relationships.length, report.relationships);
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
 
 /**
@@ -4718,6 +4827,12 @@ export function fromGraphElement(element: GraphElement): VerifyElement {
   };
 }
 
+/** The `created_at` of a staged record's metadata. */
+function createdAtOf(record: Record<string, unknown> | undefined): string | undefined {
+  const at = (record?.metadata as { created_at?: unknown } | undefined)?.created_at;
+  return typeof at === "string" && at ? at : undefined;
+}
+
 function toVerifyElement(record: Record<string, unknown>, layerName: string, id: string): VerifyElement {
   const str = (value: unknown): string | undefined =>
     typeof value === "string" && value.length > 0 ? value : undefined;
@@ -4733,6 +4848,7 @@ function toVerifyElement(record: Record<string, unknown>, layerName: string, id:
         ? (record.attributes as Record<string, unknown>)
         : {},
     ...(stagedSourceReference(record) ? { sourceReference: stagedSourceReference(record) } : {}),
+    ...(createdAtOf(record) ? { createdAt: createdAtOf(record) } : {}),
   };
 }
 
