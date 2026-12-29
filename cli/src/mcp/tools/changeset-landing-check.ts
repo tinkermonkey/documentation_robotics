@@ -6,6 +6,7 @@
  */
 
 import type { Changeset } from "../../core/changeset.js";
+import { SharedChangesetNameError, withDistinctNames } from "../../core/changeset-lookup.js";
 import { computeChangesetOverlaps, type ChangesetOverlap, type OverlapReport } from "../../core/changeset-overlaps.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -13,11 +14,17 @@ import { CLIError, ErrorCategory } from "../../utils/errors.js";
 /** How many conflicts the landing result names; the true count is always given. */
 export const CONFLICTS_NAMED = 20;
 
-/** Loads the staged changesets a call names, skipping any that are not staged (the landing says why). */
+/**
+ * Loads the staged changesets a call names, skipping any that are not staged (the landing says why).
+ * A name more than one changeset has is refused here, before the first of the call lands (#2738).
+ */
 async function loadStaged(manager: StagingAreaManager, names: string[]): Promise<Changeset[]> {
   const loaded: Changeset[] = [];
   for (const name of names) {
-    const found = await manager.load(name).catch(() => null);
+    const found = await manager.resolve(name).catch((error) => {
+      if (error instanceof SharedChangesetNameError) throw error;
+      return null;
+    });
     if (found && found.status === "staged" && !loaded.some((c) => c.id === found.id)) loaded.push(found);
   }
   return loaded;
@@ -57,7 +64,8 @@ export interface LandingOverlaps {
  * none overlap in a way that matters. The same comparison as changeset_overlaps.
  */
 export async function overlapsForLanding(manager: StagingAreaManager, names: string[]): Promise<LandingOverlaps | undefined> {
-  const staged = await loadStaged(manager, names);
+  // Two named by id may share a name, and the comparison tells plans apart by name.
+  const staged = withDistinctNames(await loadStaged(manager, names));
   if (staged.length < 2) return undefined;
   // Read in the order the call lands them: that is what each consequence describes.
   const report = computeChangesetOverlaps(staged, { landOrder: staged.map((c) => c.name) });

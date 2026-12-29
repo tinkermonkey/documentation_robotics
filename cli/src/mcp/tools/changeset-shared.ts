@@ -8,6 +8,7 @@ import path from "node:path";
 import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { Changeset } from "../../core/changeset.js";
+import { changesetsNamed, SharedChangesetNameError } from "../../core/changeset-lookup.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Model } from "../../core/model.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -152,7 +153,7 @@ export async function assertChangesetsExist(rootPath: string | undefined, names:
   if (!existsSync(path.join(root, "documentation-robotics"))) return;
   const manager = new StagingAreaManager(root);
   for (const name of wanted) {
-    if (!(await manager.load(name))) throw await changesetNotFound(manager, name);
+    if (!(await manager.resolve(name))) throw await changesetNotFound(manager, name);
   }
 }
 
@@ -168,7 +169,7 @@ export async function missingChangesets(rootPath: string | undefined, names: Rea
   if (!existsSync(path.join(root, "documentation-robotics"))) return [];
   const manager = new StagingAreaManager(root);
   const missing: string[] = [];
-  for (const name of wanted) if (!(await manager.load(name))) missing.push(name);
+  for (const name of wanted) if (!(await manager.resolve(name))) missing.push(name);
   return missing;
 }
 
@@ -210,7 +211,7 @@ export async function resolveChangeset(
       'Use "changeset_list" to see existing changesets',
     ]);
   }
-  const changeset = await manager.load(id);
+  const changeset = await manager.resolve(id);
   if (!changeset) throw await changesetNotFound(manager, id);
   return changeset;
 }
@@ -237,14 +238,9 @@ const CHOICES_LISTED = 10;
  */
 export async function resolveWriteChangeset(manager: StagingAreaManager, named: string): Promise<Changeset> {
   const all = await manager.listMetadata();
-  const byId = all.filter((c) => c.id === named);
-  const matches = byId.length > 0 ? byId : all.filter((c) => c.name === named);
+  const matches = changesetsNamed(all, named);
   if (matches.length > 1) {
-    throw new CLIError(
-      `More than one changeset is named '${named}': ${matches.map((c) => `${c.id} (${c.status})`).join(", ")}. Nothing was written.`,
-      ErrorCategory.USER,
-      ['Pass the id of the one you mean as "changeset"']
-    );
+    throw new SharedChangesetNameError(named, matches, "Nothing was written.", ['Pass the id of the one you mean as "changeset"']);
   }
   const changeset = matches[0]?.id ? await manager.load(matches[0].id) : null;
   if (!changeset) {

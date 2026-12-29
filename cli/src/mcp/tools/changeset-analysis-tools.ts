@@ -30,6 +30,7 @@ import { describeDrift } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 import { computeChangesetOverlaps, plansInOverlaps, type ChangesetOverlap } from "../../core/changeset-overlaps.js";
+import { withDistinctNames } from "../../core/changeset-lookup.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import type { SiblingPlan } from "../../core/checkout-types.js";
 import { RECORD_PURPOSES } from "../../core/sibling-plans.js";
@@ -685,7 +686,7 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     if (named.length > 0) {
       for (const ref of named) {
         const sibling = found.get(ref);
-        const changeset = sibling?.changeset ?? (await manager.load(ref));
+        const changeset = sibling?.changeset ?? (await manager.resolve(ref));
         if (!changeset)
           throw new CLIError(
             `Changeset ${ref} not found`,
@@ -748,7 +749,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     // The compact answer is about the plans that meet something: the others are counted (#2540). Plans the
     // caller named are all listed (it chose them), and so is everything with detail full.
     const full = args.detail === "full" || named.length > 0;
-    const report = computeChangesetOverlaps(loaded);
+    // Two plans of this checkout can share a name (#2738): the report tells plans apart by name.
+    const compared = withDistinctNames(loaded);
+    for (const entry of elsewhere) entry.name = compared.find((c) => c.id === entry.id)?.name ?? entry.name;
+    const report = computeChangesetOverlaps(compared);
     const involved = full ? undefined : plansInOverlaps(report);
     const listed = (name: string) => !involved || involved.has(name);
     const unlisted = full ? 0 : report.changesets.filter((c) => !listed(c.name)).length;
@@ -775,10 +779,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         : {};
     if (loaded.length < 2) {
       return jsonResult({
-        changesets: loaded.map((c) => ({ id: c.id, name: c.name })),
+        changesets: compared.map((c) => ({ id: c.id, name: c.name })),
         message:
           loaded.length === 1
-            ? `Only '${loaded[0].name}' is staged: nothing to compare it with.`
+            ? `Only '${compared[0].name}' is staged: nothing to compare it with.`
             : "No changesets are staged.",
         ...siblingFields,
         ...unlistedPlans

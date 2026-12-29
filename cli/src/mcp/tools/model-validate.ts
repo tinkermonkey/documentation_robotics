@@ -339,7 +339,7 @@ async function elementScope(model: Model, view: Model, args: ModelValidateArgs):
 
   let changeset: Record<string, unknown> | undefined;
   if (args.changeset) {
-    const loaded = await new StagingAreaManager(model.rootPath, model).load(args.changeset);
+    const loaded = await new StagingAreaManager(model.rootPath, model).resolve(args.changeset);
     if (!loaded) throw new CLIError(`Changeset ${args.changeset} not found`, ErrorCategory.NOT_FOUND, ['Use "changeset_list" to see the staged changesets']);
     const changed = (await ChangesetGraph.build(model, loaded)).changedElements().filter((e) => e.status === "added" || e.status === "updated");
     for (const element of changed) ids.add(element.id);

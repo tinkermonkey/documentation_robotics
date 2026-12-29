@@ -45,7 +45,7 @@ export async function modelView(model: Model, changesetId?: string, options: { b
     return { model: read.model, view: read.view! };
   }
   const staging = new StagingAreaManager(model.rootPath, model);
-  const named = changesetId ? await staging.load(changesetId) : undefined;
+  const named = changesetId ? await staging.resolve(changesetId) : undefined;
   if (changesetId && !named) throw new Error(`Changeset ${changesetId} not found`);
   const target = named ?? undefined;
   const id = target ? (target.status === "staged" ? target.id : undefined) : model.getActiveChangesetId();

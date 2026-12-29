@@ -124,6 +124,11 @@ has the name (the refusal lists the staged ones; a write never creates a changes
 it (with their ids), and when the changeset is landed, discarded, a record kept beside a landed plan or
 an upgrade record. `rootPath` still says which checkout the call is for.
 
+A name is unique when a changeset is created or renamed, but two branches that each made one, merged,
+leave two with one name. Every tool, `dr changeset` command and viewer action that acts on a changeset
+by name then refuses it, listing each one's id and status, and changes nothing. An id always works.
+`changeset_update` with the id and a new `name` ends the sharing (a landed changeset keeps its name).
+
 ### The changeset's intent
 
 A changeset's description is its intent: what the change is for, what it covers and what done
