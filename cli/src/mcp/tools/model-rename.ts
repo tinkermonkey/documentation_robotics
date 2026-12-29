@@ -88,8 +88,8 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 /**
  * The update that turns the model's element into `renamed`, or nothing when they say the same (a
  * rename undone with nothing else changed). `renamed` takes the model element's stored id. The update
- * is from the element as the changeset deleted it (`deleted`), so what the base changed since stays (#2732);
- * without `deleted`, another element takes the id, and all it holds is a change from the model's element.
+ * is from the element as the changeset deleted it (`deleted`), so what the base changed since stays (#2732).
+ * Another element that takes the id is read the same way: a value it shares with the deleted one takes the base's edit.
  */
 function restoringUpdate(base: Element, deleted: unknown, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
   const before = isElementRecord(deleted) ? deleted : (base.toJSON() as unknown as Record<string, unknown>);
@@ -117,7 +117,7 @@ async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], a
       "Anything else this call set is staged.",
     ErrorCategory.USER,
     [
-      `Read the base's value (model_show with base: true), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
+      `Read the base's value (model_show with base: true; changeset_show, when a changeset this one depends on changed it), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
     ]
   );
 }
@@ -173,7 +173,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
       changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
     }
     const adds: typeof changes = deletedTarget
-      ? restoringUpdate(deletedTarget, baseElement ? undefined : deletion!.before, renamed, layerName)
+      ? restoringUpdate(deletedTarget, deletion!.before, renamed, layerName)
       : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
       if (rel.status === "added" && !rel.alreadyInBase) {

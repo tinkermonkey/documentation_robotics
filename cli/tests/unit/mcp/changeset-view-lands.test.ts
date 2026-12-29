@@ -566,16 +566,17 @@ describe("renaming an element the base edited (#2732)", () => {
     expect(landed.getElementById("product.feature.other")).toBeUndefined();
   });
 
-  it("onto the id of an element the plan deleted keeps the renamed element's own values", async () => {
+  it("onto a deleted id and back keeps what the base changed in between", async () => {
     await start({ description: "original" });
     await ok("changeset_deactivate");
     await ok("changeset_create", { name: "more", description: "Another element" });
     await ok("model_add", { layer: "product", type: "feature", name: "other", attributes: { priority: "high", status: "planned" } });
     await ok("changeset_commit", { changeset: "more" });
     await ok("changeset_activate", { changeset: "plan" });
-    await ok("model_delete", { id: THING });
-    await baseEdits({ attributePatch: { priority: "low" } });
+    await ok("model_delete", { id: "product.feature.other" });
+    await ok("model_update", { id: THING, newId: "product.feature.other" });
+    await baseEdits({ description: "the base's" });
     await ok("model_update", { id: "product.feature.other", newId: THING });
-    expect((await landsAsShown()).attributes.priority).toBe("high");
+    expect((await landsAsShown()).description).toBe("the base's");
   });
 });
