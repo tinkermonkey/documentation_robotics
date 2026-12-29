@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798514936104-eqs5ncas1",
   "changesetName": "as-built-tier1-keeps-no-key",
-  "gitHead": "5312e67585b909329e0659c615933fc81fc75f86",
+  "gitHead": "6cd31cbdd710901363c22fc982acaa55028b71f2",
   "since": "origin/main",
-  "base": "6e256783d33aeebaaa6ea794ee627d74fdabc39e",
+  "base": "3a6f4644b6679dd57c289abd2751d94922685ca9",
   "layers": null,
-  "writtenAt": "2026-12-29T04:08:10.776Z",
+  "writtenAt": "2026-12-29T04:17:43.393Z",
   "staged": [
     {
       "id": "application.applicationfunction.holds-key",
@@ -211,6 +211,15 @@
       "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
       "symbol": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
       "name": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-refuses-outright-when-git-tracks-tier1-json-even-with-dr-in-gitignore-fbea3af6",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written",
+      "name": "dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written",
       "origin": {
         "by": "agent"
       }
