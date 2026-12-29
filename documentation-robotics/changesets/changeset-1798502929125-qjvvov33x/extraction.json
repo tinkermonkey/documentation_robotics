@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798502929125-qjvvov33x",
+  "changesetName": "shared-changeset-name-refused-as-built",
+  "gitHead": "de776bbfcbe4bfdd4d3960ebf23c7b94f3c71344",
+  "since": "origin/main",
+  "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
+  "layers": null,
+  "writtenAt": "2026-12-29T00:25:59.042Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.changesets-named",
+      "file": "cli/src/core/changeset-lookup.ts",
+      "symbol": "changesetsNamed",
+      "name": "changesetsNamed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-distinct-names",
+      "file": "cli/src/core/changeset-lookup.ts",
+      "symbol": "withDistinctNames",
+      "name": "withDistinctNames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-resolve",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.resolve",
+      "name": "StagingAreaManager resolve",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b",
+      "file": "cli/tests/integration/changeset-shared-name.test.ts",
+      "symbol": "a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works",
+      "name": "a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id",
+      "file": "cli/tests/integration/changeset-shared-name.test.ts",
+      "symbol": "a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id",
+      "name": "a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > discards nothing by that name, and by id the right one",
+      "name": "a changeset name two changesets share > discards nothing by that name, and by id the right one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere",
+      "name": "a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing",
+      "name": "a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken",
+      "name": "a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids",
+      "name": "a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f",
+      "file": "cli/tests/integration/changeset-shared-name.test.ts",
+      "symbol": "a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one",
+      "name": "a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationfunction.annotation-write-target::depends-on::application.applicationfunction.annotation-store-for-changeset",
+    "application.applicationfunction.annotation-write-target::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.annotation-write-target::realizes::application.applicationservice.annotation-list-handler",
+    "application.applicationfunction.assert-changesets-exist::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.changeset-for-command::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.find-annotation::depends-on::application.applicationfunction.annotation-write-target",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.model-view::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.overlaps-for-landing::depends-on::application.applicationfunction.with-distinct-names",
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.resolve-changeset::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.resolve-write-changeset::depends-on::application.applicationfunction.changesets-named",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-extract-args",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-tool-deps",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.decide-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.reject-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.run-call-args",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.staging-area-manager-load",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-amend-in-place::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-capture-base-snapshot::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-commit::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-declare-purpose::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-delete::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-detect-drift::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-discard::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-load::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationfunction.staging-area-manager-rebaseline::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-resolve::depends-on::application.applicationfunction.changesets-named",
+    "application.applicationfunction.staging-area-manager-resolve::depends-on::application.applicationfunction.staged-changeset-storage-list-metadata",
+    "application.applicationfunction.staging-area-manager-resolve::depends-on::application.applicationfunction.staged-changeset-storage-load",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-activate-command",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-apply-command",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-delete-command",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.staging-area-manager-resolve::realizes::application.applicationservice.changeset-revert-command",
+    "application.applicationfunction.staging-area-manager-restage::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-revert::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-stage::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-stage-many::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-unstage::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-unstage-many::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-unstage-sequences::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.staging-area-manager-update::depends-on::application.applicationfunction.staging-area-manager-resolve",
+    "application.applicationfunction.with-distinct-names::realizes::application.applicationservice.changeset-overlaps-handler",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}
