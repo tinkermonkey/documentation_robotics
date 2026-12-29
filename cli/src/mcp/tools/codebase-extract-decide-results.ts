@@ -85,7 +85,7 @@ const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, s
   "invalid-attributes": "They stay open: the schema refuses an attribute sent. Send the item again with a value it accepts.",
   modelled: "An element already names the symbol. Change it with model_update.",
   recorded: "Recorded earlier as not an element. clearRejected takes that back.",
-  "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element or with element for the one it is.",
+  "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element (separate: true when the element lost the symbol) or with element for the one it is.",
   "outside-layers": "The type is in a layer this run does not cover. Run without layers, or with its layer.",
 };
 
@@ -327,6 +327,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
     decideResults.push({
       index: d.index,
       status: done ? (preview ? "would-apply" : "applied") : movedFrom ? "held" : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
+      ...(movedFrom ? { hold: "moved-symbol" as const } : {}),
       as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
       ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : got?.updated.length ? { id: got.updated[0], updated: 1 } : {}),
       ...(sameFileAdd ? { sameFile: sameFileAdd.sameFile } : {}),
@@ -345,7 +346,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
         : {
             reason: movedFrom
               ? `${d.card.symbol} may be ${movedFrom.map((m) => m.id).join(" or ")} moved (the model has it in ${movedFrom[0].file}, where the code no longer has it), so nothing was staged: ` +
-                `send {card, element: "${movedFrom[0].id}"} instead of as to give that element this location, or, if this is a separate symbol, send the same item with confirm: true to stage it as an element of its own`
+                `send {card, element: "${movedFrom[0].id}"} instead of as to give that element this location, or, if this is a separate symbol, send the same item with separate: true to stage it as an element of its own`
               : sentBad.length
               ? `${d.card.symbol} was not staged: ${sentBad.join("; ")}. Send the item again with a value the schema accepts ` +
                 "(requiredAttributes says what the type requires and the values each takes)"

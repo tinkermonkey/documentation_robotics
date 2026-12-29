@@ -299,6 +299,33 @@ components:
                           until the plan's change to them is restaged on the
                           base's. Fields are the element's top-level keys, and
                           each key of attributes as attributes.<key>"
+                      kept:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                            base:
+                              type:
+                                - string
+                                - "null"
+                              description: The base's value, which stays; shortened, null when it has none
+                            plan:
+                              type:
+                                - string
+                                - "null"
+                              description:
+                                The value the plan holds, the one it first found; shortened, null
+                                when none
+                          required:
+                            - field
+                            - base
+                            - plan
+                        description:
+                          Each field that stays the base's, with both values. To land the
+                          plan's, send the field again in the changeset before
+                          it is committed
                     required:
                       - plan
                       - base
@@ -5891,6 +5918,33 @@ paths:
                                         restaged on the base's. Fields are the
                                         element's top-level keys, and each key
                                         of attributes as attributes.<key>"
+                                    kept:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description: The base's value, which stays; shortened, null when it has none
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description:
+                                              The value the plan holds, the one it first found; shortened, null
+                                              when none
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description:
+                                        Each field that stays the base's, with both values. To land the
+                                        plan's, send the field again in the
+                                        changeset before it is committed
                                   required:
                                     - plan
                                     - base
@@ -5985,6 +6039,32 @@ paths:
                           items:
                             type: string
                           description: "The fields only the base changed: the base's value stayed"
+                        kept:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              field:
+                                type: string
+                              base:
+                                type:
+                                  - string
+                                  - "null"
+                                description: The base's value, which stays; shortened, null when it has none
+                              plan:
+                                type:
+                                  - string
+                                  - "null"
+                                description:
+                                  The value the plan holds, the one it first found; shortened, null
+                                  when none
+                            required:
+                              - field
+                              - base
+                              - plan
+                          description:
+                            Each field that stays the base's, with both values. If the plan's
+                            should stand, change the field in a new changeset
                       required:
                         - element
                         - landedFromPlan
@@ -6260,6 +6340,33 @@ paths:
                                         restaged on the base's. Fields are the
                                         element's top-level keys, and each key
                                         of attributes as attributes.<key>"
+                                    kept:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description: The base's value, which stays; shortened, null when it has none
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description:
+                                              The value the plan holds, the one it first found; shortened, null
+                                              when none
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description:
+                                        Each field that stays the base's, with both values. To land the
+                                        plan's, send the field again in the
+                                        changeset before it is committed
                                   required:
                                     - plan
                                     - base
@@ -6354,6 +6461,32 @@ paths:
                           items:
                             type: string
                           description: "The fields only the base changed: the base's value stayed"
+                        kept:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              field:
+                                type: string
+                              base:
+                                type:
+                                  - string
+                                  - "null"
+                                description: The base's value, which stays; shortened, null when it has none
+                              plan:
+                                type:
+                                  - string
+                                  - "null"
+                                description:
+                                  The value the plan holds, the one it first found; shortened, null
+                                  when none
+                            required:
+                              - field
+                              - base
+                              - plan
+                          description:
+                            Each field that stays the base's, with both values. If the plan's
+                            should stand, change the field in a new changeset
                       required:
                         - element
                         - landedFromPlan

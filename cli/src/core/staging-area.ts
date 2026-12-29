@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type ElementRebase, type LandingBase } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
@@ -53,7 +53,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, type LandingMerge } from "./landing-merge.js";
+import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, recordedBefore, type LandingMerge } from "./landing-merge.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
   isTelemetryEnabled,
@@ -723,7 +723,7 @@ export class StagingAreaManager {
       timestamp: change.timestamp || new Date().toISOString(),
     };
 
-    await this.storage.addChange(changesetId, stagedChange);
+    await this.storage.addChange(changesetId, stagedChange, await this.landingBase(changeset, [change]));
 
     // A model held across calls (the MCP server's) lists its layers from what was staged when it
     // loaded: tell it about an element change in a layer it may not have, so lookups find it.
@@ -737,8 +737,25 @@ export class StagingAreaManager {
   }
 
   /**
+   * The elements these updates are of, as the landing will meet them (the base, with the changesets this
+   * one depends on landed), for the storage to fold a repeat update by (#2732).
+   */
+  private async landingBase(changeset: Changeset, changes: ReadonlyArray<Omit<StagedChange, "sequenceNumber">>): Promise<LandingBase | undefined> {
+    const names = new Set(changes.filter((c) => c.type === "update").map((c) => c.layerName));
+    if (names.size === 0 || typeof this.model?.getBaseLayer !== "function") return undefined;
+    const engine = await this.getProjectionEngine();
+    const layers = new Map<string, Awaited<ReturnType<typeof engine.projectDependencies>>>();
+    for (const name of names) layers.set(name, await engine.projectDependencies(this.model, changeset, name));
+    return {
+      element: ({ layerName, elementId }) => layers.get(layerName)?.getElement(elementId)?.toJSON() as unknown as Record<string, unknown> | undefined,
+      rebased: [],
+    };
+  }
+
+  /**
    * Stage several changes in one write, in order (see {@link stage}), and rewrite staged ones in
    * place (see {@link restage}) in the same write. The changeset must be in 'staged' status.
+   * Returns the fields whose value lands over a newer one of the base's, for the caller to report (#2732).
    */
   async stageMany(
     changesetId: string,
@@ -746,8 +763,8 @@ export class StagingAreaManager {
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
     /** Element ids whose staged changes are unstaged in the same write (see StagedChangesetStorage.addChanges). */
     removals: string[] = []
-  ): Promise<void> {
-    if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return;
+  ): Promise<ElementRebase[]> {
+    if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
     const changeset = await this.resolve(changesetId);
@@ -758,11 +775,13 @@ export class StagingAreaManager {
       throw changesetNotStagedError(changeset);
     }
     const now = new Date().toISOString();
+    const base = await this.landingBase(changeset, changes);
     await this.storage.addChanges(
       changesetId,
       changes.map((change) => ({ ...change, timestamp: change.timestamp || now })),
       rewrites.map((r) => ({ elementId: r.elementId, change: { ...r.change, timestamp: r.change.timestamp || now } })),
-      removals
+      removals,
+      base
     );
     const engine = await this.getProjectionEngine();
     if (removals.length > 0) await engine.invalidateOnUnstage(changesetId);
@@ -774,6 +793,7 @@ export class StagingAreaManager {
         if (!change.type.startsWith("relationship-")) this.model.noteStagedLayer(changesetId, change.layerName);
       }
     }
+    return base?.rebased ?? [];
   }
 
   /**
@@ -1141,8 +1161,13 @@ export class StagingAreaManager {
     let overlaps = false;
     let described: ChangesetDrift | undefined;
     try {
-      const { describeDrift, contentFreeSentence, tryReadBaseIndex } = await import("./changeset-base-index.js");
-      if (hashChanged || (await tryReadBaseIndex(this.rootPath, changeset.id!)).index?.rebaselined) {
+      const { describeDrift, contentFreeSentence, tryReadBaseIndex, unhashedMerges } = await import("./changeset-base-index.js");
+      // Nor does the hash see an edit to accepted gaps or references, which a landing merges.
+      if (
+        hashChanged ||
+        (await tryReadBaseIndex(this.rootPath, changeset.id!)).index?.rebaselined ||
+        unhashedMerges(await readLandingMerges(this.model, changeset)).length > 0
+      ) {
         const { ChangesetGraph } = await import("./changeset-graph.js");
         described = await describeDrift(this.model, await ChangesetGraph.build(this.model, changeset), undefined, {
           overlapWarning: false,
@@ -1708,52 +1733,30 @@ export class StagingAreaManager {
               } else if (change.type === "update" && change.after) {
                 const element = layer.getElement(change.elementId);
                 if (element) {
-                  const { data: elementData, sourceReference } = canonicalStagedSnapshot(
-                    change.after as Record<string, unknown>
-                  );
                   // The plan's snapshot carries the metadata the element had when it was staged; the
                   // base element's own is the record to carry forward (#2136).
                   const baseMetadata = element.getMetadata();
                   // An element the base edited since the plan found it takes only the fields the plan
                   // changed (#2072); the preflight above refused any field both changed.
-                  const merge =
-                    change.before && typeof change.before === "object"
-                      ? mergeStagedUpdate(
-                          change.before as Record<string, unknown>,
-                          change.after as Record<string, unknown>,
-                          elementData,
-                          element.toJSON() as unknown as Record<string, unknown>
-                        )
-                      : undefined;
-                  if (merge && merge.conflicts.length > 0) {
+                  const { record, ...merge } = mergeStagedUpdate(
+                    recordedBefore(change),
+                    change.after as Record<string, unknown>,
+                    element.toJSON() as unknown as Record<string, unknown>
+                  );
+                  if (merge.conflicts.length > 0) {
                     // The preflight reads the same merges, so this is not reached; if it ever is, the landing
                     // refuses as a conflict (and rolls back) rather than land the plan's value over the base's.
-                    throw new LandingConflictError([
-                      {
-                        elementId: change.elementId,
-                        layer: change.layerName,
-                        plan: merge.plan,
-                        base: merge.base,
-                        conflicts: merge.conflicts,
-                      },
-                    ]);
+                    throw new LandingConflictError([{ elementId: change.elementId, layer: change.layerName, ...merge }]);
                   }
-                  Object.assign(element, merge?.data ?? elementData);
-                  // An update that clears the description, every attribute or the accepted gaps leaves
-                  // the key out of `after`, and assigning would keep the base's: clear it, unless the
-                  // base edited it since (#2259, #2442). A merge has already settled the attributes.
-                  const cleared = (field: string) =>
-                    !!(change.before as Record<string, unknown> | undefined)?.[field] &&
-                    (change.after as Record<string, unknown>)[field] === undefined;
-                  if (cleared("description") && (!merge || merge.plan.includes("description"))) {
-                    element.description = undefined;
-                  }
-                  if (cleared("attributes") && !merge?.data) element.attributes = {};
-                  if (cleared("accepted_gaps") && (!merge || merge.plan.includes("accepted_gaps"))) {
-                    element.accepted_gaps = undefined;
-                  }
-                  element.metadata = stampUpdatedMetadata(baseMetadata);
-                  if (sourceReference.present && !merge?.keepSourceReference) element.setSourceReference(sourceReference.value);
+                  // The record is the whole element, so what it lacks is cleared (#2259, #2442, #2732).
+                  Object.assign(element, {
+                    description: undefined,
+                    source_reference: undefined,
+                    accepted_gaps: undefined,
+                    attributes: {},
+                    ...record,
+                    metadata: stampUpdatedMetadata(baseMetadata),
+                  });
                   // Persist the mutation back to the underlying graph node.
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.

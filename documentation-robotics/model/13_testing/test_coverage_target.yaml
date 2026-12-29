@@ -96,6 +96,27 @@ testing.testcoveragetarget.farm-v2-migration:
     created_at: 2026-11-21T17:14:54.812Z
     updated_at: 2026-11-21T17:14:54.812Z
     version: 1
+testing.testcoveragetarget.moved-and-deleted-code:
+  id: 7e5f72c6-8c63-4c51-af31-6fd28c68f194
+  path: testing.testcoveragetarget.moved-and-deleted-code
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: Moved and deleted code
+  description: "Covers what a since extraction says of code the range moved or deleted: moved symbols, partly deleted elements, planned deletes not suggested, held card decisions and links whose calls are gone."
+  attributes:
+    targetType: application-component
+    priority: medium
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+  metadata:
+    created_at: 2026-12-29T01:39:45.298Z
+    updated_at: 2026-12-29T01:39:45.298Z
+    version: 1
 testing.testcoveragetarget.per-checkout-isolation:
   id: 4f5645e2-d609-4cef-9d7d-f2e4d7c3f9b2
   path: testing.testcoveragetarget.per-checkout-isolation
@@ -166,4 +187,19 @@ testing.testcoveragetarget.suggest-tests:
   metadata:
     created_at: 2026-12-03T19:47:34.202Z
     updated_at: 2026-12-03T19:47:34.202Z
+    version: 1
+testing.testcoveragetarget.what-a-changeset-shows-is-what-lands:
+  id: 5b610272-bfa7-4424-b987-fdfe5a132799
+  path: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  spec_node_id: testing.testcoveragetarget
+  type: testcoveragetarget
+  layer_id: testing
+  name: What a changeset shows is what lands
+  description: "Covers that an updated element reads in a changeset as its landing leaves it: the field-by-field merge, the fold of repeated writes, fields set back or cleared, accepted gaps, and what the preview and landing say about values that stay the base's (#2732)."
+  attributes:
+    targetType: application-component
+    priority: high
+  metadata:
+    created_at: 2026-12-29T01:46:42.601Z
+    updated_at: 2026-12-29T01:46:42.601Z
     version: 1

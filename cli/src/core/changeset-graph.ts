@@ -18,6 +18,7 @@ import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
+import { fieldsOf, mergeStagedUpdate, recordedBefore, takeFields } from "./landing-merge.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -177,6 +178,8 @@ export function relationshipKey(rel: { source: string; predicate: string; target
 
 export class ChangesetGraph {
   readonly elements = new Map<string, GraphElement>();
+  /** The whole record each element was read from, for a staged update to be merged onto. */
+  private readonly records = new Map<string, Record<string, unknown>>();
   private readonly relationshipsByKey = new Map<string, GraphRelationship>();
   /** UUID → dotted path, so relationship rows that name elements by UUID still resolve. */
   private readonly uuidToPath = new Map<string, string>();
@@ -219,7 +222,7 @@ export class ChangesetGraph {
       if (!layer) continue;
       for (const element of layer.listElements()) {
         const record = element.toJSON() as unknown as Record<string, unknown>;
-        graph.putElement(fromRecord(record, layerName, "unchanged"));
+        graph.putElement(fromRecord(record, layerName, "unchanged"), record);
       }
     }
 
@@ -254,8 +257,9 @@ export class ChangesetGraph {
       graph.missingDependencies = missing;
       for (const dependency of chain) {
         for (const { change } of sequencedChanges(dependency)) graph.apply(change);
+        // Each lands before the next, which then skips an add of an element that is there.
+        graph.settleDependencies();
       }
-      graph.settleDependencies();
     }
 
     // Up to a revision, changes unstaged after it count again (from their tombstones).
@@ -302,6 +306,11 @@ export class ChangesetGraph {
 
   getElement(id: string): GraphElement | undefined {
     return this.elements.get(this.resolve(id));
+  }
+
+  /** An element's stored record as the changeset leaves it (the shape of its `toJSON`). */
+  getRecord(id: string): Record<string, unknown> | undefined {
+    return this.records.get(this.resolve(id));
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */
@@ -388,8 +397,9 @@ export class ChangesetGraph {
     return adjacency;
   }
 
-  private putElement(element: GraphElement): void {
+  private putElement(element: GraphElement, record: Record<string, unknown>): void {
     this.elements.set(element.id, element);
+    this.records.set(element.id, record);
     if (element.uuid && element.uuid !== element.id) {
       this.uuidToPath.set(element.uuid, element.id);
     }
@@ -415,24 +425,31 @@ export class ChangesetGraph {
           existing.alreadyInBase = true;
           return;
         }
-        this.putElement(element);
+        this.putElement(element, change.after);
         return;
       }
       case "update": {
         if (!change.after) return;
         const existing = this.getElement(change.elementId);
         const status: ChangeStatus = existing?.status === "added" ? "added" : "updated";
-        const element = fromRecord(change.after, change.layerName, status, change.elementId);
+        const now = existing && this.records.get(existing.id);
+        // The element its landing would leave, so the plan shows what lands (#2732). A committed
+        // changeset's update is in the base already: it shows what it landed.
+        const merge = now && !this.isCommitted() ? mergeStagedUpdate(recordedBefore(change), change.after, now) : undefined;
+        const record = merge?.record ?? change.after;
+        const element = fromRecord(record, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;
-        // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
-        if (!readStagedSourceReference(change.after).present) {
-          element.sourceReference = existing?.sourceReference;
-          // Not a change the plan makes, so it is on the element as it was too.
-          if (existing?.status === "unchanged" && existing.sourceReference && element.before) {
+        if (merge && existing?.status === "unchanged" && element.before) {
+          // A field the plan did not change is the base's before it too, so it is not shown as the plan's change.
+          element.before = takeFields(element.before, fieldsOf(now!), merge.base);
+        } else if (!merge && existing && !readStagedSourceReference(change.after).present) {
+          // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
+          element.sourceReference = existing.sourceReference;
+          if (existing.status === "unchanged" && existing.sourceReference && element.before) {
             element.before = { ...element.before, source_reference: existing.sourceReference };
           }
         }
-        this.putElement(element);
+        this.putElement(element, record);
         return;
       }
       case "delete": {

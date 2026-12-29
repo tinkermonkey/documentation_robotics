@@ -53,7 +53,7 @@ describe("a planned link delete", () => {
     expect(toCheck).toEqual([]);
     expect(matched).toHaveLength(1);
     expect(matched[0]).toMatchObject({ op: "delete", match: "probable" });
-    expect(matched[0].reason).toContain("src/land.ts#land called lock at the start of the range and names nothing of it now");
+    expect(matched[0].reason).toContain("src/land.ts#land called lock at the start of the range and makes no such call now");
   });
 
   it("stays to check, as it was, when the code still has the call", async () => {
@@ -73,7 +73,7 @@ describe("a planned link delete", () => {
     it(`stays to check, with what was seen, when ${why}`, async () => {
       const { moved, matched, toCheck } = await settle(...args);
       expect({ moved, matched }).toEqual({ moved: false, matched: [] });
-      expect(toCheck[0].reason).toContain("names nothing of it now, but ");
+      expect(toCheck[0].reason).toContain("makes no such call now, but ");
       expect(toCheck[0].reason).toContain(says);
     });
   }

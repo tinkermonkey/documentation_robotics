@@ -202,11 +202,15 @@ export async function codeChangesSince(codeRoot: string, since: string): Promise
     if (l && changed.has(l)) hunks.set(l, ranges);
   }
   const topDir = top.out.trim();
+  // The base is a commit: what a file held there is read once.
+  const read = new Map<string, string | null | undefined>();
   const fileAtBase = (file: string): string | null | undefined => {
-    const r = git(["show", `${base}:${prefix ? `${prefix}/${file}` : file}`], topDir);
-    if (r.ok) return r.out;
-    // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
-    return /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined;
+    if (!read.has(file)) {
+      const r = git(["show", `${base}:${prefix ? `${prefix}/${file}` : file}`], topDir);
+      // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
+      read.set(file, r.ok ? r.out : /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined);
+    }
+    return read.get(file);
   };
   return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
 }

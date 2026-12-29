@@ -4,11 +4,12 @@
  * Listed for the agent: nothing here is staged.
  */
 
-import { asSentence, type CandidateDelete, type ElementPlan } from "../../analyzers/extraction-plan.js";
-import { linksWithoutCalls, type LinkWithoutCall } from "../../analyzers/removed-calls.js";
+import { asSentence, goneLocations, type CandidateDelete, type ElementPlan } from "../../analyzers/extraction-plan.js";
+import { linksWithoutCalls, type LinksWithoutCallsResult } from "../../analyzers/removed-calls.js";
 import type { CodeChangesResult } from "../../analyzers/code-changes.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
 import { relationshipKey, type ChangesetGraph } from "../../core/changeset-graph.js";
+import { stagedSourceReference } from "../../core/staged-source-reference.js";
 import { planFromModel } from "../../core/changeset-verify.js";
 import { elementLocations } from "../../core/code-matcher.js";
 import type { Model } from "../../core/model.js";
@@ -76,7 +77,7 @@ export function whyNotSuggested(id: string, run: SuggestionContext): string {
 }
 
 /** The elements the plan deletes that the run neither suggests nor staged as a delete, each with why. */
-export function plannedDeletesNotListed(suggested: ReadonlyArray<{ id: string }>, run: SuggestionContext): Array<{ id: string; why: string }> {
+export function plannedDeletesNotSuggested(suggested: ReadonlyArray<{ id: string }>, run: SuggestionContext): Array<{ id: string; why: string }> {
   const listed = new Set(suggested.map((d) => d.id));
   return [...(run.planned?.deletes ?? [])]
     .filter((id) => !listed.has(id))
@@ -97,32 +98,66 @@ export interface LinkCheckInput {
   root: string;
 }
 
-/** The model's links a call supported at the range's base and none does now (#2712). */
-export function linksToCheck(input: LinkCheckInput): LinkWithoutCall[] {
+/** The model's links a call supported at the range's base and none does now (#2712), and the callers that couldn't be read. */
+export function linksToCheck(input: LinkCheckInput): LinksWithoutCallsResult {
   const { graph, layers, planned } = input;
   const element = (id: string) => {
     const found = graph.getElement(id);
     return found && found.status !== "deleted" ? found : undefined;
   };
   const inLayers = (id: string) => !layers || layers.includes(element(id)?.layer ?? "");
+  // Where each element's symbol went, for one the run says moved: its links are read there.
+  const movedTo = new Map(
+    input.suggested.flatMap((d) => {
+      const to = goneLocations(d).flatMap((g) => (g.symbol ? (d.movedTo ?? []).flatMap((m) => (m.file ? [{ file: m.file, symbol: g.symbol }] : [])) : []));
+      return to.length ? [[d.id, to] as const] : [];
+    })
+  );
+  const locationsOf = (id: string) => {
+    const found = element(id);
+    // What the changeset stages may already have moved the element: the base is read where the model had it.
+    const base = found?.status === "added" ? undefined : found?.before ? { ...found, sourceReference: stagedSourceReference(found.before) } : found;
+    return { base: elementLocations(base), now: [...elementLocations(found), ...(movedTo.get(id) ?? [])] };
+  };
+  const named = new Set<string>();
+  const methods = new Set<string>();
+  for (const [id, e] of graph.elements) {
+    if (e.status !== "deleted") for (const l of locationsOf(id).now) if (l.symbol) {
+      named.add(`${input.changes.deleted.get(l.file) ?? l.file}#${l.symbol.split(".").pop()}`);
+      methods.add(l.symbol);
+    }
+  }
   const found = linksWithoutCalls({
     links: graph.relationships().filter((r) => r.status === "unchanged" && (inLayers(r.source) || inLayers(r.target))),
-    locationsOf: (id) => elementLocations(element(id)),
+    locationsOf,
+    isElement: (file, name) => named.has(`${file}#${name}`),
+    isMethod: (symbol) => methods.has(symbol),
     changes: input.changes,
     fileText: input.fileText,
-    // An element gone as a whole takes its links with it; one with code still there keeps them to check.
-    skip: new Set(input.suggested.filter((d) => !d.stillAt).map((d) => d.id)),
+    // An element gone as a whole takes its links with it; one that moved, or has code elsewhere, keeps them to check.
+    skip: new Set(input.suggested.filter((d) => !d.otherLocations && !movedTo.has(d.id)).map((d) => d.id)),
     root: input.root,
   });
-  return found.map((l) => (planned?.deletedLinks.has(relationshipKey(l)) ? { ...l, plannedDelete: true as const } : l));
+  return { ...found, links: found.links.map((l) => (planned?.deletedLinks.has(relationshipKey(l)) ? { ...l, plannedDelete: true as const } : l)) };
 }
 
-export const LINKS_WITHOUT_CALLS_NOTE =
-  "Links of the model that a call supported at the start of the range (had) and none does now, read from the text of each element's own code. To check, not drift, and nothing is staged: " +
-  "read the code, then relationship_delete (into this changeset) the ones that are no longer true and leave the rest. " +
-  "It can't see a call made under another name (an alias, a dispatch table, an injected dependency, an event), so a listed link may still hold; " +
-  "links that no call ever supported, and links of elements in candidateDeletes, are not read.";
+/** How many unread callers the note names. */
+const UNREAD_NAMED = 10;
+
+export function linksToCheckNote(notRead: readonly string[]): string {
+  const unread = notRead.length
+    ? ` The code of ${notRead.length} symbol(s) of linked elements could not be read, so a call they lost isn't seen: ${notRead.slice(0, UNREAD_NAMED).join(", ")}${notRead.length > UNREAD_NAMED ? ", ..." : ""}.`
+    : "";
+  return (
+    "Links of the model that a call supported at the start of the range (callAtBase) and none does now, read from the text of each element's own code and of the helpers beside it that no element stands for. " +
+    "To check, not drift, and nothing is staged: read the code, then relationship_delete (into this changeset) the ones that are no longer true and leave the rest. " +
+    "Outside JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at all, and a call written without parentheses is not seen there. " +
+    "It can't see a call made under another name (an alias, a dispatch table, an injected dependency, an event), and tells a method from another class's by its receiver as far as the text says (stillUsed), " +
+    "so a listed link may still hold; links that no call ever supported, and links of elements that are gone, are not read." +
+    unread
+  );
+}
 
 export function linksStep(count: number): string {
-  return `Check linksWithoutCalls (${count} link${count === 1 ? "" : "s"} whose call the range removed): read each caller, and relationship_delete the ones that are no longer true.`;
+  return `Check linksToCheck (${count} link${count === 1 ? "" : "s"} whose call the range removed): read each caller, and relationship_delete the ones that are no longer true.`;
 }

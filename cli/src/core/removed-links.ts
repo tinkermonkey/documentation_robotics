@@ -1,14 +1,14 @@
 /**
  * Reads the planned link deletes the built side still has against the code (#2742). Extraction stages no
  * relationship deletes, so the as-built record says nothing of them; but where the range's base called the
- * target from the source, and the source's code names nothing of it now, the delete is built.
+ * target from the source, and the source's code makes no such call now, the delete is built.
  */
 
 import { linksWithoutCalls } from "../analyzers/removed-calls.js";
 import type { CodeChangesResult } from "../analyzers/code-changes.js";
 import { CALL_PATH_LIMITS } from "../analyzers/call-path.js";
 import type { BuiltSide, CallPathFinder, Plan, RelationshipMatch, VerifyElement, VerifyRelationship, VerifyReport } from "./changeset-verify.js";
-import { elementLocations } from "./code-matcher.js";
+import { elementLocations, type CodeLocation } from "./code-matcher.js";
 
 /** The predicates a call from the source to the target shows by itself, so that its going shows the link gone. */
 const SHOWN_BY_A_CALL = new Set(["accesses", "calls", "depends-on", "flows-to", "tests", "triggers", "uses"]);
@@ -39,11 +39,24 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
   const entries = [...toCheck.map((entry) => ({ entry, built: entry.built })), ...unseen.map((entry) => ({ entry, built: entry.planned }))];
   if (entries.length === 0) return false;
 
-  const elements = new Map<string, VerifyElement>([...plan.elements, ...built.elements].map((e) => [e.id, e]));
-  const locationsOf = (id: string) => elementLocations(elements.get(id));
-  const gone = new Map(
-    linksWithoutCalls({ links: entries.map((e) => e.entry.planned), locationsOf, changes, fileText, skip: new Set(), root }).map((l) => [keyOf(l), l])
-  );
+  // Where the plan and the build each have an element: a file one of them left behind holds no code of it, and shows nothing.
+  const locations = new Map<string, CodeLocation[]>();
+  for (const e of [...built.elements, ...plan.elements] satisfies VerifyElement[]) locations.set(e.id, [...(locations.get(e.id) ?? []), ...elementLocations(e)]);
+  const locationsOf = (id: string) => locations.get(id) ?? [];
+  const symbols = [...locations.values()].flat().flatMap(({ file, symbol }) => (symbol ? [{ file, symbol }] : []));
+  const functions = new Set(symbols.map((l) => `${changes.deleted.get(l.file) ?? l.file}#${l.symbol.split(".").pop()}`));
+  const methods = new Set(symbols.map((l) => l.symbol));
+  const { links } = linksWithoutCalls({
+    links: entries.map((e) => e.entry.planned),
+    locationsOf: (id) => ({ base: locationsOf(id), now: locationsOf(id) }),
+    isElement: (file, name) => functions.has(`${file}#${name}`),
+    isMethod: (symbol) => methods.has(symbol),
+    changes,
+    fileText,
+    skip: new Set(),
+    root,
+  });
+  const gone = new Map(links.map((l) => [keyOf(l), l]));
   const found = entries.flatMap(({ entry, built: held }) => {
     const link = gone.get(keyOf(entry.planned));
     return link ? [{ entry, held, link }] : [];
@@ -59,8 +72,8 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
   const settled = new Set<unknown>();
   const matches: RelationshipMatch[] = [];
   for (const { entry, held, link } of found) {
-    const { caller, callee } = link.had;
-    const was = `${caller} called ${callee} at the start of the range and names nothing of it now`;
+    const { caller, callee } = link.callAtBase;
+    const was = `${caller} called ${callee} at the start of the range and makes no such call now`;
     const path = "path" in entry && entry.path ? entry.path : await joined(entry.planned);
     const bySource = locationsOf(entry.planned.source).some((l) => l.symbol && caller.endsWith(`#${l.symbol}`));
     const open = link.stillUsed
