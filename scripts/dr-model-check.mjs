@@ -184,7 +184,11 @@ export async function planCoveredFiles(cwd, ref, head, from, files, config = CON
     if (!codeCommit) continue;
     const verifies = /^verifies:[ \t]*["']?([^"'\n]+?)["']?[ \t]*$/m.exec(meta)?.[1];
     const name = nameOf(meta) ?? metadataPath.split("/").at(-2);
+    // A record limited by files to part of its range covers only those (#2444): its scope.limitedTo list.
+    const limited = /^([ \t]+)limitedTo:[ \t]*\r?\n((?:[ \t]+- .*(?:\r?\n|$))*)/m.exec(meta);
+    const limitedTo = limited && new Set(limited[2].split("\n").flatMap((line) => (/^[ \t]+- (.*\S)/.exec(line) ? [yamlValue(/^[ \t]+- (.*\S)/.exec(line)[1])] : [])));
     records.push({
+      ...(limitedTo ? { limitedTo } : {}),
       name,
       plan: (verifies && nameOf(await show(`${dir}/${verifies}/metadata.yaml`))) ?? verifies ?? name,
       codeCommit,

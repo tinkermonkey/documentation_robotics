@@ -1120,6 +1120,24 @@ card isn't flagged. Code deleted from inside a symbol counts for that symbol, no
 whose last line it follows. A module card is flagged only when the range added its file, or renamed
 a file to its path.
 
+**One change of a range.** A range can hold other work's commits. `files` with `since`, and no
+`changeset` that already holds a run, limits the run to those files of the range: a file, folder or glob
+from the codebase root, such as the list `git diff --name-only --no-renames --relative <base> <head>`
+prints for the change (a PR's file list does too). A deleted file is named like any other, and a rename
+brings both its paths. Everything the run returns or records covers only those files. `scope.limitedTo`
+counts and names what was left out (`list: "leftOut"` has them all) and, in `notMatched`, each entry that
+names no file of the range and why; when none does, or the list is empty, the call is refused. The record
+is a verification record of its own (`extract-<base>..<head>-files`), never a reconcile or a bootstrap,
+and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, with or without `files`;
+a decision that names neither `files` nor `changeset` after a limited run is refused, or goes on in that
+run when its changeset is active. `changeset_verify` against such a record reports a planned item it
+can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
+record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
+ignores `scope.limitedTo` and reads the record as the whole range's.
+
+With `changeset` naming a run that exists, `files` narrows one pass inside what that run read, as
+before: the run's other cards and suggestions stay.
+
 Which symbols changed comes from codebase-memory-mcp's `detect_changes` when the analyzer can
 answer for the range: its changed symbols (seeds) flag the cards, in place of DR mapping git's
 changed lines to them. DR maps the lines itself when the analyzer has no `detect_changes`, when the

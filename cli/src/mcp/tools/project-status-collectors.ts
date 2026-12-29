@@ -2388,6 +2388,7 @@ export async function verifiedPlanCoverage(
       codeCommit: record.scope!.codeCommit!,
       landing: landingOf.get(`${drDir}/changesets/${record.id}/metadata.yaml`),
       named,
+      ...(record.scope!.limitedTo ? { limitedTo: new Set(record.scope!.limitedTo.map((file) => (prefix ? path.posix.join(prefix, file) : file))) } : {}),
       adds,
       deletes,
     };

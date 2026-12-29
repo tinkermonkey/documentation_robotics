@@ -258,6 +258,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    returns cards for the changed code, with their evidence and suggestions. The plan stays active: the first
    decision that stages something makes `<name>-as-built`, and later decisions, reruns and pages find it.
 
+   If the range also holds other work's commits, pass `files` with `since`: the files this change touched
+   (`git diff --name-only --no-renames --relative <base> <head>`, or a PR's file list). The run is limited to
+   them, `scope.limitedTo` says what it left out, and `changeset_verify` then judges only those files, so
+   say in your report that the check was limited.
+
    _Read._ Read the diff (`git diff <since>...HEAD`) and the code it touches, not only the cards. The
    as-built changeset is your reading of what was built, made from the cards and the code. Never copy plan
    elements into it, and name each element after its card (the code's symbol), not the plan's element;

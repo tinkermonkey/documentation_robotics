@@ -10,6 +10,7 @@ import type { Changeset } from "../../core/changeset.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { LAST_RUN_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
+import { sameLimit } from "./codebase-extract-limit.js";
 
 /** The purposes of the changesets codebase_extract stages. */
 export const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
@@ -84,6 +85,8 @@ export async function changesetForRun(call: {
   since?: string;
   layers?: readonly string[];
   purpose?: string;
+  /** The `files` entries of a since run limited to them (#2444): it goes on only with a record limited to the same. */
+  limitedTo?: readonly string[];
   /** The call decides or accepts. */
   decides: boolean;
   isAncestor: (commit: string, of: string) => boolean;
@@ -94,6 +97,7 @@ export async function changesetForRun(call: {
   if (since === undefined && call.decides && runs[0]?.record.since) return null;
   const fits = runs.filter(({ record, purpose, plan: of }) => {
     if ((record.since ?? undefined) !== since) return false;
+    if (!sameLimit(record.limitedTo?.asked, call.limitedTo)) return false;
     if (call.purpose && purpose !== call.purpose) return false;
     if (record.layers && !(layers?.length && layers.every((l) => record.layers!.includes(l)))) return false;
     if (since && MOVES_WITH_HEAD.test(since) && record.gitHead !== head) return false;

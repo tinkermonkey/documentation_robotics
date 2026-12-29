@@ -65,7 +65,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    every change in the diff, and you checked that by reading the code; extraction is the head start, not
    the check. `codebase_index` with `wait: 30` (then `status: true`, `wait: 30` until it is done; if it
    reports `ignoreFile.missing`, ask the developer to add those lines to their `.cbmignore`), then
-   `codebase_extract` with `since` (the branch the work started from) and `changeset: "<name>-as-built"`.
+   `codebase_extract` with `since` (the branch the work started from) and `changeset: "<name>-as-built"`
+   (and `files`, this change's file list, when the range also holds other work).
    It returns a card for each changed declaration with its evidence and, where a rule has one, a
    suggestion; it stages nothing for you. Read the diff and the code, then decide: accept the suggestions
    you agree with in bulk (`decide` with `as: "suggestion"`), and place the other cards that are elements
