@@ -211,6 +211,16 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(await read(elements, { "app/a.py": service(""), "app/b.py": "" }, { "app/a.py": service("\n    def other(self):\n        pass\n") }, [link("caller", "callee")])).toEqual([]);
   });
 
+  it("takes a call after a keyword, a comma or a header without parentheses as a call", async () => {
+    const lines = ["elif write():\n        pass", "with write():\n        pass", "a = (1,\n        a, write())"];
+    for (const line of lines) {
+      const found = await read({ caller: ["app/a.py#run"], callee: ["app/b.py#write"] }, { "app/a.py": "def run():\n    pass\n", "app/b.py": "" }, { "app/a.py": `def run():\n    ${line}\n` }, [link("caller", "callee")]);
+      expect(found).toHaveLength(1);
+    }
+    const ruby = await read({ caller: ["app/a.rb#save"], callee: ["app/b.rb#Repo.save"] }, { "app/a.rb": "def save\nend\n", "app/b.rb": "" }, { "app/a.rb": "def save\n  repo.save(1)\nend\n" }, [link("caller", "callee")]);
+    expect(ruby).toHaveLength(1);
+  });
+
   it("follows a method called on a construction of the caller's own class", async () => {
     const elements = { caller: ["src/model.ts#Model.open"], callee: ["src/deps.ts#chain"] };
     const file = (body: string) => `export class Model {\n  static open() {\n    ${body};\n  }\n  private project() {\n    chain();\n  }\n}\n`;

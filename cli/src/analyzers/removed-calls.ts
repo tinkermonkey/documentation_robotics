@@ -324,7 +324,7 @@ const CALL = /(?:([A-Za-z_$][\w$]*)(?:\.|::|->|\?\.))?([A-Za-z_$][\w$]*)[ \t]*\(
 /** A name that is not the one a keyword declares. */
 const NAME = /(?<![\w$])(?<!\b(?:def|func|fn|fun|function|sub|class|struct|trait|interface)[ \t]+)[A-Za-z_$][\w$]*/g;
 /** Words, then the name: a declaration's header (`public void save(`, `def save(`), unless a word takes a value. */
-const HEADER = /^[ \t]*(?:(?!(?:return|await|yield|throw|new|else|case|go|defer|in|not|and|or|if|unless|while|until|print|puts|raise|assert)\b)[\w$<>\[\],.?*&:]+[ \t]+)+$/;
+const HEADER = /^[ \t]*(?:(?!(?:return|await|yield|throw|new|else|case|go|defer|in|not|and|or|if|elif|unless|while|until|with|switch|match|when|print|puts|raise|assert)\b)[\w$<>\[\],.?*&:]+[ \t]+)+(?<!,[ \t]+)$/;
 /** A line that only brings names in: `import a.b`, `use a::b`, not a call on something of that name. */
 const IMPORT_LINE = /^[ \t]*(?:import|from[ \t]+[\w.]+[ \t]+import|use|#[ \t]*include)[ \t]+[^(=\n]*$/gm;
 
@@ -335,11 +335,12 @@ function blockCalls(path: string, text: string, symbol: string): Body | null {
   if (!root) return null;
   const uses = new Map<string, Use[]>();
   const self = symbol.split(".").pop()!;
+  // Only the declaration's first line can be its own header: `def save` names no call to skip.
   let declared = false;
   for (const m of root.text.matchAll(CALL)) {
     const [, on, name] = m;
     // The symbol's own header, and the headers inside its block, call nothing.
-    if (!declared && name === self) {
+    if (!declared && name === self && !root.text.slice(0, m.index).includes("\n")) {
       declared = true;
       continue;
     }
