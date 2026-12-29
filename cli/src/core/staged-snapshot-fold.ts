@@ -57,7 +57,7 @@ export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Upd
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
   const now = base ? fieldsOf(base) : new Map([...seen].map(([field, value]) => [field, sameField(value, planned.get(field)) ? found.get(field) : value]));
-  const set = setBackFields(found, seen, left, now);
+  const set = setBackFields(found, planned, seen, left, now);
   const fields = [...set.keys()];
   if (fields.length === 0) return { before: staged.before, after, rebased: [] };
   return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(set, now) };

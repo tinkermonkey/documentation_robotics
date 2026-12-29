@@ -137,23 +137,35 @@ function withEntriesOf(field: string, seen: unknown, left: unknown, now: unknown
 
 /**
  * The fields an update set to the value the plan first found (`found`) while the base has another (#2732),
- * with the value to leave: the plan would read as never having changed them. `seen` and `left` are the element as
- * the update found and left it, `now` as the landing will meet it.
+ * with the value to leave: the plan would read as never having changed them. `planned` is the element as the
+ * plan had it before the update, `seen` and `left` as the update found and left it, `now` as the landing will meet it.
+ *
+ * A list of entries is settled by any change: the plan's entries, then the update's, are put on the base's
+ * list. The update saw the base's entries too, and stored as the plan's own they would land after the base
+ * dropped them.
  */
-export function setBackFields(found: Fields, seen: Fields, left: Fields, now: Fields): Fields {
+export function setBackFields(found: Fields, planned: Fields, seen: Fields, left: Fields, now: Fields): Fields {
   const fields: Fields = new Map();
   for (const field of new Set([...seen.keys(), ...left.keys()])) {
     const [was, value] = [found.get(field), left.get(field)];
-    if (sameField(seen.get(field), value) || !sameField(value, was) || sameField(now.get(field), was)) continue;
-    fields.set(field, ENTRY_LISTS.has(field) ? withEntriesOf(field, seen.get(field), value, now.get(field)) : value);
+    if (sameField(seen.get(field), value) || sameField(now.get(field), was)) continue;
+    if (ENTRY_LISTS.has(field)) {
+      const withPlan = withEntriesOf(field, was, planned.get(field), now.get(field));
+      fields.set(field, withEntriesOf(field, seen.get(field), value, withPlan));
+    } else if (sameField(value, was)) fields.set(field, value);
   }
   return fields;
 }
 
-/** Of the fields that were set, those whose value lands over the base's, with what the base has. */
+/** Of the fields that were set, those whose value lands over the base's (for a list, over an entry of it), with what the base has. */
 export function landingOver(set: Fields, now: Fields): RebasedField[] {
   return [...set.keys()]
-    .filter((field) => !sameField(now.get(field), set.get(field)))
+    .filter((field) => {
+      const [base, value] = [now.get(field), set.get(field)];
+      if (!ENTRY_LISTS.has(field) || !Array.isArray(base) || !Array.isArray(value)) return !sameField(base, value);
+      const lands = new Set(value.map(stable));
+      return base.some((entry) => !lands.has(stable(entry)));
+    })
     .sort()
     .map((field) => ({ field, base: now.get(field) ?? null }));
 }
@@ -341,8 +353,8 @@ export function rebaseRestated(
   base: Record<string, unknown>,
   restated: (field: string) => boolean
 ): { before: Record<string, unknown>; set: Fields; rebased: RebasedField[] } {
-  const [found, seen, left, now] = [before, call.before, call.after, base].map(fieldsOf);
-  const set = setBackFields(found, seen, left, now);
+  const [found, planned, seen, left, now] = [before, earlier, call.before, call.after, base].map(fieldsOf);
+  const set = setBackFields(found, planned, seen, left, now);
   for (const field of mergeStagedUpdate(before, earlier, base).conflicts.filter(restated)) {
     if (!set.has(field)) set.set(field, left.get(field));
   }

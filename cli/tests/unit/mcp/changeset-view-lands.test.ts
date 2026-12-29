@@ -367,11 +367,16 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
   const milestone = gap("product.milestone", "scheduled-for");
 
   /** Another changeset accepts gaps on the element and lands; the plan is active again afterwards. */
-  async function baseAccepts(...gaps: Array<Record<string, unknown>>): Promise<void> {
+  const baseAccepts = (...gaps: Array<Record<string, unknown>>) =>
+    baseGaps("other", async () => {
+      for (const accepted of gaps) await ok("gap_accept", { ...accepted, reason: "Not needed" });
+    });
+
+  async function baseGaps(name: string, edit: () => Promise<unknown>): Promise<void> {
     await ok("changeset_deactivate");
-    await ok("changeset_create", { name: "other", description: "The base moves" });
-    for (const accepted of gaps) await ok("gap_accept", { ...accepted, reason: "Not needed" });
-    await ok("changeset_commit", { changeset: "other" });
+    await ok("changeset_create", { name, description: "The base moves" });
+    await edit();
+    await ok("changeset_commit", { changeset: name });
     await ok("changeset_activate", { changeset: "plan" });
   }
 
@@ -395,6 +400,34 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
     expect((await ok("gap_reopen", milestone)).remaining).toBe(1);
     await ok("changeset_commit", { changeset: "plan" });
     expect(await gapsLanded()).toEqual(["product.persona"]);
+  });
+
+  for (const order of [[persona, milestone], [milestone, persona]]) {
+    it(`lands neither of two gaps the plan takes back, ${order.map((g) => g.otherType).join(" first, then ")}`, async () => {
+      await start({ description: "original" });
+      for (const own of [persona, milestone]) await ok("gap_accept", { ...own, reason: "The plan's" });
+      await baseAccepts(milestone);
+      for (const own of order) await ok("gap_reopen", own);
+      await ok("changeset_commit", { changeset: "plan" });
+      expect(await gapsLanded()).toEqual([]);
+    });
+  }
+
+  it("lands a gap accepted beside one of the base's, and never the base's as its own once the base dropped it", async () => {
+    await start({ description: "original" });
+    await baseAccepts(persona);
+    expect((await ok("gap_accept", { ...milestone, reason: "Not planned" })).resolvedConflicts).toBeUndefined();
+    const preview = await ok("changeset_commit_preview", { changeset: "plan" });
+    expect(JSON.stringify(preview)).not.toContain("accepted_gaps");
+
+    await baseGaps("third", () => ok("gap_reopen", persona));
+    const refused = await call("changeset_commit", { changeset: "plan" });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain("accepted_gaps");
+    // Another gap call puts the plan's own on the base's list as it is now.
+    await ok("gap_accept", { ...milestone, reason: "Still not planned" });
+    await ok("changeset_commit", { changeset: "plan" });
+    expect(await gapsLanded()).toEqual(["product.milestone"]);
   });
 
   it("lands the plan taking back a gap the base accepted, and says so", async () => {
