@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798514936104-eqs5ncas1",
   "changesetName": "as-built-tier1-keeps-no-key",
-  "gitHead": "debd3cb5e1c5dc7da5ab6dedf9ccc2217adb14c9",
+  "gitHead": "94fd26accb91f4e73a3afab0da8e2500368dda32",
   "since": "origin/main",
-  "base": "0fa4bbe025bca31f5db544f88c2ac85778ac50af",
+  "base": "6e256783d33aeebaaa6ea794ee627d74fdabc39e",
   "layers": null,
-  "writtenAt": "2026-12-29T03:29:53.637Z",
+  "writtenAt": "2026-12-29T03:50:48.003Z",
   "staged": [
     {
       "id": "application.applicationfunction.holds-key",
@@ -148,6 +148,51 @@
       "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
       "symbol": "no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored",
       "name": "no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file",
+      "name": "dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept",
+      "name": "dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode",
+      "name": "dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works",
+      "name": "no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove",
+      "name": "no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove",
       "origin": {
         "by": "agent"
       }
