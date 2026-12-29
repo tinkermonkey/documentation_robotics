@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`gap_accept` and `gap_reopen` take a list, `gaps: [...]`** (#2533). The single form is unchanged. A list is answered like the other batch writes: each item is checked on its own, a refused one doesn't hold the rest, an item already as sent is `unchanged`, and each element's items are one staged change. Because the list form takes them on its items, `element`, `direction`, `predicate`, `otherType` and `reason` are no longer marked required in the tools' input schemas; a single call that leaves one out is still refused, naming it.
+- **`model_add` and `model_update` take the `source_reference` block** that `model_show` and `changeset_show` return, with all its locations (#2630), so an element's reference can be written back as read. The flat `source*` fields may stand beside it; one that says something the block doesn't is refused, naming both, and `addSourceLocation`/`removeSourceLocation` don't go with it.
 - **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
 
 ### Fixed

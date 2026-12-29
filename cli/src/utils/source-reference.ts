@@ -30,6 +30,13 @@ const FILE_REQUIRED_PROVENANCE = ["extracted", "manual"];
 /** The provenance given to a source file sent without one. The schema has no `planned` value. */
 export const DEFAULT_PROVENANCE = "manual";
 
+/** A `source_reference` block as model_show and changeset_show return one, sent to model_add or model_update (#2630). */
+export interface SourceBlock {
+  provenance?: ProvenanceType;
+  locations?: SourceLocation[];
+  repository?: { url?: string; commit?: string };
+}
+
 export interface ResolvedSourceReferenceOptions {
   /** The options to build the reference from: provenance filled in, or the source fields dropped. */
   options: SourceReferenceOptions;
@@ -132,6 +139,84 @@ function keepSymbolsOfFile(options: SourceReferenceOptions, existing?: SourceRef
   if (locations.length === 0) return options;
   const kept = { ...options, ...keptRepository(options, existing) };
   return options.sourceSymbol ? kept : { ...kept, settledLocations: locations.map((l) => ({ ...l })) };
+}
+
+/**
+ * Reads a call's `source_reference` block into the flat source options, so the two forms follow one
+ * set of rules. The flat fields may stand beside the block: they fill what it leaves out, and one
+ * that says something the block doesn't is refused, naming both.
+ *
+ * With `locations`, they are the reference's locations, all of them, in order. Without a provenance
+ * or a repository, the block gets what a flat `sourceFile` would: the element's own (`existing`) when
+ * it already references every file sent, else 'manual' and no repository. Without `locations`, the
+ * block's other parts are read as the flat fields of the same names.
+ */
+export function settleSourceBlock<T extends SourceReferenceOptions & { source_reference?: SourceBlock }>(
+  args: T,
+  existing?: SourceReference
+): T {
+  const { source_reference: block, ...flat } = args;
+  if (!block) return args;
+  const { provenance, locations, repository } = block;
+  if (!provenance && !locations && !repository?.url && !repository?.commit) {
+    throw new CLIError("source_reference is empty", 1, [
+      "Send {provenance, locations: [{file, symbol?}]}, or leave it out. model_update's clearSourceReference removes a reference",
+    ]);
+  }
+
+  const conflicts: string[] = [];
+  const compare = (field: keyof SourceReferenceOptions, path: string, value: string | undefined) => {
+    const sent = flat[field as keyof typeof flat] as string | undefined;
+    if (sent && value && sent !== value) conflicts.push(`${field} is "${sent}" and source_reference.${path} is "${value}"`);
+  };
+  compare("sourceProvenance", "provenance", provenance);
+  compare("sourceRepoRemote", "repository.url", repository?.url);
+  compare("sourceRepoCommit", "repository.commit", repository?.commit);
+  if (locations) {
+    const named = locations.map((l) => (l.symbol ? `${l.file}#${l.symbol}` : l.file)).join(", ");
+    const inFile = flat.sourceFile ? locations.filter((l) => l.file === flat.sourceFile) : locations;
+    if (inFile.length === 0) {
+      conflicts.push(`sourceFile "${flat.sourceFile}" is not in source_reference.locations (${named})`);
+    } else if (flat.sourceSymbol && !inFile.some((l) => l.symbol === flat.sourceSymbol)) {
+      conflicts.push(`sourceSymbol "${flat.sourceSymbol}" is not in source_reference.locations (${named})`);
+    }
+  }
+  if (conflicts.length > 0) {
+    throw new CLIError(`source_reference and the source fields beside it disagree: ${conflicts.join("; ")}`, 1, [
+      "Send source_reference alone, or make the fields agree with it",
+    ]);
+  }
+
+  const url = repository?.url || flat.sourceRepoRemote;
+  const commit = repository?.commit || flat.sourceRepoCommit;
+  if (!url !== !commit) {
+    throw new CLIError(`source_reference.repository needs both url and commit: ${url ? "commit" : "url"} is missing`, 1, [
+      "Send both, or leave repository out",
+    ]);
+  }
+  if (commit && !/^[0-9a-f]{40}$/.test(commit)) {
+    throw new CLIError(`Invalid source_reference.repository.commit value: "${commit}"`, 1, [
+      "Must be exactly 40 hexadecimal characters (full Git commit SHA)",
+    ]);
+  }
+  const merged = {
+    ...flat,
+    ...(url ? { sourceRepoRemote: url, sourceRepoCommit: commit } : {}),
+    ...(provenance ? { sourceProvenance: provenance } : {}),
+  } as T;
+  if (!locations) return merged;
+
+  const held = referenceFiles(existing);
+  const referenced = locations.every((l) => held.includes(l.file));
+  return {
+    ...merged,
+    ...(referenced ? keptRepository(merged, existing) : {}),
+    sourceFile: locations[0].file,
+    sourceSymbol: locations[0].symbol || undefined,
+    sourceProvenance:
+      merged.sourceProvenance ?? (referenced && existing?.provenance ? existing.provenance : DEFAULT_PROVENANCE),
+    settledLocations: locations.map((l) => ({ file: l.file, ...(l.symbol ? { symbol: l.symbol } : {}) })),
+  };
 }
 
 /**

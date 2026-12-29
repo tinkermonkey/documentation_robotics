@@ -170,7 +170,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    a planned element with no code yet, send no source fields. Pass `sourceFile` and `sourceSymbol`
    (with `sourceProvenance: "manual"`) only when you know where the code goes. On `model_update`,
    `sourceFile` replaces the element's locations (a file it already has keeps its symbols);
-   `addSourceLocation` adds one beside them and `removeSourceLocation` removes one.
+   `addSourceLocation` adds one beside them and `removeSourceLocation` removes one. To write back a
+   reference `model_show` or `changeset_show` returned, send its `source_reference` block as it is, with
+   all its locations, to `model_add` or `model_update`.
    Change one attribute with `model_update` `attributePatch`, not by repeating every attribute, and
    part of a description with `descriptionPatch` (`{oldText, newText}` or `{append}`), not by sending
    the whole text again. Fix a
@@ -212,7 +214,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
 
    For each gap, either stage what is missing or accept it. Accept a gap with `gap_accept`: the
    element, the triple as the brief names it (`direction`: `outgoing` or `incoming`, `predicate`,
-   `otherType`) and the reason. It is staged in the changeset, so the human approves it when the
+   `otherType`) and the reason. Accept several in one call, on one element or many, with
+   `gaps: [...]`, one item with those fields per gap: a refused item is reported and the rest are
+   staged. It is staged in the changeset, so the human approves it when the
    plan lands, and it stays on the element after that: later briefs list it under `acceptedGaps`
    (and under `accepted` in `unwired`) instead of as open, and extraction and verification report
    it as contradicted if the code turns out to have the connection. `gap_reopen` takes one back. A

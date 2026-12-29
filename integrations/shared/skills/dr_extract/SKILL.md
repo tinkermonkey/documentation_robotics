@@ -144,7 +144,7 @@ rejected (`via` names it); `helperCallsLeftOut` lists the helpers too shared or 
 you to read. Accept the links you judge right with `acceptLinks` and the deletes with
 `acceptDeletes`; reject a wrong one with `reject` and `relationship: {source, predicate, target}`. Wire
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
-truly does not apply with `gap_accept` and the reason.
+truly does not apply with `gap_accept` and the reason (several in one call: `gaps: [...]`).
 
 A test case's `tests` links are the calls its code makes, followed through the file's helpers and the
 factories that made what it calls, so setup calls are among them: read the case before you accept. An open
