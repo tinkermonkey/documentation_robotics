@@ -9818,6 +9818,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.apply-call-paths
+  target: data-model.objectschema.unverifiable-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-call-paths
   target: data-model.schemadefinition.call-path-finder
   predicate: accesses
   layer: application
@@ -10013,6 +10019,12 @@
   category: structural
 - source: application.applicationfunction.apply-link-evidence
   target: data-model.objectschema.unverifiable-relationship
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
+  target: data-model.objectschema.use-reading
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -20857,6 +20869,12 @@
   category: structural
 - source: application.applicationfunction.create-link-reader
   target: data-model.objectschema.unnamed-use
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.use-reading
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -69034,13 +69052,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-link-when-the-shape-names-the-target-b40c2e5d
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-link-when-the-shape-names-the-target-b40c2e5d
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -69065,6 +69083,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-reads-a-link-as-missing-when-the-shape-names-3506e9b5
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-reads-a-link-as-missing-when-the-shape-names-3506e9b5
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -69646,13 +69676,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-a-link-whose-end-should-have-a-source-reference-and-16ef431e
   target: application.applicationfunction.software-without-code
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-a-link-whose-end-should-have-a-source-reference-and-16ef431e
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -70668,6 +70698,114 @@
   category: structural
 - source: testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why
   target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277
+  target: application.applicationfunction.compact-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277
+  target: application.applicationfunction.confidence-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-of-a-kind-no-8310237a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-of-a-kind-no-8310237a
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-whose-code-is-edcbf754
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-whose-code-is-edcbf754
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-type-only-a-function-02ea350a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-type-only-a-function-02ea350a
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-a-function-d3b9a8a9
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-a-function-d3b9a8a9
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-in-a-class-ceb471d8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-in-a-class-ceb471d8
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-304d29c3
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-304d29c3
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-c9257234
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-c9257234
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -72778,25 +72916,25 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-the-graph-could-have-shown-with-its-line-2803
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-the-graph-could-have-shown-with-its-line-2803
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -72822,6 +72960,18 @@
   category: structural
 - source: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses
   target: application.applicationfunction.create-link-reader
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-link-as-missing-when-no-closure-names-the-target-or-the-9fed78a8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-link-as-missing-when-no-closure-names-the-target-or-the-9fed78a8
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73642,49 +73792,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-when-the-function-only-4442121c
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
-  target: application.applicationfunction.verify-changeset
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
-  target: application.applicationfunction.apply-link-evidence
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
-  target: application.applicationfunction.verify-changeset
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
-  target: application.applicationfunction.apply-link-evidence
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
-  target: application.applicationfunction.verify-changeset
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
-  target: application.applicationfunction.apply-link-evidence
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-when-the-function-only-4442121c
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -73697,6 +73811,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-a-union-doesnt-show-79c65d51
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-a-union-doesnt-show-79c65d51
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-the-function-or-the-608b3fff
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-the-function-or-the-608b3fff
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -73721,6 +73859,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-612f9c1e
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-612f9c1e
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-reads-a-link-as-missing-when-the-function-3add8776
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-reads-a-link-as-missing-when-the-function-3add8776
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -74716,37 +74878,37 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.apply-call-paths
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.built-from-graph
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.changeset-graph-build
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.compact-verify-report
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+- source: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -74812,13 +74974,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd
+- source: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-64275f09
   target: application.applicationfunction.apply-call-paths
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd
+- source: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-64275f09
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -82728,6 +82890,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-sections-full-and-a-filtered-report
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-names-links-not-found-in-the-build-apart-from-what-2e959fc5
+  target: application.applicationfunction.changeset-verify-interpret
   predicate: tests
   layer: testing
   targetLayer: application
@@ -103864,6 +104032,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.find-call-path-1464-says-it-gave-up-when-asked-where-the-node-limit-stopped-the-search-2803
+  target: application.applicationfunction.find-call-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1
   target: application.applicationfunction.find-call-path
   predicate: tests
@@ -106668,6 +106842,24 @@
   category: structural
 - source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does-not-count-a-model-below-the-code-root-as-51460775
   target: application.applicationfunction.branch-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-keeps-the-links-not-found-in-the-build-in-the-583f0b64
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-keeps-the-links-not-found-in-the-build-in-the-583f0b64
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-keeps-the-links-not-found-in-the-build-in-the-583f0b64
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -123952,49 +124144,49 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b
   target: application.applicationfunction.built-from-graph
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b
   target: application.applicationfunction.changeset-graph-build
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
   target: application.applicationfunction.built-from-graph
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
   target: application.applicationfunction.changeset-graph-build
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
   target: application.applicationfunction.plan-from-changeset
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca
+- source: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -132910,6 +133102,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.what-a-verifys-counts-hold-says-how-many-of-the-unverifiable-are-links-not-found-in-the-build-2803
+  target: application.applicationfunction.counts-of-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
   target: application.applicationservice.changeset-adopt-source-references-handler
   predicate: tests
@@ -133080,6 +133278,138 @@
   category: structural
 - source: testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown
   target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-doesnt-take-the-arguments-of-any-method-as-held-f7749d87
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-doesnt-take-the-arguments-of-any-method-as-held-f7749d87
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-follows-the-calls-from-the-end-the-predicate-says-d6dba005
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-follows-the-calls-from-the-end-the-predicate-says-d6dba005
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-a-use-through-what
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-a-use-through-what
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-calls-were-not-followed-no-9d0574c2
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-calls-were-not-followed-no-9d0574c2
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-plan-names-code-of-an-end-that-55908a41
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-plan-names-code-of-an-end-that-55908a41
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-search-of-the-calls-gave-up-at-fd425e07
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-search-of-the-calls-gave-up-at-fd425e07
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-component-that-uses-a-style-sheet-or-an-270f6247
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-component-that-uses-a-style-sheet-or-an-270f6247
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-only-untyped-values-are-a-be4c94ad
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-only-untyped-values-are-a-be4c94ad
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-untyped-value-is-given-0321d3ee
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-untyped-value-is-given-0321d3ee
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-it-as-missing-when-the-code-graph-has-both-9f4a6ea4
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-it-as-missing-when-the-code-graph-has-both-9f4a6ea4
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-the-code-the-plan-names-beside-what-the-c5f3db17
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-the-code-the-plan-names-beside-what-the-c5f3db17
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application

@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** a link of a kind no rule names is listed to check, a link that is really absent still reads missing, and plans already landed give the numbers before and after.
 created: 2026-12-29T12:49:14.797Z
-status: staged
+modified: 2026-12-29T15:09:16.570Z
+status: committed
 baseSnapshot: v2:sha256:fce1a16191217cb54e293ba929be43516fed533f3ae07ac822113926fe440523
 origin:
   kind: plan

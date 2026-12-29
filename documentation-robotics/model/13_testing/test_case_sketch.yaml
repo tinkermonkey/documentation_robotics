@@ -2196,23 +2196,23 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T16:57:27.182Z
     version: 2
-testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25:
-  id: c7a54212-158a-45f2-83cc-939fd5310900
-  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-link-when-the-shape-names-the-target-b40c2e5d:
+  id: 004f1de8-9dcc-4033-af94-9950b7d8ea31
+  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-link-when-the-shape-names-the-target-b40c2e5d
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target
+  name: a data shape that names another as a member type (#2734) > lists a link when the shape names the target other than as a member's type (#2803)
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target
+        symbol: a data shape that names another as a member type (#2734) > lists a link when the shape names the target other than as a member's type (#2803)
   metadata:
-    created_at: 2026-12-28T23:45:51.130Z
-    updated_at: 2026-12-28T23:45:51.130Z
+    created_at: 2026-12-29T13:17:23.698Z
+    updated_at: 2026-12-29T13:17:23.698Z
     version: 1
 testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a:
   id: 0eb28b93-b975-441b-8498-f60df3c017f5
@@ -2249,6 +2249,24 @@ testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lis
   metadata:
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-reads-a-link-as-missing-when-the-shape-names-3506e9b5:
+  id: 53b5b876-a2aa-42a5-a3c0-0d5c8cdd14ea
+  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-reads-a-link-as-missing-when-the-shape-names-3506e9b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a data shape that names another as a member type (#2734) > reads a link as missing when the shape names the target nowhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a data shape that names another as a member type (#2734) > reads a link as missing when the shape names the target nowhere
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-29T13:17:08.477Z
     version: 1
 testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
   id: d029b083-cf4d-4075-9d12-b453f616cd9b
@@ -3703,23 +3721,23 @@ testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-m
     created_at: 2026-12-29T02:15:56.238Z
     updated_at: 2026-12-29T02:15:56.238Z
     version: 1
-testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3:
-  id: 4e034d32-1943-4173-b02c-26da33159e7b
-  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-a-link-whose-end-should-have-a-source-reference-and-16ef431e:
+  id: cc15d18e-2254-45f0-af5c-57424ac618f9
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-a-link-whose-end-should-have-a-source-reference-and-16ef431e
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built
+  name: a link to software the project runs (#2722) > lists a link whose end should have a source reference, and reads one whose end wasn't built as missing
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built
+        symbol: a link to software the project runs (#2722) > lists a link whose end should have a source reference, and reads one whose end wasn't built as missing
   metadata:
     created_at: 2026-12-28T23:45:51.130Z
-    updated_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-29T13:17:08.586Z
     version: 1
 testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91:
   id: eb5ad47e-0380-4090-8159-c81cbfb859e6
@@ -5832,6 +5850,150 @@ testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-w
   metadata:
     created_at: 2026-12-29T03:52:09.276Z
     updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277:
+  id: 9e929e38-7704-423a-ab15-1dca86586d27
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-counts-the-listed-links-304cd277
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > counts the listed links apart, says so in the confidence and names each on a line of its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > counts the listed links apart, says so in the confidence and names each on a line of its own
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-of-a-kind-no-8310237a:
+  id: 30b8c3e0-93ac-4e8e-b38d-2af8e200355d
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-of-a-kind-no-8310237a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > lists a link of a kind no rule names, whatever its code shows
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > lists a link of a kind no rule names, whatever its code shows
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-whose-code-is-edcbf754:
+  id: 6df4e45d-0f5c-40ed-b52b-6fd84d83f416
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-link-whose-code-is-edcbf754
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > lists a link whose code is in a language that isn't read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > lists a link whose code is in a language that isn't read
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-type-only-a-function-02ea350a:
+  id: fa01a52e-0d1a-4426-b64f-cdea5127e8ab
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-type-only-a-function-02ea350a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > lists a type only a function nested in a closure names (#2759)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > lists a type only a function nested in a closure names (#2759)
+  metadata:
+    created_at: 2026-12-29T13:17:23.698Z
+    updated_at: 2026-12-29T13:17:23.698Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-a-function-d3b9a8a9:
+  id: 1c2da35d-2cde-4947-9376-ed73cbd0997d
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-a-function-d3b9a8a9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > lists a use a function reaches through another of its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > lists a use a function reaches through another of its file
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-in-a-class-ceb471d8:
+  id: f9a7f0d4-2ad9-4166-9041-d0293f9a2cf8
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-lists-a-use-in-a-class-ceb471d8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > lists a use in a class field's or a constant's initializer, with the line and the file (#2759)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > lists a use in a class field's or a constant's initializer, with the line and the file (#2759)
+  metadata:
+    created_at: 2026-12-29T13:17:23.698Z
+    updated_at: 2026-12-29T13:17:23.698Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-304d29c3:
+  id: 35c89a24-b418-4858-9f3b-d6509ad09999
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-304d29c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > reads a link as missing when an end is not in the build
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > reads a link as missing when an end is not in the build
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-c9257234:
+  id: 371e1467-2ea8-41d3-91a8-5915419acd69
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-a-link-as-missing-when-c9257234
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > reads a link as missing when the code that would show it was read and doesn't use the other end
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > reads a link as missing when the code that would show it was read and doesn't use the other end
+  metadata:
+    created_at: 2026-12-29T13:17:23.699Z
+    updated_at: 2026-12-29T13:17:23.699Z
     version: 1
 testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17:
   id: dd7f7767-88b8-4f9f-a13b-214084bbfd24
@@ -9405,24 +9567,6 @@ testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when
     created_at: 2026-12-29T02:15:56.238Z
     updated_at: 2026-12-29T02:15:56.238Z
     version: 1
-testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce:
-  id: 7ca30eae-92b5-4165-8568-7ba25e25d95d
-  path: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call
-  metadata:
-    created_at: 2026-12-28T23:45:51.130Z
-    updated_at: 2026-12-28T23:45:51.130Z
-    version: 1
 testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596:
   id: 97e13d5f-0731-4efa-9c7e-2f78e4a57547
   path: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
@@ -9440,6 +9584,24 @@ testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-o
   metadata:
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-the-graph-could-have-shown-with-its-line-2803:
+  id: 95fabfe9-4a93-40ff-a9c0-0daf6358548b
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-the-graph-could-have-shown-with-its-line-2803
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > lists a call the graph could have shown, with its line (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > lists a call the graph could have shown, with its line (#2803)
+  metadata:
+    created_at: 2026-12-29T13:17:23.698Z
+    updated_at: 2026-12-29T13:17:23.698Z
     version: 1
 testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a:
   id: e942e665-8188-4070-a121-6858bde23ba3
@@ -9476,6 +9638,24 @@ testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expressi
   metadata:
     created_at: 2026-12-29T02:15:56.238Z
     updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-link-as-missing-when-no-closure-names-the-target-or-the-9fed78a8:
+  id: 2a1bd728-0115-4507-b708-5f1a9ad3ff6c
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-link-as-missing-when-no-closure-names-the-target-or-the-9fed78a8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > reads a link as missing when no closure names the target, or the call runs the other way
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > reads a link as missing when no closure names the target, or the call runs the other way
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-29T13:17:08.375Z
     version: 1
 testing.testcasesketch.a-verification-record-limited-by-files-to-part-of-its-range-covers-only-those-files-2444:
   id: 26f6d4e3-94ce-434f-8396-cc59100fc814
@@ -10665,77 +10845,23 @@ testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707
     created_at: 2026-12-28T22:23:44.554Z
     updated_at: 2026-12-28T22:23:44.554Z
     version: 1
-testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591:
-  id: 39866163-65f1-414a-81fd-c3c3618e1bf2
-  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-when-the-function-only-4442121c:
+  id: 81a0a49b-dcc1-439c-aa9b-ad410b8b9155
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-when-the-function-only-4442121c
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it
+  name: an accesses link to a shape the function never names (#2707) > lists a depends-on when the function only holds a value of the target, or declares it
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: an accesses link to a shape the function never names (#2707) > leaves a depends-on missing when the function only holds a value of the target, or declares it
+        symbol: an accesses link to a shape the function never names (#2707) > lists a depends-on when the function only holds a value of the target, or declares it
   metadata:
     created_at: 2026-12-28T22:23:44.554Z
-    updated_at: 2026-12-28T22:23:44.554Z
-    version: 1
-testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8:
-  id: 324173f6-2c9f-4d2b-a3fb-9da8ae6dd8a1
-  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when a union doesn't show which of its members the function holds
-  metadata:
-    created_at: 2026-12-28T22:23:44.554Z
-    updated_at: 2026-12-28T22:23:44.554Z
-    version: 1
-testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96:
-  id: be84e36e-8a2e-42fa-befd-0866be072409
-  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function names the shape, or holds none of it
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function names the shape, or holds none of it
-  metadata:
-    created_at: 2026-12-28T21:43:03.441Z
-    updated_at: 2026-12-28T21:43:03.441Z
-    version: 1
-testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa:
-  id: d4cce271-5c19-4123-a267-ae81d1850396
-  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function or the shape can't be read
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: an accesses link to a shape the function never names (#2707) > leaves a link missing when the function or the shape can't be read
-  metadata:
-    created_at: 2026-12-28T21:43:03.441Z
-    updated_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-29T13:17:08.182Z
     version: 1
 testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c:
   id: 2f509e44-745f-4b05-8c96-515d2cbc9305
@@ -10754,6 +10880,42 @@ testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707
   metadata:
     created_at: 2026-12-28T22:23:44.554Z
     updated_at: 2026-12-28T22:23:44.554Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-a-union-doesnt-show-79c65d51:
+  id: 12309f8c-e4a7-42e2-9aff-78149b3ce9e3
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-a-union-doesnt-show-79c65d51
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a link when a union doesn't show which of its members the function holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a link when a union doesn't show which of its members the function holds
+  metadata:
+    created_at: 2026-12-28T22:23:44.554Z
+    updated_at: 2026-12-29T13:17:08.019Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-the-function-or-the-608b3fff:
+  id: 11cceb49-3e6a-4ea9-b197-5aaa7c008bb9
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-when-the-function-or-the-608b3fff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a link when the function or the shape can't be read, with why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a link when the function or the shape can't be read, with why
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-29T13:17:08.281Z
     version: 1
 testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f:
   id: b9a25b4a-c859-4370-b7d1-a2c0824df96c
@@ -10790,6 +10952,42 @@ testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707
   metadata:
     created_at: 2026-12-28T21:43:03.442Z
     updated_at: 2026-12-28T21:43:03.442Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-612f9c1e:
+  id: 9799d325-cf1c-4e28-aee2-4926ac8a08a4
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-612f9c1e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape, though the build has no such link (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > lists a link whose function names the shape, though the build has no such link (#2803)
+  metadata:
+    created_at: 2026-12-29T13:17:23.698Z
+    updated_at: 2026-12-29T13:17:23.698Z
+    version: 1
+testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-reads-a-link-as-missing-when-the-function-3add8776:
+  id: e7ce8dda-ac32-4153-9f38-c19fdd9d464f
+  path: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-reads-a-link-as-missing-when-the-function-3add8776
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an accesses link to a shape the function never names (#2707) > reads a link as missing when the function was read and holds none of the shape
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: an accesses link to a shape the function never names (#2707) > reads a link as missing when the function was read and holds none of the shape
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-29T13:17:07.515Z
     version: 1
 testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-through-the-handler-2707-is-unverifiable-with-9a6d06ce:
   id: bd2319f7-4f27-494b-9d10-3e72fbfbccf9
@@ -12755,23 +12953,23 @@ testing.testcasesketch.apply-call-paths-1464-changes-nothing-when-no-path-is-fou
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
-testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e:
-  id: 6be48525-3617-4569-9b37-743b4b5cbdfb
-  path: testing.testcasesketch.apply-call-paths-1464-moves-a-missing-link-whose-ends-the-code-graph-connects-into-call-paths-to-154f032e
+testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f:
+  id: 465dadf1-e4a8-40b9-bb3b-61ea4a3d8732
+  path: testing.testcasesketch.apply-call-paths-1464-moves-a-link-not-found-in-the-build-whose-ends-the-code-graph-connects-into-53a29c1f
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: applyCallPaths (#1464) > moves a missing link whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts
+  name: applyCallPaths (#1464) > moves a link not found in the build whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-verify.test.ts
-        symbol: applyCallPaths (#1464) > moves a missing link whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts
+        symbol: applyCallPaths (#1464) > moves a link not found in the build whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
+    updated_at: 2026-12-29T13:17:08.831Z
     version: 1
 testing.testcasesketch.apply-call-paths-to-a-module-element-2479-asks-for-a-path-to-any-symbol-of-the-file-only-after-the-147d04c9:
   id: 6378cfc3-79af-44f7-8669-a8521f7d71de
@@ -12863,23 +13061,23 @@ testing.testcasesketch.apply-call-paths-to-a-module-element-2479-lists-a-link-wh
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
-testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd:
-  id: f51ebf48-0ee9-4f9a-891a-42f19b815b0f
-  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-80f960fd
+testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-64275f09:
+  id: a5aeb911-b15c-4358-a7a3-ac3089291336
+  path: testing.testcasesketch.apply-call-paths-to-a-module-element-2479-looks-past-the-named-symbol-only-for-a-depends-on-any-64275f09
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)"
+  name: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays not found in the build (#2485 review)"
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/changeset-verify.test.ts
-        symbol: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)"
+        symbol: "applyCallPaths to a module element (#2479) > looks past the named symbol only for a depends-on: any other link stays not found in the build (#2485 review)"
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
-    updated_at: 2026-12-23T15:31:10.363Z
+    updated_at: 2026-12-29T13:17:08.971Z
     version: 1
 testing.testcasesketch.apply-call-paths-to-a-module-element-2479-names-the-other-element-that-names-the-symbol-reached-6b3d4dc4:
   id: ad64f1e1-62cb-459d-907b-af3334470880
@@ -22957,6 +23155,24 @@ testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-compact-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-names-links-not-found-in-the-build-apart-from-what-2e959fc5:
+  id: 3888d9f5-3dc3-4075-844b-e7a8a865ada2
+  path: testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-names-links-not-found-in-the-build-apart-from-what-2e959fc5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify carries interpret in every form > names links not found in the build apart from what extraction can't see, and first to read (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/verify-interpret.test.ts
+        symbol: changeset_verify carries interpret in every form > names links not found in the build apart from what extraction can't see, and first to read (#2803)
+  metadata:
+    created_at: 2026-12-29T13:37:43.521Z
+    updated_at: 2026-12-29T13:37:43.521Z
     version: 1
 testing.testcasesketch.changeset-verify-carries-interpret-in-every-form-names-the-moved-candidates-and-the-to-check-lists-0d8d8164:
   id: 01bcd09a-2b67-4dd5-8493-dadae7cb941e
@@ -54700,6 +54916,24 @@ testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-gr
     created_at: 2026-12-29T03:52:09.275Z
     updated_at: 2026-12-29T03:52:09.275Z
     version: 1
+testing.testcasesketch.find-call-path-1464-says-it-gave-up-when-asked-where-the-node-limit-stopped-the-search-2803:
+  id: 99b089ca-2e34-4e00-8dbc-01ad2f0fa6ee
+  path: testing.testcasesketch.find-call-path-1464-says-it-gave-up-when-asked-where-the-node-limit-stopped-the-search-2803
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findCallPath (#1464) > says it gave up, when asked, where the node limit stopped the search (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findCallPath (#1464) > says it gave up, when asked, where the node limit stopped the search (#2803)
+  metadata:
+    created_at: 2026-12-29T14:21:19.925Z
+    updated_at: 2026-12-29T14:21:19.925Z
+    version: 1
 testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1:
   id: e80ee32c-eb16-40c3-b0af-27e29b69b9a5
   path: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1
@@ -59763,6 +59997,24 @@ testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-does
   metadata:
     created_at: 2026-12-28T16:08:38.538Z
     updated_at: 2026-12-28T16:08:38.538Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-keeps-the-links-not-found-in-the-build-in-the-583f0b64:
+  id: efefaefe-ee4d-4e73-8ee7-bf02f6349833
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-keeps-the-links-not-found-in-the-build-in-the-583f0b64
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > keeps the links not found in the build in the note, and names them when nothing else was found (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > keeps the links not found in the build in the note, and names them when nothing else was found (#2803)
+  metadata:
+    created_at: 2026-12-29T13:37:43.521Z
+    updated_at: 2026-12-29T13:37:43.521Z
     version: 1
 testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-names-the-as-built-record-a-verify-compared-it-da3da2a5:
   id: fa8429d5-6df4-48f1-8c64-7f51ff7b672f
@@ -89653,6 +89905,24 @@ testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-keep
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b:
+  id: 537ba83d-bf39-41da-b4b0-792c436de045
+  path: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-link-the-build-doesnt-show-has-an-end-f875d47b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "symbol evidence and source-reference hints (#1429, #1253) > says a link the build doesn't show has an end with no source reference (#1253)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify.test.ts
+        symbol: "symbol evidence and source-reference hints (#1429, #1253) > says a link the build doesn't show has an end with no source reference (#1253)"
+  metadata:
+    created_at: 2026-12-01T20:59:48.513Z
+    updated_at: 2026-12-29T13:17:08.702Z
+    version: 1
 testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d:
   id: aea8e176-627e-4cb4-83fb-c2fd1e915a4e
   path: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-element-has-no-source-reference-5173948d
@@ -89667,24 +89937,6 @@ testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says
     locations:
       - file: cli/tests/unit/core/changeset-verify.test.ts
         symbol: "symbol evidence and source-reference hints (#1429, #1253) > says a missing element has no source reference, and how to give it one (#1253)"
-  metadata:
-    created_at: 2026-12-01T20:59:48.513Z
-    updated_at: 2026-12-01T20:59:48.513Z
-    version: 1
-testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca:
-  id: 2f585505-6f97-4183-89a6-774a21de318d
-  path: testing.testcasesketch.symbol-evidence-and-source-reference-hints-1429-1253-says-a-missing-link-has-an-end-with-no-source-e4c7e8ca
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "symbol evidence and source-reference hints (#1429, #1253) > says a missing link has an end with no source reference (#1253)"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/changeset-verify.test.ts
-        symbol: "symbol evidence and source-reference hints (#1429, #1253) > says a missing link has an end with no source reference (#1253)"
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
@@ -106437,6 +106689,24 @@ testing.testcasesketch.what-a-verifys-counts-hold-counts-each-planned-item-once-
     created_at: 2026-12-28T16:27:52.841Z
     updated_at: 2026-12-28T16:27:52.841Z
     version: 1
+testing.testcasesketch.what-a-verifys-counts-hold-says-how-many-of-the-unverifiable-are-links-not-found-in-the-build-2803:
+  id: 9344d88f-8f67-454d-97af-9163c2c0beaf
+  path: testing.testcasesketch.what-a-verifys-counts-hold-says-how-many-of-the-unverifiable-are-links-not-found-in-the-build-2803
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what a verify's counts hold > says how many of the unverifiable are links not found in the build (#2803)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: what a verify's counts hold > says how many of the unverifiable are links not found in the build (#2803)
+  metadata:
+    created_at: 2026-12-29T13:37:43.521Z
+    updated_at: 2026-12-29T13:37:43.521Z
+    version: 1
 testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired:
   id: ae34ac65-109f-4f17-82cb-854cf9e15eae
   path: testing.testcasesketch.what-adoption-writes-lands-on-a-base-that-moved-2440-leaves-a-reference-the-base-has-since-repaired
@@ -106742,6 +107012,204 @@ testing.testcasesketch.what-it-refuses-to-call-absent-or-present-s-is-unknown:
   metadata:
     created_at: 2026-12-28T22:43:18.635Z
     updated_at: 2026-12-28T22:43:18.635Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-doesnt-take-the-arguments-of-any-method-as-held-f7749d87:
+  id: cd5a88a3-b9ae-487f-ac65-1dd6e1f071a3
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-doesnt-take-the-arguments-of-any-method-as-held-f7749d87
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > doesn't take the arguments of any method as held by what it is called on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > doesn't take the arguments of any method as held by what it is called on
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-follows-the-calls-from-the-end-the-predicate-says-d6dba005:
+  id: ad0a7b3a-a25e-4418-87f9-74ba3e588ace
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-follows-the-calls-from-the-end-the-predicate-says-d6dba005
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > follows the calls from the end the predicate says would make them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > follows the calls from the end the predicate says would make them
+  metadata:
+    created_at: 2026-12-29T14:21:19.925Z
+    updated_at: 2026-12-29T14:21:19.925Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-a-use-through-what:
+  id: 659ad19b-d036-4f25-aba1-a548af28313b
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-a-use-through-what
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > lists a use through ${what}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > lists a use through ${what}
+  metadata:
+    created_at: 2026-12-29T14:21:19.925Z
+    updated_at: 2026-12-29T14:21:19.925Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-calls-were-not-followed-no-9d0574c2:
+  id: 36c443bc-a425-43fb-9c4d-b3c00934026d
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-calls-were-not-followed-no-9d0574c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what keeps a link from being read as missing (#2803) > lists it when the calls were not followed: no index answered, or it lacks an end"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: "what keeps a link from being read as missing (#2803) > lists it when the calls were not followed: no index answered, or it lacks an end"
+  metadata:
+    created_at: 2026-12-29T14:21:19.925Z
+    updated_at: 2026-12-29T14:21:19.925Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-plan-names-code-of-an-end-that-55908a41:
+  id: 7de43a40-5eb6-47a4-a0e7-3f8e65aff87d
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-plan-names-code-of-an-end-that-55908a41
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > lists it when the plan names code of an end that can't be read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > lists it when the plan names code of an end that can't be read
+  metadata:
+    created_at: 2026-12-29T14:21:19.925Z
+    updated_at: 2026-12-29T14:21:19.925Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-search-of-the-calls-gave-up-at-fd425e07:
+  id: 40341b29-aec3-4198-b514-dadccc86a616
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-lists-it-when-the-search-of-the-calls-gave-up-at-fd425e07
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > lists it when the search of the calls gave up at its limit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > lists it when the search of the calls gave up at its limit
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-component-that-uses-a-style-sheet-or-an-270f6247:
+  id: 0c5ac6d2-3b8c-4cfc-bdef-cf22e9d7bb7a
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-component-that-uses-a-style-sheet-or-an-270f6247
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > reads a component that uses a style sheet or an image as any other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > reads a component that uses a style sheet or an image as any other
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-only-untyped-values-are-a-be4c94ad:
+  id: 41b29d8f-6bce-442d-bd52-332f8292cee2
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-only-untyped-values-are-a-be4c94ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > reads a function whose only untyped values are a caught error or a library's as any other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > reads a function whose only untyped values are a caught error or a library's as any other
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-untyped-value-is-given-0321d3ee:
+  id: 5dfa06d2-7df7-4169-ba36-c7510e483ffb
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-a-function-whose-untyped-value-is-given-0321d3ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > reads a function whose untyped value is given another type where it stands as any other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > reads a function whose untyped value is given another type where it stands as any other
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-it-as-missing-when-the-code-graph-has-both-9f4a6ea4:
+  id: 025647b4-2193-43ec-886e-f0f4ff75f59f
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-it-as-missing-when-the-code-graph-has-both-9f4a6ea4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > reads it as missing when the code graph has both ends and no calls lead there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > reads it as missing when the code graph has both ends and no calls lead there
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
+    version: 1
+testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-the-code-the-plan-names-beside-what-the-c5f3db17:
+  id: f44609ee-7262-4ef0-b2c6-2943c563f50c
+  path: testing.testcasesketch.what-keeps-a-link-from-being-read-as-missing-2803-reads-the-code-the-plan-names-beside-what-the-c5f3db17
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: what keeps a link from being read as missing (#2803) > reads the code the plan names beside what the build matched
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: what keeps a link from being read as missing (#2803) > reads the code the plan names beside what the build matched
+  metadata:
+    created_at: 2026-12-29T14:21:19.926Z
+    updated_at: 2026-12-29T14:21:19.926Z
     version: 1
 testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806:
   id: 44111eb5-bfe1-42be-9b4a-47d0b5f07b0c

@@ -2766,7 +2766,7 @@ data-model.objectschema.call-path-options:
   type: objectschema
   layer_id: data-model
   name: CallPathOptions
-  description: Limits of a call-path search (hops, nodes read) and toAnyInFile, which ends it at any symbol of the target's file.
+  description: Limits of a call-path search (hops, nodes read) and toAnyInFile, which ends it at any symbol of the target's file, and sayGaveUp, which answers an empty path when the node limit stopped the search (#2803).
   attributes:
     type: object
   source_reference:
@@ -2776,8 +2776,8 @@ data-model.objectschema.call-path-options:
         symbol: CallPathOptions
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-29T15:09:04.531Z
+    version: 2
 data-model.objectschema.call-path-pair:
   id: df65b832-6a8a-40e4-99fe-699ea8edd030
   path: data-model.objectschema.call-path-pair
@@ -2785,7 +2785,7 @@ data-model.objectschema.call-path-pair:
   type: objectschema
   layer_id: data-model
   name: CallPathPair
-  description: "One search for a call path: the symbol it starts at, the symbol it ends at, and whether any symbol of the end's file will do (#2479)."
+  description: "One search for a call path: the symbol it starts at, the symbol it ends at, whether any symbol of the end's file will do (#2479), and whether to say that the search gave up at its limit (#2803)."
   attributes:
     type: object
   source_reference:
@@ -2795,8 +2795,8 @@ data-model.objectschema.call-path-pair:
         symbol: CallPathPair
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-29T15:09:04.509Z
+    version: 2
 data-model.objectschema.call-path-relationship:
   id: acf1280a-4ecf-4b20-8d6f-ef316e553187
   path: data-model.objectschema.call-path-relationship
@@ -3139,6 +3139,7 @@ data-model.objectschema.category-counts:
   type: objectschema
   layer_id: data-model
   name: CategoryCounts
+  description: How many planned and built items fall in each list of a verify report. `notFoundInBuild` is the part of `unverifiable` that are links the build could have shown and doesn't, any of which may be a gap (#2803).
   attributes:
     type: object
   source_reference:
@@ -3148,8 +3149,8 @@ data-model.objectschema.category-counts:
         symbol: CategoryCounts
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-29T15:09:04.483Z
+    version: 2
 data-model.objectschema.category-info:
   id: 0d0b8117-9445-4591-a332-f92bc6839c99
   path: data-model.objectschema.category-info
@@ -14211,7 +14212,7 @@ data-model.objectschema.link-reader:
   type: objectschema
   layer_id: data-model
   name: LinkReader
-  description: "The questions a link reader answers about the code: a function's unnamed use of a target, a data shape that names another as a member type, and a test case's references and factory calls."
+  description: "The questions a link reader answers about the code: how a symbol's code uses a target, whether a source location is gone from the code, and a test case's references and factory calls."
   attributes:
     type: object
   source_reference:
@@ -14221,8 +14222,8 @@ data-model.objectschema.link-reader:
         symbol: LinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T02:16:45.880Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 3
 data-model.objectschema.link-site:
   id: 37e5f92d-4c6d-4c3e-a98b-e2d39a81c50c
   path: data-model.objectschema.link-site
@@ -26641,7 +26642,7 @@ data-model.objectschema.unnamed-use:
   type: objectschema
   layer_id: data-model
   name: UnnamedUse
-  description: "Where the code uses a data shape or a function without the code graph seeing it: the line, the expression, name or member that shows it, and the closure when only closures name it."
+  description: "Where the code uses, or may use, a data shape or a function: the line, the expression, name or member that shows it, and the closure when only closures name it."
   attributes:
     type: object
   source_reference:
@@ -26651,8 +26652,8 @@ data-model.objectschema.unnamed-use:
         symbol: UnnamedUse
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T02:16:45.380Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.509Z
+    version: 3
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element
@@ -26996,7 +26997,7 @@ data-model.objectschema.unverifiable-relationship:
   type: objectschema
   layer_id: data-model
   name: UnverifiableRelationship
-  description: A planned relationship extraction can't produce, with why, and the files to read when the reason comes from reading them.
+  description: A planned relationship extraction can't produce, or one the build doesn't show and nothing shows the code lacks (`notFoundInBuild`), with why, and the files to read when the reason comes from reading them.
   attributes:
     type: object
   source_reference:
@@ -27006,8 +27007,8 @@ data-model.objectschema.unverifiable-relationship:
         symbol: UnverifiableRelationship
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-12-28T23:10:34.066Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 3
 data-model.objectschema.unwired-by-type:
   id: 406dbbcc-231e-4f29-83aa-7c08af3422b2
   path: data-model.objectschema.unwired-by-type
@@ -27269,6 +27270,25 @@ data-model.objectschema.upgrade-step:
     created_at: 2026-11-20T15:04:41.103Z
     updated_at: 2026-11-20T15:04:41.103Z
     version: 1
+data-model.objectschema.use-reading:
+  id: 1797fc3f-c107-47f2-9419-9028bdea6e64
+  path: data-model.objectschema.use-reading
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UseReading
+  description: "How a symbol's code uses a target: named (as a member type too, or one declared inside the other), unnamed (held without naming it, or named only in a closure), unsure (it may, with why), none in code read whole, or unread with the reason. Only none is evidence that a link is absent (#2803)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: UseReading
+  metadata:
+    created_at: 2026-12-29T12:49:48.243Z
+    updated_at: 2026-12-29T12:49:48.243Z
+    version: 1
 data-model.objectschema.validate-validate-options:
   id: 7bbf993f-2dfb-49b6-b0da-33164010292f
   path: data-model.objectschema.validate-validate-options
@@ -27517,7 +27537,7 @@ data-model.objectschema.verify-counts:
   type: objectschema
   layer_id: data-model
   name: VerifyCounts
-  description: How much of what a plan stages (elements and links) a verify found in the build.
+  description: How much of what a plan stages (elements and links) a verify found in the build, and how many of the unverifiable are planned links the build doesn't show.
   attributes:
     type: object
   source_reference:
@@ -27527,8 +27547,8 @@ data-model.objectschema.verify-counts:
         symbol: VerifyCounts
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 2
 data-model.objectschema.verify-element:
   id: bf497b84-1d06-47e9-a951-57904dddea7d
   path: data-model.objectschema.verify-element
