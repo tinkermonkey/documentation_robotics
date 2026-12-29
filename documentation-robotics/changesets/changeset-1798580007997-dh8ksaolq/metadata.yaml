@@ -13,7 +13,8 @@ description: |-
 
   **Done when:** each of the six reproductions answers as above, with tests.
 created: 2026-12-29T21:33:28.067Z
-status: staged
+modified: 2026-12-29T23:40:27.980Z
+status: committed
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: plan
