@@ -450,7 +450,7 @@ export async function changesetApplyCommand(
     const model = await Model.load(options?.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -600,7 +600,7 @@ export async function changesetRevertCommand(name: string, options: { model?: st
     const model = await Model.load(options.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -697,7 +697,7 @@ export async function changesetActivateCommand(name: string, options: { model?: 
   try {
     const model = await Model.load(options.model, { lazyLoad: true });
     const manager = new StagingAreaManager(model.rootPath, model);
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -710,7 +710,7 @@ export async function changesetActivateCommand(name: string, options: { model?: 
       endSpan(span);
       process.exit(1);
     }
-    await manager.setActive(name);
+    await manager.setActive(changeset.id);
 
     handleSuccess(`Activated changeset: ${ansis.bold(name)}`, {
       changesetName: name,
@@ -836,7 +836,7 @@ export async function changesetDeleteCommand(
     const model = await Model.load(options.model, { lazyLoad: true });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -904,7 +904,7 @@ export async function changesetDeleteCommand(
       }
     }
 
-    await manager.delete(name);
+    await manager.delete(changeset.id);
 
     handleSuccess(`Deleted changeset: ${ansis.bold(name)}`, {
       changesetName: name,
@@ -1034,7 +1034,7 @@ export async function changesetForCommand(
   named: string | undefined
 ): Promise<{ changeset: Changeset } | { error: string; noActive?: true }> {
   if (named) {
-    const changeset = await manager.load(named);
+    const changeset = await manager.resolve(named);
     return changeset
       ? { changeset }
       : { error: `Changeset '${named}' not found. dr changeset list shows every changeset by name.` };
@@ -1890,7 +1890,7 @@ export async function changesetCommitCommand(
         if (nameOrId) {
           const probe = await Model.load(options?.model, { lazyLoad: true });
           const probeManager = new StagingAreaManager(probe.rootPath, probe);
-          const target = await probeManager.load(nameOrId);
+          const target = await probeManager.resolve(nameOrId);
           if (!target || !target.id) {
             throw new CLIError(`Changeset '${nameOrId}' not found`, ErrorCategory.USER, [
               'Run "dr changeset list" to see changesets by name and id',
@@ -2300,6 +2300,12 @@ export async function changesetImportCommand(
     const newId = generateImportedChangesetId();
     imported.id = newId;
 
+    // Names are unique in a model (#2738): a taken one gets the next free suffix
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const exportedName = imported.name;
+    const taken = new Set((await manager.listMetadata()).flatMap((c) => [c.name, c.id]));
+    for (let n = 2; taken.has(imported.name); n++) imported.name = `${exportedName}-${n}`;
+
     // Save to staging area using storage
     const storage = new StagedChangesetStorage(model.rootPath);
     await storage.save(imported);
@@ -2314,6 +2320,10 @@ export async function changesetImportCommand(
 
     if (!compatibility.baseSnapshotMatch) {
       importDetails.driftDetected = true;
+    }
+
+    if (imported.name !== exportedName) {
+      importDetails.renamedFrom = `${exportedName} (another changeset has that name)`;
     }
 
     handleSuccess(`Imported changeset: ${imported.name}`, importDetails, { verbose: true });

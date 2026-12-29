@@ -5989,6 +5989,23 @@ application.applicationfunction.changeset-verify-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-21T22:10:07.586Z
     version: 2
+application.applicationfunction.changesets-named:
+  id: 26b54d52-c004-4acb-be11-b91b40513ca6
+  path: application.applicationfunction.changesets-named
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetsNamed
+  description: "The changesets an id or name means: the one with that id, else every one with that name."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-lookup.ts
+        symbol: changesetsNamed
+  metadata:
+    created_at: 2026-12-28T23:54:41.685Z
+    updated_at: 2026-12-28T23:54:41.685Z
+    version: 1
 application.applicationfunction.chat-bash-refusal:
   id: b1b121f3-9943-4932-9068-a83abada38a5
   path: application.applicationfunction.chat-bash-refusal
@@ -32787,7 +32804,7 @@ application.applicationfunction.remove-landings-of:
   type: applicationfunction
   layer_id: application
   name: removeLandingsOf
-  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/ and the in-memory history, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240).
+  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240). A record holds a name and no id, so one older than the changeset stays; while two changesets share the name the landing only asks which records it would remove, and names them (#2738).
   source_reference:
     provenance: manual
     locations:
@@ -32795,8 +32812,8 @@ application.applicationfunction.remove-landings-of:
         symbol: removeLandingsOf
   metadata:
     created_at: 2026-12-16T14:22:22.303Z
-    updated_at: 2026-12-16T14:22:22.303Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.696Z
+    version: 2
 application.applicationfunction.remove-server-record:
   id: 1a1c4638-552b-4f78-9dbd-acd2fee67fbf
   path: application.applicationfunction.remove-server-record
@@ -33663,7 +33680,7 @@ application.applicationfunction.resolve-changeset:
   type: applicationfunction
   layer_id: application
   name: resolveChangeset
-  description: Loads a changeset by id or name, or the active one when none is named.
+  description: Loads a changeset by id or name, or the active one when none is named; a name more than one changeset has is refused.
   source_reference:
     provenance: extracted
     locations:
@@ -33671,8 +33688,8 @@ application.applicationfunction.resolve-changeset:
         symbol: resolveChangeset
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 2
 application.applicationfunction.resolve-chat-mode:
   id: 4b039cb1-7a2f-49f7-b957-9acc72406537
   path: application.applicationfunction.resolve-chat-mode
@@ -37073,13 +37090,6 @@ application.applicationfunction.sibling-changeset-loader:
       - file: cli/src/mcp/tools/sibling-plans.ts
         symbol: findSiblingPlan
   accepted_gaps:
-    - direction: outgoing
-      predicate: depends-on
-      other_spec_node_id: application.applicationfunction
-      reason: The loader reads sibling plans through ProjectRegistry.siblingChangeset and StagedChangesetStorage; those are not modelled as separate functions, so there is no function for it to depend on.
-      decided_by: agent
-      decided_at: 2026-12-22T21:54:07.490Z
-      changeset: changeset-1797974739906-vaatu75py
     - direction: incoming
       predicate: depends-on
       other_spec_node_id: application.applicationfunction
@@ -37089,8 +37099,8 @@ application.applicationfunction.sibling-changeset-loader:
       changeset: changeset-1797974739906-vaatu75py
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 2
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 3
 application.applicationfunction.sibling-plan-fields:
   id: bcdb5b28-4927-428b-a775-6595fa1e3134
   path: application.applicationfunction.sibling-plan-fields
@@ -39484,7 +39494,7 @@ application.applicationfunction.staging-area-manager-load:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager load
-  description: Load a changeset by name or ID
+  description: The first changeset with an id or name, for asking whether a name is taken and for lookups by id. Anything that acts on a changeset by name asks `resolve`, which refuses a shared name.
   source_reference:
     provenance: extracted
     locations:
@@ -39492,8 +39502,8 @@ application.applicationfunction.staging-area-manager-load:
         symbol: StagingAreaManager.load
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 2
 application.applicationfunction.staging-area-manager-part-needs-refusal:
   id: 28365dde-bc6c-4472-989b-9ed5d0c52c78
   path: application.applicationfunction.staging-area-manager-part-needs-refusal
@@ -39579,6 +39589,23 @@ application.applicationfunction.staging-area-manager-record-verifications-of:
     created_at: 2026-11-26T14:25:59.291Z
     updated_at: 2026-12-28T16:59:34.955Z
     version: 2
+application.applicationfunction.staging-area-manager-resolve:
+  id: d5011f49-6973-40b1-97d5-6aac256602c8
+  path: application.applicationfunction.staging-area-manager-resolve
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager resolve
+  description: "The changeset an id or name means, for anything that acts on it: the exact id, else the one changeset of that name; a name several have is refused. `load` stays the first match, for asking whether a name is taken."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.resolve
+  metadata:
+    created_at: 2026-12-28T23:54:41.685Z
+    updated_at: 2026-12-28T23:54:41.685Z
+    version: 1
 application.applicationfunction.staging-area-manager-restage:
   id: ba0d2af6-8f33-4c16-8675-255bfa15f663
   path: application.applicationfunction.staging-area-manager-restage
@@ -44453,6 +44480,23 @@ application.applicationfunction.with-console-on-stderr:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.with-distinct-names:
+  id: 7318c94f-592e-49b9-a947-6428c57275f8
+  path: application.applicationfunction.with-distinct-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withDistinctNames
+  description: Read-only copies of changesets in which a name another of them shares is labelled with its id too, so a report that names changesets tells them apart. Never saved.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-lookup.ts
+        symbol: withDistinctNames
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
     version: 1
 application.applicationfunction.with-index-note:
   id: 6c497468-6ab9-4658-aa7a-3e2d5ba5adc1

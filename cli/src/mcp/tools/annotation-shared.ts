@@ -51,7 +51,7 @@ export async function annotationWriteTarget(model: Model, changesetArg?: string,
   const manager = new StagingAreaManager(model.rootPath, model);
   let changeset;
   if (changesetArg !== undefined && changesetArg !== "") {
-    changeset = await manager.load(changesetArg);
+    changeset = await manager.resolve(changesetArg);
     if (!changeset) {
       throw new CLIError(`Changeset ${changesetArg} not found`, ErrorCategory.NOT_FOUND, [
         'Use "changeset_list" to see the staged changesets',

@@ -199,17 +199,20 @@ export async function writeLanding(
  * Removes a changeset's earlier landing records once it has landed again (#2240): its `committed`
  * files other than `keep` (the landing just written), and the `discarded` files older relands wrote
  * after its first landing (a changeset is set back to staged only once it has landed, so a discard
- * of the same name after that is the marker). A reland lands the plan again; leaving the earlier
+ * of the same name after that is the marker). A landing file holds a name and no id, so a record
+ * older than the changeset (`since`, when it was created) is another one's of that name and stays;
+ * while two changesets share the name the caller passes `dryRun`, which only names the records (#2738). A reland lands the plan again; leaving the earlier
  * record beside the new one said it landed twice, and a record a merge of main brought back was
  * removed by hand. A record carrying a `reconciled` stamp stays unless the new landing made one:
  * it is the drift baseline. A file this CLI cannot read is left alone.
  *
- * @returns the removed files, relative to the project root
+ * @returns the removed files, relative to the project root; with `dryRun`, the ones it would have
+ * removed, none of them touched
  */
 export async function removeLandingsOf(
   rootPath: string,
   name: string,
-  options: { keep: string; restamped: boolean }
+  options: { keep: string; restamped: boolean; since: string; dryRun?: boolean }
 ): Promise<string[]> {
   const dir = landingsDir(rootPath);
   let names: string[];
@@ -223,7 +226,7 @@ export async function removeLandingsOf(
     try {
       const data = parse(await fs.readFile(path.join(dir, file), "utf-8")) as Record<string, unknown> | null;
       const entry = readChangesetHistoryEntry(data);
-      if (entry?.name === name) own.push({ file, entry, stamped: Boolean(readReconciledStamp(data?.reconciled)) });
+      if (entry?.name === name && entry.committed_at >= options.since) own.push({ file, entry, stamped: Boolean(readReconciledStamp(data?.reconciled)) });
     } catch {
       // A damaged file is left alone
     }
@@ -238,6 +241,6 @@ export async function removeLandingsOf(
       (o.entry.action === "committed" && (!o.stamped || options.restamped)) ||
       (o.entry.action === "discarded" && o.entry.committed_at > firstLanding)
   );
-  for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
+  if (!options.dryRun) for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
   return removed.map((o) => path.relative(rootPath, path.join(dir, o.file)));
 }
