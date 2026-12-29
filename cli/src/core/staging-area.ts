@@ -14,6 +14,7 @@ import ansis from "ansis";
 import { StagedChangesetStorage, type ElementRebase, type LandingBase } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
+import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
 import { branchChangesets } from "./branch-changes.js";
 import { copyVerifyNote } from "./verify-note.js";
 import {
@@ -328,12 +329,12 @@ export class StagingAreaManager {
    * wait for each other is refused with why. An empty list clears it.
    */
   async declareDependsOn(nameOrId: string, refs: string[]): Promise<Changeset> {
-    const changeset = await this.load(nameOrId);
+    const changeset = await this.resolve(nameOrId);
     if (!changeset) throw new Error(`Changeset '${nameOrId}' not found`);
     if (changeset.status !== "staged") {
       throw new Error(`Changeset '${changeset.name}' is ${changeset.status}; only a staged changeset can depend on another`);
     }
-    const { ids, problems } = await resolveDependsOn(this.storage, (ref) => this.load(ref), changeset.id, refs, async (found) => {
+    const { ids, problems } = await resolveDependsOn(this.storage, (ref) => this.resolve(ref), changeset.id, refs, async (found) => {
       // A record (verification, upgrade) never lands, so nothing could wait for it.
       const refusal = await this.landingRefusal(found);
       return refusal ? `'${found.name}' is a record that never lands, so nothing can depend on it` : null;
@@ -360,12 +361,15 @@ export class StagingAreaManager {
         : []),
       ...missing.map((m) => `'${m.id}' (needed by '${m.requiredBy}') is not usable: ${m.reason}`),
     ];
+    // What the suggested call is given: the name, or the id where changesets share it (#2738).
+    const all = staged.length > 0 ? await this.listMetadata() : [];
+    const ref = (c: { id?: string; name: string }) => (changesetsNamed(all, c.name).length > 1 ? c.id! : c.name);
     return new CLIError(
       `Changeset '${changeset.name}' depends on other changesets that have not landed: ${parts.join("; ")}.`,
       ErrorCategory.USER,
       [
         staged.length > 0
-          ? `Land ${staged.map((d) => `'${d.name}'`).join(", ")} first, or in the same changeset_commit call before it: changesets: [${[...staged.map((d) => `"${d.name}"`), `"${changeset.name}"`].join(", ")}]`
+          ? `Land ${staged.map((d) => `'${d.name}'`).join(", ")} first, or in the same changeset_commit call before it: changesets: [${[...staged, changeset].map((c) => `"${ref(c)}"`).join(", ")}]`
           : 'Use "changeset_update" with dependsOn to point it at a changeset that exists, or clear it',
       ]
     );
@@ -423,7 +427,20 @@ export class StagingAreaManager {
   }
 
   /**
-   * Load a changeset by name or ID
+   * The changeset an id or name means, for anything that acts on it: the exact id, else the one
+   * changeset of that name, or null when there is none. A name more than one has is refused (#2738).
+   */
+  async resolve(nameOrId: string): Promise<Changeset | null> {
+    const direct = await this.storage.load(nameOrId);
+    if (direct?.id === nameOrId) return direct;
+    const matches = changesetsNamed(await this.storage.listMetadata(), nameOrId);
+    if (matches.length > 1) throw new SharedChangesetNameError(nameOrId, matches);
+    return matches[0]?.id ? this.storage.load(matches[0].id) : direct;
+  }
+
+  /**
+   * The first changeset with an id or name: for asking whether a name is taken, and for a lookup by
+   * id. It picks one of several that share a name, so whatever acts on a changeset asks `resolve`.
    */
   async load(name: string): Promise<Changeset | null> {
     // Try loading directly as ID first
@@ -461,7 +478,7 @@ export class StagingAreaManager {
    * this method will also clear the active changeset marker.
    */
   async delete(name: string): Promise<void> {
-    const changeset = await this.load(name);
+    const changeset = await this.resolve(name);
     if (!changeset) {
       throw new Error(`Changeset '${name}' not found`);
     }
@@ -490,7 +507,7 @@ export class StagingAreaManager {
    * @throws Error if the changeset is not found, or the new name is taken
    */
   async update(nameOrId: string, patch: { name?: string; description?: string }): Promise<Changeset> {
-    const changeset = await this.load(nameOrId);
+    const changeset = await this.resolve(nameOrId);
     if (!changeset || !changeset.id) {
       throw new Error(`Changeset '${nameOrId}' not found`);
     }
@@ -513,7 +530,7 @@ export class StagingAreaManager {
    * stages into a changeset it didn't create, makes it extraction's).
    */
   async declarePurpose(nameOrId: string, declaration: PurposeDeclaration): Promise<Changeset> {
-    const changeset = await this.load(nameOrId);
+    const changeset = await this.resolve(nameOrId);
     if (!changeset || !changeset.id) {
       throw new Error(`Changeset '${nameOrId}' not found`);
     }
@@ -691,7 +708,7 @@ export class StagingAreaManager {
     await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -750,7 +767,7 @@ export class StagingAreaManager {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -789,7 +806,7 @@ export class StagingAreaManager {
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) throw new Error(`Changeset '${changesetId}' not found`);
     if (changeset.status !== "staged") throw changesetNotStagedError(changeset);
     const amended = await this.storage.amendChangesInPlace(
@@ -816,7 +833,7 @@ export class StagingAreaManager {
     await assertRunningCodeInstalled();
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -845,7 +862,7 @@ export class StagingAreaManager {
   async unstage(changesetId: string, elementId: string): Promise<void> {
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -875,7 +892,7 @@ export class StagingAreaManager {
     if (elementIds.length === 1) return this.unstage(changesetId, elementIds[0]);
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -900,7 +917,7 @@ export class StagingAreaManager {
   async unstageSequences(changesetId: string, sequences: number[]): Promise<number | undefined> {
     if (sequences.length === 0) return undefined;
     this.validateChangesetId(changesetId);
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -1024,7 +1041,7 @@ export class StagingAreaManager {
   async discard(changesetId: string): Promise<void> {
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -1044,7 +1061,7 @@ export class StagingAreaManager {
 
     // Invalidate all projection cache entries for this changeset
     const engine = await this.getProjectionEngine();
-    engine.invalidateOnDiscard(changesetId);
+    engine.invalidateOnDiscard(id);
   }
 
   /**
@@ -1062,7 +1079,7 @@ export class StagingAreaManager {
       throw new Error("Model required for capturing base snapshot");
     }
     const model = this.model;
-    const id = (await this.load(changesetId))?.id;
+    const id = (await this.resolve(changesetId))?.id;
     if (!id) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -1111,7 +1128,7 @@ export class StagingAreaManager {
     let changeset: Changeset | null;
     if (typeof changesetOrId === "string") {
       this.validateChangesetId(changesetOrId);
-      changeset = await this.load(changesetOrId);
+      changeset = await this.resolve(changesetOrId);
       if (!changeset) {
         throw new Error(`Changeset '${changesetOrId}' not found`);
       }
@@ -1246,7 +1263,7 @@ export class StagingAreaManager {
       await import("./changeset-base-index.js");
     const { ChangesetGraph } = await import("./changeset-graph.js");
 
-    const id = (await this.load(changesetId))?.id;
+    const id = (await this.resolve(changesetId))?.id;
     if (!id) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -1369,7 +1386,7 @@ export class StagingAreaManager {
     if (options.dryRun === true) return this.commitUntracked(model, changesetId, options);
     // A model file holding git conflict markers didn't load, so landing would write the model
     // without its elements (#2240): every landing path (the CLI, the viewer's Apply) refuses here.
-    const refusal = await mergeConflictRefusal(this.rootPath, (await this.load(changesetId))?.name ?? changesetId);
+    const refusal = await mergeConflictRefusal(this.rootPath, (await this.resolve(changesetId))?.name ?? changesetId);
     if (refusal) throw new Error(refusal);
     return trackModelWrite(this.rootPath, undefined, () => this.commitLocked(model, changesetId, options));
   }
@@ -1383,7 +1400,7 @@ export class StagingAreaManager {
    */
   private async commitLocked(model: Model, changesetId: string, options: CommitOptions): Promise<CommitResult> {
     this.validateChangesetId(changesetId);
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset?.id) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -1401,7 +1418,7 @@ export class StagingAreaManager {
     return startActiveSpan("staging.commit", async (span) => {
       this.validateChangesetId(changesetId);
 
-      const changeset = await this.load(changesetId);
+      const changeset = await this.resolve(changesetId);
       if (!changeset) {
         throw new Error(`Changeset '${changesetId}' not found`);
       }
@@ -2178,7 +2195,7 @@ export class StagingAreaManager {
   private async writeActive(changesetId: string): Promise<void> {
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -2384,13 +2401,13 @@ export class StagingAreaManager {
   async revert(changesetId: string): Promise<ChangesetStatus> {
     this.validateChangesetId(changesetId);
 
-    const changeset = await this.load(changesetId);
+    const changeset = await this.resolve(changesetId);
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
     const was = changeset.status;
     if (was !== "committed") {
-      await this.discard(changesetId);
+      await this.discard(changeset.id ?? changesetId);
       return was;
     }
     const id = changeset.id ?? changesetId;
@@ -2409,7 +2426,7 @@ export class StagingAreaManager {
     }
 
     const engine = await this.getProjectionEngine();
-    engine.invalidateOnDiscard(changesetId);
+    engine.invalidateOnDiscard(id);
     return was;
   }
 

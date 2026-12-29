@@ -1,0 +1,15 @@
+id: changeset-1798502073773-w70s5ukex
+name: shared-changeset-name-refused
+description: |-
+  A name that more than one changeset has (after two branches that each made one are merged) is refused by everything that acts on a changeset by name, listing each one's id and status, instead of acting on the first folder read (#2738). `changeset_discard` deletes a folder for good.
+
+  **In scope:** one resolver in `StagingAreaManager` used by the MCP tools, `dr` commands and the viewer's commit and discard; `load` stays the "is this name taken?" lookup.
+
+  **Done when:** a discard by a shared name deletes nothing, by id it deletes the right one, and the active changeset is found by id when its name is shared.
+created: 2026-12-28T23:54:33.866Z
+modified: 2026-12-29T01:26:27.195Z
+status: committed
+baseSnapshot: v2:sha256:f1506f9beac149656d35672c295145401b4bc729afed169fe34203d1f8624190
+origin:
+  kind: plan
+purpose: plan

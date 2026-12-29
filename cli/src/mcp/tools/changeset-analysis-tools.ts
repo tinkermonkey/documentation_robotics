@@ -30,6 +30,7 @@ import { describeDrift } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
 import { computeChangesetOverlaps, plansInOverlaps, type ChangesetOverlap } from "../../core/changeset-overlaps.js";
+import { withDistinctNames } from "../../core/changeset-lookup.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import type { SiblingPlan } from "../../core/checkout-types.js";
 import { RECORD_PURPOSES } from "../../core/sibling-plans.js";
@@ -685,7 +686,7 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     if (named.length > 0) {
       for (const ref of named) {
         const sibling = found.get(ref);
-        const changeset = sibling?.changeset ?? (await manager.load(ref));
+        const changeset = sibling?.changeset ?? (await manager.resolve(ref));
         if (!changeset)
           throw new CLIError(
             `Changeset ${ref} not found`,
@@ -748,7 +749,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     // The compact answer is about the plans that meet something: the others are counted (#2540). Plans the
     // caller named are all listed (it chose them), and so is everything with detail full.
     const full = args.detail === "full" || named.length > 0;
-    const report = computeChangesetOverlaps(loaded);
+    // Two plans of this checkout can share a name (#2738): the report tells plans apart by name.
+    const compared = withDistinctNames(loaded);
+    for (const entry of elsewhere) entry.name = compared.find((c) => c.id === entry.id)?.name ?? entry.name;
+    const report = computeChangesetOverlaps(compared);
     const involved = full ? undefined : plansInOverlaps(report);
     const listed = (name: string) => !involved || involved.has(name);
     const unlisted = full ? 0 : report.changesets.filter((c) => !listed(c.name)).length;
@@ -775,10 +779,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         : {};
     if (loaded.length < 2) {
       return jsonResult({
-        changesets: loaded.map((c) => ({ id: c.id, name: c.name })),
+        changesets: compared.map((c) => ({ id: c.id, name: c.name })),
         message:
           loaded.length === 1
-            ? `Only '${loaded[0].name}' is staged: nothing to compare it with.`
+            ? `Only '${compared[0].name}' is staged: nothing to compare it with.`
             : "No changesets are staged.",
         ...siblingFields,
         ...unlistedPlans
@@ -799,9 +803,12 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         : shown.suggestedOrder.length > 0
           ? "Land them with changeset_commit and changesets: [...] in suggestedOrder."
           : "No plan overlaps or depends on another: land them with changeset_commit in any order (changesets: [...] lands several in the order you give).";
+    // A label of a shared name is not a name a tool takes: say to pass the id (#2738).
+    const sharedName = compared.some((c, i) => c.name !== loaded[i].name);
+    const nextStep = sharedName ? `${next} Pass the id, not the label, for a plan listed as "name (id)": its name is shared.` : next;
     // The overlaps on the page: all of them with detail full (or a limit), else as many as keep the answer within the
     // compact budget once what is around them is counted.
-    const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next, page: {}, more: "x".repeat(400) }), "utf-8");
+    const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next: nextStep, page: {}, more: "x".repeat(400) }), "utf-8");
     const { items, page } = full
       ? pageOf(overlaps, { limit: args.limit, offset: args.offset }, Math.max(1, overlaps.length))
       : pageWithinBytes(overlaps, { limit: args.limit, offset: args.offset }, Math.max(COMPACT_ANSWER_BYTES - around, MIN_OVERLAPS_PAGE_BYTES), (o: ChangesetOverlap) => listedOverlapBytes(o));
@@ -836,7 +843,7 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
                   : "")
             }
           : {}),
-        next,
+        next: nextStep,
       },
       { compact: true }
     );

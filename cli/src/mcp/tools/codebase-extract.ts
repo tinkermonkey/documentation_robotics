@@ -160,6 +160,7 @@ import { relationshipNotInDeclaredSpec, typeNotInDeclaredSpec } from "../../core
 import { getCliBundledSpecVersion } from "../../utils/spec-version.js";
 import { assertAgentDecided, Changeset, type ChangeOrigin, type StagedChange } from "../../core/changeset.js";
 import { ChangesetGraph, changesetRevisionToken } from "../../core/changeset-graph.js";
+import { noneWhenShared } from "../../core/changeset-lookup.js";
 import { splitByAcceptedGaps } from "../../core/accepted-gaps-verify.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
 import { Element } from "../../core/element.js";
@@ -2948,7 +2949,7 @@ async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager):
  */
 async function keepPendingAsRecord(projectRoot: string, manager: StagingAreaManager, waiting: StoredCards): Promise<void> {
   if (!waiting.changesetName) return;
-  const named = await manager.load(waiting.changesetName);
+  const named = await manager.resolve(waiting.changesetName).catch(noneWhenShared);
   if (named?.status !== "staged" || !named.id || existsSync(cardsPath(projectRoot, named.id))) return;
   const record: StoredCards = {
     changesetId: named.id,
@@ -3454,7 +3455,7 @@ async function savedRunFor(call: {
   let own: StoredCards | null = null;
   const waitingRun = waiting?.pending ? waiting : null;
   if (args.changeset) {
-    const named = await manager.load(args.changeset);
+    const named = await manager.resolve(args.changeset);
     if (named && named.status !== "staged") return null;
     own = named ? await readJson<StoredCards>(cardsPath(projectRoot, named.id!)) : null;
     if (!own && waiting?.pending && waiting.changesetName === (named?.name ?? args.changeset)) own = waiting;
@@ -3643,7 +3644,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           decides: decideItems.length > 0 || acceptsInRun,
           isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
         });
-        if (chosen) args.changeset = chosen.name;
+        // The record is chosen by id: it goes on by id where its name would be refused as shared (#2738).
+        if (chosen) args.changeset = (await manager.resolve(chosen.name).catch(noneWhenShared)) ? chosen.name : chosen.id;
       };
       const readsRecord = args.list !== undefined || (args.page ?? 1) > 1 || args.view !== undefined;
       const onlyRejects = !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
@@ -3720,8 +3722,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
       // The changeset: the one named; else, for a page or decisions call, the active extraction
       // changeset (it has a cards file); else the default name for this commit (and range).
-      let name = args.changeset ?? "";
-      let changeset: Changeset | null = args.changeset ? await manager.load(args.changeset) : null;
+      let changeset: Changeset | null = args.changeset ? await manager.resolve(args.changeset) : null;
+      let name = changeset?.name ?? args.changeset ?? "";
       if (!args.changeset && (paging || decisionsOnly)) {
         const activeId = await manager.getActiveId();
         const active = activeId ? await manager.load(activeId) : null;
@@ -3769,7 +3771,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // A page or decisions call after a run that made no changeset (later than the active
         // extraction changeset's last run): that run's cards, in the changeset of its name once the
         // agent has created it.
-        const named = await manager.load(pending.changesetName);
+        const named = await manager.resolve(pending.changesetName);
         changeset = named?.status === "staged" ? named : null;
         name = pending.changesetName;
         stored = pending;
@@ -3912,7 +3914,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             "Pass since (the ref the work started from), or leave plan out",
           ]);
         }
-        const found = await manager.load(args.plan);
+        const found = await manager.resolve(args.plan);
         if (!found) {
           throw new CLIError(`codebase_extract: plan '${args.plan}' is not a changeset`, ErrorCategory.NOT_FOUND, ["changeset_list shows the staged changesets, by id and name"]);
         }
@@ -3960,6 +3962,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           name = `${defaultName}-${n}`;
           changeset = await manager.load(name);
         }
+        if (changeset) changeset = await manager.resolve(name);
         stored = (changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null) ?? pendingFor(name);
       }
       if (changeset && changeset.status !== "staged") {

@@ -6812,6 +6812,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationfunction.staging-area-manager-restage
   predicate: assigned-to
   layer: application
@@ -9266,7 +9271,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.annotation-write-target
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -10059,7 +10064,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.assert-changesets-exist
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -14076,6 +14081,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-for-command
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-for-command
   target: application.applicationservice.changeset-diff-command
   predicate: realizes
   layer: application
@@ -14729,6 +14739,11 @@
   category: structural
 - source: application.applicationfunction.changeset-verify-interpret
   target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changesets-named
+  target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
   category: structural
@@ -31890,6 +31905,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-view
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-view
   target: application.applicationservice.model-list-handler
   predicate: realizes
   layer: application
@@ -33732,6 +33752,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.overlaps-for-landing
+  target: application.applicationfunction.with-distinct-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.overlaps-for-landing
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
@@ -35049,6 +35074,11 @@
   category: structural
 - source: application.applicationfunction.plan-in-force
   target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-in-force
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -40176,7 +40206,7 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.resolve-changeset
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -40687,6 +40717,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: application.applicationfunction.changesets-named
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.resolve-write-changeset
   target: application.applicationfunction.find-similar
@@ -42562,6 +42597,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.saved-run-for
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.saved-run-for
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -43878,6 +43918,16 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
+  target: application.applicationfunction.write-lock-root
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.sibling-changeset-loader
   target: application.applicationservice.changeset-overlaps-handler
@@ -45258,6 +45308,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationservice.changeset-import-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -45737,7 +45792,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-amend-in-place
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -45799,7 +45854,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-capture-base-snapshot
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -45851,7 +45906,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46015,7 +46070,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-declare-purpose
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46030,7 +46085,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-delete
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46092,7 +46147,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-detect-drift
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46112,7 +46167,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-discard
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46293,16 +46348,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-activate-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-apply-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-commit-command
   predicate: realizes
   layer: application
@@ -46328,11 +46373,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-delete-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-diff-command
   predicate: realizes
   layer: application
@@ -46348,22 +46388,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-overlaps-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-preview-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-revert-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-show-handler
   predicate: realizes
   layer: application
   category: structural
@@ -46379,11 +46404,6 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-unstage-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.model-validate-handler
   predicate: realizes
   layer: application
   category: structural
@@ -46517,7 +46537,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-rebaseline
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46576,6 +46596,102 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.changesets-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.staged-changeset-storage-list-metadata
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-activate-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-delete-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-diff-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-preview-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-revert-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-staged-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.staging-area-manager-restage
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -46593,7 +46709,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46634,7 +46750,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-revert
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46670,7 +46786,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46711,7 +46827,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46751,7 +46867,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46781,7 +46897,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-many
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46801,7 +46917,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-sequences
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46836,7 +46952,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-update
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -51700,6 +51816,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.with-distinct-names
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.with-index-note
   target: data-model.objectschema.next-step
   predicate: accesses
@@ -53305,6 +53426,12 @@
   target: application.dataobject.changeset
   predicate: accesses
   layer: application
+  category: structural
+- source: application.applicationservice.changeset-import-command
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationservice.changeset-import-command
   target: application.applicationfunction.changeset-commands
@@ -56218,6 +56345,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-shared-changeset-name-is-refused
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out
   target: motivation.outcome.verified-plan-to-build-difference-is-small
   predicate: realizes
@@ -58030,6 +58162,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.unstage-and-discard-changes
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.unstage-and-discard-changes
   target: product.persona.developer
@@ -60554,6 +60692,84 @@
   category: structural
 - source: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-file-names-the-file-for-a-failure-that-is-c89e3f3b
   target: application.applicationfunction.parse-changeset-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f
+  target: application.applicationservice.changeset-import-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4
+  target: application.applicationfunction.remove-landings-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids
+  target: application.applicationfunction.with-distinct-names
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63710,6 +63926,12 @@
   category: structural
 - source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374
   target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
