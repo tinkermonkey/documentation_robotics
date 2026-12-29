@@ -574,6 +574,25 @@ testing.testcasesketch.a-bootstrap-codebase-extract-staged-is-stamped-on-every-l
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-bulk-adopt-leaves-a-possible-rename-to-be-taken-by-id:
+  id: 6545f8cc-40bc-4022-a2ae-aef064eb6184
+  path: testing.testcasesketch.a-bulk-adopt-leaves-a-possible-rename-to-be-taken-by-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A bulk adopt leaves a possible rename to be taken by id
+  description: A built element that may be a planned one under another name is listed in notTaken with the call that takes it, and is not staged by the bulk call.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > leaves a built element that may be a planned one under another name for the agent to take by id (#2693)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e:
   id: 7864457b-0af1-409b-a09a-4c67ec7fb110
   path: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
@@ -2329,6 +2348,25 @@ testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record:
   metadata:
     created_at: 2026-12-28T19:24:42.463Z
     updated_at: 2026-12-28T19:24:42.463Z
+    version: 1
+testing.testcasesketch.a-declared-companion-does-not-release-a-possible-rename:
+  id: c90f5095-bb84-42a6-b97c-08560febd5e9
+  path: testing.testcasesketch.a-declared-companion-does-not-release-a-possible-rename
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A declared companion does not release a possible rename
+  description: When verify finds only a companion symbol of the planned element declared, the built element is still held; with its own symbol declared it is not.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: renameCandidates, when verify finds a symbol of the planned element declared (#2693) > holds a built element unless the declared symbol is the planned one's own in that file
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
@@ -5342,6 +5380,24 @@ testing.testcasesketch.a-plan-applied-before-its-build-1307-matches-it-against-t
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf:
+  id: 511fd036-509b-4847-bb0a-71cd71f8f285
+  path: testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-still-matches-by-id-when-the-as-built-changeset-itself-adds-1b531405:
   id: 1f3b1cbe-2509-43bc-b894-56f4b3586611
@@ -13852,6 +13908,26 @@ testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-wer
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.asks-for-no-re-extract-of-a-copied-element-whose-type-extraction-cant-produce-2727:
+  id: 061ecd7b-7d6a-4aef-b936-2fdcdbf2336e
+  path: testing.testcasesketch.asks-for-no-re-extract-of-a-copied-element-whose-type-extraction-cant-produce-2727
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.audit-command-with-populated-model-comprehensive-integration-tests-should-have-non-zero-metrics-f6172717:
   id: d7eb44f3-0973-4872-b088-cd9929b01806
@@ -63477,6 +63553,78 @@ testing.testcasesketch.mask-comments-and-strings-reads-as-a-comment-in-python-ru
     created_at: 2026-12-23T14:06:05.687Z
     updated_at: 2026-12-23T14:06:05.687Z
     version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9:
+  id: 1d2e7c4c-63a6-4057-8b02-87d23efb5202
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc:
+  id: 14390c4e-c3c3-413c-aaa5-ebdde7813171
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else
+  metadata:
+    created_at: 2026-12-29T21:04:25.637Z
+    updated_at: 2026-12-29T21:04:25.637Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847:
+  id: 55d313ec-b059-45ad-ae13-d5715ed9a558
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11:
+  id: 5d857955-8c6d-4f3d-96c6-badba2ac2d53
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method
+  metadata:
+    created_at: 2026-12-29T21:23:53.539Z
+    updated_at: 2026-12-29T21:23:53.539Z
+    version: 1
 testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a:
   id: e589b2af-ea6c-409d-9a12-8003cf766b18
   path: testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a
@@ -70658,6 +70806,27 @@ testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant
     created_at: 2026-12-29T03:20:57.547Z
     updated_at: 2026-12-29T03:20:57.547Z
     version: 1
+testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards:
+  id: 79648ec1-f9ef-4a7c-a075-c7a2a4fd9438
+  path: testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: No re-extract is asked for an element in a file with no cards
+  description: A hand-added element of a producible type, sourced to a workflow file, is to be confirmed in the code, not extracted again.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197:
   id: 11326ecd-b4b7-40fb-b24e-14f8a9af4ff4
   path: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197
@@ -70945,6 +71114,26 @@ testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-nam
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831:
+  id: 04179ea4-146b-4349-9b5a-c423e1c2593c
+  path: testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: offers the built status of a lifecycle move as a takeBuilt call (#2831)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: offers the built status of a lifecycle move as a takeBuilt call (#2831)
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a lifecycle move (#2831) > offers the built status of a lifecycle move as a takeBuilt call (#2831)
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf:
   id: 1c4eea8d-ba00-4868-9de2-803b980352f2
@@ -71323,6 +71512,25 @@ testing.testcasesketch.one-entry-per-line-writes-each-entry-as-a-single-line-and
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol:
+  id: 47fb1681-48bd-4974-90a6-2643b087099e
+  path: testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: One method name on two types, or two paths, is not one symbol
+  description: Order.cancel and Invoice.cancel, or two paths that only end alike, do not pair by shared file; a path with the same shape does.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not read one method name on two types, or two paths' last segments, as one symbol
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-changesets-also-compares-a-hash-in-the-4f20fb33:
   id: dae20664-389e-4f32-a5e9-763a4330ab89
@@ -73481,6 +73689,25 @@ testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.plan-coverage-does-not-read-another-function-as-a-declared-one:
+  id: a196ce3e-d491-4753-8fb5-4444601ddfa2
+  path: testing.testcasesketch.plan-coverage-does-not-read-another-function-as-a-declared-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Plan coverage does not read another function as a declared one
+  description: codebase_extract's plan coverage offers cards, not a pairing, while the planned symbol is still declared beside the staged one.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: codebase_extract intent and plan coverage > plan coverage does not take another function of the file for a symbol still declared (#2693)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.plan-coverage-when-the-plans-symbol-is-not-the-codes-2393-offers-the-files-cards-that-could-be-the-fe7b7bf4:
   id: 669a58bd-397a-4c87-a278-7fb5181821dc
@@ -90481,6 +90708,42 @@ testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-nar
     created_at: 2026-12-25T10:17:34.377Z
     updated_at: 2026-12-25T10:17:34.377Z
     version: 1
+testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5:
+  id: e854841f-9d6b-47a0-892a-cd939d8f00c4
+  path: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ
+  metadata:
+    created_at: 2026-12-29T21:23:53.540Z
+    updated_at: 2026-12-29T21:23:53.540Z
+    version: 1
+testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone:
+  id: 847a73e4-1583-4455-b986-d1e5cddecd54
+  path: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone
+  metadata:
+    created_at: 2026-12-29T21:23:53.540Z
+    updated_at: 2026-12-29T21:23:53.540Z
+    version: 1
 testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34:
   id: fb8d70f5-0ebc-4c19-8772-e9f6684406c0
   path: testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34
@@ -93850,6 +94113,25 @@ testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-f
   metadata:
     created_at: 2026-12-29T05:18:24.525Z
     updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions:
+  id: 5faf18f4-2160-4286-83f4-f1a71644a6dc
+  path: testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: The element's own symbol is asked about, not a companion's
+  description: A type kept beside a function does not stop the function pairing with its renamed build.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > asks whether the element's own symbol is declared, not a companion's
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
   id: ec73220b-af40-4956-928e-af6338193d9e

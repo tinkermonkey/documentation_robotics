@@ -174,6 +174,7 @@ import { PLANNED_DELETES_NOTE, linksStep, linksToCheck, linksToCheckNote, markPl
 import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
+import { declaredSymbol, readBuildFiles } from "../../core/build-evidence.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
 import { TraceDirection } from "../../core/dependency-tracker.js";
 import { elementIdentifiers } from "../../core/relationships.js";
@@ -7089,7 +7090,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const matchPlan: Plan = { label: recordedPrevious.name, elements: plannedAdds, relationships: fullPlan?.relationships ?? [], notes: [] };
           const baseIndex = planChangeset ? await tryReadBaseIndex(model.rootPath, planChangeset.id) : undefined;
           if (baseIndex?.index) matchPlan.baseElementIds = Object.keys(baseIndex.index.elements);
-          const matching = matchPlannedElements(matchPlan, built);
+          // As changeset_verify asks it: a symbol still declared was not renamed, so another one is not its build (#2693).
+          const { files: planFiles } = await readBuildFiles(model.codebaseRoot, undefined, plannedRefs.flatMap((p) => p.locations.map((l) => l.file)));
+          const matching = matchPlannedElements(matchPlan, built, { stillDeclared: (p) => !!declaredSymbol(p, planFiles) });
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
           // A planned symbol with no card may be one a recorded rejection stopped, which the answer says (#2684).
           const { rejectionOf, errors } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);

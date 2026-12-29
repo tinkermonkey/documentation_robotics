@@ -16,7 +16,7 @@ import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
+import { renameCandidates, selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 
 describe("changeset_adopt_unplanned (#2064)", () => {
@@ -218,6 +218,31 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(shown).toContain("other");
   });
 
+  it("leaves a built element that may be a planned one under another name for the agent to take by id (#2693)", async () => {
+    // Planned in src/b.ts as formatRows; the build has `other` there, and no formatRows.
+    await call("model_add", {
+      changeset: "plan",
+      layer: "application",
+      type: "applicationfunction",
+      name: "formatRows",
+      sourceFile: "src/b.ts",
+      sourceSymbol: "formatRows",
+      sourceProvenance: "extracted"
+    });
+    const other = "application.applicationfunction.other";
+    const said = JSON.parse(
+      text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built", confirm: true }))
+    );
+    expect(said.counts).toMatchObject({ elements: 1, notTaken: 1 });
+    expect(said.notTaken[0].what).toBe(other);
+    expect(said.notTaken[0].why).toContain("application.applicationfunction.format-rows");
+    expect(text(await call("changeset_show", { changeset: "plan" }))).not.toContain(other);
+    const [taken] = said.notTaken[0].calls;
+    const then = JSON.parse(text(await call(taken.tool, taken.arguments)));
+    expect(then.counts).toMatchObject({ elements: 1, notTaken: 0 });
+    expect(text(await call("changeset_show", { changeset: "plan" }))).toContain(other);
+  });
+
   it("files narrows the elements, and a link goes only with the elements taken", async () => {
     const said = JSON.parse(
       text(
@@ -388,5 +413,39 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     const said = JSON.parse(text(result));
     expect(said.counts).toMatchObject({ elements: 2, relationships: 2 });
     expect(said.notes[0]).toContain("only staged as-built record, 'built'");
+  });
+});
+
+describe("renameCandidates, when verify finds a symbol of the planned element declared (#2693)", () => {
+  const id = (name: string) => `application.applicationfunction.${name}`;
+  const element = (name: string, ...at: Array<[string, string]>) => ({
+    id: id(name),
+    layer: "application",
+    type: "applicationfunction",
+    name,
+    op: "add" as const,
+    attributes: {},
+    sourceReference: { provenance: "manual" as const, locations: at.map(([file, symbol]) => ({ file, symbol })) }
+  });
+  const built = {
+    ...element("paint-canvas"),
+    change: "added" as const,
+    takeBuilt: [{ field: "element", tool: "model_add", arguments: { sourceFile: "src/b.ts", sourceSymbol: "paintCanvas" } }]
+  };
+  const held = (mine: ReturnType<typeof element>, file: string, symbol: string) => [
+    ...renameCandidates(
+      { label: "plan", elements: [mine], relationships: [], notes: [] },
+      [{ planned: mine.id, declaredSymbol: { file, symbol } }],
+      [built as never]
+    ).keys()
+  ];
+
+  it("holds a built element unless the declared symbol is the planned one's own in that file", () => {
+    const companion = element("format-rows", ["src/b.ts", "formatRows"], ["src/b.ts", "Row"]);
+    expect(held(companion, "src/b.ts", "Row")).toEqual([built.id]);
+    expect(held(companion, "src/b.ts", "formatRows")).toEqual([]);
+    expect(held(element("format-rows", ["./src/b.ts", "formatRows"]), "src/b.ts", "formatRows")).toEqual([]);
+    const elsewhere = element("format-rows", ["src/t.ts", "Row"], ["src/b.ts", "formatRows"]);
+    expect(held(elsewhere, "src/t.ts", "Row")).toEqual([built.id]);
   });
 });

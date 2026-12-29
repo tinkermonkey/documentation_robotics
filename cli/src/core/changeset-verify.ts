@@ -226,6 +226,8 @@ export interface ElementMatch {
   fileOnly?: true;
   /** Expected lifecycle progress (see LIFECYCLE_FIELDS): reported, not counted as divergence. */
   lifecycle?: FieldDifference[];
+  /** One call per divergent or lifecycle field the built value can be taken for (a built side with no value offers none). */
+  takeBuilt?: TakeBuiltCall[];
   /**
    * Differences reported for information only, not divergence: the description (prose against a
    * docstring, or extraction's placeholder text), for an update too. A planned description update
@@ -244,7 +246,7 @@ export interface ElementMatch {
 }
 
 /**
- * A ready call that takes the built value for one divergence, for the agent to make once it has
+ * A ready call that takes the built value for one divergence or lifecycle move, for the agent to make once it has
  * judged that the build is right (#1325). Offered, never applied: verify stays read-only. The
  * changeset_verify tool adds the plan to each as its `changeset`.
  */
@@ -259,8 +261,6 @@ export interface TakeBuiltCall {
 
 export interface DivergentElement extends ElementMatch {
   fields: FieldDifference[];
-  /** One call per field the built value can be taken for (a built side with no value offers none). */
-  takeBuilt?: TakeBuiltCall[];
 }
 
 export interface MissingElement {
@@ -558,12 +558,23 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
     low = true;
     because.push("the as-built record changes nothing over the base (its plan landed), so nothing of the plan was compared with the code: run changeset_verify with against: {code: true}");
   }
-  if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
+  // Only a committed plan's matches may be the plan itself. What the base holds of a staged one was left unmatched, and is said as that (#2693).
+  const inBase = report.alreadyInBase;
+  let saidInBase = 0;
+  if (inBase?.planCommitted) {
+    because.push("the plan is committed to the base (alreadyInBase): its matches may be the plan matching itself");
+  } else if (inBase && inBase.elements + inBase.relationships > 0) {
+    saidInBase = inBase.elements + inBase.relationships;
+    const what = [inBase.elements > 0 ? `${inBase.elements} planned element(s)` : "", inBase.relationships > 0 ? `${inBase.relationships} planned link(s)` : ""]
+      .filter(Boolean)
+      .join(" and ");
+    because.push(`${what} already in the base unchanged by the build (alreadyInBase): not matched with what the base holds, so read ${saidInBase === 1 ? "it" : "them"} in the code`);
+  }
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
   const notFound = r.notFoundInBuild ?? 0;
   if (notFound > 0) because.push(`${notFound} planned link(s) the build doesn't show, and nothing shows the code lacks (notFoundInBuild): any of them may be a gap until you read it in the code`);
-  const unverifiable = e.unverifiable + r.unverifiable - notFound;
+  const unverifiable = Math.max(0, e.unverifiable + r.unverifiable - notFound - saidInBase);
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
@@ -923,8 +934,8 @@ export interface VerifyReport {
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
   /**
-   * Planned adds already in the base model, unchanged by the build: the plan was applied before it
-   * was built (#1307). They are not matched with themselves; one the as-built changeset's new
+   * Planned adds and links already in the base model, unchanged by the build, as they are when a plan
+   * was applied before it was built (#1307). They are not matched with themselves; one the as-built changeset's new
    * elements and source references don't name is unverifiable, with the reason. Present only when
    * there are some, or when the plan is already committed.
    */
@@ -2006,6 +2017,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       ? 'Each divergent item in sections: ["divergent"] carries takeBuilt: ready calls that take the built value. ' +
         "Judge each first (the build may be what is wrong); they are offered, never applied. Description notes are never offered. "
       : "") +
+    (report.elements.matched.some((m) => m.takeBuilt) ? 'A match whose lifecycle moved carries takeBuilt in sections: ["matched"]. ' : "") +
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
       ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link (once: a link to an element the build added is sent with that element, and its takeBuiltWith names it), and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
       : "") +
@@ -2550,10 +2562,10 @@ function descriptionOnlyText(check: DescriptionOnlyCheck): string {
 }
 
 const REL_ALREADY_IN_BASE_REASON =
-  "it is already in the base model, unchanged by the build (the plan was applied before it was built): a match would be the plan matching itself";
+  "it is already in the base model, unchanged by the build, so a match would be the plan matching itself: read it in the code";
 const ALREADY_IN_BASE_REASON =
-  "it is already in the base model, unchanged by the build (the plan was applied before it was built), so an id match would " +
-  "be the plan matching itself, and none of the as-built changeset's new elements or source references names it: check it in the code";
+  "it is already in the base model, unchanged by the build, so an id match would be the plan matching itself, and none of the as-built " +
+  "changeset's new elements or source references names it: check it in the code";
 
 export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOptions = {}): VerifyReport {
   const matchBySource = options.matchBySource ?? true;
@@ -2647,7 +2659,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     const reason =
       `no as-built element matched it, but the build has ${inFile.length} unplanned element(s) in ${files.join(", ")} ` +
       `(${shown.join(", ")}${inFile.length > shown.length ? ", ..." : ""}). The plan may describe that file as one element (a module) where extraction ` +
-      "stages one per symbol, or a test sketch may be named differently: read the file and confirm one of them, or the file as a whole, is " +
+      "stages one per symbol, or one of them may be it under another name: read the file and confirm one of them, or the file as a whole, is " +
       `${planned.id}. It is missing only if the code lacks it`;
     unverifiableIds.set(planned.id, reason);
     report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason, candidates: inFile.map((e) => e.id) });
@@ -2747,7 +2759,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
-  const matching = matchPlannedElements(plan, built, { matchBySource });
+  const matching = matchPlannedElements(plan, built, { matchBySource, stillDeclared: (p) => !!options.declaredSymbol?.(p) });
   const ambiguous = matching.ambiguous;
   for (const [id, pairing] of matching.pairs) {
     elementMap.set(id, pairing);
@@ -2809,9 +2821,12 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     }
 
     // A planned sketch of a test file, built as one sketch per test: the group is the match, and one
-    // member's fields say nothing about the plan's.
+    // member's fields say nothing about the plan's, but a later status every member has is the sketch's too (#2831).
     if (mapping.group) {
-      report.elements.matched.push({ planned: planned.id, built: mapping.built, op: planned.op, match: mapping.match, ...(mapping.reason ? { reason: mapping.reason } : {}) });
+      const statuses = mapping.group.map((id) => builtById.get(id)?.attributes?.status);
+      const move: FieldDifference = { field: "attributes.status", planned: planned.attributes?.status, built: statuses[0] };
+      const moved = statuses.every((status) => status === move.built) && isLifecycleMove(move) ? { lifecycle: [move], takeBuilt: takeBuiltForElement(planned.id, [move]) } : {};
+      report.elements.matched.push({ planned: planned.id, built: mapping.built, op: planned.op, match: mapping.match, ...(mapping.reason ? { reason: mapping.reason } : {}), ...moved });
       continue;
     }
 
@@ -2894,10 +2909,11 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       match.lifecycle = lifecycle;
     }
     if (informational.length > 0) match.notes = informational;
-    if (differences.length > 0) {
-      const takeBuilt = takeBuiltForElement(planned.id, differences);
-      report.elements.divergent.push({ ...match, fields: differences, ...(takeBuilt.length > 0 ? { takeBuilt } : {}) });
-    }
+    // A lifecycle move is progress, not divergence, but the plan would land with its own value: the built one is offered too (#2831).
+    // Not for a sketch paired on a shared test file alone, as its reference is not: the case it describes may not be written.
+    const takeBuilt = takeBuiltForElement(planned.id, mapping.fileOnly ? differences : [...differences, ...lifecycle]);
+    if (takeBuilt.length > 0) match.takeBuilt = takeBuilt;
+    if (differences.length > 0) report.elements.divergent.push({ ...match, fields: differences });
     else report.elements.matched.push(match);
   }
 
@@ -3237,7 +3253,9 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   if (lifecycleMoves.length > 0) {
     notes.push(
       `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
-        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}.`
+        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}. ` +
+        "The plan would land with its own value: a match carries takeBuilt, a ready model_update for the built one (offered, never applied), " +
+        "unless it is a test sketch paired on a shared file alone (fileOnly): read the test first."
     );
   }
 
@@ -3825,6 +3843,8 @@ export async function verifyChangesetInModel(
   let handStaged: ReadonlySet<string> | undefined;
   /** The files the as-built record staged or offered something from: extraction read them, whatever their kind. */
   let readFiles: ReadonlySet<string> | undefined;
+  /** The plan's adds the as-built record holds by hand, noted once what extraction read is known. */
+  let copied: readonly string[] = [];
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -3864,6 +3884,7 @@ export async function verifyChangesetInModel(
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
       handStaged = new Set((share.agentAdded ?? []).map((a) => a.id));
+      copied = share.copiedFromPlan ?? [];
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
@@ -3884,13 +3905,6 @@ export async function verifyChangesetInModel(
           `The extraction record is from a run that staged nothing, at ${record.readAt.slice(0, 7)}; the code has moved ` +
             "since (a commit after the extract). Its cards still name what extraction offered then; run codebase_extract " +
             "on this changeset again if the code changed since."
-        );
-      }
-      if (share.copiedFromPlan?.length) {
-        notes.push(
-          `${share.copiedFromPlan.length} as-built element(s) share an id with the plan's adds but did not come from ` +
-            `extraction (${share.copiedFromPlan.join(", ")}). If they were copied from the plan, their match says ` +
-            "nothing about the code; extract again with codebase_extract and leave them out."
         );
       }
     }
@@ -4064,6 +4078,7 @@ export async function verifyChangesetInModel(
     ignoredFiles: offersUnread ? cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]) : undefined,
     keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
   };
+  if (copied.length) notes.push(copiedFromPlanNote(copied, built, observability, unreadContext));
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
@@ -4938,6 +4953,34 @@ export function handStagedNote(report: VerifyReport, built: BuiltSide, share: As
   );
 }
 
+/**
+ * The note on as-built adds that carry a planned add's id and did not come from extraction. Extracting
+ * again is advised only for what extraction could stage: a type no rule produces gets in by hand
+ * (#2727). An operation that only lacks a route or source reference can still be extracted.
+ */
+function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observability: ObservabilityCheck | undefined, unread: UnreadSourceContext): string {
+  const cannot = copied.filter((id) => {
+    const element = built.changedElements?.find((e) => e.id === id);
+    if (!element) return false;
+    // A producible type whose files extraction makes no cards from (#2819) is hand-added too.
+    if (unreadSourceReason({ ...element, op: "add" }, unread) !== undefined) return true;
+    const verdict = observability?.element(element);
+    return !!verdict && !verdict.observable && !verdict.unlocated;
+  });
+  const can = copied.filter((id) => !cannot.includes(id));
+  return (
+    `${copied.length} as-built element(s) share an id with the plan's adds but did not come from extraction (${copied.join(", ")}).` +
+    (can.length > 0
+      ? `${cannot.length > 0 ? ` For ${can.join(", ")}: if copied from the plan,` : " If they were copied from the plan,"} their match says ` +
+        "nothing about the code; extract again with codebase_extract and leave them out."
+      : "") +
+    (cannot.length > 0
+      ? ` Extraction can't produce ${cannot.join(", ")}, so extracting again won't: a hand add is how it gets into the as-built side, ` +
+        `and its match is your reading of the code, so confirm ${cannot.length === 1 ? "it" : "each"} in the code.`
+      : "")
+  );
+}
+
 /** The warning for an as-built side mostly not from extraction: more than half its elements. */
 export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): string | undefined {
   const { total, agentAdded } = share.elements;
@@ -4974,7 +5017,7 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
 
 /** Lowercase with every non-alphanumeric removed: "Export Orders", "export-orders", "exportOrders" → "exportorders". */
 /**
- * The calls that take the built value for each divergent field of a planned element. Only a value
+ * The calls that take the built value for each divergent or lifecycle field of a planned element. Only a value
  * the build has can be taken: a name, description or type the build lacks offers nothing, and an
  * attribute the build lacks is removed (a null in attributePatch). Description notes are never
  * here: they are not divergences.

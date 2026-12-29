@@ -16,11 +16,16 @@
 import { z } from "zod";
 import { limitArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import type {
-  TakeBuiltCall,
-  UnplannedElement,
-  UnplannedRelationship
+import {
+  planFromModel,
+  type Plan,
+  type TakeBuiltCall,
+  type UnplannedElement,
+  type UnplannedRelationship
 } from "../../core/changeset-verify.js";
+import { namesDifferentSymbols } from "../../core/changeset-matching.js";
+import { cleanFile, elementLocations } from "../../core/code-matcher.js";
+import { isSketch } from "../../core/tests-without-sketch.js";
 import { COMPACT_ANSWER_BYTES, nextPageCall, pageWithinBytes } from "../../core/paging.js";
 import {
   compactJson,
@@ -168,6 +173,8 @@ export interface UnplannedSelection {
   keptRelationshipDeletes: Link[];
   /** Built elements whose names derive the id of one already taken: model_add would refuse them. */
   collisions: Array<{ item: UnplannedElement; add: TakeBuiltCall }>;
+  /** Built elements that may be a planned one under another name: taken only when `ids` names them. */
+  held: Array<{ item: UnplannedElement; planned: string[] }>;
   /** What the filters leave out. */
   leftOut: {
     elements: number;
@@ -200,12 +207,14 @@ export function selectUnplanned(
   unplannedElements: UnplannedElement[],
   unplannedRelationships: UnplannedRelationship[],
   filters: Filters,
-  updated: ReadonlySet<string> = new Set()
+  updated: ReadonlySet<string> = new Set(),
+  mayBe: ReadonlyMap<string, string[]> = new Map()
 ): UnplannedSelection {
   const elements: UnplannedSelection["elements"] = [];
   const deletes: string[] = [];
   const keptDeletes: string[] = [];
   const collisions: UnplannedSelection["collisions"] = [];
+  const held: UnplannedSelection["held"] = [];
   const left = { elements: 0, relationships: 0, deletes: 0 };
   const takenIds = new Map<string, string>(); // built id -> the id model_add derives
   // An element the build only updated is in the base already: a link to it needs no staging beside it.
@@ -230,6 +239,11 @@ export function selectUnplanned(
     const file = sourceFileOf(item.takeBuilt);
     if (!picks(filters, item, file)) {
       left.elements++;
+      continue;
+    }
+    const planned = mayBe.get(item.id);
+    if (planned && !filters.ids?.includes(item.id)) {
+      held.push({ item, planned });
       continue;
     }
     const derived = deriveElementId(item.layer, item.type, item.name).id;
@@ -294,7 +308,44 @@ export function selectUnplanned(
     }
     consider(a.source, a.predicate, a.target);
   }
-  return { elements, relationships, deletes, relationshipDeletes, keptDeletes, keptRelationshipDeletes, collisions, leftOut: left };
+  return { elements, relationships, deletes, relationshipDeletes, keptDeletes, keptRelationshipDeletes, collisions, held, leftOut: left };
+}
+
+/**
+ * The built elements each of which may be a planned add under another name: verify left the planned
+ * one unverifiable with it as a candidate, and it names, in a file the two share, a symbol the plan
+ * doesn't (#2693). Staging it beside the planned one would land both, so the agent says which it is.
+ */
+export function renameCandidates(
+  plan: Plan,
+  unverifiable: ReadonlyArray<{ planned: string; candidates?: string[]; declaredSymbol?: { file: string; symbol: string } }>,
+  unplanned: readonly UnplannedElement[]
+): Map<string, string[]> {
+  const planned = new Map(plan.elements.map((e) => [e.id, e]));
+  const built = new Map(unplanned.map((u) => [u.id, u]));
+  const out = new Map<string, string[]>();
+  for (const entry of unverifiable) {
+    const mine = planned.get(entry.planned);
+    if (!mine || mine.op !== "add" || isSketch(mine)) continue;
+    // Verify names no candidates once it finds a symbol declared, so every built element is then asked about.
+    const declared = entry.declaredSymbol;
+    for (const id of entry.candidates ?? (declared ? unplanned.map((u) => u.id) : [])) {
+      const other = built.get(id);
+      if (!other || other.layer !== mine.layer || other.type !== mine.type) continue;
+      const locations = (other.takeBuilt ?? []).flatMap((c) => {
+        const { sourceFile, sourceSymbol } = c.arguments;
+        return typeof sourceFile === "string" && typeof sourceSymbol === "string" ? [{ file: sourceFile, symbol: sourceSymbol }] : [];
+      });
+      const theirs = { id, layer: other.layer, type: other.type, name: other.name, attributes: {}, sourceReference: { provenance: "extracted" as const, locations } };
+      // The element's own symbol in the shared file, still declared: it wasn't renamed. A companion's (a type beside a function) says nothing of it.
+      if (!entry.candidates && declared) {
+        const own = elementLocations(mine).find((l) => l.symbol && locations.some((t) => cleanFile(t.file) === l.file));
+        if (own?.file === declared.file && own.symbol === declared.symbol) continue;
+      }
+      if (namesDifferentSymbols(mine, theirs)) out.set(id, [...(out.get(id) ?? []), mine.id]);
+    }
+  }
+  return out;
 }
 
 export async function changesetAdoptUnplannedHandler(
@@ -324,7 +375,8 @@ export async function changesetAdoptUnplannedHandler(
       report.elements.unplanned,
       report.relationships.unplanned,
       args,
-      new Set(updates.map((u) => u.id))
+      new Set(updates.map((u) => u.id)),
+      renameCandidates(await planFromModel(verified, planned), report.elements.unverifiable, report.elements.unplanned)
     );
     // What is not taken and not left out by a filter, each with the call that does.
     const takeDelete = (id: string): NotTaken => ({
@@ -338,6 +390,13 @@ export async function changesetAdoptUnplannedHandler(
         what: item.id,
         why: "its name derives the same id as another element taken: send it under a name of its own",
         calls: callsInto(planned, [{ tool: "model_add", arguments: add.arguments }])
+      })),
+      ...selection.held.map(({ item, planned: mayBe }) => ({
+        what: item.id,
+        why:
+          `it may be the planned ${mayBe.join(", ")} under another name (same file, a symbol the plan doesn't name): read the code. ` +
+          `If it is, point the planned one at its code (model_update with changeset "${planned.name}", sourceFile and sourceSymbol; addSourceLocation keeps its other files), so the two pair; if it is a separate element, take it by its id`,
+        calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.id, against, ids: [item.id], confirm: true } }]
       })),
       ...selection.keptRelationshipDeletes.map((link) => ({
         what: `${link.source} --${link.predicate}--> ${link.target}`,

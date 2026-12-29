@@ -641,6 +641,51 @@ describe("changeset_verify fix wave 3 (FINDINGS-ROUND2.md)", () => {
     expect(formatVerifyReport(report)).toContain("Warning: 2 of the 2 as-built elements");
   });
 
+  it("asks for no re-extract of a copied element whose type extraction can't produce (#2727)", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("hand-added-target");
+    await writeExtractionRecord(id, { cards: CARDS });
+    // No mapping or rule produces a coverage target: it gets into the as-built side by hand, under the plan's name.
+    await add({
+      layer: "testing",
+      type: "testcoveragetarget",
+      name: "graph-degree-utilities",
+      attributes: { targetType: "integration-flow", priority: "medium" },
+      sourceFile: TEST_FILE,
+      sourceProvenance: "extracted",
+    });
+    const copiedNote = async () => {
+      const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "hand-added-target" }, rootPath }));
+      expect(report.extraction.asBuilt.copiedFromPlan).toContain(TARGET);
+      return report.notes.find((n: string) => n.includes("share an id with the plan's adds"));
+    };
+    const only = await copiedNote();
+    expect(only).toContain(`Extraction can't produce ${TARGET}`);
+    expect(only).toContain("confirm it in the code");
+    expect(only).not.toContain("extract again with codebase_extract");
+
+    // Beside one it can produce, the re-extract is asked for that one alone.
+    await add({ layer: "application", type: "applicationfunction", name: "graph-node-degree-computation" });
+    const mixed = await copiedNote();
+    expect(mixed).toContain(`For ${PLAN_FUNCTION}: if copied from the plan`);
+    expect(mixed).toContain("extract again with codebase_extract");
+    expect(mixed).toContain(`Extraction can't produce ${TARGET}`);
+  });
+
+  it("asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)", async () => {
+    await stageShapedPlan();
+    const id = await createAsBuilt("hand-added-workflow");
+    await writeExtractionRecord(id, { cards: CARDS });
+    await mkdir(join(rootPath, ".github", "workflows"), { recursive: true });
+    await writeFile(join(rootPath, ".github", "workflows", "ci.yml"), "name: ci\n");
+    // A type extraction produces, but not from this file.
+    await add({ layer: "application", type: "applicationfunction", name: "graph-node-degree-computation", sourceFile: ".github/workflows/ci.yml", sourceProvenance: "extracted" });
+    const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "graph-degree-plan", against: { changeset: "hand-added-workflow" }, rootPath }));
+    const note = report.notes.find((n: string) => n.includes("share an id with the plan's adds"));
+    expect(note).toContain(`Extraction can't produce ${PLAN_FUNCTION}`);
+    expect(note).not.toContain("extract again with codebase_extract");
+  });
+
   it("bug 3: an element staged from a card and named after it counts as extracted", async () => {
     await stageShapedPlan();
     const id = await createAsBuilt("honest-as-built");
