@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { inspect } from "node:util";
@@ -22,6 +22,7 @@ import {
   resolveTier1,
   setTier1Value,
   tier1Paths,
+  tier1Status,
   writeTier1File,
 } from "../../../../src/analyzers/classifier/index.js";
 import { shippedModeNow } from "../../../helpers/tier1-shipped-mode.js";
@@ -320,6 +321,111 @@ describe("writing tier1.json", () => {
 
   test("an analyzer name can't leave .dr/analyzers", () => {
     expect(() => tier1Paths("/p", "../x")).toThrow("Invalid analyzer name");
+  });
+});
+
+describe("no key where git would add tier1.json (#2766)", () => {
+  const keyed = { ...base, credentials: { apiToken: SECRET } };
+  const rel = ".dr/analyzers/cbm/tier1.json";
+  const refusal = async (run: Promise<unknown>): Promise<string> => {
+    const message = await run.then(
+      () => "",
+      (e: Error) => e.message
+    );
+    expect(message).not.toContain(SECRET);
+    return message;
+  };
+
+  test("the writer refuses a key git would add, names the rule, and writes a file without one", async () => {
+    const root = project();
+    git(root, "init", "-q");
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/*\n!/.dr/analyzers/\n");
+    const paths = tier1Paths(root, "cbm");
+    // git names a folder's rule only once the folder is there
+    mkdirSync(paths.dir, { recursive: true });
+
+    const message = await refusal(writeTier1File(paths, keyed));
+    expect(message).toContain(`git would add ${rel}`);
+    expect(message).toContain(".gitignore:2:!/.dr/analyzers/");
+    expect(existsSync(paths.config)).toBe(false);
+
+    await writeTier1File(paths, base);
+    expect(JSON.parse(readFileSync(paths.config, "utf8"))).toEqual(base);
+  });
+
+  test("set leaves the file as it was, for a file git would add or tracks", async () => {
+    const root = project();
+    git(root, "init", "-q");
+    const file = writeConfig(root, keyed);
+    const before = readFileSync(file, "utf8");
+    expect(await refusal(setTier1Value(tier1Paths(root, "cbm"), "monthly-cap", "40"))).toContain(`git would add ${rel}`);
+    expect(readFileSync(file, "utf8")).toBe(before);
+
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/\n");
+    git(root, "add", "-f", file);
+    expect(await refusal(setTier1Value(tier1Paths(root, "cbm"), "monthly-cap", "40"))).toContain(`git tracks ${rel}`);
+    expect(readFileSync(file, "utf8")).toBe(before);
+  });
+
+  test("where git can't read the repository, its silence is not taken for ignored", async () => {
+    const root = project();
+    git(root, "init", "-q");
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/\n");
+    writeFileSync(path.join(root, ".git/HEAD"), "");
+    const message = await refusal(writeTier1File(tier1Paths(root, "cbm"), keyed));
+    expect(message).toContain(`git couldn't say whether it would add ${rel}`);
+    expect(message).toContain("get `git status` working here");
+    expect(message).toContain("git said: ");
+    expect(existsSync(tier1Paths(root, "cbm").config)).toBe(false);
+  });
+
+  test("a linked .gitignore, which git doesn't read, is named, and doing what it says works", async () => {
+    const root = project();
+    git(root, "init", "-q");
+    writeFileSync(path.join(root, "ignore-rules"), "/.dr/\n");
+    symlinkSync("ignore-rules", path.join(root, ".gitignore"));
+    const paths = tier1Paths(root, "cbm");
+    const message = await refusal(writeTier1File(paths, keyed));
+    expect(message).toContain(`make .gitignore a regular file (git doesn't read a linked one) whose last line is /${rel}*`);
+
+    rmSync(path.join(root, ".gitignore"));
+    writeFileSync(path.join(root, ".gitignore"), `/${rel}*\n`);
+    await writeTier1File(paths, keyed);
+    expect(existsSync(paths.config)).toBe(true);
+  });
+
+  test("a rule in a .gitignore inside .dr/ is the one to remove", async () => {
+    const root = project();
+    git(root, "init", "-q");
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/*\n!/.dr/analyzers/\n");
+    const paths = tier1Paths(root, "cbm");
+    mkdirSync(paths.dir, { recursive: true });
+    writeFileSync(path.join(root, ".dr/analyzers/.gitignore"), "!tier1.json\n");
+    writeFileSync(path.join(root, ".gitignore"), `/.dr/*\n!/.dr/analyzers/\n/${rel}*\n`);
+    const message = await refusal(writeTier1File(paths, keyed));
+    expect(message).toContain(".dr/analyzers/.gitignore:1:!tier1.json");
+    expect(message).toContain("To fix it, remove that line, and add /");
+
+    rmSync(path.join(root, ".dr/analyzers/.gitignore"));
+    await writeTier1File(paths, keyed);
+    expect(existsSync(paths.config)).toBe(true);
+  });
+
+  test("a file written before git init is warned about once git would add it, and only then", async () => {
+    const root = project();
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/*\n!/.dr/analyzers/\n");
+    await writeTier1File(tier1Paths(root, "cbm"), keyed);
+    const warnings = async () => (await tier1Status(root, "cbm", { env: NO_ENV })).warnings.join("\n");
+    expect(await warnings()).not.toContain("holds a key");
+
+    git(root, "init", "-q");
+    const shown = await warnings();
+    expect(shown).toContain(`${rel} holds a key, and git would add ${rel}`);
+    expect(shown).toContain(`Before you commit: add /${rel}* as the last line of the project's .gitignore`);
+    expect(shown).not.toContain(SECRET);
+
+    writeFileSync(path.join(root, ".gitignore"), "/.dr/\n");
+    expect(await warnings()).not.toContain("holds a key");
   });
 });
 

@@ -1,0 +1,15 @@
+id: changeset-1798514378728-mdz711pp7
+name: tier1-keeps-no-key-git-would-add
+description: |-
+  `tier1.json` never keeps a key in a file git would add ([#2766](https://github.com/tinkermonkey/documentation_robotics/issues/2766)).
+
+  **In scope:** one check (`gitAddRisk`) asking git whether it would add a file; `writeTier1File`, the file's only writer, refuses a key on it (under `dr analyzer tier1 enable` and `set`); a read of a keyed file git would add warns (`status`, `test`, `tier1_status`, Tier 1 runs), which covers a later `git init`.
+
+  **Done when:** each path in the issue has a test that failed before the fix, and no key is printed.
+created: 2026-12-29T03:19:38.807Z
+modified: 2026-12-29T04:18:17.816Z
+status: committed
+baseSnapshot: v2:sha256:90b585e59bd0119ee60d98d4c0114367e6097ef50eb2fd0b375bf000e97d3465
+origin:
+  kind: plan
+purpose: plan
