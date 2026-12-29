@@ -1,0 +1,14 @@
+id: changeset-1798579794353-8ecz665fl
+name: as-built-refused-calls-2847
+description: 'As-built record of pull request #2847 (a refused call says its accepted shapes, an empty layer answers as empty), read from the code since origin/main to verify the plan "refused-calls-name-accepted-shapes". Never landed.'
+created: 2026-12-29T21:29:54.433Z
+modified: 2026-12-29T22:55:47.016Z
+status: recorded
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798577993572-n05v4c0wz
+scope:
+  since: origin/main
+  codeCommit: 52f3b028919dff937983611bb2a3465bd4f8e50c
