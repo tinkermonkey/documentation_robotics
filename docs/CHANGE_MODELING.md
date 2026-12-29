@@ -1588,7 +1588,8 @@ writes itself proves little: a copy of the plan matches by definition.
   - an end of the link is not in the build; or
   - the code that would show it was read and doesn't use the other end, directly or through what it names in
     its file or a value of another; and the code index has both ends, and no path of up to five calls leads there.
-    Code whose types or imports don't resolve far enough to tell is not such evidence. Which end's
+    Code that holds a value with no type, or a name or type that doesn't resolve to its source, is not such
+    evidence, nor is a search of the calls that stopped at its limit. Which end's
     code would show it follows from the predicate: the source's for `accesses`, `depends-on`, `uses`,
     `references`, `composes` and `aggregates`, the target's for `serves` (it runs from the called end), either's
     for `realizes` and `associated-with`. The reason names the code that was read.
@@ -1599,10 +1600,11 @@ writes itself proves little: a copy of the plan matches by definition.
     initializer, for one, #2759);
   - the line where a function holds a data shape without naming it (#2707), names the target only inside a
     closure (#2734), or where a data shape names another as a member type (#2734);
-  - a line that may be a use: another function of the file that uses the target, a union the target is part of,
-    the same name or string the compiler doesn't tie to it;
+  - a line that may be a use: a function of the file, a table of handlers or a base class that uses the target, a
+    union the target is part of, a value with no type, the same name or string the compiler doesn't tie to it;
   - why the code could not settle it: another language than TypeScript or JavaScript, an end with no source
-    symbol, code that can't be read, no code index to follow the calls with, or a kind of link no rule covers
+    symbol, code that can't be read, no code index of the code as it is
+    now (or one without an end) to follow the calls with, or a kind of link no rule covers
     (`specializes`, `triggers`, `flows-to` and any other), which is never read as absent.
 
   Any of these may be a gap. `summary.relationships.notFoundInBuild` counts them (part of `unverifiable`), a note

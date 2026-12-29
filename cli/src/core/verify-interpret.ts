@@ -59,7 +59,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     {
       what: "missing and divergent",
       from:
-        "planned and built records differ. A missing element was not looked for in the code: it may be there under another name, file or type. A missing link has an end the build doesn't have, or its reason names the code that was read and doesn't use the other end. A divergent item shows both values for you to choose between",
+        "planned and built records differ. A missing element was not looked for in the code: it may be there under another name, file or type. A missing link has an end the build doesn't have, or its reason names the code that was read and doesn't use the other end, with no calls leading there. A divergent item shows both values for you to choose between",
       count: e.missing + r.missing + e.divergent + r.divergent,
     },
   ];

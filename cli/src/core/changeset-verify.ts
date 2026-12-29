@@ -3332,7 +3332,7 @@ export type SymbolLinesFinder = (files: string[]) => Promise<Map<string, SymbolL
 
 /** Finds, for each pair of code symbols, a path of calls between them, or null (the analyzer's `callPaths`). */
 export type CallPathFinder = (
-  pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string }; /** End at any symbol of `to`'s file (#2479). */ toAnyInFile?: boolean }>
+  pairs: Array<{ from: { file: string; symbol: string }; to: { file: string; symbol: string }; /** End at any symbol of `to`'s file (#2479). */ toAnyInFile?: boolean; /** Answer an empty path when the search gave up at its limit. */ sayGaveUp?: boolean }>
 ) => Promise<Array<string[] | null>>;
 
 /** The code behind each end of a planned link: its as-built match's source reference, else the plan's own. */
@@ -3347,10 +3347,15 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
     fileOf: (id: string) => codeFileOf(asBuilt(id)) ?? codeFileOf(plannedById.get(id)),
     /** All of an end's code, where `symbolOf` gives the first of it. */
     codeOf: (id: string) => codeOfElement(asBuilt(id)) ?? codeOfElement(plannedById.get(id)),
-    /** Code the plan says is an end's too, which its as-built match doesn't name. */
-    alsoPlanned: (id: string): CodeRef[] => {
-      const has = new Set(codeOfElement(asBuilt(id))?.refs.map((r) => `${r.file}#${r.symbol}`));
-      return has.size ? (codeOfElement(plannedById.get(id))?.refs ?? []).filter((r) => !has.has(`${r.file}#${r.symbol}`)) : [];
+    /** Code the plan says is an end's too, which its as-built match doesn't name: symbols, and whole files the match names nothing in. */
+    alsoPlanned: (id: string): { refs: CodeRef[]; files: string[] } => {
+      const matched = codeOfElement(asBuilt(id))?.refs ?? [];
+      const has = new Set(matched.map((r) => `${r.file}#${r.symbol}`));
+      const planned = matched.length ? (plannedById.get(id)?.sourceReference?.locations ?? []).filter((l) => l.file) : [];
+      return {
+        refs: planned.flatMap((l) => (l.symbol && !has.has(`${l.file}#${l.symbol}`) ? [{ file: l.file, symbol: l.symbol }] : [])),
+        files: planned.flatMap((l) => (!l.symbol && !matched.some((r) => r.file === l.file) ? [l.file] : [])),
+      };
     },
     builtId: (id: string) => matchedTo.get(id) ?? id,
     typeOf: (id: string) => (asBuilt(id) ?? plannedById.get(id))?.type,
@@ -3543,13 +3548,14 @@ async function usesThroughCalls<T>(
     })
   );
   const has = graph.find ? await graph.placed(pairs.flatMap((p) => [p.from, p.to])) : null;
-  const paths = has && (await graph.find!(pairs.map((p) => ({ from: p.from, to: p.to }))));
+  const paths = has && (await graph.find!(pairs.map((p) => ({ from: p.from, to: p.to, sayGaveUp: true }))));
   for (const [i, { of, from, to }] of pairs.entries()) {
     const path = paths?.[i];
     const lacks = has && [from, to].find((s) => !has.has(`${s.file}#${s.symbol}`));
     if (path && path.length > 1) out.set(of, `calls lead there: ${path.join(" -> ")}`);
     else if (out.has(of)) continue;
-    else if (!paths) out.set(of, `${unfollowed} (no code index answered), so it may go through other code`);
+    else if (!paths) out.set(of, `${unfollowed} (no code index of the code as it is now answered), so it may go through other code`);
+    else if (path?.length === 0) out.set(of, `${unfollowed} to their end (${from.symbol} leads to more code than one search reads), so it may go through other code`);
     else if (lacks) out.set(of, `${unfollowed} (the code index doesn't have ${lacks.symbol} of ${lacks.file}, or has it as it was before an edit), so it may go through other code`);
   }
   return out;
@@ -3610,14 +3616,17 @@ export async function applyLinkEvidence(
     return { entry, test, target };
   });
   if (named.length === 0 && tests.length === 0) return;
-  const reader = createLinkReader(root, [...named.flatMap((a) => [...a.from.refs, ...a.to.refs, ...a.also.from, ...a.also.to].map((r) => r.file)), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
+  const reader = createLinkReader(root, [...named.flatMap((a) => [...a.from.refs, ...a.to.refs, ...a.also.from.refs, ...a.also.to.refs].map((r) => r.file)), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
 
   // Applied together at the end, so a failure on the way leaves every link in one list.
   const read = new Map<UnverifiableRelationship, MissingRelationship | UnverifiableRelationship>();
   const matches: VerifyReport["relationships"]["matched"] = [];
   const placed = (symbols: CodeRef[]) => attempt("The code graph was not asked which symbols it has", () => placedSymbols(options.symbolLines, symbols), null);
-  // A place the plan names and the code no longer has is where the symbol was: only one that is there is read too.
-  const withPlanned = (end: EndCode, also: CodeRef[]): EndCode => ({ ...end, refs: [...end.refs, ...also.filter((r) => reader.reads(r))] });
+  // A place the plan names and the code no longer has is where the symbol was: every other one is read too.
+  const withPlanned = (end: EndCode, also: { refs: CodeRef[]; files: string[] }): EndCode => ({
+    refs: [...end.refs, ...also.refs.filter((r) => !reader.isGone(r))],
+    whole: end.whole && !also.files.some((file) => !reader.isGone({ file, symbol: "" })),
+  });
   const readings = named.map(({ entry, also, ...ends }) => {
     const [from, to] = [withPlanned(ends.from, also.from), withPlanned(ends.to, also.to)];
     return { entry, from, to, ...readLink(reader, entry.planned.predicate, from, to) };

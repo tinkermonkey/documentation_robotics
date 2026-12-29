@@ -2492,7 +2492,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
       projectRoot,
       async (graph) => {
         const out: Array<string[] | null> = [];
-        for (const { from, to, toAnyInFile } of pairs) out.push(await findCallPath(graph, from, to, toAnyInFile ? { toAnyInFile } : {}));
+        for (const { from, to, ...options } of pairs) out.push(await findCallPath(graph, from, to, options));
         return out;
       },
       options

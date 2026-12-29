@@ -731,7 +731,12 @@ describe("what keeps a link from being read as missing (#2803)", () => {
   const ACCOUNT: Sourced = ["data-model.objectschema.account", "src/s.ts", "Account"];
 
   const cases: Array<[what: string, files: Record<string, string>, target: Sourced, why: string]> = [
-    ["an untyped parameter", { "src/a.js": "export function run(user) { return user.name; }" }, ACCOUNT, "takes user with no type"],
+    ["an untyped parameter", { "src/a.js": "export function run(user) { return user.name; }" }, ACCOUNT, "holds user, which has no type"],
+    ["an untyped member taken apart", { "src/a.js": "export function run({ user }) { return user; }" }, ACCOUNT, "which has no type"],
+    ["a value read from text", { "src/a.ts": "export function run(t: string) { const u = JSON.parse(t); return u.name; }" }, USER, "holds u, which has no type"],
+    ["a kind of the shape", { "src/a.ts": 'import { admin } from "./b.js";\nexport function run() { return admin().name; }', "src/b.ts": 'import type { User } from "./s.js";\ninterface Admin extends User { level: number }\nexport function admin(): Admin { return { name: "", level: 1 }; }' }, USER, "a kind of User"],
+    ["a member assigned later", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { h: () => number;\n constructor() { this.h = save; }\n run() { return this.h(); } }' }, SAVE, "through h"],
+    ["a table of another file's own functions", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: "a") { return table[k](); }', "src/h.ts": 'import { save } from "./s.js";\nfunction onA() { return save(); }\nexport const table = { a: onA };' }, SAVE, "through onA"],
     ["an overload's signature", { "src/a.ts": 'import type { User } from "./s.js";\nexport function run(u: User): string;\nexport function run(u: any): string { return String(u); }' }, USER, "run names User"],
     ["a type query through a namespace", { "src/a.ts": 'import * as ns from "./s.js";\nexport function run(f: typeof ns.save) { return f; }' }, SAVE, "only as a type"],
     ["a private method", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { run() { return this.#h(); }\n #h() { return save(); } }' }, SAVE, "through #h"],
@@ -744,14 +749,24 @@ describe("what keeps a link from being read as missing (#2803)", () => {
     [
       "a package of the project read as its build",
       {
-        "packages/app/a.ts": 'import { load } from "@acme/s";\nexport function run() { return load().name; }',
+        "packages/app/a.ts": 'import { keep } from "@acme/s";\nexport function run() { return keep(); }',
         "packages/app/package.json": '{ "name": "@acme/app" }',
         "node_modules/@acme/s/package.json": '{ "name": "@acme/s", "types": "index.d.ts" }',
-        "node_modules/@acme/s/index.d.ts": "export interface User { name: string }\nexport declare function load(): User;",
+        "node_modules/@acme/s/index.d.ts": "export declare function keep(): number;",
         "src/package.json": '{ "name": "@acme/s" }',
       },
-      USER,
+      SAVE,
       "doesn't lead to its source",
+    ],
+    [
+      "a type of its name from another package's build",
+      {
+        "src/a.ts": 'import { load } from "@acme/mid";\nexport function run() { return load(); }',
+        "node_modules/@acme/mid/package.json": '{ "name": "@acme/mid", "types": "index.d.ts" }',
+        "node_modules/@acme/mid/index.d.ts": "interface User { name: string }\nexport declare function load(): User;",
+      },
+      USER,
+      "holds a User that the type checker doesn't tie to src/s.ts",
     ],
     [
       "a type read from a value",
@@ -778,9 +793,30 @@ describe("what keeps a link from being read as missing (#2803)", () => {
 
   it("lists it when the calls were not followed: no index answered, or it lacks an end", async () => {
     const unasked = await read(APART, SAVE, { find: async () => Promise.reject(new Error("no index")) });
-    expect([unasked.missing, unasked.listed[0].includes("no code index answered")]).toEqual([[], true]);
+    expect([unasked.missing, unasked.listed[0].includes("no code index of the code as it is now answered")]).toEqual([[], true]);
     const empty = await read(APART, SAVE, { lines: async (files) => new Map(files.map((f) => [f, []])) });
     expect([empty.missing, empty.listed[0].includes("the code index doesn't have run of src/a.ts")]).toEqual([[], true]);
+  });
+
+  it("lists it when the search of the calls gave up at its limit", async () => {
+    const gaveUp = await read(APART, SAVE, { find: async (pairs) => pairs.map((p) => (p.sayGaveUp ? [] : null)) });
+    expect([gaveUp.missing, gaveUp.listed[0].includes("run leads to more code than one search reads")]).toEqual([[], true]);
+  });
+
+  it("reads a component that uses a style sheet or an image as any other", async () => {
+    const files = { "src/a.ts": 'import css from "./a.module.css";\nimport logo from "@/logo.svg";\nexport function run() { return [css, logo]; }', "src/a.module.css": "", "src/s.ts": S };
+    expect((await read(files, SAVE)).missing).toHaveLength(1);
+  });
+
+  it("lists it when the plan names code of an end that can't be read", async () => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.py": "def more(): pass", "src/d.ts": "export const d = 1;" });
+    const RUN: Sourced = ["application.applicationfunction.run", "src/a.ts", "run"];
+    for (const [location, why] of [[{ file: "src/c.py", symbol: "more" }, "src/c.py is not TypeScript"], [{ file: "src/d.ts" }, "a file with no symbol"]] as const) {
+      const planned = element("add", RUN);
+      (planned.after as any).source_reference.locations.push(location);
+      const report = await run(root, [planned, element("add", SAVE), rel("relationship-add", RUN[0], "accesses", SAVE[0])], builtOf([RUN, SAVE]));
+      expect([report.relationships.missing.length, report.relationships.unverifiable[0].reason.includes(why)]).toEqual([0, true]);
+    }
   });
 
   it("follows the calls from the end the predicate says would make them", async () => {
