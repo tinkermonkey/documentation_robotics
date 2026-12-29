@@ -1,3 +1,129 @@
+testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7:
+  id: e4848d49-f422-4ab4-ad2a-a83c2380edad
+  path: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike
+  metadata:
+    created_at: 2026-12-29T02:23:25.965Z
+    updated_at: 2026-12-29T02:23:25.965Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1:
+  id: 82e53262-b030-4e24-b1e0-37e5f7e3c5f0
+  path: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties
+  metadata:
+    created_at: 2026-12-29T02:23:25.965Z
+    updated_at: 2026-12-29T02:23:25.965Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a:
+  id: 01b86078-211d-41e5-a27e-79f2ff00c7d3
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c:
+  id: d56ce1a8-acd5-4ff5-a2ba-a497ca49979a
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df:
+  id: f561ae0d-bce4-49f5-b2bd-5302d0a0f8da
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83:
+  id: 68aaf638-0d84-4773-8aa1-78943f6c1183
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b:
+  id: 04ac616a-bbbf-401a-a32f-1eda8b58e8eb
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
 testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde:
   id: 0b74fd61-26e8-4f48-bfff-2d262c8ddba4
   path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde
@@ -2695,6 +2821,24 @@ testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-elem
     created_at: 2026-12-15T17:55:02.936Z
     updated_at: 2026-12-15T17:55:02.936Z
     version: 1
+testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e:
+  id: 90f7bee5-db9e-45e3-bb64-8803786b68dd
+  path: testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
 testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards:
   id: 998d21b5-bcf1-4fcc-b02f-2d822e1acf32
   path: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
@@ -2894,6 +3038,492 @@ testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-el
   metadata:
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469:
+  id: df489cbf-4012-4e83-8896-b4d4d40936f0
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not count a call made in a helper the model holds as an element, and says it may be through it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not count a call made in a helper the model holds as an element, and says it may be through it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f:
+  id: 3a35b500-9679-4ec0-b808-b2f5538f1210
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not count a call on a receiver declared as another type, at the base or now
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not count a call on a receiver declared as another type, at the base or now
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561:
+  id: 2552e7b8-c7c1-4f2a-ba87-1e148fe43c89
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > does not list a call these languages may still make: a helper, an implicit receiver, a wrapped chain, a string"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > does not list a call these languages may still make: a helper, an implicit receiver, a wrapped chain, a string"
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707:
+  id: 4a32259c-275e-4052-80e9-269d4020d8b5
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not read a variable whose name starts with new as a construction
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not read a variable whose name starts with new as a construction
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb:
+  id: 3aad9182-455d-4969-95a6-63c79b12e9a7
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a constructor's declaration for a call of its class
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a constructor's declaration for a call of its class
+  metadata:
+    created_at: 2026-12-29T03:24:18.903Z
+    updated_at: 2026-12-29T03:24:18.903Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1:
+  id: 66c944fc-b286-4b43-aa2f-9ece10b9956b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a declaration's header for a call of another symbol of the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a declaration's header for a call of another symbol of the name
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f:
+  id: d2d4968e-6dc6-40f0-ac67-a98f2015de76
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a line that only looks like an import for one, or a string's call for a comment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a line that only looks like an import for one, or a string's call for a comment
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65:
+  id: 45e6d79b-6cfa-4a51-bbc4-7ba72ed9283c
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take the callee's own declaration for a call, nor another class's static
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take the callee's own declaration for a call, nor another class's static
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be:
+  id: 0df8fb78-bd45-4998-96ec-a14afdb02c7b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > follows a method called on a construction of the caller's own class
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > follows a method called on a construction of the caller's own class
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297:
+  id: cc288655-1b5a-43dc-a867-15001e5a58a4
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > follows a method of the caller's own class, called on an instance of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > follows a method of the caller's own class, called on an instance of it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d:
+  id: 0a70b301-def2-4a7f-ae81-4218d07d614d
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c:
+  id: a4d72232-be91-4ca7-8abd-326226f73e7e
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007:
+  id: 4fd08576-d457-40ab-9ef8-a372c7c3a0f2
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base:
+  id: 4742d954-4d3b-45aa-8fd4-428de2691efc
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed when no call supported it at the base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed when no call supported it at the base
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb:
+  id: 0342dce5-8877-4a49-bd97-d33ced0c1f45
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583:
+  id: 697c57cc-6784-4334-9b9d-c304fb245a89
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name"
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9:
+  id: 3a7564d2-9ddc-4313-bbb4-325597c94d80
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > lists a link of a language it can't parse only when the caller's file names the callee no more
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > lists a link of a language it can't parse only when the caller's file names the callee no more
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7:
+  id: 183369b4-69e1-493d-be1b-b1bd75e2f3be
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > lists a link whose only remaining call is on a receiver that can't be told, and says what names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > lists a link whose only remaining call is on a receiver that can't be told, and says what names it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export:
+  id: a9c4bd31-53dc-4def-936c-e6693d7bb11b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a CommonJS export
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a CommonJS export
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver:
+  id: c7935424-fc87-49f7-bc4c-01c91037da10
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a Go method by its receiver
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a Go method by its receiver
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14:
+  id: 1eb0fafe-df54-49a2-a267-7c89a658848a
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a moved caller at the base where it was, and now where it went
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a moved caller at the base where it was, and now where it went
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title:
+  id: 6151b865-5c1b-406f-a2e5-db71bd2713cc
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a test case by its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a test case by its title
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points:
+  id: 84864a70-0c6b-48ab-8d6d-298edf22096c
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads the call whichever way the link points
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads the call whichever way the link points
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73:
+  id: 5fd4d7ba-c19c-4673-ab08-95e593c2aae3
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > says nothing of a type, or of a name that is no declaration, as unread code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > says nothing of a type, or of a name that is no declaration, as unread code
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44:
+  id: be4f21ef-c7dc-427c-aa18-d2c1d81c17ec
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f:
+  id: 9666956e-767c-4486-8ee5-c8c002a689fb
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > takes a call after a keyword, a comma or a header without parentheses as a call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > takes a call after a keyword, a comma or a header without parentheses as a call
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e:
+  id: 04b864ac-e3c9-4539-aad2-32f02d3d2830
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > tells a method from another class's method of the same name by its receiver
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > tells a method from another class's method of the same name by its receiver
+  metadata:
+    created_at: 2026-12-29T03:06:19.896Z
+    updated_at: 2026-12-29T03:06:19.896Z
     version: 1
 testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67:
   id: 4202933f-769b-46f5-8ece-7696128a91e8
@@ -3254,6 +3884,168 @@ testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-pyth
   metadata:
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191:
+  id: cba08cfb-e439-4ef0-b389-69fd519750b2
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de:
+  id: 5c131b47-fa05-4718-a63d-3fed041da3c7
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba:
+  id: 15ff6d85-aefb-4d01-8a6d-04de78a6f47d
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb:
+  id: 52483168-ddcc-41a7-999c-43cf18f256fc
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135:
+  id: 6679dab4-a0ab-4f9d-a468-e498bb09d8fb
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb:
+  id: 916ddba7-bb70-4e83-b765-cd232ecbf999
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016:
+  id: 06dc1225-03a9-4b97-9397-7f9ee5de49ca
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e:
+  id: 49b21eaf-88d1-42a0-887c-0456961c2c02
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2:
+  id: d37fb2d2-722a-434a-9616-ad3c602b9d75
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
     version: 1
 testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read:
   id: fbaf2136-8fe7-4dc7-bee3-bb29c9a97c2f
@@ -3814,6 +4606,24 @@ testing.testcasesketch.a-plan-applied-before-its-build-1307-still-matches-by-id-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03:
+  id: 920e587a-be55-436e-8aa8-4b90ad5e16eb
+  path: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-landing-over-relayout.test.ts
+        symbol: a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
     version: 1
 testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-checks-that-source-files-changed-and-symbols-are-still-4af01449:
   id: 4c76d351-ceed-4370-8e70-367b32bdff3c
@@ -5119,6 +5929,78 @@ testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding
     created_at: 2026-12-26T16:24:28.484Z
     updated_at: 2026-12-26T16:24:28.484Z
     version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef:
+  id: 8124f949-f661-4ae5-966e-d92f9def7c57
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5:
+  id: fcff0b5e-7426-42b2-9894-78c56eccc376
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19:
+  id: a8e9be75-2e93-48e8-92b0-edf594d1789f
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d:
+  id: 6e1087d8-8630-4909-bee0-322015dd0bed
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a since run over moved and deleted code > stages the card as its own element with separate: true, never with confirm"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: "a since run over moved and deleted code > stages the card as its own element with separate: true, never with confirm"
+  metadata:
+    created_at: 2026-12-29T03:06:19.896Z
+    updated_at: 2026-12-29T03:06:19.896Z
+    version: 1
 testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678:
   id: 26ef5716-8ec0-48b2-8417-432d17f13851
   path: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
@@ -6200,6 +7082,78 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
   metadata:
     created_at: 2026-12-21T16:49:20.527Z
     updated_at: 2026-12-21T16:49:20.527Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7:
+  id: 82ca1064-0096-46ec-b8b2-734b84c03dda
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365:
+  id: e6c1314d-60c9-41fe-aa29-271e907ec78d
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd:
+  id: 44617fd6-1aef-4464-8a42-3834dc0c0eba
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2:
+  id: 5124aec0-3583-4f6b-ad9a-af5d250c2f38
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738:
   id: ab0cea86-4ca9-41ce-bb00-c57c7409e092
@@ -8309,6 +9263,150 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it:
+  id: f479f6a1-c828-49da-9fd5-daf875b9c80e
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit:
+  id: a81d19b5-fb2f-4b0f-82e3-21f5bcc68c1f
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it:
+  id: a4f8d3e2-5dc2-4501-8059-f814e7f5b4fd
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c:
+  id: b7159832-47e4-44ef-85bf-50e2075775a7
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df:
+  id: f3efe099-06d5-4def-bc0d-aa9a14e31ed0
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one
+  metadata:
+    created_at: 2026-12-29T03:15:07.983Z
+    updated_at: 2026-12-29T03:15:07.983Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78:
+  id: 98dd9986-fe27-4d3f-b82f-0c6fbbb8136a
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728:
+  id: e6cce424-583c-47e6-999d-7d60d88fa700
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601:
+  id: 9c2e105a-bfb7-468b-a1e5-1c04a642ac56
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
 testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254:
   id: f404338d-75b8-44fd-8ead-f216eeab496b
   path: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
@@ -8364,6 +9462,96 @@ testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjud
   metadata:
     created_at: 2026-12-28T17:24:25.249Z
     updated_at: 2026-12-28T17:24:25.249Z
+    version: 1
+testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005:
+  id: ebb75c69-8aa1-4716-85ad-fea896e95168
+  path: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce:
+  id: 22969957-cec5-45dd-be3a-697c4b055bd3
+  path: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015:
+  id: 2756c513-d7b0-4d08-a573-c9008d14cf03
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > is listed when one of several locations is in a file the range renamed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > is listed when one of several locations is in a file the range renamed
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89:
+  id: 941c9002-3d6b-4072-9885-eb1160b6cd62
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > is taken by files that name any of its gone locations
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > is taken by files that name any of its gone locations
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d:
+  id: 3854168e-39cb-498f-846c-f17d18a3f013
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > lists every gone location, and offers the element on the card of the one that moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > lists every gone location, and offers the element on the card of the one that moved
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
     version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791:
   id: b9b2bd76-eee6-49b2-9aa9-eab288eb28ab
@@ -16958,6 +18146,24 @@ testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-
     created_at: 2026-12-16T14:44:30.278Z
     updated_at: 2026-12-16T14:44:30.278Z
     version: 1
+testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01:
+  id: 14656a78-5e99-47d1-8097-bf285986c0c6
+  path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
 testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1:
   id: 10b85dbe-34ab-451f-b2fd-4346f20bd0f1
   path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1
@@ -17858,6 +19064,24 @@ testing.testcasesketch.changeset-history-across-commits-keeps-entries-another-pr
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4:
+  id: 067bec81-5ed4-4bb5-9594-059b95177c2a
+  path: testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-29T02:04:19.958Z
+    version: 1
 testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524:
   id: fb4e1c88-269f-4f65-a949-f59672119b06
   path: testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524
@@ -17872,24 +19096,6 @@ testing.testcasesketch.changeset-history-across-commits-merges-two-branches-land
     locations:
       - file: cli/tests/unit/core/staging-area-commit-history.test.ts
         symbol: "changeset_history across commits > merges two branches' landings: each adds a file and the manifest is the same on both"
-  metadata:
-    created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
-testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d:
-  id: 6d42a34a-def3-40ea-bdcd-e6a029178858
-  path: testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
-        symbol: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
@@ -33068,6 +34274,24 @@ testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-inde
   metadata:
     created_at: 2026-12-23T15:47:20.927Z
     updated_at: 2026-12-23T15:47:20.927Z
+    version: 1
+testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7:
+  id: f5f9eaff-5c7a-445e-8baa-3d9ab4640f8b
+  path: testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/untracked-landings.test.ts
+        symbol: collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
     version: 1
 testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer:
   id: 6e11d684-f999-4c89-b58a-3f89ef59e7fe
@@ -54339,6 +55563,24 @@ testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-
     created_at: 2026-12-13T19:51:11.513Z
     updated_at: 2026-12-13T19:51:11.513Z
     version: 1
+testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d:
+  id: 43038bac-ebf6-4f35-8179-f3fc15dfac2c
+  path: testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/json-output-mutating-commands.test.ts
+        symbol: JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
 testing.testcasesketch.json-rpc-chat-methods-chat-cancel-method-should-include-conversation-id-in-cancel-response-structure:
   id: 295d4cf0-1e0a-4464-a2ef-49b56d1d5237
   path: testing.testcasesketch.json-rpc-chat-methods-chat-cancel-method-should-include-conversation-id-in-cancel-response-structure
@@ -71837,6 +73079,24 @@ testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d:
+  id: d2b40159-ac09-4806-86a6-7e9e5cf90f1d
+  path: testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
 testing.testcasesketch.project-status-over-mcp-says-what-drifted-what-a-landing-does-and-what-to-call-in-one-small-answer:
   id: 8e28be73-fedf-4078-b099-d099bfe2fb1f
   path: testing.testcasesketch.project-status-over-mcp-says-what-drifted-what-a-landing-does-and-what-to-call-in-one-small-answer
@@ -76968,6 +78228,258 @@ testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-su
   metadata:
     created_at: 2026-12-21T16:02:54.879Z
     updated_at: 2026-12-21T16:02:54.879Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5:
+  id: 0bf956e7-d04a-4b5d-b1c6-cb64f1bff509
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency
+  metadata:
+    created_at: 2026-12-29T02:23:05.291Z
+    updated_at: 2026-12-29T02:23:05.291Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12:
+  id: cbc2cc5a-4397-4387-b128-aba57b05040e
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone
+  metadata:
+    created_at: 2026-12-29T02:06:00.891Z
+    updated_at: 2026-12-29T02:06:00.891Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58:
+  id: 6a6ef43a-fe30-436a-8f2c-dfb67fbf8421
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836:
+  id: 1600b4ff-8ccb-4235-a11b-65de1bd747a8
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was:
+  id: 00eac815-b932-4f75-87c7-519639e759be
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > does the same with newId and the name left as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > does the same with newId and the name left as it was
+  metadata:
+    created_at: 2026-12-29T02:03:17.764Z
+    updated_at: 2026-12-29T02:03:17.764Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8:
+  id: 925bcb1c-eb55-48b5-b763-38fa7cc53030
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report"
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145:
+  id: 5f45128e-acfb-46f1-9dd3-eb53dfd062fa
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call
+  metadata:
+    created_at: 2026-12-29T02:03:17.764Z
+    updated_at: 2026-12-29T02:03:17.764Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7:
+  id: 90006cf6-7e89-4a46-aebc-228d086b3745
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed
+  metadata:
+    created_at: 2026-12-29T02:23:05.291Z
+    updated_at: 2026-12-29T02:23:05.291Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c:
+  id: 746139ed-07fa-4b5f-901d-06b4cbffb8d1
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id:
+  id: ae6c08bc-8f2d-4be8-b324-57f9b54a3e73
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back and then again lands only the last id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back and then again lands only the last id
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7:
+  id: 3476da7a-3eb5-42f5-a6cf-52014e504ee4
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update:
+  id: 7b13d5be-3ced-4ace-931d-879b9019c4d7
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id:
+  id: 71e94cf3-27b1-47ad-a7a7-d08c5274518a
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming twice lands only the last id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming twice lands only the last id
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061:
+  id: 803eb3b3-ca64-4e25-9a15-e8579c9de4c4
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
     version: 1
 testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057:
   id: b992af4b-8496-4823-aabd-4d473a254dff
@@ -101624,6 +103136,60 @@ testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serv
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s:
+  id: e4882bf9-abb3-4edf-9ea2-dcff05a5751b
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "where a moved symbol is said to have gone (#2381) > is listed when the old file only passes it on: %s"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: "where a moved symbol is said to have gone (#2381) > is listed when the old file only passes it on: %s"
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e:
+  id: baf0ec55-2b95-4b2e-9737-bb74aad23aa9
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: where a moved symbol is said to have gone (#2381) > is not a file that already had it in a form the graph lists and a local scan misses
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: where a moved symbol is said to have gone (#2381) > is not a file that already had it in a form the graph lists and a local scan misses
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8:
+  id: 6d2c522a-8754-44cb-bec8-774ead009372
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: where a moved symbol is said to have gone (#2381) > is not a file that only has a local, a destructured import or an interface member of the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: where a moved symbol is said to have gone (#2381) > is not a file that only has a local, a destructured import or an interface member of the name
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
     version: 1
 testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s:
   id: 5d68e9a9-cf16-4611-bfb4-84defa4949b8

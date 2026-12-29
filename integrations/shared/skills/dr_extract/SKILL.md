@@ -78,9 +78,13 @@ A card is a declaration with its evidence: where it is, what it calls and what c
 documentation that mentions it, and a suggestion (with the rule, its confidence and where it came
 from) when something has one. For a large codebase the cards come back grouped by folder; read and
 decide by group with `decide`, using `preview: true` first to see what an item would cover; an item that
-covers cards you were not shown is held, alone, until you send it again with `confirm: true`. When
+covers cards you were not shown is held, alone, until you send it again with `confirm: true`. A card
+whose symbol an element lost (`movedFrom`) is held too until the item says which it is: `element` for
+the same one, `separate: true` for its own. When
 Reconciling, also read what changed under elements the model already has (`candidateDeletes` for
-code that is gone) and update those elements with `model_update`.
+code that is gone, `movedTo` on one whose symbol another file now declares, `otherLocations` on one
+with locations beside the gone ones; `linksToCheck` for links whose calls a `since` range removed) and
+update those elements and links.
 
 ## 4. Decide every card
 
@@ -137,6 +141,11 @@ in `candidateDeletes`. Accept the links you judge right with `acceptLinks` and t
 `acceptDeletes`; reject a wrong one with `reject` and `relationship: {source, predicate, target}`. Wire
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
 truly does not apply with `gap_accept` and the reason.
+
+A `since` run also lists `linksToCheck`: links of the model that a call supported at `since` and none
+does now. Read each caller (`stillUsed` says what may still hold the link) and `relationship_delete`
+the ones that are no longer true. Nothing is staged for them, a call made under another name is not
+seen, and they are not drift.
 
 ## 7. Verify and report
 

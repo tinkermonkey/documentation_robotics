@@ -284,8 +284,16 @@ A changeset is for a change to the model; a change to behavior only, which leave
      `reject` the wrong ones. A call is how the code runs, not what the architecture relates, so add the
      links the code shows that no edge suggested.
    - Elements whose code is gone are `candidateDeletes`, suggested with their evidence (a deleted file, a
-     symbol gone from a file that had it): confirm in the code (a moved or renamed file is not a deletion),
-     then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`.
+     symbol gone from a file that had it): confirm in the code (moved or renamed code is not a deletion),
+     then `acceptDeletes` (by `evidence`, `files`, `ids`) or `model_delete`. `movedTo` names the files that
+     declare the symbol now: give that element the new location (a `decide` item on the card with
+     `element`, or `model_update`) instead of adding a second one; a card held as `moved-symbol` that
+     really is its own element takes `separate: true`. An element with `otherLocations` has a location
+     that is gone (and `alsoGone`, further ones) beside others: remove or replace the gone ones.
+     `plannedDeletesNotSuggested` says why an element the plan deletes is not suggested.
+   - `linksToCheck` are the model's links that a call supported at `since` and none does now: read each
+     caller (`stillUsed` says what may still hold the link) and `relationship_delete` the ones that are
+     no longer true. A call made under another name is not seen, so they are to check, not drift.
    - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
      decisions stand and need not be sent again. A card whose code changed since you decided it comes back
      first, with `checkAgain`: read it and decide it again. `carried` names the test sketches that followed a
@@ -377,8 +385,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
    beside the plan's (`kept`, `bothChanged`): tell them. Where the plan's value should stand instead,
    send that field again with `model_update`. Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
-   changeset's folder is untracked). A validation error refuses it, and so does a changeset-only
+   changeset's folder is untracked, or a landing record is not committed). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).
+   The preview, and the landing, also warn when the base branch changed what the plan changes, so that
+   the two will conflict (`project_status` says it for the active plan): fetch, merge it into the branch
+   and bring those elements up to date first.
    The preview, and the landing, also name elements the plan renames without moving the id, and test
    case sketches it adds that no coverage target composes. Preview before landing and settle each in the
    plan: `model_update` with `renameId: true` (or leave the id if you meant to), and `relationship_add`
@@ -412,6 +423,10 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `already-landed` means nothing more to do; `landed-not-in-base` means `changeset_commit` with
    `reland: true`, which lands it again and replaces its earlier landing record (commit the
    removal with the rest of `filesToCommit`).
+   Once a merge has brought model changes in after the landing, `project_status` says the landing is no
+   longer the last model change and lists the text they brought that names an element the plan deleted
+   (`changesets.landedOnBranch.mergedAfter`). Read each: it may describe what is gone, or use an ordinary
+   word. Fix what is out of date in a new plan.
 
    A landed plan stays a fixed record. Fixes made after it landed (review fixes, say) go into a new, small plan: `changeset_create`, stage the fixes, verify it, and land it as the PR's last commit. Don't reactivate or edit the landed plan, and don't `reland` it to amend it: `changeset_activate`, `changeset_update`, `changeset_unstage` and staging into a landed plan are refused with this step, and `reland: true` lands a plan again only when its landing is missing from the base after a merge, answering `already-landed` (with this step) when the landing is there.
 

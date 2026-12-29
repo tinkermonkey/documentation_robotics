@@ -43,6 +43,7 @@ import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.j
 import type { ClusterEvidence } from "./cards/clusters.js";
 import type { Tier1Hint } from "./classifier/types.js";
 import type { Visibility } from "./cards/visibility.js";
+import { declaredNowIn, fileDeclares } from "./moved-symbols.js";
 import { sharedUseOf, unconfirmedUseOf, type SharedUse, type TypeAlternative, type UnconfirmedUse } from "./shared-use.js";
 import { isProjectRule, projectRuleName } from "./project-rules.js";
 import { isAgentDecision, isCardDecision, suggestionFor, type Suggestion } from "./suggestion.js";
@@ -211,6 +212,13 @@ export interface RolledUpEnd {
 /** Call sites kept per suggested link. */
 export const MAX_LINK_SITES = 3;
 
+/** One location of an element where the code is gone. */
+export interface GoneLocation {
+  file: string;
+  symbol?: string;
+  evidence: CandidateDelete["evidence"];
+}
+
 export interface CandidateDelete {
   id: string;
   layer: string;
@@ -235,10 +243,18 @@ export interface CandidateDelete {
    */
   plannedUpdate?: true;
   /**
-   * Cards for a symbol of this element's name and type, in another file: the symbol probably moved there (#2260). Evidence
-   * for the agent, who updates the element or deletes it; `acceptDeletes` with `all` leaves it out, and only its id names it.
+   * Where the symbol probably went: the files of the range that declare it now and did not at the base (#2381), and, with
+   * `cardId`, the cards for a symbol of this element's name and type in another file (#2260). Evidence for the agent, who
+   * updates the element or deletes it; `acceptDeletes` with `all` leaves it out, and only its id names it.
    */
-  movedTo?: Array<{ cardId: string; file: string | null }>;
+  movedTo?: Array<{ cardId?: string; file: string | null }>;
+  /** The element's other locations that the range moved or deleted, or that are gone as this one is. */
+  alsoGone?: GoneLocation[];
+  /**
+   * The element's locations not found gone, when `file` is only one of several: the range moved or deleted that one
+   * (#2317). The agent removes or replaces the gone location, or deletes the element; only its id accepts the delete.
+   */
+  otherLocations?: Array<{ file: string; symbol?: string }>;
   /**
    * A route the code no longer has, with a route in the code that is it with segments added (scope
    * parameters: `/proposals` became `/projects/{}/proposals`): that route. Evidence for the agent, who
@@ -1213,7 +1229,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
   let early: CandidateDelete[] | undefined;
   const goneEarly = () =>
-    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0, toCheck: [], unjudged: [] }).filter((d) => d.symbol));
+    (early ??= candidateDeletes(extraction, index, new Set([...matchOf.values()].map((e) => e.id)), [], options, layers, { count: 0, toCheck: [], unjudged: [] }).filter((d) => goneLocations(d).some((g) => g.symbol)));
   const env = containerEnv(extraction.symbols);
   /** Adds of infrastructure symbols, by their merge key (`layer.type|label|name`), so the same name merges into one. */
   const mergedAdds = new Map<string, PlannedElement>();
@@ -1488,6 +1504,11 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       const changed = changedFields(match, s, symbol, spellings, decided.layer, decided.type, options.extractedDescriptions ?? {}, siblingsOf(env, s), renames);
       // One more location of an element that names code already: what that code says about the element stands.
       const fields = card?.element && codeLocations(match).length ? { ...("source_reference" in changed ? { source_reference: changed.source_reference } : {}) } : changed;
+      // The element the card names held this symbol where the code no longer has it: it moved, so this location replaces that one (#2381).
+      if (card?.element && fields.source_reference) {
+        const [left] = candidateDeletes(extraction, { ...index, live: [match] }, new Set(), [], options, layers, { count: 0, toCheck: [], unjudged: [] });
+        fields.source_reference = withoutLeft(fields.source_reference as SourceReference, left, spellings, file);
+      }
       if (card?.description) {
         // The agent's words, not the docstring's: they are theirs from now on, so no later run replaces them.
         if (card.description !== match.description) fields.description = card.description;
@@ -1617,9 +1638,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     }
     // A symbol an existing element names in a file where the code no longer has it: a rule's add (a bulk acceptance of
     // suggestions is one) would stage a second element beside it, so it is a card with the evidence, as for a sketch below (#2260).
-    if (file && !isCardDecision(tier0)) {
+    // A card decision without element says the card is its own element. For a symbol that probably moved that would be
+    // a second element beside the model's, so it waits for separate: true, with the element offered (#2381).
+    const ownElement = isCardDecision(tier0) && !tier0.element;
+    if (file && (!isCardDecision(tier0) || (ownElement && !tier0.separate))) {
       const types = [`${tier0.layer}.${tier0.type}`];
-      const moved = movedFromOf(file, symbol, types, goneEarly());
+      const moved = movedFromOf(file, symbol, ownElement ? [...types, `${tier0.layer}.*`] : types, goneEarly());
       if (moved.length) {
         plan.undecided.push(
           movedCard(
@@ -1712,7 +1736,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   }
 
   const outside = { count: 0, toCheck: [] as SketchToCheck[], unjudged: [] as UnjudgedElement[] };
-  plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside);
+  // A location this run's update takes off its element is not one left to remove.
+  plan.candidateDeletes = candidateDeletes(extraction, index, matched, plan.adds, options, layers, outside).filter((d) => !d.otherLocations || !takenOff(plan.updates, d));
   plan.outsideRange = outside.count;
   plan.sketchesToCheck = outside.toCheck;
   plan.unjudged = outside.unjudged;
@@ -1840,16 +1865,23 @@ export function sameFileNote(symbol: string, file: string, near: readonly SameFi
  * candidate deletes): the symbol probably moved (#2260). Needs the types, so a symbol nothing says a type for is never
  * matched on its name alone. Evidence for the agent, never a match.
  */
-function movedFromOf(file: string | null, symbol: string, types: readonly string[], gone: readonly CandidateDelete[]): CandidateDelete[] {
+function movedFromOf(file: string | null, symbol: string, types: readonly string[], gone: readonly CandidateDelete[]): MovedCandidate[] {
   if (!file || !types.length) return [];
-  return gone.filter(
-    (d) =>
-      d.symbol === symbol &&
-      d.file !== file &&
-      d.evidence !== "reference-never-matched" &&
-      types.some((t) => t === `${d.layer}.${d.type}` || t === `${d.layer}.*`)
-  );
+  return gone.flatMap((d) => {
+    if (!types.some((t) => t === `${d.layer}.${d.type}` || t === `${d.layer}.*`)) return [];
+    const from = goneLocations(d).find((g) => g.symbol === symbol && g.file !== file && g.evidence !== "reference-never-matched");
+    return from ? [{ d, from }] : [];
+  });
 }
+
+/** An element that lost a symbol, with the location that held it. */
+interface MovedCandidate {
+  d: CandidateDelete;
+  from: GoneLocation;
+}
+
+/** A detail ready for another sentence after it. */
+export const asSentence = (detail: string): string => detail.replace(/[.\s]*$/, ".");
 
 /** The types a card's suggestion and candidates name. */
 function cardTypes(card: Pick<UndecidedCard, "candidates" | "suggestion">): string[] {
@@ -1858,16 +1890,17 @@ function cardTypes(card: Pick<UndecidedCard, "candidates" | "suggestion">): stri
 }
 
 /** What a card says when a symbol of its name and type may be the one an element names in another file. */
-function movedCard(card: UndecidedCard, moved: readonly CandidateDelete[]): UndecidedCard {
-  const first = moved[0];
-  const names = moved.map((d) => `${d.id} (names it in ${d.file}: ${d.evidence})`).join("; ");
+function movedCard(card: UndecidedCard, moved: readonly MovedCandidate[]): UndecidedCard {
+  const first = moved[0].d;
+  const names = moved.map(({ d, from }) => `${d.id} (names it in ${from.file}: ${from.evidence})`).join("; ");
   return {
     ...card,
     kind: "ambiguous",
-    movedFrom: moved.map((d) => ({ id: d.id, type: `${d.layer}.${d.type}`, file: d.file, symbol: d.symbol!, evidence: d.evidence })),
+    movedFrom: moved.map(({ d, from }) => ({ id: d.id, type: `${d.layer}.${d.type}`, file: from.file, symbol: from.symbol!, evidence: from.evidence })),
     reason:
       `May be ${names} moved: update it (model_update ${first.id} with sourceFile ${card.file} and sourceSymbol "${card.symbol}") rather than add a second element; ` +
-      `if this is a separate symbol, decide this card as its own element. Evidence, not a match: read the code, then decide. (Without it: ${card.reason})`,
+      `or decide this card with element: "${first.id}", which gives it this location. If this is a separate symbol, decide it as its own element with separate: true. ` +
+      `Evidence, not a match: read the code, then decide. (Without it: ${card.reason})`,
   };
 }
 
@@ -1878,19 +1911,22 @@ function movedCard(card: UndecidedCard, moved: readonly CandidateDelete[]): Unde
  * candidate delete names the card. Evidence only: the agent updates the element, or decides the card as its own element.
  */
 export function movedFromEvidence(cards: UndecidedCard[], deletes: CandidateDelete[]): UndecidedCard[] {
-  const gone = deletes.filter((d) => d.symbol);
+  const gone = deletes.filter((d) => goneLocations(d).some((g) => g.symbol));
   if (!gone.length) return cards;
   return cards.map((card) => {
     // A card made from a rule's add (movedCard already) has its evidence: only the candidate delete is left to name it.
     const moved = card.movedFrom
-      ? gone.filter((d) => card.movedFrom!.some((m) => m.id === d.id))
+      ? gone.flatMap((d) => (card.movedFrom!.some((m) => m.id === d.id) ? [{ d, from: goneLocations(d)[0] }] : []))
       : card.kind === "suggested" || card.kind === "no-rule" || card.kind === "narrowed"
         ? movedFromOf(card.file, card.symbol, cardTypes(card), gone)
         : [];
     if (!moved.length) return card;
-    for (const d of moved) {
-      if (!d.movedTo) d.detail += " A card for the same symbol in another file may be it moved (movedTo): update this element to the new file rather than deleting it, or name its id in acceptDeletes to delete it anyway.";
-      (d.movedTo ??= []).push({ cardId: card.cardId, file: card.file });
+    for (const { d } of moved) {
+      if (!d.movedTo?.length) d.detail = `${asSentence(d.detail)} A card for the same symbol in another file may be it moved (movedTo): update this element to the new file rather than deleting it, or name its id in acceptDeletes to delete it anyway.`;
+      else if (!d.movedTo.some((m) => m.cardId)) d.detail = `${asSentence(d.detail)} Or decide the card for it (cardId in movedTo) with element: "${d.id}".`;
+      const listed = d.movedTo?.find((m) => !m.cardId && m.file === card.file);
+      if (listed) listed.cardId = card.cardId;
+      else (d.movedTo ??= []).push({ cardId: card.cardId, file: card.file });
     }
     return card.movedFrom ? card : movedCard(card, moved);
   });
@@ -2151,6 +2187,22 @@ function locationField(match: GraphElement, s: ExtractedSymbol, symbol: string, 
   } satisfies SourceReference;
 }
 
+/** The reference without the locations that held this symbol and lost it: the element's code moved to `file` (#2381). */
+function withoutLeft(ref: SourceReference, gone: CandidateDelete | undefined, spellings: string[], file: string | null | undefined): SourceReference {
+  if (!gone) return ref;
+  const left = goneLocations(gone).filter((g) => g.symbol && g.evidence !== "reference-never-matched" && g.file !== file && spellings.includes(g.symbol));
+  if (!left.length) return ref;
+  return { ...ref, locations: (ref.locations ?? []).filter((l) => !left.some((g) => cleanFile(l.file) === g.file && l.symbol === g.symbol)) };
+}
+
+/** Whether an update of this run already takes every gone location off the element. */
+function takenOff(updates: readonly PlannedUpdate[], d: CandidateDelete): boolean {
+  return updates.some((u) => {
+    const ref = u.id === d.id ? (u.fields.source_reference as SourceReference | undefined) : undefined;
+    return !!ref && goneLocations(d).every((g) => !(ref.locations ?? []).some((l) => cleanFile(l.file) === g.file && l.symbol === g.symbol));
+  });
+}
+
 function changedFields(
   match: GraphElement,
   s: ExtractedSymbol,
@@ -2192,6 +2244,24 @@ export function sameFact(key: string, current: unknown, fromCode: unknown): bool
   return current === fromCode;
 }
 
+const at = (l: { file: string; symbol?: string }): string => (l.symbol ? `${l.file}#${l.symbol}` : l.file);
+
+/** One entry for an element's gone locations: the first, with the others and every file any of them may have moved to. */
+function allOf(gone: ReadonlyArray<Omit<CandidateDelete, "id" | "layer" | "type">>): Omit<CandidateDelete, "id" | "layer" | "type"> {
+  const [first, ...rest] = gone;
+  if (!rest.length) return first;
+  const moved = [...new Set(gone.flatMap((g) => (g.movedTo ?? []).map((m) => m.file)))];
+  return {
+    ...first,
+    alsoGone: rest.map((g) => ({ file: g.file, ...(g.symbol ? { symbol: g.symbol } : {}), evidence: g.evidence })),
+    ...(moved.length ? { movedTo: moved.map((file) => ({ file })) } : {}),
+    detail: `${asSentence(first.detail)} Also gone: ${rest.map((g) => `${at(g)} (${g.detail})`).join("; ")}`,
+  };
+}
+
+/** Every location of a candidate delete where the code is gone. */
+export const goneLocations = (d: CandidateDelete): GoneLocation[] => [{ file: d.file, ...(d.symbol ? { symbol: d.symbol } : {}), evidence: d.evidence }, ...(d.alsoGone ?? [])];
+
 function candidateDeletes(
   extraction: ExtractionGraph,
   index: ExistingIndex,
@@ -2222,13 +2292,28 @@ function candidateDeletes(
     }
     return found.length > 1 ? { replacementCandidates: found } : {};
   };
+  const movedTo = (symbol: string, from: string) =>
+    options.changes
+      ? declaredNowIn(symbol, from, {
+          changes: options.changes,
+          fileText: options.fileText,
+          fileSymbols,
+          ...(options.holdsFile ? { holdsBase: (file: string) => options.holdsFile!(file, "base") } : {}),
+        })
+      : [];
   const out: CandidateDelete[] = [];
   for (const e of index.live) {
-    if (matched.has(e.id) || !inLayers(e.layer, layers)) continue;
+    if (!inLayers(e.layer, layers)) continue;
     const locations = codeLocations(e);
     if (!locations.length) continue;
-    let gone: Omit<CandidateDelete, "id" | "layer" | "type"> | null = null;
-    let present = false;
+    // A matched element is still in the code somewhere: only a location the range moved or deleted is listed (#2317).
+    const isMatched = matched.has(e.id);
+    if (isMatched && !(options.changes && locations.length > 1)) continue;
+    const gone: Array<Omit<CandidateDelete, "id" | "layer" | "type">> = [];
+    /** The ones the range is seen to have moved or deleted: listed though the element's others are there. */
+    const left: typeof gone = [];
+    const others: Array<{ file: string; symbol?: string }> = [];
+    let present = isMatched;
     const quoted: Array<{ file: string; symbol: string }> = [];
     // A test element's title in a JS/TS test file whose every suite and case was read; only an
     // extracted element's, as a hand-written symbol may be prose that names no title.
@@ -2238,13 +2323,30 @@ function candidateDeletes(
           if (!quoted.some((q) => q.file === loc.file && q.symbol === symbol)) quoted.push({ file: loc.file, symbol });
         }, () => {
           outside.unjudged.push({ id: e.id, layer: e.layer, type: e.type, file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) });
-        });
-      if (verdict) gone ??= verdict;
-      else present = true;
+        }, movedTo);
+      if (verdict) {
+        gone.push(verdict);
+        if (verdict.evidence === "file-deleted" || verdict.evidence === "file-renamed" || verdict.baseChecked || verdict.movedTo) left.push(verdict);
+      } else {
+        present = true;
+        others.push({ file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) });
+      }
     }
     // One entry per sketch, with every location that quotes its title (#2609), not one per location.
     if (quoted.length) outside.toCheck.push({ id: e.id, layer: e.layer, type: e.type, locations: quoted, why: "title-still-quoted", detail: sketchToCheckDetail(e.id, quoted) });
-    if (gone && !present) out.push({ id: e.id, layer: e.layer, type: e.type, ...gone });
+    const kind = { id: e.id, layer: e.layer, type: e.type };
+    if (gone.length && !present) out.push({ ...kind, ...allOf(gone) });
+    else if (left.length && others.length) {
+      const entry = allOf(left);
+      const there = others.map(at).join(", ");
+      const removals = left.map((l) => `removeSourceLocation {file: "${l.file}"${l.symbol ? `, symbol: "${l.symbol}"` : ""}}`).join(", then ");
+      out.push({
+        ...kind,
+        ...entry,
+        otherLocations: others,
+        detail: `${asSentence(entry.detail)} The element's other location${others.length === 1 ? "" : "s"} ${there} ${others.length === 1 ? "is" : "are"} not found gone (otherLocations): if the element stands, remove or replace what is gone (model_update ${e.id} with ${removals}), or name its id in acceptDeletes to delete it.`,
+      });
+    } else if (isMatched) continue;
     // With a range, code in files it didn't touch is not judged: counted, so the run says so.
     else if (options.changes && locations.every((l) => !options.changes!.changed.has(l.file) && !options.changes!.deleted.has(l.file))) outside.count++;
   }
@@ -2302,10 +2404,21 @@ function judgeLocation(
   /** Called with the symbol of a test sketch left unjudged because its file still quotes the title (#2600). */
   titleQuoted?: (symbol: string) => void,
   /** Called when the saved run the plan is made from doesn't hold what judging the location needs (#2670). */
-  notHeld?: () => void
+  notHeld?: () => void,
+  /** The range's files, other than `from`, that declare the symbol now and did not at the base (#2381). */
+  movedTo?: (symbol: string, from: string) => string[]
 ): Omit<CandidateDelete, "id" | "layer" | "type"> | null {
   const base = { file: loc.file, ...(loc.symbol ? { symbol: loc.symbol } : {}) };
   const changes = options.changes;
+  /** What a location that is gone adds when another file of the range declares its symbol now. */
+  const movedOn = (detail: string): { detail: string; movedTo?: Array<{ file: string }> } => {
+    const to = loc.symbol ? (movedTo?.(loc.symbol, loc.file) ?? []) : [];
+    if (!to.length) return { detail };
+    return {
+      detail: `${detail}. ${to.join(", ")} declares ${loc.symbol} now (movedTo): if the element's code moved there, update its location (model_update) rather than delete it`,
+      movedTo: to.map((file) => ({ file })),
+    };
+  };
   if (changes) {
     if (changes.deleted.has(loc.file)) {
       const to = changes.deleted.get(loc.file);
@@ -2313,7 +2426,7 @@ function judgeLocation(
         const replacedBy = loc.symbol ? addAt.get(`${to}#${loc.symbol}`) : undefined;
         return { ...base, evidence: "file-renamed", detail: `${loc.file} was renamed to ${to} in the range`, ...(replacedBy ? { replacedBy } : {}) };
       }
-      return { ...base, evidence: "file-deleted", detail: `${loc.file} was deleted in the range` };
+      return { ...base, evidence: "file-deleted", ...movedOn(`${loc.file} was deleted in the range`) };
     }
     if (!changes.changed.has(loc.file)) return null;
   }
@@ -2370,9 +2483,11 @@ function judgeLocation(
   const last = loc.symbol.split(".").pop()!.replace(/\$/g, "\\$");
   const names = (text: string) => new RegExp(`(^|[^\\w$])${last}($|[^\\w$])`).test(text);
   const text = options.fileText?.(loc.file) ?? null;
+  /** The text still has the name: an import, a re-export or a mention, unless it declares it. */
+  const named = text !== null && names(text);
   if (text === null) {
     if (!symbols) return null; // not a file the analyzer reads symbols from, and unreadable
-  } else if (names(text)) return null;
+  } else if (named && (!changes?.fileAtBase || fileDeclares(loc.file, text, loc.symbol, "any") || !movedTo?.(loc.symbol, loc.file).length)) return null;
   // With a range: gone in the range only if the file had it at the base.
   if (changes?.fileAtBase) {
     // A file renamed in the range had its old path at the base.
@@ -2382,6 +2497,11 @@ function judgeLocation(
       return null;
     }
     const before = changes.fileAtBase(oldPath ?? loc.file);
+    // A file that only names the symbol now moved it when it declared it at the base (#2381).
+    if (named) {
+      if (!before || !fileDeclares(loc.file, before, loc.symbol, "any")) return null;
+      return { ...base, evidence: "symbol-missing", baseChecked: true, ...movedOn(`${loc.file} declared ${loc.symbol} at the start of the range and only names it now (an import, a re-export or a mention)`) };
+    }
     if (before === undefined) {
       return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file); its text at the start of the range couldn't be read` };
     }
@@ -2394,7 +2514,7 @@ function judgeLocation(
         } at the start of the range: the range didn't remove it, the reference was wrong before it`,
       };
     }
-    return { ...base, evidence: "symbol-missing", baseChecked: true, detail: `${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)` };
+    return { ...base, evidence: "symbol-missing", baseChecked: true, ...movedOn(`${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)`) };
   }
   return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file)` };
 }

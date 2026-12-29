@@ -962,6 +962,23 @@ motivation.requirement.models-load-lazily-and-are-evicted:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
     version: 1
+motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision:
+  id: 1a49e5bd-7adc-4a5a-890b-f7e85ef8722a
+  path: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Moved and deleted code is listed for a decision
+  description: A since extraction lists every element whose code the range moved or deleted, and every model link whose call it removed, for the agent to decide. Nothing is matched, staged or deleted on DR's word.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2658 (#2317, #2381, #2712). Verified when a range that moves a symbol, deletes one of an element's files and removes a call lists all three, and a planned delete or an acceptDeletes id the run does not suggest says why."
+  metadata:
+    created_at: 2026-12-29T01:39:45.298Z
+    updated_at: 2026-12-29T01:39:45.298Z
+    version: 1
 motivation.requirement.one-central-process-per-user:
   id: 1301f97a-e3f1-4924-846c-1b8d3a12088f
   path: motivation.requirement.one-central-process-per-user
@@ -1104,6 +1121,21 @@ motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-l
   metadata:
     created_at: 2026-12-28T22:25:23.977Z
     updated_at: 2026-12-28T22:25:23.977Z
+    version: 1
+motivation.requirement.status-says-what-a-landing-left-behind:
+  id: 872c243d-da10-473f-8ae7-fb537e6a78da
+  path: motivation.requirement.status-says-what-a-landing-left-behind
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Status says what a landing left behind
+  description: "After a landing, or before one, the status and the landing preview name what the landing does not carry with it: landing records not yet committed, a base branch that changed what a staged plan changes so that they will conflict, and model text a later merge brought in that names what a landed plan deleted. Each is evidence for the agent to check, said only when it applies, and never counted as drift."
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-29T01:32:09.237Z
+    updated_at: 2026-12-29T01:32:09.237Z
     version: 1
 motivation.requirement.telemetry-names-its-project-and-checkout:
   id: bb4d59a0-104c-42c2-9d43-2c05c82a89e6

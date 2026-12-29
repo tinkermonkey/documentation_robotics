@@ -263,7 +263,7 @@ application.applicationservice.changeset-apply-command:
   type: applicationservice
   layer_id: application
   name: changesetApplyCommand
-  description: Apply a changeset to the model, warning first when the plan has no verify on record that checked the build
+  description: Apply a changeset to the model, warning first when the plan has no verify on record that checked the build or the base branch changed what the plan changes, and naming the files to commit after
   attributes:
     serviceType: synchronous
   source_reference:
@@ -273,8 +273,8 @@ application.applicationservice.changeset-apply-command:
         symbol: changesetApplyCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-12-28T16:59:34.974Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.018Z
+    version: 3
 application.applicationservice.changeset-brief-command:
   id: 656c17e7-247b-410c-aec4-4eb48c46eaef
   path: application.applicationservice.changeset-brief-command
@@ -327,7 +327,7 @@ application.applicationservice.changeset-commit-command:
   type: applicationservice
   layer_id: application
   name: changesetCommitCommand
-  description: Apply staged changes to the base model, warning first when the plan has no verify on record that checked the build
+  description: Apply staged changes to the base model, warning first when the plan has no verify on record that checked the build or the base branch changed what the plan changes, and naming the files to commit after
   attributes:
     serviceType: synchronous
   source_reference:
@@ -337,8 +337,8 @@ application.applicationservice.changeset-commit-command:
         symbol: changesetCommitCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-12-28T16:59:34.974Z
-    version: 2
+    updated_at: 2026-12-29T03:59:23.018Z
+    version: 3
 application.applicationservice.changeset-commit-handler:
   id: 1bb79314-ed04-4de4-b9c7-f834fbe36ebc
   path: application.applicationservice.changeset-commit-handler
@@ -1028,7 +1028,7 @@ application.applicationservice.create-codebase-extract-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseExtractHandler
-  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls. A staged update whose value lands over a newer one of the base's is named in resolvedConflicts (#2732)."
+  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls. A staged update whose value lands over a newer one of the base's is named in resolvedConflicts (#2732). A since run also lists the planned deletes it does not suggest, with why, and the model's links whose calls the range removed (#2317, #2712)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1038,8 +1038,8 @@ application.applicationservice.create-codebase-extract-handler:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 4
+    updated_at: 2026-12-29T03:25:01.595Z
+    version: 5
 application.applicationservice.create-codebase-index-handler:
   id: d02bdb3a-d137-446e-ab03-46cde916335d
   path: application.applicationservice.create-codebase-index-handler

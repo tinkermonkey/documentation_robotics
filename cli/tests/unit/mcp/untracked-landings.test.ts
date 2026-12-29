@@ -77,4 +77,16 @@ describe("collectUntrackedLandings", () => {
     expect(await collectUntrackedLandings(ctx(""), changesets)).toBeNull();
     expect(await collectUntrackedLandings(ctx("", false), changesets)).toBeNull();
   });
+
+  it("names landing records that are not committed, with no landed changeset here to go with them (#2324)", async () => {
+    const files = Array.from({ length: 12 }, (_, i) => `documentation-robotics/model/landings/2026010${(i % 9) + 1}T0000${i}-committed-p${i}.yaml`);
+    const out = await collectUntrackedLandings(ctx(files.join("\n")), []);
+    expect(out?.folders).toEqual([]);
+    expect(out?.records?.total).toBe(12);
+    expect(out?.records?.files).toHaveLength(10);
+    expect(out?.note).toContain("12 landing record(s) in documentation-robotics/model/landings/ are not committed");
+    expect(out?.note).toContain("and 9 more");
+    expect(out?.note).toContain("git add documentation-robotics");
+    expect(out?.note).not.toContain("changeset folder");
+  });
 });

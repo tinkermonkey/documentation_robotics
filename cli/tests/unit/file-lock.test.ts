@@ -240,13 +240,18 @@ describe("FileLock", () => {
       const lock2 = new FileLock(lockPath);
 
       let concurrentError: Error | null = null;
+      const holding = Promise.withResolvers<void>();
+      const secondDone = Promise.withResolvers<void>();
 
       const op1 = lock1.withLock(async () => {
-        // Hold the lock for a bit
-        await new Promise((resolve) => setTimeout(resolve, 200));
+        // Hold the lock until the second operation has given up
+        holding.resolve();
+        await secondDone.promise;
       });
 
-      // Start second operation immediately (should timeout)
+      // Which of two acquisitions made at once wins isn't guaranteed: start the second only once
+      // the first holds the lock (the race lets a failure of the first end the wait).
+      await Promise.race([holding.promise, op1]);
       const op2 = (async () => {
         try {
           await lock2.withLock(
@@ -258,6 +263,8 @@ describe("FileLock", () => {
           );
         } catch (err) {
           concurrentError = err as Error;
+        } finally {
+          secondDone.resolve();
         }
       })();
 

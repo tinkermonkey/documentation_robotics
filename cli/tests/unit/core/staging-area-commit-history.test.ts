@@ -1,9 +1,10 @@
 /**
  * Every landing is recorded as a file of its own in model/landings/ (#1619), not in manifest.yaml.
  * Model.load reads the files (and the entries an older manifest still lists), and
- * Model.saveManifest writes a file for each entry it holds that has none, so a save after a reload
- * (or from a model loaded before another process committed) never drops an entry. The manifest
- * holds no history, counts or timestamp that a landing would change.
+ * Model.saveManifest writes a file for each new entry it holds, so a save after a reload (or from a
+ * model loaded before another process committed) never drops an entry. The manifest holds no
+ * counts or timestamp that a landing would change; history an older dr wrote stays there until the
+ * upgrade moves it (#2324).
  */
 
 import { describe, it, expect } from "bun:test";
@@ -149,7 +150,7 @@ describe("changeset_history across commits", () => {
     }
   });
 
-  it("migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay", async () => {
+  it("leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay", async () => {
     const rootPath = await newProject();
     try {
       const manifest = await manifestOnDisk(rootPath);
@@ -168,6 +169,12 @@ describe("changeset_history across commits", () => {
       expect(model.manifest.modified).toBe("2025-03-01T00:00:00.000Z");
 
       await model.saveManifest();
+      expect(await historyOnDisk(rootPath)).toEqual([]);
+      const kept = await manifestOnDisk(rootPath);
+      expect(kept.changeset_history.map((e: { name: string }) => e.name)).toEqual(["old", "odd"]);
+      expect(kept.updated).toBeUndefined();
+
+      await model.saveManifest({ moveHistory: true });
       expect(await historyOnDisk(rootPath)).toEqual([
         { name: "old", committed_at: "2025-01-01T00:00:00.000Z", action: "committed" },
       ]);
