@@ -32,6 +32,12 @@ describe("accepting suggested links (#1492)", () => {
     expect(none.unmatched).toEqual([1]);
   });
 
+  it("#2768: `all` beside other conditions accepts only what they select", () => {
+    expect(acceptedLinks([{ all: true, minConfidence: 0.9 }], SUGGESTED).accepted.map(linkKey)).toEqual([linkKey(SUGGESTED[0])]);
+    expect(acceptedLinks([{ all: true, files: "tests" }], SUGGESTED).accepted.map(linkKey)).toEqual([linkKey(SUGGESTED[2])]);
+    expect(acceptedLinks([{ all: true, predicate: "serves" }], SUGGESTED)).toMatchObject({ accepted: [], unmatched: [0] });
+  });
+
   it("a suggestion with no recorded confidence is not matched by minConfidence", () => {
     expect(acceptedLinks([{ minConfidence: 0.1 }], SUGGESTED).accepted).toHaveLength(2);
   });
@@ -53,6 +59,18 @@ describe("accepting suggested deletes (#1492)", () => {
     expect(acceptedDeletes([{ ids: ["application.applicationcomponent.y"] }], DELETES).accepted).toHaveLength(1);
     expect(acceptedDeletes([{ all: true }], DELETES).accepted).toHaveLength(2);
     expect(acceptedDeletes([{}], DELETES)).toMatchObject({ accepted: [], empty: [0] });
+  });
+
+  it("#2768: `all` beside other conditions accepts only the deletes they select", () => {
+    expect(acceptedDeletes([{ all: true, evidence: "file-deleted" }], DELETES).accepted.map((x) => x.id)).toEqual(["application.applicationcomponent.x"]);
+    expect(acceptedDeletes([{ all: true, ids: ["application.applicationcomponent.y"] }], DELETES).accepted.map((x) => x.id)).toEqual(["application.applicationcomponent.y"]);
+    expect(acceptedDeletes([{ all: true, files: "src/none.ts" }], DELETES).accepted).toEqual([]);
+  });
+
+  it("#2768: a delete taken by id alone still has to meet the item's other conditions", () => {
+    const planned = { ...d("application.applicationservice.c4", "symbol-missing", "src/c4.ts"), plannedUpdate: true as const };
+    expect(acceptedDeletes([{ ids: [planned.id], files: "src/x.ts" }], [planned]).accepted).toEqual([]);
+    expect(acceptedDeletes([{ ids: [planned.id], files: "src/c4.ts" }], [planned]).accepted).toHaveLength(1);
   });
 
   it("leaves a delete of an element the plan updates out of every item but its own id (#1712)", () => {

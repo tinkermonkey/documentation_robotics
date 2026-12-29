@@ -1,0 +1,22 @@
+id: changeset-1798516180894-psbmbq6jm
+name: calls-link-to-the-right-owner
+description: |-
+  `codebase_extract` suggests a call's link between the elements whose code really makes and receives it (#2367, #2387, #2763, #2768; part of #2659).
+
+  **Why the links were missed:** extraction gave each symbol to one element, the first that names it. When a feature, a service and a function all name one function, the call was read as the feature's, and the catalog has no link there. `changeset_verify` starts from each element's own source, so it found the same calls.
+
+  **In scope:**
+
+  - `application.applicationfunction.plan-relationships`: every element that names a symbol is considered at each end; the implementing one is taken. An owner is never an element of another file. A call inside a closure is its enclosing function's. A call through a private helper rejected as not an element is the modelled caller's, marked as inferred. A use the index matched by a variable's name alone is not reported as a call.
+  - `application.applicationfunction.link-touches-range`: the range's own call sites are kept first, so a changed call is not lost behind three older ones.
+  - `application.applicationfunction.accepted-links`, `application.applicationfunction.accepted-deletes`: `all: true` beside other conditions is narrowed by them.
+  - `application.applicationfunction.same-file-elements-evidence`: in a file several elements share, one is offered only with a reason.
+
+  **Done when:** each case has a test that failed before, and on the ranges of PRs 2740, 2741 and 2760 the suggestions gain the missed calls without gaining wrong ones.
+created: 2026-12-29T03:49:40.996Z
+modified: 2026-12-29T05:27:34.101Z
+status: committed
+baseSnapshot: v2:sha256:b739b076d34d70d2f35afe81e27a12919cf31d7b7e74439d47dee356452c1dba
+origin:
+  kind: plan
+purpose: plan

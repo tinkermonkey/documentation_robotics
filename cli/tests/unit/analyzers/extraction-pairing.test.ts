@@ -76,7 +76,7 @@ describe("a symbol beside an element of its type in one file (#2089, #2156)", ()
   it("is a card that names the element and the update that would add the location", () => {
     const plan = planElements(extraction([fn("pinnedGapGrowth", FILE, { ...DECIDE })]), existing, options);
     const card = plan.undecided[0];
-    expect(card.sameFile).toEqual([{ id: "application.applicationfunction.pinned-check", type: "application.applicationfunction", symbols: ["pinnedDragViolations"] }]);
+    expect(card.sameFile).toEqual([{ id: "application.applicationfunction.pinned-check", type: "application.applicationfunction", symbols: ["pinnedDragViolations"], why: "the only application.applicationfunction in the file" }]);
     expect(card.reason).toContain(`model_update it with sourceFile ${FILE} and sourceSymbol "pinnedGapGrowth"`);
   });
 
