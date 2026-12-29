@@ -280,6 +280,9 @@ jobs:
       - name: Check the shared skill copies match their sources
         run: npm run check:shared-skills
 
+      - name: Check the layer skills name catalog relationships and their copies match
+        run: npm run check:skill-relationships
+
       - name: Cross-validate spec schemas with CLI bundled schemas
         working-directory: ./cli
         run: |
