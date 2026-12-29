@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTempWorkdir, runDr, stripAnsi } from "../../helpers/cli-runner.js";
 
@@ -175,6 +175,7 @@ describe("dr analyzer tier1", () => {
   const KEYED = JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { apiToken: FAKE_TOKEN } });
   const ENABLE_ENV = ["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--use-env", "--no-test"];
   const SET_CAP = ["analyzer", "tier1", "set", "monthly-cap", "40"];
+  const ADVICE = "add /.dr/analyzers/cbm/tier1.json* as the last line of the project's .gitignore";
 
   function writeKeyed(): void {
     mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
@@ -195,6 +196,12 @@ describe("dr analyzer tier1", () => {
     writeFileSync(join(dir.path, ".gitignore"), REINCLUDED);
     await expectRefused(SET_CAP, "git would add .dr/analyzers/cbm/tier1.json");
     await expectRefused(SET_CAP, "!/.dr/analyzers/");
+    await expectRefused(SET_CAP, ADVICE);
+
+    // What the message says to do works
+    appendFileSync(join(dir.path, ".gitignore"), "/.dr/analyzers/cbm/tier1.json*\n");
+    expect((await dr(SET_CAP, CREDS)).exitCode).toBe(0);
+    expect(JSON.parse(readFileSync(configPath(), "utf8")).monthlyCapUsd).toBe(40);
   });
 
   it("set rewrites no key into a tier1.json git tracks (#2766)", async () => {
@@ -202,6 +209,11 @@ describe("dr analyzer tier1", () => {
     writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n");
     git("add", "-f", configPath());
     await expectRefused(SET_CAP, "git tracks .dr/analyzers/cbm/tier1.json");
+    await expectRefused(SET_CAP, "git rm --cached .dr/analyzers/cbm/tier1.json");
+
+    git("rm", "-q", "--cached", ".dr/analyzers/cbm/tier1.json");
+    appendFileSync(join(dir.path, ".gitignore"), "/.dr/analyzers/cbm/tier1.json*\n");
+    expect((await dr(SET_CAP, CREDS)).exitCode).toBe(0);
   });
 
   it("enable and set rewrite no key where there is a .git and git can't be run (#2766)", async () => {
@@ -241,8 +253,18 @@ describe("dr analyzer tier1", () => {
     const text = await dr(["analyzer", "tier1", "status"], CREDS);
     expect(out(text)).toContain("holds a key, and git would add");
     expect(out(text)).not.toContain(FAKE_TOKEN);
-    const capped = await dr(["analyzer", "tier1", "test"], { ...CREDS, CLOUDFLARE_ACCOUNT_ID: FAKE_ACCOUNT });
-    expect(out(capped)).not.toContain(FAKE_TOKEN);
+    // A cap of 0, so `test` sends nothing
+    writeFileSync(configPath(), JSON.stringify({ ...JSON.parse(readFileSync(configPath(), "utf8")), monthlyCapUsd: 0 }), { mode: 0o600 });
+    for (const json of [[], ["--json"]]) {
+      const capped = await dr(["analyzer", "tier1", "test", ...json], { ...CREDS, CLOUDFLARE_ACCOUNT_ID: FAKE_ACCOUNT });
+      expect(out(capped)).toContain("holds a key, and git would add");
+      expect(out(capped)).toContain("The probe was not sent");
+      expect(out(capped)).not.toContain(FAKE_TOKEN);
+    }
+    // With no account id Tier 1 isn't ready, and the warning is still shown
+    const unready = await dr(["analyzer", "tier1", "test"], { CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "" });
+    expect(out(unready)).toContain("Tier 1 is no-credentials");
+    expect(out(unready)).toContain("holds a key, and git would add");
   });
 
   it("enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written", async () => {

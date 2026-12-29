@@ -281,7 +281,9 @@ export type GitAddRisk =
   | { answer: "tracked" }
   /** `rule` is the `.gitignore` line that re-includes the file, as `source:line:pattern` */
   | { answer: "would-add"; rule: string | null }
-  | { answer: "unknown"; detail: string };
+  /** `detail` is git's own words; there are none where git isn't installed */
+  | { answer: "unknown"; gitMissing: true }
+  | { answer: "unknown"; gitMissing: false; detail: string };
 
 /**
  * Whether git would add this file (relative to the project root; it need not exist): null where it
@@ -292,19 +294,21 @@ export type GitAddRisk =
 export function gitAddRisk(projectRoot: string, file: string): GitAddRisk | null {
   try {
     if (!inGitWorkTree(projectRoot)) {
-      return gitUnavailable(projectRoot) ? { answer: "unknown", detail: "git isn't installed though there is a .git" } : null;
+      return gitUnavailable(projectRoot) ? { answer: "unknown", gitMissing: true } : null;
     }
     // An ignore rule doesn't untrack a file: check-ignore would call a tracked one ignored all the same
     const tracked = git(projectRoot, ["ls-files", "--", file]);
-    if (tracked?.status !== 0) return { answer: "unknown", detail: tracked?.stderr.trim() || "git ls-files failed" };
+    if (tracked?.status !== 0) return { answer: "unknown", gitMissing: false, detail: tracked?.stderr.trim() || "git ls-files failed" };
     if (tracked.stdout.trim()) return { answer: "tracked" };
     // Exit 0: ignored; 1: not ignored; anything else: an error.
     const ignored = git(projectRoot, ["check-ignore", "-q", "--no-index", "--", file]);
     if (ignored?.status === 0) return null;
-    if (ignored?.status !== 1) return { answer: "unknown", detail: ignored?.stderr.trim() || "git check-ignore failed" };
+    if (ignored?.status !== 1) return { answer: "unknown", gitMissing: false, detail: ignored?.stderr.trim() || "git check-ignore failed" };
     return { answer: "would-add", rule: reincludingRule(projectRoot, file) };
   } catch (error) {
-    return { answer: "unknown", detail: error instanceof Error ? error.message : String(error) };
+    const message = error instanceof Error ? error.message : String(error);
+    // inGitWorkTree's error says what to do before quoting git: the caller says that its own way
+    return { answer: "unknown", gitMissing: false, detail: message.split("git said: ").pop()! };
   }
 }
 

@@ -32,7 +32,7 @@ import { z } from "zod";
 import { credentialEnv, providerNames, registeredModels, resolveModel, type RegisteredModel } from "./decision-model/registry.js";
 import { isUpstreamSlug, OPENROUTER, openRouterAliasHint } from "./decision-model/adapters/openrouter.js";
 import type { Thresholds } from "./bands.js";
-import { gitAddRisk } from "../../core/dot-dr-ignore.js";
+import { gitAddRisk, isSymbolicLink } from "../../core/dot-dr-ignore.js";
 
 export const TIER1_CONFIG_FILE = "tier1.json";
 export const DEFAULT_MONTHLY_CAP_USD = 20;
@@ -290,26 +290,42 @@ export function holdsKey(content: unknown): boolean {
 export interface KeyRisk {
   why: string;
   fix: string;
-  /** What git, or the attempt to run it, said. */
+  /** git tracks the file, so a key in it may be in a commit already */
+  tracked: boolean;
+  /** What git said, when it couldn't answer. */
   detail?: string;
 }
 
 /** Null where git won't add `tier1.json` (see {@link gitAddRisk}). */
 export function keyRisk(paths: Tier1Paths): KeyRisk | null {
   const risk = gitAddRisk(paths.root, paths.configRelative);
+  if (!risk) return null;
   const rel = paths.configRelative;
-  switch (risk?.answer) {
-    case undefined:
-      return null;
+  // The last matching line wins over any `!` line before it; the `*` covers the temporary file too
+  const ignore = isSymbolicLink(path.join(paths.root, ".gitignore"))
+    ? `make .gitignore a regular file (git doesn't read a linked one) whose last line is /${rel}*`
+    : `add /${rel}* as the last line of the project's .gitignore`;
+  switch (risk.answer) {
     case "tracked":
-      return { why: `git tracks ${rel}`, fix: `Untrack it (git rm --cached ${rel}) and rotate any key that was committed: it is in the history` };
-    case "would-add":
+      return { tracked: true, why: `git tracks ${rel}`, fix: `run \`git rm --cached ${rel}\` and ${ignore}` };
+    case "would-add": {
+      // A .gitignore inside .dr/ outranks the project's
+      const nested = risk.rule !== null && /(^|\/)\.dr\//.test(risk.rule.split(":")[0]);
       return {
-        why: `git would add ${rel}${risk.rule ? ` (this rule re-includes it: ${risk.rule})` : ""}`,
-        fix: risk.rule ? "Remove that rule, or add /.dr/ to .gitignore" : "Add /.dr/ to .gitignore (and remove any `!` line that re-includes it)",
+        tracked: false,
+        why: `git would add ${rel}${risk.rule ? ` (a \`!\` line matches it: ${risk.rule})` : ""}`,
+        fix: nested ? "remove that line" : ignore,
       };
+    }
     case "unknown":
-      return { why: `git couldn't say whether it would add ${rel}`, fix: "Install git, or get `git status` working here", detail: risk.detail };
+      return risk.gitMissing
+        ? { tracked: false, why: `git isn't installed though there is a .git, so whether it would add ${rel} is unknown`, fix: "install git" }
+        : {
+            tracked: false,
+            why: `git couldn't say whether it would add ${rel}`,
+            fix: "get `git status` working here (check that .git holds a HEAD, and its permissions and owner)",
+            detail: `git said: ${risk.detail.trim()}`,
+          };
   }
 }
 
@@ -398,7 +414,7 @@ export async function resolveTier1(projectRoot: string, analyzer: string, option
   const risk = holdsKey(json) ? keyRisk(paths) : null;
   if (risk) {
     const detail = risk.detail ? ` (${risk.detail.replace(/\s+/g, " ")})` : "";
-    warnings.push(`${rel} holds a key, and ${risk.why}${detail}. ${risk.fix}, before you commit. If the key was already committed, rotate it.`);
+    warnings.push(`${rel} holds a key, and ${risk.why}${detail}. Before you commit: ${risk.fix}. If the key was already committed, rotate it.`);
   }
   const parsed = FileSchema.safeParse(json);
   if (!parsed.success) return { state: "misconfigured", paths, reason: `${rel} is invalid: ${issuesOf(parsed.error)}`, warnings };
@@ -521,9 +537,13 @@ export async function writeTier1File(paths: Tier1Paths, content: Record<string, 
   await assertNoSymlink(paths);
   const risk = holdsKey(content) ? keyRisk(paths) : null;
   if (risk) {
+    const name = path.basename(paths.dir);
+    // `enable` refuses a folder with tracked files, so deleting the file is no way out of that one
+    const other = risk.tracked
+      ? "Rotate any key that was committed: it is in the history."
+      : `Or keep keys out of the file: \`dr analyzer tier1 disable --name ${name}\` deletes it, then \`enable\` with --use-env reads them from the environment.`;
     throw new Error(
-      `${risk.why}, and it holds a key, so nothing was written. ${risk.fix}, then run this again. ` +
-        "Or keep keys out of the file: `dr analyzer tier1 disable` deletes it, then `enable` with --use-env reads them from the environment." +
+      `${risk.why}, and it holds a key, so nothing was written. To fix it, ${risk.fix}, then run this again. ${other}` +
         (risk.detail ? `\n${risk.detail}` : "")
     );
   }

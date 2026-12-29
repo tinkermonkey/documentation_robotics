@@ -140,9 +140,10 @@ async function modeFields(resolved: ResolvedTier1): Promise<{ mode?: Tier1Mode; 
 const statusGit = gitWithTimeout(3_000);
 
 /**
- * Tier 1's status for a checkout. Reads files and runs git (at most three quick calls); never
- * sends a request and never writes, locks or deletes anything, so a process of another CLI
- * version (the visualization server's `GET /api/tier1`) can call it safely.
+ * Tier 1's status for a checkout. Reads files and runs git (a few quick calls, and a few more for
+ * a tier1.json that holds a key: `keyRisk`); never sends a request and never writes, locks or
+ * deletes anything, so a process of another CLI version (the visualization server's
+ * `GET /api/tier1`) can call it safely.
  */
 export async function tier1Status(projectRoot: string, analyzer: string, options: Tier1StatusOptions = {}): Promise<Tier1Status> {
   const env = options.env ?? process.env;
@@ -200,7 +201,7 @@ export async function tier1Status(projectRoot: string, analyzer: string, options
       ...(resolved.state === "off" ? [] : resolved.warnings),
       ...(folderLink ? [`${folderLink} is a symbolic link, so the spend ledger and the cache were not read: replace it with a regular folder`] : []),
       ...(ledger.skipped ? [`${ledger.skipped} unreadable line(s) in the spend ledger were skipped`] : []),
-      ...(dotDrIgnored === false ? [".dr/ is not git-ignored: run `dr init` or add /.dr/ to .gitignore"] : []),
+      ...(dotDrIgnored === false ? [".dr/ is not git-ignored: add /.dr/ to .gitignore"] : []),
     ],
   };
 }

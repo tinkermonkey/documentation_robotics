@@ -229,9 +229,9 @@ Examples:
         const noKeys = () => {
           const why = risk?.why ?? (negated ? `${ignore?.path} un-ignores .dr/ (a "!" line)` : "whether git would add tier1.json couldn't be checked");
           return new CLIError(`${why}, so keys won't be written to tier1.json`, ErrorCategory.USER, [
-            `${risk?.fix ?? "Fix the ignore rule"}, then run this again`,
+            `To fix it, ${risk?.fix ?? (negated ? "remove that line" : "fix what stopped the check")}, then run this again`,
             holdsKey(previous)
-              ? "The key already in tier1.json is still there: `dr analyzer tier1 disable` deletes it, then enable with --use-env to keep keys in the environment"
+              ? `The key already in tier1.json is still there: \`dr analyzer tier1 disable --name ${name}\` deletes it, then enable with --use-env to keep keys in the environment`
               : "Or pass --use-env to keep the keys in the environment",
             ...(risk?.detail ? [risk.detail] : []),
           ]);
@@ -406,8 +406,9 @@ Examples:
       try {
         const { projectRoot, analyzer: name, codebaseRoot } = await projectContext(options.name);
         const session = await openTier1(projectRoot, name, { codebaseRoot });
+        // On stderr, so --json stays one JSON value; before any refusal, which would hide them
+        for (const w of session.state === "ready" ? session.warnings : (session.block.warnings ?? [])) console.error(ansis.yellow(w));
         if (session.state !== "ready") throw new CLIError(`Tier 1 is ${session.state}: ${session.block.reason}`, ErrorCategory.USER);
-        if (!jsonMode) for (const w of session.warnings) console.log(ansis.yellow(w));
         if (!probeAffordable(session)) {
           throw new CLIError(
             `The probe was not sent: it costs about $${probesCostEstimate(session).toFixed(4)} and ${monthLine(session.month)}`,
