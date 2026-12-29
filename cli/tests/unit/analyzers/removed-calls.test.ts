@@ -26,13 +26,27 @@ async function read(
   links: LinksWithoutCallsInput["links"],
   extra: Partial<LinksWithoutCallsInput> = {}
 ) {
+  return (await readAll(elements, now, base, links, extra)).links;
+}
+
+async function readAll(
+  elements: Record<string, string[]>,
+  now: Record<string, string>,
+  base: Record<string, string | null>,
+  links: LinksWithoutCallsInput["links"],
+  extra: Partial<LinksWithoutCallsInput> = {}
+) {
   for (const [file, text] of Object.entries(now)) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), text);
   }
   return linksWithoutCalls({
     links,
-    locationsOf: (id) => (elements[id] ?? []).map((l) => ({ file: l.split("#")[0], symbol: l.split("#")[1] })),
+    locationsOf: (id) => {
+      const at = (elements[id] ?? []).map((l) => ({ file: l.split("#")[0], symbol: l.split("#")[1] }));
+      return { base: at, now: at };
+    },
+    isElement: () => false,
     changes: { changed: new Set(Object.keys(now).filter((f) => base[f] !== now[f])), deleted: new Map(), fileAtBase: (f) => (f in base ? base[f] : (now[f] ?? null)) },
     fileText: (f) => now[f] ?? null,
     skip: new Set(),
@@ -52,12 +66,12 @@ describe("a link whose call the range removed (#2712)", () => {
       link("caller", "callee"),
       link("also-caller", "callee"),
     ]);
-    expect(found).toEqual([{ source: "caller", predicate: "depends-on", target: "callee", had: { caller: "src/run.ts#run", callee: "loadModel" } }]);
+    expect(found).toEqual([{ source: "caller", predicate: "depends-on", target: "callee", callAtBase: { caller: "src/run.ts#run", callee: "loadModel" } }]);
   });
 
   it("reads the call whichever way the link points", async () => {
     const found = await read(ELEMENTS, { "src/run.ts": AFTER, "src/model.ts": CALLEE }, { "src/run.ts": BEFORE }, [link("callee", "caller", "serves")]);
-    expect(found.map((l) => [l.source, l.target, l.had.caller])).toEqual([["callee", "caller", "src/run.ts#run"]]);
+    expect(found.map((l) => [l.source, l.target, l.callAtBase.caller])).toEqual([["callee", "caller", "src/run.ts#run"]]);
   });
 
   it("is not listed when no call supported it at the base", async () => {
@@ -85,7 +99,7 @@ describe("a link whose call the range removed (#2712)", () => {
     const before = `import { loadModel } from "./model.js";\nfunction prepare() { return loadModel(); }\nexport function run() { return prepare(); }\n`;
     const after = `function prepare() { return 1; }\nexport function run() { return prepare(); }\n`;
     const found = await read(ELEMENTS, { "src/run.ts": after, "src/model.ts": CALLEE }, { "src/run.ts": before }, [link("caller", "callee")]);
-    expect(found.map((l) => l.had)).toEqual([{ caller: "src/run.ts#run", callee: "loadModel" }]);
+    expect(found.map((l) => l.callAtBase)).toEqual([{ caller: "src/run.ts#run", callee: "loadModel" }]);
   });
 
   it("is not listed for an element the run lists as gone, nor for a caller it can't find now", async () => {
@@ -100,7 +114,7 @@ describe("a link whose call the range removed (#2712)", () => {
     const found = await read(elements, { "tests/run.test.ts": test("expect(1).toBe(1)"), "src/model.ts": CALLEE }, { "tests/run.test.ts": test("loadModel()") }, [
       link("sketch", "callee", "tests"),
     ]);
-    expect(found.map((l) => l.had)).toEqual([{ caller: "tests/run.test.ts#run > loads the model", callee: "loadModel" }]);
+    expect(found.map((l) => l.callAtBase)).toEqual([{ caller: "tests/run.test.ts#run > loads the model", callee: "loadModel" }]);
   });
 
   it("reads a language it can't parse by the declaration's indented lines", async () => {
@@ -111,7 +125,84 @@ describe("a link whose call the range removed (#2712)", () => {
       { "app/run.py": "def run(\n    a,\n):\n    return load_model(a)\n" },
       [link("caller", "callee")]
     );
-    expect(found.map((l) => l.had.callee)).toEqual(["load_model"]);
+    expect(found.map((l) => l.callAtBase.callee)).toEqual(["load_model"]);
+  });
+
+  const STORE = { caller: ["src/run.ts#run"], load: ["src/store.ts#Store.load"] };
+  const store = "export class Store { load(id: string) { return id; } resolve(id: string) { return this.load(id); } }\n";
+  const callerOf = (body: string) => `import { Store } from "./store.js";\nimport { Model } from "./model.js";\nexport async function run(manager: Store, other) {\n  ${body};\n}\n`;
+
+  it("tells a method from another class's method of the same name by its receiver", async () => {
+    for (const before of ["manager.load('a')", "const made = new Store(); made.load('a')", "Store.load('a')"]) {
+      const found = await read(STORE, { "src/run.ts": callerOf("manager.resolve('a'); await Model.load('.'); new Map().load()"), "src/store.ts": store }, { "src/run.ts": callerOf(before) }, [link("caller", "load")]);
+      expect(found.map((l) => [l.callAtBase.callee, l.stillUsed])).toEqual([["load", undefined]]);
+    }
+  });
+
+  it("lists a link whose only remaining call is on a receiver that can't be told, and says what names it", async () => {
+    const found = await read(STORE, { "src/run.ts": callerOf("other.load('a')"), "src/store.ts": store }, { "src/run.ts": callerOf("manager.load('a')") }, [link("caller", "load")]);
+    expect(found[0].stillUsed).toBe("other.load at src/run.ts:4 may be Store.load: its receiver can't be told");
+    // The same receiver as the base's is the same call.
+    expect(await read(STORE, { "src/run.ts": callerOf("other.load('b')"), "src/store.ts": store }, { "src/run.ts": callerOf("other.load('a')") }, [link("caller", "load")])).toEqual([]);
+  });
+
+  it("follows a method of the caller's own class, called on an instance of it", async () => {
+    const elements = { caller: ["src/model.ts#Model.open"], callee: ["src/deps.ts#chain"] };
+    const moved = `import { chain } from "./deps.js";\nexport class Model {\n  static open() {\n    const model = new Model();\n    model.project();\n  }\n  private project() {\n    chain();\n  }\n}\n`;
+    const before = `import { chain } from "./deps.js";\nexport class Model {\n  static open() {\n    chain();\n  }\n}\n`;
+    expect(await read(elements, { "src/model.ts": moved, "src/deps.ts": "export function chain() {}\n" }, { "src/model.ts": before }, [link("caller", "callee")])).toEqual([]);
+  });
+
+  it("does not count a call on a receiver declared as another type, at the base or now", async () => {
+    const typed = (body: string) => `import { Store } from "./store.js";\nexport async function run(manager: Store, disk: Disk) {\n  ${body};\n}\n`;
+    const only = async (now: string, before: string) => (await read(STORE, { "src/run.ts": typed(now), "src/store.ts": store }, { "src/run.ts": typed(before) }, [link("caller", "load")])).map((l) => l.stillUsed);
+    expect(await only("disk.load('a')", "manager.load('a'); disk.load('b')")).toEqual(["disk.load at src/run.ts:3 may be Store.load: its receiver is declared as another type"]);
+    expect(await only("return 1", "disk.load('a')")).toEqual([]);
+  });
+
+  it("does not count a call made in a helper the model holds as an element, and says it may be through it", async () => {
+    const files = (body: string) => `function reload() { return loadModel(); }\nexport function run() { return ${body}; }\n`;
+    const found = await read(ELEMENTS, { "src/run.ts": files("reload()"), "src/model.ts": CALLEE }, { "src/run.ts": files("loadModel()") }, [link("caller", "callee")], {
+      isElement: (_file, name) => name === "reload",
+    });
+    expect(found.map((l) => l.stillUsed)).toEqual(["reload, which run names and the model holds as an element of its own, names loadModel: the link may now be through it"]);
+  });
+
+  it("reads a moved caller at the base where it was, and now where it went", async () => {
+    const found = await read(ELEMENTS, { "src/next.ts": "export function run() { return 1; }\n", "src/run.ts": "export { run } from './next.js';\n", "src/model.ts": CALLEE }, { "src/run.ts": BEFORE, "src/next.ts": null }, [link("caller", "callee")], {
+      locationsOf: (id) =>
+        id === "caller"
+          ? { base: [{ file: "src/run.ts", symbol: "run" }], now: [{ file: "src/run.ts", symbol: "run" }, { file: "src/next.ts", symbol: "run" }] }
+          : { base: [{ file: "src/model.ts", symbol: "loadModel" }], now: [{ file: "src/model.ts", symbol: "loadModel" }] },
+    });
+    expect(found.map((l) => l.callAtBase.caller)).toEqual(["src/run.ts#run"]);
+  });
+
+  it("reads a CommonJS export", async () => {
+    const found = await read(ELEMENTS, { "src/run.ts": "exports.run = () => 1;\n", "src/model.ts": CALLEE }, { "src/run.ts": "const { loadModel } = require('./model');\nexports.run = () => loadModel();\n" }, [link("caller", "callee")]);
+    expect(found.map((l) => l.callAtBase.caller)).toEqual(["src/run.ts#run"]);
+  });
+
+  it("reads a Python method in its own class, past strings and into the helpers beside it", async () => {
+    const elements = { caller: ["app/run.py#B.save"], callee: ["app/model.py#write"] };
+    const python = (body: string) => `class A:\n    def save(self):\n        return 1\n\nclass B:\n    def save(self):\n        text = """\nnot indented write(\n"""\n        ${body}\n\n    def helper(self):\n        return write()\n`;
+    const read_ = (now: string, before: string) => read(elements, { "app/run.py": python(now), "app/model.py": "def write():\n    pass\n" }, { "app/run.py": python(before) }, [link("caller", "callee")]);
+    expect(await read_("return self.helper()", "return write()")).toEqual([]);
+    expect((await read_("return 2", "return write()")).map((l) => l.callAtBase.caller)).toEqual(["app/run.py#B.save"]);
+  });
+
+  it("says which symbols' code it could not read, on a link it found no call for", async () => {
+    const elements = { caller: ["app/Run.java#Run.save"], callee: ["app/Model.java#write"] };
+    const java = (body: string) => `public class Run {\n    public void save() {\n        ${body};\n    }\n}\n`;
+    const found = await readAll(elements, { "app/Run.java": java("other()"), "app/Model.java": "class Model { void write() {} }\n" }, { "app/Run.java": java("write()") }, [link("caller", "callee")]);
+    expect(found).toEqual({ links: [], notRead: ["app/Model.java#write", "app/Run.java#Run.save"] });
+  });
+
+  it("reads a Go method by its receiver", async () => {
+    const elements = { caller: ["app/run.go#Store.Save"], callee: ["app/model.go#write"] };
+    const go = (call: string) => `func (a *Other) Save() {\n}\n\nfunc (s *Store) Save() {\n\t${call}\n}\n`;
+    const found = await read(elements, { "app/run.go": go("log()"), "app/model.go": "func write() {\n}\n" }, { "app/run.go": go("write()") }, [link("caller", "callee")]);
+    expect(found.map((l) => l.callAtBase.caller)).toEqual(["app/run.go#Store.Save"]);
   });
 
   it("says what still holds the two together that the code graph can't show", async () => {

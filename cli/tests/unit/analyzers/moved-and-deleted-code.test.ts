@@ -123,22 +123,67 @@ describe("a symbol the range moved to another file (#2381)", () => {
 });
 
 describe("an element with a location in a file the range deleted (#2317)", () => {
-  const GONE = "src/clients/elevenlabs.ts";
-  const KEPT = "src/clients/async-call.ts";
-  const two = element("eleven-labs-api", { file: GONE, symbol: "gptImage2" }, { file: KEPT, symbol: "startAsyncCall" });
-  const options = range({ [KEPT]: "export function startAsyncCall() {}\n" }, {}, [[GONE, null]]);
+  const GONE = "src/clients/speech.ts";
+  const KEPT = "src/clients/job-queue.ts";
+  const two = element("speech-api", { file: GONE, symbol: "synthesize" }, { file: KEPT, symbol: "startJob" });
+  const options = range({ [KEPT]: "export function startJob() {}\n" }, {}, [[GONE, null]]);
 
   it("is listed with the location that is still there, and only its id accepts it", () => {
-    const plan = planElements(extraction([], { [KEPT]: ["startAsyncCall"] }), model(two), options);
-    expect(plan.candidateDeletes.map((d) => [d.id, d.file, d.evidence, d.stillAt])).toEqual([
-      [two.id, GONE, "file-deleted", [{ file: KEPT, symbol: "startAsyncCall" }]],
+    const plan = planElements(extraction([], { [KEPT]: ["startJob"] }), model(two), options);
+    expect(plan.candidateDeletes.map((d) => [d.id, d.file, d.evidence, d.otherLocations])).toEqual([
+      [two.id, GONE, "file-deleted", [{ file: KEPT, symbol: "startJob" }]],
     ]);
     expect(acceptedDeletes([{ all: true }, { files: [GONE] }], plan.candidateDeletes).accepted).toEqual([]);
     expect(acceptedDeletes([{ ids: [two.id] }], plan.candidateDeletes).accepted.map((d) => d.id)).toEqual([two.id]);
   });
 
   it("is listed when the location still there is a symbol the run matched to it", () => {
-    const plan = planElements(extraction([fn("startAsyncCall", KEPT)], { [KEPT]: ["startAsyncCall"] }), model(two), options);
-    expect(plan.candidateDeletes.map((d) => [d.id, d.file, d.stillAt?.map((l) => l.file)])).toEqual([[two.id, GONE, [KEPT]]]);
+    const plan = planElements(extraction([fn("startJob", KEPT)], { [KEPT]: ["startJob"] }), model(two), options);
+    expect(plan.candidateDeletes.map((d) => [d.id, d.file, d.otherLocations?.map((l) => l.file)])).toEqual([[two.id, GONE, [KEPT]]]);
+  });
+});
+
+describe("an element with more than one location the range moved or deleted (#2658)", () => {
+  const DEAD = "src/dead.ts";
+  const both = element("format", { file: DEAD, symbol: "legacyFormat" }, { file: OLD, symbol: "routeKey" });
+  const changed = () =>
+    range({ [OLD]: OLD_FORMS[0][1], [NEW]: MOVED_TO }, { [OLD]: DECLARED, [NEW]: null }, [[DEAD, null]]);
+
+  it("lists every gone location, and offers the element on the card of the one that moved", () => {
+    const plan = planElements(extraction([fn("routeKey", NEW)], { [OLD]: ["plan"], [NEW]: ["routeKey"] }), model(both), changed());
+    expect(plan.candidateDeletes.map((d) => [d.file, d.alsoGone?.map((g) => [g.file, g.symbol]), d.movedTo?.map((m) => m.file)])).toEqual([[DEAD, [[OLD, "routeKey"]], [NEW]]]);
+    expect(plan.undecided.map((c) => c.movedFrom?.map((m) => [m.id, m.file, m.symbol]))).toEqual([[[both.id, OLD, "routeKey"]]]);
+  });
+
+  it("is listed when one of several locations is in a file the range renamed", () => {
+    const two = element("two", { file: OLD, symbol: "routeKey" }, { file: "src/kept.ts", symbol: "routeKey" });
+    const plan = planElements(extraction([], { "src/kept.ts": ["routeKey"], [NEW]: ["routeKey"] }), model(two), range({ [NEW]: MOVED_TO }, { [OLD]: MOVED_TO, [NEW]: null }, [[OLD, NEW]]));
+    expect(plan.candidateDeletes.map((d) => [d.file, d.evidence, d.otherLocations?.map((l) => l.file)])).toEqual([[OLD, "file-renamed", ["src/kept.ts"]]]);
+    expect(plan.candidateDeletes[0].detail).toContain(`removeSourceLocation {file: "${OLD}", symbol: "routeKey"}`);
+  });
+});
+
+describe("where a moved symbol is said to have gone (#2381)", () => {
+  const planWith = (oldNow: string, newNow: string, newBase: string | null = null, listed: string[] = ["routeKey"]) =>
+    planElements(extraction([], { [OLD]: ["plan"], [NEW]: listed }), model(element("route-key", { file: OLD, symbol: "routeKey" })), range({ [OLD]: oldNow, [NEW]: newNow }, { [OLD]: DECLARED, [NEW]: newBase }));
+
+  it.each([
+    "const core = require('./code-matcher');\nmodule.exports = {\n  routeKey: core.routeKey,\n};\n",
+    "import * as core from './code-matcher.js';\nexport const routeKey = core.routeKey;\n",
+    "import { routeKey } from './code-matcher.js';\nexport default {\n  routeKey,\n};\n",
+    "import { routeKey } from './code-matcher.js';\nexport interface Keys {\n  routeKey: typeof routeKey;\n}\n",
+  ])("is listed when the old file only passes it on: %s", (oldNow) => {
+    expect(planWith(oldNow, MOVED_TO).candidateDeletes.map((d) => d.movedTo?.map((m) => m.file))).toEqual([[NEW]]);
+  });
+
+  it("is not a file that only has a local, a destructured import or an interface member of the name", () => {
+    for (const newNow of ["export function other() { const routeKey = 1; return routeKey; }\n", "const { routeKey } = require('x');\n", "export interface K { routeKey: string }\n"]) {
+      expect(planWith(OLD_FORMS[0][1], newNow).candidateDeletes.map((d) => d.movedTo)).toEqual([undefined]);
+    }
+  });
+
+  it("is not a file that already had it in a form the graph lists and a local scan misses", () => {
+    const before = "export class K {\n  routeKey = (s: string) => s;\n}\n";
+    expect(planWith(OLD_FORMS[0][1], `${before}// changed\n`, before).candidateDeletes.map((d) => d.movedTo)).toEqual([undefined]);
   });
 });

@@ -133,12 +133,12 @@ describe("a since run over moved and deleted code", () => {
     const r = await run();
     expect(suggested(r, "format-name")).toMatchObject({ evidence: "symbol-missing", movedTo: [{ file: "src/next.ts" }] });
     expect(cardOf(r, "formatName")).toMatchObject({ movedFrom: [{ id: id("format-name") }] });
-    expect(suggested(r, "two")).toMatchObject({ evidence: "file-deleted", file: "src/dropped.ts", stillAt: [{ file: "src/kept.ts", symbol: "two" }] });
+    expect(suggested(r, "two")).toMatchObject({ evidence: "file-deleted", file: "src/dropped.ts", otherLocations: [{ file: "src/kept.ts", symbol: "two" }] });
     expect(suggested(r, "two").detail).toContain("The plan deletes this element");
     expect(suggested(r, "gone").detail).toContain("The plan deletes this element");
-    expect(r.plannedDeletesNotListed).toBeUndefined();
-    expect(r.linksWithoutCalls).toMatchObject({ total: 1, items: [{ source: id("run"), predicate: "depends-on", target: id("load-model"), had: { caller: "src/run.ts#run", callee: "loadModel" } }] });
-    expect(r.next.join(" ")).toContain("Check linksWithoutCalls (1 link");
+    expect(r.plannedDeletesNotSuggested).toBeUndefined();
+    expect(r.linksToCheck).toMatchObject({ total: 1, items: [{ source: id("run"), predicate: "depends-on", target: id("load-model"), callAtBase: { caller: "src/run.ts#run", callee: "loadModel" } }] });
+    expect(r.next.join(" ")).toContain("Check linksToCheck (1 link");
   }, SLOW);
 
   it("says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested", async () => {
@@ -149,7 +149,7 @@ describe("a since run over moved and deleted code", () => {
     const why = new Map(second.suggested.accepted.deletes.items[0].notSuggested.map((n: any) => [n.id, n.why]));
     expect(why.get(id("gone"))).toContain("already deleted");
     expect(why.get(id("run"))).toContain("found its code");
-    expect(second.plannedDeletesNotListed.items).toEqual([{ id: id("gone"), why: expect.stringContaining("already deleted") }]);
+    expect(second.plannedDeletesNotSuggested.items).toEqual([{ id: id("gone"), why: expect.stringContaining("already deleted") }]);
     expect((await staged("as-built")).filter((c) => c.type === "relationship-delete")).toEqual([]);
   }, SLOW);
 
@@ -157,7 +157,7 @@ describe("a since run over moved and deleted code", () => {
     const first = await run({ changeset: "as-built" });
     const card = cardOf(first, "formatName").cardId;
     const held = await run({ changeset: "as-built", decide: [{ card, as: FUNCTION, reason: "a helper" }] });
-    expect(held.decide.results[0]).toMatchObject({ status: "held" });
+    expect(held.decide.results[0]).toMatchObject({ status: "held", hold: "moved-symbol" });
     expect(held.decide.results[0].reason).toContain(`element: "${id("format-name")}"`);
 
     const given = await run({ changeset: "as-built", decide: [{ card, element: id("format-name"), reason: "it moved" }] });
@@ -168,12 +168,15 @@ describe("a since run over moved and deleted code", () => {
     expect(update.after.source_reference.locations).toEqual([{ file: "src/next.ts", symbol: "formatName" }]);
   }, SLOW);
 
-  it("stages the card as its own element with confirm", async () => {
+  it("stages the card as its own element with separate: true, never with confirm", async () => {
     const first = await run({ changeset: "as-built" });
-    const own = await run({ changeset: "as-built", confirm: true, decide: [{ card: cardOf(first, "formatName").cardId, as: FUNCTION, reason: "a second helper" }] });
+    const card = cardOf(first, "formatName").cardId;
+    const confirmed = await run({ changeset: "as-built", confirm: true, decide: [{ card, as: FUNCTION, reason: "a second helper" }] });
+    expect(confirmed.decide.results[0]).toMatchObject({ status: "held", hold: "moved-symbol" });
+    const own = await run({ changeset: "as-built", decide: [{ card, as: FUNCTION, separate: true, reason: "a second helper" }] });
     expect(own.decide.results[0]).toMatchObject({ status: "applied" });
     expect((await staged("as-built")).filter((c) => c.type === "add")).toHaveLength(1);
-    // A later run keeps the element the confirmed call staged.
+    // A later run keeps the element the call staged.
     await run({ changeset: "as-built" });
     expect((await staged("as-built")).filter((c) => c.type === "add")).toHaveLength(1);
   }, SLOW);
