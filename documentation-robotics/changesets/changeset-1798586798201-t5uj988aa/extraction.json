@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798586798201-t5uj988aa",
   "changesetName": "asbuilt-planning-quick-2549-2773",
-  "gitHead": "a644ea657068842eacf853dd9dde04d866dcc558",
+  "gitHead": "3b21a0f469ef71a97fb1403a682da4a0e50f2a7e",
   "since": "origin/main",
-  "base": "14717e9123f5c415ce5b272ce5cc0cc3004e19e7",
+  "base": "0bfe52aebe40701def22c38600c5c40db658cb55",
   "layers": null,
-  "writtenAt": "2026-12-29T23:27:22.649Z",
+  "writtenAt": "2026-12-29T23:55:57.439Z",
   "staged": [
     {
       "id": "data-model.objectschema.branch-landing-candidate",
@@ -79,6 +79,51 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)",
+      "name": "a changeset that is damaged > is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read",
+      "name": "#2549: what listing the sibling plans costs > keeps the other branches' landings when one branch is deleted while they are read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others",
+      "name": "#2549: what listing the sibling plans costs > says a plan whose folder is outside the repository landed, without losing the others",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder",
+      "name": "#2773: a changeset folder left behind > is refused when the only work it holds is in a subfolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote",
+      "name": "#2549: what listing the sibling plans costs > finds a plan folder the base has under a name git would quote",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -87,11 +132,12 @@
   ],
   "suggestedLinks": [
     "application.applicationfunction.list-with-problems::depends-on::application.applicationfunction.is-leftover-folder",
+    "application.applicationfunction.plan-landed-signal::accesses::data-model.objectschema.branch-facts",
     "application.applicationfunction.plan-landed-signal::accesses::data-model.objectschema.branch-landing-candidate",
     "application.applicationfunction.staged-changeset-storage-list-staged-summaries::depends-on::application.applicationfunction.is-leftover-folder",
-    "application.applicationfunction.staged-changeset-storage-load::depends-on::application.applicationfunction.is-leftover-folder"
+    "application.applicationfunction.staged-changeset-storage-load::depends-on::application.applicationfunction.is-leftover-folder",
+    "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb::tests::application.applicationfunction.plan-landed-signal",
+    "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c::tests::application.applicationfunction.plan-landed-signal"
   ],
-  "suggestedDeletes": [
-    "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty"
-  ]
+  "suggestedDeletes": []
 }
