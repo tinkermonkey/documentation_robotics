@@ -1,0 +1,18 @@
+id: changeset-1798557970224-1xdb15huq
+name: unmet-update-is-still-an-end
+description: |-
+  A link to an element the build has, but without the update the plan gives it, is read in the code instead of counted as an end not built (#2803, found while measuring it).
+
+  **In scope:**
+  - `application.applicationfunction.verify-changeset`: an end is absent only when no built element is paired with it.
+  - The code of such an end is read where the build has it, and an as-built record with no relationships says the same of its links as of any other.
+  - The three tests that show it.
+
+  **Done when:** the held-out true links of landed plans no longer read missing because of an update the record lacks.
+created: 2026-12-29T15:26:10.318Z
+modified: 2026-12-29T15:31:51.177Z
+status: committed
+baseSnapshot: v2:sha256:37e9fa6766bbc8311d64421eb589686af3dbc882a1e95102f104746625b17a85
+origin:
+  kind: plan
+purpose: plan

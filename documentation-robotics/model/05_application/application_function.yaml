@@ -46198,7 +46198,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. A planned link the built side doesn't show is missing only when an end of it wasn't built; with both ends built it is listed to check, as unverifiable and `notFoundInBuild`, until the code is read (`applyLinkEvidence`, #2803). Software the project runs with no source reference has no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742). Given the files an as-built record was limited to, it moves what the record can't speak for to unverifiable before it counts and writes notes (#2444)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. A planned link the built side doesn't show is missing only when an end of it wasn't built (an element the build has without its planned update is built); with both ends built it is listed to check, as unverifiable and `notFoundInBuild`, until the code is read (`applyLinkEvidence`, #2803). Software the project runs with no source reference has no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742). Given the files an as-built record was limited to, it moves what the record can't speak for to unverifiable before it counts and writes notes (#2444)."
   source_reference:
     provenance: extracted
     locations:
@@ -46206,8 +46206,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-29T15:09:04.509Z
-    version: 8
+    updated_at: 2026-12-29T15:31:40.657Z
+    version: 9
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model

@@ -1,0 +1,14 @@
+id: changeset-1798558011976-rsiz6twzc
+name: unmet-update-is-still-an-end-as-built
+description: "As-built record of the review fix on PR #2810: a link's end the build has without its planned update."
+created: 2026-12-29T15:26:52.059Z
+modified: 2026-12-29T15:31:51.234Z
+status: recorded
+baseSnapshot: v2:sha256:37e9fa6766bbc8311d64421eb589686af3dbc882a1e95102f104746625b17a85
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798557970224-1xdb15huq
+scope:
+  since: origin/main
+  codeCommit: 21964e6e74a4139c30719d81b11d62bd9eca2c3f

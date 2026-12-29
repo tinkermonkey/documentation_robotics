@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798558011976-rsiz6twzc",
+  "changesetName": "unmet-update-is-still-an-end-as-built",
+  "gitHead": "21964e6e74a4139c30719d81b11d62bd9eca2c3f",
+  "since": "origin/main",
+  "base": "30efe83f1e658efdcb1c023c79a8837a603a2bed",
+  "layers": null,
+  "writtenAt": "2026-12-29T15:28:08.523Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-that-ends-code-where-142c4837",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a planned link the build doesn't show, and what the code says of it (#2803) > reads that end's code where the build has it, not where the plan's update left it",
+      "name": "a planned link the build doesn't show, and what the code says of it (#2803) > reads that end's code where the build has it, not where the plan's update left it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a planned link the build doesn't show, and what the code says of it (#2803) > reads the code of a link whose end the build has without the plan's update to it",
+      "name": "a planned link the build doesn't show, and what the code says of it (#2803) > reads the code of a link whose end the build has without the plan's update to it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-the-same-of-a-link-to-an-element-8fa3ab85",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify, a plan with no source references (#1647, #1759) > says the same of a link to an element the build has without its planned update (#2803)",
+      "name": "changeset_verify, a plan with no source references (#1647, #1759) > says the same of a link to an element the build has without its planned update (#2803)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

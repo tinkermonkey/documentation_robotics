@@ -70810,6 +70810,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-that-ends-code-where-142c4837
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-that-ends-code-where-142c4837
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
   target: application.applicationfunction.changeset-graph-relationships
   predicate: tests
@@ -81629,6 +81653,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-in-confidence-that-planned-links-9550a7f1
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-the-same-of-a-link-to-an-element-8fa3ab85
   target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing

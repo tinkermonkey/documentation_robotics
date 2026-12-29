@@ -5995,6 +5995,42 @@ testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-sa
     created_at: 2026-12-29T13:17:23.699Z
     updated_at: 2026-12-29T13:17:23.699Z
     version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-that-ends-code-where-142c4837:
+  id: eac833c0-c370-4824-9eb9-eae0f1881a90
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-that-ends-code-where-142c4837
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > reads that end's code where the build has it, not where the plan's update left it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > reads that end's code where the build has it, not where the plan's update left it
+  metadata:
+    created_at: 2026-12-29T15:28:16.809Z
+    updated_at: 2026-12-29T15:28:16.809Z
+    version: 1
+testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa:
+  id: d5a48d3a-5766-405a-a341-8de9ce5fe094
+  path: testing.testcasesketch.a-planned-link-the-build-doesnt-show-and-what-the-code-says-of-it-2803-reads-the-code-of-a-link-eddc15fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link the build doesn't show, and what the code says of it (#2803) > reads the code of a link whose end the build has without the plan's update to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a planned link the build doesn't show, and what the code says of it (#2803) > reads the code of a link whose end the build has without the plan's update to it
+  metadata:
+    created_at: 2026-12-29T15:28:16.809Z
+    updated_at: 2026-12-29T15:28:16.809Z
+    version: 1
 testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17:
   id: dd7f7767-88b8-4f9f-a13b-214084bbfd24
   path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
@@ -22201,6 +22237,24 @@ testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-17
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-the-same-of-a-link-to-an-element-8fa3ab85:
+  id: da53e778-2e3d-4201-85ca-5100a6767dd8
+  path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-says-the-same-of-a-link-to-an-element-8fa3ab85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify, a plan with no source references (#1647, #1759) > says the same of a link to an element the build has without its planned update (#2803)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify, a plan with no source references (#1647, #1759) > says the same of a link to an element the build has without its planned update (#2803)"
+  metadata:
+    created_at: 2026-12-29T15:28:16.809Z
+    updated_at: 2026-12-29T15:28:16.809Z
     version: 1
 testing.testcasesketch.changeset-verify-against-an-as-built-a-sketch-paired-by-its-test-file-alone-2245-offers-no-rename-644db354:
   id: 3b71927f-ac71-41e6-86fb-bc0fbeff248e
