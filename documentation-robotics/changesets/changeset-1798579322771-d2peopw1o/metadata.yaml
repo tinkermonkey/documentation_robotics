@@ -1,0 +1,13 @@
+id: changeset-1798579322771-d2peopw1o
+name: verify-pairs-and-advice-that-works-as-built
+description: "As built: changeset_verify pairs the right things and gives advice that can work (#2693, #2727, #2831)"
+created: 2026-12-29T21:22:02.855Z
+status: staged
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798578244683-tb77wty6b
+scope:
+  since: origin/main
+  codeCommit: 4c927acca714aa18951bbc79eaa7c7212f3950b0

@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798579322771-d2peopw1o",
+  "changesetName": "verify-pairs-and-advice-that-works-as-built",
+  "gitHead": "4c927acca714aa18951bbc79eaa7c7212f3950b0",
+  "since": "origin/main",
+  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "layers": null,
+  "writtenAt": "2026-12-29T21:23:08.461Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.names-different-symbols",
+      "file": "cli/src/core/changeset-matching.ts",
+      "symbol": "namesDifferentSymbols",
+      "name": "Names Different Symbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.copied-from-plan-note",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "copiedFromPlanNote",
+      "name": "copiedFromPlanNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied",
+      "name": "a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-asks-for-no-re-extract-of-a-copied-element-whose-05f3f334",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose type extraction can't produce (#2727)",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose type extraction can't produce (#2727)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.take-built-on-a-lifecycle-move-2831-offers-the-built-status-of-a-lifecycle-move-as-a-take-built-336758fc",
+      "file": "cli/tests/unit/mcp/changeset-verify-take-built.test.ts",
+      "symbol": "takeBuilt on a lifecycle move (#2831) > offers the built status of a lifecycle move as a takeBuilt call (#2831)",
+      "name": "takeBuilt on a lifecycle move (#2831) > offers the built status of a lifecycle move as a takeBuilt call (#2831)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5",
+      "file": "cli/tests/unit/mcp/changeset-verify-take-built.test.ts",
+      "symbol": "takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ",
+      "name": "takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone",
+      "file": "cli/tests/unit/mcp/changeset-verify-take-built.test.ts",
+      "symbol": "takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone",
+      "name": "takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.milestone-filter::realizes::application.applicationservice.changeset-verify-handler"
+  ],
+  "suggestedDeletes": []
+}
