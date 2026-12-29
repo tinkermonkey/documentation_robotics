@@ -13,7 +13,8 @@ import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetActivateHandler, changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetCommitHandler, changesetCommitPreviewHandler } from "../../../src/mcp/tools/changeset-commit.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
@@ -145,7 +146,6 @@ describe("a base branch that changed what a staged plan changes (#2349)", () => 
     commit(root, "main moves");
     git(root, "checkout", "-q", "feature");
     clearModelCache();
-    const { changesetActivateHandler } = await import("../../../src/mcp/tools/changeset-lifecycle.js");
     await changesetActivateHandler({ changeset: "the-plan", rootPath: root });
     clearModelCache();
   }
@@ -189,6 +189,41 @@ describe("a base branch that changed what a staged plan changes (#2349)", () => 
     const preview = parse(await changesetCommitPreviewHandler({ changeset: "the-plan", rootPath: root }));
     expect(preview.summary).not.toContain("will conflict");
     const s = (await status(root)) as any;
+    expect(s.changesets.baseConflicts).toBeUndefined();
+  });
+});
+
+describe("a base branch that changed a link a staged plan changes (#2349)", () => {
+  const link = { source: "motivation.goal.faster-checkout", predicate: "aggregates", target: "motivation.goal.plain-port-6000" };
+
+  /** The plan adds the link with `ours`, main adds it with `theirs`: project_status after. */
+  async function bothAdd(ours: Record<string, unknown>, theirs: Record<string, unknown>): Promise<any> {
+    const root = await project();
+    git(root, "checkout", "-qb", "feature");
+    await changesetCreateHandler({ name: "the-plan", rootPath: root });
+    clearModelCache();
+    expect(parse(await relationshipAddHandler({ ...link, properties: ours, rootPath: root })).error).toBeUndefined();
+    await changesetDeactivateHandler({ rootPath: root });
+    commit(root, "plan");
+    git(root, "checkout", "-q", "main");
+    clearModelCache();
+    expect(parse(await relationshipAddHandler({ ...link, properties: theirs, rootPath: root })).error).toBeUndefined();
+    commit(root, "main moves");
+    git(root, "checkout", "-q", "feature");
+    clearModelCache();
+    await changesetActivateHandler({ changeset: "the-plan", rootPath: root });
+    return status(root);
+  }
+
+  it("warns when the two added it with different properties", async () => {
+    const s = await bothAdd({ weight: "1" }, { weight: "2" });
+    expect(s.changesets.baseConflicts).toContain(
+      "motivation.goal.faster-checkout::aggregates::motivation.goal.plain-port-6000 (added there too, differently)"
+    );
+  });
+
+  it("says nothing when the two added it alike", async () => {
+    const s = await bothAdd({ weight: "1" }, { weight: "1" });
     expect(s.changesets.baseConflicts).toBeUndefined();
   });
 });

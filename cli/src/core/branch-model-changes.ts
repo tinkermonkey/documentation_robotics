@@ -7,7 +7,8 @@
  *   of the text it brought names an element the plan deleted.
  *
  * Both are evidence for the agent, never drift and never a refusal, and both are empty when git can't
- * say. Each reads only the model files it needs, so project_status stays as fast as it was.
+ * say. Each reads only the model files it needs, and of those parses only the entries it has to
+ * (parsing a large layer file takes most of a second), so project_status stays about as fast.
  */
 
 import { spawnSync } from "node:child_process";
@@ -17,6 +18,7 @@ import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
 import { fieldsOf, mergeStagedUpdate, sameField } from "./landing-merge.js";
+import { layerEntryTexts } from "./layer-file-text.js";
 import { typeToSnakeStem } from "./model.js";
 import { relationshipKey } from "./model-merge.js";
 import { baseRef, gitOut } from "./reconciliation.js";
@@ -63,17 +65,26 @@ function parsed(text: string | null): unknown {
   }
 }
 
-const atRef = (rootPath: string, ref: string, file: string): unknown => parsed(git(rootPath, ["show", `${ref}:./${file}`]));
+/** A file's text at a commit, empty when it has none there. */
+const textAt = (rootPath: string, ref: string, file: string): string => git(rootPath, ["show", `${ref}:./${file}`]) ?? "";
 
-/** A layer file's entries by element id. */
-function entriesById(value: unknown): Map<string, Entry> {
-  return new Map(Object.entries(isEntry(value) ? value : {}).filter((pair): pair is [string, Entry] => isEntry(pair[1])));
+/** The element a layer file's entry holds, or the row a block of relationships.yaml holds. */
+function entryOf(block: string | undefined): Entry | undefined {
+  const value = block === undefined ? undefined : parsed(block);
+  const entry = Array.isArray(value) ? value[0] : isEntry(value) ? Object.values(value)[0] : undefined;
+  return isEntry(entry) ? entry : undefined;
 }
 
-/** relationships.yaml's rows by `source::predicate::target`. */
-function rowsByKey(value: unknown): Map<string, Entry> {
-  const rows = (Array.isArray(value) ? value : []).filter(isEntry);
-  return new Map(rows.map((row) => [relationshipKey(row as { source: string; predicate: string; target: string }), row]));
+/** relationships.yaml's rows from one of `sources`, each one's text by `source::predicate::target`. */
+function rowTexts(text: string, sources: ReadonlySet<string>): Map<string, string> {
+  const rows = new Map<string, string>();
+  for (const block of text.split(/^(?=- )/m)) {
+    const source = /^(?:- | {2})source: *(.+?) *$/m.exec(block)?.[1];
+    if (!source || !sources.has(source)) continue;
+    const row = entryOf(block);
+    if (row) rows.set(relationshipKey(row as { source: string; predicate: string; target: string }), block.trimEnd());
+  }
+  return rows;
 }
 
 /** Whether two records of an element differ in any field a landing merges. */
@@ -132,12 +143,18 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
   const changed = changedModelFiles(rootPath, mergeBase, base);
   if (changed.length === 0) return undefined;
 
-  const read = new Map<string, { was: Map<string, Entry>; now: Map<string, Entry> }>();
+  const linkSources = new Set(
+    changeset.changes.filter((change) => change.type.startsWith("relationship-")).map((change) => change.elementId.split("::")[0])
+  );
+  const read = new Map<string, { was: Map<string, string>; now: Map<string, string> }>();
   const sides = (file: string) => {
     let both = read.get(file);
     if (!both) {
-      const entries = file === RELATIONSHIPS_FILE ? rowsByKey : entriesById;
-      both = { was: entries(atRef(rootPath, mergeBase, file)), now: entries(atRef(rootPath, base, file)) };
+      const texts = (ref: string) => {
+        const text = textAt(rootPath, ref, file);
+        return file === RELATIONSHIPS_FILE ? rowTexts(text, linkSources) : layerEntryTexts(text);
+      };
+      both = { was: texts(mergeBase), now: texts(base) };
       read.set(file, both);
     }
     return both;
@@ -155,7 +172,9 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
     const file = fileOf(change);
     if (!file) continue;
     const { was, now } = sides(file);
-    const why = conflictOf(change, was.get(change.elementId), now.get(change.elementId));
+    const [old, theirs] = [was.get(change.elementId), now.get(change.elementId)];
+    if (old === theirs) continue; // the base left it as it was
+    const why = conflictOf(change, entryOf(old), entryOf(theirs));
     if (why) conflicts.set(change.elementId, why);
   }
   return conflicts.size > 0 ? { base, conflicts: [...conflicts].map(([id, why]) => ({ id, why })) } : undefined;
@@ -264,23 +283,20 @@ export async function mergedAfterLanding(
     for (const { commit, files } of later) {
       merges.add(commit.slice(0, 7));
       if (deleted.length === 0) continue;
-      // Only the files that hold an id, or the first word of a name, are read: a name may wrap over two lines
-      const words = deleted.flatMap(({ id, name }) => [id, ...(name ? [name.split(/[\s_-]+/)[0]] : [])]);
-      const holding = new Set(
-        lines(git(rootPath, ["grep", "-l", "-i", "-F", ...words.flatMap((word) => ["-e", word]), commit, "--", MODEL_DIR])).map(
-          (line) => line.slice(line.indexOf(":") + 1)
-        )
-      );
-      for (const file of files.filter((f) => f !== RELATIONSHIPS_FILE && holding.has(f))) {
-        const before = entriesById(atRef(rootPath, `${commit}^1`, file));
-        const after = entriesById(atRef(rootPath, commit, file));
-        const today = entriesById(parsed(await readFile(path.join(rootPath, file), "utf-8").catch(() => null)));
-        for (const [id, entry] of after) {
-          const old = textsOf(before.get(id));
-          const current = textsOf(today.get(id));
-          for (const [field, text] of textsOf(entry)) {
-            for (const gone of deleted) {
-              if (gone.id === id || !gone.names(text) || gone.names(old.get(field) ?? "") || !gone.names(current.get(field) ?? "")) continue;
+      for (const file of files.filter((f) => f !== RELATIONSHIPS_FILE)) {
+        const before = layerEntryTexts(textAt(rootPath, `${commit}^1`, file));
+        let today: Map<string, string> | undefined;
+        for (const [id, block] of layerEntryTexts(textAt(rootPath, commit, file))) {
+          // Parsed only when the merge changed it and its text names one of them somewhere
+          if (block === before.get(id)) continue;
+          const candidates = deleted.filter((gone) => gone.id !== id && gone.names(block));
+          if (candidates.length === 0) continue;
+          today ??= layerEntryTexts(await readFile(path.join(rootPath, file), "utf-8").catch(() => ""));
+          const old = textsOf(entryOf(before.get(id)));
+          const current = textsOf(entryOf(today.get(id)));
+          for (const [field, text] of textsOf(entryOf(block))) {
+            for (const gone of candidates) {
+              if (!gone.names(text) || gone.names(old.get(field) ?? "") || !gone.names(current.get(field) ?? "")) continue;
               mentions.set(`${id} ${field} ${gone.id}`, { id, field, deleted: gone.id });
             }
           }
