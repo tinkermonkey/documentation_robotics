@@ -19966,6 +19966,23 @@ application.applicationfunction.is-card-decision:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+application.applicationfunction.is-changeset-folder:
+  id: 5339ba85-9d9b-4389-a25a-2ea8b12f9f37
+  path: application.applicationfunction.is-changeset-folder
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isChangesetFolder
+  description: "Whether a directory under changesets/ is a changeset: not FileLock's <id>.lock, nor a hidden folder a changeset is being written in or removed from. Every reader of the folder list asks it (#2791)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: isChangesetFolder
+  metadata:
+    created_at: 2026-12-29T08:22:47.701Z
+    updated_at: 2026-12-29T08:22:47.701Z
+    version: 1
 application.applicationfunction.is-changeset-only:
   id: 0538eb33-56cf-42cc-ad44-0886168549d3
   path: application.applicationfunction.is-changeset-only
@@ -22531,7 +22548,7 @@ application.applicationfunction.list-with-problems:
   type: applicationfunction
   layer_id: application
   name: listWithProblems
-  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929).
+  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, and one removed since it was listed are not reported (#2791).
   source_reference:
     provenance: manual
     locations:
@@ -22539,8 +22556,8 @@ application.applicationfunction.list-with-problems:
         symbol: StagedChangesetStorage.listWithProblems
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-12T13:27:16.636Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.681Z
+    version: 2
 application.applicationfunction.list-within-budget:
   id: efd5aab1-b6ff-41d7-92c1-a4a952e54528
   path: application.applicationfunction.list-within-budget
@@ -39701,7 +39718,7 @@ application.applicationfunction.staged-changeset-storage-create:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage create
-  description: Create a new staged changeset directory structure, writing metadata.yaml and changes.yaml atomically (a concurrent reader never sees them partial).
+  description: Create a new staged changeset's folder with metadata.yaml and changes.yaml. The folder is written under a hidden name beside the changesets and renamed into place, so a reader finds the changeset whole or not at all (#2791). When the id is already there (another call published it first), each file is replaced atomically in place.
   source_reference:
     provenance: extracted
     locations:
@@ -39709,8 +39726,8 @@ application.applicationfunction.staged-changeset-storage-create:
         symbol: StagedChangesetStorage.create
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.681Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-declare-purpose:
   id: 2e65a61c-f6eb-4002-8b90-1e77adf31908
   path: application.applicationfunction.staged-changeset-storage-declare-purpose
@@ -39735,7 +39752,7 @@ application.applicationfunction.staged-changeset-storage-delete:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage delete
-  description: Delete a staged changeset
+  description: Delete a staged changeset under its lock, so a write under way finishes first and cannot leave half a folder behind; refused at once while the changeset is being landed. The caller's beforeRemoval runs once the delete is going ahead. The folder is renamed to a hidden name, so it leaves every reader in one step, then removed (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -39743,8 +39760,8 @@ application.applicationfunction.staged-changeset-storage-delete:
         symbol: StagedChangesetStorage.delete
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.681Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-get-changeset-path:
   id: 5a7bca63-3eeb-4659-a205-ebba82461e6f
   path: application.applicationfunction.staged-changeset-storage-get-changeset-path
@@ -39836,7 +39853,7 @@ application.applicationfunction.staged-changeset-storage-load:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage load
-  description: Load a staged changeset from YAML files
+  description: Load a staged changeset from YAML files. A folder missing metadata.yaml or changes.yaml is damaged and refused; one that goes while it is read (discarded by another call) reads as not there (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -39844,8 +39861,8 @@ application.applicationfunction.staged-changeset-storage-load:
         symbol: StagedChangesetStorage.load
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.681Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-remove-change:
   id: 28b00de0-0cd0-4152-8be4-41adb35c6397
   path: application.applicationfunction.staged-changeset-storage-remove-change
@@ -39955,7 +39972,7 @@ application.applicationfunction.staged-changeset-storage-save:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage save
-  description: Save a staged changeset to YAML files. metadata.yaml, changes.yaml and the unstaged file are each written atomically (temp file, then rename), so a reader that loads the changeset without its lock, such as a write refused during a landing, never sees one half-written (#2132).
+  description: Save a staged changeset to YAML files. metadata.yaml, changes.yaml and the unstaged file are each written atomically (temp file, then rename), so a reader that loads the changeset without its lock, such as a write refused during a landing, never sees one half-written (#2132). A folder that is not there yet is written under a hidden name and renamed into place, so it appears whole (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -39963,8 +39980,8 @@ application.applicationfunction.staged-changeset-storage-save:
         symbol: StagedChangesetStorage.save
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-11-20T15:04:44.846Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.706Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-update-change:
   id: 96a401e6-4486-4e0e-afdd-752a254699b0
   path: application.applicationfunction.staged-changeset-storage-update-change
@@ -40015,6 +40032,23 @@ application.applicationfunction.staged-changeset-storage-update-review:
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
     updated_at: 2026-11-20T15:04:44.846Z
+    version: 1
+application.applicationfunction.staged-changeset-storage-write-folder:
+  id: 55cbb13c-75c3-428a-a4c8-ac0d7bba55a7
+  path: application.applicationfunction.staged-changeset-storage-write-folder
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagedChangesetStorage writeFolder
+  description: "Write a changeset's files so a reader finds a new one whole or not at all: under a hidden name, then renamed into place; an existing folder is written file by file, each replaced atomically (#2791)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.writeFolder
+  metadata:
+    created_at: 2026-12-29T08:22:47.701Z
+    updated_at: 2026-12-29T08:22:47.701Z
     version: 1
 application.applicationfunction.staged-dependents-of:
   id: 541dc3c3-6e63-49b2-8a87-b92cd312058e
@@ -40295,7 +40329,7 @@ application.applicationfunction.staging-area-manager-delete:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager delete
-  description: Delete a changeset If the changeset being deleted is the currently active changeset, this method will also clear the active changeset marker.
+  description: "Delete a changeset. If it is the active changeset, the active marker is cleared, only once nothing refuses the delete: a delete during the changeset's landing is refused and leaves it active (#2791)."
   source_reference:
     provenance: extracted
     locations:
@@ -40303,8 +40337,8 @@ application.applicationfunction.staging-area-manager-delete:
         symbol: StagingAreaManager.delete
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.706Z
+    version: 2
 application.applicationfunction.staging-area-manager-detect-drift:
   id: e525a654-7f67-42e1-97a7-22baa2359bfc
   path: application.applicationfunction.staging-area-manager-detect-drift
@@ -40329,7 +40363,7 @@ application.applicationfunction.staging-area-manager-discard:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager discard
-  description: "Discard a changeset: deletes it, its staged changes and its folder under documentation-robotics/changesets/, and clears the active marker if it named it."
+  description: "Discard a changeset: deletes it, its staged changes and its folder under documentation-robotics/changesets/, and clears the active marker if it named it, only once nothing refuses the delete. Refused while the changeset is being landed; its status is read again under the lock, so a plan that landed while the discard waited is kept (#2791)."
   source_reference:
     provenance: extracted
     locations:
@@ -40337,8 +40371,8 @@ application.applicationfunction.staging-area-manager-discard:
         symbol: StagingAreaManager.discard
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.706Z
+    version: 2
 application.applicationfunction.staging-area-manager-get-active:
   id: 7666ce64-3913-4741-8944-80a62635874d
   path: application.applicationfunction.staging-area-manager-get-active

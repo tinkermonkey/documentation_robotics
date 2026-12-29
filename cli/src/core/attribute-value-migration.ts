@@ -12,7 +12,7 @@ import { readdir } from "fs/promises";
 import type { Model } from "./model.js";
 import type { Change } from "./changeset.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { isChangesetFolder, StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { FileLock } from "../utils/file-lock.js";
 import { getErrorMessage } from "../utils/errors.js";
 
@@ -99,7 +99,7 @@ export async function migrateRenamedValues(
   let entries: string[] = [];
   try {
     entries = (await readdir(storage.getChangesetsDir(), { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory() && !entry.name.endsWith(".lock"))
+      .filter((entry) => entry.isDirectory() && isChangesetFolder(entry.name))
       .map((entry) => entry.name)
       .sort();
   } catch (error) {

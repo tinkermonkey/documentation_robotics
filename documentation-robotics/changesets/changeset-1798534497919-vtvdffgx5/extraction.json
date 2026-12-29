@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798534497919-vtvdffgx5",
+  "changesetName": "extract-9e7f967..ba1115a",
+  "gitHead": "f3ed5c268ca934ae026908fe8edc83368c50492f",
+  "since": "origin/main",
+  "base": "9e7f9671946a048ba6842880e0bef6675bfa201e",
+  "layers": null,
+  "writtenAt": "2026-12-29T09:45:55.594Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.is-changeset-folder",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "isChangesetFolder",
+      "name": "isChangesetFolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-write-folder",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.writeFolder",
+      "name": "StagedChangesetStorage writeFolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being created (#2791) > is not listed from the hidden folder a killed write left",
+      "name": "a changeset being created (#2791) > is not listed from the hidden folder a killed write left",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being created (#2791) > is not there either when it is first written by save, as an import is",
+      "name": "a changeset being created (#2791) > is not there either when it is first written by save, as an import is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being created (#2791) > is not there to any reader between its two files",
+      "name": "a changeset being created (#2791) > is not there to any reader between its two files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-created-2791-is-whole-when-two-calls-create-one-id-at-once-and-leaves-nothing-71236d17",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being created (#2791) > is whole when two calls create one id at once, and leaves nothing behind",
+      "name": "a changeset being created (#2791) > is whole when two calls create one id at once, and leaves nothing behind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-created-2791-leaves-no-folder-when-its-write-fails",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being created (#2791) > leaves no folder when its write fails",
+      "name": "a changeset being created (#2791) > leaves no folder when its write fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > is not there to any reader while its files are deleted",
+      "name": "a changeset being removed (#2791) > is not there to any reader while its files are deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > is refused while the changeset is being landed, before anything else is done",
+      "name": "a changeset being removed (#2791) > is refused while the changeset is being landed, before anything else is done",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > is still read when a side file goes as it is read, as a revert removes them",
+      "name": "a changeset being removed (#2791) > is still read when a side file goes as it is read, as a revert removes them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > reads as not there when it goes between the look for its folder and for its files",
+      "name": "a changeset being removed (#2791) > reads as not there when it goes between the look for its folder and for its files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > reads as not there, and is not reported, when it goes as ${file} is read",
+      "name": "a changeset being removed (#2791) > reads as not there, and is not reported, when it goes as ${file} is read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > waits for a write under way, which would otherwise leave half a folder behind",
+      "name": "a changeset being removed (#2791) > waits for a write under way, which would otherwise leave half a folder behind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset that is damaged > is still reported when ${file} is missing",
+      "name": "a changeset that is damaged > is still reported when ${file} is missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset that is damaged > is still reported when its folder is empty",
+      "name": "a changeset that is damaged > is still reported when its folder is empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a write's lock beside the changesets (#2791) > is not listed as a changeset that may be corrupted",
+      "name": "a write's lock beside the changesets (#2791) > is not listed as a changeset that may be corrupted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696",
+      "file": "cli/tests/integration/changeset-actions-api.test.ts",
+      "symbol": "changeset commit/discard API > refuses to discard a changeset being landed (409), saying what to do, and leaves it active",
+      "name": "changeset commit/discard API > refuses to discard a changeset being landed (409), saying what to do, and leaves it active",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > leaves a plan that landed while its discard waited",
+      "name": "a changeset being removed (#2791) > leaves a plan that landed while its discard waited",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd",
+      "file": "cli/tests/unit/core/changeset-folder-whole.test.ts",
+      "symbol": "a changeset being removed (#2791) > refuses to discard a landed plan with the refusal the viewer answers 409 for",
+      "name": "a changeset being removed (#2791) > refuses to discard a landed plan with the refusal the viewer answers 409 for",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationfunction.migrate-element-types::accesses::data-model.objectschema.relationships-relationship",
+    "application.applicationfunction.migrate-renamed-values::accesses::data-model.objectschema.renamed-value-change",
+    "application.applicationfunction.migrate-renamed-values::accesses::data-model.objectschema.value-migration-result",
+    "application.applicationfunction.sibling-changeset-loader::depends-on::application.applicationfunction.staged-changeset-storage-load",
+    "testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299::tests::application.applicationcomponent.file-lock",
+    "testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700::tests::application.applicationcomponent.file-lock",
+    "testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted::tests::application.applicationcomponent.file-lock"
+  ],
+  "suggestedDeletes": []
+}

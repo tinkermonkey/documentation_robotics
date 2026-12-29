@@ -6490,6 +6490,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.is-changeset-folder
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.list-with-problems
   predicate: assigned-to
   layer: application
@@ -6606,6 +6611,11 @@
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-update-review
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.staged-changeset-storage-write-folder
   predicate: assigned-to
   layer: application
   category: structural
@@ -29817,6 +29827,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.list-with-problems
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.list-with-problems
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
@@ -31388,6 +31403,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.migrate-element-types
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-element-types
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
   layer: application
@@ -31609,6 +31629,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.migrate-renamed-values
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-renamed-values
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
   layer: application
@@ -31657,6 +31682,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.migrate-retired-attributes
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-retired-attributes
   target: application.applicationfunction.model-load-layer
   predicate: depends-on
   layer: application
@@ -31701,6 +31731,11 @@
   category: structural
 - source: application.applicationfunction.migrate-staged-changesets
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-staged-changesets
+  target: application.applicationfunction.is-changeset-folder
   predicate: depends-on
   layer: application
   category: structural
@@ -46731,6 +46766,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.staged-changeset-storage-create
+  target: application.applicationfunction.staged-changeset-storage-write-folder
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.staged-changeset-storage-declare-purpose
   target: data-model.objectschema.purpose-declaration
   predicate: accesses
@@ -46754,6 +46794,11 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-declare-purpose
   target: application.applicationfunction.staged-changeset-storage-save
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-delete
+  target: application.applicationfunction.file-lock-with-lock
   predicate: depends-on
   layer: application
   category: structural
@@ -46787,6 +46832,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-metadata
   target: application.applicationfunction.parse-changeset-file
@@ -46825,12 +46875,27 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: application.applicationfunction.file-exists
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
   target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
   target: application.applicationfunction.read-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-statuses
+  target: application.applicationfunction.is-changeset-folder
   predicate: depends-on
   layer: application
   category: structural
@@ -47036,6 +47101,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-save
+  target: application.applicationfunction.staged-changeset-storage-write-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-save
   target: application.applicationservice.changeset-import-command
   predicate: realizes
   layer: application
@@ -47180,6 +47250,27 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-update-review
   target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-write-folder
+  target: data-store.collection.changesets
+  predicate: accesses
+  layer: application
+  targetLayer: data-store
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-write-folder
+  target: application.applicationfunction.ensure-dir
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-write-folder
+  target: application.applicationfunction.file-exists
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-write-folder
+  target: application.applicationfunction.get-error-message
   predicate: depends-on
   layer: application
   category: structural
@@ -47684,6 +47775,11 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-discard
   target: application.applicationfunction.staged-changeset-storage-delete
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-discard
+  target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
   category: structural
@@ -62871,6 +62967,216 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left
+  target: application.applicationfunction.is-changeset-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-listed-from-the-hidden-folder-a-killed-write-left
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-either-when-it-is-first-written-by-save-as-an-import-is
+  target: application.applicationfunction.staged-changeset-storage-save
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  target: application.applicationfunction.staged-changeset-storage-create
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-not-there-to-any-reader-between-its-two-files
+  target: application.applicationfunction.staged-changeset-storage-write-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-whole-when-two-calls-create-one-id-at-once-and-leaves-nothing-71236d17
+  target: application.applicationfunction.staged-changeset-storage-create
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-is-whole-when-two-calls-create-one-id-at-once-and-leaves-nothing-71236d17
+  target: application.applicationfunction.staged-changeset-storage-write-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-leaves-no-folder-when-its-write-fails
+  target: application.applicationfunction.staged-changeset-storage-create
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-created-2791-leaves-no-folder-when-its-write-fails
+  target: application.applicationfunction.staged-changeset-storage-write-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted
+  target: application.applicationfunction.staged-changeset-storage-delete
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299
+  target: application.applicationfunction.staged-changeset-storage-delete
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited
+  target: application.applicationcomponent.file-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited
+  target: application.applicationfunction.staging-area-manager-discard
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd
+  target: application.applicationfunction.staging-area-manager-discard
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700
+  target: application.applicationfunction.staged-changeset-storage-delete
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-file-names-the-file-for-a-failure-that-is-c89e3f3b
   target: application.applicationfunction.parse-changeset-file
   predicate: tests
@@ -62963,6 +63269,42 @@
   category: structural
 - source: testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da
   target: application.applicationfunction.virtual-projection-engine-project-dependencies
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
+  target: application.applicationfunction.staged-changeset-storage-load
   predicate: tests
   layer: testing
   targetLayer: application
@@ -66953,6 +67295,18 @@
   category: structural
 - source: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted
+  target: application.applicationfunction.is-changeset-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted
+  target: application.applicationfunction.list-with-problems
   predicate: tests
   layer: testing
   targetLayer: application
@@ -72335,6 +72689,36 @@
   category: structural
 - source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-act-on-a-changeset-that-is-no-longer-staged
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  target: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-discard
+  predicate: tests
+  layer: testing
+  targetLayer: api
+  category: structural
+- source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  target: application.applicationcomponent.file-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  target: application.applicationcomponent.staging-area-manager
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  target: application.applicationfunction.staged-changeset-storage-delete
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-commit-discard-api-refuses-to-discard-a-changeset-being-landed-409-saying-what-to-do-and-698cd696
+  target: application.applicationfunction.staging-area-manager-discard
   predicate: tests
   layer: testing
   targetLayer: application

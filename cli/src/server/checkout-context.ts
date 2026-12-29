@@ -20,7 +20,7 @@ import { AnnotationStore, STAGED_ANNOTATIONS_DIR, type Annotation as StoredAnnot
 import { Changeset as StagedChangeset } from "../core/changeset.js";
 import type { CheckoutRef } from "../core/checkout-types.js";
 import { Model } from "../core/model.js";
-import { changesetFilesStamp, StagedChangesetStorage } from "../core/staged-changeset-storage.js";
+import { changesetFilesStamp, isChangesetFolder, StagedChangesetStorage } from "../core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { getErrorMessage } from "../utils/errors.js";
 
@@ -310,7 +310,7 @@ export class CheckoutContext<S extends CheckoutSubscriber = CheckoutSubscriber> 
       return [];
     }
     return entries
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && isChangesetFolder(entry.name))
       .map((entry) => ({
         changeset: entry.name,
         store: AnnotationStore.forChangeset(path.join(changesetsDir, entry.name)),

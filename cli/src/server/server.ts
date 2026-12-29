@@ -32,6 +32,8 @@ import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
 import { LandingConflictError, mergedFields, type MergedFields } from "../core/landing-merge.js";
+import { ChangesetRemovalRefusedError } from "../core/changeset-write-refusal.js";
+import { LockTimeoutError } from "../utils/file-lock.js";
 import { verifyChangesetInModel } from "../core/changeset-verify.js";
 import { ChangesetGraph } from "../core/changeset-graph.js";
 import { driftDetail, driftStatus, type DriftSubject } from "../core/changeset-drift-status.js";
@@ -2050,7 +2052,8 @@ export class VisualizationServer {
           'or (commit) it is a verification record or an upgrade record, which is never landed. ' +
           'Or (commit) the plan and the base both changed the same field of an element (the error names them; see the ' +
           'drift\'s overlapping[].merge.conflicts): nothing is applied until the plan\'s change is restaged on the base\'s. ' +
-          'For no other drift: a drifted changeset lands',
+          'For no other drift: a drifted changeset lands. Or (discard) the changeset is being landed, or another ' +
+          'write holds it: nothing is removed',
         content: { 'application/json': { schema: ErrorResponseSchema } },
       },
       422: {
@@ -2121,7 +2124,8 @@ export class VisualizationServer {
       description:
         'Throw away a staged changeset (same as `dr changeset discard`): deletes it with its changes and its folder ' +
         'under documentation-robotics/changesets/, and deactivates it if it was active. No record is kept, so it ' +
-        'no longer appears in GET /api/changesets. The model is not touched.',
+        'no longer appears in GET /api/changesets. The model is not touched. Refused (409) while the changeset ' +
+        'is being landed.',
       security: [{ bearerAuth: [] }],
       request: { params: z.object({ changesetId: IdSchema }) },
       responses: changesetActionResponses,
@@ -4051,6 +4055,13 @@ export class VisualizationServer {
       }
       // The plan and the base changed the same field of an element (#2072): nothing was written.
       if (error instanceof LandingConflictError) {
+        return c.json({ error: error.message }, 409);
+      }
+      // A discard while its landing, or a write that outlasted the wait, holds the changeset (#2791).
+      if (error instanceof ChangesetRemovalRefusedError) {
+        return c.json({ error: `${error.message} ${error.suggestions?.join(" ")}` }, 409);
+      }
+      if (error instanceof LockTimeoutError) {
         return c.json({ error: error.message }, 409);
       }
       const message = getErrorMessage(error);
