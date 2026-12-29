@@ -32,6 +32,7 @@ import {
   type LouvainCommunity,
 } from "./clusters.js";
 import { defaultLabels } from "./classify.js";
+import { codeHashes, type CodeHashes } from "./code-hash.js";
 import { CbmToolError, cellNumber, routeNotServedHere } from "../cbm-responses.js";
 import { buildDocIndex, collectDecisionCandidates, collectDecisionRecords, docsFor, readMentions, type DecisionCandidate, type DecisionRecord, type DocEvidence, type DocIndex } from "./docs.js";
 import { buildEdgeIndex } from "./edge-index.js";
@@ -212,6 +213,8 @@ export interface ExtractedSymbol {
   qualifiedName: string;
   card: SymbolCard;
   facts: CardFacts;
+  /** What its own code hashes to (cards/code-hash.ts): a decision keeps it, to say later whether the code changed. Absent when no source was read. */
+  code?: CodeHashes;
   /** The Tier-0 outcome, or a node-mapping decision (`rule: "node-mapping:<label>"`), or null. */
   tier0: Tier0Outcome | null;
   /**
@@ -672,6 +675,7 @@ export async function collectExtraction(
       qualifiedName: node.qualified_name,
       card,
       facts,
+      ...(builder.hashes.has(card.id) ? { code: builder.hashes.get(card.id)! } : {}),
       tier0,
       ...(route ? { routePath: namedRoutePath(route.path, routeNames.get(node.qualified_name), card.source) } : {}),
       ...(unhandled ? { unhandled: true as const } : {}),
@@ -772,10 +776,13 @@ export async function collectExtraction(
       else summary.undecided++;
       for (const spelling of [`${r.method} ${r.path}`, qn]) routes.add(spelling);
       const def = definitionFor(definitionsIn(r.file), r.method, r.path);
+      // Its registration line alone: the lines around it on the card are other routes' and other code's.
+      const code = codeHashes((textOf(r.file) ?? "").split("\n")[r.line - 1], r.path);
       symbols.push({
         qualifiedName: qn,
         card,
         facts,
+        ...(code ? { code } : {}),
         tier0,
         routePath: r.path,
         handRouted: true,

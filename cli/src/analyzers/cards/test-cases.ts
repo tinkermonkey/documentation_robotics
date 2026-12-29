@@ -35,6 +35,7 @@ import path from "node:path";
 import type { SymbolLines } from "../call-path.js";
 import type { Tier0Outcome } from "../tier0-rules.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
+import { codeHashes } from "./code-hash.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
 import { JS_SOURCE, loadTypeScript, parseJsTestCalls, requireTypeScript, type JsTestCall } from "./js-tests.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
@@ -477,7 +478,8 @@ export async function collectJsTestCases(
         source_lines_total: all.length,
         source_truncated: all.length > SOURCE_LINES,
       };
-      const symbol: ExtractedSymbol = { qualifiedName, card, facts: NO_FACTS, tier0 };
+      const code = codeHashes(all.join("\n"), call.title);
+      const symbol: ExtractedSymbol = { qualifiedName, card, facts: NO_FACTS, ...(code ? { code } : {}), tier0 };
       result.symbols.push(symbol);
       (result.fileSymbols[file] ??= []).push(name);
       if (call.kind === "case") {

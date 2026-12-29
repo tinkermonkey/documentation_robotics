@@ -628,6 +628,23 @@ motivation.requirement.an-upgrade-changes-only-what-it-says:
     created_at: 2026-11-20T18:10:01.918Z
     updated_at: 2026-12-28T21:59:53.096Z
     version: 2
+motivation.requirement.decisions-stay-with-their-as-built-changeset:
+  id: 34ac0b82-5091-407c-a31b-04ab08fc45da
+  path: motivation.requirement.decisions-stay-with-their-as-built-changeset
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Decisions stay with their as-built changeset
+  description: What an agent decided for an as-built changeset holds through later runs into it, without a rule for the whole project. A card whose code changed comes back as check again, and its decision stands until the agent sends another. New cards are offered. A staged item whose symbol was renamed follows it; one whose symbol is gone is dropped and listed; one the run can't settle stays and is listed to check.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2653 (#2454). A run of the same since and plan goes into the as-built changeset that range already has."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
 motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model:
   id: 9562292e-2589-4351-90f4-12422b54c9cb
   path: motivation.requirement.derived-values-are-reviewed-before-they-reach-the-model
@@ -772,6 +789,23 @@ motivation.requirement.extraction-decisions-are-made-by-rule-and-kept-with-the-m
   metadata:
     created_at: 2026-11-20T16:56:25.745Z
     updated_at: 2026-11-20T16:56:25.745Z
+    version: 1
+motivation.requirement.extraction-never-replaces-an-active-plan:
+  id: accb5d0c-2e07-4648-bfeb-ee1b90626dbf
+  path: motivation.requirement.extraction-never-replaces-an-active-plan
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction never replaces an active plan
+  description: A run leaves the active changeset active. With nothing active, a bootstrap or a reconcile becomes active, so that model_add does not write straight to the model. The answer says which changeset is active, so the agent knows where its next write goes. A run that stages nothing leaves nothing in the tracked tree.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2653 (#2472, #2284, #2667)."
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
     version: 1
 motivation.requirement.extraction-offers-only-reported-declarations-as-candidates:
   id: ccced842-9d54-4b36-a912-7ce78715cec8
