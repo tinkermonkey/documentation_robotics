@@ -24,6 +24,7 @@ import {
   type UnplannedRelationship
 } from "../../core/changeset-verify.js";
 import { namesDifferentSymbols } from "../../core/changeset-matching.js";
+import { cleanFile, elementLocations } from "../../core/code-matcher.js";
 import { isSketch } from "../../core/tests-without-sketch.js";
 import { COMPACT_ANSWER_BYTES, nextPageCall, pageWithinBytes } from "../../core/paging.js";
 import {
@@ -338,8 +339,8 @@ export function renameCandidates(
       const theirs = { id, layer: other.layer, type: other.type, name: other.name, attributes: {}, sourceReference: { provenance: "extracted" as const, locations } };
       // The element's own symbol in the shared file, still declared: it wasn't renamed. A companion's (a type beside a function) says nothing of it.
       if (!entry.candidates && declared) {
-        const own = mine.sourceReference?.locations?.find((l) => l.symbol && locations.some((t) => t.file === l.file));
-        if (own?.file === declared.file && own.symbol?.trim() === declared.symbol) continue;
+        const own = elementLocations(mine).find((l) => l.symbol && locations.some((t) => cleanFile(t.file) === l.file));
+        if (own?.file === declared.file && own.symbol === declared.symbol) continue;
       }
       if (namesDifferentSymbols(mine, theirs)) out.set(id, [...(out.get(id) ?? []), mine.id]);
     }

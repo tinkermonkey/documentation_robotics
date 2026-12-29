@@ -444,6 +444,7 @@ describe("renameCandidates, when verify finds a symbol of the planned element de
     const companion = element("format-rows", ["src/b.ts", "formatRows"], ["src/b.ts", "Row"]);
     expect(held(companion, "src/b.ts", "Row")).toEqual([built.id]);
     expect(held(companion, "src/b.ts", "formatRows")).toEqual([]);
+    expect(held(element("format-rows", ["./src/b.ts", "formatRows"]), "src/b.ts", "formatRows")).toEqual([]);
     const elsewhere = element("format-rows", ["src/t.ts", "Row"], ["src/b.ts", "formatRows"]);
     expect(held(elsewhere, "src/t.ts", "Row")).toEqual([built.id]);
   });
