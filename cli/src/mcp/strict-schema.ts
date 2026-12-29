@@ -147,6 +147,12 @@ export const ONE_OR_SEVERAL: Record<string, { lists: readonly string[]; forms: s
 /** Names a list is sent under, on one of these tools or its neighbours: `changes` on model_add is not `changeset`. */
 const LIST_NAMES = new Set(["batch", "items", ...Object.values(ONE_OR_SEVERAL).flatMap((entry) => entry.lists)]);
 
+/** `relationships` on a tool that writes elements: links are another tool's, so its own forms are not the answer (#2474). */
+const LINKS_ARE_ELSEWHERE: Record<string, string> = {
+  model_update: "links are changed with relationship_add and relationship_delete",
+  model_delete: "links are removed with relationship_delete",
+};
+
 /** "send one ..., or several as ..." for a tool that takes both forms; undefined for another. */
 function formsHint(toolName: string | undefined): string | undefined {
   const entry = toolName ? ONE_OR_SEVERAL[toolName] : undefined;
@@ -201,9 +207,6 @@ const VERIFY_AGAINST_HINTS: Record<string, string> = {
   extracted: 'it goes inside against: {"base": true, "extracted": true}',
 };
 const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
-  // Links are not a list these two take: without an entry, `relationships` would be answered with their own forms (#2474).
-  model_update: { relationships: "links are changed with relationship_add and relationship_delete" },
-  model_delete: { relationships: "links are removed with relationship_delete" },
   // A plan's purpose is not its intent (#2510): reading `purpose` as `intent` made a call that also sent `description` collide with itself.
   changeset_create: {
     purpose: "a plan's purpose is set when it is made, not by the caller; the change's intent goes in intent (or description), one of them",
@@ -348,9 +351,11 @@ function hintText(accepted: string[], unknown: string[], toolName?: string, shap
   if (form) return `'${form}' is not an argument of its own: ${formOf![form]}`;
   const other = toolName ? OTHER_TOOLS_ARGUMENTS[toolName] : undefined;
   if (other && unknown.some((key) => other.keys.includes(key))) return other.hint;
-  const forms = unknown.some((key) => LIST_NAMES.has(key)) ? formsHint(toolName) : undefined;
-  // The forms answer for the list names; another wrong key in the call still gets its nearest match.
-  const hints = unknown
+  // Each of these answers for its own names; another wrong key in the call still gets its nearest match.
+  const links = unknown.includes("relationships") && toolName ? LINKS_ARE_ELSEWHERE[toolName] : undefined;
+  const rest = links ? unknown.filter((key) => key !== "relationships") : unknown;
+  const forms = rest.some((key) => LIST_NAMES.has(key)) ? formsHint(toolName) : undefined;
+  const hints = rest
     .filter((key) => !forms || !LIST_NAMES.has(key))
     .map((key) => {
       const meant = synonymTarget(toolName, key, accepted) ?? meantName(key, accepted);
@@ -359,7 +364,7 @@ function hintText(accepted: string[], unknown: string[], toolName?: string, shap
     })
     .filter((hint): hint is string => hint !== undefined);
   const meant = hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
-  return [forms, meant].filter(Boolean).join("; ") || undefined;
+  return [links, forms, meant].filter(Boolean).join("; ") || undefined;
 }
 
 /** hintText as the parenthesis a refusal's sentence carries, or "". */

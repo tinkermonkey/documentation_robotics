@@ -147,6 +147,11 @@ describe("a write tool that takes one or several says both forms when a refusal 
       expect(body.error).toContain("relationship_delete");
       expect(body.error).not.toContain("or several as");
     }
+    const misspelled = await refusal("model_delete", { id: "a.b.c", relationships: [], cascde: true });
+    expect(misspelled.error).toContain("did you mean 'cascade'");
+    const both = await refusal("model_update", { id: "a.b.c", relationships: [], changes: "d" });
+    expect(both.error).toContain("relationship_delete");
+    expect(both.error).toContain("or several as updates:");
   });
 
   it("a bad item of a list sent as changes is refused as that item", async () => {
