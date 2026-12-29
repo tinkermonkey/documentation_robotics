@@ -12,7 +12,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 
 const callbacks = new Map<string, (args: Record<string, unknown>) => Promise<any>>();
@@ -65,6 +68,9 @@ async function onDisk(): Promise<Record<string, string>> {
   }
   return files;
 }
+
+const landed = async () =>
+  (await readdir(join(rootPath, "documentation-robotics", "model", "landings"))).filter((f) => f.includes("-committed-"));
 
 /** The refusal names both changesets with their status. */
 function expectRefused(tool: string, answer: { isError: boolean; text: string }): void {
@@ -189,5 +195,55 @@ describe("a changeset name two changesets share", () => {
 
     expect(answer.text).toContain(`same (${ours})`);
     expect(answer.text).toContain(`same (${theirs})`);
+    // The label is not a name a tool takes: the next step says to pass the id.
+    expect(answer.next).toContain("Pass the id, not the label");
+    await ok("changeset_commit", { changesets: [ours, theirs] });
+  });
+
+  it("keeps both landing records when the two land", async () => {
+    await ok("changeset_commit", { changeset: ours });
+    const second = await ok("changeset_commit", { changeset: theirs });
+
+    expect(second.text).not.toContain("removed the plan's earlier landing record");
+    expect(await landed()).toHaveLength(2);
+  });
+
+  it("keeps the landing record of an earlier changeset of the name, since removed", async () => {
+    for (const element of ["first-solo", "second-solo"]) {
+      const id = await plan("solo", element);
+      await ok("changeset_commit", { changeset: id });
+      await new StagingAreaManager(rootPath, await Model.load(rootPath)).delete(id);
+      clearModelCache();
+    }
+
+    expect(await landed()).toHaveLength(2);
+  });
+
+  it("is suggested by id where a changeset that depends on one is refused", async () => {
+    await plan("dependant", "dependant-goal");
+    await ok("changeset_update", { changeset: "dependant", dependsOn: [ours] });
+
+    const refused = await call("changeset_commit", { changeset: "dependant" });
+
+    expect(refused.isError).toBe(true);
+    expect(refused.suggestions[0]).toContain(`changesets: ["${ours}", "dependant"]`);
+  });
+
+  it("is refused by codebase_extract, as the changeset to read into and as the plan", async () => {
+    const extract = createCodebaseExtractHandler({
+      getAnalyzer: async () => ({ name: "cbm", detect: async () => ({ installed: true, binary_path: "/bin/cbm" }) }),
+      discover: async () => ({ found: [], selected: "cbm" }),
+      gitHead: () => "1".repeat(40),
+      codeChanges: async () => ({ base: "abc123", changed: new Set<string>(), deleted: new Map() }),
+    } as unknown as CodebaseToolDeps);
+    await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
+    await writeIndexMeta({ git_head: "1".repeat(40), timestamp: new Date().toISOString(), node_count: 1, edge_count: 0 }, rootPath, "cbm");
+    const before = await onDisk();
+
+    for (const args of [{ changeset: "same" }, { plan: "same" }]) {
+      const answer = await extract({ rootPath, since: "main", ...args });
+      expectRefused("codebase_extract", { isError: answer.isError === true, text: (answer.content[0] as { text: string }).text });
+    }
+    expect(await onDisk()).toEqual(before);
   });
 });

@@ -361,12 +361,15 @@ export class StagingAreaManager {
         : []),
       ...missing.map((m) => `'${m.id}' (needed by '${m.requiredBy}') is not usable: ${m.reason}`),
     ];
+    // What the suggested call is given: the name, or the id where changesets share it (#2738).
+    const all = staged.length > 0 ? await this.listMetadata() : [];
+    const ref = (c: { id?: string; name: string }) => (changesetsNamed(all, c.name).length > 1 ? c.id! : c.name);
     return new CLIError(
       `Changeset '${changeset.name}' depends on other changesets that have not landed: ${parts.join("; ")}.`,
       ErrorCategory.USER,
       [
         staged.length > 0
-          ? `Land ${staged.map((d) => `'${d.name}'`).join(", ")} first, or in the same changeset_commit call before it: changesets: [${[...staged.map((d) => `"${d.name}"`), `"${changeset.name}"`].join(", ")}]`
+          ? `Land ${staged.map((d) => `'${d.name}'`).join(", ")} first, or in the same changeset_commit call before it: changesets: [${[...staged, changeset].map((c) => `"${ref(c)}"`).join(", ")}]`
           : 'Use "changeset_update" with dependsOn to point it at a changeset that exists, or clear it',
       ]
     );

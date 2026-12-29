@@ -803,9 +803,12 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
         : shown.suggestedOrder.length > 0
           ? "Land them with changeset_commit and changesets: [...] in suggestedOrder."
           : "No plan overlaps or depends on another: land them with changeset_commit in any order (changesets: [...] lands several in the order you give).";
+    // A label of a shared name is not a name a tool takes: say to pass the id (#2738).
+    const sharedName = compared.some((c, i) => c.name !== loaded[i].name);
+    const nextStep = sharedName ? `${next} Pass the id, not the label, for a plan listed as "name (id)": its name is shared.` : next;
     // The overlaps on the page: all of them with detail full (or a limit), else as many as keep the answer within the
     // compact budget once what is around them is counted.
-    const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next, page: {}, more: "x".repeat(400) }), "utf-8");
+    const around = Buffer.byteLength(compactJson({ ...shown, overlaps: [], ...siblingFields, ...unlistedPlans, next: nextStep, page: {}, more: "x".repeat(400) }), "utf-8");
     const { items, page } = full
       ? pageOf(overlaps, { limit: args.limit, offset: args.offset }, Math.max(1, overlaps.length))
       : pageWithinBytes(overlaps, { limit: args.limit, offset: args.offset }, Math.max(COMPACT_ANSWER_BYTES - around, MIN_OVERLAPS_PAGE_BYTES), (o: ChangesetOverlap) => listedOverlapBytes(o));
@@ -840,7 +843,7 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
                   : "")
             }
           : {}),
-        next,
+        next: nextStep,
       },
       { compact: true }
     );

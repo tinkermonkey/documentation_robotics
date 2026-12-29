@@ -86,6 +86,7 @@ import { isExtractionChangeset } from "./codebase-extract.js";
 import { choosesPart, landPart, partFields, previewPart, type PartArgs } from "./changeset-commit-part.js";
 import { mergeConflictRefusal } from "../../core/model-merge-conflicts.js";
 import { removeLandingsOf } from "../../core/landings.js";
+import { changesetsNamed } from "../../core/changeset-lookup.js";
 import { runGit } from "./codebase-shared.js";
 
 /**
@@ -689,14 +690,24 @@ export async function landOne(
     }
     // The changeset is landed from here on: a failure now is a warning, never "not landed".
     // A reland's landing replaces the plan's earlier records (#2240); a first landing has none.
+    // A record holds a name and no id: while two changesets share the name, whose it is can't be told,
+    // and every record stays (#2738).
     let replacedLandings: string[] = [];
     let replaceError: string | undefined;
+    let keptForSharedName = false;
     if (landed.landingFile) {
       try {
-        replacedLandings = await trackedOrRemoved(
-          rootPath,
-          await removeLandingsOf(rootPath, changeset.name, { keep: landed.landingFile, restamped: Boolean(landed.reconciled) })
-        );
+        keptForSharedName = changesetsNamed(await manager.listMetadata(), changeset.name).length > 1;
+        if (!keptForSharedName) {
+          replacedLandings = await trackedOrRemoved(
+            rootPath,
+            await removeLandingsOf(rootPath, changeset.name, {
+              keep: landed.landingFile,
+              restamped: Boolean(landed.reconciled),
+              since: current.created,
+            })
+          );
+        }
       } catch (error) {
         replaceError = getErrorMessage(error);
       }
@@ -710,10 +721,17 @@ export async function landOne(
     } finally {
       progress.finish();
     }
-    return { result: landed, model, current, reloadError, replacedLandings, replaceError };
+    const keptReland = keptForSharedName && options.reland === true;
+    return { result: landed, model, current, reloadError, replacedLandings, replaceError, keptReland };
   });
   if ("already" in locked) return locked.already as unknown as LandedChangeset;
-  const { result, model, current, reloadError, replacedLandings, replaceError } = locked;
+  const { result, model, current, reloadError, replacedLandings, replaceError, keptReland } = locked;
+  if (keptReland) {
+    warnings.push(
+      `Another changeset is also named '${current.name}', so no earlier landing record was removed: a record holds a name and no id. ` +
+        "If documentation-robotics/model/landings/ holds an earlier landing of this one, remove it by hand."
+    );
+  }
   if (replaceError) {
     warnings.push(`The changeset landed, but its earlier landing records could not be removed (${replaceError}): remove them from documentation-robotics/model/landings/ by hand.`);
   }

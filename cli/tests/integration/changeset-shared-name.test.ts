@@ -112,5 +112,10 @@ describe("a changeset name two changesets share", () => {
     }
     const shown = await runDr(["changeset", "show", "same"], { cwd: dir });
     expect(shown.exitCode).toBe(0);
+
+    // A name with no letter a folder could be named for still imports: it is compared, not looked up.
+    await writeFile(file, (await readFile(file, "utf-8")).replace(/\bsame\b/, "计划"));
+    const other = await runDr(["changeset", "import", file], { cwd: dir });
+    expect([other.exitCode, other.stderr]).toEqual([0, ""]);
   });
 });

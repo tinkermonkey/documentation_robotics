@@ -22,7 +22,7 @@ export class SharedChangesetNameError extends CLIError {
     outcome = "Pass the id of the one you mean; nothing was changed.",
     suggestions = [
       "Pass the id of the one you mean instead of the name",
-      'To give one a name of its own, call "changeset_update" with its id as "changeset" and a new "name" (a landed one keeps its name)',
+      'To give one a name of its own, use the "changeset_update" MCP tool with its id as "changeset" and a new "name" (a landed one keeps its name)',
     ]
   ) {
     const choices = matches.map((c) => `${c.id} (${c.status})`).join(", ");
