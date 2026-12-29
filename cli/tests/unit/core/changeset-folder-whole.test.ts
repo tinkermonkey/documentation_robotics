@@ -295,10 +295,11 @@ describe("a changeset that is damaged", () => {
     });
   }
 
-  it.serial("is still reported when its folder is empty", async () => {
+  it.serial("is not reported when its folder holds no changeset file, which is what a checkout leaves (#2773)", async () => {
     await fsp.mkdir(folder(), { recursive: true });
 
-    await expect(storage.load(ID)).rejects.toThrow("is corrupted (missing metadata.yaml)");
+    expect(await storage.load(ID)).toBeNull();
+    expect(await storage.listWithProblems()).toEqual({ changesets: [], unreadable: [] });
     expect((await storage.listStagedSummaries()).absent).toEqual([ID]);
   });
 });

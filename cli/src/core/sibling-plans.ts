@@ -4,9 +4,11 @@
  * it suggests, never refuses anything, and a plan it doesn't flag may still be the same work.
  */
 
+import { spawnSync } from "node:child_process";
+import path from "node:path";
 import type { SiblingPlan } from "./checkout-types.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 import { landingSlug } from "./landings.js";
-import { gitOut, isAncestor } from "./reconciliation.js";
 
 export interface PlanCandidate {
   name: string;
@@ -180,36 +182,57 @@ export function landedByRecord(plan: SiblingPlan, sources: LandedSource[]): stri
   return undefined;
 }
 
-/** What git says of a branch against the base, asked once per branch in a listing. */
-export interface BranchFacts {
-  tip: string | null;
-  merged: boolean;
-  /** The branch's own commits (from its reflog) with when each was made, and whether the base holds it. */
-  commits: Array<{ hash: string; when: number; inBase: boolean }>;
+/** A plan whose landing by its branch is asked (#2024). */
+export interface BranchLandingCandidate {
+  plan: SiblingPlan;
+  /** The plan's folder relative to the repository root. */
+  planFolder: string;
 }
-export type BranchFactsCache = Map<string, BranchFacts>;
 
-function branchFacts(repository: string, base: string, branch: string, cache?: BranchFactsCache): BranchFacts {
-  const key = `${base}\0${branch}`;
-  const known = cache?.get(key);
-  if (known) return known;
-  const tip = gitOut(repository, ["rev-parse", "--verify", "-q", `refs/heads/${branch}^{commit}`]);
-  const facts: BranchFacts = { tip, merged: !!tip && isAncestor(repository, tip, base), commits: [] };
-  if (facts.merged) {
-    const reflog = gitOut(repository, ["reflog", "show", "--date=unix", "--format=%H%x09%gd%x09%gs", `refs/heads/${branch}`]) ?? "";
-    for (const line of reflog.split("\n")) {
-      const [hash, ref = "", subject = ""] = line.split("\t");
-      const when = /@\{(\d+)\}$/.exec(ref)?.[1];
-      if (hash && when !== undefined && subject.startsWith("commit")) facts.commits.push({ hash, when: Number(when), inBase: isAncestor(repository, hash, base) });
-    }
+/** What git says of the branches merged into the base, by branch name: the tip and the branch's own commits (from its reflog) with when each was made. */
+export interface BranchFacts {
+  tip: string;
+  commits: Array<{ hash: string; when: number }>;
+}
+
+/** Large enough that no listing is cut: a reflog or a changesets folder listing past Node's 1 MB default would read as an empty one. */
+const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
+
+/** Git's lines, or null when the call failed. `input` is passed on stdin. */
+function gitLines(repository: string, args: string[], input?: string): string[] | null {
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: repository, encoding: "utf-8", timeout: 30_000, maxBuffer: GIT_OUTPUT_LIMIT, ...(input === undefined ? {} : { input }) });
+  return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
+}
+
+/** The facts of those `branches` that are merged into `base`: two git calls, however many branches. */
+function mergedBranchFacts(repository: string, base: string, branches: Set<string>): Map<string, BranchFacts> {
+  const facts = new Map<string, BranchFacts>();
+  for (const line of gitLines(repository, ["for-each-ref", `--merged=${base}`, "--format=%(refname)%09%(objectname)", "refs/heads"]) ?? []) {
+    const [ref, tip] = line.split("\t");
+    const branch = ref.slice("refs/heads/".length);
+    if (branches.has(branch)) facts.set(branch, { tip, commits: [] });
   }
-  cache?.set(key, facts);
+  if (facts.size === 0) return facts;
+  // One walk of all the reflogs: `%gD` names the branch each entry is from.
+  const refs = [...facts.keys()].map((branch) => `refs/heads/${branch}`);
+  for (const line of gitLines(repository, ["log", "-g", "--date=unix", "--format=%H%x09%gD%x09%gs", ...refs, "--"]) ?? []) {
+    const [hash, selector = "", subject = ""] = line.split("\t");
+    const m = /^refs\/heads\/(.+)@\{(\d+)\}$/.exec(selector);
+    if (m && subject.startsWith("commit")) facts.get(m[1])?.commits.push({ hash, when: Number(m[2]) });
+  }
   return facts;
 }
 
+/** Those of `folders` (relative to the repository root) the base has, in one git call. Null when git can't say. */
+function foldersInBase(repository: string, base: string, folders: string[]): Set<string> | null {
+  const parents = new Set(folders.map((f) => `${path.posix.dirname(f)}/`));
+  const listed = gitLines(repository, ["ls-tree", "--name-only", base, "--", ...parents]);
+  return listed ? new Set(listed) : null;
+}
+
 /**
- * Whether the plan's branch is merged into `base` (#2024). Three things must hold, because a branch
- * that merely sits at or behind the base is an ancestor of it too:
+ * Why each candidate's plan landed by its branch being merged into `base` (#2024). Three things must
+ * hold, because a branch that merely sits at or behind the base is an ancestor of it too:
  * - the branch tip is in the base, and the branch is not the base branch itself;
  * - the branch made a commit of its own after the plan was staged (its reflog says so) and the base
  *   holds that commit: a worktree cut from an older base and left alone has none, and one reset onto
@@ -219,18 +242,36 @@ function branchFacts(repository: string, base: string, branch: string, cache?: B
  * A squash-merged branch is no ancestor, so its landing record is the signal there. The reason says
  * what was read; whether the plan's own work went with the merge is for the agent to judge.
  *
- * @param planFolder the plan's folder relative to the repository root
- * @param cache what git said of each branch earlier in the same listing
+ * Git is asked at most four times, however many plans and checkouts there are (#2549).
  */
-export function landedByBranch(plan: SiblingPlan, repository: string, base: string | null, planFolder: string, cache?: BranchFactsCache): string | undefined {
-  if (!plan.branch || !base || plan.branch === base.replace(/^origin\//, "")) return undefined;
-  const staged = stagedAt(plan);
-  if (Number.isNaN(staged)) return undefined;
-  const facts = branchFacts(repository, base, plan.branch, cache);
-  if (!facts.tip || !facts.merged) return undefined;
-  if (!facts.commits.some((c) => c.inBase && c.when >= Math.floor(staged / 1000))) return undefined;
-  if (gitOut(repository, ["ls-tree", "--name-only", base, "--", planFolder])) return undefined;
-  return `its branch "${plan.branch}" is merged into ${base} (tip ${facts.tip.slice(0, 7)}), with commits made after the plan was staged`;
+export function landedByBranches(candidates: BranchLandingCandidate[], repository: string, base: string): Map<BranchLandingCandidate, string> {
+  const baseBranch = base.replace(/^origin\//, "");
+  const dated = candidates.flatMap((candidate) => {
+    const { branch } = candidate.plan;
+    const staged = stagedAt(candidate.plan);
+    // A plan folder outside the repository (a model kept elsewhere) is in no branch's work.
+    const asked = branch && branch !== baseBranch && !Number.isNaN(staged) && !candidate.planFolder.startsWith("../");
+    return asked ? [{ candidate, branch, staged: Math.floor(staged / 1000) }] : [];
+  });
+  const landed = new Map<BranchLandingCandidate, string>();
+  if (dated.length === 0) return landed;
+  const facts = mergedBranchFacts(repository, base, new Set(dated.map((d) => d.branch)));
+  const after = dated.map((d) => ({ ...d, commits: (facts.get(d.branch)?.commits ?? []).filter((c) => c.when >= d.staged) }));
+  const hashes = new Set(after.flatMap((d) => d.commits.map((c) => c.hash)));
+  if (hashes.size === 0) return landed;
+  // The reflog walk lists only commits git has, so a hash this leaves out is in the base.
+  const outside = gitLines(repository, ["rev-list", "--stdin", `^${base}`], `${[...hashes].join("\n")}\n`);
+  if (!outside) return landed;
+  const notInBase = new Set(outside);
+  const merged = after.filter((d) => d.commits.some((c) => !notInBase.has(c.hash)));
+  if (merged.length === 0) return landed;
+  const inBase = foldersInBase(repository, base, merged.map((d) => d.candidate.planFolder));
+  if (!inBase) return landed;
+  for (const { candidate, branch } of merged) {
+    if (inBase.has(candidate.planFolder)) continue;
+    landed.set(candidate, `its branch "${branch}" is merged into ${base} (tip ${facts.get(branch)!.tip.slice(0, 7)}), with commits made after the plan was staged`);
+  }
+  return landed;
 }
 
 /** A checkout the farm lists whose folder is gone. */

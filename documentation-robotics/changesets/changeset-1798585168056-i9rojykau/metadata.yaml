@@ -1,0 +1,16 @@
+id: changeset-1798585168056-i9rojykau
+name: planning-stays-quick-busy-farm-2549-2773
+description: |-
+  Creating a plan costs about the same however many sibling plans the farm holds, and a leftover changeset folder stops nothing.
+
+  **In scope:**
+  - #2549: the sibling-plan listing asks git a fixed number of times, and a plan's `metadata.yaml` is parsed again only when its file changed.
+  - #2773: a changeset folder holding only derived files (a `base-index.json` git left behind) is not a changeset; one that holds staged work but lost `metadata.yaml` is still refused, naming the folder. Nothing is deleted.
+
+  **Done when:** what `changeset_create` says about sibling plans is unchanged, and a test counts the reads and git calls instead of timing them.
+created: 2026-12-29T22:59:28.148Z
+status: staged
+baseSnapshot: v2:sha256:3142fc7c59600bb17293204a05be9a1c862fd8d823bc8af22d2c93f2a1404898
+origin:
+  kind: plan
+purpose: plan
