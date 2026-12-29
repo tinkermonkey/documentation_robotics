@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798519340987-upprxx90d",
+  "changesetName": "extract-1684ccc..56bd640",
+  "gitHead": "56bd64019d2de5e33569daa57db9c80f7b920627",
+  "since": "origin/main",
+  "base": "1684cccb589852eebf6e4d373633225b13a0d452",
+  "layers": null,
+  "writtenAt": "2026-12-29T04:54:20.564Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.key-file-lines",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "keyFileLines",
+      "name": "keyFileLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-init-names-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-2782",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "name": "dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-upgrade-and-enable-name-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-af6b98b9",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "name": "dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-project-upgrade-says-which-line-keeps-a-keyed-tier1-json-hidden-731b4854",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-for-a-file-that-holds-no-key",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-where-drs-own-rule-hides-the-3becf60f",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-leaves-a-file-with-no-key-to-be-63ada6f7",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-file-it-cant-parse-which-may-hold-a-966f5c70",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-keyed-file-git-could-already-add",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-a-keyed-file-only-where-a-d8dd537c",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.set-tier1value::accesses::data-model.schemadefinition.settable",
+    "application.applicationfunction.tier1commands::depends-on::application.applicationfunction.get-error-message"
+  ],
+  "suggestedDeletes": []
+}

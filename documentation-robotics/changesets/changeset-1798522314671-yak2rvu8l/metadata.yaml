@@ -1,0 +1,14 @@
+id: changeset-1798522314671-yak2rvu8l
+name: extract-fc7c38e..215062e
+description: "As built for PR 2784 after its review fixes: an upgrade keeps a keyed tier1.json hidden"
+created: 2026-12-29T05:31:54.746Z
+modified: 2026-12-29T05:34:22.263Z
+status: recorded
+baseSnapshot: v2:sha256:dc446fd9b1d5c29caf66b3ca7324fe94cd2665cc955b46d8875b39d836966832
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798518920474-fw0b4bcb0
+scope:
+  since: origin/main
+  codeCommit: 215062e5153ac00c30fc0e99688340ff88a5f9ff

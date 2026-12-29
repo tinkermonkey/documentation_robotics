@@ -614,3 +614,243 @@ describe("the files a choice un-ignores under .dr/ (#2746)", () => {
     }
   });
 });
+
+describe("a replaced line and a tier1.json that holds a key (#2782)", () => {
+  let dir: string;
+  const KEY = "made-up-key-never-shown";
+  const FILE = ".dr/analyzers/cbm/tier1.json";
+  const NAMED = `/${FILE}*`;
+  const keyed = JSON.stringify({ version: 1, credentials: { apiToken: KEY } });
+  const keyless = JSON.stringify({ version: 1, credentials: { apiToken: "" } });
+  /** Lines that hide the file without naming it: each is replaced by DR's block */
+  const SPELLINGS = ["/.dr/analyzers/cbm/*.json", "/.dr/analyzers/", "/.dr/analyzers/cbm/", "/.dr/analyzers/cbm/tier1*"];
+
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "dr-dot-dr-keyed-"));
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function write(file: string, text: string) {
+    await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+    await writeFile(path.join(dir, file), text, "utf-8");
+  }
+  const gitignore = () => readFile(path.join(dir, ".gitignore"), "utf-8");
+  /** Whether git would leave the file out of a commit, whatever the index holds */
+  const hidden = () => spawnSync("git", ["check-ignore", "-q", "--no-index", "--", FILE], { cwd: dir }).status === 0;
+
+  for (const spelling of SPELLINGS) {
+    it.serial(`names the file where ${spelling} was all that hid it, the same twice over`, async () => {
+      gitInit(dir);
+      await write(FILE, keyed);
+      // `!*/` defeats /.dr/
+      await write(".gitignore", `/.dr/\n!*/\n${spelling}\n`);
+      expect(hidden()).toBe(true);
+
+      const plan = await ensureDotDrIgnored(dir, { dryRun: true });
+      expect(plan).toMatchObject({ replaced: [spelling], keyLines: [NAMED], wouldWrite: [DOT_DR_IGNORE_LINE, NAMED] });
+
+      const result = await ensureDotDrIgnored(dir);
+      expect(result).toMatchObject({ added: true, replaced: [spelling], keyLines: [NAMED] });
+      expect(hidden()).toBe(true);
+      const first = await gitignore();
+      expect(first.endsWith(`!*/\n${NAMED}\n`)).toBe(true);
+      expect(dotDrIgnoreNotes(result).join("\n")).toContain(`${NAMED} goes last in .gitignore`);
+      expect(JSON.stringify([plan, result, dotDrIgnoreNotes(result), dotDrIgnoreWarnings(result)])).not.toContain(KEY);
+
+      expect((await ensureDotDrIgnored(dir)).keyLines).toBeUndefined();
+      expect(await gitignore()).toBe(first);
+    });
+  }
+
+  it.serial("names a folder's glob characters as themselves", async () => {
+    gitInit(dir);
+    const file = ".dr/analyzers/a[1]?/tier1.json";
+    await write(file, keyed);
+    await write(".gitignore", "/.dr/\n!*/\n/.dr/analyzers/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/a\\[1]\\?/tier1.json*"]);
+    expect(spawnSync("git", ["check-ignore", "-q", "--no-index", "--", file], { cwd: dir }).status).toBe(0);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("names the folder where a .gitignore inside it outranks a line naming the file", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/analyzers/cbm/.gitignore", "!*.json\n");
+    await write(".gitignore", "/.dr/\n!*/\n/.dr/analyzers/\n");
+    expect(hidden()).toBe(true);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/cbm/"]);
+    expect(hidden()).toBe(true);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("names a folder further up where a .gitignore above the analyzer's outranks its lines", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/analyzers/.gitignore", "!cbm/\n!cbm/*\n");
+    await write(".gitignore", "/.dr/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/"]);
+    expect(hidden()).toBe(true);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("gives the same .gitignore twice for two analyzers' files, one needing its folder", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/aaa/tier1.json", keyed);
+    await write(".dr/analyzers/bbb/tier1.json", keyed);
+    await write(".dr/analyzers/bbb/.gitignore", "!*\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/aaa/tier1.json*", "/.dr/analyzers/bbb/"]);
+    const first = await gitignore();
+    const again = await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+    expect(again.replaced ?? []).not.toContain("/.dr/analyzers/bbb/");
+  });
+
+  it.serial("says what keep-tracked loses where only /.dr/ can hide the file", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/spec/base.json", "{}");
+    await write(".dr/.gitignore", "!*/\n!*.json\n");
+    expect(spawnSync("git", ["add", "-f", ".dr/spec/base.json"], { cwd: dir }).status).toBe(0);
+    const asked = await ensureDotDrIgnored(dir);
+    const option = asked.decision?.options.find((o) => o.choice === "keep-tracked");
+    expect(option && "why" in option ? option.why : "").toContain("git add -u .dr");
+    expect(option?.effect).not.toContain("git add .dr stages them");
+    const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    expect(result.keyLines).toEqual(["/.dr/"]);
+    expect(hidden()).toBe(true);
+    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("then the last /.dr/ line");
+    expect(dotDrIgnoreNotes(result).join("\n")).not.toContain("except");
+    // What the warning says to do keeps the tracked files as asked
+    await rm(path.join(dir, ".dr/.gitignore"));
+    await write(".gitignore", (await gitignore()).replace(/\/\.dr\/\n$/, ""));
+    expect(spawnSync("git", ["add", ".dr"], { cwd: dir }).status).toBe(0);
+  });
+
+  it.serial("outside git, names the folder of the outermost .gitignore under .dr/", async () => {
+    await write(FILE, keyed);
+    await write(".dr/analyzers/.gitignore", "!cbm/\n!cbm/*\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/"]);
+  });
+
+  it.serial("outside git, names the folder that has a .gitignore of its own", async () => {
+    await write(FILE, keyed);
+    await write(".dr/analyzers/cbm/.gitignore", "!tier1.json\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/cbm/"]);
+  });
+
+  it.serial("outside git, writes no line that is already there after the last ! line", async () => {
+    await write(FILE, keyed);
+    await write(".gitignore", `!.env.example\n${NAMED}\n`);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toBeUndefined();
+    expect((await gitignore()).split(NAMED).length).toBe(2);
+  });
+
+  it.serial("adds no line where DR's own rule hides the file, as it usually does", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    for (const before of ["", ".dr/analyzers/\n", "/.dr/analyzers/cbm/*.json\nnode_modules/\n"]) {
+      await write(".gitignore", before);
+      const result = await ensureDotDrIgnored(dir);
+      expect(result.added).toBe(true);
+      expect(result.keyLines).toBeUndefined();
+      expect(await gitignore()).not.toContain("tier1");
+      expect(hidden()).toBe(true);
+    }
+  });
+
+  it.serial("adds no line for a file that holds no key", async () => {
+    gitInit(dir);
+    await write(FILE, keyless);
+    await write(".gitignore", `/.dr/\n!*/\n/.dr/analyzers/cbm/*.json\n`);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toBeUndefined();
+    expect(await gitignore()).not.toContain("tier1");
+  });
+
+  it.serial("names a file it can't parse, which may hold a key", async () => {
+    gitInit(dir);
+    await write(FILE, `{"credentials": {"apiToken": "${KEY}"`);
+    await write(".gitignore", `/.dr/\n!*/\n/.dr/analyzers/\n`);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual([NAMED]);
+    expect(JSON.stringify(result)).not.toContain(KEY);
+  });
+
+  it.serial("names a keyed file git could already add", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    // DR's block takes the place of /.dr/, above the line that defeats it
+    await write(".gitignore", "/.dr/\n!*/\n");
+    expect(hidden()).toBe(false);
+    expect((await ensureDotDrIgnored(dir)).keyLines).toEqual([NAMED]);
+    expect(hidden()).toBe(true);
+  });
+
+  /** A repository that tracks another analyzer file, with `.dr/analyzers/` ignored */
+  async function tracking(tier1: string) {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json", "{}");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write(FILE, tier1);
+    await write(".gitignore", "/.dr/analyzers/\n");
+  }
+
+  it.serial("keep-tracked says it names a keyed file that its own re-include line would show", async () => {
+    await tracking(keyed);
+    const asked = await ensureDotDrIgnored(dir);
+    const option = asked.decision!.options.find((o) => o.choice === "keep-tracked")!;
+    expect(option.writes).toContain(NAMED);
+    expect(dotDrDecisionLines(asked.decision!).join("\n")).toContain(`${NAMED} goes last in .gitignore`);
+    expect(asked.decision!.options.find((o) => o.choice === "untrack")!.writes).not.toContain(NAMED);
+
+    const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    expect(result.keyLines).toEqual([NAMED]);
+    expect(result.unignored ?? []).not.toContain(FILE);
+    expect(hidden()).toBe(true);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("keep-tracked leaves a file with no key to be shared", async () => {
+    await tracking(keyless);
+    const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    expect(result.keyLines).toBeUndefined();
+    expect(result.unignored).toContain(FILE);
+    expect(hidden()).toBe(false);
+  });
+
+  it.serial("outside git, names a keyed file only where a ! line could undo DR's rule", async () => {
+    await write(FILE, keyed);
+    await write(".gitignore", ".dr/analyzers/\n");
+    expect((await ensureDotDrIgnored(dir)).keyLines).toBeUndefined();
+
+    await write(".gitignore", "!*/\n.dr/analyzers/\n");
+    expect((await ensureDotDrIgnored(dir)).keyLines).toEqual([NAMED]);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+    gitInit(dir);
+    expect(hidden()).toBe(true);
+  });
+});

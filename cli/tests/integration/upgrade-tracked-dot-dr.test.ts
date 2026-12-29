@@ -136,6 +136,32 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     expect(validate.exitCode).toBe(0);
   });
 
+  it("project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)", async () => {
+    const key = "made-up-key-never-shown";
+    const named = "/.dr/analyzers/cbm/tier1.json*";
+    await mkdir(join(tempDir.path, ".dr/analyzers/cbm"), { recursive: true });
+    await writeFile(join(tempDir.path, ".dr/analyzers/cbm/tier1.json"), JSON.stringify({ credentials: { apiToken: key } }));
+    const hiddenBy = "/.dr/\n!*/\n/.dr/analyzers/\n";
+
+    /** A migration preview and apply, then the same on the model they leave current */
+    for (const state of ["migration", "up-to-date"]) {
+      await writeFile(join(tempDir.path, ".gitignore"), hiddenBy);
+      const asked = await upgrade({});
+      const preview = await upgrade({ gitignore: "untrack" });
+      const plan = state === "migration" ? preview.outsideModel.gitignore : preview.gitignore;
+      expect(plan.add ?? plan.missing).toContain(named);
+      expect(plan.why).toContain(`${named} goes last in .gitignore`);
+      expect(await readFile(join(tempDir.path, ".gitignore"), "utf-8")).toBe(hiddenBy);
+
+      const applied = await upgrade({ apply: true, gitignore: "untrack" });
+      expect(applied.gitignore.added).toContain(named);
+      expect(applied.gitignore.notes.join(" ")).toContain(`${named} goes last in .gitignore`);
+      expect(git("status", "--porcelain", "--untracked-files=all", "--", ".dr/analyzers")).toBe("");
+      expect(JSON.stringify([asked, preview, applied])).not.toContain(key);
+      git("reset", "-q", "--", ".dr");
+    }
+  });
+
   it("adds nothing under .dr/ for the changesets the upgrade stages", async () => {
     const api = join(tempDir.path, "documentation-robotics/model/07_api");
     await mkdir(api, { recursive: true });

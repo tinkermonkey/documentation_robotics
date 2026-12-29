@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Edits keep what they don't change.
 
+### Fixed
+
+- **An upgrade no longer leaves a keyed `tier1.json` where git would add it (#2782):** `dr init`, `dr upgrade`, `project_upgrade` and `dr analyzer tier1 enable` replace the `.dr` lines of `.gitignore` with `/.dr/`, and a line such as `/.dr/analyzers/` or `/.dr/analyzers/cbm/*.json` may have been all that hid a `tier1.json` holding an API key, where a `!*/` line defeats `/.dr/`. Where the file they write would not hide it, it now ends with `/.dr/analyzers/<analyzer>/tier1.json*` (a folder above it, where a `.gitignore` inside `.dr/` outranks a line naming the file; where only `/.dr/` can, keep-tracked says what that costs), and the preview says so and why. A `.gitignore` whose `/.dr/` already does the job gets no new line, and a `tier1.json` that holds no key is not newly hidden.
+
 ### Added
 
 - **Test cases without a sketch are named at PR time (#2419):** a range could add a test file and nothing said the model had no sketch for it. `changeset_verify` lists `testsWithoutSketch`: by file, the cases in the test files the range changed that no test case sketch names in the plan, the as-built record or the model, new ones apart from older. Landing the plan, and its preview, warn about files with new cases and are never refused for them. A kept rule sets a file's tests aside (`as: none`, with `files` and `label: TestCase`). JavaScript and TypeScript tests are read; Python, Go, Java, Kotlin, C#, Ruby, Groovy and Scala test files are named, for you to read.

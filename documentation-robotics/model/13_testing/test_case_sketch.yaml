@@ -6359,6 +6359,294 @@ testing.testcasesketch.a-repeat-update-staged-outside-mutation-handler-is-one-st
     created_at: 2026-12-15T13:08:01.984Z
     updated_at: 2026-12-15T13:08:01.984Z
     version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-for-a-file-that-holds-no-key:
+  id: 4dce7c73-a5e1-4399-9311-39068e49e4bb
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-for-a-file-that-holds-no-key
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-where-drs-own-rule-hides-the-3becf60f:
+  id: 5883bc56-530e-43a5-9e1f-0bbd9dc839f4
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-where-drs-own-rule-hides-the-3becf60f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-gives-the-same-gitignore-twice-for-two-0b732633:
+  id: e094fa2a-c35b-4f01-b9ea-e1b0dcf1287d
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-gives-the-same-gitignore-twice-for-two-0b732633
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > gives the same .gitignore twice for two analyzers' files, one needing its folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > gives the same .gitignore twice for two analyzers' files, one needing its folder
+  metadata:
+    created_at: 2026-12-29T05:32:52.046Z
+    updated_at: 2026-12-29T05:32:52.046Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-leaves-a-file-with-no-key-to-be-63ada6f7:
+  id: ba346248-afc7-4abf-b620-2160e34331b2
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-leaves-a-file-with-no-key-to-be-63ada6f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7:
+  id: d8137d15-1c4e-4249-911d-ea33ee15141e
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-file-it-cant-parse-which-may-hold-a-966f5c70:
+  id: ace0db32-71d5-46ab-aa1c-8c6b37dd00f1
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-file-it-cant-parse-which-may-hold-a-966f5c70
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folder-further-up-where-a-gitignore-94abd570:
+  id: 96feea7d-cf92-4203-9cf8-6a462b5ddcf8
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folder-further-up-where-a-gitignore-94abd570
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names a folder further up where a .gitignore above the analyzer's outranks its lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names a folder further up where a .gitignore above the analyzer's outranks its lines
+  metadata:
+    created_at: 2026-12-29T05:32:52.046Z
+    updated_at: 2026-12-29T05:32:52.046Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folders-glob-characters-as-themselves:
+  id: d4384f59-537e-41b2-ac36-77d41e3f0aca
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folders-glob-characters-as-themselves
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names a folder's glob characters as themselves
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names a folder's glob characters as themselves
+  metadata:
+    created_at: 2026-12-29T05:32:52.046Z
+    updated_at: 2026-12-29T05:32:52.046Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-keyed-file-git-could-already-add:
+  id: 16d39f92-f236-4e6a-af02-40acd4ad643d
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-keyed-file-git-could-already-add
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040:
+  id: 8f6fa71d-1b8f-4227-872e-789961358dd9
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over
+  metadata:
+    created_at: 2026-12-29T04:44:19.011Z
+    updated_at: 2026-12-29T04:44:19.011Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-folder-where-a-gitignore-inside-it-de4dd7b8:
+  id: 8aec5424-c8da-4027-b317-ffad66b45046
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-folder-where-a-gitignore-inside-it-de4dd7b8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > names the folder where a .gitignore inside it outranks a line naming the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > names the folder where a .gitignore inside it outranks a line naming the file
+  metadata:
+    created_at: 2026-12-29T05:32:52.047Z
+    updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-a-keyed-file-only-where-a-d8dd537c:
+  id: fbaf67aa-c9d8-4a2d-be21-a226f90e2799
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-a-keyed-file-only-where-a-d8dd537c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule
+  metadata:
+    created_at: 2026-12-29T04:44:19.012Z
+    updated_at: 2026-12-29T04:44:19.012Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-of-the-e1496ba9:
+  id: ee753468-3010-41cc-bcc4-93102395a1a4
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-of-the-e1496ba9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder of the outermost .gitignore under .dr/
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder of the outermost .gitignore under .dr/
+  metadata:
+    created_at: 2026-12-29T05:32:52.047Z
+    updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-that-has-a-233e034d:
+  id: 1a361e20-7d16-4a0c-a5ac-c4184a97162f
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-that-has-a-233e034d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder that has a .gitignore of its own
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder that has a .gitignore of its own
+  metadata:
+    created_at: 2026-12-29T05:32:52.047Z
+    updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-writes-no-line-that-is-already-ec751761:
+  id: 7393a0dc-f364-4cc9-bd56-0e0a0618df73
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-writes-no-line-that-is-already-ec751761
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > outside git, writes no line that is already there after the last ! line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > outside git, writes no line that is already there after the last ! line
+  metadata:
+    created_at: 2026-12-29T05:32:52.047Z
+    updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
+testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c:
+  id: 16430f36-94a1-42da-b033-68bdde3db4ab
+  path: testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a replaced line and a tier1.json that holds a key (#2782) > says what keep-tracked loses where only /.dr/ can hide the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a replaced line and a tier1.json that holds a key (#2782) > says what keep-tracked loses where only /.dr/ can hide the file
+  metadata:
+    created_at: 2026-12-29T05:32:52.047Z
+    updated_at: 2026-12-29T05:32:52.047Z
+    version: 1
 testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder:
   id: bfe14a47-aec5-45e0-ae7d-d92d87d88e04
   path: testing.testcasesketch.a-root-path-that-is-not-a-folder-2312-is-in-no-registered-checkout-even-under-ones-folder
@@ -41045,6 +41333,24 @@ testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once
     created_at: 2026-12-29T04:07:31.155Z
     updated_at: 2026-12-29T04:07:31.155Z
     version: 1
+testing.testcasesketch.dr-analyzer-tier1-init-names-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-2782:
+  id: 70f132dd-1c3b-4509-8ae9-8fe7bd04e6c9
+  path: testing.testcasesketch.dr-analyzer-tier1-init-names-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-2782
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)
+  metadata:
+    created_at: 2026-12-29T04:44:19.010Z
+    updated_at: 2026-12-29T04:44:19.010Z
+    version: 1
 testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202:
   id: 862ba246-3a33-4fe4-9760-ea07acc9bd8e
   path: testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202
@@ -41134,6 +41440,24 @@ testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read
   metadata:
     created_at: 2026-12-29T03:20:57.547Z
     updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-upgrade-and-enable-name-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-af6b98b9:
+  id: ed43002c-6b06-4a44-acb8-7538ed682d5b
+  path: testing.testcasesketch.dr-analyzer-tier1-upgrade-and-enable-name-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-af6b98b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)
+  metadata:
+    created_at: 2026-12-29T04:44:19.010Z
+    updated_at: 2026-12-29T04:44:19.010Z
     version: 1
 testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f:
   id: d15f8132-2a1f-4685-ac70-6ce6af92f42d
@@ -45378,6 +45702,24 @@ testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-names-what-git-will-s
   metadata:
     created_at: 2026-12-28T20:35:30.538Z
     updated_at: 2026-12-28T20:35:30.538Z
+    version: 1
+testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-project-upgrade-says-which-line-keeps-a-keyed-tier1-json-hidden-731b4854:
+  id: 5974e2aa-ef8d-4ba0-9ad5-0f9185fc3135
+  path: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-project-upgrade-says-which-line-keeps-a-keyed-tier1-json-hidden-731b4854
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/upgrade-tracked-dot-dr.test.ts
+        symbol: dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)
+  metadata:
+    created_at: 2026-12-29T04:44:19.010Z
+    updated_at: 2026-12-29T04:44:19.010Z
     version: 1
 testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-says-dot-dr-has-no-effect-with-relayout-only:
   id: eeb907f9-6a9e-421d-866d-a68d698190fe
@@ -71837,6 +72179,24 @@ testing.testcasesketch.project-init-over-mcp-refuses-a-folder-that-already-has-a
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-init-over-mcp-says-which-line-keeps-a-keyed-tier1-json-hidden-where-the-line-that-hid-it-is-18f7ce78:
+  id: d9635a91-1000-48c6-845f-efd54567b535
+  path: testing.testcasesketch.project-init-over-mcp-says-which-line-keeps-a-keyed-tier1-json-hidden-where-the-line-that-hid-it-is-18f7ce78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_init over MCP > says which line keeps a keyed tier1.json hidden where the line that hid it is replaced (#2782)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/mcp-project-tools.test.ts
+        symbol: project_init over MCP > says which line keeps a keyed tier1.json hidden where the line that hid it is replaced (#2782)
+  metadata:
+    created_at: 2026-12-29T05:32:52.046Z
+    updated_at: 2026-12-29T05:32:52.046Z
     version: 1
 testing.testcasesketch.project-init-rejects-a-relative-root-path-and-a-folder-that-doesnt-exist:
   id: b281a051-6bed-42d2-82f9-589ab595c437

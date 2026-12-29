@@ -61,7 +61,7 @@ import {
   type ProbeResult,
 } from "../analyzers/classifier/index.js";
 import { readSession } from "../analyzers/session-state.js";
-import { dotDrIgnoreWarnings, ensureDotDrIgnored } from "../core/dot-dr-ignore.js";
+import { dotDrIgnoreWarnings, ensureDotDrIgnored, keyLinesReason } from "../core/dot-dr-ignore.js";
 import { Model } from "../core/model.js";
 import { CLIError, ErrorCategory, getErrorMessage, ModelNotFoundError } from "../utils/errors.js";
 import { findProjectRoot } from "../utils/project-paths.js";
@@ -267,6 +267,7 @@ Examples:
           console.log(ansis.yellow(`  ${OPENROUTER_ALPHA_NOTICE} If it does, Tier 1 stops with a clear reason and extraction goes on with Tier 0.`));
         }
         if (ignore?.added) console.log(`  Added /.dr/ to ${ignore.path}: commit it with your code.`);
+        if (ignore?.keyLines) console.log(`  ${keyLinesReason(ignore.keyLines)}`);
         for (const w of ignore ? dotDrIgnoreWarnings(ignore) : []) console.log(ansis.yellow(`  ${w}`));
 
         const env = process.env;
