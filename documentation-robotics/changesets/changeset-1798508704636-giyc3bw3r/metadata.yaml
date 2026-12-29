@@ -1,0 +1,22 @@
+id: changeset-1798508704636-giyc3bw3r
+name: renamed-dependency-element-lands-one-id
+description: |-
+  A rename in a changeset lands what it should in two cases: an element a changeset it depends on stages (#2750), and an element that takes the id of one the changeset deleted (#2771).
+
+  **In scope:**
+  - `application.applicationfunction.rename-element-id`: the read of the model with the dependencies landed came with #2732's work and is recorded here. New: another element taking a deleted id keeps its own values over what the base changed before the rename, where a rename undone keeps the base's.
+  - `data-model.objectschema.rename-outcome`: the fields that take the base's value, which `model_update` names in a warning.
+  - `testing.testcoveragetarget.renaming-a-dependencys-element` and `testing.testcoveragetarget.taking-a-deleted-elements-id`, with the test cases they compose.
+
+  **Not in scope:** a base edit made after the element took the id (#2775).
+
+  **Done when:** renaming a dependency's element lands one id with its links, landed together or one at a time, and undoing it leaves nothing staged; an element that takes a deleted id lands its own values; and a rename that leaves a field at the base's value names it.
+created: 2026-12-29T01:45:04.724Z
+modified: 2026-12-29T03:42:08.046Z
+status: committed
+baseSnapshot: v2:sha256:2509ee3de8e0d319fd0bbce26059df971f5b0075a303d0d1d2aa94f8f87a5da8
+origin:
+  kind: plan
+purpose: plan
+dependsOn:
+  - changeset-1798499677042-77h6e9ysq
