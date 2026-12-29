@@ -1,0 +1,14 @@
+id: changeset-1798546163373-hegadp8hd
+name: extract-1738452..f765122
+description: As-built record of the fix that keeps changeset_verify on a limited record from saying anything of unread code.
+created: 2026-12-29T12:09:23.449Z
+modified: 2026-12-29T13:10:38.609Z
+status: recorded
+baseSnapshot: v2:sha256:fce1a16191217cb54e293ba929be43516fed533f3ae07ac822113926fe440523
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798546130458-zbt8owfw2
+scope:
+  since: origin/main
+  codeCommit: 4f610c224081bdbc983530bd65e21475ff5359f9
