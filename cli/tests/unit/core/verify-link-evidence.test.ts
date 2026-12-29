@@ -79,7 +79,19 @@ const builtOf = (elements: Sourced[], relationships: BuiltRelationship[] = []): 
   notes: [],
 });
 
-async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder, base: BuiltRelationship[] = [], symbolLines?: SymbolLinesFinder) {
+/** A code graph that has every symbol of the build, and no calls between them. */
+const NO_CALLS: CallPathFinder = async (pairs) => pairs.map(() => null);
+const hasAllOf =
+  (built: BuiltSide): SymbolLinesFinder =>
+  async (files) =>
+    new Map(
+      files.map((file) => [
+        file,
+        built.elements.flatMap((e) => e.sourceReference?.locations ?? []).flatMap((l) => (l.file === file && l.symbol ? [{ qualifiedName: l.symbol, name: l.symbol.split(".").pop()!, start: 1, end: 1 }] : [])),
+      ])
+    );
+
+async function run(root: string, changes: Change[], built: BuiltSide, find: CallPathFinder = NO_CALLS, base: BuiltRelationship[] = [], symbolLines: SymbolLinesFinder = hasAllOf(built)) {
   const plan = planFromChangeset(changeset(changes));
   const report = verifyChangeset(plan, built);
   await applyLinkEvidence(report, plan, built, root, { callPaths: find, symbolLines, baseRelationships: async () => base });
@@ -700,6 +712,92 @@ describe("a planned link the build doesn't show, and what the code says of it (#
     const lines = compactVerifyReport(report as never).unverifiable;
     expect(lines[0]).toContain(`${at("alone")[0]} --specializes--> ${at("codeOf")[0]}`);
     expect(lines[1]).toContain(`${at("through")[0]} --depends-on--> ${at("codeOf")[0]}`);
+  });
+});
+
+describe("what keeps a link from being read as missing (#2803)", () => {
+  const TSCONFIG = JSON.stringify({ compilerOptions: { strict: true, module: "ESNext", moduleResolution: "Bundler", target: "ESNext", allowJs: true, experimentalDecorators: true } });
+  /** One link from `run` to the target, read from these files. */
+  const read = async (files: Record<string, string>, target: Sourced, options: { predicate?: string; run?: Sourced; find?: CallPathFinder; lines?: SymbolLinesFinder } = {}) => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...files });
+    const user = options.run ?? ["application.applicationfunction.run", Object.keys(files)[0], "run"];
+    const link = rel("relationship-add", user[0], options.predicate ?? "accesses", target[0]);
+    const report = await run(root, [element("add", user), element("add", target), link], builtOf([user, target]), options.find, [], options.lines);
+    return { missing: report.relationships.missing.map((m) => m.reason), listed: report.relationships.unverifiable.filter((u) => u.notFoundInBuild).map((u) => u.reason) };
+  };
+  const SAVE: Sourced = ["application.applicationfunction.save", "src/s.ts", "save"];
+  const USER: Sourced = ["data-model.objectschema.user", "src/s.ts", "User"];
+  const S = "export function save() { return 1; }\nexport interface User { name: string }\nexport class Account { name = ''; }\n";
+  const ACCOUNT: Sourced = ["data-model.objectschema.account", "src/s.ts", "Account"];
+
+  const cases: Array<[what: string, files: Record<string, string>, target: Sourced, why: string]> = [
+    ["an untyped parameter", { "src/a.js": "export function run(user) { return user.name; }" }, ACCOUNT, "takes user with no type"],
+    ["an overload's signature", { "src/a.ts": 'import type { User } from "./s.js";\nexport function run(u: User): string;\nexport function run(u: any): string { return String(u); }' }, USER, "run names User"],
+    ["a type query through a namespace", { "src/a.ts": 'import * as ns from "./s.js";\nexport function run(f: typeof ns.save) { return f; }' }, SAVE, "only as a type"],
+    ["a private method", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { run() { return this.#h(); }\n #h() { return save(); } }' }, SAVE, "through #h"],
+    ["a destructured module value", { "src/a.ts": 'import * as store from "./s.js";\nconst { save: keep } = store;\nexport function run() { return keep(); }' }, SAVE, "through keep"],
+    ["a variable assigned later", { "src/a.ts": 'import { save } from "./s.js";\nlet keep: () => number;\nkeep = save;\nexport function run() { return keep(); }' }, SAVE, "through keep"],
+    ["a table in another file", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: "a") { return table[k](); }', "src/h.ts": 'import { save } from "./s.js";\nexport const table = { a: save };' }, SAVE, "through table"],
+    ["a base class in another file", { "src/a.ts": 'import { Base } from "./h.js";\nexport class run extends Base {}', "src/h.ts": 'import { save } from "./s.js";\nexport class Base { go() { return save(); } }' }, SAVE, "through Base"],
+    ["a module loaded by its path", { "src/a.ts": 'export function run() { return new Worker(new URL("./s.ts", import.meta.url)); }' }, SAVE, "loads src/s.ts"],
+    ["an import that doesn't resolve", { "src/a.ts": 'import keep from "@/gone/x";\nexport function run() { return keep(); }' }, SAVE, "doesn't resolve"],
+    [
+      "a package of the project read as its build",
+      {
+        "packages/app/a.ts": 'import { load } from "@acme/s";\nexport function run() { return load().name; }',
+        "packages/app/package.json": '{ "name": "@acme/app" }',
+        "node_modules/@acme/s/package.json": '{ "name": "@acme/s", "types": "index.d.ts" }',
+        "node_modules/@acme/s/index.d.ts": "export interface User { name: string }\nexport declare function load(): User;",
+        "src/package.json": '{ "name": "@acme/s" }',
+      },
+      USER,
+      "doesn't lead to its source",
+    ],
+    [
+      "a type read from a value",
+      { "src/a.ts": 'import { load } from "./t.js";\nexport function run() { return load().port; }', "src/t.ts": "export function load() { return { port: 1 }; }\nexport type Settings = ReturnType<typeof load>;" },
+      ["data-model.objectschema.settings", "src/t.ts", "Settings"],
+      "written in terms of",
+    ],
+    ["a pattern that takes the shape apart", { "src/a.ts": 'import { ctx } from "./c.js";\nexport function run() { const { user: { name } } = ctx(); return name; }', "src/c.ts": 'import type { User } from "./s.js";\nexport function ctx(): { user: User } { return { user: { name: "" } }; }' }, USER, "holds User without naming it"],
+    ["an interface the class implements", { "src/a.ts": 'import type { Keeper } from "./k.js";\nexport function run(k: Keeper) { return k.keep(); }', "src/k.ts": "export interface Keeper { keep(): void }\nexport class FileKeeper implements Keeper { keep() {} }" }, ["application.applicationcomponent.file-keeper", "src/k.ts", "FileKeeper"], "Keeper"],
+  ];
+  for (const [what, files, target, why] of cases) {
+    it(`lists a use through ${what}`, async () => {
+      const owner = /class run/.test(Object.values(files)[0]) ? "run" : /class Store/.test(Object.values(files)[0]) ? "Store.run" : "run";
+      const { missing, listed } = await read({ "src/s.ts": S, ...files }, target, { run: ["application.applicationfunction.run", Object.keys(files)[0], owner] });
+      expect(missing).toEqual([]);
+      expect(listed[0]).toContain(why);
+    });
+  }
+
+  const APART = { "src/a.ts": 'import { other } from "./b.js";\nexport function run() { return other(); }', "src/b.ts": "export function other() { return 2; }", "src/s.ts": S };
+  it("reads it as missing when the code graph has both ends and no calls lead there", async () => {
+    expect((await read(APART, SAVE)).missing[0]).toContain("run (src/a.ts) was read, and doesn't use save");
+  });
+
+  it("lists it when the calls were not followed: no index answered, or it lacks an end", async () => {
+    const unasked = await read(APART, SAVE, { find: async () => Promise.reject(new Error("no index")) });
+    expect([unasked.missing, unasked.listed[0].includes("no code index answered")]).toEqual([[], true]);
+    const empty = await read(APART, SAVE, { lines: async (files) => new Map(files.map((f) => [f, []])) });
+    expect([empty.missing, empty.listed[0].includes("the code index doesn't have run of src/a.ts")]).toEqual([[], true]);
+  });
+
+  it("follows the calls from the end the predicate says would make them", async () => {
+    const back: CallPathFinder = async (pairs) => pairs.map((p) => (p.from.symbol === "save" ? ["src/s.ts#save", "src/b.ts#other", "src/a.ts#run"] : null));
+    const { missing, listed } = await read(APART, SAVE, { predicate: "serves", find: back });
+    expect(missing).toEqual([]);
+    expect(listed[0]).toContain("calls lead there: src/s.ts#save -> src/b.ts#other -> src/a.ts#run");
+  });
+
+  it("reads the code the plan names beside what the build matched", async () => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.ts": 'import { save } from "./s.js";\nexport function more() { return save(); }' });
+    const RUN: Sourced = ["application.applicationfunction.run", "src/a.ts", "run"];
+    const planned = element("add", RUN);
+    (planned.after as any).source_reference.locations.push({ file: "src/c.ts", symbol: "more" }, { file: "src/gone.ts", symbol: "gone" });
+    const report = await run(root, [planned, element("add", SAVE), rel("relationship-add", RUN[0], "accesses", SAVE[0])], builtOf([RUN, SAVE]));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("more names save (src/c.ts:2");
   });
 });
 

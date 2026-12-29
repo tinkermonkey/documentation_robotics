@@ -1586,8 +1586,9 @@ writes itself proves little: a copy of the plan matches by definition.
 - **A link is missing only on evidence that the code lacks it** (#2803). Extraction doesn't derive every link
   the code has, so a link the build doesn't show is no sign that the build left it out. It is `missing` when:
   - an end of the link is not in the build; or
-  - the code that would show it was read and doesn't use the other end, directly or through the functions of
-    its file that it names; the calls between the two ends were followed too, and none lead there. Which end's
+  - the code that would show it was read and doesn't use the other end, directly or through what it names in
+    its file or a value of another; and the code index has both ends, and no path of up to five calls leads there.
+    Code whose types or imports don't resolve far enough to tell is not such evidence. Which end's
     code would show it follows from the predicate: the source's for `accesses`, `depends-on`, `uses`,
     `references`, `composes` and `aggregates`, the target's for `serves` (it runs from the called end), either's
     for `realizes` and `associated-with`. The reason names the code that was read.

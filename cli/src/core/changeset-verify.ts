@@ -3347,6 +3347,11 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
     fileOf: (id: string) => codeFileOf(asBuilt(id)) ?? codeFileOf(plannedById.get(id)),
     /** All of an end's code, where `symbolOf` gives the first of it. */
     codeOf: (id: string) => codeOfElement(asBuilt(id)) ?? codeOfElement(plannedById.get(id)),
+    /** Code the plan says is an end's too, which its as-built match doesn't name. */
+    alsoPlanned: (id: string): CodeRef[] => {
+      const has = new Set(codeOfElement(asBuilt(id))?.refs.map((r) => `${r.file}#${r.symbol}`));
+      return has.size ? (codeOfElement(plannedById.get(id))?.refs ?? []).filter((r) => !has.has(`${r.file}#${r.symbol}`)) : [];
+    },
     builtId: (id: string) => matchedTo.get(id) ?? id,
     typeOf: (id: string) => (asBuilt(id) ?? plannedById.get(id))?.type,
   };
@@ -3482,7 +3487,7 @@ const MEMBER_TYPE_PREDICATES = new Set(["accesses", "aggregates", "associated-wi
 type EndCode = { refs: CodeRef[]; whole: boolean };
 
 /** What the code shows of a planned link the build doesn't: whether it is absent from the code, and why, in words. */
-function readLink(reader: LinkReader, predicate: string, from: EndCode, to: EndCode, callsFollowed: boolean): { absent: boolean; why: string } {
+function readLink(reader: LinkReader, predicate: string, from: EndCode, to: EndCode): { absent: boolean; why: string } {
   const known = SHOWN_BY[predicate];
   const seen: Record<"unnamed" | "named" | "unsure" | "unread", string[]> = { unnamed: [], named: [], unsure: [], unread: [] };
   const without: string[] = [];
@@ -3516,15 +3521,45 @@ function readLink(reader: LinkReader, predicate: string, from: EndCode, to: EndC
   if (seen.unread.length) return { absent: false, why: `${seen.unread[0]}, so nothing shows whether the code has this link` };
   const names = [...new Set((known[0] === "source" ? to : from).refs.map((r) => r.symbol))].join(", ");
   const read = known.length > 1 ? `${without.join(" and ")} were read, and neither uses the other` : `${without.join(" and ")} ${without.length > 1 ? "were" : "was"} read, and ${without.length > 1 ? "none uses" : "doesn't use"} ${names}`;
-  if (!callsFollowed) return { absent: false, why: `${read}, but the calls between them were not followed (no code index answered), so it may go through other code` };
   return { absent: true, why: read };
+}
+
+/**
+ * What keeps each of these links, whose own code doesn't use the other end, from being read as absent: calls that lead
+ * there through other code, or calls that could not be followed. A link with neither is not in the answer.
+ */
+async function usesThroughCalls<T>(
+  links: Array<{ of: T; predicate: string; from: EndCode; to: EndCode }>,
+  graph: { find?: (pairs: Parameters<CallPathFinder>[0]) => Promise<Array<string[] | null> | null>; placed: (symbols: CodeRef[]) => Promise<ReadonlySet<string> | null> }
+): Promise<Map<T, string>> {
+  const out = new Map<T, string>();
+  if (links.length === 0) return out;
+  const unfollowed = "the calls between them were not followed";
+  // Every pair the predicate says would show the link, whichever way it runs: `serves` is a call from the target.
+  const pairs = links.flatMap(({ of, predicate, from, to }) =>
+    SHOWN_BY[predicate].flatMap((end) => {
+      const [users, used] = end === "source" ? [from, to] : [to, from];
+      return users.refs.flatMap((user) => used.refs.map((target) => ({ of, from: user, to: target })));
+    })
+  );
+  const has = graph.find ? await graph.placed(pairs.flatMap((p) => [p.from, p.to])) : null;
+  const paths = has && (await graph.find!(pairs.map((p) => ({ from: p.from, to: p.to }))));
+  for (const [i, { of, from, to }] of pairs.entries()) {
+    const path = paths?.[i];
+    const lacks = has && [from, to].find((s) => !has.has(`${s.file}#${s.symbol}`));
+    if (path && path.length > 1) out.set(of, `calls lead there: ${path.join(" -> ")}`);
+    else if (out.has(of)) continue;
+    else if (!paths) out.set(of, `${unfollowed} (no code index answered), so it may go through other code`);
+    else if (lacks) out.set(of, `${unfollowed} (the code index doesn't have ${lacks.symbol} of ${lacks.file}, or has it as it was before an edit), so it may go through other code`);
+  }
+  return out;
 }
 
 /**
  * Reads the code behind the planned links the build doesn't show, so that a link counts as missing only on evidence that the
  * code lacks it (#2707, #2713, #2729, #2734, #2803):
  * - a link not found in the build whose ends are both built becomes `missing` when the code that would show it was read whole
- *   and doesn't use the other end. Every other one stays listed to check, with what was read: the line that names the
+ *   and doesn't use the other end, and no calls lead there. Every other one stays listed to check, with what was read: the line that names the
  *   other end, holds it unnamed, names it in a closure or as a member type, or why the code could not be read;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text and the code graph
  *   show, with the files (tests-link-evidence.ts). A link a sketch rename
@@ -3539,8 +3574,6 @@ export async function applyLinkEvidence(
   root: string,
   options: {
     callPaths?: CallPathFinder;
-    /** False when the calls between the ends were not followed: code that doesn't use the other end itself may reach it through other code. */
-    callsFollowed?: boolean;
     symbolLines?: SymbolLinesFinder;
     baseRelationships?: () => Promise<BuiltRelationship[]>;
   } = {}
@@ -3560,12 +3593,12 @@ export async function applyLinkEvidence(
   let base: Promise<BuiltRelationship[]> | undefined;
   const baseRelationships = () =>
     (base ??= attempt("The base model was not read for the links a rename carried over", async () => (await options.baseRelationships?.()) ?? [], []));
-  const { symbolOf, codeOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
+  const { symbolOf, codeOf, alsoPlanned, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
   // One with an end that names no symbol keeps its first reason: there is no code to read for it.
-  const readable = report.relationships.unverifiable.flatMap((entry) => {
+  const named = report.relationships.unverifiable.flatMap((entry) => {
     const from = entry.notFoundInBuild && codeOf(entry.planned.source);
     const to = from && codeOf(entry.planned.target);
-    return from && to ? [{ entry, from, to }] : [];
+    return from && to ? [{ entry, from, to, also: { from: alsoPlanned(entry.planned.source), to: alsoPlanned(entry.planned.target) } }] : [];
   });
   const tests = (report.relationships.testsToCheck ?? []).map((entry) => {
     // Only a test case sketch names a case to read.
@@ -3576,14 +3609,27 @@ export async function applyLinkEvidence(
     if (files.length) entry.files = files;
     return { entry, test, target };
   });
-  if (readable.length === 0 && tests.length === 0) return;
-  const reader = createLinkReader(root, [...readable.flatMap((a) => [...a.from.refs, ...a.to.refs].map((r) => r.file)), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
+  if (named.length === 0 && tests.length === 0) return;
+  const reader = createLinkReader(root, [...named.flatMap((a) => [...a.from.refs, ...a.to.refs, ...a.also.from, ...a.also.to].map((r) => r.file)), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
 
   // Applied together at the end, so a failure on the way leaves every link in one list.
   const read = new Map<UnverifiableRelationship, MissingRelationship | UnverifiableRelationship>();
   const matches: VerifyReport["relationships"]["matched"] = [];
-  for (const { entry, from, to } of readable) {
-    const { absent, why } = readLink(reader, entry.planned.predicate, from, to, options.callsFollowed !== false);
+  const placed = (symbols: CodeRef[]) => attempt("The code graph was not asked which symbols it has", () => placedSymbols(options.symbolLines, symbols), null);
+  // A place the plan names and the code no longer has is where the symbol was: only one that is there is read too.
+  const withPlanned = (end: EndCode, also: CodeRef[]): EndCode => ({ ...end, refs: [...end.refs, ...also.filter((r) => reader.reads(r))] });
+  const readings = named.map(({ entry, also, ...ends }) => {
+    const [from, to] = [withPlanned(ends.from, also.from), withPlanned(ends.to, also.to)];
+    return { entry, from, to, ...readLink(reader, entry.planned.predicate, from, to) };
+  });
+  const through = await usesThroughCalls(readings.filter((r) => r.absent).map((r) => ({ of: r.entry, predicate: r.entry.planned.predicate, from: r.from, to: r.to })), {
+    ...(find ? { find: (pairs) => attempt<Array<string[] | null> | null>("The code graph was not asked for the calls between the ends of links", () => find(pairs), null) } : {}),
+    placed,
+  });
+  for (const { entry, from, to, ...reading } of readings) {
+    const calls = through.get(entry);
+    const absent = reading.absent && !calls;
+    const why = calls ? `${reading.why}, but ${calls}` : reading.why;
     const files = [...new Set([...from.refs, ...to.refs].map((r) => r.file))];
     const reason = absent ? `${NOT_FOUND_IN_BUILD}, and ${why}` : `${why}: read ${files.join(" and ")} to confirm it`;
     const { planned, candidates } = entry;
@@ -3598,7 +3644,6 @@ export async function applyLinkEvidence(
       (r) => r.op === "delete" && r.predicate === "tests" && r.target === link.target && deletedSketches.has(r.source) && symbolOf(r.source)?.file === file
     )?.source;
   const carried = new Set<MissingRelationship>();
-  const placed = (symbols: CodeRef[]) => attempt("The code graph was not asked which symbols it has", () => placedSymbols(options.symbolLines, symbols), null);
   const evidence = await readTestsLinks(
     tests.map(({ entry, test, target }) => ({ test, target, targetId: entry.planned.target })),
     reader,
@@ -3978,8 +4023,8 @@ export async function verifyChangesetInModel(
       await applyCallPaths(report, plan, built, options.callPaths);
     } catch (error) {
       graphAnswers = false;
-      // Evidence is optional: without the code graph a missing link stays missing, and the report says why.
-      notes.push(`Call paths between the ends of missing links were not looked for: ${error instanceof Error ? error.message : String(error)}`);
+      // Evidence is optional: without the code graph the links stay as they are listed, and the report says why.
+      notes.push(`Call paths between the ends of links the build doesn't show were not looked for: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
   if (descriptionOnly && observability && report.summary.elements.unverifiable === report.summary.elements.planned) {
@@ -4207,7 +4252,6 @@ export async function verifyChangesetInModel(
   try {
     await applyLinkEvidence(report, plan, built, model.codebaseRoot, {
       callPaths: options.callPaths,
-      callsFollowed: graphAnswers,
       symbolLines: options.symbolLines,
       baseRelationships: async () => (await builtFromBase(model)).relationships,
     });

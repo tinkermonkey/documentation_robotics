@@ -157,7 +157,7 @@ describe("dr changeset verify and changeset_verify on one plan (#2735)", () => {
     const cli = JSON.parse(await command({ json: true }));
     for (const report of [tool, cli]) {
       expect(report.relationships.callPathsToCheck).toBeUndefined();
-      expect(report.notes.join(" ")).toContain("Call paths between the ends of missing links were not looked for: no code analyzer that reads call paths is installed");
+      expect(report.notes.join(" ")).toContain("Call paths between the ends of links the build doesn't show were not looked for: no code analyzer that reads call paths is installed");
     }
   }, 120_000);
 });
