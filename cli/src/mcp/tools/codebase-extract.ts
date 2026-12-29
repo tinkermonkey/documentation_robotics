@@ -4905,13 +4905,27 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
           // For a preview read it is the preview again: a read-only reader is never sent to a run that stages (#2833).
-          // A preview names its changeset again only while that changeset can still take a run (it may have landed since). Files limit a
-          // run of a range or a changeset, so with neither left they are not named.
-          const previewedInto = previewRead && stored.previewOf?.changeset ? await manager.resolve(stored.previewOf.changeset) : null;
-          const landed = !!previewedInto && previewedInto.status !== "staged";
-          const previewArgs = previewRead
-            ? runCallArgs({ ...stored.previewOf, since: stored.since, ...(landed ? { changeset: undefined, forAdded: undefined, ...(stored.since ? {} : { files: undefined }) } : {}) })
-            : "";
+          // A preview names its changeset again only while that name can still take a run (it may have landed since, or a merge brought a
+          // second of the name). Without it, the layers and files the changeset gave the preview are named from its record.
+          const usable =
+            previewRead && stored.previewOf?.changeset
+              ? await manager.resolve(stored.previewOf.changeset).then(
+                  (into) => !into || into.status === "staged",
+                  () => false
+                )
+              : true;
+          const previewArgs = !previewRead
+            ? ""
+            : runCallArgs(
+                usable
+                  ? { ...stored.previewOf, since: stored.since }
+                  : {
+                      since: stored.since,
+                      layers: stored.previewOf?.layers ?? stored.layers,
+                      // Files limit a run of a range or a changeset: with neither left they are not named.
+                      files: stored.since ? (stored.previewOf?.files ?? stored.limitedTo?.asked) : undefined,
+                    }
+              );
           const runCall = previewRead ? ["preview: true", previewArgs].filter(Boolean).join(", ") : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
           const refresh = `${runCall}, view: {}`;
           // A preview naming no run arguments is made again first: the same words with view: {} would read the saved one.

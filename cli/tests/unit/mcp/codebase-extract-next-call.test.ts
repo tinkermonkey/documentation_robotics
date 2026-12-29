@@ -414,10 +414,11 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     );
   });
 
-  it("after the previewed changeset landed, names a preview without it", async () => {
+  it("after the previewed changeset landed, names a preview without it, with its layers", async () => {
     const extract = extractor(project(3));
     await extract({
       since: "main",
+      layers: ["application"],
       changeset: "boot",
       intent: "a run",
       purpose: "reconcile",
@@ -438,9 +439,14 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     clearModelCache();
     const read = await extract({ preview: true, view: {} });
     expect(read.warning).toContain(
-      'call codebase_extract with preview: true, since: "main", view: {} to refresh them'
+      'call codebase_extract with preview: true, since: "main", layers: ["application"], view: {} to refresh them'
     );
-    const again = await extract({ since: "main", preview: true, view: {} });
+    const again = await extract({
+      since: "main",
+      layers: ["application"],
+      preview: true,
+      view: {}
+    });
     expect(again.warning).toBeUndefined();
   });
 
