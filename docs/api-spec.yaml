@@ -4893,6 +4893,11 @@ paths:
                               check in the code
                           unverifiable:
                             type: integer
+                          renamed:
+                            type: integer
+                            description:
+                              "Planned changes read as part of a rename: the delete of the old
+                              id, or the links the rename moved"
                         required:
                           - planned
                           - matched
@@ -4927,6 +4932,11 @@ paths:
                               check in the code
                           unverifiable:
                             type: integer
+                          renamed:
+                            type: integer
+                            description:
+                              "Planned changes read as part of a rename: the delete of the old
+                              id, or the links the rename moved"
                         required:
                           - planned
                           - matched
@@ -5400,6 +5410,48 @@ paths:
                         description:
                           'Planned relationship deletes of links the built side still has:
                           not "not done", to check in the files named'
+                      testsToCheck:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            planned:
+                              type: object
+                              properties:
+                                source:
+                                  type: string
+                                  description: Source element id
+                                predicate:
+                                  type: string
+                                target:
+                                  type: string
+                                  description: Target element id
+                              required:
+                                - source
+                                - predicate
+                                - target
+                            reason:
+                              type: string
+                            reading:
+                              type: string
+                              enum:
+                                - refers
+                                - path
+                                - no-path
+                                - not-followed
+                              description: How the test case reaches what it tests
+                            path:
+                              type: array
+                              items:
+                                type: string
+                              description: The way there, as file#symbol, when helpers or calls lead to it
+                          required:
+                            - planned
+                            - reason
+                          additionalProperties: {}
+                        description:
+                          "Planned tests links the build does not show: not missing, to check
+                          in the test"
                     required:
                       - matched
                       - divergent
@@ -5407,6 +5459,59 @@ paths:
                       - unverifiable
                       - unplanned
                       - deletionsNotDone
+                  renames:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        from:
+                          type: string
+                        to:
+                          type: string
+                        links:
+                          type: array
+                          items:
+                            type: object
+                            properties: {}
+                            additionalProperties: {}
+                        reason:
+                          type: string
+                      required:
+                        - from
+                        - to
+                        - links
+                        - reason
+                      additionalProperties: {}
+                    description:
+                      Planned renames of an element's id, each read as one change with
+                      the links it moved
+                  testsWithoutSketch:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        file:
+                          type: string
+                        new:
+                          type: array
+                          items:
+                            type: string
+                        older:
+                          type: array
+                          items:
+                            type: string
+                        atRunTime:
+                          type: array
+                          items:
+                            type: string
+                      required:
+                        - file
+                        - new
+                        - older
+                      additionalProperties: {}
+                    description:
+                      Test cases in changed test files that no test case sketch names,
+                      the ones the range added apart from older ones
                   warning:
                     type: string
                     description: Set when the comparison says little about the code

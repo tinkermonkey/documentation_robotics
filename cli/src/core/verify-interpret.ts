@@ -78,7 +78,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
   if (toCheck) {
     evidence.push({
       what: "testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck",
-      from: "links and deletions extraction suggested but nobody decided, planned tests links no code edge shows, links the code graph joins only through other calls, and planned relationship deletes of links the built side still has (extraction stages no relationship deletes): not missing, not drift, not 'not done', yours to check in the code",
+      from: "links and deletions extraction suggested but nobody decided, planned tests links no code edge shows (each with what its test file shows), links the code graph joins only through other calls, and planned relationship deletes of links the built side still has (extraction stages no relationship deletes): not missing, not drift, not 'not done', yours to check in the code",
       count: toCheck,
     });
   }

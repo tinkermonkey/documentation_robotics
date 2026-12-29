@@ -667,10 +667,13 @@ describe("a tests link the build doesn't show", () => {
     expect(entry.reason).toContain("calls join createHandler to it: src/handler.ts#createHandler -> ");
   });
 
-  it("says only that the link is not found when the factory has nothing to do with the target", async () => {
+  it("says the graph shows no path when the factory has nothing to do with the target", async () => {
     const DEEP: Sourced = ["application.applicationfunction.deep", "src/deep.ts", "deep"];
     const entry = await verify("handler > calls another factory", DEEP, async (pairs) => pairs.map(() => null));
-    expect(entry.reason).toBe("not found in the build");
+    expect(entry.reading).toBe("no-path");
+    expect(entry.reason).toBe(
+      "not found in the build. Nothing in the test case refers to deep, and the code graph shows no path of calls to it from what the case calls: read the test for how it gets there"
+    );
     expect(entry.files).toEqual(["tests/handler.test.ts", "src/deep.ts"]);
   });
 
@@ -694,7 +697,7 @@ describe("a tests link the build doesn't show", () => {
         throw new Error("no index");
       }
     );
-    expect(report.notes).toContain("The code graph was not asked for the calls behind a test's factory: no index");
+    expect(report.notes).toContain("The code graph was not asked for the calls behind tests links: no index");
     expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 1 });
     expect(report.relationships.missing).toEqual([]);
     expect(compactVerifyReport(report as never).testsToCheck![0]).toEndWith("(read tests/handler.test.ts, src/deep.ts)");
@@ -743,7 +746,7 @@ describe("a tests link a sketch rename carried over (#2713)", () => {
   it("is listed to check when the renamed case no longer refers to the target", async () => {
     const report = await verify("unrelated()");
     expect(report.relationships.matched.filter((m) => m.op === "add")).toEqual([]);
-    expect(report.relationships.testsToCheck![0].reason).toContain(`The rename of ${OLD[0]} carried this link over. The renamed case's text shows no reference to planCoverage`);
+    expect(report.relationships.testsToCheck![0].reason).toContain(`The rename of ${OLD[0]} carried this link over. Nothing in the test case refers to planCoverage`);
   });
 
   it("is listed to check when nothing holds the old link", async () => {

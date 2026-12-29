@@ -1119,7 +1119,9 @@ CBM edge, call sites and resolution confidence, and `acceptLinks` stages the one
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
 not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
-the code graph still joins the ends), and is not counted as not done (#2400). A planned link with no direct link in the build, whose two ends are matched and name code, is
+the code graph still joins the ends), and is not counted as not done (#2400). When the range removed the
+call from the source to the target, the source's code names nothing of it now and the code graph shows no
+other path of calls, the delete is a probable match instead, to confirm in the code (#2742). A planned link with no direct link in the build, whose two ends are matched and name code, is
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
@@ -1499,12 +1501,28 @@ writes itself proves little: a copy of the plan matches by definition.
     no source reference is still asked for one.
 
   A planned `tests` link the build lacks is listed to check (`testsToCheck`, never missing) with the test and
-  target files and what the test's text shows: that the case refers to the target, or calls what a factory
-  returns (#2729). A link that a sketch rename carried over is a probable match when the built side or the
+  target files and a `reading` of the test (#2446): `refers` (the case names the target), `path` (helpers, a
+  factory's result or calls lead there, listed as `file#symbol`), `no-path` (neither the text nor the code
+  graph shows one) or `not-followed` (the way can't be followed or looked for: a test that starts the program
+  as another process, a target with no code, no index). A planned `composes` link to a sketch stays
+  `unverifiable`, since which coverage target holds a case is the model's choice; its reason says whether the
+  sketch's file has the case. A link that a sketch rename carried over is a probable match when the built side or the
   base model holds it under the old id and the renamed case still refers to the target (#2713). Closures,
   member types, unnamed shapes and tests are read with the TypeScript compiler, from TypeScript and
   JavaScript only (`cli/src/core/link-evidence.ts`). A function that names the target itself, or shows none
   of this, leaves its link missing.
+
+- **Renames.** A rename of an element's id stages a delete, an add and one of both for each of its links.
+  `renames` lists it as one change, with the links it moved, and `summary` counts what it folds as
+  `renamed` (#2742). Deletes and adds staged by one call are paired by the links moved, then the code
+  named, then the description. Those that fit several ways are left as they are, with a note.
+
+- **Test cases without a sketch.** `testsWithoutSketch` lists, by file, the cases in the test files the
+  range changed that no test case sketch names in the plan, the record or the model: `new` ones the range
+  added and `older` ones the file had (#2419). A sketch of a suite or of the whole file covers the cases in
+  it. JavaScript and TypeScript are read; other test files are named in a note. Landing the plan, and its
+  preview, warn about files with new cases and never refuse. To set a file aside, keep a rule for its tests:
+  `codebase_extract` with `decide: [{where: {files: "tests/x.test.ts", label: "TestCase"}, as: "none", reason: "...", keep: true}]`.
 
 - **Unverifiable.** When the as-built changeset came from extraction (`codebase_extract` has a record
   of it; its description, or elements that declare `sourceProvenance: "extracted"`, don't count), a

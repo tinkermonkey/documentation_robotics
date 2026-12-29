@@ -137,12 +137,13 @@ export function changedInRange(ranges: LineRanges | undefined, start: number | n
 
 /**
  * Files changed between the merge base of `since` and HEAD, and in the working tree, relative to
- * `codebaseRoot`. Files outside the codebase root, and DR's own folders ({@link DR_OWN_DIRS}),
+ * the codebase root. Files outside the codebase root, and DR's own folders ({@link DR_OWN_DIRS}),
  * are left out.
  *
  * @throws CLIError when the codebase is not in git or `since` is not a commit
  */
-export async function codeChangesSince(codebaseRoot: string, since: string): Promise<CodeChangesResult> {
+export async function codeChangesSince(codeRoot: string, since: string): Promise<CodeChangesResult> {
+  const codebaseRoot = realRoot(codeRoot);
   const top = git(["rev-parse", "--show-toplevel"], codebaseRoot);
   if (!top.ok) throw new CLIError(`The code is not in a git repository: ${codebaseRoot}`, ErrorCategory.USER, ["Call codebase_extract without since"]);
   if (since.startsWith("-")) throw new CLIError(`since is not a git ref: ${since}`, ErrorCategory.USER);

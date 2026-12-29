@@ -592,11 +592,12 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "re-exports, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
-    "values), and planned deletions that still exist. A planned relationship delete the built side still has is listed to check (deletionsToCheck, with the files to read), " +
+    "values), planned deletions that still exist, and renamed. renames lists each planned rename of an element's id as one change, with the links it moved: its delete is not looked for. " +
+    "A planned relationship delete the built side still has is a probable match when the range removed the call behind it and no other path of calls is left; any other is listed to check (deletionsToCheck, with the files to read), " +
     "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
     "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so are a link whose target is named only in a closure, a link between two data shapes where one names the other as a member type " +
     "(both with the line and the files), and, against a built side from extraction, a link to software the project runs that names no code (an external program, service or system). A planned tests " +
-    "link the build lacks is listed to check (testsToCheck), saying what the test's text shows (it refers to the target, or calls what a factory returns), and one " +
+    "link the build lacks is listed to check (testsToCheck), with a reading of the test file and the code graph: refers (the case names the target), path (helpers or calls lead there, listed), no-path, or not-followed (such as a test that starts another process), and one " +
     "a sketch rename carried over is a probable match when the built side or the base model holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
@@ -637,6 +638,8 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "onChangedFiles lists model elements sourced to files the as-built range changed that neither the plan nor the as-built record touches, read against the lines the range changed (needs the code indexed): " +
     "changed (a symbol the element names holds a changed line, or it names the whole file) and unplaced (its symbol can't be placed) first, the header showing the first few, each with its reading, with counts per reading and the call for the rest, " +
     "unchanged (the file changed, the element's symbols didn't) last; sections: [\"onChangedFiles\"] lists them all, a page at a time. Leads to check in the code, never drift or missing. unreferencedChangedFiles lists files the range changed that no element references: leads too, each read as new (added whole), changed (edited; its changed lines are counted for source files) or unplaced (git could not say which), new first (sections: [\"unreferencedChangedFiles\"] lists them all). " +
+    "testsWithoutSketch counts, by file, the test cases in changed test files that no test case sketch names, the ones the range added apart from older ones (sections: [\"testsWithoutSketch\"] names each): never missing, and a landing warns of the new ones. " +
+    "Sketch the ones that matter, or keep a rule that a file's tests are not modelled (codebase_extract decide, as: none, keep: true, with files and label TestCase). " +
     "Reads the model fresh from disk, so a commit made outside MCP is seen. It changes no element. It notes what a staged plan was compared with and found in the plan's folder (last-verify.yaml, commit it with the plan), which its landing reads: a plan with no verify on record lands with a warning (a read-only chat notes nothing). " +
     "An as-built record that names no plan is tied to this one when something of the plan is in it.",
   inputSchema,

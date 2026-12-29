@@ -46,6 +46,7 @@ import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMe
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
+import { landingTestRange, landingTestsWithoutSketch, testsNotChecked, testsWithoutSketchWarnings, type LandingTestRange } from "../../core/landing-tests-without-sketch.js";
 import { findLeftBehind, landingLeftBehind, notChecked, stillLeftBehind, type LeftBehind } from "../../core/landing-left-behind.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
@@ -56,7 +57,7 @@ import {
   type OverlapKind,
 } from "../../core/changeset-base-index.js";
 import { purposeOf, RECONCILING_PURPOSES } from "../../core/changeset-purpose.js";
-import { extractionRecordBehind } from "../../core/changeset-verify.js";
+import { builtFromBase, extractionRecordBehind } from "../../core/changeset-verify.js";
 import { readExtractionSummary } from "../../core/extraction-summary.js";
 import { landingVerifyWarnings, verifiedWith } from "../../core/verify-note.js";
 import { recordBehindText } from "../../core/extraction-staleness.js";
@@ -382,6 +383,12 @@ async function landingLink(args: { changeset: string; rootPath?: string }): Prom
 }
 
 /** A staged changeset with something to land, and whether its base drifted. */
+/** What a call that lands several changesets checks once they are all in. */
+interface AfterCall {
+  leftBehind: LeftBehind[];
+  testRanges: Array<{ id: string; range: LandingTestRange }>;
+}
+
 interface LandingTarget {
   rootPath: string;
   model: Model;
@@ -442,7 +449,7 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
  * staged (the plan should land instead), evidence that something is still writing into it, and what
  * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: AfterCall } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
@@ -452,16 +459,24 @@ async function landingWarnings(target: LandingTarget, options: { preview?: boole
   const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
   const leftBehind = options.afterCall
     ? await findLeftBehind(args).then(
-        (found) => (options.afterCall!.push(found), []),
+        (found) => (options.afterCall!.leftBehind.push(found), []),
         (error) => [notChecked(error)]
       )
     : await landingLeftBehind(args);
+  const tests = { manager: target.manager, model: target.model, changeset: target.changeset, planOfPart: options.planOfPart };
+  const withoutSketch = options.afterCall
+    ? await landingTestRange(tests).then(
+        (range) => (range && options.afterCall!.testRanges.push({ id: target.changeset.id!, range }), []),
+        (error) => [testsNotChecked(error)]
+      )
+    : await landingTestsWithoutSketch(tests);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
     ...unverified,
     ...recordsBehind,
     ...leftBehind,
+    ...withoutSketch,
     ...(stillWriting ? [stillWriting] : []),
   ];
 }
@@ -667,7 +682,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: AfterCall } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -922,7 +937,7 @@ export async function changesetCommitHandler(
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
     const landed: LandedChangeset[] = [];
-    const found: LeftBehind[] = [];
+    const found: AfterCall = { leftBehind: [], testRanges: [] };
     let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
     for (const name of names) {
       try {
@@ -943,11 +958,20 @@ export async function changesetCommitHandler(
     const after = await loadModel(args.rootPath);
     // Later landings first: what two of them introduced is said by the last.
     const said = new Set<string>();
-    for (const each of [...found].reverse()) {
+    for (const each of [...found.leftBehind].reverse()) {
       const one = landed.find((l) => l.id === each.changeset.id && l.status === "committed");
       if (!one) continue;
       const warnings = await stillLeftBehind(after, each, said);
       if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
+    }
+    // The tests of the branch, once: any of the landings may hold a case's sketch.
+    const last = [...landed].reverse().find((l) => l.status === "committed");
+    const ranges = found.testRanges.filter(({ id }) => landed.some((l) => l.id === id && l.status === "committed")).map((r) => r.range);
+    if (last && ranges.length > 0) {
+      const warnings = await builtFromBase(after)
+        .then((base) => testsWithoutSketchWarnings(after, ranges, base.elements))
+        .catch((error) => [testsNotChecked(error)]);
+      if (warnings.length > 0) last.warnings = [...(last.warnings ?? []), ...warnings];
     }
 
     const landedOn = await landsOnSentence(after.rootPath);
