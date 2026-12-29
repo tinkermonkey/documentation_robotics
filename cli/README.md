@@ -419,7 +419,7 @@ your-project/
   of any `.dr` rule or comment already there, and leave a `!/.dr/` line alone. Where the
   `.gitignore` they (or `dr analyzer tier1 enable`) write would not hide a `tier1.json` that holds a
   key, because a removed line was all that hid it, say, the file ends with a line naming it (or
-  its analyzer's folder), and the plan says so
+  a folder above it), and the plan says so
 - When git already tracks files under `.dr/`, an ignore rule alone would leave them tracked and
   unstageable, so `.gitignore` and the index are left alone until you choose (`dr upgrade` still
   rewrites the spec reference there, and its plan names each file): `dr upgrade` asks in a terminal, and takes

@@ -692,17 +692,39 @@ describe("a replaced line and a tier1.json that holds a key (#2782)", () => {
     expect(await gitignore()).toBe(first);
   });
 
-  it.serial("writes no line that would hide nothing", async () => {
+  it.serial("names a folder further up where a .gitignore above the analyzer's outranks its lines", async () => {
     gitInit(dir);
     await write(FILE, keyed);
     await write(".dr/analyzers/.gitignore", "!cbm/\n!cbm/*\n");
     await write(".gitignore", "/.dr/\n!*/\n");
     const result = await ensureDotDrIgnored(dir);
-    expect(result.keyLines).toBeUndefined();
-    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("still not git-ignored");
+    expect(result.keyLines).toEqual(["/.dr/analyzers/"]);
+    expect(hidden()).toBe(true);
     const first = await gitignore();
     await ensureDotDrIgnored(dir);
     expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("gives the same .gitignore twice for two analyzers' files, one needing its folder", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/aaa/tier1.json", keyed);
+    await write(".dr/analyzers/bbb/tier1.json", keyed);
+    await write(".dr/analyzers/bbb/.gitignore", "!*\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/aaa/tier1.json*", "/.dr/analyzers/bbb/"]);
+    const first = await gitignore();
+    const again = await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+    expect(again.replaced ?? []).not.toContain("/.dr/analyzers/bbb/");
+  });
+
+  it.serial("outside git, names the folder that has a .gitignore of its own", async () => {
+    await write(FILE, keyed);
+    await write(".dr/analyzers/cbm/.gitignore", "!tier1.json\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/cbm/"]);
   });
 
   it.serial("outside git, writes no line that is already there after the last ! line", async () => {

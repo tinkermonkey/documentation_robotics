@@ -20,7 +20,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -599,10 +599,11 @@ function keyedTier1Files(projectRoot: string): string[] {
 
 /**
  * The lines a write of `.gitignore` ends with so that no tier1.json holding a key is left where git
- * would add it: a line DR's block replaces may have been all that hid one (#2782). git is asked
- * about the text as it will be, and about each line before it is kept: a line that hides nothing is
- * not written. Outside a repository only a `!` line can undo DR's rule, so with one it can't be
- * told, and the file is named unless a line after the last `!` already does.
+ * would add it: a line DR's block replaces may have been all that hid one (#2782). Each names the
+ * file, or, where a `.gitignore` under `.dr/` outranks that, the nearest folder that hides it (git
+ * reads none inside a folder it ignores). git is asked about the text as it will be, so a line that
+ * would hide nothing is not written. Outside a repository only a `!` line can undo DR's rule: with
+ * one it can't be told, and the file is named unless a line after the last `!` already does.
  */
 async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: boolean): Promise<string[]> {
   const keyed = keyedTier1Files(projectRoot);
@@ -611,24 +612,31 @@ async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: 
   const literal = (file: string) => file.replace(/[\\*?[]/g, "\\$&");
   // The `*` covers the temporary file too
   const fileLine = (file: string) => `/${literal(file)}*`;
+  const folderLine = (file: string, up: number) => `/${literal(file.split("/").slice(0, -up).join("/"))}/`;
   if (!gitChecked) {
     const rules = gitignore.split(/\r?\n/);
     const reinclude = rules.reduce((last, line, index) => (line.startsWith("!") ? index : last), -1);
     if (reinclude < 0) return [];
-    return keyed.map(fileLine).filter((line) => !rules.slice(reinclude + 1).includes(line));
+    // A .gitignore of the folder's own could un-ignore a file a line names
+    const own = (file: string) => existsSync(path.join(projectRoot, path.posix.dirname(file), ".gitignore"));
+    const lines = keyed.map((file) => (own(file) ? folderLine(file, 1) : fileLine(file)));
+    return lines.filter((line) => !rules.slice(reinclude + 1).includes(line));
   }
   const shown = async (files: string[], lines: string[]): Promise<string[]> => {
-    if (files.length === 0) return [];
     const hidden = await ignoredAfter(projectRoot, files, { gitignore: [gitignore, ...lines, ""].join("\n") });
     return files.filter((file) => !hidden.has(file));
   };
-  const exposed = await shown(keyed, []);
-  // A .gitignore inside the folder outranks a line naming the file, but git reads none in a folder
-  // it ignores
-  const nested = new Set(await shown(exposed, exposed.map(fileLine)));
-  const lines = exposed.map((file) => (nested.has(file) ? `/${literal(path.posix.dirname(file))}/` : fileLine(file)));
-  const still = new Set(await shown(exposed, lines));
-  return lines.filter((_, index) => !still.has(exposed[index]));
+  let exposed = await shown(keyed, []);
+  const lines = new Set<string>();
+  // The file, its analyzer's folder, analyzers/, .dr/: the narrowest of these that hides it
+  for (const up of [0, 1, 2, 3]) {
+    if (exposed.length === 0) break;
+    const line = (file: string) => (up === 0 ? fileLine(file) : folderLine(file, up));
+    const still = await shown(exposed, [...lines, ...exposed.map(line)]);
+    for (const file of exposed) if (!still.includes(file)) lines.add(line(file));
+    exposed = still;
+  }
+  return [...lines];
 }
 
 export const keyLinesReason = (lines: string[]): string =>
@@ -737,7 +745,7 @@ export async function ensureDotDrIgnored(
       wouldBecome: after,
       ...withKeyLines(keyLines),
       ...unread,
-      ...withReplaced(replacedBy(block)),
+      ...withReplaced(replacedBy([...block, ...keyLines])),
     };
   };
 
@@ -756,7 +764,7 @@ export async function ensureDotDrIgnored(
         const keyLines = block ? (await planned(block)).keyLines : [];
         return {
           ...(block ? { writes: [...block.filter((line) => !line.startsWith("#")), ...keyLines] } : {}),
-          ...(block && replacedBy(block).length > 0 ? { replaces: replacedBy(block) } : {}),
+          ...(block && replacedBy([...block, ...keyLines]).length > 0 ? { replaces: replacedBy([...block, ...keyLines]) } : {}),
           ...(untracks ? { untracks } : {}),
           ...(keyLines.length > 0 ? { why: keyLinesReason(keyLines) } : {}),
         };
@@ -784,8 +792,8 @@ export async function ensureDotDrIgnored(
       // Its re-include lines do nothing through a link, whatever else ignores .dr/
       const unreadBlock = linked ? { linkedRules: true } : {};
       if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...(await wouldWrite(block)), ...unreadBlock };
-      const replaced = replacedBy(block);
       const named = await writeBlock(block);
+      const replaced = replacedBy([...block, ...(named.keyLines ?? [])]);
       return {
         ...result,
         ...named,
@@ -805,8 +813,8 @@ export async function ensureDotDrIgnored(
       return { ...result, applied: choice, wouldUntrack: tracked.length, ...(writes ? await wouldWrite(ignoreBlock) : {}) };
     }
     // The rule first, so a failure to untrack leaves the half state the user already had
-    const replaced = writes ? replacedBy(ignoreBlock) : [];
     const named = writes ? await writeBlock(ignoreBlock) : {};
+    const replaced = writes ? replacedBy([...ignoreBlock, ...(named.keyLines ?? [])]) : [];
     const removed = git(projectRoot, ["rm", "-r", "--cached", "--quiet", "--", ".dr"]);
     if (!removed || removed.status !== 0) {
       throw new Error(
@@ -829,8 +837,8 @@ export async function ensureDotDrIgnored(
   if (alreadyIgnored) return result;
   if (options.dryRun) return { ...result, ...(await wouldWrite(ignoreBlock)) };
 
-  const replaced = replacedBy(ignoreBlock);
   const named = await writeBlock(ignoreBlock);
+  const replaced = replacedBy([...ignoreBlock, ...(named.keyLines ?? [])]);
   const after = gitChecked ? gitSaysIgnored(projectRoot) : null;
   return { ...result, ...named, added: true, ignored: after ?? true, ...unread, ...withReplaced(replaced) };
 }

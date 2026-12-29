@@ -11,7 +11,7 @@ Edits keep what they don't change.
 
 ### Fixed
 
-- **An upgrade no longer leaves a keyed `tier1.json` where git would add it (#2782):** `dr init`, `dr upgrade`, `project_upgrade` and `dr analyzer tier1 enable` replace the `.dr` lines of `.gitignore` with `/.dr/`, and a line such as `/.dr/analyzers/` or `/.dr/analyzers/cbm/*.json` may have been all that hid a `tier1.json` holding an API key, where a `!*/` line defeats `/.dr/`. Where the file they write would not hide it, it now ends with `/.dr/analyzers/<analyzer>/tier1.json*` (the analyzer's folder, where a `.gitignore` inside it outranks a line naming the file), and the preview says so and why. A `.gitignore` whose `/.dr/` already does the job gets no new line, and a `tier1.json` that holds no key is not newly hidden.
+- **An upgrade no longer leaves a keyed `tier1.json` where git would add it (#2782):** `dr init`, `dr upgrade`, `project_upgrade` and `dr analyzer tier1 enable` replace the `.dr` lines of `.gitignore` with `/.dr/`, and a line such as `/.dr/analyzers/` or `/.dr/analyzers/cbm/*.json` may have been all that hid a `tier1.json` holding an API key, where a `!*/` line defeats `/.dr/`. Where the file they write would not hide it, it now ends with `/.dr/analyzers/<analyzer>/tier1.json*` (a folder above it, where a `.gitignore` inside `.dr/` outranks a line naming the file), and the preview says so and why. A `.gitignore` whose `/.dr/` already does the job gets no new line, and a `tier1.json` that holds no key is not newly hidden.
 
 ### Added
 

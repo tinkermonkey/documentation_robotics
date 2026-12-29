@@ -269,9 +269,9 @@ permission and tracked-file checks are defence in depth, run every time the file
   change to `.gitignore` is reported, to commit with the code. The write replaces the `.dr` lines
   (never one naming a `tier1.json`), and one of them may be all that hid a `tier1.json`, so where
   git would not ignore a file holding a key under the text to be written, that text ends with
-  `/.dr/analyzers/<analyzer>/tier1.json*`, or with the analyzer's folder where a `.gitignore` inside
-  it outranks that (#2782). Outside git the file is named wherever a `!` line could undo `/.dr/`. A
-  file holding no key is not newly hidden.
+  `/.dr/analyzers/<analyzer>/tier1.json*`, or with the nearest folder above the file where a
+  `.gitignore` under `.dr/` outranks that (#2782). Outside git the file is named wherever a `!`
+  line could undo `/.dr/`. A file holding no key is not newly hidden.
 - **Permissions.** `dr analyzer tier1 enable` creates it with mode 0600 (owner read and write).
   When the file holds credentials and is readable by group or others, Tier 1 refuses to use it
   (`misconfigured`: "tier1.json holds keys and is readable by others: chmod 600 it"). Without
