@@ -117,7 +117,8 @@ describe("#2549: what listing the sibling plans costs", () => {
   });
 
   it("finds a plan folder the base has under a name git would quote", async () => {
-    const planFolder = 'model "a"/documentation-robotics/changesets/changeset-quoted';
+    // Committed composed (NFC) and asked for decomposed (NFD), as a macOS folder name can be.
+    const planFolder = 'model "a"/documentation-robotics/changesets/changeset-quoted-\u00e9';
     await mkdir(path.join(farm.project, planFolder), { recursive: true });
     await writeFile(path.join(farm.project, planFolder, "metadata.yaml"), "id: changeset-quoted\n");
     git(farm.project, "add", "-A");
@@ -125,7 +126,7 @@ describe("#2549: what listing the sibling plans costs", () => {
     buildAndMerge(await worktreeWithPlan("quoted"), "quoted");
     const candidate = {
       plan: { id: "changeset-quoted", name: "quoted", checkout: "quoted", path: farm.project, branch: "branch-quoted", created: new Date(0).toISOString(), active: false },
-      planFolder,
+      planFolder: planFolder.normalize("NFD"),
     };
 
     expect(landedByBranches([candidate], farm.project, "main").size).toBe(0);
