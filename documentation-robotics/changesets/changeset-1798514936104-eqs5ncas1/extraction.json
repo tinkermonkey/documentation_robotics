@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798514936104-eqs5ncas1",
   "changesetName": "as-built-tier1-keeps-no-key",
-  "gitHead": "94fd26accb91f4e73a3afab0da8e2500368dda32",
+  "gitHead": "5312e67585b909329e0659c615933fc81fc75f86",
   "since": "origin/main",
   "base": "6e256783d33aeebaaa6ea794ee627d74fdabc39e",
   "layers": null,
-  "writtenAt": "2026-12-29T03:50:48.003Z",
+  "writtenAt": "2026-12-29T04:08:10.776Z",
   "staged": [
     {
       "id": "application.applicationfunction.holds-key",
@@ -196,10 +196,30 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)",
+      "name": "dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
+      "name": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
-  "suggestedLinks": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766::tests::application.applicationfunction.ensure-dot-dr-ignored"
+  ],
   "suggestedDeletes": []
 }
