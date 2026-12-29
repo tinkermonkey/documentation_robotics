@@ -23,6 +23,7 @@ import {
 import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { compareSpecVersions } from "../../utils/spec-version.js";
 import { INDEXED_EXT, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { cbmReadsFile } from "../../analyzers/cbm-file-types.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
 import { analyzerChanged } from "../../analyzers/version.js";
 import { indexUntrusted, readSession } from "../../analyzers/session-state.js";
@@ -236,14 +237,49 @@ export const runGit: GitRunner = (args, cwd) =>
 const DR_FOLDERS = new Set(["documentation-robotics", ".dr"]);
 
 /**
- * Whether a change to `file` (relative to the codebase root) can change what the index holds: a
- * source file the analyzer reads, outside DR's own folders and vendored or built code.
+ * What tools write rather than people: test snapshots, changelog fragments and lockfiles (#2448). A path
+ * is one by where it sits or what it is called, never by reading it.
+ */
+const GENERATED_FILES: ReadonlyArray<{ kind: string; test: RegExp }> = [
+  {
+    kind: "lockfile",
+    test: /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|uv\.lock|composer\.lock|go\.sum|mix\.lock|pubspec\.lock|flake\.lock|gradle\.lockfile)$/,
+  },
+  { kind: "changelog-fragment", test: /(^|\/)(changelog\.d|changes\.d|newsfragments|\.changeset)\/[^/]+$/ },
+  { kind: "snapshot", test: /(^|\/)(__[a-z_]*snapshots__|[^/]+-snapshots)\/|\.snap$/ },
+];
+
+/** The kind of generated file a changed path is (snapshot, changelog-fragment, lockfile), or undefined. */
+export function generatedFileKind(file: string): string | undefined {
+  const posix = file.replace(/\\/g, "/");
+  return GENERATED_FILES.find((entry) => entry.test.test(posix))?.kind;
+}
+
+/** `file` with forward slashes, or null when it is in DR's own folders or in vendored or built code. */
+function projectFile(file: string): string | null {
+  const posix = file.replace(/\\/g, "/");
+  return posix.split("/").some((segment) => DR_FOLDERS.has(segment)) || VENDOR_EXCLUDE.test(posix) ? null : posix;
+}
+
+/**
+ * Whether `file` (relative to the codebase root) is source code, outside DR's own folders and vendored
+ * or built code: what the model's drift counts as code to model.
+ */
+export function isCodeSource(file: string): boolean {
+  const posix = projectFile(file);
+  return posix !== null && (SOURCE_EXT.test(posix) || INDEXED_EXT.test(posix));
+}
+
+/**
+ * Whether a change to `file` (relative to the codebase root) can change what the index holds: source
+ * code, or another file the analyzer makes nodes from (declarative files, decision records) that no
+ * tool wrote.
  */
 export function isIndexedSource(file: string): boolean {
-  const posix = file.replace(/\\/g, "/");
-  if (posix.split("/").some((segment) => DR_FOLDERS.has(segment))) return false;
-  if (VENDOR_EXCLUDE.test(posix)) return false;
-  return SOURCE_EXT.test(posix) || INDEXED_EXT.test(posix);
+  if (isCodeSource(file)) return true;
+  const posix = projectFile(file);
+  if (posix === null || generatedFileKind(posix)) return false;
+  return cbmReadsFile(posix);
 }
 
 /** An uncommitted change to a source file: `gone` when it was deleted or renamed away. */
@@ -369,7 +405,8 @@ const CLOCK_SKEW_MS = 1000;
  *   that touched only the model, DR's folders or non-source files.
  * - `fresh-with-uncommitted-edits`: no commit changed a source file, but uncommitted source edits
  *   were written after the index was taken. The tools still run, with a warning.
- * - `stale`: commits since the index changed source files, or git can't tell.
+ * - `stale`: commits since the index changed source files, or git can't tell. Source here is what
+ *   isIndexedSource takes: code, and the other files the index holds.
  */
 export type IndexState = "fresh" | "fresh-with-uncommitted-edits" | "stale";
 

@@ -240,8 +240,10 @@ export interface AnalyzerStatusLocation {
  * Current status of an analyzer for a project
  * Discriminated union on `indexed` field to enforce index_meta presence when indexed: true
  */
-export type AnalyzerStatus = AnalyzerStatusLocation &
-  (
+export type AnalyzerStatus = AnalyzerStatusLocation & {
+  /** Why the status isn't fresh when the record of the index alone would say it is (#2812) */
+  reason?: string;
+} & (
     | {
         detected: DetectionResult;
         indexed: true;
