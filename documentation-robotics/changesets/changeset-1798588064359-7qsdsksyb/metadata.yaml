@@ -1,0 +1,13 @@
+id: changeset-1798588064359-7qsdsksyb
+name: extract-a26891b..dff6f62
+description: As-built record of the branch after the second review's fixes (verification of verify-link-lists-match-code)
+created: 2026-12-29T23:47:44.473Z
+status: staged
+baseSnapshot: v2:sha256:1e477d15022ca78a250d927d1cb786c84213d5bd9823a105e89fe47fe44909ee
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798583898017-tn0y4lkn4
+scope:
+  since: origin/main
+  codeCommit: dff6f624085ad73f2e4e17dc52ba7b752bf44e9a
