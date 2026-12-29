@@ -18,6 +18,7 @@ import {
   type BuiltRelationship,
   type BuiltSide,
   type CallPathFinder,
+  type SymbolLinesFinder,
 } from "../../../src/core/changeset-verify.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
 
@@ -76,10 +77,10 @@ const builtOf = (elements: Sourced[], relationships: BuiltRelationship[] = []): 
   notes: [],
 });
 
-async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder, base: BuiltRelationship[] = []) {
+async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder, base: BuiltRelationship[] = [], symbolLines?: SymbolLinesFinder) {
   const plan = planFromChangeset(changeset(changes));
   const report = verifyChangeset(plan, built);
-  await applyLinkEvidence(report, plan, built, root, { callPaths: find, baseRelationships: async () => base });
+  await applyLinkEvidence(report, plan, built, root, { callPaths: find, symbolLines, baseRelationships: async () => base });
   return report;
 }
 
@@ -633,14 +634,16 @@ describe("a tests link the build doesn't show", () => {
     "});",
   ].join("\n");
 
-  async function verify(title: string, target: Sourced, find?: CallPathFinder) {
+  async function verify(title: string, target: Sourced, find?: CallPathFinder, symbolLines?: SymbolLinesFinder) {
     const root = await project({ ...SOURCES, "tests/handler.test.ts": TEST });
     const test = sketch("case", title);
     const report = await run(
       root,
       [element("add", test), element("add", target), rel("relationship-add", test[0], "tests", target[0])],
       builtOf([test, target]),
-      find
+      find,
+      [],
+      symbolLines
     );
     expect(report.relationships.missing).toEqual([]);
     expect(report.relationships.testsToCheck).toHaveLength(1);
@@ -669,7 +672,9 @@ describe("a tests link the build doesn't show", () => {
 
   it("says the graph shows no path when the factory has nothing to do with the target", async () => {
     const DEEP: Sourced = ["application.applicationfunction.deep", "src/deep.ts", "deep"];
-    const entry = await verify("handler > calls another factory", DEEP, async (pairs) => pairs.map(() => null));
+    const entry = await verify("handler > calls another factory", DEEP, async (pairs) => pairs.map(() => null), async (files) =>
+      new Map(files.map((f) => [f, ["deep", "createOther", "createHandler"].map((name) => ({ qualifiedName: name, name, start: 1, end: 2 }))]))
+    );
     expect(entry.reading).toBe("no-path");
     expect(entry.reason).toBe(
       "not found in the build. Nothing in the test case refers to deep, and the code graph shows no path of calls to it from what the case calls (looked for 5 calls and 300 symbols deep): read the test for how it gets there, such as a tool or route called by its name"

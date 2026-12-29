@@ -104,7 +104,8 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
 
 /**
  * For each link, what may still join its ends in the code, or null when the code graph has every place they name and
- * shows no call from one to the other. A test case is no symbol of the graph, so its own text says where to look from.
+ * shows no call from one to the other. A test case is no symbol of the graph, so its link is never null: its text says
+ * how it may still get there, or that nothing seen leads there, for the agent to check.
  */
 async function otherWays(
   links: readonly VerifyRelationship[],
@@ -118,6 +119,11 @@ async function otherWays(
     const all = new Map(locationsOf(id).flatMap(({ file, symbol }) => (symbol ? [[`${file}#${symbol}`, { file, symbol }] as const] : [])));
     return [...all.values()].filter(({ file, symbol }) => isSketch(id) || fileText(file)?.includes(symbol.split(".").pop()!));
   };
+  /** The files an element names without a symbol, but those it also names a symbol of. */
+  const wholeFiles = (id: string) => {
+    const at = locationsOf(id);
+    return [...new Set(at.flatMap(({ file, symbol }) => (!symbol && fileText(file) !== null && !at.some((l) => l.file === file && l.symbol) ? [file] : [])))];
+  };
   const ends = links.map((link) => ({ link, from: refs(link.source), to: refs(link.target), test: isSketch(link.source) }));
   const pairs = ends.flatMap(({ from, to, test }, n) => (test ? [] : from.flatMap((f) => to.map((t) => ({ n, from: f, to: t })))));
   const paths = pairs.length ? await callPaths(pairs.map(({ from, to }) => ({ from, to }))) : [];
@@ -128,11 +134,14 @@ async function otherWays(
   const evidence = reader ? await readTestsLinks(cases, reader, { find: callPaths, ...(placed ? { placed } : {}) }) : [];
 
   return ends.map(({ link, from, to, test }, n) => {
+    const whole = [link.source, link.target].flatMap((id) => wholeFiles(id).map((file) => `${id} names the whole of ${file}`))[0];
+    if (whole) return `${whole}, whose calls were not looked through`;
     const none = from.length === 0 ? link.source : to.length === 0 ? link.target : null;
     if (none) return `${none} names no symbol that is in the code now, so no other way could be looked for`;
     if (test) {
-      const open = evidence.find((e, i) => cases[i].n === n && e.reading !== "no-path");
-      return open ? open.says.replace(/^The/, "the") : null;
+      const read = evidence.filter((_, i) => cases[i].n === n);
+      const says = (read.find((e) => e.reading !== "no-path") ?? read[0]).says;
+      return `${says[0].toLowerCase()}${says.slice(1)}`;
     }
     const path = paths.find((p, i) => pairs[i].n === n && p && p.length > 0);
     if (path) return `calls still join the ends another way: ${path.join(" -> ")}`;

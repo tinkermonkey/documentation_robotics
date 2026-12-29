@@ -222,6 +222,15 @@ describe("which delete became which add", () => {
     expect(left("export function readViewerState() {}\n").renames![0].stillInCode).toBeUndefined();
   });
 
+  it("does not name a test case whose title was only written out", () => {
+    const [was, is] = ["testing.testcasesketch.saves", "testing.testcasesketch.orders-saves"];
+    const plan = planOf([del(was, { file: "tests/a.test.ts", symbol: "saves" }), add(is, { file: "tests/a.test.ts", symbol: "orders > saves" })]);
+    const report = verifyChangeset(plan, builtOf([], []));
+    readCodeLeftByRenames(report, plan, () => 'describe("orders", () => {\n  it("saves", () => {});\n});\n');
+    expect(report.renames).toHaveLength(1);
+    expect(report.renames![0].stillInCode).toBeUndefined();
+  });
+
   it("leaves a tie as the deletes and adds it is staged as, and says so", () => {
     const changes = [del(`${FN}a`), del(`${FN}b`), add(`${FN}x`), add(`${FN}y`)];
     expect(renamesOf(changes)).toEqual({ renames: [], unpaired: [`${FN}a`, `${FN}b`].map((from) => ({ from, candidates: [`${FN}x`, `${FN}y`] })) });

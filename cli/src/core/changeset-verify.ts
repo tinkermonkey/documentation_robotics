@@ -61,7 +61,7 @@ import { loadDependencyChain } from "./changeset-dependencies.js";
 import { PagedLists, type MultiListPage } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
 import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
-import { elementLocations, testTitleFound } from "./code-matcher.js";
+import { casesTitled, elementLocations, testTitleFound } from "./code-matcher.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import { fileDeclares } from "../analyzers/moved-symbols.js";
@@ -3570,10 +3570,11 @@ async function placedSymbols(symbolLines: SymbolLinesFinder | undefined, symbols
 export function readCodeLeftByRenames(report: VerifyReport, plan: Plan, textOf: (file: string) => string | null): void {
   const locationsOf = (op: "add" | "delete", id: string) => elementLocations(plan.elements.find((e) => e.op === op && e.id === id));
   for (const rename of report.renames ?? []) {
-    const now = new Set(locationsOf("add", rename.to).map((l) => `${l.file}#${l.symbol ?? ""}`));
+    const renamed = locationsOf("add", rename.to);
+    const now = new Set(renamed.map((l) => `${l.file}#${l.symbol ?? ""}`));
     const left = locationsOf("delete", rename.from).flatMap(({ file, symbol }) => {
       const text = symbol && !now.has(`${file}#${symbol}`) ? textOf(file) : null;
-      return text && fileHasSymbol(file, text, symbol!) ? [`${file}#${symbol}`] : [];
+      return text && stillHolds(file, text, symbol!, renamed.flatMap((l) => (l.file === file && l.symbol ? [l.symbol] : []))) ? [`${file}#${symbol}`] : [];
     });
     if (left.length) rename.stillInCode = left;
   }
@@ -3585,9 +3586,13 @@ export function holdsTestCase(root: string, file: string, title: string): boolea
   return text === null ? fileHoldsSymbol(root, file, title) : testTitleFound(testNamesIn(file, text), title);
 }
 
-/** Whether a file has a test of this title, or declares this symbol. */
-const fileHasSymbol = (file: string, text: string, symbol: string) =>
-  TEST_FILE.test(file) && JS_SOURCE.test(file) && testTitleFound(testNamesIn(file, text), symbol) ? true : fileDeclares(file, text, symbol, "any");
+/** Whether a file has a test of this title that none of the new titles names too, or declares this symbol. */
+function stillHolds(file: string, text: string, symbol: string, renamedTo: readonly string[]): boolean {
+  if (!TEST_FILE.test(file) || !JS_SOURCE.test(file)) return fileDeclares(file, text, symbol, "any");
+  const cases = testNamesIn(file, text).cases.map((name) => ({ name }));
+  const now = new Set(renamedTo.flatMap((title) => casesTitled(cases, title)));
+  return casesTitled(cases, symbol).some((c) => !now.has(c));
+}
 
 const COMPOSED_CASE_FOUND =
   "the sketch's test case is in the file it names; which coverage target composes it is the model's choice, so no code shows this link";

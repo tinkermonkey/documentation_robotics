@@ -1155,7 +1155,8 @@ not done. Extraction stages no relationship deletes, so a planned relationship d
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
 the code graph still joins the ends), and is not counted as not done (#2400). When the range removed the
 call from the source to the target, the source's code makes no such call now and the code graph has both ends and shows no
-other path of calls (for a test case, which the graph has no symbol for, its text must not lead to the target either), the delete is a probable match instead, to confirm in the code (#2742). A planned link with no direct link in the build, whose two ends are matched and name code, is
+other path of calls, the delete is a probable match instead, to confirm in the code (#2742); the delete of a `tests` link always stays to check, since a test can reach its
+target in ways neither its text nor the graph shows. A planned link with no direct link in the build, whose two ends are matched and name code, is
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
@@ -1556,7 +1557,7 @@ writes itself proves little: a copy of the plan matches by definition.
 - **Test cases without a sketch.** `testsWithoutSketch` lists, by file, the cases in the test files the
   range changed that no test case sketch names in the plan, the record or the model: `new` ones the range
   added and `older` ones the file had, `atRunTime` naming those titled when they run (#2419). A sketch of a suite or of the whole file covers the cases in
-  it. JavaScript and TypeScript are read; other test files are named in a note, for you to read. Landing the
+  it. JavaScript and TypeScript are read; Python, Go, Java, Kotlin, C#, Ruby, Groovy and Scala test files are named in a note, for you to read. Landing the
   plan, and its preview, warn about files with new cases, and about changed test files in other languages
   that have no sketch at all, and never refuse. To set a file aside, keep a rule for its tests:
   `codebase_extract` with `decide: [{where: {files: "tests/x.test.ts", label: "TestCase"}, as: "none", reason: "...", keep: true}]`.

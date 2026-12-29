@@ -75,6 +75,7 @@ describe("a planned link delete", () => {
     ["the code graph lacks an end", [["land", "depends-on", "lock"], { callPaths: none, placed: async () => new Set(["src/lock.ts#lock"]) }], "could not be shown to have src/land.ts#land"],
     ["the code graph can't say what it has", [["land", "depends-on", "lock"], { callPaths: none, placed: async () => null }], "could not be shown to have src/land.ts#land"],
     ["another place the source names still leads there", [["land", "depends-on", "lock"], { elements: TWO_PLACES, callPaths: async (pairs) => pairs.map((p) => (p.from.symbol === "check" ? ["src/check.ts#check", "src/lock.ts#lock"] : null)) }], "calls still join the ends another way"],
+    ["the source also names a whole file", [["land", "depends-on", "lock"], { elements: ELEMENTS.map((e) => (e.name === "land" ? { ...e, sourceReference: { provenance: "extracted", locations: [{ file: "src/land.ts", symbol: "land" }, { file: "src/check.ts" }] } as never } : e)), callPaths: none }], "names the whole of src/check.ts"],
     ["extraction suggests the link", [["land", "depends-on", "lock"], { callPaths: none, suggested: true }], "extraction suggests the link"],
     ["a call does not show the predicate gone", [["land", "references", "lock"], { callPaths: none }], "a call alone does not show"],
     ["the call ran the other way", [["lock", "depends-on", "land"], { callPaths: none }], "a call alone does not show"],
@@ -132,7 +133,9 @@ describe("a planned delete of a tests link", () => {
     expect(reason).toContain("tests/helpers/run.ts");
   });
 
-  it("is a probable match when neither the case nor the code graph leads there now", async () => {
-    expect((await settleTest('import { it } from "bun:test";\nit("lands", () => {});\n')).moved).toBe(true);
+  it("stays to check when nothing seen leads there, since a case can get there unseen", async () => {
+    const { moved, reason } = await settleTest('import { it } from "bun:test";\nit("lands", async () => {\n  await fetch("http://localhost/lock");\n});\n');
+    expect(moved).toBe(false);
+    expect(reason).toContain("makes no such call now, but the test case names none of the project's code outside its tests");
   });
 });

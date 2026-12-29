@@ -495,11 +495,16 @@ function templateRegex(title: string): RegExp | null {
 
 const titleParts = (title: string) => title.split(TITLE_SEP).map((p) => p.trim()).filter(Boolean);
 
+/** Which titles are read as templates: neither, the sketch's, or the case's too. */
+type TitleTemplates = "neither" | "sketch" | "either";
+
 /** One planned segment against one case segment: equal, or the planned one is a template the case's fills. */
-function segmentAnswers(wanted: string, actual: string): boolean {
+function segmentAnswers(wanted: string, actual: string, templates: TitleTemplates): boolean {
   if (wanted === actual) return true;
+  if (templates === "neither") return false;
   const re = templateRegex(wanted);
   if (re?.test(actual)) return true;
+  if (templates === "sketch") return false;
   // The case may be the template (each-cases are named as written) and the sketch one of its fills.
   const reverse = templateRegex(actual);
   return !!reverse && reverse.test(wanted);
@@ -513,17 +518,28 @@ function segmentAnswers(wanted: string, actual: string): boolean {
  * segment stands for anything, as describe.each and it.each name their cases. A case repeated in a
  * file is named `title #2`: the suffix is ignored. Evidence for a pairing, never a rule.
  */
-export function testTitleMatches(wanted: string, actual: string): "same" | "trailing" | "suite" | null {
+export function testTitleMatches(wanted: string, actual: string, templates: TitleTemplates = "either"): "same" | "trailing" | "suite" | null {
   const w = titleParts(wanted);
   const a = titleParts(actual).map((p, i, all) => (i === all.length - 1 ? p.replace(/ #\d+$/, "") : p));
   if (!w.length || !a.length) return null;
-  if (w.length === a.length && w.every((p, i) => segmentAnswers(p, a[i]))) return "same";
+  if (w.length === a.length && w.every((p, i) => segmentAnswers(p, a[i], templates))) return "same";
   if (w.length < a.length) {
     const tail = a.slice(a.length - w.length);
-    if (w.every((p, i) => segmentAnswers(p, tail[i]))) return "trailing";
-    if (w.every((p, i) => segmentAnswers(p, a[i]))) return "suite";
+    if (w.every((p, i) => segmentAnswers(p, tail[i], templates))) return "trailing";
+    if (w.every((p, i) => segmentAnswers(p, a[i], templates))) return "suite";
   }
   return null;
+}
+
+/**
+ * The cases of a file a sketch's title names. The title as written comes first, so that a plain `costs $5` stands for
+ * that case alone; only when no case has it is it read as a template, or as one a case titled at run time fills.
+ */
+export function casesTitled<T extends { name: string; atRunTime?: boolean }>(cases: readonly T[], title: string): T[] {
+  const exact = cases.filter((c) => c.name === title);
+  if (exact.length) return exact;
+  const plain = cases.filter((c) => testTitleMatches(title, c.name, "neither"));
+  return plain.length ? plain : cases.filter((c) => testTitleMatches(title, c.name, c.atRunTime === false ? "sketch" : "either"));
 }
 
 /**

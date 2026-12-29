@@ -99,6 +99,14 @@ describe("test cases without a sketch", () => {
     expect(files).toEqual([{ file: FILE, new: ["label", "costs $5", "resolves $ref", "row ${1}"], older: [], atRunTime: ["label", "row ${1}"] }]);
   });
 
+  it("takes a sketch of a plain title with a sign in it for that case alone", async () => {
+    const { root, write } = await project();
+    await write(FILE, 'it("charges $5", () => {});\nit("charges nothing when free", () => {});\n');
+    const lacking = async (title: string) => (await testsWithoutSketch({ root, changes: changesOf([FILE]), elements: [sketch(title)] })).files[0].new;
+    expect(await lacking("charges $5")).toEqual(["charges nothing when free"]);
+    expect(await lacking("charges nothing when free")).toEqual(["charges $5"]);
+  });
+
   it("takes a sketch of a repeated title for the case of that number", async () => {
     const { root, write } = await project();
     await write(FILE, 'it("same", () => {});\nit("same", () => {});\n');

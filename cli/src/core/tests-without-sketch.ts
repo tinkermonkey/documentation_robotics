@@ -10,7 +10,7 @@ import { callNames, isJsTestFile, TEST_CASE_LABEL } from "../analyzers/cards/tes
 import { OTHER_TEST_FILE } from "../analyzers/cards/routes.js";
 import { codeChangesSince, type CodeChangesResult } from "../analyzers/code-changes.js";
 import { wholeFileNoneRules } from "../analyzers/project-rules.js";
-import { elementLocations, testTitleMatches, type MatchableElement } from "./code-matcher.js";
+import { casesTitled, elementLocations, type MatchableElement } from "./code-matcher.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -69,7 +69,9 @@ export async function testsWithoutSketch({ root, changes, elements, notModelled 
     }
     const text = await readFile(path.join(root, file), "utf-8").catch(() => null);
     if (text === null) continue;
-    const lacking = casesOf(file, text).filter(({ name }) => !titles.includes(name) && !titles.some((title) => testTitleMatches(title!, name) !== null));
+    const cases = casesOf(file, text);
+    const named = new Set(titles.flatMap((title) => casesTitled(cases, title!)));
+    const lacking = cases.filter((c) => !named.has(c));
     if (lacking.length === 0) continue;
     const before = changes.fileAtBase?.(renamedFrom.get(file) ?? file);
     const had = new Set(before ? casesOf(file, before).map((c) => c.name) : []);

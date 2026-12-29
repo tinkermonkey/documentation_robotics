@@ -80,7 +80,7 @@ export async function readTestsLinks(
   }
   const asked = pairs.size > 0 && options.find ? await options.find([...pairs.values()]) : null;
   const paths = new Map([...pairs.keys()].map((key, n) => [key, asked?.[n] ?? null]));
-  const placed = asked && options.placed ? await options.placed(open.map((o) => o.target)) : null;
+  const placed = asked && options.placed ? await options.placed([...new Map(open.flatMap((o) => [o.target, ...starts(o)]).map(({ file, symbol }) => [`${file}#${symbol}`, { file, symbol }])).values()]) : null;
 
   for (const link of open) {
     const { i, test, target, reading } = link;
@@ -105,8 +105,16 @@ export async function readTestsLinks(
       out[i] = { reading: "not-followed", says: `Nothing in the test case refers to ${target.symbol}, and the code graph was not asked for a path of calls: read the test` };
     } else if (!reading) {
       out[i] = { reading: "not-followed", says: `${test.file} is read by the code graph only, which shows no path of calls to ${target.symbol} (${SEARCHED}): read the test` };
+    } else if (asked && !placed) {
+      out[i] = { reading: "not-followed", says: `The code graph shows no path of calls to ${target.symbol}, and could not say whether it has the code as it is now: read the test` };
     } else if (placed && !placed.has(label(target))) {
       out[i] = { reading: "not-followed", says: `The code graph has no ${target.symbol} in ${target.file}, so no path to it could be looked for (codebase_index brings the graph up to date)` };
+    } else if (placed && starts(link).some((from) => !placed.has(label(from)))) {
+      const lacking = starts(link).filter((from) => !placed.has(label(from)));
+      out[i] = {
+        reading: "not-followed",
+        says: `The code graph has no ${lacking.slice(0, 3).map(label).join(", ")}${lacking.length > 3 ? ` and ${lacking.length - 3} more` : ""}, which the test case leads to, and shows no path of calls to ${target.symbol} from the rest${unsure}: read the test`,
+      };
     } else if (reading.callsLeft) {
       out[i] = {
         reading: "not-followed",

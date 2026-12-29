@@ -78,7 +78,7 @@ const sketch = (title: string) => element(`testing.testcasesketch.${title.replac
 const builtOf = (elements: PlannedElementChange[]): BuiltSide => ({ label: "as-built", kind: "snapshot", elements: elements.map(({ op: _op, ...e }) => e), relationships: [], notes: [] });
 
 const none: CallPathFinder = async (pairs) => pairs.map(() => null);
-const everyLine: SymbolLinesFinder = async (files) => new Map(files.map((f) => [f, ["save", "write"].map((name) => ({ qualifiedName: name, name, start: 1, end: 2 }))]));
+const everyLine: SymbolLinesFinder = async (files) => new Map(files.map((f) => [f, ["save", "write", "other", "Store", ...STEPS].map((name) => ({ qualifiedName: name, name, start: 1, end: 2 }))]));
 
 async function read(titles: string[], options: { target?: PlannedElementChange; find?: CallPathFinder; lines?: SymbolLinesFinder } = {}) {
   const target = options.target ?? SAVE;
@@ -122,6 +122,9 @@ describe("a planned tests link", () => {
     const title = ["store > tests something else"];
     expect(links(await read(title, { find: none, lines: everyLine }))[0]).toMatchObject({ reading: "no-path", reason: expect.stringContaining("shows no path of calls to it") });
     expect(links(await read(title))[0]).toMatchObject({ reading: "not-followed", reason: expect.stringContaining("the code graph was not asked") });
+    const lacking: SymbolLinesFinder = async (files) => new Map([...(await everyLine(files))].map(([f, symbols]) => [f, symbols.filter((s) => s.name !== "other")]));
+    expect(links(await read(title, { find: none, lines: lacking }))[0]).toMatchObject({ reading: "not-followed", reason: expect.stringContaining("The code graph has no src/other.ts#other, which the test case leads to") });
+    expect(links(await read(title, { find: none }))[0]).toMatchObject({ reading: "not-followed", reason: expect.stringContaining("could not say whether it has the code as it is now") });
     expect(links(await read(title, { find: none, lines: async () => new Map() }))[0]).toMatchObject({ reading: "not-followed", reason: expect.stringContaining("The code graph has no save in src/store.ts") });
   });
 
