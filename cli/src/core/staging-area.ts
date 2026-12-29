@@ -1494,6 +1494,7 @@ export class StagingAreaManager {
       const merges = kept?.merges ?? (await readLandingMerges(model, changeset));
       const conflicts = landingConflicts(merges);
       if (conflicts.length > 0) {
+        changeset.changes = planned;
         emitLog(SeverityNumber.ERROR, "Commit refused: the plan and the base changed the same field", {
           "changeset.name": changeset.name,
           "conflict.elements": conflicts.map((c) => c.elementId),

@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { isElementRecord, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict } from "./landing-merge.js";
+import { isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -195,6 +195,14 @@ export function overlapConsequence(
 
 /** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
 export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
+  if (isUnclear(merge)) {
+    return {
+      consequence:
+        "The plan gives this element's id to another element, and the base has edited the one there since, so that it can't be told whether that is " +
+        "still the one replaced: landing is refused, and writes nothing.",
+      resolve: `First ${UNCLEAR_HINT}.`,
+    };
+  }
   if (merge.dropped) {
     return {
       consequence: `The base edited this element after the plan replaced it: ${mergeSummary(merge)}.`,

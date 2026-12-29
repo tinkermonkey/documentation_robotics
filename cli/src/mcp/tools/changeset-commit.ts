@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase, standsIn } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, isUnclear, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -353,7 +353,7 @@ export function refusal(message: string, suggestions: string[]): CLIError {
 function commitError(error: unknown, name: string, part = false): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
-    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, [
+    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isUnclear) ? [] : [
       `changeset_commit_preview with changeset: "${name}"${part ? ", the same ids, milestone or withSourceReference" : ""} and onConflict: "keep-base" shows what lands when the base's value stays for the conflicting fields`,
       `model_show with base: true on each element named above, then model_update the conflicting fields with the values that should stand`,
       `changeset_brief with changeset: "${name}" and sections: ["drift"] lists the conflicts and what else the base changed`,
@@ -571,16 +571,8 @@ const EMPTY_PLAN_NEXT =
  * Sets a committed changeset back to staged for landing again (#1662). Its earlier landing records
  * stay until the new landing succeeds, which replaces them (landOne, #2240): a reland refused on the
  * way leaves the record of the landing that did happen.
- *
- * An update that gave an element's id to another, and still stands in the base, is staged as an edit of
- * the one there: what changed since is an edit to that one, to refuse on a conflict and not to replace (#2775).
  */
 async function setBackToStaged(model: Model, changeset: Changeset, missing: number): Promise<void> {
-  for (const change of changeset.changes) {
-    if (change.type !== "update" || !change.renamedFrom) continue;
-    const base = (await model.getLayer(change.layerName))?.getElement(change.elementId);
-    if (base && standsIn(change, base.toJSON() as unknown as Record<string, unknown>)) delete change.renamedFrom;
-  }
   changeset.status = "staged";
   changeset.updateModified();
   await new StagedChangesetStorage(model.rootPath).save(changeset);

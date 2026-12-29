@@ -18,7 +18,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
-import { fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
+import { asItLands, fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
 import { landingFileNames } from "./landings.js";
 import { layerEntryTexts } from "./layer-file-text.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
@@ -133,7 +133,7 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
   // git's merge knows nothing of the replacement: where the values differ it conflicts, and where they
   // don't it puts their edit on the element that took the id (#2775)
-  if (change.type === "update" && change.renamedFrom) {
+  if (change.type === "update" && asItLands(change, now).renamedFrom) {
     return differs(was, now) ? "edited there, and the plan gives its id to another element" : undefined;
   }
   // What the landing's own field merge would refuse against their element, of the fields they changed

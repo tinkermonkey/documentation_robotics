@@ -299,8 +299,10 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. Fields are the element's top-level keys, and
-                          each key of attributes as attributes.<key>"
+                          base's. With dropped, the fields that leave unclear
+                          which of two elements the base has at an id the plan
+                          gave away. Fields are the element's top-level keys,
+                          and each key of attributes as attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -6022,9 +6024,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. Fields are the
-                                        element's top-level keys, and each key
-                                        of attributes as attributes.<key>"
+                                        restaged on the base's. With dropped,
+                                        the fields that leave unclear which of
+                                        two elements the base has at an id the
+                                        plan gave away. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6535,9 +6540,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. Fields are the
-                                        element's top-level keys, and each key
-                                        of attributes as attributes.<key>"
+                                        restaged on the base's. With dropped,
+                                        the fields that leave unclear which of
+                                        two elements the base has at an id the
+                                        plan gave away. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:

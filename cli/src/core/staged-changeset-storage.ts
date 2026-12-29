@@ -204,7 +204,7 @@ function foldIntoStagedUpdate(
   // One that recorded no element it was made on gets the base's as it is now (#2765).
   const landsOn = base?.element(change);
   const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  const usable = withUsableBefore(first, landsOn);
+  const usable = withUsableBefore(first, landsOn, rest);
   if (!usable.before) return null;
   const existing = rest.length === 0 ? first : collapseStackedUpdates(changeset, first, usable, rest);
   if (!unsaved.has(existing.sequenceNumber)) {
@@ -214,13 +214,14 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
-  const { before, after, rebased } = foldUpdate((existing === first ? usable : existing) as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
+  const { before, after, renamedFrom, rebased } = foldUpdate((existing === first ? usable : existing) as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
   base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
     before,
     after,
+    renamedFrom,
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;
@@ -228,8 +229,8 @@ function foldIntoStagedUpdate(
 
 /**
  * Makes the several updates of one element an older version stacked into one, the plan reading as it
- * did ({@link foldStacked}), in the first one's place. `usable` is the first with a usable `before`. The others are removed in one revision, each kept
- * as a tombstone.
+ * did ({@link foldStacked}), in the first one's place. `usable` is the first with a usable `before`.
+ * The others are removed in one revision, each kept as a tombstone.
  */
 function collapseStackedUpdates(changeset: Changeset, first: StagedChange, usable: StagedChange, rest: StagedChange[]): StagedChange {
   const { before, after } = foldStacked([usable, ...rest] as SnapshotUpdate[]);

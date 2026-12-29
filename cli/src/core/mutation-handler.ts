@@ -20,7 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { rebaseRestated, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { asItLands, rebaseRestated, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked, type SnapshotUpdate } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -197,7 +197,8 @@ export class MutationHandler {
    * (its `before` kept, the base element's) rather than a second one stacked, so one element is one
    * staged update (#2053). Several, stacked by an older version, are folded into one by the storage as
    * it stages this one (#2319). Empty when the element has no staged change, an add (see
-   * {@link stagedAddToFoldInto}) or a delete. In staged order; a first one with no usable `before` has the base's (#2765).
+   * {@link stagedAddToFoldInto}) or a delete. In staged order; a first one with no usable `before` has the base's (#2765),
+   * and one that gave the id to another element is an edit once the base has that element (#2775).
    */
   private async stagedUpdatesToFoldInto(changeset: Changeset, element: Element): Promise<Array<StagedChange & SnapshotUpdate>> {
     const ids = new Set(elementIdentifiers(element, this.context.elementId));
@@ -206,7 +207,8 @@ export class MutationHandler {
     );
     if (own.length === 0 || !own.every((c) => c.type === "update" && c.after)) return [];
     const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-    const usable = withUsableBefore(first, await this.landingElement(changeset));
+    const base = await this.landingElement(changeset);
+    const usable = asItLands(withUsableBefore(first, base, rest), base);
     return usable.before ? ([usable, ...rest] as Array<StagedChange & SnapshotUpdate>) : [];
   }
 
@@ -312,6 +314,7 @@ export class MutationHandler {
           layerName: earlier.layerName,
           before,
           after: takeFields(after, set, [...set.keys()]),
+          renamedFrom: earlier.renamedFrom,
           timestamp: new Date().toISOString(),
         });
         this.rebasedFields = rebased;

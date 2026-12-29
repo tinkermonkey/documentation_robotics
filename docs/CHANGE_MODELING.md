@@ -424,7 +424,10 @@ supposed to confirm it, and git already shows everything that changed.
   `renamedFrom` in `changes.yaml`: the stored id (UUID) of the element its content came from. On an update it means the element
   at that id is replaced (#2775): it lands whole, and an edit the base made to the element it replaced is
   reported and never merged into it: `dropped` in the drift's `merge`, `droppedFromBase` in the landing's `merged`, each field
-  with both values. `onConflict` changes nothing there. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
+  with both values. `onConflict` changes nothing there. Once the base has the element that
+  took the id (a slice of the plan landed it), the update is an edit of that one, merged and refused as any other. Which of the two
+  the base has is read from their names, descriptions and source references; when those don't settle it, the landing is refused and
+  says to unstage the two elements' changes and stage again what is still to do. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
   stays on the id, and is named when the changeset has a base index (`linked-in-base`, or beside the edit in its `consequence`). Undoing the rename
   puts the element back with the base's edits to it. A changeset staged before 0.26.0 has no `renamedFrom`, so its update merges as an edit, as before; so does one a
   0.25.0 dr writes to, since it drops the field from the whole changeset.

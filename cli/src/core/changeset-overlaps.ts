@@ -107,8 +107,8 @@ interface ElementTouch {
   afterRecord?: Record<string, unknown>;
   /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
-  /** The changeset gives the element's id to another (`Change.renamedFrom`): that one lands whole, and keeps the links on the id. */
-  taken?: boolean;
+  /** The stored id of the element the changeset gives this one's id to (`Change.renamedFrom`): that one lands whole, and keeps the links on the id. */
+  taken?: string;
 }
 
 interface Footprint {
@@ -168,7 +168,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
         beforeRecord: known?.beforeRecord ?? recordedBefore(change),
         afterRecord: afterRecord ?? known?.afterRecord,
         ...(known?.replaced ? { replaced: true } : {}),
-        ...(known?.taken || change.renamedFrom ? { taken: true } : {}),
+        ...(known?.taken || change.renamedFrom ? { taken: known?.taken ?? change.renamedFrom } : {}),
       });
     } else {
       // An element the changeset added and deletes again is nothing to land.
@@ -210,10 +210,11 @@ const isRecorded = (touch: ElementTouch): touch is Recorded => touch.op === "upd
  */
 function refusedAfter(earlier: Recorded, later: Recorded, now: Record<string, unknown> | undefined): string[] {
   const base = now ?? later.beforeRecord;
-  const landed = earlier.replaced ? earlier.afterRecord : mergeStagedUpdate(earlier.beforeRecord, earlier.afterRecord, base).record;
+  const whole = earlier.replaced || earlier.taken;
+  const landed = whole ? earlier.afterRecord : mergeStagedUpdate(earlier.beforeRecord, earlier.afterRecord, base).record;
   const { conflicts } = mergeStagedUpdate(later.beforeRecord, later.afterRecord, landed);
   // A replacement writes every field, so each refusal after it is the pair's.
-  if (earlier.replaced) return conflicts;
+  if (whole) return conflicts;
   const changed = changedFields(earlier);
   return conflicts.filter((field) => changed.includes(field));
 }
@@ -303,7 +304,8 @@ interface RawOverlap {
     | "link-to-added"
     | "link-to-held"
     | "link-to-changed"
-    | "link-to-replaced";
+    | "link-to-replaced"
+    | "link-to-taken";
   /** The changeset that must land before the other, when the pair has such a constraint. */
   before?: "a" | "b";
   /** The changeset that must land last (a delete), when it is not an ordering of necessity. */
@@ -323,6 +325,8 @@ interface RawOverlap {
   replaces?: { a: boolean; b: boolean };
   /** The side that gives the element's id to another element, while the other edits the one it replaces: it should land last. */
   taker?: "a" | "b";
+  /** The two sides give the element's id to different elements. */
+  rivals?: boolean;
 }
 
 /** What the base already has, as `captureBaseIndex` reads it. */
@@ -370,11 +374,12 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
       out.push({ ...base, kind: "same-add" });
     } else {
       const taker = !!ta.taken === !!tb.taken ? undefined : ta.taken ? "a" : "b";
+      const rivals = !!ta.taken && !!tb.taken && ta.taken !== tb.taken;
       const raw: RawOverlap = {
         ...base,
         kind: "both-full-change",
         // The two are of different elements when one takes the id: there is no one element to combine.
-        ...(taker ? { taker } : { combined: combine(names, ta, tb) }),
+        ...(taker ? { taker } : rivals ? { rivals } : { combined: combine(names, ta, tb) }),
         merges: { a: !!ta.beforeRecord, b: !!tb.beforeRecord },
         ...(ta.replaced || tb.replaced ? { replaces: { a: !!ta.replaced, b: !!tb.replaced } } : {}),
       };
@@ -419,7 +424,9 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
                   : "link-to-added"
                 : touched.replaced && op === "add"
                   ? "link-to-replaced"
-                  : "link-to-changed",
+                  : touched.taken && op === "add"
+                    ? "link-to-taken"
+                    : "link-to-changed",
         };
         const otherName = other.changeset.name;
         raw.opA = holderIsA ? `${op} link` : `${touched.op} ${end}`;
@@ -453,7 +460,7 @@ function orderUpdates(
   now: Record<string, unknown> | undefined
 ): void {
   // The order is decided by whose edit it is: the field merges say nothing about it.
-  if (raw.taker) return;
+  if (raw.taker || raw.rivals) return;
   const [wa, wb] = [!!a.replaced || !a.beforeRecord, !!b.replaced || !b.beforeRecord];
   if (wa !== wb) raw.whole = wa ? "a" : "b";
   if (!isRecorded(a) || !isRecorded(b)) return;
@@ -643,6 +650,14 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
           resolve: raw.sourced ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
         };
       }
+      if (raw.rivals) {
+        return {
+          reason: "changed-in-base",
+          severity: "conflict",
+          consequence: `${prefix}The two give this element's id to different elements: once '${names.earlier}' has landed its own, '${names.later}' is refused, or replaces it.`,
+          resolve: "Decide which element the id is for, and rename the other to an id of its own (model_update with newId) in its changeset.",
+        };
+      }
       if (raw.taker === later) {
         return {
           reason: "changed-in-base",
@@ -720,6 +735,7 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
     case "link-to-held":
     case "link-to-changed":
     case "link-to-replaced":
+    case "link-to-taken":
       return describeLink(raw, earlier, names, prefix);
   }
 }
@@ -753,6 +769,15 @@ function describeLink(
           consequence: `${prefix}'${names.later}' deletes ${end} and adds it again; the delete takes this link, which '${names.earlier}' lands first, without a word.`,
           resolve: `Land '${names.later}' first.`,
         };
+  }
+  if (raw.kind === "link-to-taken") {
+    const [linker, taker] = raw.opA.endsWith(" link") ? [raw.a, raw.b] : [raw.b, raw.a];
+    return {
+      reason: "endpoint-changed-elsewhere",
+      severity: "conflict",
+      consequence: `${prefix}The link ends on ${end}, whose id '${taker}' gives to another element: whichever lands first, the link ends on that one.`,
+      resolve: `Nothing, if the link is right for the element that takes the id. Otherwise unstage it in '${linker}'.`,
+    };
   }
   if (raw.kind === "link-to-added") {
     return earlier === (raw.before ?? earlier)
