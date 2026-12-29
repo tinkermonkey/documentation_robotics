@@ -22166,6 +22166,24 @@ testing.testcasesketch.changeset-verify-against-an-extracted-as-built-changeset-
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-a-symbol-the-index-doesnt-hold-2371-reads-the-plans-file-under-51981196:
+  id: ed0db660-7e18-4452-8224-6d28bc886efb
+  path: testing.testcasesketch.changeset-verify-against-the-code-a-symbol-the-index-doesnt-hold-2371-reads-the-plans-file-under-51981196
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify against the code, a symbol the index doesn't hold (#2371) > reads the plan's file under the project: a declared constant is not checked, a name the file lacks is absent"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: "changeset_verify against the code, a symbol the index doesn't hold (#2371) > reads the plan's file under the project: a declared constant is not checked, a name the file lacks is absent"
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328:
   id: 2fae92a3-f9c1-4006-b9a3-a902aca77ae5
   path: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328
@@ -54088,6 +54106,24 @@ testing.testcasesketch.file-i-o-utilities-atomic-write-should-replace-the-file-r
     created_at: 2026-12-14T02:27:36.708Z
     updated_at: 2026-12-14T02:27:36.708Z
     version: 1
+testing.testcasesketch.file-lock-with-lock-should-handle-concurrent-operations-with-timeout:
+  id: 5828ac14-8cd2-48cb-bd28-c10986e8e416
+  path: testing.testcasesketch.file-lock-with-lock-should-handle-concurrent-operations-with-timeout
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: FileLock > withLock() > should handle concurrent operations with timeout
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/file-lock.test.ts
+        symbol: FileLock > withLock() > should handle concurrent operations with timeout
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3:
   id: d93b0c5c-9f02-4f40-b253-27945b2735a0
   path: testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3
@@ -65474,6 +65510,24 @@ testing.testcasesketch.model-add-a-relationship-naming-a-long-names-untruncated-
     created_at: 2026-12-14T22:19:11.447Z
     updated_at: 2026-12-14T22:19:11.447Z
     version: 1
+testing.testcasesketch.model-add-after-before-for-a-workflow-step-1396-refuses-a-sequence-sent-with-it-an-anchor-that-is-dd70c288:
+  id: 8af7c9b6-0598-4374-8ca5-17c8dd7e0905
+  path: testing.testcasesketch.model-add-after-before-for-a-workflow-step-1396-refuses-a-sequence-sent-with-it-an-anchor-that-is-dd70c288
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: model_add after / before for a workflow step (#1396) > refuses a sequence sent with it, an anchor that is not a step, and ends that are not one hand-off
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/workflow-step-insert.test.ts
+        symbol: model_add after / before for a workflow step (#1396) > refuses a sequence sent with it, an anchor that is not a step, and ends that are not one hand-off
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-leaves-relationship-add-197f624b:
   id: 028c8b64-1529-4b8b-8886-62cac46abaa9
   path: testing.testcasesketch.model-add-an-element-sent-again-with-another-description-or-source-2048-leaves-relationship-add-197f624b
@@ -66481,6 +66535,24 @@ testing.testcasesketch.model-files-a-merge-left-with-conflict-markers-2240-says-
   metadata:
     created_at: 2026-12-16T14:44:30.279Z
     updated_at: 2026-12-16T14:44:30.279Z
+    version: 1
+testing.testcasesketch.model-layer-report-generator-inter-layer-relationships-table-should-populate-cardinality-and-496532d6:
+  id: ffba43f4-13f7-448b-b66e-92f0d36c1198
+  path: testing.testcasesketch.model-layer-report-generator-inter-layer-relationships-table-should-populate-cardinality-and-496532d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/reports/model-layer-report-generator.test.ts
+        symbol: ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 testing.testcasesketch.model-list-base-true-2164-lists-the-committed-model-the-element-the-plan-deletes-not-the-one-it-adds:
   id: daea06cc-4128-4c7e-8ff9-186f43ebf7a1

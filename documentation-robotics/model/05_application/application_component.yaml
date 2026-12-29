@@ -1093,6 +1093,25 @@ application.applicationcomponent.file-lock:
     created_at: 2026-11-20T15:04:48.804Z
     updated_at: 2026-11-20T15:04:48.804Z
     version: 1
+application.applicationcomponent.file-reader:
+  id: 8fa82fef-5fe4-4756-a82d-647fb1e31ba8
+  path: application.applicationcomponent.file-reader
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: FileReader
+  description: Reads files for planning and remembers what it read, so a saved run holds exactly the text its own plan was made from.
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-run.ts
+        symbol: FileReader
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 application.applicationcomponent.gap-analyzer:
   id: 11157d59-6e4b-4819-bc2c-c29cbcdbaea4
   path: application.applicationcomponent.gap-analyzer

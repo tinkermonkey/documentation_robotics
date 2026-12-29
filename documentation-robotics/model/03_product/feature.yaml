@@ -88,7 +88,7 @@ product.feature.base-drift-on-the-changeset-api:
   description: "Viewer API: GET /api/changesets and GET /api/changesets/:id carry a drift field, with no commit attempt. The list gives each changeset's drift state (none, content-free, drifted, not-applicable, unknown) and a sentence saying what it means; blocksCommit is kept and always false, since drift no longer refuses a commit. The detail adds what changed: the staged changes the base now overlaps, each with what landing does about it, the elements and relationships added, removed or changed in the base since the changeset was created or re-baselined, and the layers they are in. POST /api/changesets/:id/commit lands a drifted changeset and returns the overlaps it landed over. Read from the same code as changeset_brief's drift and the commit's drift check."
   attributes:
     priority: high
-    status: developing
+    status: delivered
     size: s
     documentation: "Purpose-aware (changeset-purpose.ts): a verification record or an upgrade record reads not-applicable, since it never lands, and a verification record names its plan's state. A committed or discarded changeset reads not-applicable. Content-free drift (the base changed, nothing the changeset stages overlaps it) is its own state. State drifted means a landing warns, not that it is refused: blocksCommit is always false and stays only so a client built against the earlier API keeps reading it. Each overlap carries a consequence sentence. The commit route answers 409 only for a record or a changeset that is no longer staged. docs/api-spec.yaml is regenerated with it."
   source_reference:
@@ -98,8 +98,8 @@ product.feature.base-drift-on-the-changeset-api:
         symbol: driftStatus
   metadata:
     created_at: 2026-11-18T19:52:37.509Z
-    updated_at: 2026-11-18T19:52:37.509Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.central-dr-process:
   id: cbfb3eaa-9232-44bf-aa3d-5ef1f1465d51
   path: product.feature.central-dr-process
@@ -110,11 +110,11 @@ product.feature.central-dr-process:
   description: "dr serve: one per-user process on one port with one token. dr mcp (stdio) bridges to it and starts it when absent; dr visualize opens it. --list/--stop and idle exit cover the one process."
   attributes:
     priority: high
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.change-planning-workflow:
   id: 5852ac40-5ff6-4b1e-abc6-5a9559f09792
   path: product.feature.change-planning-workflow
@@ -271,7 +271,7 @@ product.feature.changeset-re-baseline:
   description: 'MCP: changeset_update with rebaseline: true makes the base model as it is now the changeset''s base and returns what moved under it: the base changes since the previous base, the overlaps cleared and the overlaps that remain, each with what landing does about it and how to resolve it. rebaseline: "preview" returns the same and writes nothing. The lists of what moved are a page (limit, offset) with true totals, since they can''t be read again after a re-baseline. The landing summary shows that the changeset was re-baselined and when.'
   attributes:
     priority: medium
-    status: developing
+    status: delivered
     size: s
   source_reference:
     provenance: manual
@@ -280,8 +280,8 @@ product.feature.changeset-re-baseline:
         symbol: changesetUpdateHandler
   metadata:
     created_at: 2026-11-20T16:38:29.310Z
-    updated_at: 2026-11-20T16:38:29.310Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.changeset-verify:
   id: 21a1374f-9a3b-4120-a8a8-65d5701fc5c6
   path: product.feature.changeset-verify
@@ -389,7 +389,7 @@ product.feature.commit-preview:
   description: 'MCP: changeset_commit_preview is a read-only dry run: it checks a changeset for landing without writing anything and returns the landing summary (intent, counts, layers, drift with the true count of overlaps and what landing does about each kind, validation, the branch and the files the landing would put in the commit). For an element the base edited since, it names the fields that land from the plan and, for each that stays the base''s, the value kept, the one the plan holds and how to land that one instead (#2732). It warns when the base branch changed what the plan changes since the branch left it, in a way that will conflict. A field both the plan and the base changed refuses the preview, naming both values; with onConflict: "keep-base" it previews the landing that keeps the base''s value for those fields, naming each and any element left with nothing to land, and leaves those fields out of the base-branch warning (#2337). For part of a plan it also lists the links that cross the boundary and the links the part takes to elements it does not land, to check against the code and keep in the plan with leaveStaged (#2290). It returns no token: changeset_commit needs none (#1419). A changeset already landed is reported as a result (when it landed, the files it wrote, whether they are committed to git), not an error. It names the test cases the range added that no sketch names, as the landing does (#2419).'
   attributes:
     priority: high
-    status: developing
+    status: delivered
     size: s
     documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439). It warns about the elements the changeset renames without moving the id and the test case sketches it adds that no coverage target composes, while both can still be fixed in the plan (#2382, #2443)."
   source_reference:
@@ -399,8 +399,8 @@ product.feature.commit-preview:
         symbol: changesetCommitPreviewHandler
   metadata:
     created_at: 2026-11-28T15:15:13.398Z
-    updated_at: 2026-12-29T05:08:28.876Z
-    version: 7
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 8
 product.feature.commit-progress:
   id: 7f92476e-ed85-44a4-acac-542ec029d028
   path: product.feature.commit-progress
@@ -411,15 +411,15 @@ product.feature.commit-progress:
   description: "While a changeset commit runs, the central server tells the viewers open on that checkout how far it has got: a changeset.commit.progress broadcast with the changes applied so far, the total and the phase (validating, applying, saving, reloading, done). Throttled; a success always ends with applied == total and phase done, a failure with failed: true and the phase it stopped in. Sent for the viewer's Apply and for changeset_commit (MCP, DrBot) run in the central process; a separate dr changeset commit process sends none. Advisory: the commit's own response is unchanged."
   attributes:
     priority: medium
-    status: developing
+    status: delivered
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/commit-progress.ts
   metadata:
     created_at: 2026-11-24T14:09:03.141Z
-    updated_at: 2026-11-24T14:09:03.141Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.completeness-judge:
   id: c5e615be-71cb-4954-8b9f-e5ef490c60c5
   path: product.feature.completeness-judge
@@ -468,7 +468,7 @@ product.feature.copilot-mcp-server-guidance:
   description: dr copilot install copies the agents and the shared skills, and its next steps say how to add the dr MCP server to Copilot's MCP config to reach the dr tools and prompts. It does not edit the user's MCP config.
   attributes:
     priority: high
-    status: proposed
+    status: delivered
     size: m
   source_reference:
     provenance: manual
@@ -477,8 +477,8 @@ product.feature.copilot-mcp-server-guidance:
         symbol: printNextSteps
   metadata:
     created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-08T14:03:34.584Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.decisions-from-a-saved-run:
   id: 08ad3b5a-28c4-45e8-9e20-0cfcd45c2013
   path: product.feature.decisions-from-a-saved-run
@@ -527,15 +527,15 @@ product.feature.declared-spec-check:
   description: 'relationship_add, model_add, model_update, model_validate and changeset_commit_preview check a type or relationship against the spec the model''s manifest declares, not only the CLI''s own catalog. One that exists only in a newer spec is refused: "<type or triple> is not in spec 0.13.0, the model''s version; it exists from 0.14.0. Run project_upgrade first." codebase_extract doesn''t stage one and lists it under declaredSpec.notStaged. A model that already holds one still loads and reads; model_validate names its element ids, and a landing counts it with the errors already in the base. A model on a spec newer than dr''s is refused nothing extra, and a type dr doesn''t know is reported as unknown here, with the update to make. The versions come from a table generated from the released spec catalogs (0.8.0 on) and committed with the CLI (#1411).'
   attributes:
     priority: high
-    status: developing
+    status: delivered
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/declared-spec.ts
   metadata:
     created_at: 2026-11-25T16:09:06.301Z
-    updated_at: 2026-11-25T16:09:06.301Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.dr-bot:
   id: 3cf21932-32f1-4b74-97e6-418fa4c73ca8
   path: product.feature.dr-bot
@@ -566,11 +566,11 @@ product.feature.dr-bot-per-checkout:
   description: The central process launches DrBot sub-processes in a checkout's directory, pinned to that project and checkout, with conversations keyed by project, checkout and conversation id.
   attributes:
     priority: medium
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.dr-plugin-for-claude-code:
   id: 6b58dba3-d603-462b-ba67-cacc48c60eb1
   path: product.feature.dr-plugin-for-claude-code
@@ -601,15 +601,15 @@ product.feature.dynamic-diagram-scenarios:
   description: "A navigation flow read as a C4 Dynamic scenario: ordered, numbered interactions between a person, containers and the external systems they call, from the c4-dynamic spec mapping, for the viewer's Dynamic diagram (viewer #659). A call ends at a container or at an external system (an external component realizing the service); a service no component realizes is read as inside the calling container, not a call to an Unassigned one (#1943)."
   attributes:
     priority: medium
-    status: planned
+    status: delivered
   source_reference:
     provenance: manual
     locations:
       - file: spec/mappings/c4-dynamic/c4-dynamic.mapping.json
   metadata:
     created_at: 2026-12-07T19:59:12.729Z
-    updated_at: 2026-12-07T19:59:12.729Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.experiment-comparison-with-the-baseline:
   id: e4137730-7bf5-4316-bcd9-c3a9dd732552
   path: product.feature.experiment-comparison-with-the-baseline
@@ -640,7 +640,7 @@ product.feature.extract-and-reconcile-workflow:
   description: "One workflow, written once as the dr_extract skill and reached as /dr-extract (Claude Code, carried by the plugin) or the extract MCP prompt: it extracts the model from the code when it has no elements and reconciles it with the code that changed when it does. DR's cards and suggestions are evidence; the agent interprets every card. Replaces /dr-map and /dr-sync."
   attributes:
     priority: high
-    status: proposed
+    status: delivered
     size: m
   source_reference:
     provenance: manual
@@ -649,8 +649,8 @@ product.feature.extract-and-reconcile-workflow:
       - file: integrations/claude_code/commands/dr-extract.md
   metadata:
     created_at: 2026-12-07T18:51:15.876Z
-    updated_at: 2026-12-08T14:03:34.457Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 product.feature.extraction-to-a-changeset:
   id: e760b2ad-b93a-4e62-8418-e6c23242d26a
   path: product.feature.extraction-to-a-changeset
@@ -697,11 +697,11 @@ product.feature.farm-v2-migration:
   description: "dr farm migrate (preview, then apply) moves a dr-farm-v1 farm.yaml to dr-farm-v2: entries that share a git repository become one project; the others' paths become checkouts, and their names are listed as dropped."
   attributes:
     priority: medium
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.885Z
-    updated_at: 2026-11-21T17:14:10.885Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.list-of-every-experiment:
   id: bf0d280a-b0c5-41de-ae7c-e54f38e4e3ed
   path: product.feature.list-of-every-experiment
@@ -752,7 +752,7 @@ product.feature.mcp-workflow-prompts:
   description: The dr MCP server serves the extract, verify and plan workflows as MCP prompts (Claude Code /mcp__dr__extract, VS Code and Copilot /mcp.dr.extract), so any MCP client gets the same entry points with no plugin and no copied files. Each prompt is the shared skill itself.
   attributes:
     priority: high
-    status: proposed
+    status: delivered
     size: m
   source_reference:
     provenance: manual
@@ -761,8 +761,8 @@ product.feature.mcp-workflow-prompts:
         symbol: registerWorkflowPrompts
   metadata:
     created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.model-drift-check-on-pull-requests:
   id: eed398b2-83b0-4272-b8fb-89121e410552
   path: product.feature.model-drift-check-on-pull-requests
@@ -770,19 +770,19 @@ product.feature.model-drift-check-on-pull-requests:
   type: feature
   layer_id: product
   name: Model drift check on pull requests
-  description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Git-based and deterministic; fails open with a warning on infrastructure errors."
+  description: "CI workflow dr-model-check: a PR that changes model-relevant source (cli/src, spec sources, integrations, scripts) must carry a documentation-robotics/ change, or record a zero-card codebase_extract since=<base> under a fixed heading in the PR body, once the code has drifted past the threshold since the model's last reconcile. Files a verified, landed plan covers, and version bumps, are no drift. Git-based and deterministic; fails open with a warning on infrastructure errors."
   attributes:
     priority: high
     status: delivered
-    documentation: scripts/dr-model-check.mjs holds the logic and the threshold (MAX_DRIFT_COMMITS, 25), reads the manifest's reconciled stamp for the baseline commit, counts commits touching model-relevant paths since it, and checks the PR's changed files and body. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths.
+    documentation: "scripts/dr-model-check.mjs runs the rule of cli/src/core/drift-rule.ts, which project_status's codeDrift counts by too: the baseline is the code commit the last as-built landing read (a landing record's or the manifest's reconciled stamp), and drift is the commits since it that changed a model-relevant file no verified, landed plan covers (threshold MAX_DRIFT_COMMITS, 25). It also names elements that landed plans' as-built records add and the model lacks. .github/workflows/dr-model-check.yml runs it on pull requests touching those paths."
   source_reference:
     provenance: manual
     locations:
       - file: .github/workflows/dr-model-check.yml
   metadata:
     created_at: 2026-12-12T19:01:33.066Z
-    updated_at: 2026-12-12T19:01:33.066Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 product.feature.model-init:
   id: 3f5b76d9-431e-49e0-9de6-f04484bc4b31
   path: product.feature.model-init
@@ -910,14 +910,14 @@ product.feature.project-checkouts:
   type: feature
   layer_id: product
   name: Project checkouts
-  description: A project's main checkout and linked worktrees, discovered from git and listed beneath it with branch, head, active changeset and staged changesets, in project_status, project_list, review_open, the viewer and dr visualize --list.
+  description: A project's main checkout and linked worktrees, discovered from git and listed beneath it with branch, head, active changeset and staged changesets, in project_status, project_list and the viewer.
   attributes:
     priority: high
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.project-registry:
   id: f0604c33-ee6c-410f-ab55-2606286f4a8a
   path: product.feature.project-registry
@@ -925,14 +925,14 @@ product.feature.project-registry:
   type: feature
   layer_id: product
   name: Project registry
-  description: "MCP: project_list, and every tool's rootPath resolved through the registry; results name project and checkout. CLI: dr farm list/add/remove on the user farm. Viewer: GET /api/projects behind the project picker. One list, one name per project."
+  description: "MCP: project_list, and every tool's rootPath resolved through the registry; results name project and checkout. CLI: dr farm status/add/remove on the user farm. Viewer: GET /api/projects behind the project picker. One list, one name per project."
   attributes:
     priority: high
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.883Z
-    updated_at: 2026-11-21T17:14:10.883Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.project-status:
   id: e3de59af-bd7a-44b4-ad8c-abe777fbd163
   path: product.feature.project-status
@@ -984,7 +984,7 @@ product.feature.retire-cli-driven-extraction-guidance:
   description: "Remove the dr-extractor agent and the /dr-sync command, and the CLI-driven extraction step lists and code-pattern mapping tables in the dr-architect agents, so every shipped text agrees: the agent interprets cards from codebase_extract (dr_extract skill). dr claude upgrade removes the old files."
   attributes:
     priority: medium
-    status: proposed
+    status: delivered
     size: s
   source_reference:
     provenance: manual
@@ -992,8 +992,8 @@ product.feature.retire-cli-driven-extraction-guidance:
       - file: integrations/claude_code/agents/dr-architect.md
   metadata:
     created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 product.feature.rule-based-classification:
   id: 496156f0-db1c-4f87-864e-c93a28c317e4
   path: product.feature.rule-based-classification
@@ -1044,7 +1044,7 @@ product.feature.shared-skill-source-for-claude-and-copilot:
   description: The workflow skills (dr_extract, dr_verify) are authored once in integrations/shared and built into the Claude Code and GitHub Copilot integrations, with a CI check that the copies match. The commands are thin Claude-only entry points that load the skill.
   attributes:
     priority: medium
-    status: proposed
+    status: delivered
     size: m
   source_reference:
     provenance: manual
@@ -1052,8 +1052,8 @@ product.feature.shared-skill-source-for-claude-and-copilot:
       - file: scripts/shared-skills.ts
   metadata:
     created_at: 2026-12-07T18:51:15.893Z
-    updated_at: 2026-12-07T18:51:15.893Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.shared-viewer:
   id: a47482ee-54cf-45ce-9416-b30287ddb84e
   path: product.feature.shared-viewer
@@ -1064,11 +1064,11 @@ product.feature.shared-viewer:
   description: One viewer per user serving every project and checkout, with project-and-checkout-scoped API routes, deep links (/p/<project>/c/<checkout>/...) and a websocket feed subscribed per checkout.
   attributes:
     priority: high
-    status: planned
+    status: delivered
   metadata:
     created_at: 2026-11-21T17:14:10.884Z
-    updated_at: 2026-11-21T17:14:10.884Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.432Z
+    version: 2
 product.feature.spec-mappings:
   id: d971c7d0-b50e-4a60-b345-3059a620ca4a
   path: product.feature.spec-mappings
@@ -1303,7 +1303,7 @@ product.feature.verify-the-model-against-the-code:
   description: A read-only workflow (the dr_verify skill, /dr-verify, the verify MCP prompt) that validates the model and compares it with the code. DR's analytics (codebase_verify, model_validate, changeset_verify) are source material; the agent investigates each difference in the code and reports what it established, what it could not settle and what no tool could check. It writes nothing; /dr-extract fixes what it finds.
   attributes:
     priority: high
-    status: proposed
+    status: delivered
     size: m
   source_reference:
     provenance: manual
@@ -1312,8 +1312,8 @@ product.feature.verify-the-model-against-the-code:
       - file: integrations/claude_code/commands/dr-verify.md
   metadata:
     created_at: 2026-12-08T14:03:40.352Z
-    updated_at: 2026-12-08T14:03:40.352Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 product.feature.viewer-lifecycle:
   id: 739052bf-20b9-4144-acba-85486be6c3e4
   path: product.feature.viewer-lifecycle
