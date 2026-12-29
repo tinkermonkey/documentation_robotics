@@ -40,7 +40,8 @@ import { requiredAttributesLine } from "../../utils/required-attributes.js";
 import { effectiveAttributePatch, resolveAttributeUpdate } from "../../utils/attribute-patch.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { checkNewId, renameElementId, type RenameOutcome } from "./model-rename.js";
-import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, withNamedChangeset, writeChangesetSchema } from "./changeset-shared.js";
+import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
   BATCH_RESULT_LINE_WIDTH,
@@ -180,6 +181,7 @@ const inputSchema = {
   file: z.string().optional().describe(`${BATCH_FILE_DESCRIPTION} The file is one JSON object: {"updates": [...]}.`),
   detail: batchDetailSchema,
   limit: limitSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -242,9 +244,9 @@ export async function modelUpdateHandler(args: ModelUpdateArgs): Promise<CallToo
           "Put every update in the file, or send them all inline",
         ]);
       }
-      const model = await loadModel(args.rootPath);
+      const model = await loadModelFor(args);
       const updates =
-        args.updates ?? (await readBatchFile("model_update", args.file!, model.rootPath, { updates: updatesSchema })).updates ?? [];
+        args.updates ?? (await readBatchFile("model_update", args.file!, model.rootPath, { updates: updatesSchema }, args.changeset)).updates ?? [];
       return jsonResult(await updateElementBatch(model, updates, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
     if (!args.id) {
@@ -253,12 +255,12 @@ export async function modelUpdateHandler(args: ModelUpdateArgs): Promise<CallToo
         "Batch: {updates: [{id, description?, attributePatch?, ...}, ...]}",
       ]);
     }
-    const model = await loadModel(args.rootPath);
+    const model = await loadModelFor(args);
     const outcome = await updateElement(model, { ...args, id: args.id });
     // The update mutated the cached (projected) element in place; reread so the next call projects
     // from what is on disk, staged or written.
     if (outcome.status !== "no-op" && outcome.status !== "unchanged") await reloadModel(args.rootPath);
-    return jsonResult(outcome);
+    return jsonResult(withNamedChangeset(model, outcome));
   }));
 }
 
@@ -308,7 +310,7 @@ type UpdateBatchResult = BatchItemResult & {
  */
 async function updateElementBatch(model: Model, updates: UpdateSpec[], args: ModelUpdateArgs) {
   const results: UpdateBatchResult[] = [];
-  let changeset: string | undefined;
+  let changeset = model.getNamedChangeset()?.name;
   let wrote = false;
   // Reading the plan per update sent again as it is would read it once for each of hundreds (#1296).
   let target: Promise<Changeset | null> | undefined;
@@ -680,13 +682,12 @@ export async function updateElement(
   const resolved = mutationHandler.getRebasedFields();
   if (resolved.length > 0) warnings.push(resolvedWarning(resolved));
 
-  const stagingManager = mutationHandler.getStagingManager();
-  const activeChangeset = await stagingManager.getActive();
-  const staged = !!(activeChangeset && activeChangeset.status === "staged");
+  // A rename with nothing else to change runs no mutation of its own.
+  const changeset = renamed ? renamed.changeset : mutationHandler.stagedInto();
 
   return {
-    status: staged ? "staged" : "updated",
-    changeset: staged ? activeChangeset!.name : undefined,
+    status: changeset ? "staged" : "updated",
+    changeset: changeset?.name,
     id: renamed ? renamed.to : args.id,
     ...(renamed ? { renamedFrom: renamed.from, relationshipsMoved: renamed.relationships } : {}),
     ...(renamed?.restored ? { restored: true as const } : {}),

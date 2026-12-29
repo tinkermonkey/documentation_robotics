@@ -1313,12 +1313,12 @@ function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextSte
     return {
       summary:
         `${intro} It is the as-built side of a verify against the plan "${plan.name}": compare them with ` +
-        `changeset_verify (changeset: "${plan.name}", against: {changeset: "${asBuilt.id}"}), and reactivate the plan ` +
-        "with changeset_activate before any edits.",
+        `changeset_verify (changeset: "${plan.name}", against: {changeset: "${asBuilt.id}"}). To edit the plan, name it ` +
+        "as changeset on the write, or changeset_activate it to go on working in it.",
       tool: "changeset_verify",
       args: { changeset: plan.id, against: { changeset: asBuilt.id } },
       also: {
-        summary: `Reactivate the plan "${plan.name}" with changeset_activate before editing anything, so changes stage into it.`,
+        summary: `Reactivate the plan "${plan.name}" to go on working in it: until then, a write that names no changeset stages into the as-built one.`,
         tool: "changeset_activate",
         args: { changeset: plan.id },
       },
@@ -1330,7 +1330,7 @@ function asBuiltStep(asBuilt: ChangesetEntry, staged: ChangesetEntry[]): NextSte
       summary:
         `${intro} ${plans.length} plans are staged (${names}), and nothing records which one this build is for. ` +
         `Ask the user, then call changeset_verify with changeset: <that plan> and against: {changeset: "${asBuilt.id}"}, ` +
-        "and reactivate the plan with changeset_activate before any edits.",
+        "and name the plan as changeset on any write that edits it.",
       tool: null,
     };
   }

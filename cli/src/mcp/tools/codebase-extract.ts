@@ -2242,7 +2242,7 @@ function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false
   return (
     "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and place the other element cards with decide too (as, name, attributes), named after the card's symbol (or its name), never copied from the plan: " +
     "a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint. " +
-    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows with model_add (sourceProvenance: "manual"; changeset_activate this changeset first, the plan after). ` +
+    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows with model_add (sourceProvenance: "manual", and this changeset as changeset). ` +
     `Ask the user about cards you can't place, in one short list. ${readFurther(undecidedPages, readOn, grouped)}`
   );
 }
@@ -2677,8 +2677,7 @@ function nextSteps(
     stillActive === undefined
       ? `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`
       : `'${changeset.name}' was staged into and is not active${stillActive ? `: '${stillActive.name}' (${stillActive.id}) still is` : " (none is)"}. ` +
-        `decide, acceptLinks and acceptDeletes stage into it by name. model_add and the other writes go to the active changeset: call changeset_activate with "${changeset.id}" before adding by hand` +
-        `${stillActive ? `, and with "${stillActive.id}" after` : ""}. Nothing reaches the base model until the user lands it.`,
+        `decide, acceptLinks and acceptDeletes stage into it by name. To stage by hand into it, pass changeset: "${changeset.id}" to model_add, model_update, model_delete and relationship_add; without it they stage into the active changeset. Nothing reaches the base model until the user lands it.`,
   ];
   if (changedCards > 0) {
     steps.push(

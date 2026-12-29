@@ -86,11 +86,17 @@ function namedChangesets(args: Record<string, unknown>): string[] {
   );
 }
 
-const fileNotes = new AsyncLocalStorage<string[]>();
+const callNotes = new AsyncLocalStorage<string[]>();
 
-/** Runs a tool call, collecting into `notes` what was read in the files it reads. */
-export function collectingShortenedIdNotes<T>(notes: string[], run: () => T): T {
-  return fileNotes.run(notes, run);
+/** Runs a tool call, collecting into `notes` what it has to tell the caller beside its answer (addCallNote). */
+export function collectingCallNotes<T>(notes: string[], run: () => T): T {
+  return callNotes.run(notes, run);
+}
+
+/** Tells the caller of the running tool call something beside its answer, once. */
+export function addCallNote(note: string): void {
+  const notes = callNotes.getStore();
+  if (notes && !notes.includes(note)) notes.push(note);
 }
 
 /**
@@ -134,8 +140,9 @@ export async function acceptShortenedIds(
 /** {@link acceptShortenedIds} for what a batch file holds: the notes go to the call that is running. */
 export async function acceptShortenedIdsInFile(
   contents: unknown,
-  rootPath: string | undefined
+  rootPath: string | undefined,
+  changeset?: string
 ): Promise<void> {
-  const notes = await acceptShortenedIds(contents, rootPath);
-  fileNotes.getStore()?.push(...notes);
+  const notes = await acceptShortenedIds(contents, rootPath, changeset === undefined ? [] : [changeset]);
+  notes.forEach(addCallNote);
 }

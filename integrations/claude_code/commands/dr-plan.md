@@ -71,8 +71,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    you agree with in bulk (`decide` with `as: "suggestion"`), and place the other cards that are elements
    with `decide` too (`as`, `name`, `attributes`). Stage from the code what no card shows (an entry point,
    a file-based route, a configuration file) with `model_add` (`sourceProvenance: "manual"`): the plan
-   stays the active changeset, so `changeset_activate` the as-built one first, and the plan again when you
-   are done. Decisions stand when you extract again after a later commit: only cards whose code changed
+   stays the active changeset, so name the as-built one as `changeset` on the write. Decisions stand when you extract again after a later commit: only cards whose code changed
    come back, with `checkAgain`. Call it again for
    relationships: it suggests them with their evidence, and you accept the ones you judge right with
    `acceptLinks`. Then `changeset_verify` the plan against `<name>-as-built`. The as-built comes from the

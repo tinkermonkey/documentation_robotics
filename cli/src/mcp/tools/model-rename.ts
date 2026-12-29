@@ -16,7 +16,7 @@
 
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
-import type { StagedChange } from "../../core/changeset.js";
+import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
@@ -34,6 +34,8 @@ import { previewChangeset } from "./relationship-tools.js";
 export interface RenameOutcome {
   from: string;
   to: string;
+  /** The changeset the rename was staged into; null when it was written to the model. */
+  changeset: Changeset | null;
   /** Relationships the element had, each moved to the new id. */
   relationships: number;
   /** The new id was one the changeset deleted: that element is restored, not deleted and added. */
@@ -198,5 +200,5 @@ export async function renameElementId(model: Model, layerName: string, element: 
       await model.saveManifest();
     }
   }
-  return { from: oldId, to: newId, relationships: touching.length, ...(restored ? { restored: true as const } : {}), mentions };
+  return { from: oldId, to: newId, changeset: active, relationships: touching.length, ...(restored ? { restored: true as const } : {}), mentions };
 }

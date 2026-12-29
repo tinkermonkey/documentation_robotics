@@ -22,7 +22,8 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { BATCH_FILE_DESCRIPTION, readBatchFile } from "../batch-file.js";
-import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, withNamedChangeset, writeChangesetSchema } from "./changeset-shared.js";
+import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 import {
   BATCH_RESULT_DESCRIPTION,
   BATCH_RESULT_LINE_WIDTH,
@@ -50,6 +51,7 @@ const inputSchema = {
   dryRun: z.boolean().optional().describe("Preview what would be deleted without making changes."),
   detail: batchDetailSchema,
   limit: limitSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -61,6 +63,8 @@ interface DeleteOutcome {
   status: "staged" | "deleted" | "dry-run";
   id: string;
   layer: string;
+  /** The changeset the deletion was staged into. */
+  changeset?: string;
   elementsToRemove?: string[];
   cascadedDeletes?: number;
   skippedDependents?: string[];
@@ -158,10 +162,10 @@ async function deleteElement(
   await mutationHandler.executeDelete(element);
   gone.add(id);
 
-  const activeChangeset = await mutationHandler.getStagingManager().getActive();
-  const staged = !!(activeChangeset && activeChangeset.status === "staged");
+  const changeset = mutationHandler.stagedInto();
   return {
-    status: staged ? "staged" : "deleted",
+    status: changeset ? "staged" : "deleted",
+    changeset: changeset?.name,
     id,
     layer: layerName,
     elementsToRemove: [id, ...cascadeDeleted],
@@ -185,8 +189,8 @@ export async function modelDeleteHandler(args: ModelDeleteArgs): Promise<CallToo
       }
       let ids = args.ids;
       if (ids === undefined) {
-        const model = await loadModel(args.rootPath);
-        ids = (await readBatchFile("model_delete", args.file!, model.rootPath, { ids: idsSchema })).ids ?? [];
+        const model = await loadModelFor(args);
+        ids = (await readBatchFile("model_delete", args.file!, model.rootPath, { ids: idsSchema }, args.changeset)).ids ?? [];
       }
       return jsonResult(await deleteElementBatch(ids, args), { compact: true, lineWidth: BATCH_RESULT_LINE_WIDTH });
     }
@@ -197,19 +201,20 @@ export async function modelDeleteHandler(args: ModelDeleteArgs): Promise<CallToo
       ]);
     }
 
-    const model = await loadModel(args.rootPath);
+    const model = await loadModelFor(args);
     const outcome = await deleteElement(model, args.id, args, dependencyTracker(model));
     if (outcome.status === "dry-run") {
-      return jsonResult({ status: "dry-run", id: outcome.id, layer: outcome.layer, elementsToRemove: outcome.elementsToRemove });
+      return jsonResult(
+        withNamedChangeset(model, { status: "dry-run", changeset: outcome.changeset, id: outcome.id, layer: outcome.layer, elementsToRemove: outcome.elementsToRemove })
+      );
     }
     // The cached model's merged relationships still hold the rows the delete just staged for
     // removal; reload so later reads (model_validate, model_export) see the plan.
-    const active = outcome.status === "staged" ? await new StagingAreaManager(model.rootPath, model).getActive() : null;
     if (outcome.status === "staged") await reloadModel(args.rootPath);
 
     return jsonResult({
       status: outcome.status,
-      changeset: active?.name,
+      changeset: outcome.changeset,
       id: outcome.id,
       layer: outcome.layer,
       cascadedDeletes: outcome.cascadedDeletes ?? 0,
@@ -239,7 +244,7 @@ interface DeleteBatchResult extends BatchItemResult {
  * deletes never block one another as dependents. The cached model is reread once, at the end.
  */
 async function deleteElementBatch(ids: string[], args: ModelDeleteArgs) {
-  const model = await loadModel(args.rootPath);
+  const model = await loadModelFor(args);
   const manager = new StagingAreaManager(model.rootPath, model);
   // Before anything is deleted: refuses when the active changeset was landed (#1437).
   const active = await manager.getWriteTarget();

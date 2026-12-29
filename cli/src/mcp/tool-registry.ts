@@ -42,7 +42,7 @@ import { z, type ZodRawShape } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { RequestId } from "@modelcontextprotocol/sdk/types.js";
 import { isTelemetryEnabled, startActiveSpan } from "../telemetry/index.js";
-import { acceptShortenedIds, collectingShortenedIdNotes } from "./shortened-ids.js";
+import { acceptShortenedIds, collectingCallNotes } from "./shortened-ids.js";
 import { ARGUMENT_NOTES, ARGUMENT_NOTES_KEY, argumentRefusal, normalizeToolArguments, unknownArgumentsMessage, type ArgumentRefusal } from "./strict-schema.js";
 import {
   annotationCreateTool,
@@ -463,20 +463,20 @@ export class McpToolRegistry {
               // writes, stages or indexes is refused and a read says which checkout it read.
               const disagreement = !unusable && rootPath === undefined ? await currentMcpSession().checkoutDisagreement() : undefined;
               const unnamed = disagreement && tool.writes(args) ? unnamedCheckoutRefusal(tool.name, disagreement) : undefined;
-              const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env));
+              const refusal = unusable ?? unnamed ?? (await changesetOnlyRefusal(tool.name, rootPath, loadModel, env, (args as { changeset?: string }).changeset));
               // A checkout with a model and no code index (a new worktree) starts its index job,
               // without waiting for it (mcp/auto-index.ts). codebase_index does its own. Never in a
               // checkout the session can't be sure of: an index is a write (#2341).
               if (!refusal && !disagreement && tool.name !== "codebase_index") void autoIndexIfMissing(rootPath);
               // The untruncated id of a name too long for an id is read as the stored one, in the
               // arguments here and in a batch file as it is read (#2248).
-              const idNotes = refusal ? [] : await acceptShortenedIds(args, rootPath);
+              const callNotes = refusal ? [] : await acceptShortenedIds(args, rootPath);
               const handled = refusal
                 ? errorResult(refusal)
-                : await collectingShortenedIdNotes(idNotes, () =>
+                : await collectingCallNotes(callNotes, () =>
                     withWritingTool(tool.name, () => tool.handler(args, { server: server.server, requestId: extra?.requestId, signal: extra?.signal }))
                   );
-              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...idNotes]);
+              const noted = withArgumentNotes(handled, [...argumentNotesOf(args), ...callNotes]);
               let result = noted;
               if (session) {
                 let ref = await session.checkoutFor(rootPath);

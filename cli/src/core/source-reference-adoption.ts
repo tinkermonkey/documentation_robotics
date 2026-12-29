@@ -423,8 +423,8 @@ export interface StaleLocation {
   planned: string;
   location: SourceLocation;
   why: StaleReason;
-  /** Removes it from the plan: made with the plan active, once the agent has read the code. */
-  call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation } };
+  /** Removes it from the plan: a call that names the plan, sent once the agent has read the code. */
+  call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation; changeset: string } };
 }
 
 /** The locations adoption removed from a planned element because their file is gone. */
@@ -467,7 +467,7 @@ export async function settleStaleLocations(
     const removed = replaceable ? read.filter((r) => r.why === "the file is gone").map((r) => r.location) : [];
     for (const r of read) {
       if (!r.why || removed.includes(r.location)) continue;
-      stale.push({ planned: id, location: r.location, why: r.why, call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location } } });
+      stale.push({ planned: id, location: r.location, why: r.why, call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location, changeset: planned.id } } });
     }
     if (removed.length === 0) continue;
     const locations = read.map((r) => r.location).filter((location) => !removed.includes(location));
@@ -573,7 +573,7 @@ function afterSettle(confirmed: ConfirmedAdoptionResult["confirmed"], replaced: 
 export function staleText(count: number): string {
   return (
     `${count} source location(s) on the plan are not confirmed in the current code (stale, each with why): read where the element's code is now and set it with references ` +
-    "(a location whose file is gone is then replaced), and remove a dead one with its call (model_update stages into the active changeset, so changeset_activate the plan first)."
+    "(a location whose file is gone is then replaced), and remove a dead one with its call (it names the plan, so it stages there whichever changeset is active)."
   );
 }
 

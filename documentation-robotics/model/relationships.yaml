@@ -4733,6 +4733,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.model
+  target: application.applicationfunction.model-as-changeset
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.model
   target: application.applicationfunction.model-create-backup
   predicate: assigned-to
   layer: application
@@ -5018,6 +5023,11 @@
   category: structural
 - source: application.applicationcomponent.mutation-handler
   target: application.applicationfunction.mutation-handler-set-element
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.mutation-handler
+  target: application.applicationfunction.mutation-handler-staged-into
   predicate: assigned-to
   layer: application
   category: structural
@@ -8058,6 +8068,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.add-call-note
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.add-model-warnings
   target: application.dataobject.validation-result
   predicate: accesses
@@ -8190,6 +8206,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.add-relationship-batch
+  target: data-model.objectschema.write-target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.add-relationship-batch
   target: application.applicationfunction.active-staged-changeset
   predicate: depends-on
   layer: application
@@ -8210,7 +8232,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.add-relationship-batch
-  target: application.applicationfunction.load-model
+  target: application.applicationfunction.load-model-for
   predicate: depends-on
   layer: application
   category: structural
@@ -11899,6 +11921,22 @@
   target: application.applicationfunction.mcnemar
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.calls-into
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.calls-into
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.calls-into
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.calls-nested-from-outside
   target: data-model.objectschema.extracted-edge
@@ -15797,6 +15835,22 @@
   target: application.applicationfunction.checkout-key
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.closed-plan-note
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.closed-plan-note
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.closed-plan-note
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cloudflare-workers-ai-model-ask
   target: data-model.objectschema.ask-options
@@ -19740,7 +19794,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.delete-element-batch
-  target: application.applicationfunction.load-model
+  target: application.applicationfunction.load-model-for
   predicate: depends-on
   layer: application
   category: structural
@@ -19771,6 +19825,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.delete-relationship-batch
+  target: data-model.objectschema.write-target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.delete-relationship-batch
   target: application.applicationfunction.batch-report
   predicate: depends-on
   layer: application
@@ -19791,7 +19851,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.delete-relationship-batch
-  target: application.applicationfunction.load-model
+  target: application.applicationfunction.load-model-for
   predicate: depends-on
   layer: application
   category: structural
@@ -26162,6 +26222,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.insert-workflow-step
+  target: data-model.objectschema.write-target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.insert-workflow-step
   target: data-model.schemadefinition.error-category
   predicate: accesses
   layer: application
@@ -26194,6 +26260,11 @@
   category: structural
 - source: application.applicationfunction.insert-workflow-step
   target: application.applicationfunction.load-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.insert-workflow-step
+  target: application.applicationfunction.load-model-for
   predicate: depends-on
   layer: application
   category: structural
@@ -26828,6 +26899,11 @@
   category: structural
 - source: application.applicationfunction.json-result
   target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.json-result
+  target: application.applicationservice.changeset-adopt-unplanned-handler
   predicate: realizes
   layer: application
   category: structural
@@ -28669,11 +28745,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.load-model
-  target: application.applicationservice.codebase-tests-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
   target: application.applicationservice.create-codebase-query-handler
   predicate: realizes
   layer: application
@@ -28685,16 +28756,6 @@
   category: structural
 - source: application.applicationfunction.load-model
   target: application.applicationservice.create-tier1status-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
-  target: application.applicationservice.model-add-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
-  target: application.applicationservice.model-delete-handler
   predicate: realizes
   layer: application
   category: structural
@@ -28734,22 +28795,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.load-model
-  target: application.applicationservice.model-update-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
   target: application.applicationservice.model-validate-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
-  target: application.applicationservice.relationship-add-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.load-model
-  target: application.applicationservice.relationship-delete-handler
   predicate: realizes
   layer: application
   category: structural
@@ -28757,6 +28803,78 @@
   target: application.applicationservice.spec-type-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: data-model.objectschema.write-target
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationfunction.add-call-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationfunction.load-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationfunction.model-as-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationfunction.resolve-write-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.codebase-tests-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.model-delete-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.relationship-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: application.applicationservice.relationship-delete-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.load-model-for
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.load-model-side
   target: application.applicationfunction.model-load
@@ -29456,6 +29574,11 @@
   category: structural
 - source: application.applicationfunction.mcp-tool-registry-register-all
   target: application.applicationfunction.changeset-only-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mcp-tool-registry-register-all
+  target: application.applicationfunction.collecting-call-notes
   predicate: depends-on
   layer: application
   category: structural
@@ -30275,6 +30398,27 @@
   category: structural
 - source: application.applicationfunction.model-as-base
   target: motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.model-as-changeset
+  target: application.dataobject.relationships
+  predicate: accesses
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-as-changeset
+  target: application.applicationfunction.changes-with-dependencies
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-as-changeset
+  target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-as-changeset
+  target: motivation.requirement.a-write-can-name-its-changeset
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -31510,6 +31654,16 @@
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
   target: application.applicationservice.update-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-staged-into
+  target: application.applicationservice.model-add-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-staged-into
+  target: application.applicationservice.model-delete-handler
   predicate: realizes
   layer: application
   category: structural
@@ -34427,7 +34581,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-holding
-  target: application.applicationfunction.staging-area-manager-get-active
+  target: application.applicationfunction.staging-area-manager-load
   predicate: depends-on
   layer: application
   category: structural
@@ -36548,6 +36702,11 @@
   category: structural
 - source: application.applicationfunction.read-batch-file
   target: application.applicationfunction.accept-shortened-ids
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-batch-file
+  target: application.applicationfunction.add-call-note
   predicate: depends-on
   layer: application
   category: structural
@@ -38689,6 +38848,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.reload-model
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.reload-model
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
@@ -39912,6 +40076,28 @@
   target: application.applicationfunction.tier1mode-for
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: application.applicationfunction.find-similar
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.resolved-to-definition
   target: application.applicationservice.create-codebase-extract-handler
@@ -41229,6 +41415,11 @@
   category: structural
 - source: application.applicationfunction.run-tool
   target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-tool
+  target: application.applicationservice.changeset-adopt-unplanned-handler
   predicate: realizes
   layer: application
   category: structural
@@ -45279,14 +45470,15 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-get-active
-  target: application.applicationservice.model-delete-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-get-active
   target: application.applicationservice.prune-relationships-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-get-write-target
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-get-write-target
   target: application.applicationfunction.read-landed-note
@@ -45294,8 +45486,28 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-get-write-target
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-get-write-target
   target: application.applicationfunction.staging-area-manager-get-active
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-get-write-target
+  target: application.applicationservice.codebase-tests-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-get-write-target
+  target: application.applicationservice.gap-accept-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-get-write-target
+  target: application.applicationservice.gap-reopen-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-get-write-target
@@ -48509,6 +48721,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.update-element
+  target: application.applicationfunction.mutation-handler-staged-into
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.update-element
   target: application.applicationfunction.mutation-handler-was-folded-into-add
   predicate: depends-on
   layer: application
@@ -50808,6 +51025,22 @@
   target: application.applicationfunction.acquire-model-write-lock
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.with-named-changeset
+  target: application.applicationservice.model-delete-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-named-changeset
+  target: application.applicationservice.model-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-named-changeset
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.with-project-write-lock
   target: application.applicationfunction.with-model-write-lock
@@ -55183,6 +55416,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-write-can-name-its-changeset
+  target: motivation.goal.one-dr-per-user
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-write-never-picks-between-disagreeing-folders
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -55437,6 +55675,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.accepted-gaps
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.accepted-gaps
   target: motivation.requirement.accepted-gaps-are-recorded-with-a-reason
@@ -56782,6 +57026,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.stage-element-changes
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.stage-element-changes
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -56795,6 +57045,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.stage-relationship-changes
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.stage-relationship-changes
   target: product.persona.developer
@@ -59343,6 +59599,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c
+  target: application.applicationfunction.resolve-write-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-name-more-than-one-changeset-has-with-their-ids
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-name-more-than-one-changeset-has-with-their-ids
+  target: application.applicationfunction.resolve-write-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices
+  target: application.applicationfunction.resolve-write-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-file-names-the-file-for-a-failure-that-is-c89e3f3b
   target: application.applicationfunction.parse-changeset-file
   predicate: tests
@@ -61523,6 +61815,342 @@
   category: structural
 - source: testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-with-its-project-checkout-and-branch-registered-37e17a63
   target: application.applicationfunction.registry-checkout-resolver
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanned-writes-to-the-plan-named-by-id-not-to-an-0f0e1bca
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f
+  target: application.applicationfunction.calls-into
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about
+  target: application.applicationfunction.build-brief
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about
+  target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time
+  target: application.applicationfunction.model-as-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-does-not-mix-calls-to-different-changesets-made-at-the-same-time
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-only-mode-with-none-active
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-is-allowed-in-changeset-only-mode-with-none-active
+  target: application.applicationfunction.changeset-only-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+  target: application.applicationfunction.model-as-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway
+  target: application.applicationservice.model-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: application.applicationfunction.add-call-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: application.applicationfunction.with-named-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: application.applicationservice.codebase-tests-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: application.applicationservice.model-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-changeset-also-when-nothing-was-staged-and-says-how-to-cb7658ef
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused
+  target: application.applicationfunction.plan-holding
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-names-the-plan-that-holds-an-element-when-model-add-is-refused
+  target: application.applicationfunction.plan-holds-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model
+  target: application.applicationfunction.staging-area-manager-get-write-target
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset
+  target: application.applicationfunction.insert-workflow-step
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element
+  target: application.applicationfunction.accept-shortened-ids
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element
+  target: application.applicationfunction.add-call-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-a-long-id-in-a-batch-file-as-the-named-changesets-element
+  target: application.applicationfunction.read-batch-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd
+  target: application.applicationfunction.load-model-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-reads-the-model-as-the-named-changeset-leaves-it-its-own-elements-fed76bcd
+  target: application.applicationfunction.model-as-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7
+  target: application.applicationfunction.model-as-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-sees-what-the-named-changeset-depends-on-and-the-active-plan-sees-0d520ce7
+  target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.gap-accept-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.gap-reopen-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.model-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32
+  target: application.applicationservice.relationship-delete-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-takes-the-id-as-well-as-the-name
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-takes-the-id-as-well-as-the-name
+  target: application.applicationfunction.resolve-write-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  target: application.applicationfunction.calls-into
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  target: application.applicationfunction.closed-plan-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -80765,6 +81393,18 @@
   category: structural
 - source: testing.testcasesketch.codebase-tests-puts-a-case-with-no-call-of-its-own-under-the-subject-its-suite-points-at
   target: application.applicationfunction.suggest-tests
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249
+  target: motivation.requirement.a-write-can-name-its-changeset
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249
+  target: application.applicationservice.codebase-tests-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -117445,6 +118085,11 @@
   category: structural
 - source: testing.testcoveragetarget.codebase-tests-handler
   target: testing.testcasesketch.codebase-tests-pages-the-lists-with-true-totals-and-opens-one-cluster
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.codebase-tests-handler
+  target: testing.testcasesketch.codebase-tests-reads-from-and-accepts-into-the-changeset-it-names-leaving-the-active-one-alone-2249
   predicate: composes
   layer: testing
   category: structural
