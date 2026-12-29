@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** with `log.showSignature`, a textconv driver and the other reshaping settings on, `project_status`, `codebase_extract since` and the CI model check answer as with a clean config.
 created: 2026-12-29T21:02:27.525Z
-status: staged
+modified: 2026-12-29T22:32:36.893Z
+status: committed
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: plan

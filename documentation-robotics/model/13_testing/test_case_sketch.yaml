@@ -2404,6 +2404,24 @@ testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-n
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627:
+  id: e64cfc1e-88c7-4cb4-8236-da480c950ff4
+  path: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
 testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad:
   id: b8e194c2-bcd3-429d-97c1-17eb458f3ff9
   path: testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad
@@ -9820,6 +9838,24 @@ testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-memory-mcp-deletes-the-index-of-a-temporary-5d9d4eb7:
+  id: 2f49ba2c-c680-4151-8208-7802257cd79a
+  path: testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-memory-mcp-deletes-the-index-of-a-temporary-5d9d4eb7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/test-index-cleanup.test.ts
+        symbol: a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
     version: 1
 testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391:
   id: 65be1a08-480f-4520-bd72-997165c34ffb
@@ -51620,6 +51656,60 @@ testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-takes-the-
   metadata:
     created_at: 2026-12-26T23:20:53.326Z
     updated_at: 2026-12-26T23:20:53.326Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt:
+  id: ccbfc472-6c58-435d-b3c7-94bdab4c229a
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > finds a call that doesn't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > finds a call that doesn't
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f:
+  id: 50563ce0-a95a-4600-9456-15b247102387
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > leaves no patch read that a textconv driver could rewrite
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > leaves no patch read that a textconv driver could rewrite
+  metadata:
+    created_at: 2026-12-29T22:20:34.995Z
+    updated_at: 2026-12-29T22:20:34.995Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf:
+  id: 25990ac9-8344-4ccd-ac7e-ebbddc103b09
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check
+  metadata:
+    created_at: 2026-12-29T21:43:26.632Z
+    updated_at: 2026-12-29T21:43:26.632Z
     version: 1
 testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058:
   id: 52b99f8a-28e4-4b25-b19c-ac57f442666f
@@ -96328,6 +96418,24 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-settings-through-any-way-of-starting-git:
+  id: fbc050ce-426e-4900-b420-ae0c3307e517
+  path: testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-settings-through-any-way-of-starting-git
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the tests' git config (#2778) > has no global or system settings, through any way of starting git
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/test-git-config.test.ts
+        symbol: the tests' git config (#2778) > has no global or system settings, through any way of starting git
+  metadata:
+    created_at: 2026-12-29T21:43:26.632Z
+    updated_at: 2026-12-29T21:43:26.632Z
     version: 1
 testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5:
   id: c6d8e659-fdc1-41ad-9af9-d5b72610ffeb

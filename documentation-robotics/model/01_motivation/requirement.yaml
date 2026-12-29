@@ -154,6 +154,30 @@ motivation.requirement.a-decision-reads-no-code:
     created_at: 2026-12-28T14:52:58.072Z
     updated_at: 2026-12-28T14:52:58.072Z
     version: 1
+motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads:
+  id: 9788740b-0125-496a-b355-734bfe96de84
+  path: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A developer's git settings don't change what DR reads
+  description: "What DR reads from git is the same whatever the developer's git settings say: a setting that changes how git prints (log.showSignature, log.follow, log.showRoot, the diff prefixes, diff.relative, diff.renames, diff.interHunkContext, diff.orderFile, status.showUntrackedFiles, status.branch and the like) is pinned on each call whose output DR parses, and a call that reads or searches patches takes no textconv driver. Settings that decide what git counts as changed or ignored are the developer's and are left alone."
+  attributes:
+    requirementType: non-functional
+    priority: medium
+    obligation: must
+  accepted_gaps:
+    - direction: outgoing
+      predicate: realizes
+      other_spec_node_id: motivation.outcome
+      reason: A robustness property of how DR reads git; no product outcome is measured by it.
+      decided_by: agent
+      decided_at: 2026-12-29T21:02:43.236Z
+      changeset: changeset-1798578147443-8lbtxqjzd
+  metadata:
+    created_at: 2026-12-29T21:02:30.408Z
+    updated_at: 2026-12-29T21:02:30.408Z
+    version: 1
 motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
   id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
   path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process

@@ -1757,6 +1757,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationcomponent.mapping-loader
   predicate: uses
   layer: application
@@ -3883,6 +3888,11 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
 - source: application.applicationcomponent.dr-names
   target: data-model.objectschema.dr-bundle-like
   predicate: accesses
@@ -4144,6 +4154,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.farm-sync-engine
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.farm-sync-engine
   target: application.applicationcomponent.project-registry
   predicate: uses
   layer: application
@@ -4287,6 +4302,12 @@
   target: application.applicationfunction.gap-analyzer-analyze-layer-with-status
   predicate: assigned-to
   layer: application
+  category: structural
+- source: application.applicationcomponent.git-read-settings
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationcomponent.golden-copy-cache-manager
   target: application.dataobject.changeset
@@ -5695,6 +5716,11 @@
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationcomponent.farm-manifest
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
+  target: application.applicationcomponent.git-read-settings
   predicate: uses
   layer: application
   category: structural
@@ -17156,6 +17182,12 @@
   target: application.applicationfunction.parse-name-status
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.code-changes-since
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.code-evidence-answer
   target: data-model.objectschema.changeset-verify-args
@@ -65460,6 +65492,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.model-drift-check-on-pull-requests
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.model-drift-check-on-pull-requests
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -65698,6 +65736,12 @@
   target: product.softwarecapability.project-setup
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.project-status
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.project-status
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -69264,6 +69308,60 @@
   category: structural
 - source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554
   target: application.applicationfunction.detection-fallback-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.git-commit-time
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.git-head-at
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.run-git
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.stale-staged-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.take-worktree-snapshot
   predicate: tests
   layer: testing
   targetLayer: application
@@ -101940,6 +102038,24 @@
   category: structural
 - source: testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-takes-the-shared-argument-for-each-concept-it-takes-2ec7fba2
   target: application.applicationcomponent.mcp-tool-registry
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf
+  target: application.applicationcomponent.git-read-settings
   predicate: tests
   layer: testing
   targetLayer: application
