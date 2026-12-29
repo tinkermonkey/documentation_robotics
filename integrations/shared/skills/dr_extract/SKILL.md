@@ -144,6 +144,11 @@ you to read. Accept the links you judge right with `acceptLinks` and the deletes
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
 truly does not apply with `gap_accept` and the reason.
 
+A test case's `tests` links are the calls its code makes, followed through the file's helpers and the
+factories that made what it calls, so setup calls are among them: read the case before you accept. An open
+card says in `notFollowed` calls that could not be followed. It doesn't list every one: a method called on a
+value, or a factory imported from a package, may not be seen.
+
 A `since` run also lists `linksToCheck`: links of the model that a call supported at `since` and none
 does now. Read each caller (`stillUsed` says what may still hold the link) and `relationship_delete`
 the ones that are no longer true. Nothing is staged for them, a call made under another name is not

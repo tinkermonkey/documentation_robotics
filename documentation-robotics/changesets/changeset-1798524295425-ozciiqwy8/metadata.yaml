@@ -1,0 +1,19 @@
+id: changeset-1798524295425-ozciiqwy8
+name: new-tests-get-suggested-links
+description: |-
+  A new test is suggested a `tests` link to what its own code calls, and to nothing else (#2137, #2755). Suggestions only: nothing is staged until the agent decides.
+
+  **In scope:**
+  - A `since` run keeps the calls of test cases the range changed: test cases have no changed symbols in the analyzer's list, so they are read by lines.
+  - A test file in scope that the code graph holds no node for still yields its cases.
+  - A case's call to a helper follows the helper visible in its own `describe`, read from the file; a case that calls what a factory returned is linked to the factory.
+  - A case whose call can't be followed says why on its card.
+
+  **Done when:** a new case that calls a modelled function has a suggested link; merged same-named helpers give each case only its own calls, the same in `codebase_extract` and `codebase_verify`; before and after is measured on merged PRs.
+created: 2026-12-29T06:04:55.505Z
+modified: 2026-12-29T08:02:18.001Z
+status: committed
+baseSnapshot: v2:sha256:557aec99a60bbe182625164e628cf662a43623e09c9be508a961b003dc41d780
+origin:
+  kind: plan
+purpose: plan

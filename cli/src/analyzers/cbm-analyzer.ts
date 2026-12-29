@@ -2502,7 +2502,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
   /**
    * The symbols the code graph holds in each of some files, with their lines (changeset_verify, #2605), and the
    * lines of each test case the test-case reader finds in them: a sketch is sourced to its test's title, which the
-   * graph has no node for (#2607). Read-only; a file the graph has no node for maps to an empty list.
+   * graph has no node for (#2607). Read-only; a file the graph has no node for maps to an empty list, unless it is a
+   * JS/TS test file, whose cases are read from its text.
    */
   async symbolLines(projectRoot: string, files: ReadonlyArray<string>, options?: AnalyzerCodebaseOptions): Promise<Map<string, SymbolLines[]>> {
     if (files.length === 0) return new Map();

@@ -39,6 +39,7 @@ import {
   type ExtractionGraph,
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
+import type { NotFollowed } from "./cards/types.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
 import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
@@ -368,6 +369,8 @@ export interface UndecidedCard {
   element?: string;
   summary?: string;
   members?: UndecidedCard[];
+  /** A test case's calls that could not be followed to what they run, and why: no link is suggested for them, so read them. */
+  notFollowed?: NotFollowed[];
   memberNote?: string;
   /** With `since`: the symbol's lines are new or changed in the range. Such cards come first. */
   changedInRange?: true;
@@ -1091,6 +1094,22 @@ export function symbolChangedInRange(
   return bySeed ? seeds!.seeds!.has(s.qualifiedName) : changedInRange(ranges, card.start_line, card.end_line);
 }
 
+/**
+ * The changed symbols a `since` run's links are read against: the analyzer's, and the changed ones it never names (routes,
+ * test cases and suites), by their lines. Without these a new test case's call into code the range left alone read as
+ * untouched at both ends, so no `tests` link was suggested for it (#2137). Undefined when the analyzer gave no changed
+ * symbols: every link counts then.
+ */
+export function changedSymbolNames(
+  symbols: readonly ExtractedSymbol[],
+  changes: Pick<CodeChanges, "hunks" | "seeds">
+): Set<string> | undefined {
+  if (!changes.seeds) return undefined;
+  const out = new Set(changes.seeds);
+  for (const s of symbols) if (LINE_RULE_LABELS.has(s.card.label) && symbolChangedInRange(s, changes.hunks)) out.add(s.qualifiedName);
+  return out;
+}
+
 /** Shortest name or symbol (letters and digits only) that can stand for a test's title: shorter ones match anything. */
 const NEAR_TITLE_MIN = 8;
 
@@ -1147,6 +1166,7 @@ function cardOf(
     ...(s.triage?.nested ? { nested: true as const } : {}),
     ...(s.triage?.nestedIn ? { nestedIn: s.triage.nestedIn } : {}),
     ...(s.reach ? { reach: s.reach } : {}),
+    ...(card.notFollowed ? { notFollowed: card.notFollowed } : {}),
     candidates: [],
     reason,
     ...(s.docs?.length ? { docs: s.docs } : {}),

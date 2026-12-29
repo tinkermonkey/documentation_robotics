@@ -5346,6 +5346,23 @@ application.applicationfunction.changed-since-run:
     created_at: 2026-12-28T14:52:58.075Z
     updated_at: 2026-12-28T16:59:34.701Z
     version: 1
+application.applicationfunction.changed-symbol-names:
+  id: 1fe7cbc9-f500-43e5-b4ae-786a2a1bbc80
+  path: application.applicationfunction.changed-symbol-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changedSymbolNames
+  description: "The changed symbols a since run's links are read against: the analyzer's, and the changed routes, test cases and suites it never names, found by their lines."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: changedSymbolNames
+  metadata:
+    created_at: 2026-12-29T06:04:59.424Z
+    updated_at: 2026-12-29T06:04:59.424Z
+    version: 1
 application.applicationfunction.changes-at-revision:
   id: 5b960ace-9710-439c-b8fb-7b62b1449d76
   path: application.applicationfunction.changes-at-revision
@@ -8173,7 +8190,7 @@ application.applicationfunction.collect-js-test-cases:
   type: applicationfunction
   layer_id: application
   name: collectJsTestCases
-  description: Read every JS/TS test file in scope
+  description: "Read every JS/TS test file in scope, one the code graph holds no node for included: a card per suite and case, and the calls each case's own code makes into production code, following the helpers visible to it and what factories return."
   source_reference:
     provenance: extracted
     locations:
@@ -8181,8 +8198,8 @@ application.applicationfunction.collect-js-test-cases:
         symbol: collectJsTestCases
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-11-20T15:06:35.166Z
-    version: 1
+    updated_at: 2026-12-29T08:02:08.650Z
+    version: 2
 application.applicationfunction.collect-known-identifiers:
   id: bad72546-7f94-4ba8-bd7c-d269f879549d
   path: application.applicationfunction.collect-known-identifiers
@@ -31617,6 +31634,23 @@ application.applicationfunction.read-symbol-in-file:
     created_at: 2026-12-28T18:11:01.216Z
     updated_at: 2026-12-28T23:10:34.066Z
     version: 2
+application.applicationfunction.read-test-scopes:
+  id: 77a3efe8-4f44-4a24-89c8-30d5e5d1c153
+  path: application.applicationfunction.read-test-scopes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readTestScopes
+  description: "Reads from a test file's text what each name a test case calls means where it calls it: a helper function of the file (the one visible there), a value a call returned (a factory), an import or something else."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: readTestScopes
+  metadata:
+    created_at: 2026-12-29T06:04:59.424Z
+    updated_at: 2026-12-29T06:04:59.424Z
+    version: 1
 application.applicationfunction.read-tests-links:
   id: 41ebec3f-c5f1-4724-bbae-ace48490c6be
   path: application.applicationfunction.read-tests-links

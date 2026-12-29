@@ -399,7 +399,7 @@ export async function verifyAgainstCode(plan: Plan, probe: CodeProbe, options: C
       kind: read ? "testTitleMissing" : "testFileNotRead",
       reason: read
         ? `${site.file} was read and none of its ${read.cases.length} test cases has this title${renamedTo.length ? `; ${renamedTo.map((c) => `"${c.symbol}"`).join(", ")}, which no planned sketch names, may be it renamed (renamedTo), so read the test` : "; a title built at run time, a renamed test and a deleted one all read this way, so read the file"}`
-        : `${site.file} was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up; read the file`,
+        : `${site.file} was not read for test titles (only JS/TS test files are), so the test can't be looked up; read the file`,
     });
   }
 

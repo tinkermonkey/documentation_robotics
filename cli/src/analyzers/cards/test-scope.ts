@@ -1,0 +1,594 @@
+/**
+ * What the names a test case calls mean where it calls them, read from the test file's text.
+ *
+ * The code graph holds the same-named functions of a file as one node, so a helper called `verify` in three
+ * `describe` blocks has the calls of all three (#2755), and it binds a call of a value a factory made
+ * (`const handle = createHandler(deps)`, then `handle(x)`) to whatever carries that name (#2729). The text
+ * says which: each name a case, or a helper of the file, calls is resolved as the language scopes it. Nothing
+ * here follows a name into another file.
+ *
+ * Syntax alone, one file at a time: core/link-evidence.ts resolves the same calls with the type checker, which
+ * takes a program over the whole project; a card run reads every test file and must not pay for one. Where the
+ * two differ, this one follows less.
+ */
+import type * as TS from "typescript";
+import { callsUnder, memberOf, nameOfCallee, parseJsTestCalls, type JsTestCall } from "./js-tests.js";
+
+/** The code of a test case's callback, or of a function of the test file. */
+export interface ScopedBody {
+  /** What it calls, spelled as {@link JsTestCall.calls}. */
+  calls: string[];
+  /** Its text, for the URLs it quotes. */
+  text: string;
+  /** What a bare name means where this code calls it; undefined when it doesn't call it by that name. */
+  means(name: string): Meaning | undefined;
+  /** The functions of the file a member call (`fixture.run`) can be; none when the text doesn't show the object. */
+  member(callee: string): ScopedBody[];
+  /** The values this code calls that a call made, directly or through the file's helpers. */
+  made(): MadeCall[];
+}
+
+export type Meaning =
+  /** A function of this file: the definitions visible where it is called. `imported`: another call of the name here is of an import. */
+  | { kind: "helper"; bodies: ScopedBody[]; imported?: true }
+  /** A value a call returned. */
+  | { kind: "made" }
+  | { kind: "imported" }
+  /** A parameter of the code, or of a function around it. */
+  | { kind: "parameter" }
+  /** A `let` that only suites' hooks this code isn't in give a value. */
+  | { kind: "elsewhere" }
+  /** A value read from something else: the text doesn't say which function it is. */
+  | { kind: "value" }
+  /** No declaration of the name is visible where it is called. */
+  | { kind: "unseen" };
+
+/** A call of what a factory returned: the name called, and the calls that made the value. */
+export interface MadeCall {
+  name: string;
+  by: Maker[];
+}
+
+export interface Maker {
+  /** Spelled as {@link JsTestCall.calls}. */
+  callee: string;
+  /** Imported by a relative or alias path. */
+  ofProject: boolean;
+  /** What made the calls it was given: a wrapper (`wrap(createHandler())`) returns what is built on them. */
+  given: Maker[];
+}
+
+export interface TestScopes {
+  calls: JsTestCall[];
+  /** The code of one of {@link calls}; undefined when its callback is not written there. */
+  bodyOf(call: JsTestCall): ScopedBody | undefined;
+  /** How many functions of the file a bare call of this name could be. */
+  definitions(name: string): number;
+  /** How many functions of the file a member call of this name could be: those, and the ones objects hold. */
+  members(name: string): number;
+  /** Whether the file imports this name at its top. */
+  imports(name: string): boolean;
+}
+
+/** How deep a helper, an alias or a factory in the file is followed. */
+const DEPTH = 4;
+/** An object's member takes more steps: the name, what returned it, the object written there. */
+const MEMBER_DEPTH = DEPTH * 3;
+const PROJECT_SPECIFIER = /^(\.{1,2}(\/|$)|@\/|~\/|#)/;
+
+type Fn = TS.FunctionDeclaration | TS.ArrowFunction | TS.FunctionExpression | TS.MethodDeclaration;
+
+/** What a name can hold at one use: a `let` assigned in a hook holds each thing assigned. */
+interface Bound {
+  fns: Fn[];
+  made: TS.CallExpression[];
+  /** The module specifier it is imported from. */
+  imported?: string;
+  value?: true;
+  unseen?: true;
+  parameter?: true;
+  elsewhere?: true;
+}
+
+export function readTestScopes(ts: typeof TS, fileName: string, text: string): TestScopes {
+  const codeOf = new Map<JsTestCall, TS.Node>();
+  const calls = parseJsTestCalls(ts, fileName, text, (call, code) => codeOf.set(call, code));
+
+  const isFn = (n: TS.Node): n is Fn =>
+    ts.isArrowFunction(n) || ts.isFunctionExpression(n) || ts.isFunctionDeclaration(n) || ts.isMethodDeclaration(n);
+  /** The expression without what doesn't change its value: parentheses, `await`, a type assertion, `!`. */
+  const unwrap = (e: TS.Expression): TS.Expression => {
+    while (
+      ts.isParenthesizedExpression(e) || ts.isAwaitExpression(e) || ts.isAsExpression(e) ||
+      ts.isNonNullExpression(e) || ts.isSatisfiesExpression(e) || ts.isTypeAssertionExpression(e)
+    ) e = e.expression;
+    return e;
+  };
+  const binds = (b: TS.BindingName, name: string): boolean =>
+    ts.isIdentifier(b) ? b.text === name : b.elements.some((el) => !ts.isOmittedExpression(el) && binds(el.name, name));
+
+  /** The declaration a name used at `from` refers to, with the node that holds its scope. */
+  const declarationOf = (from: TS.Node, name: string): { scope: TS.Node; decl: TS.Node } | undefined => {
+    for (let p: TS.Node | undefined = from.parent; p; p = p.parent) {
+      if (ts.isFunctionLike(p)) {
+        const param = p.parameters.find((x) => binds(x.name, name));
+        if (param) return { scope: p, decl: param };
+        if (ts.isFunctionExpression(p) && p.name?.text === name) return { scope: p, decl: p };
+      }
+      if (ts.isBlock(p) || ts.isSourceFile(p) || ts.isModuleBlock(p) || ts.isCaseClause(p) || ts.isDefaultClause(p)) {
+        for (const s of p.statements) {
+          if ((ts.isFunctionDeclaration(s) || ts.isClassDeclaration(s)) && s.name?.text === name) return { scope: p, decl: s };
+          if (ts.isVariableStatement(s)) {
+            const d = s.declarationList.declarations.find((x) => binds(x.name, name));
+            if (d) return { scope: p, decl: d };
+          }
+          if (ts.isImportDeclaration(s)) {
+            const clause = s.importClause;
+            const named = clause?.namedBindings;
+            const imports =
+              clause?.name?.text === name ||
+              (!!named && (ts.isNamespaceImport(named) ? named.name.text === name : named.elements.some((el) => el.name.text === name)));
+            if (imports) return { scope: p, decl: s };
+          }
+          if (ts.isImportEqualsDeclaration(s) && s.name.text === name) return { scope: p, decl: s };
+        }
+      }
+      if ((ts.isForStatement(p) || ts.isForOfStatement(p) || ts.isForInStatement(p)) && p.initializer && ts.isVariableDeclarationList(p.initializer)) {
+        const d = p.initializer.declarations.find((x) => binds(x.name, name));
+        if (d) return { scope: p, decl: d };
+      }
+      if (ts.isCatchClause(p) && p.variableDeclaration && binds(p.variableDeclaration.name, name)) return { scope: p, decl: p.variableDeclaration };
+    }
+    return undefined;
+  };
+
+  /**
+   * The module a `require(...)`, an `import(...)` or a chain on one reads; undefined for any other call.
+   * `direct`: the module or a property of it, never what a call on it gave.
+   */
+  const loads = (e: TS.Expression, how: "chain" | "called" | "direct" = "chain"): string | undefined => {
+    e = unwrap(e);
+    if (ts.isPropertyAccessExpression(e)) return loads(e.expression, how);
+    if (!ts.isCallExpression(e)) return undefined;
+    const callee = e.expression;
+    // `jest.requireActual` and `vi.importActual` give the module itself, past any mock of it.
+    const actual =
+      ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) &&
+      /^(jest\.requireActual|vi\.importActual)$/.test(`${callee.expression.text}.${callee.name.text}`);
+    const load = callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require");
+    if (load || (actual && how !== "called")) {
+      const [module] = e.arguments;
+      const specifier = module && ts.isStringLiteralLike(module) ? module.text : "";
+      // A package's actual module is no more the project's than what the test mocks it with.
+      if (load || PROJECT_SPECIFIER.test(specifier)) return specifier;
+    }
+    return how === "direct" ? undefined : loads(e.expression, "called");
+  };
+
+  /** The callbacks of the file's suites and cases. */
+  const testScopes = new Set(codeOf.values());
+  /** The innermost suite or case `node` is written in; undefined outside them all. */
+  const testScopeOf = (node: TS.Node): TS.Node | undefined => {
+    for (let p: TS.Node | undefined = node; p; p = p.parent) if (testScopes.has(p)) return p;
+    return undefined;
+  };
+  /** Whether what runs in the suite or case `owner` runs for code written at `at`: a sibling's hooks don't. */
+  const runsFor = (owner: TS.Node | undefined, at: TS.Node): boolean => {
+    for (let p: TS.Node | undefined = at; owner && p; p = p.parent) if (p === owner) return true;
+    return !owner;
+  };
+
+  /**
+   * The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. `resets`: a setup
+   * hook gives it on every run, without reading what it held, so it replaces what the declaration gave.
+   */
+  type Assigned = { value: TS.Expression; owner: TS.Node | undefined; resets: boolean };
+  const SETUP_HOOK = /^(beforeEach|beforeAll|before|setup)$/;
+  const resets = (n: TS.BinaryExpression, name: string): boolean => {
+    if (n.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return false;
+    // Emptying it, or building on it (`run = wrap(run)`), replaces nothing.
+    if (n.right.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(n.right) && n.right.text === "undefined")) return false;
+    const reads = (x: TS.Node): boolean => (ts.isIdentifier(x) && x.text === name) || !!ts.forEachChild(x, (y) => reads(y) || undefined);
+    if (reads(n.right)) return false;
+    let at: TS.Node = n;
+    while (ts.isParenthesizedExpression(at.parent)) at = at.parent;
+    if (ts.isExpressionStatement(at.parent) && ts.isBlock(at.parent.parent)) at = at.parent.parent;
+    const hook = at.parent;
+    if (!hook || !(ts.isArrowFunction(hook) || ts.isFunctionExpression(hook)) || hook.body !== at) return false;
+    return ts.isCallExpression(hook.parent) && ts.isIdentifier(hook.parent.expression) && SETUP_HOOK.test(hook.parent.expression.text);
+  };
+  const assignments = new Map<TS.Node, Assigned[]>();
+  const assigned = (decl: TS.VariableDeclaration, scope: TS.Node, name: string) => {
+    const known = assignments.get(decl);
+    if (known) return known;
+    const out: Assigned[] = [];
+    assignments.set(decl, out);
+    const visit = (n: TS.Node): void => {
+      if (
+        ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && n.left.text === name &&
+        (n.operatorToken.kind === ts.SyntaxKind.EqualsToken || n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken || n.operatorToken.kind === ts.SyntaxKind.BarBarEqualsToken) &&
+        declarationOf(n.left, name)?.decl === decl
+      ) out.push({ value: n.right, owner: testScopeOf(n), resets: resets(n, name) });
+      ts.forEachChild(n, visit);
+    };
+    visit(scope);
+    return out;
+  };
+
+  const nameOf = (n: TS.PropertyName | TS.BindingName): string | undefined => (ts.isIdentifier(n) || ts.isStringLiteralLike(n) ? n.text : undefined);
+  const add = <T>(into: T[], from: readonly T[]): void => {
+    for (const item of from) if (!into.includes(item)) into.push(item);
+  };
+  const merge = (into: Bound, from: Bound): void => {
+    add(into.fns, from.fns);
+    add(into.made, from.made);
+    into.imported ??= from.imported;
+    if (from.parameter) into.parameter = true;
+    if (from.elsewhere) into.elsewhere = true;
+    if (from.value || from.unseen) into.value = true;
+  };
+
+  /** The object literals a value can be: written there, held by a name, or returned by a function of the file. */
+  const objects = new Map<TS.Node, TS.ObjectLiteralExpression[]>();
+  const objectsOf = (value: TS.Expression, depth: number): TS.ObjectLiteralExpression[] => {
+    if (depth > MEMBER_DEPTH) return [];
+    const e = unwrap(value);
+    if (ts.isObjectLiteralExpression(e)) return [e];
+    const known = objects.get(e);
+    if (known) return known;
+    // Read once, and empty while being read: a function that returns its own calls would otherwise never end.
+    const out: TS.ObjectLiteralExpression[] = [];
+    objects.set(e, out);
+    if (ts.isCallExpression(e)) {
+      for (const fn of fnsOf(e.expression, depth + 1)) for (const r of returned(fn)) add(out, objectsOf(r, depth + 1));
+    } else if (ts.isIdentifier(e)) {
+      const found = declarationOf(e, e.text);
+      const decl = found?.decl;
+      if (decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
+        const here = decl.parent.flags & ts.NodeFlags.Const ? [] : assigned(decl, found.scope, e.text).filter((a) => runsFor(a.owner, e));
+        if (decl.initializer && !here.some((a) => a.resets)) add(out, objectsOf(decl.initializer, depth + 1));
+        const given = here
+          .filter((a) => a.value.kind !== ts.SyntaxKind.NullKeyword && !(ts.isIdentifier(a.value) && a.value.text === "undefined"))
+          .map((a) => objectsOf(a.value, depth + 1));
+        // One assigned value the text doesn't show an object for (`ctx = setup()`): what is there isn't known.
+        if (given.some((o) => !o.length)) out.length = 0;
+        else for (const o of given) add(out, o);
+      }
+    }
+    return out;
+  };
+
+  /** The functions of the file a callee can be. */
+  const fnsOf = (callee: TS.Expression, depth: number): Fn[] => {
+    const e = unwrap(callee);
+    if (ts.isIdentifier(e)) return depth > MEMBER_DEPTH ? [] : boundAt(e, e.text, depth).fns;
+    return ts.isPropertyAccessExpression(e) ? (boundMember(e.expression, e.name.text, depth)?.fns ?? []) : [];
+  };
+
+  /** What a property of an object written in the file holds; undefined when the text doesn't show the object. */
+  const boundMember = (object: TS.Expression, property: string, depth: number): Bound | undefined => {
+    if (depth > MEMBER_DEPTH) return undefined;
+    // A spread after the property can replace it (`{ run, ...overrides }`): then the text doesn't say what it holds.
+    const objects = objectsOf(object, depth);
+    const members = objects.some((o) => {
+      const at = o.properties.findIndex((m) => !!m.name && nameOf(m.name) === property);
+      return at >= 0 && o.properties.slice(at + 1).some(ts.isSpreadAssignment);
+    }) ? [] : objects.flatMap((o) => o.properties.filter((m) => !!m.name && nameOf(m.name) === property));
+    if (!members.length) return undefined;
+    const bound: Bound = { fns: [], made: [] };
+    for (const m of members) {
+      if (ts.isMethodDeclaration(m)) bound.fns.push(m);
+      else if (ts.isShorthandPropertyAssignment(m)) merge(bound, boundAt(m.name, property, depth + 1));
+      else if (ts.isPropertyAssignment(m)) take(bound, m.initializer, depth + 1);
+      else bound.value = true;
+    }
+    return bound;
+  };
+
+  /** Adds what `value` is to what a name or a property holds. */
+  const take = (bound: Bound, value: TS.Expression, depth: number): void => {
+    const e = unwrap(value);
+    const module = loads(e);
+    if (isFn(e)) bound.fns.push(e);
+    else if (module !== undefined) bound.imported = module;
+    else if (ts.isCallExpression(e)) takeCall(bound, e, depth);
+    else if (ts.isIdentifier(e)) {
+      if (e.text !== "undefined" && depth < MEMBER_DEPTH) merge(bound, boundAt(e, e.text, depth + 1));
+    } else if (ts.isPropertyAccessExpression(e)) {
+      const member = boundMember(e.expression, e.name.text, depth + 1);
+      if (member) merge(bound, member);
+      else bound.value = true;
+    } else if (e.kind !== ts.SyntaxKind.NullKeyword) bound.value = true;
+  };
+
+  /** The project's module `e` is, when it is a load or a name that holds one: never what a call on it gave. */
+  const moduleGiven = (e: TS.Expression): string | undefined => {
+    let module = loads(e, "direct");
+    if (module === undefined && ts.isIdentifier(e)) {
+      const decl = declarationOf(e, e.text)?.decl;
+      if (decl && ts.isImportDeclaration(decl)) module = (decl.moduleSpecifier as TS.StringLiteral).text;
+      else if (decl && ts.isVariableDeclaration(decl) && decl.initializer) module = loads(decl.initializer, "direct");
+    }
+    return module !== undefined && PROJECT_SPECIFIER.test(module) ? module : undefined;
+  };
+
+  /** A call's value: the module a function of the file loads and returns (`await fresh()`), else what the call made. */
+  const takeCall = (bound: Bound, call: TS.CallExpression, depth: number): void => {
+    for (const fn of depth < DEPTH ? fnsOf(call.expression, depth + 1) : []) {
+      for (const value of returned(fn)) {
+        const module = moduleGiven(unwrap(value));
+        if (module !== undefined) {
+          bound.imported = module;
+          return;
+        }
+      }
+    }
+    bound.made.push(call);
+  };
+
+  /**
+   * What a callback's parameter is given by the function of the file it is passed to:
+   * `withFixture(async ({ put }) => ...)` where `withFixture` calls `body({ put })`.
+   */
+  const passed = (bound: Bound, decl: TS.ParameterDeclaration, name: string, depth: number): void => {
+    const callback = decl.parent;
+    const call = callback.parent;
+    if (depth > DEPTH || !ts.isCallExpression(call)) return;
+    const slot = call.arguments.indexOf(callback as TS.Expression);
+    if (slot < 0) return;
+    const pattern = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => ts.isIdentifier(el.name) && el.name.text === name) : undefined;
+    const property = pattern ? nameOf(pattern.propertyName ?? pattern.name) : undefined;
+    if (!property && !ts.isIdentifier(decl.name)) return;
+    for (const fn of fnsOf(call.expression, depth + 1)) {
+      const parameter = fn.parameters[slot]?.name;
+      if (!parameter || !ts.isIdentifier(parameter) || !fn.body) continue;
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && declarationOf(n.expression, n.expression.text)?.decl === fn.parameters[slot]) {
+          const given = n.arguments[callback.parameters.indexOf(decl)];
+          if (given && property) {
+            const member = boundMember(given, property, depth + 1);
+            if (member) merge(bound, member);
+          } else if (given) take(bound, given, depth + 1);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(fn.body);
+    }
+  };
+
+  // By declaration, then name (one destructuring declares several), then suite.
+  const cache = new Map<TS.Node, Map<string, Map<TS.Node | undefined, Bound>>>();
+  const boundAt = (from: TS.Node, name: string, depth = 0): Bound => {
+    const found = declarationOf(from, name);
+    if (!found) return { fns: [], made: [], unseen: true };
+    const { decl, scope } = found;
+    const reassigned = ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && !(decl.parent.flags & ts.NodeFlags.Const);
+    // A `let` holds what the suites around the use gave it, so it is read once per suite or case.
+    const at = reassigned ? testScopeOf(from) : undefined;
+    const names = cache.get(decl) ?? new Map<string, Map<TS.Node | undefined, Bound>>();
+    cache.set(decl, names);
+    const reads = names.get(name) ?? new Map<TS.Node | undefined, Bound>();
+    names.set(name, reads);
+    const cached = reads.get(at);
+    if (cached) return cached;
+    const bound: Bound = { fns: [], made: [] };
+    reads.set(at, bound);
+    if (ts.isParameter(decl)) {
+      passed(bound, decl, name, depth);
+      if (!bound.fns.length && !bound.made.length && bound.imported === undefined) bound.parameter = true;
+      return bound;
+    }
+    if (ts.isFunctionDeclaration(decl) || ts.isFunctionExpression(decl)) bound.fns.push(decl);
+    else if (ts.isImportDeclaration(decl)) bound.imported = (decl.moduleSpecifier as TS.StringLiteral).text;
+    else if (ts.isImportEqualsDeclaration(decl)) {
+      bound.imported = ts.isExternalModuleReference(decl.moduleReference) && ts.isStringLiteralLike(decl.moduleReference.expression) ? decl.moduleReference.expression.text : "";
+    } else if (ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
+      const all = reassigned ? assigned(decl, scope, name) : [];
+      const here = all.filter((a) => runsFor(a.owner, from));
+      if (decl.initializer && !here.some((a) => a.resets)) take(bound, decl.initializer, depth);
+      if (reassigned) {
+        for (const { value } of here) take(bound, value, depth);
+        if (!here.length && all.length && !bound.fns.length && !bound.made.length && bound.imported === undefined && !bound.value) {
+          // A helper written above the suites runs for the case that calls it. Its value is known when every
+          // case of the file is in the one suite that sets it, or when every suite sets it from one module.
+          const below = all.filter((a) => runsFor(at, a.value));
+          const modules = new Set(below.map((a) => loads(a.value, "direct")));
+          const owner = new Set(below.map((a) => a.owner)).size === 1 ? below[0].owner : undefined;
+          const only = !!owner && [...codeOf].every(([call, code]) => call.kind !== "case" || runsFor(owner, code));
+          const [module] = modules;
+          // With no suite below it setting it (an earlier case did), the value stays one the text doesn't identify.
+          if (only) for (const { value } of below) take(bound, value, depth);
+          else if (modules.size === 1 && module !== undefined) bound.imported = module;
+          else if (below.length) bound.elsewhere = true;
+        }
+      }
+    } else if (ts.isVariableDeclaration(decl) && decl.initializer) {
+      // Destructured: a property of an object the file writes, else part of what a call returned or of a module.
+      const element = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => ts.isIdentifier(el.name) && el.name.text === name) : undefined;
+      const property = element ? nameOf(element.propertyName ?? element.name) : undefined;
+      const member = property ? boundMember(decl.initializer, property, depth + 1) : undefined;
+      const e = unwrap(decl.initializer);
+      const module = loads(e);
+      if (member) merge(bound, member);
+      else if (module !== undefined) bound.imported = module;
+      else if (ts.isCallExpression(e)) takeCall(bound, e, depth);
+      else bound.value = true;
+    }
+    if (!bound.fns.length && !bound.made.length && bound.imported === undefined) bound.value = true;
+    return bound;
+  };
+
+  /** What a function of the file returns. */
+  const returned = (fn: Fn): TS.Expression[] => {
+    const out: TS.Expression[] = [];
+    if (fn.body && !ts.isBlock(fn.body)) out.push(fn.body);
+    const visit = (n: TS.Node): void => {
+      if (ts.isReturnStatement(n) && n.expression) out.push(n.expression);
+      if (!ts.isFunctionLike(n)) ts.forEachChild(n, visit);
+    };
+    if (fn.body && ts.isBlock(fn.body)) ts.forEachChild(fn.body, visit);
+    return out;
+  };
+
+  /** The calls a function of the file returns. */
+  const returnedCalls = (fn: Fn): TS.CallExpression[] =>
+    returned(fn).flatMap((value) => {
+      const e = unwrap(value);
+      if (ts.isCallExpression(e)) return [e];
+      return ts.isIdentifier(e) ? boundAt(e, e.text).made : [];
+    });
+
+  const readMakers = new Map<TS.CallExpression, Maker[][]>();
+  /** The calls, of another file's functions or globals, that made the value `call` returns. */
+  const makers = (call: TS.CallExpression, depth: number): Maker[] => {
+    if (depth > DEPTH) return [];
+    const byDepth = readMakers.get(call) ?? readMakers.set(call, []).get(call)!;
+    if (!byDepth[depth]) {
+      // Read once: a factory that returns its own calls in many branches would otherwise be read for each path.
+      const out: Maker[] = [];
+      add(out, makersOf(call, depth));
+      byDepth[depth] = out;
+    }
+    return byDepth[depth];
+  };
+  const makersOf = (call: TS.CallExpression, depth: number): Maker[] => {
+    let callee: TS.Expression = unwrap(call.expression);
+    if (ts.isCallExpression(callee)) return makers(callee, depth + 1);
+    // `load.bind(x)` is `load`.
+    const bind = ts.isPropertyAccessExpression(callee) && callee.name.text === "bind";
+    if (bind) callee = unwrap((callee as TS.PropertyAccessExpression).expression);
+    const spelled = memberOf(ts, callee) ?? nameOfCallee(ts, callee);
+    if (!spelled) return [];
+    let root: TS.Expression = callee;
+    while (ts.isPropertyAccessExpression(root)) root = unwrap(root.expression);
+    const bound = ts.isIdentifier(root) ? boundAt(root, root.text) : undefined;
+    if (ts.isIdentifier(callee) && bound) {
+      if (bound.fns.length) return bound.fns.flatMap(returnedCalls).flatMap((c) => makers(c, depth + 1));
+      if (bound.made.length) return bound.made.flatMap((c) => makers(c, depth + 1));
+    }
+    const given = bind ? [] : call.arguments.map(unwrap).filter(ts.isCallExpression).flatMap((c) => makers(c, depth + 1));
+    return [{ callee: spelled, ofProject: bound?.imported !== undefined && PROJECT_SPECIFIER.test(bound.imported), given }];
+  };
+
+  const bodies = new Map<TS.Node, ScopedBody>();
+  const bodyFor = (code: TS.Node): ScopedBody => {
+    const known = bodies.get(code);
+    if (known) return known;
+    let uses: Map<string, TS.Identifier[]> | undefined;
+    const used = () => {
+      if (uses) return uses;
+      uses = new Map();
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n)) {
+          const callee = unwrap(n.expression);
+          if (ts.isIdentifier(callee)) (uses!.get(callee.text) ?? uses!.set(callee.text, []).get(callee.text)!).push(callee);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(code);
+      return uses;
+    };
+    const meaningOf = (name: string): Meaning | undefined => {
+      const at = used().get(name);
+      if (!at) return undefined;
+      const bound = at.map((id) => boundAt(id, name));
+      const fns = [...new Set(bound.flatMap((b) => b.fns))];
+      const imported = bound.some((b) => b.imported !== undefined);
+      if (fns.length) return { kind: "helper", bodies: fns.map(bodyFor), ...(imported ? { imported: true as const } : {}) };
+      if (imported) return { kind: "imported" };
+      if (bound.some((b) => b.made.length)) return { kind: "made" };
+      if (bound.some((b) => b.parameter)) return { kind: "parameter" };
+      if (bound.some((b) => b.elsewhere)) return { kind: "elsewhere" };
+      return { kind: bound.some((b) => b.value) ? "value" : "unseen" };
+    };
+    const member = (spelled: string): ScopedBody[] => {
+      const fns: Fn[] = [];
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n)) {
+          const callee = unwrap(n.expression);
+          if (ts.isPropertyAccessExpression(callee) && (memberOf(ts, callee) ?? nameOfCallee(ts, callee)) === spelled) {
+            add(fns, boundMember(callee.expression, callee.name.text, 0)?.fns ?? []);
+          }
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(code);
+      return fns.map(bodyFor);
+    };
+    const madeIn = (at: TS.Node, seen: Set<TS.Node>, depth: number): MadeCall[] => {
+      const out: MadeCall[] = [];
+      if (seen.has(at) || depth > DEPTH) return out;
+      seen.add(at);
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n)) {
+          const callee = unwrap(n.expression);
+          if (ts.isIdentifier(callee)) {
+            const bound = boundAt(callee, callee.text);
+            if (bound.fns.length) for (const fn of bound.fns) out.push(...madeIn(fn, seen, depth + 1));
+            else {
+              const by = bound.made.flatMap((c) => makers(c, 0));
+              if (by.length) out.push({ name: callee.text, by });
+            }
+          }
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(at);
+      return out;
+    };
+    let madeValues: MadeCall[] | undefined;
+    const body: ScopedBody = {
+      calls: callsUnder(ts, code),
+      text: code.getText(),
+      means: meaningOf,
+      member,
+      made: () => (madeValues ??= madeIn(code, new Set(), 0)),
+    };
+    bodies.set(code, body);
+    return body;
+  };
+
+  let defined: { named: Map<string, Set<TS.Node>>; held: Map<string, Set<TS.Node>> } | undefined;
+  const read = () => {
+    if (!defined) {
+      defined = { named: new Map(), held: new Map() };
+      const add = (into: Map<string, Set<TS.Node>>, n: string, at: TS.Node) => (into.get(n) ?? into.set(n, new Set()).get(n)!).add(at);
+      const count = (n: string, at: TS.Node) => add(defined!.named, n, at);
+      const hold = (n: string, at: TS.Node) => add(defined!.held, n, at);
+      const visit = (n: TS.Node): void => {
+        if (ts.isFunctionDeclaration(n) && n.name && n.body) count(n.name.text, n);
+        else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && isFn(unwrap(n.initializer))) count(n.name.text, n);
+        else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left) && isFn(unwrap(n.right))) count(n.left.text, n);
+        else if (ts.isMethodDeclaration(n) && n.body && ts.isObjectLiteralExpression(n.parent) && nameOf(n.name)) hold(nameOf(n.name)!, n);
+        else if (ts.isPropertyAssignment(n) && isFn(unwrap(n.initializer)) && nameOf(n.name)) hold(nameOf(n.name)!, n);
+        ts.forEachChild(n, visit);
+      };
+      const [first] = codeOf.values();
+      if (first) visit(first.getSourceFile());
+    }
+    return defined;
+  };
+  const definitions = (name: string): number => read().named.get(name)?.size ?? 0;
+  const members = (name: string): number => definitions(name) + (read().held.get(name)?.size ?? 0);
+
+  return {
+    calls,
+    bodyOf: (call) => {
+      const code = codeOf.get(call);
+      return code ? bodyFor(code) : undefined;
+    },
+    definitions,
+    members,
+    imports: (name) => {
+      const [first] = codeOf.values();
+      const file = first?.getSourceFile();
+      // The name's declaration as seen from the file itself: a local of the same name doesn't hide the import.
+      return !!file?.statements.some((s) => {
+        if (!ts.isImportDeclaration(s)) return false;
+        const named = s.importClause?.namedBindings;
+        // `import { handle as realHandle }` imports `handle` too.
+        return s.importClause?.name?.text === name || (!!named && ts.isNamedImports(named) && named.elements.some((el) => el.name.text === name || el.propertyName?.text === name));
+      });
+    },
+  };
+}

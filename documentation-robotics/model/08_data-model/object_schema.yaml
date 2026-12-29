@@ -14122,6 +14122,43 @@ data-model.objectschema.louvain-community:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
     version: 1
+data-model.objectschema.made-call:
+  id: c20e0802-eea5-4e28-84da-fa0eb079cc6f
+  path: data-model.objectschema.made-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MadeCall
+  description: "A call of what a factory returned: the name called, and the calls that made the value."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: MadeCall
+  metadata:
+    created_at: 2026-12-29T06:40:32.489Z
+    updated_at: 2026-12-29T06:40:32.489Z
+    version: 1
+data-model.objectschema.maker:
+  id: 7f97a3d2-7757-4dfa-ad6d-5772c171e551
+  path: data-model.objectschema.maker
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Maker
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: Maker
+  metadata:
+    created_at: 2026-12-29T06:40:32.489Z
+    updated_at: 2026-12-29T06:40:32.489Z
+    version: 1
 data-model.objectschema.manifest-data:
   id: 06f22caf-e93b-4ae0-8539-3e54d7944e84
   path: data-model.objectschema.manifest-data
@@ -16265,6 +16302,25 @@ data-model.objectschema.not-element-decision:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.not-followed:
+  id: e8604211-1e3e-43fa-b974-1ad0b05d16c6
+  path: data-model.objectschema.not-followed
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NotFollowed
+  description: "What a test case card could not follow: the name it calls (none when the whole file was not read), and why."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/types.ts
+        symbol: NotFollowed
+  metadata:
+    created_at: 2026-12-29T06:47:57.655Z
+    updated_at: 2026-12-29T06:47:57.655Z
+    version: 1
 data-model.objectschema.not-indexed-entry:
   id: fd9d58fa-db92-4caf-992d-d8b8fdd7ef2e
   path: data-model.objectschema.not-indexed-entry
@@ -21057,6 +21113,25 @@ data-model.objectschema.schemas-relationship-schema:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.scoped-body:
+  id: ba050c79-f8bf-40b4-9b27-a2fab23877ad
+  path: data-model.objectschema.scoped-body
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ScopedBody
+  description: The code of a test case's callback, or of a function of the test file.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: ScopedBody
+  metadata:
+    created_at: 2026-12-29T06:40:32.489Z
+    updated_at: 2026-12-29T06:40:32.489Z
+    version: 1
 data-model.objectschema.search-options:
   id: 6c82beca-660b-44de-8c51-01fee5a5eeaf
   path: data-model.objectschema.search-options
@@ -24222,6 +24297,24 @@ data-model.objectschema.test-link-suggestion:
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
     updated_at: 2026-12-03T19:45:48.472Z
+    version: 1
+data-model.objectschema.test-scopes:
+  id: fd8f6954-785f-49d9-81a0-daff05c62944
+  path: data-model.objectschema.test-scopes
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestScopes
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: TestScopes
+  metadata:
+    created_at: 2026-12-29T06:40:32.489Z
+    updated_at: 2026-12-29T06:40:32.489Z
     version: 1
 data-model.objectschema.test-sketch-count:
   id: 648077ac-b595-40a8-a67c-35baf430c29e

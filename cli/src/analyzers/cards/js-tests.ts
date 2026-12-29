@@ -122,7 +122,8 @@ function titleOf(ts: typeof TS, arg: TS.Expression, sf: TS.SourceFile): string {
   return oneLine(arg.getText(sf));
 }
 
-function nameOfCallee(ts: typeof TS, e: TS.Expression): string | null {
+/** The last name of a callee: `load` for `load`, `a.load`, `a["load"]` and `load!`; null when it has none. */
+export function nameOfCallee(ts: typeof TS, e: TS.Expression): string | null {
   if (ts.isIdentifier(e)) return e.text;
   if (ts.isPropertyAccessExpression(e)) return e.name.text;
   if (ts.isElementAccessExpression(e) && ts.isStringLiteralLike(e.argumentExpression)) return e.argumentExpression.text;
@@ -132,7 +133,7 @@ function nameOfCallee(ts: typeof TS, e: TS.Expression): string | null {
 }
 
 /** A member call's receiver and name: `Model.load` for `Model.load()`, `loader.load` for `this.loader.load()`. */
-function memberOf(ts: typeof TS, e: TS.Expression): string | null {
+export function memberOf(ts: typeof TS, e: TS.Expression): string | null {
   if (!ts.isPropertyAccessExpression(e)) return null;
   const receiver = nameOfCallee(ts, e.expression) ?? (e.expression.kind === ts.SyntaxKind.ThisKeyword ? "this" : null);
   return receiver ? `${receiver}.${e.name.text}` : null;
@@ -144,7 +145,7 @@ function memberOf(ts: typeof TS, e: TS.Expression): string | null {
  * (`fs.writeFile`, `loader.load`), a member call on anything else by its name (`toBe` in
  * `expect(x).toBe(y)`). So a case calling `fs.writeFile` doesn't make CBM's bare `writeFile`.
  */
-function callsUnder(ts: typeof TS, root: TS.Node): string[] {
+export function callsUnder(ts: typeof TS, root: TS.Node): string[] {
   const names = new Set<string>();
   const visit = (n: TS.Node): void => {
     if (ts.isCallExpression(n) || ts.isNewExpression(n)) {
@@ -174,9 +175,10 @@ export function scriptKind(ts: typeof TS, fileName: string): TS.ScriptKind {
 
 /**
  * Every suite and case call in a test file, in source order. The parser recovers from syntax
- * errors, so a file that doesn't compile still gives the calls it can read.
+ * errors, so a file that doesn't compile still gives the calls it can read. `body` is given each
+ * call whose callback's code is written there, with that code (the parsed tree, parents set).
  */
-export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string): JsTestCall[] {
+export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string, body?: (call: JsTestCall, code: TS.Node) => void): JsTestCall[] {
   const sf = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true, scriptKind(ts, fileName));
   const out: JsTestCall[] = [];
   const line = (pos: number) => sf.getLineAndCharacterOfPosition(pos).line + 1;
@@ -210,6 +212,8 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
           ...(atRunTime ? { titledAtRunTime: true as const } : {}),
           skipped: SKIP_FNS.has(chain.base) || chain.modifiers.some((m) => SKIP_MODIFIERS.has(m)),
         });
+        const code = fn ? fn.body : ts.isCallExpression(callback) ? callback : undefined;
+        if (code) body?.(out[out.length - 1], code);
         // Calls nested in a suite (or, rarely, a case) are read with the path extended; the callee
         // and title are not visited again.
         for (const a of rest) visit(a, [...suites, title], atRunTime);

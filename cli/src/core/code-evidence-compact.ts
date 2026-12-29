@@ -38,7 +38,7 @@ const ELEMENT_KIND_TEXT: Record<ElementNotCheckedKind, string> = {
   configFile: "the code graph holds no code symbols for the file (a workflow or other configuration file), so the symbol can't be looked up there: read the file for what the element says",
   testTitleMissing:
     "the test file was read and none of its test cases has this title (a title built at run time, a renamed test and a deleted one all read this way): read the file; renamedTo, in sections [\"elementsNotChecked\"], names the titles a rename may have gone to",
-  testFileNotRead: "the file was not read for test titles (only JS/TS test files the analyzer indexed are), so the test can't be looked up: read the file",
+  testFileNotRead: "the file was not read for test titles (only JS/TS test files are), so the test can't be looked up: read the file",
   staleIndex: "the source file changed after the index was taken, so the graph can't say what is there now: call the refresh in staleIndex, then changeset_verify again, or read the file (never read as missing)",
 };
 
