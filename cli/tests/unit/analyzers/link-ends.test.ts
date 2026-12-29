@@ -161,6 +161,13 @@ describe("who makes a call, by the line it is on (#2387)", () => {
     const r = plan([first, save], [call(handler, save, strong, "CALLS", 5)], [...els, { id: HANDLER, file: A, symbol: "handler" }], own);
     expect(pairs(r)).toEqual([`${SAVE} > ${HANDLER}`]);
     expect(r.relationships[0].evidence?.sites[0].writtenIn).toBe(qn(first));
+    for (const changed of [qn(handler), qn(first)]) expect(linkTouchesRange(r.relationships[0], { seeds: new Set([changed]), changed: new Set() })).toBe(true);
+  });
+
+  it("does not take a variable whose name ends its file's name for the file", () => {
+    const TS = "application.applicationservice.ts";
+    const ts = { name: "ts", file: A };
+    expect(pairs(plan([first, save], [call(ts, save, strong, "CALLS", 5)], [...els, { id: TS, file: A, symbol: "ts" }], own))).toEqual([`${SAVE} > ${TS}`]);
   });
 
   it("counts such a call as the range's when the function around it changed", () => {
@@ -168,7 +175,7 @@ describe("who makes a call, by the line it is on (#2387)", () => {
     const touched = (caller: { name: string; file: string }, changed: Fn) => plan([first, second, step, save], [call(caller, save, strong, "CALLS", 3)], els, own).relationships.map((r) => linkTouchesRange(r, { seeds: new Set([qn(changed)]), changed: new Set() }));
     expect(touched(file, first)).toEqual([true]);
     expect(touched(step, first)).toEqual([true]);
-    expect(touched(step, step)).toEqual([false]);
+    expect(touched(step, second)).toEqual([false]);
   });
 
   it("gives a closure's call in a method to the class, when the method is no element", () => {
@@ -235,6 +242,32 @@ describe("a since run whose caller is in a file the range left alone (#2387)", (
       const live = new Map(els.map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, symbol: e.symbol }] } }]));
       const r = planRelationships(extraction, { elements: live, getRelationship: () => undefined } as any, new Map([[qn(save), SAVE], [qn(parse), PARSE]]), new Map(els.map((e) => [e.id, typeOf(e.id)])), hasTriple, undefined, { notElements: new Set([`${A}#priv`]) });
       expect(r.relationships.map((x) => `${x.source} > ${x.target} ${x.evidence?.kind}`).sort()).toEqual([`${RUN} > ${PARSE} edge:CALL_VIA_HELPER`, `${RUN} > ${SAVE} edge:CALLS`]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a since run whose changed file calls from a closure in a method (#2387)", () => {
+  it("reads the call the index leaves on the file, when the callee's file is unchanged", async () => {
+    const GO = "application.applicationfunction.go";
+    const root = mkdtempSync(join(tmpdir(), "dr-file-calls-"));
+    try {
+      mkdirSync(join(root, "src"));
+      writeFileSync(join(root, A), ["export function go() {", "  [1].map(() => parse());", "}"].join("\n"));
+      const graph = fakeGraph({
+        nodes: [
+          { label: "Function", name: "go", qualified_name: qn({ name: "go", file: A }), file_path: A, start_line: 1, end_line: 3, source: "export function go() {" },
+          { label: "File", name: "a.ts", qualified_name: "p.src.a.ts.__file__", file_path: A },
+          { label: "Function", name: "parse", qualified_name: qn(parse), file_path: B, start_line: 11, end_line: 19, source: "export function parse() {" },
+        ],
+        edges: [{ type: "CALLS", from: "p.src.a.ts.__file__", to: qn(parse), evidence: { strategy: "import_map", confidence: 0.95, candidates: 1, callee: "parse" }, line: 2 }],
+      });
+      const extraction = await collectExtraction(graph, FAKE_CONFIG, "cbm", { sourceRoot: root, files: new Set([A]) });
+      const at = [{ id: GO, file: A, symbol: "go" }, { id: PARSE, file: B, symbol: "parse" }];
+      const live = new Map(at.map((e) => [e.id, { ...typeOf(e.id), id: e.id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: e.file, symbol: e.symbol }] } }]));
+      const r = planRelationships(extraction, { elements: live, getRelationship: () => undefined } as any, new Map([[qn({ name: "go", file: A }), GO]]), new Map(at.map((e) => [e.id, typeOf(e.id)])), hasTriple);
+      expect(pairs(r)).toEqual([`${GO} > ${PARSE}`]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
@@ -354,6 +387,18 @@ describe("a helper's calls beyond the ones that link (#2387)", () => {
       plan([...fns, h(1), save], [...fns.map((f) => call(f, h(1))), call(h(1), save), ...direct.map((f) => call(f, save))], [...fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), els[1]], { ...Object.fromEntries(fns.map((f) => [f.name, id(f)])), save: SAVE }, { notElements: new Set([`${A}#h1`]) }).helperCallsLeftOut;
     expect(of(fns[0])).toMatchObject([{ callers: fns.slice(1).map(id), callerCount: 3, reaches: [SAVE] }]);
     expect(of(...fns)).toEqual([]);
+  });
+
+  it("are not listed as left out for a link the model holds", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const all = [...fns, save];
+    const live = new Map(all.map((f) => [id(f), { ...typeOf(id(f)), id: id(f), status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: f.file, symbol: f.name }] } }]));
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols: [...all, h(1)].map(symbol), edges: [...fns.map((f) => call(f, h(1))), call(h(1), save)], fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    const of = (held: string[]) =>
+      planRelationships(extraction, { elements: live, getRelationship: (a: string, _p: string, b: string) => (held.includes(a) && b === SAVE ? { status: "unchanged" } : undefined) } as any, new Map(all.map((f) => [qn(f), id(f)])), new Map(all.map((f) => [id(f), typeOf(id(f))])), hasTriple, undefined, { notElements: new Set([`${A}#h1`]) }).helperCallsLeftOut;
+    expect(of([id(fns[0])])).toMatchObject([{ callers: fns.slice(1).map(id), reaches: [SAVE] }]);
+    expect(of(fns.map(id))).toEqual([]);
   });
 
   it("list an element that shares the helper and is what it calls", () => {

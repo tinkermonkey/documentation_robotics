@@ -162,7 +162,7 @@ export interface PlannedRelationship {
 export interface LinkSite {
   from: string;
   fromFile: string | null;
-  /** The function the call's line is in, when it is not in `from`: the index gave the call to the file, or to another closure of that name. */
+  /** The function the call's line is in, when `from` is not it: the index gave the call to the file, a variable, or another closure of that name. */
   writtenIn?: string;
   to: string;
   toFile: string | null;
@@ -2743,7 +2743,8 @@ export function linkTouchesRange(r: Pick<PlannedRelationship, "evidence">, chang
   const fileLevel = ev.kind === "edge:IMPORTS";
   return ev.sites.some(
     (site) =>
-      seeds.has(site.writtenIn ?? site.from) ||
+      seeds.has(site.from) ||
+      (!!site.writtenIn && seeds.has(site.writtenIn)) ||
       seeds.has(site.to) ||
       (fileLevel && !!site.fromFile && !!site.toFile && changes.changed.has(site.fromFile) && changes.changed.has(site.toFile))
   );
@@ -3317,7 +3318,7 @@ export function planRelationships(
     .sort((x, y) => y.cases - x.cases || x.file.localeCompare(y.file));
 
   // The sites kept are the range's own first, so a call the range changed is not lost behind older ones (#2387).
-  const inRange = (site: LinkSite) => !!options.seeds && (options.seeds.has(site.writtenIn ?? site.from) || options.seeds.has(site.to));
+  const inRange = (site: LinkSite) => !!options.seeds && (options.seeds.has(site.from) || options.seeds.has(site.to) || (!!site.writtenIn && options.seeds.has(site.writtenIn)));
   const keepSite = (sites: LinkSite[], site: LinkSite) => {
     if (sites.length < MAX_LINK_SITES) sites.push(site);
     else if (inRange(site)) {
@@ -3327,7 +3328,7 @@ export function planRelationships(
   };
   const misplacedIn = (e: ExtractedEdge) => {
     const caller = CALL_LIKE_EDGES.has(e.type) ? writtenIn(e) : undefined;
-    return caller && (!caller.own || !symbolOf(e.from.qualifiedName)) ? caller.around[0]?.qualifiedName : undefined;
+    return caller && (!caller.own || !["Function", "Method"].includes(symbolOf(e.from.qualifiedName)?.card.label ?? "")) ? caller.around[0]?.qualifiedName : undefined;
   };
   const siteOf = (e: ExtractedEdge): LinkSite => ({
     from: e.from.qualifiedName,
@@ -3436,10 +3437,17 @@ export function planRelationships(
   const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers: all, calls }) => {
     const own = calls.filter((c) => !outsideCalls.has(c));
     const unmodelled = [...new Set(own.filter((c) => usesOtherFile(c) && !isNamesake(c) && !resolve(c.to, false).length).map((c) => shortQualifiedName(c.to.qualifiedName, project)))];
-    const reached = [...new Set(own.flatMap((c) => resolve(c.to, false).slice(0, 1).map((r) => r.id)))];
-    const without = (id: string, to: string) => id !== to && !linkedEnds.has(`${id}|${to}`);
-    const reaches = reached.filter((to) => all.some((id) => without(id, to)));
-    const callers = unmodelled.length ? all : all.filter((id) => reaches.some((to) => without(id, to)));
+    // The callee's elements a caller could be linked to and has no link with, suggested or in the model.
+    const missing = (id: string, c: ExtractedEdge): string[] => {
+      const could = resolve(c.to, false).flatMap(({ id: to }) => {
+        const [a, b] = [elements.get(id), elements.get(to)];
+        const rel = a && b && id !== to ? relationshipFor(mappings.get("CALLS")!, `${a.layer}.${a.type}`, `${b.layer}.${b.type}`, hasTriple) : null;
+        return rel ? [{ to, held: rel.inverted ? existing.getRelationship(to, rel.predicate, id) : existing.getRelationship(id, rel.predicate, to) }] : [];
+      });
+      return could.some((x) => linkedEnds.has(`${id}|${x.to}`) || (x.held && x.held.status !== "deleted")) ? [] : could.slice(0, 1).map((x) => x.to);
+    };
+    const reaches = [...new Set(all.flatMap((id) => own.flatMap((c) => missing(id, c))))];
+    const callers = unmodelled.length ? all : all.filter((id) => own.some((c) => missing(id, c).length));
     if (!callers.length) return [];
     return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches, ...(unmodelled.length ? { unmodelled } : {}) }];
   });

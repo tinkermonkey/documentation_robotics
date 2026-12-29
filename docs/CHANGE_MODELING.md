@@ -1155,7 +1155,7 @@ the calling or called symbol (the function before a feature or service that name
 one around it (its class, or for a call the function or method its line is in, as for a closure, also
 when that caller's file is outside the range), then to an element sourced at its whole file, which
 `rolledUpEnds` says; never to an element whose code is in another file. When the analyzer gives a call to
-the file or to another closure of that name, the call site's `writtenIn` names the function its line is in. The analyzer keeps one entry for
+the file, a variable or another closure of that name, the call site's `writtenIn` names the function its line is in. The analyzer keeps one entry for
 all the closures of one name in a file, and gives a closure in a class method to the file: when two
 functions reach the same callee through such closures, it has the line of one call only, and the other's
 link is not suggested. A call made

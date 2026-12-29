@@ -69,9 +69,8 @@ export interface WrittenIn<S> {
 /**
  * Who makes each call. The analyzer keeps one symbol for all the closures of one name in a file, with the last one's lines and
  * the calls of all; a call's own line says which function it is written in. A top-level function of that name shares the symbol
- * too: a call outside every function is that function's (or, which the
- * lines can't tell, a closure's inside a callback the analyzer has no symbol for). A call with no line (a usage) from such a
- * symbol is nobody's.
+ * too: a call outside every function is that function's (or, which the lines can't tell, a closure's inside a callback the
+ * analyzer has no symbol for). A call with no line (a usage) from such a symbol is nobody's.
  */
 export function callersByLine<S extends DeclaredSymbol>(
   symbols: readonly S[],
@@ -105,7 +104,7 @@ export function callersByLine<S extends DeclaredSymbol>(
     if (e.line !== undefined && (!s || !HOLDS_CODE.has(s.card.label) || outside(s, e.line))) {
       const others = aroundLine(e.from.file, e.line).filter((o) => o !== s);
       // With no symbol, the caller is the file, or a variable an element can name (`const handler = createHandler()`).
-      const isFile = !s && !!e.from.name && e.from.file.endsWith(e.from.name);
+      const isFile = !s && !!e.from.name && `/${e.from.file}`.endsWith(`/${e.from.name}`);
       return { own: (!isFile && !outside(s, e.line)) || !others.length, around: others };
     }
     if (e.line === undefined && shared.has(e.from.qualifiedName)) return { own: !nested, around: [] };

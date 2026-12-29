@@ -908,6 +908,8 @@ export async function collectExtraction(
         !scope ||
         inScope.has(aq) ||
         inScope.has(bq) ||
+        // A call the index leaves on the file, or on a variable: its line says whose it is (link-ends.ts).
+        (type === "CALLS" && from.file !== null && scopeFiles.has(from.file)) ||
         (fileJoined && ((from.file !== null && scopeFiles.has(from.file)) || (to.file !== null && scopeFiles.has(to.file))));
       const line = withEvidence ? { line: cellNumber(at) } : {};
       if (!touches) {
