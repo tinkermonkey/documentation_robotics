@@ -60,7 +60,15 @@ export async function testsWithoutSketchWarnings(model: Model, ranges: readonly 
   const warnings: string[] = [];
   const said = new Set<string>();
   for (const { plan, since } of ranges) {
-    const { files } = await testsWithoutSketchSince({ rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, since, elements: known });
+    const { files, notRead } = await testsWithoutSketchSince({ rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, since, elements: known });
+    const unread = notRead.filter((f) => f.sketches === 0 && !said.has(f.file)).map((f) => f.file);
+    for (const file of unread) said.add(file);
+    if (unread.length > 0) {
+      warnings.push(
+        `${unread.length} test file(s) changed since ${since} have no test case sketch, and their language is not read here, so which cases are new is yours to check: ` +
+          `${unread.slice(0, LANDING_NAMED).join(", ")}${unread.length > LANDING_NAMED ? ` and ${unread.length - LANDING_NAMED} more` : ""}. ${SKETCH_OR_SILENCE}.`
+      );
+    }
     const added = files.filter((f) => f.new.length > 0 && !said.has(f.file));
     if (added.length === 0) continue;
     for (const { file } of added) said.add(file);

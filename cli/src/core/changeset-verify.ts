@@ -64,6 +64,7 @@ import { placeChangedFileLeads, placeUnreferencedFiles, type ChangedFileLead, ty
 import { elementLocations, testTitleFound } from "./code-matcher.js";
 import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
+import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode } from "./unverifiable-classification.js";
@@ -1223,7 +1224,7 @@ export interface VerifyHeader {
 /** What an entry of renames stands for (#2742). */
 export const RENAMES_NOTE =
   "renames lists the plan's renames of an element's id. Each stages a delete, an add and, for each link, one of both: they are read as one change, and counted as renamed. " +
-  "Extraction renames nothing, so the as-built side may still have the old id: that is not a deletion left undone. The new id is listed with the other planned elements, and links the plan adds or drops beside the rename are checked as usual.";
+  "Extraction renames nothing, so the as-built side may still have the old id: by itself that is not a deletion left undone. stillInCode names code the old id named and the new one doesn't that is still there: read whether the build left it behind. The new id is listed with the other planned elements, and links the plan adds or drops beside the rename are checked as usual.";
 
 /** What checking a planned `tests` link means (#1413). */
 export const TESTS_LINKS_TO_CHECK_NOTE =
@@ -1262,7 +1263,7 @@ export const UNREFERENCED_CHANGED_FILES_NOTE =
 /** What an entry of testsWithoutSketch asks for (#2419). */
 export const TESTS_WITHOUT_SKETCH_NOTE =
   "Test cases in files the range changed that no test case sketch names, in the plan, the as-built record or the model: never drift and never missing. " +
-  "new are cases the range added, older ones the file already had, and atRunTime ones titled when they run (it.each, a template), listed as written. " +
+  "new are cases the range added and older ones the file already had, listed as written; atRunTime names those of either titled when they run (it.each, a template, a variable). " +
   `A sketch of a suite or of the whole file covers the cases in it. ${SKETCH_OR_SILENCE}.`;
 
 /** What checking a planned link with a call path between its ends means (#1464). */
@@ -1472,7 +1473,8 @@ function unverifiableLines(report: VerifyReport): string[] {
 }
 
 /** `old id → new id (n links moved)`. */
-export const renameText = (n: PlannedRename) => `${n.from} → ${n.to} (${n.links.length} ${plural(n.links.length, "link", "links")} moved)`;
+export const renameText = (n: PlannedRename) =>
+  `${n.from} → ${n.to} (${n.links.length} ${plural(n.links.length, "link", "links")} moved${n.stillInCode ? `; still in the code: ${n.stillInCode.join(", ")}` : ""})`;
 
 /** A line per tests link; links that share a reason are grouped, so that what can't be checked is said once (#2446). */
 export function testsLines(links: TestsLinkToCheck[]): string[] {
@@ -3521,10 +3523,7 @@ export async function applyLinkEvidence(
       (r) => r.op === "delete" && r.predicate === "tests" && r.target === link.target && deletedSketches.has(r.source) && symbolOf(r.source)?.file === file
     )?.source;
   const carried = new Set<MissingRelationship>();
-  const placed = async (symbols: CodeRef[]) => {
-    const lines = await attempt("The code graph was not asked which symbols it has", async () => (await options.symbolLines?.([...new Set(symbols.map((s) => s.file))])) ?? null, null);
-    return lines && new Set(symbols.filter((s) => symbolsNamed(lines.get(s.file) ?? [], s.symbol).length > 0).map((s) => `${s.file}#${s.symbol}`));
-  };
+  const placed = (symbols: CodeRef[]) => attempt("The code graph was not asked which symbols it has", () => placedSymbols(options.symbolLines, symbols), null);
   const evidence = await readTestsLinks(
     tests.map(({ entry, test, target }) => ({ test, target, targetId: entry.planned.target })),
     reader,
@@ -3560,6 +3559,35 @@ export async function applyLinkEvidence(
   if (carried.size) report.relationships.testsToCheck = report.relationships.testsToCheck!.filter((m) => !carried.has(m));
   report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
+
+/** Which of these symbols the code graph has, as `file#symbol`, or null when it can't say. */
+async function placedSymbols(symbolLines: SymbolLinesFinder | undefined, symbols: CodeRef[]): Promise<ReadonlySet<string> | null> {
+  const lines = await symbolLines?.([...new Set(symbols.map((s) => s.file))]);
+  return lines ? new Set(symbols.filter((s) => symbolsNamed(lines.get(s.file) ?? [], s.symbol).length > 0).map((s) => `${s.file}#${s.symbol}`)) : null;
+}
+
+/** Notes, on each rename, the code the old id named and the new one doesn't that its files still have (#2742). */
+export function readCodeLeftByRenames(report: VerifyReport, plan: Plan, textOf: (file: string) => string | null): void {
+  const locationsOf = (op: "add" | "delete", id: string) => elementLocations(plan.elements.find((e) => e.op === op && e.id === id));
+  for (const rename of report.renames ?? []) {
+    const now = new Set(locationsOf("add", rename.to).map((l) => `${l.file}#${l.symbol ?? ""}`));
+    const left = locationsOf("delete", rename.from).flatMap(({ file, symbol }) => {
+      const text = symbol && !now.has(`${file}#${symbol}`) ? textOf(file) : null;
+      return text && fileHasSymbol(file, text, symbol!) ? [`${file}#${symbol}`] : [];
+    });
+    if (left.length) rename.stillInCode = left;
+  }
+}
+
+/** Whether a test file has the case or suite a sketch names: by its titles where they can be read, else by the text. */
+export function holdsTestCase(root: string, file: string, title: string): boolean {
+  const text = JS_SOURCE.test(file) ? textUnder(root, file) : null;
+  return text === null ? fileHoldsSymbol(root, file, title) : testTitleFound(testNamesIn(file, text), title);
+}
+
+/** Whether a file has a test of this title, or declares this symbol. */
+const fileHasSymbol = (file: string, text: string, symbol: string) =>
+  TEST_FILE.test(file) && JS_SOURCE.test(file) && testTitleFound(testNamesIn(file, text), symbol) ? true : fileDeclares(file, text, symbol, "any");
 
 const COMPOSED_CASE_FOUND =
   "the sketch's test case is in the file it names; which coverage target composes it is the model's choice, so no code shows this link";
@@ -3998,11 +4026,11 @@ export async function verifyChangesetInModel(
         report.testsWithoutSketch = files;
         report.notes.push(
           `${files.length} changed test file(s) hold cases no test case sketch names: ${caseCount(files, "new")} the range added, ${caseCount(files, "older")} older` +
-            `${caseCount(files, "atRunTime") ? `, ${caseCount(files, "atRunTime")} titled at run time` : ""} (testsWithoutSketch). Not drift and not missing.`
+            `${caseCount(files, "atRunTime") ? `; ${caseCount(files, "atRunTime")} of them titled at run time` : ""} (testsWithoutSketch). Not drift and not missing.`
         );
       }
       if (notRead.length > 0) {
-        report.notes.push(`${notRead.length} changed test file(s) that no sketch is sourced to are not JavaScript or TypeScript, so their cases are not listed: read them (${firstIds(notRead)}).`);
+        report.notes.push(`${notRead.length} changed test file(s) are not JavaScript or TypeScript, so their cases are not listed: read which are new and have no sketch (${firstIds(notRead.map((f) => `${f.file}, ${f.sketches} sketch(es)`))}).`);
       }
     } catch (error) {
       report.notes.push(`The changed test files were not checked for cases without a sketch: ${error instanceof Error ? error.message : String(error)}`);
@@ -4068,7 +4096,7 @@ export async function verifyChangesetInModel(
         changes,
         fileText: (file) => textUnder(model.codebaseRoot, file),
         root: model.codebaseRoot,
-        ...(graphAnswers ? { callPaths: options.callPaths } : {}),
+        ...(graphAnswers ? { callPaths: options.callPaths, placed: (symbols: CodeRef[]) => placedSymbols(options.symbolLines, symbols) } : {}),
         ...(suggested ? { suggested: suggested.links } : {}),
       });
       if (settled) report.summary.relationships = relationshipCounts(plan.relationships.length, report);
@@ -4076,7 +4104,8 @@ export async function verifyChangesetInModel(
       report.notes.push(`The code behind planned link deletes was not read: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  readComposedSketches(report, plan, built, (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol));
+  readComposedSketches(report, plan, built, (file, symbol) => holdsTestCase(model.codebaseRoot, file, symbol));
+  readCodeLeftByRenames(report, plan, (file) => textUnder(model.codebaseRoot, file));
   try {
     await applyLinkEvidence(report, plan, built, model.codebaseRoot, {
       callPaths: options.callPaths,

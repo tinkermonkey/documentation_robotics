@@ -393,7 +393,7 @@ export function formatVerifyReport(report: VerifyReport): string {
     (report.testsWithoutSketch ?? []).map(
       (f) =>
         `${ansis.yellow("?")} ${testFileText(f)}` +
-        [...f.new.map((name) => `new: ${name}`), ...f.older.map((name) => `older: ${name}`), ...(f.atRunTime ?? []).map((name) => `titled at run time: ${name}`)].map((line) => ansis.dim(`\n      ${line}`)).join("")
+        [...f.new.map((name) => `new: ${name}`), ...f.older.map((name) => `older: ${name}`)].map((line) => ansis.dim(`\n      ${line}`)).join("")
     )
   );
   if (report.testsWithoutSketch?.length) lines.push("", ansis.dim(TESTS_WITHOUT_SKETCH_NOTE));

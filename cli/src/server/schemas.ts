@@ -1139,7 +1139,7 @@ export const ChangesetVerificationSchema = z.object({
     }).passthrough()).optional().describe('Planned tests links the build does not show: not missing, to check in the test'),
   }),
   renames: z.array(z.object({
-    from: z.string(), to: z.string(), links: z.array(z.object({}).passthrough()), reason: z.string(),
+    from: z.string(), to: z.string(), links: z.array(z.object({}).passthrough()), reason: z.string(), stillInCode: z.array(z.string()).optional(),
   }).passthrough()).optional().describe("Planned renames of an element's id, each read as one change with the links it moved"),
   testsWithoutSketch: z.array(z.object({
     file: z.string(), new: z.array(z.string()), older: z.array(z.string()), atRunTime: z.array(z.string()).optional(),

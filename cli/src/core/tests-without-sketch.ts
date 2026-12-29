@@ -7,31 +7,29 @@
 
 import { JS_SOURCE, parseJsTestCalls, requireTypeScript } from "../analyzers/cards/js-tests.js";
 import { callNames, isJsTestFile, TEST_CASE_LABEL } from "../analyzers/cards/test-cases.js";
+import { OTHER_TEST_FILE } from "../analyzers/cards/routes.js";
 import { codeChangesSince, type CodeChangesResult } from "../analyzers/code-changes.js";
 import { wholeFileNoneRules } from "../analyzers/project-rules.js";
-import { elementLocations, isTitleTemplate, testTitleMatches, type MatchableElement } from "./code-matcher.js";
+import { elementLocations, testTitleMatches, type MatchableElement } from "./code-matcher.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 export interface TestFileWithoutSketch {
   file: string;
-  /** The title paths of the cases the range added. */
+  /** The title paths of the cases the range added, as written. */
   new: string[];
   /** Those of the cases the file had before it. */
   older: string[];
-  /** Cases titled at run time (`it.each`, a template) that no sketch answers to: how many there are, the text doesn't say. */
+  /** Those of either list titled at run time (`it.each`, a template, a variable): how many cases one stands for, the text doesn't say. */
   atRunTime?: string[];
 }
 
 export interface TestsWithoutSketch {
   /** Files with new cases first, then by path. */
   files: TestFileWithoutSketch[];
-  /** Changed test files whose cases this can't list (not JavaScript or TypeScript) and no sketch is sourced to. */
-  notRead: string[];
+  /** Changed test files whose cases this can't list (not JavaScript or TypeScript), with how many sketches are sourced to each. */
+  notRead: Array<{ file: string; sketches: number }>;
 }
-
-/** A test file by its name, in a language whose cases are not listed here. */
-const OTHER_TEST_FILE = /(^|\/)test_[^/]*\.py$|_test\.(py|go)$|Tests?\.(java|kt|cs)$|_spec\.rb$|Spec\.(kt|groovy|scala)$/;
 
 type Sketch = MatchableElement & { layer: string; type: string };
 export const isSketch = (e: { layer: string; type: string }) => e.layer === "testing" && e.type === "testcasesketch";
@@ -57,27 +55,27 @@ export async function testsWithoutSketch({ root, changes, elements, notModelled 
   const renamedFrom = new Map([...changes.deleted].flatMap(([old, to]) => (to ? [[to, old] as const] : [])));
   const casesOf = (file: string, text: string) => {
     const calls = parseJsTestCalls(requireTypeScript(), file, text);
-    return callNames(calls).flatMap((name, i) => (calls[i].kind === "case" ? [{ name, atRunTime: calls[i].parameterized || isTitleTemplate(name) }] : []));
+    return callNames(calls).flatMap((name, i) => (calls[i].kind === "case" ? [{ name, atRunTime: !!calls[i].titledAtRunTime }] : []));
   };
 
   const files: TestFileWithoutSketch[] = [];
-  const notRead: string[] = [];
+  const notRead: TestsWithoutSketch["notRead"] = [];
   for (const file of changed) {
     const titles = sketched.get(file) ?? [];
+    if (titles.includes(null)) continue;
     if (!JS_SOURCE.test(file)) {
-      if (titles.length === 0) notRead.push(file);
+      notRead.push({ file, sketches: titles.length });
       continue;
     }
-    if (titles.includes(null)) continue;
     const text = await readFile(path.join(root, file), "utf-8").catch(() => null);
     if (text === null) continue;
-    const lacking = casesOf(file, text).filter(({ name }) => !titles.some((title) => testTitleMatches(title!, name) !== null));
+    const lacking = casesOf(file, text).filter(({ name }) => !titles.includes(name) && !titles.some((title) => testTitleMatches(title!, name) !== null));
     if (lacking.length === 0) continue;
     const before = changes.fileAtBase?.(renamedFrom.get(file) ?? file);
     const had = new Set(before ? casesOf(file, before).map((c) => c.name) : []);
-    const written = lacking.filter((c) => !c.atRunTime).map((c) => c.name);
+    const names = lacking.map((c) => c.name);
     const atRunTime = lacking.filter((c) => c.atRunTime).map((c) => c.name);
-    files.push({ file, new: written.filter((name) => !had.has(name)), older: written.filter((name) => had.has(name)), ...(atRunTime.length ? { atRunTime } : {}) });
+    files.push({ file, new: names.filter((name) => !had.has(name)), older: names.filter((name) => had.has(name)), ...(atRunTime.length ? { atRunTime } : {}) });
   }
   files.sort((a, b) => Number(b.new.length > 0) - Number(a.new.length > 0));
   return { files, notRead };
@@ -98,10 +96,10 @@ export const testsNotModelled = (rootPath: string) => wholeFileNoneRules(rootPat
 
 export const caseCount = (files: readonly TestFileWithoutSketch[], which: "new" | "older" | "atRunTime") => files.reduce((n, f) => n + (f[which]?.length ?? 0), 0);
 
-/** `file (3 new, 12 older)`. */
+/** `file (3 new, 12 older; 1 of them titled at run time)`. */
 export function testFileText(f: TestFileWithoutSketch): string {
-  const parts = [`${f.new.length} new`, ...(f.older.length ? [`${f.older.length} older`] : []), ...(f.atRunTime?.length ? [`${f.atRunTime.length} titled at run time`] : [])];
-  return `${f.file} (${parts.join(", ")})`;
+  const older = f.older.length ? `, ${f.older.length} older` : "";
+  return `${f.file} (${f.new.length} new${older}${f.atRunTime?.length ? `; ${f.atRunTime.length} of them titled at run time` : ""})`;
 }
 
 /** How to answer for the cases: sketch them, or say once that the file's tests are not modelled. */

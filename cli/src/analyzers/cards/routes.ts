@@ -106,13 +106,15 @@ export function namedRoutePath(path: string, cbmName: unknown, handlerSource: st
   return plain.length === n ? fill(path, plain) : path;
 }
 
+/** A file named as a test in a language other than JavaScript and TypeScript. */
+export const OTHER_TEST_FILE = /(^|\/)test_[^/]*\.py$|_test\.(py|go)$|Tests?\.(java|kt|cs)$|_spec\.rb$|Spec\.(kt|groovy|scala)$/;
+
 /**
  * A test file, by its path: under a `test`/`tests`/`__tests__` folder, or named as a test
  * (`*.test.ts`, `*.spec.ts`, `test_*.py`, `*_test.go`, `*Tests.java`, `*_spec.rb`, `*Spec.kt`). A
  * `spec/` folder alone is not tests (this repository keeps its specification there).
  */
-export const TEST_PATH =
-  /(^|\/)(tests?|__tests__)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|_test\.(py|go)$|Tests?\.(java|kt|cs)$|_spec\.rb$|Spec\.(kt|groovy|scala)$/;
+export const TEST_PATH = new RegExp(`(^|/)(tests?|__tests__)(/|$)|\\.(test|spec)\\.[cm]?[jt]sx?$|${OTHER_TEST_FILE.source}`);
 
 /**
  * Whether a route's path is a URL path the code could serve: it starts with `/` and is made of URL

@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from "bun:test";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
-import { compactVerifyReport, narrowVerifyReport, planFromChangeset, verifyChangeset, verifySections, type BuiltRelationship, type BuiltSide } from "../../../src/core/changeset-verify.js";
+import { compactVerifyReport, readCodeLeftByRenames, narrowVerifyReport, planFromChangeset, verifyChangeset, verifySections, type BuiltRelationship, type BuiltSide } from "../../../src/core/changeset-verify.js";
 import { plannedRenames } from "../../../src/core/planned-renames.js";
 
 const CREATED = "2026-10-01T00:00:00.000Z";
@@ -103,7 +103,7 @@ describe("a planned rename", () => {
           { source: USER, predicate: "depends-on", target: NEW },
           { source: NEW, predicate: "depends-on", target: STORE },
         ],
-        reason: expect.stringContaining("its links moved to the new id"),
+        reason: expect.stringContaining("it names the same code"),
       },
     ]);
     expect(report.elements.deletionsNotDone).toEqual([]);
@@ -195,6 +195,31 @@ describe("which delete became which add", () => {
       add(`${FN}x`, { description: "Reads b" }), add(`${FN}y`, { file: "a.ts", symbol: "a" }),
     ]);
     expect(renames.map((r) => [r.from, r.to])).toEqual([[`${FN}a`, `${FN}y`], [`${FN}b`, `${FN}x`]]);
+  });
+
+  it("pairs by the code named before the links, which the plan may have moved from an element it deletes", () => {
+    const [r, d, r2] = ["r", "d", "r2"].map((n) => FN + n);
+    const merged = [
+      ...moveLink([d, "depends-on", STORE], [r2, "depends-on", STORE]),
+      ...moveLink([d, "depends-on", USER], [r2, "depends-on", USER]),
+    ];
+    const named = renamesOf([del(r, CODE), del(d, { file: "src/d.ts", symbol: "d" }), add(r2, CODE), ...merged]);
+    expect(named.renames.map((x) => [x.from, x.to])).toEqual([[r, r2]]);
+    // With no code to go by, links alone don't say which of two deletes one add replaces.
+    expect(renamesOf([del(r), del(d), add(r2), ...merged])).toEqual({ renames: [], unpaired: [r, d].map((from) => ({ from, candidates: [r2] })) });
+  });
+
+  it("names the old code a rename left behind", () => {
+    const plan = planOf([del(OLD, { file: "src/viewer.ts", symbol: "oldState" }), add(NEW, CODE)]);
+    const left = (text: string) => {
+      const report = verifyChangeset(plan, builtOf([[OLD, CODE], [NEW, CODE]], [], [NEW]));
+      readCodeLeftByRenames(report, plan, () => text);
+      return report;
+    };
+    const both = left("export function oldState() {}\nexport function readViewerState() {}\n");
+    expect(both.renames![0].stillInCode).toEqual(["src/viewer.ts#oldState"]);
+    expect((compactVerifyReport(both) as { renames?: string[] }).renames![0]).toContain("still in the code: src/viewer.ts#oldState");
+    expect(left("export function readViewerState() {}\n").renames![0].stillInCode).toBeUndefined();
   });
 
   it("leaves a tie as the deletes and adds it is staged as, and says so", () => {

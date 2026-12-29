@@ -5,8 +5,9 @@
  * old id and its links. Read together they are one change.
  *
  * The add keeps the deleted element's `created_at`, so equal times make a candidate, but elements staged in
- * one call share a time too: where several fit, the links moved, the code named and the description single
- * a pair out, and a tie is left as the deletes and adds it is staged as.
+ * one call share a time too: where several fit, the code named, the links moved and the description single
+ * a pair out, and a tie is left as the deletes and adds it is staged as. Links alone don't say which of more
+ * deletes than adds was renamed: the plan may give the new id a link of an element it does delete.
  */
 
 import { isDeepStrictEqual } from "node:util";
@@ -26,6 +27,8 @@ export interface PlannedRename {
   links: RenamedLink[];
   /** What shows that the delete and the add are one rename. */
   reason: string;
+  /** Code (`file#symbol`) the old id named and the new one doesn't, which is still there: perhaps left behind. */
+  stillInCode?: string[];
 }
 
 export interface PlannedRenames {
@@ -83,8 +86,8 @@ export function plannedRenames(plan: Pick<Plan, "elements" | "relationships">): 
       left.adds.splice(left.adds.indexOf(to), 1);
     };
     const evidence: Array<[(from: PlannedElementChange, to: PlannedElementChange) => number, string]> = [
-      [(from, to) => moved(from.id, to.id), "its links moved to the new id"],
       [(from, to) => Number(sharesCode(from, to)), "it names the same code"],
+      [(from, to) => (left.deletes.length > left.adds.length ? 0 : moved(from.id, to.id)), "its links moved to the new id"],
       [(from, to) => Number(!!from.description && from.description === to.description && isDeepStrictEqual(from.attributes, to.attributes)), "its description and attributes are the same"],
     ];
     for (const [score, reason] of evidence) {

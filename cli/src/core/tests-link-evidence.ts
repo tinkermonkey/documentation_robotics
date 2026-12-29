@@ -107,6 +107,11 @@ export async function readTestsLinks(
       out[i] = { reading: "not-followed", says: `${test.file} is read by the code graph only, which shows no path of calls to ${target.symbol} (${SEARCHED}): read the test` };
     } else if (placed && !placed.has(label(target))) {
       out[i] = { reading: "not-followed", says: `The code graph has no ${target.symbol} in ${target.file}, so no path to it could be looked for (codebase_index brings the graph up to date)` };
+    } else if (reading.callsLeft) {
+      out[i] = {
+        reading: "not-followed",
+        says: `The test case leads to ${reading.calls.length + reading.callsLeft} of the project's functions, and the code graph shows no path of calls to ${target.symbol} from the first ${reading.calls.length} (${SEARCHED}); the others were not asked${unsure}: read the test`,
+      };
     } else {
       out[i] = {
         reading: "no-path",

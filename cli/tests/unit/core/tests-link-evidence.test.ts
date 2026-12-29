@@ -10,7 +10,7 @@ import { join } from "node:path";
 import {
   applyLinkEvidence,
   compactVerifyReport,
-  fileHoldsSymbol,
+  holdsTestCase,
   readComposedSketches,
   verifyChangeset,
   type BuiltSide,
@@ -25,16 +25,18 @@ const roots: string[] = [];
 afterAll(() => Promise.all(roots.map((r) => rm(r, { recursive: true, force: true }))));
 
 const TEST = "tests/store.test.ts";
+const STEPS = Array.from({ length: 60 }, (_, i) => `step${i}`);
 const FILES: Record<string, string> = {
   "tsconfig.json": JSON.stringify({ compilerOptions: { target: "ES2022", module: "ESNext", moduleResolution: "bundler", strict: true } }),
   "src/store.ts": "export function save(x: number) {\n  return write(x);\n}\nexport function write(x: number) {\n  return x;\n}\nexport class Store {\n  put(x: number) {\n    return save(x);\n  }\n}\n",
+  "src/steps.ts": STEPS.map((name) => `export function ${name}() {}\n`).join(""),
   "src/other.ts": "export function other() {\n  return 1;\n}\n",
   "tests/helpers/cli.ts": 'import { spawnSync } from "node:child_process";\nexport function runCli(args: string[]) {\n  return spawnSync("node", ["dist/cli.js", ...args]);\n}\n',
   "tests/helpers/store.ts": 'import { save } from "../../src/store.js";\nexport const saved = (x: number) => inner(x);\nfunction inner(x: number) {\n  return save(x);\n}\n',
   [TEST]: [
     'import { beforeEach, describe, expect, it } from "bun:test";',
     'import { Store, save, write } from "../src/store.js";',
-    'import { other } from "../src/other.js";',
+    `import { other } from "../src/other.js"; import { ${STEPS.join(", ")} } from "../src/steps.js";`,
     'import { runCli } from "./helpers/cli.js";',
     'import { saved } from "./helpers/store.js";',
     'describe("store", () => {',
@@ -52,6 +54,7 @@ const FILES: Record<string, string> = {
     "  beforeEach(() => void (value = write(1)));",
     '  it("is written before", () => expect(value).toBe(1));',
     "});",
+    ...[14, 60].map((n) => `describe("steps", () => { it("takes ${n}", () => { ${STEPS.slice(0, n).map((name) => `${name}();`).join(" ")} }); });`),
   ].join("\n"),
 };
 
@@ -132,6 +135,18 @@ describe("a planned tests link", () => {
     expect(lines[0]).toContain("(2 tests links: ");
   });
 
+  it("asks about every function a case calls, and says so when they are too many to ask", async () => {
+    const asked = new Set<string>();
+    const last = (n: number): CallPathFinder => async (pairs) =>
+      pairs.map(({ from }) => (asked.add(from.symbol), from.symbol === `step${n - 1}` ? [`src/steps.ts#step${n - 1}`, "src/store.ts#save"] : null));
+    expect(links(await read(["steps > takes 14"], { find: last(14), lines: everyLine }))[0].reading).toBe("path");
+    asked.clear();
+    const [many] = links(await read(["steps > takes 60"], { find: last(60), lines: everyLine }));
+    expect(many.reading).toBe("not-followed");
+    expect(many.reason).toContain("leads to 60 of the project's functions");
+    expect(many.reason).toContain(`from the first ${asked.size} (`);
+  });
+
   it("does not take a regular expression's exec for a process", async () => {
     expect(links(await read(["store > matches a pattern"], { find: none, lines: everyLine }))[0].reading).toBe("no-path");
   });
@@ -160,11 +175,13 @@ describe("a planned composes link to a test case sketch", () => {
     const report = verifyChangeset(plan, built, {
       observability: { element: (e) => (e.type === "testcoveragetarget" ? { observable: false, reason: "no rule produces it" } : { observable: true }), relationship: () => ({ observable: true }) } as never,
     });
-    readComposedSketches(report, plan, built, (file, symbol) => fileHoldsSymbol(root, file, symbol));
+    readComposedSketches(report, plan, built, (file, symbol) => holdsTestCase(root, file, symbol));
     const [saves, puts, gone] = report.relationships.unverifiable;
     expect(puts.reason).toBe(saves.reason);
     expect(saves.reason).toContain("the sketch's test case is in the file it names");
     expect(saves.files).toEqual([TEST]);
+    // A title the file holds only as a part of another is not one of its cases.
+    expect(holdsTestCase(root, TEST, "runs the")).toBe(false);
     expect(gone.reason).toContain(`${TEST} has no test case of the title`);
     expect((compactVerifyReport(report) as { unverifiable: string[] }).unverifiable.filter((l) => l.includes("is in the file it names"))).toHaveLength(1);
   });

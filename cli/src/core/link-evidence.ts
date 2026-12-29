@@ -66,6 +66,8 @@ export type TestCaseReading =
       factories: FactoryCall[];
       /** The project's own functions it refers to outside its tests, the case's own first: where a walk of the calls behind it starts. */
       calls: Array<CodeRef & Pick<TestStep, "via">>;
+      /** How many more such functions there are, past the ones `calls` holds. */
+      callsLeft?: number;
       /** Where it starts another process, by the name of the call: what runs there leaves no call to follow. */
       runs: (TestStep & { call: string }) | null;
     };
@@ -95,7 +97,7 @@ const PROCESS_MODULES = /^(node:)?child_process$|^bun$|^(execa|cross-spawn|tinye
 const PROCESS_CALLS = /^(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork|\$|execa\w*|x)$/;
 const HOOKS = /^(before|after)(Each|All)?$/;
 /** Functions behind a case that a walk of the calls starts from. */
-const CALLS_READ = 12;
+const CALLS_READ = 40;
 
 /** A reader over `files` (relative to `root`): one type-checked program for each tsconfig among them. */
 export function createLinkReader(root: string, files: string[]): LinkReader {
@@ -462,6 +464,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     let runs: (TestStep & { call: string }) | null = null;
     const factories: FactoryCall[] = [];
     const calls: Array<CodeRef & Pick<TestStep, "via">> = [];
+    let callsLeft = 0;
     const visited = new Set<TS.Node>([...nodes, ...setUp].map(({ node }) => node));
     const follow = (node: TS.Node, via: string[]): void => {
       // A type names code, and calls none of it.
@@ -488,6 +491,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
           } else if (name && isProject(file) && (isFunction || ts.isClassDeclaration(declaration))) {
             visited.add(declaration);
             if (calls.length < CALLS_READ) calls.push({ file: relative(file.fileName), symbol: name, via });
+            else callsLeft++;
           }
         }
       }
@@ -511,7 +515,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     // The lists grow while they are read: a helper's helper is followed too, and the hooks last.
     for (let i = 0; i < nodes.length; i++) follow(nodes[i].node, nodes[i].via);
     for (let i = 0; i < setUp.length; i++) follow(setUp[i].node, setUp[i].via);
-    return { found: true, exact: written.length > 0, refers, factories, calls, runs };
+    return { found: true, exact: written.length > 0, refers, factories, calls, ...(callsLeft ? { callsLeft } : {}), runs };
   };
 
   return { unnamedUse, memberType, testCase };

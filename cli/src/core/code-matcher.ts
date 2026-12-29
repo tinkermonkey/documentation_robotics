@@ -485,9 +485,6 @@ export function nearTitle(a: string, b: string): boolean {
 const TITLE_SEP = " > ";
 const TEMPLATE = /%[sdifjoOp#%]|\$\{?[\w.]+\}?|\$#/g;
 
-/** Whether a title is filled in at run time (`%s open state`, `${name} saves`). */
-export const isTitleTemplate = (title: string) => templateRegex(title) !== null;
-
 /** A title as a regular expression when it is a describe.each / it.each template (`%s open state`), else null. */
 function templateRegex(title: string): RegExp | null {
   const parts = title.split(TEMPLATE)

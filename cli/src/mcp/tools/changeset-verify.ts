@@ -592,7 +592,7 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "re-exports, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
-    "values), planned deletions that still exist, and renamed. renames lists each planned rename of an element's id as one change, with the links it moved: its delete is not looked for. " +
+    "values), planned deletions that still exist, and renamed. renames lists each planned rename of an element's id as one change, with the links it moved: its delete is not looked for, and stillInCode names old code that is still there. " +
     "A planned relationship delete the built side still has is a probable match when the range removed the call behind it and no other path of calls is left; any other is listed to check (deletionsToCheck, with the files to read), " +
     "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
     "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so are a link whose target is named only in a closure, a link between two data shapes where one names the other as a member type " +

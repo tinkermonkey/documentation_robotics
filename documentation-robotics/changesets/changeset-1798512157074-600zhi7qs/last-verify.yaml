@@ -3,8 +3,8 @@ against:
   kind: changeset
   id: changeset-1798516380683-55z78txud
   name: verify-reads-renames-and-new-tests-as-built
-at: 2026-12-29T03:59:21.073Z
-commit: fb536837ce369c4c970b5a3903509953c7912784
+at: 2026-12-29T04:05:52.691Z
+commit: 5e53e289c224b1e722a7c1369ba9f8a6c8f39ae1
 judged:
   - 00794ed482
   - 010f8db57a
@@ -130,6 +130,7 @@ judged:
   - 7ed5f233f6
   - 7edcd9a66c
   - 7f3fa2996d
+  - 8125da0bd1
   - 8183849a97
   - 81c46f6209
   - 829d5c1cbe
@@ -227,7 +228,6 @@ judged:
   - f9ff86722a
   - fe7ff3be74
   - fefd44b9dc
-  - fff68b66a3
 built: 116
 missing: 1
 unverifiable: 104

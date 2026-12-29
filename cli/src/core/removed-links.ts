@@ -9,6 +9,8 @@ import type { CodeChangesResult } from "../analyzers/code-changes.js";
 import { CALL_PATH_LIMITS } from "../analyzers/call-path.js";
 import type { BuiltSide, CallPathFinder, Plan, RelationshipMatch, VerifyElement, VerifyRelationship, VerifyReport } from "./changeset-verify.js";
 import { elementLocations, type CodeLocation } from "./code-matcher.js";
+import { createLinkReader, type CodeRef } from "./link-evidence.js";
+import { readTestsLinks } from "./tests-link-evidence.js";
 
 /** The predicates a call from the source to the target shows by itself, so that its going shows the link gone. */
 const SHOWN_BY_A_CALL = new Set(["accesses", "calls", "depends-on", "flows-to", "tests", "triggers", "uses"]);
@@ -22,17 +24,20 @@ export interface RemovedLinksInput {
   root: string;
   /** Asks the code graph for a path of calls; without it a delete is left to check. */
   callPaths?: CallPathFinder;
+  /** Which of the symbols the code graph has, as `file#symbol`; null when it can't say. An end it lacks leaves a delete to check. */
+  placed?: (symbols: CodeRef[]) => Promise<ReadonlySet<string> | null>;
   /** The links extraction suggests (`source::predicate::target`): their delete is never read as built. */
   suggested?: ReadonlySet<string>;
 }
 
+const label = (at: CodeRef) => `${at.file}#${at.symbol}`;
 const keyOf = (r: VerifyRelationship) => `${r.source}::${r.predicate}::${r.target}`;
 
 /**
  * Moves each planned delete whose call the range removed to the matches, as a probable one with what shows it.
  * One the code does not settle stays where it is, with what was seen. True when a delete moved.
  */
-export async function settleRemovedLinks({ report, plan, built, changes, fileText, root, callPaths, suggested }: RemovedLinksInput): Promise<boolean> {
+export async function settleRemovedLinks({ report, plan, built, changes, fileText, root, callPaths, placed, suggested }: RemovedLinksInput): Promise<boolean> {
   const toCheck = report.relationships.deletionsToCheck ?? [];
   // An end extraction can't see leaves the delete unverifiable; the code answers for it all the same.
   const unseen = report.relationships.unverifiable.filter((u) => u.op === "delete");
@@ -56,37 +61,31 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
     skip: new Set(),
     root,
   });
+  const sketches = new Set([...built.elements, ...plan.elements].filter((e) => e.type === "testcasesketch").map((e) => e.id));
   const gone = new Map(links.map((l) => [keyOf(l), l]));
   const found = entries.flatMap(({ entry, built: held }) => {
     const link = gone.get(keyOf(entry.planned));
     return link ? [{ entry, held, link }] : [];
   });
 
-  /** `null` when the graph was not asked, for a link the call path reading left without an answer. */
-  const joined = async (planned: VerifyRelationship): Promise<string[] | null | undefined> => {
-    const [from, to] = [planned.source, planned.target].map((id) => locationsOf(id).find((l) => l.symbol));
-    if (!callPaths || !from || !to) return undefined;
-    return (await callPaths([{ from: { file: from.file, symbol: from.symbol! }, to: { file: to.file, symbol: to.symbol! } }]))[0];
-  };
+  const ways = await otherWays(found.map(({ entry }) => entry.planned), { locationsOf, isSketch: (id) => sketches.has(id), fileText, root, callPaths, placed });
 
   const settled = new Set<unknown>();
   const matches: RelationshipMatch[] = [];
-  for (const { entry, held, link } of found) {
+  for (const [n, { entry, held, link }] of found.entries()) {
     const { caller, callee } = link.callAtBase;
     const was = `${caller} called ${callee} at the start of the range and makes no such call now`;
-    const path = "path" in entry && entry.path ? entry.path : await joined(entry.planned);
+    const known = "path" in entry && entry.path ? `calls still join the ends another way: ${entry.path.join(" -> ")}` : ways[n];
     const bySource = locationsOf(entry.planned.source).some((l) => l.symbol && caller.endsWith(`#${l.symbol}`));
     const open = link.stillUsed
       ? link.stillUsed
-      : path === undefined
-        ? "the code graph was not asked whether calls still join the ends another way"
-        : path
-          ? `calls still join the ends another way: ${path.join(" -> ")}`
-          : suggested?.has(keyOf(held))
-            ? "extraction suggests the link, so it may still be in the code"
-            : !SHOWN_BY_A_CALL.has(entry.planned.predicate) || !bySource
-              ? `a call alone does not show that a ${entry.planned.predicate} link is gone`
-              : null;
+      : known !== null
+        ? known
+        : suggested?.has(keyOf(held))
+          ? "extraction suggests the link, so it may still be in the code"
+          : !SHOWN_BY_A_CALL.has(entry.planned.predicate) || !bySource
+            ? `a call alone does not show that a ${entry.planned.predicate} link is gone`
+            : null;
     if (open !== null) {
       entry.reason += `. ${was}, but ${open}`;
       continue;
@@ -101,4 +100,43 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
   if (left.length) report.relationships.deletionsToCheck = left;
   else delete report.relationships.deletionsToCheck;
   return true;
+}
+
+/**
+ * For each link, what may still join its ends in the code, or null when the code graph has every place they name and
+ * shows no call from one to the other. A test case is no symbol of the graph, so its own text says where to look from.
+ */
+async function otherWays(
+  links: readonly VerifyRelationship[],
+  options: Pick<RemovedLinksInput, "callPaths" | "placed" | "root" | "fileText"> & { locationsOf: (id: string) => CodeLocation[]; isSketch: (id: string) => boolean }
+): Promise<Array<string | null>> {
+  const { callPaths, placed, root, fileText, locationsOf, isSketch } = options;
+  if (links.length === 0) return [];
+  if (!callPaths) return links.map(() => "the code graph was not asked whether calls still join the ends another way");
+  /** The places an element's code is now: one a move left behind holds none of it. */
+  const refs = (id: string): CodeRef[] => {
+    const all = new Map(locationsOf(id).flatMap(({ file, symbol }) => (symbol ? [[`${file}#${symbol}`, { file, symbol }] as const] : [])));
+    return [...all.values()].filter(({ file, symbol }) => isSketch(id) || fileText(file)?.includes(symbol.split(".").pop()!));
+  };
+  const ends = links.map((link) => ({ link, from: refs(link.source), to: refs(link.target), test: isSketch(link.source) }));
+  const pairs = ends.flatMap(({ from, to, test }, n) => (test ? [] : from.flatMap((f) => to.map((t) => ({ n, from: f, to: t })))));
+  const paths = pairs.length ? await callPaths(pairs.map(({ from, to }) => ({ from, to }))) : [];
+  const there = pairs.length && placed ? await placed([...new Map(pairs.flatMap((p) => [p.from, p.to]).map((at) => [label(at), at])).values()]) : null;
+
+  const cases = ends.flatMap(({ link, from, to, test }, n) => (test ? from.flatMap((f) => to.map((t) => ({ n, test: f, target: t, targetId: link.target }))) : []));
+  const reader = cases.length ? createLinkReader(root, [...new Set(cases.flatMap((c) => [c.test.file, c.target.file]))]) : null;
+  const evidence = reader ? await readTestsLinks(cases, reader, { find: callPaths, ...(placed ? { placed } : {}) }) : [];
+
+  return ends.map(({ link, from, to, test }, n) => {
+    const none = from.length === 0 ? link.source : to.length === 0 ? link.target : null;
+    if (none) return `${none} names no symbol that is in the code now, so no other way could be looked for`;
+    if (test) {
+      const open = evidence.find((e, i) => cases[i].n === n && e.reading !== "no-path");
+      return open ? open.says.replace(/^The/, "the") : null;
+    }
+    const path = paths.find((p, i) => pairs[i].n === n && p && p.length > 0);
+    if (path) return `calls still join the ends another way: ${path.join(" -> ")}`;
+    const lacking = [...from, ...to].filter((at) => !there?.has(label(at))).map(label);
+    return lacking.length ? `the code graph could not be shown to have ${lacking.join(", ")} as the code is now, so no other way could be looked for` : null;
+  });
 }

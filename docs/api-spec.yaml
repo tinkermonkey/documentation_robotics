@@ -5503,6 +5503,10 @@ paths:
                             additionalProperties: {}
                         reason:
                           type: string
+                        stillInCode:
+                          type: array
+                          items:
+                            type: string
                       required:
                         - from
                         - to

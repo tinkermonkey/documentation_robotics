@@ -1134,8 +1134,8 @@ deletion that extraction suggested and nobody decided under `suggestedToCheck`, 
 not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
 the code graph still joins the ends), and is not counted as not done (#2400). When the range removed the
-call from the source to the target, the source's code makes no such call now and the code graph shows no
-other path of calls, the delete is a probable match instead, to confirm in the code (#2742). A planned link with no direct link in the build, whose two ends are matched and name code, is
+call from the source to the target, the source's code makes no such call now and the code graph has both ends and shows no
+other path of calls (for a test case, which the graph has no symbol for, its text must not lead to the target either), the delete is a probable match instead, to confirm in the code (#2742). A planned link with no direct link in the build, whose two ends are matched and name code, is
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
@@ -1528,14 +1528,17 @@ writes itself proves little: a copy of the plan matches by definition.
 
 - **Renames.** A rename of an element's id stages a delete, an add and one of both for each of its links.
   `renames` lists it as one change, with the links it moved, and `summary` counts what it folds as
-  `renamed` (#2742). Deletes and adds staged by one call are paired by the links moved, then the code
-  named, then the description. Those that fit several ways are left as they are, with a note.
+  `renamed` (#2742). Deletes and adds staged by one call are paired by the code named, then the links
+  moved (unless there are more deletes than adds, when links alone don't say which was renamed), then the
+  description. Those that fit several ways are left as they are, with a note. `stillInCode` names code the
+  old id named and the new one doesn't that its file still has: read whether the build left it behind.
 
 - **Test cases without a sketch.** `testsWithoutSketch` lists, by file, the cases in the test files the
   range changed that no test case sketch names in the plan, the record or the model: `new` ones the range
-  added and `older` ones the file had (#2419). A sketch of a suite or of the whole file covers the cases in
-  it. JavaScript and TypeScript are read; other test files are named in a note. Landing the plan, and its
-  preview, warn about files with new cases and never refuse. To set a file aside, keep a rule for its tests:
+  added and `older` ones the file had, `atRunTime` naming those titled when they run (#2419). A sketch of a suite or of the whole file covers the cases in
+  it. JavaScript and TypeScript are read; other test files are named in a note, for you to read. Landing the
+  plan, and its preview, warn about files with new cases, and about changed test files in other languages
+  that have no sketch at all, and never refuse. To set a file aside, keep a rule for its tests:
   `codebase_extract` with `decide: [{where: {files: "tests/x.test.ts", label: "TestCase"}, as: "none", reason: "...", keep: true}]`.
 
 - **Unverifiable.** When the as-built changeset came from extraction (`codebase_extract` has a record

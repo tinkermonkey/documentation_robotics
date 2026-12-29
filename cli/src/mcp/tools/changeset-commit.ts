@@ -384,13 +384,13 @@ async function landingLink(args: { changeset: string; rootPath?: string }): Prom
   }
 }
 
-/** A staged changeset with something to land, and whether its base drifted. */
 /** What a call that lands several changesets checks once they are all in. */
 interface AfterCall {
   leftBehind: LeftBehind[];
   testRanges: Array<{ id: string; range: LandingTestRange }>;
 }
 
+/** A staged changeset with something to land, and whether its base drifted. */
 interface LandingTarget {
   rootPath: string;
   model: Model;
