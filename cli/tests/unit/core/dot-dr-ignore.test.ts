@@ -558,4 +558,31 @@ describe("the files a choice un-ignores under .dr/ (#2746)", () => {
     expect(result).toMatchObject({ added: true, gitChecked: false, gitMissing: true });
     expect(dotDrIgnoreWarnings(result)).toEqual([GIT_MISSING]);
   });
+
+  it.serial("says nothing of a linked .gitignore where git's own exclude file ignores .dr/", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    const lines = "/.dr/*\n!/.dr/analyzers/\n";
+    await write("rules", lines);
+    await write(".git/info/exclude", lines);
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result).toMatchObject({ added: false, ignored: true });
+    expect(result.linkedRules).toBeUndefined();
+    expect(dotDrIgnoreWarnings(result)).toEqual([]);
+  });
+
+  it.serial("says a .gitignore is a link before the choice about tracked files is made", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "/.dr/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.decision).toBeDefined();
+    expect(dotDrIgnoreWarnings(result).join(" ")).toContain("make it a regular file");
+  });
 });
