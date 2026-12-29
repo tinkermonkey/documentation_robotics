@@ -37,7 +37,8 @@ function isEntry(value: unknown): value is Entry {
 
 /** git's output, or null when it failed; paths it prints and `<rev>:./<path>` are relative to `dir`. */
 function git(dir: string, args: string[]): string | null {
-  const r = spawnSync("git", ["-c", "core.quotePath=false", ...args], {
+  // showSignature would print the signature check among what is read
+  const r = spawnSync("git", ["-c", "core.quotePath=false", "-c", "log.showSignature=false", ...args], {
     cwd: dir,
     stdio: "pipe",
     encoding: "utf-8",
@@ -280,10 +281,10 @@ function mergesSince({ parents, merges }: ReturnType<typeof branchHistory>, land
 /**
  * Whether a plan was landed on top of this merge: a landing record the merge doesn't hold, stamped no
  * earlier than it. Read from the records, committed or not, since a reland leaves the changeset's own
- * status as it was.
+ * status as it was. The merge's author time is the one a rebase keeps.
  */
 function landedOnTop(rootPath: string, records: ReadonlySet<string>, merge: string): boolean {
-  const at = Number(git(rootPath, ["show", "-s", "--format=%ct", merge]));
+  const at = Number(git(rootPath, ["show", "-s", "--format=%at", merge]));
   const stamp = new Date(at * 1000).toISOString().replace(/[^0-9A-Za-z]/g, "");
   const held = new Set(lines(git(rootPath, ["ls-tree", "-r", "--name-only", merge, "--", `${MODEL_DIR}/landings`])).map((file) => path.basename(file)));
   return [...records].some((record) => record >= stamp && !held.has(record));

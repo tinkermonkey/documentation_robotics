@@ -298,9 +298,10 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
   });
 
   /** A second plan, landed on top of the merge, that sets `description` on the text the merge brought. */
-  async function landedAfterTheMerge(description: string): Promise<any> {
+  async function landedAfterTheMerge(description: string, rewrite?: (root: string) => void): Promise<any> {
     const root = await landedDelete();
     await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    rewrite?.(root);
     await changesetCreateHandler({ name: "after-merge", rootPath: root });
     clearModelCache();
     await modelUpdateHandler({ id: "motivation.goal.audit-events", description, rootPath: root });
@@ -321,6 +322,30 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
     expect(found.lastChange).toBe(false);
     expect(found.mentions.map((mention: { id: string }) => mention.id)).toEqual(["motivation.goal.audit-events"]);
     expect(found.note).not.toContain("last model change");
+  });
+
+  it("still counts a later landing after a rebase rewrote the merge", async () => {
+    // What a rebase that keeps merges does: the same author time, a later committer time
+    const s = await landedAfterTheMerge("Events arrive over TLS.", (root) => {
+      const later = new Date(Date.now() + 3_600_000).toISOString();
+      const r = spawnSync("git", ["commit", "--amend", "--no-edit"], { cwd: root, env: { ...process.env, GIT_COMMITTER_DATE: later } });
+      expect(r.status).toBe(0);
+    });
+    expect(s.changesets.landedOnBranch.mergedAfter).toBeUndefined();
+  });
+
+  it("reads a signed merge where git is set to show signatures", async () => {
+    const root = await landedDelete();
+    const key = join(root, ".dr", "signing-key");
+    await mkdir(join(root, ".dr"), { recursive: true });
+    expect(spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]).status).toBe(0);
+    git(root, "config", "gpg.format", "ssh");
+    git(root, "config", "user.signingkey", key);
+    git(root, "config", "commit.gpgsign", "true");
+    git(root, "config", "log.showSignature", "true");
+    await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    const s = (await status(root)) as any;
+    expect(s.changesets.landedOnBranch.mergedAfter.lastChange).toBe(true);
   });
 
   it("does not call a merge the last model change once the plan was relanded after it", async () => {
