@@ -10,7 +10,8 @@ description: |-
 
   **Done when:** a plan staged, its slices staged under the same ids and landed, then the plan landed, leaves the slices' text and source references and the plan's own changes; the suggested order for slice and plan puts the slice first.
 created: 2026-12-29T03:05:35.498Z
-status: staged
+modified: 2026-12-29T04:48:58.438Z
+status: committed
 baseSnapshot: v2:sha256:e09261e55eaca5bad0ace521657803edde85a54d57da791852480fa2f8e922f7
 origin:
   kind: plan

@@ -2,7 +2,8 @@ id: changeset-1798519259384-s1qgdq0ri
 name: plans-after-slices-final-as-built
 description: As-built verification record of "Plans land after their slices" after the last review fixes (never landed)
 created: 2026-12-29T04:40:59.469Z
-status: staged
+modified: 2026-12-29T04:48:58.496Z
+status: recorded
 baseSnapshot: v2:sha256:2254a65130c7d8fd93bfb4101b55c31ba7988333033a43a57b16ee7f5107d032
 origin:
   kind: extract
