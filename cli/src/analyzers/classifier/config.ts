@@ -6,6 +6,9 @@
  * (`ensureDotDrIgnored`, run by `dr init`, `dr upgrade` and `dr analyzer tier1 enable`). These
  * checks are defence in depth, run every time the file is read:
  *
+ * - **No key where git would add it.** `writeTier1File`, the only writer, writes no file holding a
+ *   key where git would add it, or where there is a `.git` and git couldn't say (`keyRisk`). A
+ *   read of such a file warns: it can get there later (`git init`, a changed ignore rule).
  * - **Not tracked.** If git tracks the file (from the project root, and from the codebase root when
  *   it differs), Tier 1 refuses it: the keys are in the history. `enable` refuses to write when git
  *   tracks anything in the analyzer's folder (`trackedUnder`).
@@ -29,6 +32,7 @@ import { z } from "zod";
 import { credentialEnv, providerNames, registeredModels, resolveModel, type RegisteredModel } from "./decision-model/registry.js";
 import { isUpstreamSlug, OPENROUTER, openRouterAliasHint } from "./decision-model/adapters/openrouter.js";
 import type { Thresholds } from "./bands.js";
+import { gitAddRisk } from "../../core/dot-dr-ignore.js";
 
 export const TIER1_CONFIG_FILE = "tier1.json";
 export const DEFAULT_MONTHLY_CAP_USD = 20;
@@ -274,6 +278,41 @@ export async function assertNoSymlink(paths: Tier1Paths): Promise<void> {
   if (link) throw new Error(symlinkMessage(link));
 }
 
+/** Whether tier1.json's content holds a key: anything under `credentials` but empty strings. */
+export function holdsKey(content: unknown): boolean {
+  const credentials = (content as { credentials?: unknown } | null)?.credentials;
+  if (credentials === undefined || credentials === null) return false;
+  if (typeof credentials !== "object") return credentials !== "";
+  return Object.values(credentials).some((v) => v !== "" && v !== null);
+}
+
+/** Why `tier1.json` must hold no key as things stand, and what to do about it. Never quotes the file. */
+export interface KeyRisk {
+  why: string;
+  fix: string;
+  /** What git, or the attempt to run it, said. */
+  detail?: string;
+}
+
+/** Null where git won't add `tier1.json` (see {@link gitAddRisk}). */
+export function keyRisk(paths: Tier1Paths): KeyRisk | null {
+  const risk = gitAddRisk(paths.root, paths.configRelative);
+  const rel = paths.configRelative;
+  switch (risk?.answer) {
+    case undefined:
+      return null;
+    case "tracked":
+      return { why: `git tracks ${rel}`, fix: `Untrack it (git rm --cached ${rel}) and rotate any key that was committed: it is in the history` };
+    case "would-add":
+      return {
+        why: `git would add ${rel}${risk.rule ? ` (this rule re-includes it: ${risk.rule})` : ""}`,
+        fix: risk.rule ? "Remove that rule, or add /.dr/ to .gitignore" : "Add /.dr/ to .gitignore (and remove any `!` line that re-includes it)",
+      };
+    case "unknown":
+      return { why: `git couldn't say whether it would add ${rel}`, fix: "Install git, or get `git status` working here", detail: risk.detail };
+  }
+}
+
 /** Environment variables of every provider that are set (names only). */
 export function providerEnvSet(env: Record<string, string | undefined>): string[] {
   const names = new Set<string>();
@@ -354,6 +393,12 @@ export async function resolveTier1(projectRoot: string, analyzer: string, option
   } catch {
     // The parser's message can quote the text around the error, which may be a key: not repeated.
     return { state: "misconfigured", paths, reason: `${rel} is not valid JSON`, warnings };
+  }
+  // The file can reach git after it was written: a `git init`, or a changed ignore rule
+  const risk = holdsKey(json) ? keyRisk(paths) : null;
+  if (risk) {
+    const detail = risk.detail ? ` (${risk.detail.replace(/\s+/g, " ")})` : "";
+    warnings.push(`${rel} holds a key, and ${risk.why}${detail}. ${risk.fix}, before you commit. If the key was already committed, rotate it.`);
   }
   const parsed = FileSchema.safeParse(json);
   if (!parsed.success) return { state: "misconfigured", paths, reason: `${rel} is invalid: ${issuesOf(parsed.error)}`, warnings };
@@ -468,11 +513,20 @@ export async function readTier1File(paths: Tier1Paths): Promise<Record<string, u
 /**
  * Write `tier1.json` with mode 0600: a temporary file created 0600 in the same folder, chmod-ed
  * (the umask can't loosen it, but an existing temporary could), then renamed over the old one, so
- * the file is never readable by others, not even for a moment.
+ * the file is never readable by others, not even for a moment. The one writer of the file: it
+ * refuses a key where git would add it ({@link keyRisk}).
  */
 export async function writeTier1File(paths: Tier1Paths, content: Record<string, unknown>): Promise<void> {
   const file = paths.config;
   await assertNoSymlink(paths);
+  const risk = holdsKey(content) ? keyRisk(paths) : null;
+  if (risk) {
+    throw new Error(
+      `${risk.why}, and it holds a key, so nothing was written. ${risk.fix}, then run this again. ` +
+        "Or keep keys out of the file: `dr analyzer tier1 disable` deletes it, then `enable` with --use-env reads them from the environment." +
+        (risk.detail ? `\n${risk.detail}` : "")
+    );
+  }
   await mkdir(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp-${process.pid}-${Math.random().toString(36).slice(2)}`;
   try {

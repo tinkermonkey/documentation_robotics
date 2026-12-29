@@ -72,7 +72,8 @@ describe("dr analyzer tier1", () => {
       writeFileSync(configPath(), before);
       const r = await dr(["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--use-env", "--no-test"], CREDS);
       expect(r.exitCode).not.toBe(0);
-      expect(out(r)).toContain(".dr/ is not git-ignored, so keys won't be written to tier1.json");
+      expect(out(r)).toContain("git would add .dr/analyzers/cbm/tier1.json");
+      expect(out(r)).toContain("so keys won't be written to tier1.json");
       expect(readFileSync(configPath(), "utf8")).toBe(before);
     });
   }
@@ -116,6 +117,7 @@ describe("dr analyzer tier1", () => {
   });
 
   it("set monthly-cap changes the cap and keeps keys and mode", async () => {
+    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n");
     mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
     writeFileSync(configPath(), JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { accountId: FAKE_ACCOUNT, apiToken: FAKE_TOKEN } }), { mode: 0o600 });
     const r = await dr(["analyzer", "tier1", "set", "monthly-cap", "40"]);
@@ -135,6 +137,7 @@ describe("dr analyzer tier1", () => {
   });
 
   it("set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept", async () => {
+    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n");
     mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
     writeFileSync(configPath(), JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { accountId: FAKE_ACCOUNT, apiToken: FAKE_TOKEN } }), { mode: 0o600 });
     const r = await dr(["analyzer", "tier1", "set", "mode", "suggest"]);
@@ -160,9 +163,86 @@ describe("dr analyzer tier1", () => {
     writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n!/.dr/\n");
     const r = await dr(["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--no-test"]);
     expect(r.exitCode).not.toBe(0);
-    expect(out(r)).toContain("not git-ignored");
+    expect(out(r)).toContain("git would add .dr/analyzers/cbm/tier1.json");
+    expect(out(r)).toContain("!/.dr/");
     expect(readFileSync(join(dir.path, ".gitignore"), "utf8")).toBe("/.dr/\n!/.dr/\n");
     expect(out(r)).not.toContain(FAKE_TOKEN);
+  });
+
+  // Every way a key already in tier1.json could be written again where git would add it (#2766)
+  /** Ignores what is in .dr/ but re-includes the analyzer folders, so git would add tier1.json. */
+  const REINCLUDED = "/.dr/*\n!/.dr/analyzers/\n";
+  const KEYED = JSON.stringify({ version: 1, provider: "cloudflare-workers-ai", model: "clef", credentials: { apiToken: FAKE_TOKEN } });
+  const ENABLE_ENV = ["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--use-env", "--no-test"];
+  const SET_CAP = ["analyzer", "tier1", "set", "monthly-cap", "40"];
+
+  function writeKeyed(): void {
+    mkdirSync(join(dir.path, ".dr/analyzers/cbm"), { recursive: true });
+    writeFileSync(configPath(), KEYED, { mode: 0o600 });
+  }
+
+  /** The command refused, left the file as it was and showed no key. */
+  async function expectRefused(args: string[], says: string, env: Record<string, string> = CREDS): Promise<void> {
+    const r = await dr(args, env);
+    expect(r.exitCode).not.toBe(0);
+    expect(out(r)).toContain(says);
+    expect(out(r)).not.toContain(FAKE_TOKEN);
+    expect(readFileSync(configPath(), "utf8")).toBe(KEYED);
+  }
+
+  it("set rewrites no key into a tier1.json git would add (#2766)", async () => {
+    writeKeyed();
+    writeFileSync(join(dir.path, ".gitignore"), REINCLUDED);
+    await expectRefused(SET_CAP, "git would add .dr/analyzers/cbm/tier1.json");
+    await expectRefused(SET_CAP, "!/.dr/analyzers/");
+  });
+
+  it("set rewrites no key into a tier1.json git tracks (#2766)", async () => {
+    writeKeyed();
+    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n");
+    git("add", "-f", configPath());
+    await expectRefused(SET_CAP, "git tracks .dr/analyzers/cbm/tier1.json");
+  });
+
+  it("enable and set rewrite no key where there is a .git and git can't be run (#2766)", async () => {
+    writeKeyed();
+    writeFileSync(join(dir.path, ".gitignore"), REINCLUDED);
+    const bin = join(dir.path, "bin");
+    mkdirSync(bin);
+    symlinkSync(Bun.which("node")!, join(bin, "node"));
+    const noGit = { ...CREDS, PATH: bin };
+    await expectRefused(ENABLE_ENV, "git isn't installed though there is a .git", noGit);
+    await expectRefused(SET_CAP, "git isn't installed though there is a .git", noGit);
+    // With no key to keep, enable still writes the file: the environment supplies them
+    rmSync(configPath());
+    expect((await dr(ENABLE_ENV, noGit)).exitCode).toBe(0);
+    expect(readFileSync(configPath(), "utf8")).not.toContain(FAKE_TOKEN);
+  });
+
+  it("set rewrites no key where git can't read the repository (#2766)", async () => {
+    writeKeyed();
+    writeFileSync(join(dir.path, ".git/HEAD"), "");
+    await expectRefused(SET_CAP, "git couldn't say whether it would add .dr/analyzers/cbm/tier1.json");
+  });
+
+  it("after enable outside git and then git init, the next tier1 command says git would add the key (#2766)", async () => {
+    rmSync(join(dir.path, ".git"), { recursive: true, force: true });
+    writeFileSync(join(dir.path, ".gitignore"), REINCLUDED);
+    writeKeyed();
+    expect((await dr(ENABLE_ENV, CREDS)).exitCode).toBe(0);
+    expect(readFileSync(configPath(), "utf8")).toContain(FAKE_TOKEN);
+    const status = async () => JSON.parse((await dr(["analyzer", "tier1", "status", "--json"], CREDS)).stdout);
+    expect((await status()).warnings.join("\n")).not.toContain("holds a key");
+
+    git("init", "-q");
+    const warnings = (await status()).warnings.join("\n");
+    expect(warnings).toContain("tier1.json holds a key, and git would add");
+    expect(warnings).not.toContain(FAKE_TOKEN);
+    const text = await dr(["analyzer", "tier1", "status"], CREDS);
+    expect(out(text)).toContain("holds a key, and git would add");
+    expect(out(text)).not.toContain(FAKE_TOKEN);
+    const capped = await dr(["analyzer", "tier1", "test"], { ...CREDS, CLOUDFLARE_ACCOUNT_ID: FAKE_ACCOUNT });
+    expect(out(capped)).not.toContain(FAKE_TOKEN);
   });
 
   it("enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written", async () => {

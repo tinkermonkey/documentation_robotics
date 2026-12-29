@@ -257,6 +257,57 @@ export function gitIgnores(projectRoot: string, file: string): boolean {
   return git(projectRoot, ["check-ignore", "-q", "--no-index", "--", file])?.status === 0;
 }
 
+/** git isn't installed though there is a `.git`: what git would do here can't be asked. */
+function gitUnavailable(projectRoot: string): boolean {
+  return git(projectRoot, ["--version"]) === null && nearestDotGit(projectRoot) !== null;
+}
+
+/**
+ * The `!` line that re-includes the file or a folder it is in, as `source:line:pattern`, or null.
+ * git names no rule for a file when the line is about one of its folders, so each is asked.
+ */
+function reincludingRule(projectRoot: string, file: string): string | null {
+  for (let at = file; at !== "."; at = path.posix.dirname(at)) {
+    const said = git(projectRoot, ["check-ignore", "-v", "--no-index", "--", at]);
+    const rule = said?.stdout.split("\n")[0].split("\t")[0] ?? "";
+    // The pattern follows the source and line number; a source path may hold a colon of its own
+    if (/:\d+:!/.test(rule)) return rule;
+  }
+  return null;
+}
+
+/** Why a file git should never commit would reach a commit, or might. */
+export type GitAddRisk =
+  | { answer: "tracked" }
+  /** `rule` is the `.gitignore` line that re-includes the file, as `source:line:pattern` */
+  | { answer: "would-add"; rule: string | null }
+  | { answer: "unknown"; detail: string };
+
+/**
+ * Whether git would add this file (relative to the project root; it need not exist): null where it
+ * won't, because git ignores it or there is no repository. git is asked about the file itself,
+ * which a rule can re-include though `.dr/` is ignored. "unknown" where there is a `.git` and git
+ * couldn't answer, which is never to be read as ignored.
+ */
+export function gitAddRisk(projectRoot: string, file: string): GitAddRisk | null {
+  try {
+    if (!inGitWorkTree(projectRoot)) {
+      return gitUnavailable(projectRoot) ? { answer: "unknown", detail: "git isn't installed though there is a .git" } : null;
+    }
+    // An ignore rule doesn't untrack a file: check-ignore would call a tracked one ignored all the same
+    const tracked = git(projectRoot, ["ls-files", "--", file]);
+    if (tracked?.status !== 0) return { answer: "unknown", detail: tracked?.stderr.trim() || "git ls-files failed" };
+    if (tracked.stdout.trim()) return { answer: "tracked" };
+    // Exit 0: ignored; 1: not ignored; anything else: an error.
+    const ignored = git(projectRoot, ["check-ignore", "-q", "--no-index", "--", file]);
+    if (ignored?.status === 0) return null;
+    if (ignored?.status !== 1) return { answer: "unknown", detail: ignored?.stderr.trim() || "git check-ignore failed" };
+    return { answer: "would-add", rule: reincludingRule(projectRoot, file) };
+  } catch (error) {
+    return { answer: "unknown", detail: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** git's verdict on `.dr/`: true ignored, false not ignored, null when git couldn't say. */
 function gitSaysIgnored(projectRoot: string): boolean | null {
   // Exit 0: ignored; 1: not ignored; anything else: an error.
@@ -532,7 +583,7 @@ export async function ensureDotDrIgnored(
     rules.some((line) => line.startsWith("!") && patternPath(line).startsWith(".dr/"));
 
   const gitChecked = inGitWorkTree(projectRoot);
-  const gitMissing = !gitChecked && git(projectRoot, ["--version"]) === null && nearestDotGit(projectRoot) !== null;
+  const gitMissing = !gitChecked && gitUnavailable(projectRoot);
   const before = gitChecked ? gitSaysIgnored(projectRoot) : null;
   const alreadyIgnored = before ?? (listed && !negated);
   const tracked = gitChecked ? trackedUnderDotDr(projectRoot) : [];
