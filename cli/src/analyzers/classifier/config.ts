@@ -397,7 +397,7 @@ export async function resolveTier1(projectRoot: string, analyzer: string, option
       return {
         state: "misconfigured",
         paths,
-        reason: `${rel} is tracked by git: \`git rm --cached ${rel}\`, and rotate any keys in it, which are in the history`,
+        reason: `${rel} is tracked by git: \`git rm --cached -f ${rel}\`, and rotate any keys in it, which are in the history`,
         warnings,
       };
     }

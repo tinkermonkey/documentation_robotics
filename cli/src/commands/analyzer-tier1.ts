@@ -194,7 +194,7 @@ Examples:
         if (tracked.length) {
           const dirRel = path.posix.dirname(paths.configRelative);
           throw new CLIError(`git tracks ${tracked.length} file(s) under ${dirRel}/ (${tracked.slice(0, 3).join(", ")}${tracked.length > 3 ? ", ..." : ""}), so Tier 1 won't write tier1.json there`, ErrorCategory.USER, [
-            `Untrack them: git rm -r --cached ${dirRel}`,
+            `Untrack them: git rm -r --cached -f ${dirRel}`,
             "If tier1.json was committed with keys, rotate them: they are in the history",
           ]);
         }

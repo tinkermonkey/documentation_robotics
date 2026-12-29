@@ -496,7 +496,7 @@ function commentNamesDotDr(line: string): boolean {
     .some((word) => /^!?\/?\.dr(\/\S*)?$/.test(word));
 }
 
-/** A rule that ignores an analyzer's `tier1.json`, which may hold keys: DR's block never takes its place (#2766). */
+/** A rule that ignores a `tier1.json`, which may hold keys: DR's block never takes its place (#2766). */
 function ignoresKeyFile(line: string): boolean {
   return !line.startsWith("!") && /(^|\/)tier1\.json\*?$/.test(patternPath(line));
 }

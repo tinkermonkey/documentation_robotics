@@ -292,7 +292,7 @@ describe("dr analyzer tier1", () => {
     const r = await dr(["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--no-test"], CREDS);
     expect(r.exitCode).not.toBe(0);
     expect(out(r)).toContain("git tracks 1 file(s) under .dr/analyzers/cbm/");
-    expect(out(r)).toContain("git rm -r --cached .dr/analyzers/cbm");
+    expect(out(r)).toContain("git rm -r --cached -f .dr/analyzers/cbm");
     expect(readFileSync(configPath(), "utf8")).toBe(keyless);
     expect(git("diff", "--", configPath())).toBe("");
     expect(out(r)).not.toContain(FAKE_TOKEN);
