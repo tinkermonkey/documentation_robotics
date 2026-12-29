@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { ChangesetRemovalRefusedError } from "../../../src/core/changeset-write-refusal.js";
 import * as fileIo from "../../../src/utils/file-io.js";
 import { FileLock } from "../../../src/utils/file-lock.js";
 
@@ -191,6 +192,16 @@ describe("a changeset being removed (#2791)", () => {
     await expect(new StagingAreaManager(root).discard(ID)).rejects.toThrow("is committed");
 
     expect(landed).toBe(true);
+    expect((await storage.load(ID))?.status).toBe("committed");
+  });
+
+  it.serial("refuses to discard a landed plan with the refusal the viewer answers 409 for", async () => {
+    const made = await create();
+    made.status = "committed";
+    await storage.save(made);
+
+    await expect(new StagingAreaManager(root).discard(ID)).rejects.toBeInstanceOf(ChangesetRemovalRefusedError);
+
     expect((await storage.load(ID))?.status).toBe("committed");
   });
 

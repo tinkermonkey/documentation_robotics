@@ -1034,8 +1034,8 @@ export class StagingAreaManager {
    * Nothing is written to the manifest (a manifest write would drift every other staged changeset).
    *
    * @param changesetId - ID of the changeset to discard
-   * @throws Error if changeset ID is invalid, changeset not found, or it is committed
-   * @throws ChangesetRemovalRefusedError while it is being landed, or if it landed while waiting
+   * @throws Error if changeset ID is invalid or the changeset is not found
+   * @throws ChangesetRemovalRefusedError if it is committed, or while it is being landed
    */
   async discard(changesetId: string): Promise<void> {
     this.validateChangesetId(changesetId);
@@ -1044,9 +1044,14 @@ export class StagingAreaManager {
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
-    if (changeset.status === "committed") {
-      throw new Error(`Changeset '${changeset.name}' is committed; only a staged changeset can be discarded`);
-    }
+    const refuseCommitted = ({ name, status }: Changeset) => {
+      if (status !== "committed") return;
+      throw new ChangesetRemovalRefusedError(
+        `Changeset '${name}' is committed; only a staged changeset can be discarded.`,
+        "A landed changeset stays as its record"
+      );
+    };
+    refuseCommitted(changeset);
     const id = changeset.id ?? changesetId;
 
     // No record is kept: a discarded changeset left as a folder is an artifact nothing owns.
@@ -1055,12 +1060,7 @@ export class StagingAreaManager {
     await this.storage.delete(id, async () => {
       // Under the lock, on a fresh read: a landing may have finished since this call read it
       const now = await this.storage.load(id);
-      if (now?.status === "committed") {
-        throw new ChangesetRemovalRefusedError(
-          `Changeset '${now.name}' is committed; only a staged changeset can be discarded`,
-          "It landed while the discard waited: it stays as its record"
-        );
-      }
+      if (now) refuseCommitted(now);
       if ((await this.readActiveMarker()) === id) await this.clearActive();
     });
     // Nor its last writer: nothing writes into it now.
