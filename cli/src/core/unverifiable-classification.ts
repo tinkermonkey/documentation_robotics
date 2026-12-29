@@ -163,9 +163,9 @@ function fileAt(root: string, file: string): "file" | "gone" | "other" {
   }
 }
 
-/** A YAML file, and a symbol only a resource (`Deployment/web`) or an environment variable of one has. */
+/** A YAML file, and a symbol only a resource (`Deployment/web`, not a label such as `CI/CD`) or an environment variable of one has. */
 const YAML_FILE = /\.ya?ml$/i;
-const RESOURCE_SYMBOL = /^[A-Z][a-z]\w*\/\S+$/;
+const RESOURCE_SYMBOL = /^[A-Z]\w*[a-z]\w*\/\S+$/;
 const INFRA_SYMBOL = new RegExp(`${RESOURCE_SYMBOL.source}|^[A-Z][A-Z0-9_]*$`);
 
 /** What {@link unreadSourceReason} knows of the build beside the files themselves. */

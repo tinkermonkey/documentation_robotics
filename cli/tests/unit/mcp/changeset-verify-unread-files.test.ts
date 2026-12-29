@@ -248,11 +248,18 @@ describe("a planned element sourced to files extraction reads nothing from (#281
   });
 
   it("is unverifiable when a resource is deleted whose kind and name other resources of the file have", async () => {
-    await write("ops/web.yaml", "kind: Deployment\nmetadata:\n  name: api\n---\nkind: Service\nmetadata:\n  name: web\n");
-    await landed(() => artifact("web", "ops/web.yaml", { sourceSymbol: "Deployment/web" }));
-    await plan(async () => void ok(await modelDeleteHandler({ id: "technology.artifact.web", rootPath } as any)));
+    await write("ops/web.yaml", "kind: Deployment\nmetadata:\n  name: api\n---\nkind: DBInstance\nmetadata:\n  name: api\n---\nkind: Service\nmetadata:\n  name: web\n");
+    const ids = ["technology.artifact.web", "technology.artifact.database"];
+    await landed(async () => {
+      await artifact("web", "ops/web.yaml", { sourceSymbol: "Deployment/web" });
+      await artifact("database", "ops/web.yaml", { sourceSymbol: "DBInstance/web" });
+    });
+    await plan(async () => {
+      for (const id of ids) ok(await modelDeleteHandler({ id, rootPath } as any));
+    });
     await asBuilt();
-    expect(found(await verify(), "technology.artifact.web", "delete").list).toBe("unverifiable");
+    const report = await verify();
+    expect(ids.map((id) => found(report, id, "delete").list)).toEqual(["unverifiable", "unverifiable"]);
   });
 
   it("keeps the links of an element whose update alone can't be shown", async () => {
@@ -361,13 +368,15 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     await write("ops/web.yaml", "kind: Deployment\nmetadata:\n  name: web\n");
     await plan(async () => {
       await artifact("api", "ops/web.yaml", { sourceSymbol: "Deployment/api" });
+      await artifact("database", "ops/web.yaml", { sourceSymbol: "DBInstance/api" });
+      await artifact("pipeline", "ops/web.yaml", { sourceSymbol: "CI/CD" });
       await artifact("token", "ops/web.yaml", { sourceSymbol: "API_TOKEN" });
       await artifact("web", "ops/web.yaml", { sourceSymbol: "Deployment/web" });
       await artifact("label", "ops/web.yaml", { sourceSymbol: "the web job" });
     });
     await asBuilt();
     const report = await verify();
-    expect(["api", "token", "web", "label"].map((n) => found(report, `technology.artifact.${n}`).list)).toEqual(["missing", "missing", "unverifiable", "unverifiable"]);
+    expect(["api", "database", "token", "web", "label", "pipeline"].map((n) => found(report, `technology.artifact.${n}`).list)).toEqual(["missing", "missing", "missing", "unverifiable", "unverifiable", "unverifiable"]);
   });
 
   it("is missing when its source is a folder", async () => {
