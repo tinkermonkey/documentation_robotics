@@ -110,7 +110,7 @@ async function assertNotAFormName(rootPath: string | undefined, against: unknown
       ? 'to compare with the base model, pass "against": {"base": true}'
       : offerCode
         ? 'to read the plan against the code graph, pass "against": {"code": true}'
-        : '"against": {"code": true} is for changeset_verify only, so compare with an as-built changeset or {"base": true}, or send "references"';
+        : '"against": {"code": true} is for changeset_verify only, so compare with an as-built changeset or {"base": true}';
   throw new CLIError(`No changeset is named '${against}', and a string in against is a changeset's name or id: ${instead}`, ErrorCategory.USER, [
     'Use "changeset_list" to see the staged changesets',
   ]);

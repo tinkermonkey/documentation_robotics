@@ -30,12 +30,10 @@ import {
   CLIError,
   ErrorCategory,
   ModelNotFoundError,
-  findSimilar,
-  formatValidOptions,
   getErrorMessage,
   type ErrorContext,
 } from "../../utils/errors.js";
-import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import { isLayerName, layerSuggestions } from "../../core/layers.js";
 import type { Element } from "../../core/element.js";
 import { ChangesetOnlyError } from "../../core/changeset-only-guard.js";
 import { changesetOnlyError } from "../changeset-only.js";
@@ -48,14 +46,8 @@ import { currentMcpSession, currentProjectRoot, nearestCheckouts, noModelAtRootM
  */
 export async function layerElements(model: Model, name: string): Promise<Element[]> {
   const layer = await model.getLayer(name);
-  // Asked after the load: inside a changeset getLayer() projects any name, so a layer object does not make it one.
-  if (!isValidLayer(name) && !model.getLayerNames().includes(name)) {
-    const layers = getAllLayerIds();
-    const similar = findSimilar(name, layers, 3);
-    throw new CLIError(`Layer ${name} not found`, ErrorCategory.NOT_FOUND, [
-      ...(similar.length > 0 ? [`Did you mean: ${similar.join(" or ")}?`] : []),
-      `Use a layer name: ${formatValidOptions(layers)}`,
-    ]);
+  if (!isLayerName(name, model.getLayerNames())) {
+    throw new CLIError(`Layer ${name} not found`, ErrorCategory.NOT_FOUND, layerSuggestions(name));
   }
   return layer?.listElements() ?? [];
 }

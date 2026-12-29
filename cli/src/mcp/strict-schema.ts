@@ -103,15 +103,16 @@ const VERBOSE_AS_DETAIL: Synonym = {
 };
 
 /**
- * Updates sent as `changes`, one object or a list: read when every one carries its id and the call has none beside them.
- * Anything else (a description of the change, a single update's fields wrapped in `changes`) is refused with both forms (#2474).
+ * Updates sent as `changes`: a list of objects, or one object with its id, when the call has no id beside them. A list is
+ * read whatever its items hold, so a bad item is refused as that item. Anything else (a description of the change, a single
+ * update's fields wrapped in `changes`) is refused with both forms (#2474).
  */
 const CHANGES_AS_UPDATES: Synonym = {
   to: "updates",
   convert: (value, sent) => {
-    const items: unknown[] = Array.isArray(value) ? value : [value];
-    const updates = !("id" in sent) && !("path" in sent) && items.every((item) => isPlainObject(item) && "id" in item);
-    return updates ? { to: "updates", value: items } : undefined;
+    if ("id" in sent || "path" in sent) return undefined;
+    const items: unknown[] | undefined = Array.isArray(value) ? value : isPlainObject(value) && "id" in value ? [value] : undefined;
+    return items?.every(isPlainObject) ? { to: "updates", value: items } : undefined;
   },
 };
 
@@ -139,12 +140,12 @@ export const ONE_OR_SEVERAL: Record<string, { lists: readonly string[]; forms: s
   },
   changeset_unstage: {
     lists: ["changes"],
-    forms: "one unstage as elementId, source or target, or several as changes: [{elementId}, {source, predicate, target}]",
+    forms: "one unstage as elementId, or as source and/or target (predicate optional), or several as changes: [{elementId}, {source, predicate, target}]",
   },
 };
 
 /** Names a list is sent under, on one of these tools or its neighbours: `changes` on model_add is not `changeset`. */
-const LIST_NAMES = new Set(["batch", "changes", "elements", "ids", "items", "relationships", "updates"]);
+const LIST_NAMES = new Set(["batch", "items", ...Object.values(ONE_OR_SEVERAL).flatMap((entry) => entry.lists)]);
 
 /** "send one ..., or several as ..." for a tool that takes both forms; undefined for another. */
 function formsHint(toolName: string | undefined): string | undefined {
@@ -345,15 +346,17 @@ function hintText(accepted: string[], unknown: string[], toolName?: string, shap
   const other = toolName ? OTHER_TOOLS_ARGUMENTS[toolName] : undefined;
   if (other && unknown.some((key) => other.keys.includes(key))) return other.hint;
   const forms = unknown.some((key) => LIST_NAMES.has(key)) ? formsHint(toolName) : undefined;
-  if (forms) return forms;
+  // The forms answer for the list names; another wrong key in the call still gets its nearest match.
   const hints = unknown
+    .filter((key) => !forms || !LIST_NAMES.has(key))
     .map((key) => {
       const meant = synonymTarget(toolName, key, accepted) ?? meantName(key, accepted);
       if (!meant) return undefined;
       return shape?.[meant] ? `'${meant}' (${describeShape(shape[meant] as z.ZodType)}) for '${key}'` : `'${meant}' for '${key}'`;
     })
     .filter((hint): hint is string => hint !== undefined);
-  return hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
+  const meant = hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
+  return [forms, meant].filter(Boolean).join("; ") || undefined;
 }
 
 /** hintText as the parenthesis a refusal's sentence carries, or "". */

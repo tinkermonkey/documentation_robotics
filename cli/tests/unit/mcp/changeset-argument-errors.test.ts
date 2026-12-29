@@ -16,6 +16,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler, changesetCreateTool, changesetActivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
 import { changesetAdoptSourceReferencesHandler, changesetAdoptSourceReferencesTool } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
+import { changesetAdoptUnplannedHandler } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { changesetShowHandler } from "../../../src/mcp/tools/changeset-show.js";
 import { changesetUpdateHandler } from "../../../src/mcp/tools/changeset-editing.js";
@@ -237,9 +238,12 @@ describe("a form of against sent as its string (#2474)", () => {
     }
   });
 
-  it("the adoption tool does not offer the code graph, which it doesn't take", async () => {
-    const message = error(await changesetAdoptSourceReferencesHandler({ against: "code", rootPath }));
-    expect(message).toContain("is for changeset_verify only");
+  it("the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks", async () => {
+    for (const adopt of [changesetAdoptSourceReferencesHandler, changesetAdoptUnplannedHandler]) {
+      const message = error(await adopt({ against: "code", rootPath }));
+      expect(message).toContain("is for changeset_verify only");
+      expect(message).not.toContain("references");
+    }
     expect(error(await changesetAdoptSourceReferencesHandler({ against: "base", rootPath }))).toContain('pass "against": {"base": true}');
   });
 

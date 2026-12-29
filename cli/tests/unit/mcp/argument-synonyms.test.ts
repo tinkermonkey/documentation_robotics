@@ -76,17 +76,22 @@ describe("normalizeToolArguments", () => {
     expect(normalizeToolArguments("model_update", { changes: [{ id: "a.b.c" }] }, accepted).args).toEqual({ updates: [{ id: "a.b.c" }] });
   });
 
-  it("leaves changes that are not a list of updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)", () => {
+  it("leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)", () => {
     for (const sent of [
       { changes: "tightened the wording" },
       { changes: { description: "d" } },
-      { changes: [{ id: "a.b.c" }, { description: "d" }] },
+      { changes: ["tightened the wording"] },
       { id: "a.b.c", changes: { description: "d" } },
       { id: "a.b.c", changes: [{ id: "a.b.c" }] },
       { path: "a.b.c", changes: [{ id: "a.b.c" }] },
     ]) {
       expect(normalizeToolArguments("model_update", sent, accepted).args).toHaveProperty("changes", sent.changes);
     }
+  });
+
+  it("reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)", () => {
+    const changes = [{ id: "a.b.c" }, { elementId: "a.b.d" }];
+    expect(normalizeToolArguments("model_update", { changes }, accepted).args).toEqual({ updates: changes });
   });
 
   it("reads ids as elementId for one, as a changes list for several, and leaves a call with both a changes list and several", () => {

@@ -135,6 +135,37 @@ describe("a write tool that takes one or several says both forms when a refusal 
     }
   });
 
+  it("another wrong key in the same call still gets its nearest match", async () => {
+    const body = await refusal("relationship_add", { items: [], sorce: "a.b.c" });
+    expect(body.error).toContain("several as relationships:");
+    expect(body.error).toContain("did you mean 'source' (a string) for 'sorce'?");
+  });
+
+  it("a bad item of a list sent as changes is refused as that item", async () => {
+    const body = await refusal("model_update", { changes: [{ id: "a.b.c", description: "d" }, { description: "d" }] });
+    expect(body.error).toContain("updates[1].id");
+  });
+
+  it("each form a tool's entry states is one its schema takes", () => {
+    const link = { source: "a.b.c", predicate: "realizes", target: "a.b.d" };
+    const element = { layer: "motivation", type: "goal", name: "g" };
+    const examples: Record<string, Array<Record<string, unknown>>> = {
+      model_add: [element, { elements: [element], relationships: [link] }],
+      model_update: [{ id: "a.b.c", description: "d" }, { updates: [{ id: "a.b.c", description: "d" }] }],
+      model_delete: [{ id: "a.b.c" }, { ids: ["a.b.c"] }],
+      relationship_add: [link, { relationships: [link] }],
+      relationship_delete: [{ source: "a.b.c", target: "a.b.d" }, { relationships: [link] }],
+      changeset_unstage: [{ elementId: "a.b.c" }, { source: "a.b.c" }, { changes: [{ elementId: "a.b.c" }, link] }],
+    };
+    // A new entry needs an example here.
+    expect(Object.keys(examples).sort()).toEqual(Object.keys(ONE_OR_SEVERAL).sort());
+    for (const tool of registeredTools()) {
+      for (const example of examples[tool.name] ?? []) {
+        expect(registeredInputSchema(tool.name, tool.inputSchema).safeParse(example).success).toBe(true);
+      }
+    }
+  });
+
   it("a list argument, or an item of it, that isn't one says both forms", async () => {
     for (const [tool, args, forms] of [
       ["model_update", { updates: { id: "a.b.c" } }, BOTH_FORMS],
