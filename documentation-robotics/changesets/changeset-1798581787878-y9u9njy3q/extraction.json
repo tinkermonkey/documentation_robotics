@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798581787878-y9u9njy3q",
   "changesetName": "extract-ae186b9..3bd1e87",
-  "gitHead": "3bd1e87b517135eb20b30ddbb67beb38e1124926",
+  "gitHead": "14395624c9e5c8aa710747d5f2268eb529fbd785",
   "since": "origin/main",
   "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
   "layers": null,
-  "writtenAt": "2026-12-29T22:03:12.959Z",
+  "writtenAt": "2026-12-29T22:31:27.848Z",
   "staged": [
     {
       "id": "application.applicationfunction.not-element-items",
@@ -25,6 +25,159 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview names the call that reads the cards it would leave (#2833) > puts the preview read before the run, and the read stages nothing",
+      "name": "a preview names the call that reads the cards it would leave (#2833) > puts the preview read before the run, and the read stages nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > after a run waiting under another since, reads a preview of this one instead of refusing",
+      "name": "a preview read follows the since it is given (#2826) > after a run waiting under another since, reads a preview of this one instead of refusing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > has nothing to read for a call that names no run and finds no preview",
+      "name": "a preview read follows the since it is given (#2826) > has nothing to read for a call that names no run and finds no preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > previews again after a commit, and a read naming nothing says to preview, not to run",
+      "name": "a preview read follows the since it is given (#2826) > previews again after a commit, and a read naming nothing says to preview, not to run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > previews again when the saved preview was of another since, and reads the saved one when none is named",
+      "name": "a preview read follows the since it is given (#2826) > previews again when the saved preview was of another since, and reads the saved one when none is named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > previews first when there is no saved preview",
+      "name": "a preview read follows the since it is given (#2826) > previews first when there is no saved preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read follows the since it is given (#2826) > reads a preview narrowed by files, in any order, and previews again for the whole range",
+      "name": "a preview read follows the since it is given (#2826) > reads a preview narrowed by files, in any order, and previews again for the whole range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a run answered in groups names the call that reads its cards (#2757) > after a pass narrowed by files, names a view of those files",
+      "name": "a run answered in groups names the call that reads its cards (#2757) > after a pass narrowed by files, names a view of those files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a run answered in groups names the call that reads its cards (#2757) > puts the view call first in next, and that call lists the cards",
+      "name": "a run answered in groups names the call that reads its cards (#2757) > puts the view call first in next, and that call lists the cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "detail: \"full\" keeps the cards and shortens file lists last (#2809) > lists every card when the range's files are what is over the budget",
+      "name": "detail: \"full\" keeps the cards and shortens file lists last (#2809) > lists every card when the range's files are what is over the budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "list: \"notElements\" is narrowed by files (#2473) > filters the list beside a reject, and does not narrow a run",
+      "name": "list: \"notElements\" is narrowed by files (#2473) > filters the list beside a reject, and does not narrow a run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "list: \"notElements\" is narrowed by files (#2473) > takes a file, a folder or a glob, and says how many are recorded in all",
+      "name": "list: \"notElements\" is narrowed by files (#2473) > takes a file, a folder or a glob, and says how many are recorded in all",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "list: \"notElements\" is narrowed by files (#2473) > takes one symbol as file#symbol, keeps the filter on the next page, and says when nothing matches",
+      "name": "list: \"notElements\" is narrowed by files (#2473) > takes one symbol as file#symbol, keeps the filter on the next page, and says when nothing matches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "suggested links leave a page for links (#2677) > after a decide, fills the list's page and names the next one with the limit asked for",
+      "name": "suggested links leave a page for links (#2677) > after a decide, fills the list's page and names the next one with the limit asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "suggested links leave a page for links (#2677) > keeps the list to what a ${detail} decide answer leaves of the budget, or half of it",
+      "name": "suggested links leave a page for links (#2677) > keeps the list to what a ${detail} decide answer leaves of the budget, or half of it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "suggested links leave a page for links (#2677) > names call sites without the project prefix, beside their files",
+      "name": "suggested links leave a page for links (#2677) > names call sites without the project prefix, beside their files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-elements-narrowed",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notElementsNarrowed",
+      "name": "notElementsNarrowed",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -32,12 +185,22 @@
   "suggestedLinks": [
     "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.decision-key",
     "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.files-matcher",
+    "application.applicationfunction.with-preview-before-read::accesses::data-model.objectschema.codebase-tool-deps",
     "application.applicationfunction.with-preview-before-read::accesses::data-model.objectschema.mcp-tool-context",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
     "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085::tests::product.feature.changed-files-accounted-for",
@@ -49,7 +212,14 @@
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields::tests::product.feature.changed-files-accounted-for",
-    "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it::tests::product.feature.changed-files-accounted-for"
+    "testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389::tests::product.feature.changed-files-accounted-for"
   ],
   "suggestedDeletes": []
 }
