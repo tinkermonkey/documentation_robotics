@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798526299501-fs68r5tbg",
+  "changesetName": "new-tests-get-suggested-links-as-built",
+  "gitHead": "c8bbe0a05f09f0463914e92d67123893ee2b25c9",
+  "since": "origin/main",
+  "base": "cfbfaeeeaee7b2eaebea07fec14bb6f1466b36e6",
+  "layers": null,
+  "writtenAt": "2026-12-29T06:39:48.791Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.made-call",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "MadeCall",
+      "name": "MadeCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.maker",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "Maker",
+      "name": "Maker",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.meaning",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "Meaning",
+      "name": "Meaning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.scoped-body",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "ScopedBody",
+      "name": "ScopedBody",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.test-scopes",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "TestScopes",
+      "name": "TestScopes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-test-scopes",
+      "file": "cli/src/analyzers/cards/test-scope.ts",
+      "symbol": "readTestScopes",
+      "name": "readTestScopes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changed-symbol-names",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "changedSymbolNames",
+      "name": "changedSymbolNames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-symbols-of-a-since-run-2137-adds-a-changed-test-case-which-the-analyzer-never-names-to-9aaa3ad0",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "the changed symbols of a since run (#2137) > adds a changed test case, which the analyzer never names, to the symbols it does",
+      "name": "the changed symbols of a since run (#2137) > adds a changed test case, which the analyzer never names, to the symbols it does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-changed-symbols-of-a-since-run-2137-leaves-out-a-test-case-the-range-did-not-touch-and-gives-6930a1e6",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "the changed symbols of a since run (#2137) > leaves out a test case the range did not touch, and gives nothing when the analyzer gave nothing",
+      "name": "the changed symbols of a since run (#2137) > leaves out a test case the range did not touch, and gives nothing when the analyzer gave nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-a-factory-2729-links-a-case-that-calls-what-the-factory-returned",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with a factory (#2729) > links a case that calls what the factory returned",
+      "name": "collectJsTestCases with a factory (#2729) > links a case that calls what the factory returned",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-a-factory-2729-says-on-the-card-why-a-factorys-value-could-not-be-4c6a822e",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with a factory (#2729) > says on the card why a factory's value could not be followed",
+      "name": "collectJsTestCases with a factory (#2729) > says on the card why a factory's value could not be followed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-a-test-file-the-graph-holds-no-node-for-2137-reads-no-file-outside-the-10c82673",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with a test file the graph holds no node for (#2137) > reads no file outside the scope",
+      "name": "collectJsTestCases with a test file the graph holds no node for (#2137) > reads no file outside the scope",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-a-test-file-the-graph-holds-no-node-for-2137-still-gives-its-cases-and-eb96fb70",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with a test file the graph holds no node for (#2137) > still gives its cases, and says their calls are not read",
+      "name": "collectJsTestCases with a test file the graph holds no node for (#2137) > still gives its cases, and says their calls are not read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-same-named-helpers-2755-does-not-link-a-cases-own-function-to-the-f608a9d2",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with same-named helpers (#2755) > does not link a case's own function to the production function of its name",
+      "name": "collectJsTestCases with same-named helpers (#2755) > does not link a case's own function to the production function of its name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-same-named-helpers-2755-follows-a-chain-of-helpers",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with same-named helpers (#2755) > follows a chain of helpers",
+      "name": "collectJsTestCases with same-named helpers (#2755) > follows a chain of helpers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-same-named-helpers-2755-follows-none-of-several-when-the-text-doesnt-say-71b3ad9e",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with same-named helpers (#2755) > follows none of several when the text doesn't say which, and says so on the card",
+      "name": "collectJsTestCases with same-named helpers (#2755) > follows none of several when the text doesn't say which, and says so on the card",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-same-named-helpers-2755-gives-each-case-only-the-calls-of-the-helper-in-186fb748",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with same-named helpers (#2755) > gives each case only the calls of the helper in its own describe",
+      "name": "collectJsTestCases with same-named helpers (#2755) > gives each case only the calls of the helper in its own describe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-what-a-fixture-or-a-wrapper-holds-2729-2755-follows-a-helper-taken-from-8f7b272c",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > follows a helper taken from an object a helper returned",
+      "name": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > follows a helper taken from an object a helper returned",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-what-a-fixture-or-a-wrapper-holds-2729-2755-looks-past-a-test-helper-be602ec3",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > looks past a test helper that wraps what an aliased factory made",
+      "name": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > looks past a test helper that wraps what an aliased factory made",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-what-a-fixture-or-a-wrapper-holds-2729-2755-reads-what-made-a-value-5543c62c",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > reads what made a value taken from a member's helper",
+      "name": "collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755) > reads what made a value taken from a member's helper",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.read-test-scopes-reads-what-made-a-value-a-case-calls-through-a-helpers-return",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "readTestScopes > reads what made a value a case calls, through a helper's return",
+      "name": "readTestScopes > reads what made a value a case calls, through a helper's return",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-where-the-case-calls-it",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "readTestScopes > resolves a name to the helper visible where the case calls it",
+      "name": "readTestScopes > resolves a name to the helper visible where the case calls it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}
