@@ -330,7 +330,7 @@ const NAME = /(?<![\w$])(?<!\b(?:def|func|fn|fun|function|sub|class|struct|trait
  */
 const TYPE_NAMES = [
   /(?<![\w$])(?:class|struct|record|enum)[ \t]+([A-Za-z_$][\w$]*)/g,
-  /(?<![\w$])(?:class|struct|record|enum)(?:[ \t]+(?:class|struct|__declspec\([^)\n]*\)|[A-Z][A-Z0-9_]+))+[ \t]+([A-Za-z_$][\w$]*)/g,
+  /(?<![\w$])(?:class|struct|record|enum)(?:[ \t]+(?:class|struct|__declspec\([^)\n]*\)|[A-Z][A-Z0-9_]+))+[ \t]+(?!(?:final|extends|implements|where)\b)([A-Za-z_$][\w$]*)/g,
 ];
 /** Words, then the name: a declaration's header (`public void save(`, `def save(`), unless a word takes a value. */
 const HEADER = /^[ \t]*(?:(?!(?:return|await|yield|throw|new|else|case|go|defer|in|not|and|or|if|elif|unless|while|until|with|switch|match|when|print|puts|raise|assert)\b)[\w$<>\[\],.?*&:]+[ \t]+)+(?<!,[ \t]+)$/;

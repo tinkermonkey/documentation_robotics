@@ -239,6 +239,9 @@ describe("a link whose call the range removed (#2712)", () => {
     const java = { caller: ["a/Outer.java#Outer"], callee: ["m/AST.java#AST"] };
     const sealed = "class Outer {\n    sealed class AST permits Leaf {\n        AST() {\n        }\n    }\n}\n";
     expect(await read(java, { "a/Outer.java": "class Outer {\n}\n", "m/AST.java": "" }, { "a/Outer.java": sealed }, [link("caller", "callee")])).toEqual([]);
+    const macro = "class Outer {\n    class API_EXPORT AST final {\n        AST() {\n        }\n    };\n};\n";
+    const header = { caller: ["a/outer.hpp#Outer"], callee: ["m/ast.hpp#AST"] };
+    expect(await read(header, { "a/outer.hpp": "class Outer {\n};\n", "m/ast.hpp": "" }, { "a/outer.hpp": macro }, [link("caller", "callee")])).toEqual([]);
   });
 
   it("follows a method called on a construction of the caller's own class", async () => {
