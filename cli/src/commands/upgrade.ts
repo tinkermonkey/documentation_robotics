@@ -52,6 +52,7 @@ import {
 } from "../core/relationship-migration.js";
 import { installSpecReference } from "../utils/spec-installer.js";
 import {
+  assertRepositoryReadable,
   ensureDotDrIgnored,
   dotDrDecisionLines,
   dotDrIgnoreNotes,
@@ -225,6 +226,9 @@ export async function upgradeCommand(given: UpgradeOptions = {}): Promise<void> 
       console.error(ansis.dim('Run "dr init" to create a new project'));
       throw error;
     }
+
+    // Before anything is read into a plan or written: what git tracks under .dr/ would be unknown
+    if (!options.relayoutOnly) assertRepositoryReadable(projectRoot);
 
     const bundledSpecVersion = getCliBundledSpecVersion();
     const cliVersion = getCliVersion();

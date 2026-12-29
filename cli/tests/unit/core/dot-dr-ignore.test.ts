@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -331,5 +331,96 @@ describe("ensureDotDrIgnored", () => {
     expect(second).toMatchObject({ added: false, ignored: true });
     const text = await readFile(path.join(dir, ".gitignore"), "utf-8");
     expect(text.split(DOT_DR_IGNORE_LINE).length).toBe(2);
+  });
+});
+
+describe("a .git that git can't read (#2745)", () => {
+  let dir: string;
+  const env = { path: process.env.PATH, ceiling: process.env.GIT_CEILING_DIRECTORIES };
+
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "dr-dot-dr-unreadable-"));
+  });
+
+  afterEach(async () => {
+    process.env.PATH = env.path;
+    if (env.ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+    else process.env.GIT_CEILING_DIRECTORIES = env.ceiling;
+    await chmod(path.join(dir, ".git"), 0o755).catch(() => {});
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function trackedDotDr() {
+    gitInit(dir);
+    await mkdir(path.join(dir, ".dr"), { recursive: true });
+    await writeFile(path.join(dir, ".dr", "manifest.json"), "{}", "utf-8");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+  }
+
+  async function refuses(project: string) {
+    await expect(ensureDotDrIgnored(project)).rejects.toThrow(/git could not read the repository[\s\S]*then run this again/);
+    await expect(readFile(path.join(project, ".gitignore"), "utf-8")).rejects.toThrow("ENOENT");
+  }
+
+  it.serial("is not taken for no repository when HEAD is missing", async () => {
+    await trackedDotDr();
+    await rm(path.join(dir, ".git", "HEAD"));
+    await refuses(dir);
+  });
+
+  it.serial("is not taken for no repository when HEAD is empty", async () => {
+    await trackedDotDr();
+    await writeFile(path.join(dir, ".git", "HEAD"), "");
+    await refuses(dir);
+  });
+
+  it.serial.skipIf(process.getuid?.() === 0)("is not taken for no repository when .git can't be opened", async () => {
+    await trackedDotDr();
+    await chmod(path.join(dir, ".git"), 0o000);
+    await refuses(dir);
+  });
+
+  it.serial("is not taken for no repository when .git is a link to nothing", async () => {
+    await symlink("nowhere", path.join(dir, ".git"));
+    await refuses(dir);
+  });
+
+  it.serial("stops the project below it, inside a repository git can read", async () => {
+    gitInit(dir);
+    const project = path.join(dir, "services", "orders");
+    await mkdir(path.join(project, ".git"), { recursive: true });
+    await refuses(project);
+  });
+
+  /** A git that answers every call as older git does outside a repository it can use */
+  async function olderGit() {
+    const bin = path.join(dir, "bin");
+    await mkdir(bin);
+    await writeFile(path.join(bin, "git"), "#!/bin/sh\necho \"fatal: Not a git repository: '.git'\" >&2\nexit 128\n");
+    await chmod(path.join(bin, "git"), 0o755);
+    process.env.PATH = `${bin}${path.delimiter}${env.path}`;
+  }
+
+  it.serial("is refused in older git's wording too", async () => {
+    await olderGit();
+    await mkdir(path.join(dir, "project", ".git"), { recursive: true });
+    await refuses(path.join(dir, "project"));
+  });
+
+  it.serial("is not what a folder with no .git is, in older git's wording", async () => {
+    await olderGit();
+    await mkdir(path.join(dir, "project"));
+    const result = await ensureDotDrIgnored(path.join(dir, "project"));
+    expect(result).toMatchObject({ added: true, gitChecked: false });
+  });
+
+  it.serial("is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't", async () => {
+    await mkdir(path.join(dir, ".git"));
+    const project = path.join(dir, "work", "project");
+    await mkdir(project, { recursive: true });
+    process.env.GIT_CEILING_DIRECTORIES = path.join(dir, "work");
+    const result = await ensureDotDrIgnored(project);
+    expect(result).toMatchObject({ added: true, gitChecked: false });
   });
 });

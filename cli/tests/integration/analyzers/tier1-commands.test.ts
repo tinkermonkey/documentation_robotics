@@ -39,6 +39,22 @@ describe("dr analyzer tier1", () => {
     await dir.cleanup();
   });
 
+  it("enable refuses where git can't read the repository, and --use-env goes on with a warning (#2745)", async () => {
+    writeFileSync(join(dir.path, ".git/HEAD"), "");
+    const enable = ["analyzer", "tier1", "enable", "--provider", "cloudflare-workers-ai", "--model", "clef", "--no-test"];
+    const refused = await dr(enable, CREDS);
+    expect(refused.exitCode).not.toBe(0);
+    expect(out(refused)).toContain("Could not check that .dr/ is git-ignored, so keys won't be written to tier1.json");
+    expect(out(refused)).toContain("git could not read the repository");
+    expect(existsSync(configPath())).toBe(false);
+
+    const kept = await dr([...enable, "--use-env"], CREDS);
+    expect(kept.exitCode).toBe(0);
+    expect(out(kept)).toContain("Could not check that .dr/ is git-ignored: git could not read the repository");
+    expect(readFileSync(configPath(), "utf8")).not.toContain(FAKE_TOKEN);
+    expect(readFileSync(join(dir.path, ".gitignore"), "utf8")).toBe("node_modules/\n");
+  });
+
   it("is off by default and says provider variables are set and unused", async () => {
     const r = await dr(["analyzer", "tier1", "status", "--json"], CREDS);
     expect(r.exitCode).toBe(0);

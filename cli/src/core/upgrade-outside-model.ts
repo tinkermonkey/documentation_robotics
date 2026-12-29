@@ -49,9 +49,10 @@ export interface OutsideModel {
   /**
    * `.gitignore` and git's index: the rule lines the upgrade would write (`add`), the lines about
    * `.dr` already there that they replace (`replace`), the files under `.dr/` it would remove from
-   * the index (`untrack`), or the decision it needs before it does any of that.
+   * the index (`untrack`), the untracked files a replaced line hides that git status would show
+   * (`shows`, besides what the spec reference names), or the decision it needs before any of that.
    */
-  gitignore?: { path: string; add?: string[]; replace?: string[]; untrack?: number; decision?: DotDrDecision };
+  gitignore?: { path: string; add?: string[]; replace?: string[]; untrack?: number; shows?: string[]; decision?: DotDrDecision };
   /** `.prettierignore`: the entries the upgrade would add, and dr's earlier lines they replace */
   prettierignore?: { path: string; add: string[]; replace?: string[] };
   /** What the project's commit hooks would do to a commit of the files dr writes; dr changes nothing */
@@ -75,8 +76,17 @@ function inProject(projectRoot: string, file: string): string {
 }
 
 /**
- * What the scanned upgrade would touch outside the model, apart from the integrations. Reads
- * only.
+ * The files a new ignore rule shows, less what a spec reference install in the same run accounts
+ * for: the ones it names among its adds, and whatever else is in .dr/spec/, which it replaces.
+ */
+export function shownBesidesSpec(shows: string[] | undefined, installed: SpecReferenceWrites | null | undefined): string[] {
+  const all = shows ?? [];
+  return installed ? all.filter((file) => !file.startsWith(".dr/spec/") && !installed.adds.includes(file)) : all;
+}
+
+/**
+ * What the scanned upgrade would touch outside the model, apart from the integrations. Writes
+ * nothing in the project.
  *
  * @param options.dotDr - the user's choice for files git tracks under `.dr/`, when they gave one
  * @param options.modelOnly - the run writes no ignore rule, so the choice changes nothing it adds
@@ -118,11 +128,13 @@ export async function scanOutsideModel(
     if (ignore.decision) {
       outside.gitignore = { path: file, decision: ignore.decision };
     } else if (ignore.wouldWrite || ignore.wouldUntrack) {
+      const shows = shownBesidesSpec(ignore.shows, outside.specReference?.inGit);
       outside.gitignore = {
         path: file,
         ...(ignore.wouldWrite ? { add: ignore.wouldWrite } : {}),
         ...(ignore.replaced?.length ? { replace: ignore.replaced } : {}),
         ...(ignore.wouldUntrack ? { untrack: ignore.wouldUntrack } : {}),
+        ...(shows.length > 0 ? { shows } : {}),
       };
     }
   } catch (error) {
@@ -290,6 +302,14 @@ export function outsideModelLines(
     ignoreFiles.push(
       `${"untrack".padEnd(9)} ${outside.gitignore.untrack} file(s) under .dr/ from git's index (git rm -r --cached .dr: staged removals, the files stay on disk)`
     );
+  }
+  const shows = outside.gitignore?.shows ?? [];
+  const shownFiles = options.full ? shows : shows.slice(0, INTEGRATION_FILES_SHOWN);
+  for (const file of shownFiles) {
+    ignoreFiles.push(`${"show".padEnd(9)} ${file}  (untracked; a replaced line hid it from git status)`);
+  }
+  if (shows.length > shownFiles.length) {
+    ignoreFiles.push(`...and ${shows.length - shownFiles.length} more of ${shows.length} file(s); dr upgrade --dry-run --full lists them all`);
   }
   if (outside.gitignore?.decision) {
     ignoreFiles.push(

@@ -19,7 +19,7 @@ import { compareSpecVersions, getCliBundledSpecVersion } from "./spec-version.js
 import fs from "fs/promises";
 import { existsSync } from "fs";
 import {
-  gitIgnoredAmong,
+  gitNewlyShows,
   gitTrackedDotDrFiles,
   isSymbolicLink,
   type DotDrTrackedChoice,
@@ -140,7 +140,7 @@ export interface SpecReferenceWrites {
   rewrites: string[];
   /** Tracked files under .dr/spec/ that this dr doesn't carry: the install removes them */
   removes: string[];
-  /** New files the install writes that git doesn't track or ignore */
+  /** Untracked files the install writes that `git status` newly shows after the run */
   adds: string[];
 }
 
@@ -155,9 +155,9 @@ async function sameBytes(a: string, b: string): Promise<boolean> {
 }
 
 /**
- * What installSpecReference would do to the files git tracks under .dr/ and the untracked ones it
- * would add; null when git tracks none there. Reads only. `dotDr`: the choice the same run applies
- * to .gitignore, which decides what of the files added git shows.
+ * What installSpecReference would do to the files git tracks under .dr/ and the untracked ones git
+ * newly shows for it; null when git tracks none there. Writes nothing in the project. `dotDr`: the
+ * choice the same run applies to .gitignore, which decides what of the files written git shows.
  */
 export async function specReferenceWrites(
   projectRoot: string,
@@ -172,21 +172,20 @@ export async function specReferenceWrites(
   // The install puts a folder where a linked .dr/spec was: the link goes, and every file is new
   const linkedSpec = isSymbolicLink(join(projectRoot, ".dr", "spec"));
   const rewrites: string[] = [];
-  const adds: string[] = [];
+  const unknownToGit: string[] = [];
   for (const file of written) {
     const source = bundled.get(file);
-    const onDisk = join(projectRoot, file);
     if (!inGit.has(file)) {
-      if ((linkedSpec && source !== undefined) || !existsSync(onDisk)) adds.push(file);
-    } else if (source === undefined || !(await sameBytes(onDisk, source))) {
+      unknownToGit.push(file);
+    } else if (source === undefined || !(await sameBytes(join(projectRoot, file), source))) {
       rewrites.push(file);
     }
   }
   const removes = tracked
     .filter((f) => (linkedSpec && f === ".dr/spec") || (f.startsWith(".dr/spec/") && !bundled.has(f) && existsSync(join(projectRoot, f))))
     .sort();
-  const ignored = await gitIgnoredAmong(projectRoot, adds, options.dotDr);
-  return { tracked: tracked.length, rewrites, removes, adds: adds.filter((f) => !ignored.has(f)) };
+  const adds = await gitNewlyShows(projectRoot, unknownToGit, options.dotDr);
+  return { tracked: tracked.length, rewrites, removes, adds };
 }
 
 /**
