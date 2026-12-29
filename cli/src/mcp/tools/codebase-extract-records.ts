@@ -36,6 +36,8 @@ export interface LimitedTo {
  * from, and the changeset that was active before the first run.
  */
 export interface StoredCards {
+  /** A preview's record only: what the preview call named, and HEAD then, so a later read knows whether it follows its arguments (#2826). */
+  previewOf?: { changeset?: string; since?: string; layers?: string[]; files?: string[]; forAdded?: true; head: string | null };
   /** The saved run (codebase-extract-run.ts) its cards came from: what a decision is planned from, without reading the code again (#2670). */
   run?: string;
   changesetId: string;
@@ -482,10 +484,12 @@ export function stagedRelationshipAdds(changeset: Changeset | null, graph?: Chan
 }
 
 /** The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them. */
-export function runCallArgs(run: { changeset?: string; since?: string | null; layers?: string[] | null }): string {
+export function runCallArgs(run: { changeset?: string; since?: string | null; layers?: string[] | null; files?: string[]; forAdded?: boolean }): string {
   return [
     ...(run.changeset ? [`changeset: "${run.changeset}"`] : []),
     ...(run.since ? [`since: "${run.since}"`] : []),
     ...(run.layers?.length ? [`layers: ${JSON.stringify(run.layers)}`] : []),
+    ...(run.files?.length ? [`files: ${JSON.stringify(run.files)}`] : []),
+    ...(run.forAdded ? ["forAdded: true"] : []),
   ].join(", ");
 }

@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **A `codebase_extract` answer names the call that reads what it only counted.** A run whose cards are more than a page puts the `view` call first in `next`, with the run's changeset and `since` (#2757). A preview that would leave cards names the preview read before the real run (#2833).
-- **A preview read follows the `since`, `layers` and `files` it names.** `preview: true` with `view` or `list` is read from a preview made with them, previewing first when the saved one differs or there is none. It was refused because an earlier run's cards waited under another `since` (#2826).
-- **`detail: "full"` keeps the cards when an answer is large.** The lists of files read and not read are shortened last, with the `list` call for the rest, before the cards are cut to one (#2809).
-- **`list: "suggestedLinks"` after a `decide` fills its page.** Call sites name their symbols without the code graph's project prefix, and the list keeps the `limit` asked for on its next page (#2677).
+- **A preview read follows the `since`, `layers` and `files` it names.** `preview: true` with `view` or `list` is read from a preview made with them at the current commit, previewing first when there is none. It was refused when an earlier run's cards waited under another `since`, and whenever it named `files` (#2826).
+- **`detail: "full"` no longer empties its lists and cuts to one card because a range has many files.** The lists of files read and not read are shortened last, with the `list` call for the rest. A page that still doesn't fit is cut and names the offset for the rest (#2809).
+- **`list: "suggestedLinks"` holds more links a page.** Call sites name their symbols without the code graph's project prefix. After a `decide` the list takes what the run's answer leaves of the budget, at least half of it, and keeps the `limit` asked for on its next page (#2677).
 - **`list: "notElements"` takes `files`**: a file, folder, glob or `file#symbol`, with how many decisions are recorded in all (#2473).
 
 ## [0.25.0] - 2026-12-29

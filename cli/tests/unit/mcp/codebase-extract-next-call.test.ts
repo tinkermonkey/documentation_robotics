@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdir, realpath, rm } from "node:fs/promises";
+import { mkdir, readdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -37,9 +37,12 @@ const META = {
 const BASES: Record<string, string> = { main: "abc1234", other: "def5678" };
 
 let rootPath: string;
+/** HEAD as the tool reads it: a test moves it with `commit`. */
+let head = HEAD;
 
 beforeEach(async () => {
   clearModelCache();
+  head = HEAD;
   const dir = join(
     tmpdir(),
     `dr-mcp-next-call-${Date.now()}-${Math.random().toString(36).slice(2)}`
@@ -115,7 +118,7 @@ function extractor(graph: FakeProject, changed: string[] = []) {
     spawn,
     drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
     isAlive: () => true,
-    gitHead: () => HEAD,
+    gitHead: () => head,
     codeChanges: async (_root, since) => ({
       base: BASES[since] ?? "0000000",
       changed: files,
@@ -133,13 +136,26 @@ function extractor(graph: FakeProject, changed: string[] = []) {
   };
 }
 
+async function commit() {
+  head = "2222222222222222222222222222222222222222";
+  await writeIndexMeta({ ...META, git_head: head }, rootPath, "cbm");
+  clearModelCache();
+}
+
+const stagedChangesets = async () =>
+  (
+    await readdir(join(rootPath, "documentation-robotics", "changesets")).catch(
+      () => [] as string[]
+    )
+  ).length;
+
 /** The arguments a step names, as a call takes them: `call codebase_extract with preview: true, since: "main", view: {}.` */
 function argsOf(step: string): Record<string, unknown> {
   const written = step.slice(
     step.indexOf("call codebase_extract with ") +
       "call codebase_extract with ".length
   );
-  const end = written.indexOf("view: {}") + "view: {}".length;
+  const end = written.indexOf("}", written.indexOf("view: {")) + 1;
   return JSON.parse(`{${written.slice(0, end).replace(/(\w+): /g, '"$1": ')}}`);
 }
 
@@ -152,6 +168,19 @@ describe("a run answered in groups names the call that reads its cards (#2757)",
     const read = await extract(argsOf(run.next[0]));
     expect(read.undecided.total).toBe(60);
     expect(read.undecided.items.length).toBeGreaterThan(0);
+  });
+
+  it("after a pass narrowed by files, names a view of those files", async () => {
+    const extract = extractor(project(60));
+    await extract({ since: "main" });
+    const pass = await extract({
+      changeset: "extract-abc1234..1111111",
+      files: ["src/area1"],
+      pageSize: 2
+    });
+    expect(pass.next[0]).toStartWith("To read the 7 cards grouped here");
+    const read = await extract(argsOf(pass.next[0]));
+    expect(read.undecided.total).toBe(7);
   });
 });
 
@@ -168,6 +197,7 @@ describe("a preview names the call that reads the cards it would leave (#2833)",
       "doThing2"
     ]);
     expect(read.changeset).toBeNull();
+    expect(await stagedChangesets()).toBe(0);
   });
 });
 
@@ -204,9 +234,48 @@ describe("a preview read follows the since it is given (#2826)", () => {
     const read = await extract({ since: "main", preview: true, view: {} });
     expect(read.preview).toBe(true);
     expect(read.undecided.items).toHaveLength(3);
-    await expect(
-      extractor(project(3))({ preview: true, view: {}, since: undefined })
-    ).resolves.toBeDefined();
+  });
+
+  it("has nothing to read for a call that names no run and finds no preview", async () => {
+    const extract = extractor(project(3));
+    await expect(extract({ preview: true, view: {} })).rejects.toThrow(
+      "No preview to read"
+    );
+  });
+
+  it("reads a preview narrowed by files, in any order, and previews again for the whole range", async () => {
+    const extract = extractor(project(20));
+    const read = await extract({
+      since: "main",
+      preview: true,
+      files: ["src/area2", "./src/area1"],
+      view: {}
+    });
+    expect(read.undecided.total).toBe(5);
+    expect(read.note).toContain('files: ["src/area1","src/area2"]');
+    const list = await extract({
+      since: "main",
+      preview: true,
+      files: ["src/area1", "src/area2"],
+      list: "groups"
+    });
+    expect(list.cards).toBe(5);
+    const whole = await extract({ since: "main", preview: true, view: {} });
+    expect(whole.undecided.total).toBe(20);
+    expect(whole.note).not.toContain("files:");
+  });
+
+  it("previews again after a commit, and a read naming nothing says to preview, not to run", async () => {
+    const graph = project(3);
+    const extract = extractor(graph, [fileOf(3), fileOf(4)]);
+    await extract({ since: "main", preview: true });
+    graph.nodes.push(...project(5).nodes.slice(3));
+    await commit();
+    const bare = await extract({ preview: true, view: {} });
+    expect(bare.undecided.total).toBe(3);
+    expect(bare.stale.note).toContain('preview: true, since: "main"');
+    const named = await extract({ since: "main", preview: true, view: {} });
+    expect(named.undecided.total).toBe(5);
   });
 });
 
@@ -264,8 +333,27 @@ describe("suggested links leave a page for links (#2677)", () => {
     expect(answer.listRead.total).toBe(59);
     expect(answer.listRead.returned).toBeGreaterThanOrEqual(8);
     expect(answer.listRead.more).toContain("limit: 100 and offset: ");
-    expect(answer.bytes).toBeLessThanOrEqual(24 * 1024);
   });
+
+  for (const detail of ["compact", "full"]) {
+    it(`keeps the list to what a ${detail} decide answer leaves of the budget, or half of it`, async () => {
+      const extract = extractor(project(60, true));
+      const answer = await extract({
+        since: "main",
+        decide: decideAll,
+        confirm: true,
+        detail,
+        list: "suggestedLinks",
+        limit: 100
+      });
+      const listBytes = Buffer.byteLength(JSON.stringify(answer.listRead));
+      const rest = answer.bytes - listBytes;
+      expect(listBytes).toBeLessThanOrEqual(
+        Math.max(15 * 1024 - rest, 7.5 * 1024) + 256
+      );
+      expect(answer.listRead.returned).toBeGreaterThan(0);
+    });
+  }
 });
 
 describe('list: "notElements" is narrowed by files (#2473)', () => {
@@ -313,5 +401,17 @@ describe('list: "notElements" is narrowed by files (#2473)', () => {
     const none = await extract({ list: "notElements", files: ["docs"] });
     expect(none.total).toBe(0);
     expect(none.matchedNothing).toContain("20 are recorded in all");
+  });
+
+  it("filters the list beside a reject, and does not narrow a run", async () => {
+    const extract = extractor(project(20));
+    await extract({ since: "main" });
+    const answer = await extract({
+      since: "main",
+      reject: [{ files: "src/**", reason: "not elements" }],
+      list: "notElements",
+      files: ["src/area1"]
+    });
+    expect(answer.total).toBe(3);
   });
 });
