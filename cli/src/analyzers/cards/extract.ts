@@ -287,7 +287,7 @@ export interface ExtractedEdge {
 
 /**
  * In a scoped run, the files outside the scope that call into it: their symbols, as far as the graph and the source say them, and
- * the calls inside each. Read only to say whose a call is; no card or link is made for them.
+ * the calls their code makes. Read only to say whose a call is; no card or link is made for them.
  */
 export interface CallerFiles {
   symbols: ExtractedSymbol[];
@@ -872,7 +872,7 @@ export async function collectExtraction(
   const scopeFiles = new Set(symbols.map((s) => s.card.file_path).filter((f): f is string => !!f));
   const edges: ExtractedEdge[] = [];
   const edgeSeen = new Set<string>();
-  // Calls inside one file that no scoped symbol makes or takes: a scoped run's caller files may need them.
+  // Calls no scoped symbol makes or takes: a scoped run's caller files may need them.
   const outOfScope: ExtractedEdge[] = [];
   const gated = new Set(config.callGate?.edges ?? []);
   // For the call gate: the files each file imports each name from (one query for the project).
@@ -911,7 +911,7 @@ export async function collectExtraction(
         (fileJoined && ((from.file !== null && scopeFiles.has(from.file)) || (to.file !== null && scopeFiles.has(to.file))));
       const line = withEvidence ? { line: cellNumber(at) } : {};
       if (!touches) {
-        if (type === "CALLS" && from.file && from.file === to.file) outOfScope.push({ type, from, to, imported: true, ...(line.line ? { line: line.line } : {}) });
+        if (type === "CALLS" && from.file) outOfScope.push({ type, from, to, imported: true, ...(line.line ? { line: line.line } : {}) });
         continue;
       }
       const key = `${type}|${aq}|${bq}`;

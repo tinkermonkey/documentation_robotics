@@ -3112,25 +3112,28 @@ export function planRelationships(
     for (const ra of as) for (const rb of bs) if (ra.id === rb.id) within = [Math.min(within[0], rank(ra)), Math.min(within[1], rank(rb))];
     for (const ra of as) for (const rb of bs) if (ra.id !== rb.id && rank(ra) <= within[0] && rank(rb) <= within[1] && consider(edge, m, ra, rb, inferred, helper)) return;
   };
+  // A use of code in another file of the project. A builtin (`<python-builtins>`) is no code of it, a call within one file is the
+  // file's own code, and a call the index matched by name, or across languages, is not evidence of a call at all.
+  const usesOtherFile = (edge: ExtractedEdge): boolean => {
+    const file = edge.to.file;
+    if (!file || file.startsWith("<") || file === edge.from.file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name) || weak(edge)) return false;
+    return !languageFamily(edge.from.file) || !languageFamily(file) || languageFamily(edge.from.file) === languageFamily(file);
+  };
+  // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
+  const byNameOnly = (edge: ExtractedEdge) => nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "");
+  // A read or write so matched is a variable that shares the name, and one or two letters match anything: no call (#2387).
+  const isNamesake = (edge: ExtractedEdge) => byNameOnly(edge) && (edge.type !== "CALLS" || edge.to.name.length <= 2);
   const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean, counted = false) => {
     const caller = elements.get(ra.id);
-    const file = edge.to.file;
-    if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
-    // A builtin (`<python-builtins>`) is no code of the project to model.
-    if (file.startsWith("<")) return;
-    // A call within one file is the file's own code, and a test's call is the test's business; a call
-    // the index matched by name, or across languages, is not evidence of a call at all.
-    if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
-    if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
+    // A test's call is the test's business.
+    if (fileJoined || !caller || caller.layer === "testing" || !usesOtherFile(edge)) return;
     if (layerSet && !layerSet.has(caller.layer)) return;
-    // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
-    const nameOnly = nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "");
-    // A read or write so matched is a variable that shares the name, and one or two letters match anything: no call (#2387).
-    if (nameOnly && (edge.type !== "CALLS" || edge.to.name.length <= 2)) {
+    const nameOnly = byNameOnly(edge);
+    if (isNamesake(edge)) {
       if (!counted) unmodelledNameMatches++;
       return;
     }
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file: edge.to.file!, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
     if (!counted) seen.calls++;
     if (nameOnly && !counted) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
@@ -3178,18 +3181,6 @@ export function planRelationships(
   const strongCalls = [...extraction.edges, ...callerFiles.calls].filter((e) => e.type === "CALLS" && mappings.has(e.type) && !weak(e));
   const helpers = callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf);
   const outsideCalls = new Set(callerFiles.calls);
-  const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers, calls }) => {
-    const reaches = new Set<string>();
-    const unmodelled = new Set<string>();
-    for (const c of calls) {
-      if (outsideCalls.has(c)) continue;
-      const [to] = resolve(c.to, false);
-      if (to && !callers.includes(to.id)) reaches.add(to.id);
-      if (!to && c.to.file && c.to.file !== c.from.file && !c.to.file.startsWith("<")) unmodelled.add(shortQualifiedName(c.to.qualifiedName, project));
-    }
-    if (!reaches.size && !unmodelled.size) return [];
-    return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches: [...reaches], ...(unmodelled.size ? { unmodelled: [...unmodelled] } : {}) }];
-  });
   const unmodelledThrough = new Set<ExtractedEdge>();
   for (const through of helpers.calls) {
     if (outsideCalls.has(through.call)) continue;
@@ -3440,6 +3431,18 @@ export function planRelationships(
     }))
     // Callees only a name matches come last: the graph can't tell that they are called at all.
     .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
+  // What a helper left out of the links calls, for the callers a link was not found for some other way.
+  const linkedEnds = new Set(found.flatMap((r) => [`${r.sourceId}|${r.destinationId}`, `${r.destinationId}|${r.sourceId}`]));
+  const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers: all, calls }) => {
+    const own = calls.filter((c) => !outsideCalls.has(c));
+    const unmodelled = [...new Set(own.filter((c) => usesOtherFile(c) && !isNamesake(c) && !resolve(c.to, false).length).map((c) => shortQualifiedName(c.to.qualifiedName, project)))];
+    const reached = [...new Set(own.flatMap((c) => resolve(c.to, false).slice(0, 1).map((r) => r.id)))];
+    const without = (id: string, to: string) => id !== to && !linkedEnds.has(`${id}|${to}`);
+    const reaches = reached.filter((to) => all.some((id) => without(id, to)));
+    const callers = unmodelled.length ? all : all.filter((id) => reaches.some((to) => without(id, to)));
+    if (!callers.length) return [];
+    return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches, ...(unmodelled.length ? { unmodelled } : {}) }];
+  });
   return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 

@@ -69,7 +69,9 @@ export interface WrittenIn<S> {
 /**
  * Who makes each call. The analyzer keeps one symbol for all the closures of one name in a file, with the last one's lines and
  * the calls of all; a call's own line says which function it is written in. A top-level function of that name shares the symbol
- * too: a call outside every function is that function's. A call with no line (a usage) from such a symbol is nobody's.
+ * too: a call outside every function is that function's (or, which the
+ * lines can't tell, a closure's inside a callback the analyzer has no symbol for). A call with no line (a usage) from such a
+ * symbol is nobody's.
  */
 export function callersByLine<S extends DeclaredSymbol>(
   symbols: readonly S[],
@@ -152,6 +154,17 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
 ): { calls: HelperCall<E, R>[]; leftOut: HelperLeftOut<E>[] } {
   const into = new Map<string, E[]>();
   const outOf = new Map<string, E[]>();
+  // Who makes each call, read once: the walk up from each helper passes the same calls again.
+  const callers = new Map<E, { caller: string; helper: boolean; owner?: R }>();
+  const madeBy = (e: E) => {
+    const known = callers.get(e);
+    if (known) return known;
+    const caller = callerOf(e);
+    const helper = isHelper(caller);
+    const made = { caller, helper, ...(helper ? {} : { owner: ownerOf(e) }) };
+    callers.set(e, made);
+    return made;
+  };
   for (const e of edges) {
     if (e.type !== "CALLS") continue;
     if (e.from.file === e.to.file && isHelper(e.to.qualifiedName)) (into.get(e.to.qualifiedName) ?? into.set(e.to.qualifiedName, []).get(e.to.qualifiedName)!).push(e);
@@ -164,19 +177,20 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
     const owners = new Map<string, { owner: R; into: E; through: string[] }>();
     const far = new Set<string>();
     const seen = new Set([helper]);
-    for (let step: string[][] = [[helper]]; step.length; ) {
+    let step: string[][] = [[helper]];
+    for (let depth = 1; step.length; depth++) {
       const next: string[][] = [];
       for (const through of step) {
         for (const e of into.get(through[0]) ?? []) {
-          const caller = callerOf(e);
-          if (isHelper(caller)) {
-            if (!seen.has(caller)) next.push([caller, ...through]);
+          const { caller, helper: again, owner } = madeBy(e);
+          if (again) {
+            // Past the limit only the last helper matters: the path is no link's.
+            if (!seen.has(caller)) next.push(depth < MAX_HELPER_STEPS ? [caller, ...through] : [caller]);
             seen.add(caller);
             continue;
           }
-          const owner = ownerOf(e);
           if (!owner || owners.has(owner.id)) continue;
-          if (through.length > MAX_HELPER_STEPS) far.add(owner.id);
+          if (depth > MAX_HELPER_STEPS) far.add(owner.id);
           else owners.set(owner.id, { owner, into: e, through });
         }
       }

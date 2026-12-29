@@ -232,6 +232,36 @@ describe("a since run whose caller is in a file the range left alone (#2387)", (
   });
 });
 
+describe("a since run whose caller file has a top-level function and a closure of one name (#2387)", () => {
+  it("gives each its own calls, as a run over every file does", async () => {
+    const C = "src/c.ts";
+    const [STEP, SECOND, OTHER] = ["step", "second", "other"].map((n) => `application.applicationfunction.${n}`);
+    const node = (name: string, file: string, start: number, end: number, source: string): FakeNode => ({ label: "Function", name, qualified_name: qn({ name, file }), file_path: file, start_line: start, end_line: end, source });
+    const edge = (from: string, callee: string, file: string, line: number) => ({ type: "CALLS", from: qn({ name: from, file: A }), to: qn({ name: callee, file }), evidence: { strategy: "import_map", confidence: 0.95, candidates: 1, callee }, line });
+    const root = mkdtempSync(join(tmpdir(), "dr-namesakes-"));
+    try {
+      mkdirSync(join(root, "src"));
+      writeFileSync(join(root, A), ["export function step() {", "  other();", "}", "export function second() {", "  const step = () => parse();", "  step();", "}"].join("\n"));
+      const graph = () => fakeGraph({
+        nodes: [node("step", A, 5, 5, "const step = () => parse();"), node("second", A, 4, 7, "export function second() {"), node("parse", B, 1, 3, "export function parse() {"), node("other", C, 1, 3, "export function other() {")],
+        edges: [edge("step", "other", C, 2), edge("step", "parse", B, 5)],
+      });
+      const ids: Record<string, string> = { step: STEP, second: SECOND, parse: PARSE, other: OTHER };
+      const files: Record<string, string> = { step: A, second: A, parse: B, other: C };
+      const live = new Map(Object.entries(ids).map(([name, id]) => [id, { ...typeOf(id), id, status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: files[name], symbol: name }] } }]));
+      const links = async (scope?: string[]) => {
+        const extraction = await collectExtraction(graph(), FAKE_CONFIG, "cbm", { sourceRoot: root, ...(scope ? { files: new Set(scope) } : {}) });
+        const own = new Map(extraction.symbols.map((s) => [s.qualifiedName, ids[s.card.name]]));
+        return pairs(planRelationships(extraction, { elements: live, getRelationship: () => undefined } as any, own, new Map([...live.keys()].map((id) => [id, typeOf(id)])), hasTriple)).sort();
+      };
+      expect(await links()).toEqual([`${SECOND} > ${PARSE}`, `${STEP} > ${OTHER}`]);
+      expect(await links([B])).toEqual([`${SECOND} > ${PARSE}`]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("a call made through a private helper that is no element (#2387)", () => {
   const helper: Fn = { name: "changedFields", file: A, lines: [50, 60], visibility: "private" };
   const els = [{ id: RUN, file: A, symbol: "run" }, { id: SAVE, file: B, symbol: "save" }];
@@ -306,6 +336,37 @@ describe("a helper's calls beyond the ones that link (#2387)", () => {
     const id = (f: Fn) => `application.applicationfunction.${f.name}`;
     const r = plan([...fns, h(1), parse], [...fns.map((f) => call(f, h(1))), call(h(1), parse)], fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), Object.fromEntries(fns.map((f) => [f.name, id(f)])), { notElements: new Set([`${A}#h1`]) });
     expect(r.helperCallsLeftOut).toEqual([{ helper: "src.a.h1", why: "shared", callers: fns.map(id), callerCount: 4, reaches: [], unmodelled: ["src.b.parse"] }]);
+  });
+
+  it("are not listed as left out for a caller the link is suggested for some other way", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const of = (...direct: Fn[]) =>
+      plan([...fns, h(1), save], [...fns.map((f) => call(f, h(1))), call(h(1), save), ...direct.map((f) => call(f, save))], [...fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), els[1]], { ...Object.fromEntries(fns.map((f) => [f.name, id(f)])), save: SAVE }, { notElements: new Set([`${A}#h1`]) }).helperCallsLeftOut;
+    expect(of(fns[0])).toMatchObject([{ callers: fns.slice(1).map(id), callerCount: 3, reaches: [SAVE] }]);
+    expect(of(...fns)).toEqual([]);
+  });
+
+  it("list an element that shares the helper and is what it calls", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const r = plan([...fns, h(1)], [...fns.map((f) => call(f, h(1))), call(h(1), fns[0])], fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), Object.fromEntries(fns.map((f) => [f.name, id(f)])), { notElements: new Set([`${A}#h1`]) });
+    expect(r.helperCallsLeftOut).toMatchObject([{ callers: fns.slice(1).map(id), reaches: [id(fns[0])] }]);
+  });
+
+  it("leave out a name of one or two letters matched by name", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const x: Fn = { name: "x", file: B, lines: [1, 2] };
+    const r = plan([...fns, h(1), x], [...fns.map((f) => call(f, h(1))), call(h(1), x, { strategy: "unique_name", confidence: 0.95, candidates: 1 })], fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), Object.fromEntries(fns.map((f) => [f.name, id(f)])), { notElements: new Set([`${A}#h1`]) });
+    expect(r.helperCallsLeftOut).toEqual([]);
+  });
+
+  it("are followed fast in a file of thousands of helpers", () => {
+    const hs = Array.from({ length: 2000 }, (_, i) => h(i));
+    const t = performance.now();
+    plan([run, ...hs, save], [call(run, hs[0]), ...hs.slice(1).map((x, i) => call(hs[i], x)), call(hs[1999], save)], els, { run: RUN, save: SAVE }, { notElements: new Set(hs.map((x) => `${A}#${x.name}`)) });
+    expect(performance.now() - t).toBeLessThan(5000);
   });
 
   it("end in a cycle of helpers, with the link", () => {
