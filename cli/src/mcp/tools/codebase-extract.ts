@@ -35,9 +35,11 @@
  * verify workflow extracts a branch's build for changeset_verify.
  *
  * It runs inline: on this repository (4,800 cards, 25,000 mapped edges) a run takes a few seconds.
- * The extraction changeset is active afterwards, so the agent's model_add calls stage into it;
- * the one active before is returned as previousActive. A run that stages nothing creates and
- * activates no changeset: its cards wait in pending.json for the changeset the agent creates.
+ * It never replaces the active changeset (#2472): a bootstrap or a reconcile becomes active only when
+ * none is. A run that stages nothing creates no changeset (#2284): its cards wait in pending.json for
+ * the decision that stages first, or the changeset the agent creates. With no changeset named, a later
+ * run goes on with the as-built record of its range and plan (codebase-extract-changeset.ts), and the
+ * decisions in it stand unless their code changed (codebase-extract-carry.ts, #2454).
  *
  * "Not an element" decisions are kept per worktree (core/extraction-decisions.ts), by file
  * and symbol: a card or staged symbol the agent rejects (`reject`, which unstages what is still
@@ -129,6 +131,7 @@ import { decidedByFile, incrementalRerun, isAncestorCommit, mergeRunLists, ROUTE
 import type { ClusterReport } from "../../analyzers/cards/clusters.js";
 import {
   attributeChangedLines,
+  asCheckAgain,
   decisionKey,
   ownerTypeResolver,
   impactedElements,
@@ -175,7 +178,6 @@ import { hashFiles, UNREAD_EDIT } from "../../core/reconciliation.js";
 import {
   decideExtractionPurpose,
   EXTRACTION_PURPOSE_ARGS,
-  extractionOrigin,
   extractionPurpose,
   isRecordPurpose,
   purposeOf,
@@ -238,6 +240,7 @@ import {
   filterCards,
   groupCards,
   groupPath,
+  inPile,
   normFile,
   kindRows,
   pageOf,
@@ -311,7 +314,41 @@ import {
   clearDecisions,
   type RelationshipRef,
   stagedRelationshipAdds,
+  runCallArgs,
 } from "./codebase-extract-records.js";
+import {
+  changesetForRun,
+  EXTRACTION_PURPOSES,
+  isAsBuiltRecord,
+  latestRunAt,
+  namedPlanId,
+  ofAnotherPlan,
+  planInForce,
+  rangeLeftOut,
+  recordOfPlan,
+  runsAt,
+  type AsBuiltRun,
+  type PlanInForce,
+} from "./codebase-extract-changeset.js";
+import { inTurn } from "./codebase-extract-turn.js";
+import { StagedEdits } from "../../core/staged-edits.js";
+import {
+  addedForNoCode,
+  carriedAnswer,
+  carriedItems,
+  carriedLinks,
+  carryDecisions,
+  countConfirmed,
+  editCarried,
+  refusedAttributes,
+  fileNamesSymbol,
+  leftToTheAgent,
+  markCarried,
+  replacedByNothing,
+  settleCarried,
+  unstagedSince,
+  type NotReplaced,
+} from "./codebase-extract-carry.js";
 import {
   rejectItemSchema,
   notElementsResult,
@@ -412,6 +449,7 @@ const RUN_LISTS = [
   "apiClientCandidates",
   "contentChanges",
   "rangeFiles",
+  "carried",
 ] as const;
 
 /** A list `list` can read: the name a shortened list's hint gives. */
@@ -481,8 +519,8 @@ const ACCEPT_DELETE_FORMS =
 
 const inputSchema = {
   changeset: changesetArgument("Name (or id) of the as-built changeset to stage into. Created when absent, reused when it is staged. " +
-        "Default: extract-<short git HEAD>, or extract-<since base>..<HEAD> with since; but a call with decide and no changeset stages into the active changeset when that is an as-built record " +
-        "(an extraction with the same since, or an empty one that says as-built in its name or description), and changesetChosen says so. " +
+        "Default: the staged as-built record of the same range (since) and plan, at whatever commit it was read, so its decisions stand; else, for decide, the active changeset when it is an empty one that says as-built " +
+        "in its name or description (changesetChosen says which was taken); else extract-<short git HEAD>, or extract-<since base>..<HEAD> with since. " +
         "Never a plan: a changeset that is a plan (changeset_create made it) is refused, because staging into it would change its purpose; pass the plan as plan (with since) " +
         "and a name that does not exist yet here, or leave this out.", { minLength: 1 }),
   since: sinceArgument(
@@ -490,7 +528,7 @@ const inputSchema = {
       "uncommitted ones. To verify a branch's build, pass the branch it started from. A local branch that is behind its upstream (a main not pulled) widens the range " +
       "to earlier work: the answer's sinceWarning says so and names the upstream (origin/main) to pass instead; the range asked for is still the one read. " +
       "Into a staged reconcile, a since inside its range (from where it started up to the head it read) extends it: the run re-reads its own since up to the current head, " +
-      "keeps its decisions, and lists in extended.changedDecided the decided cards the new commits changed, for you to read again (#2525)."
+      "keeps its decisions, and shows the decided cards whose code the new commits changed as check-again cards (#2525)."
   ),
   purpose: z
     .enum(EXTRACTION_PURPOSE_ARGS)
@@ -507,8 +545,8 @@ const inputSchema = {
     .optional()
     .describe(
       "With since: the plan (a staged changeset's id or name) to compare the build against, as changeset_verify takes changeset. planCoverage compares with it " +
-        "and the as-built changeset names it as the plan it verifies, whichever changeset is active; the active changeset is left alone (without plan, the plan is " +
-        "the changeset that was active, and the run replaces it as the active one). since decides the purpose as it does with no plan: the reconciled commit " +
+        "and the as-built changeset names it as the plan it verifies, whichever changeset is active (without plan, it is the active plan, or the one the active " +
+        "as-built record verifies). since decides the purpose as it does with no plan: the reconciled commit " +
         "makes a reconcile, any other since a verification record of this plan; purpose overrides."
     ),
   layers: z
@@ -695,10 +733,10 @@ const inputSchema = {
     .min(1)
     .optional()
     .describe(
-      "What this extraction is for, once the user confirmed it: the description of the changeset the run creates. With it the run creates the " +
-        "changeset (under changeset, or the default name) even when it stages nothing, so model_add has a changeset of the right purpose to stage into. " +
-        "A read of the last run (view, page or list) that names the changeset the run left waiting and gives intent makes it too, with the run's purpose and its cards. " +
-        "A first run without changeset and intent stages nothing and makes no changeset: give both on the first run to stage in one call."
+      "What this extraction is for, once the user confirmed it: the description of the changeset the run creates. With it a bootstrap or a reconcile " +
+        "creates the changeset (under changeset, or the default name) even when it stages nothing, so model_add has one of the right purpose to stage into. " +
+        "A read of the last run (view, page or list) that names the changeset such a run left waiting and gives intent makes it too, with the run's purpose and its cards. " +
+        "A verification record is made by the decision that stages into it first, never empty."
     ),
   view: strictItem("view", {
     files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob from the codebase root, or a list."),
@@ -738,7 +776,7 @@ const inputSchema = {
       "With list, or for a run's groups: how many items a page holds, 1 or more (default 50 groups, 100 for other lists; a page also ends at about 15 KB, and a list read refuses 0). " +
         "For reject and decide: how many of the items that need attention come back in full (default 50, 0 for the counts alone); the rest are never dropped, each is listed by position under its reason."
     ),
-  offset: z.number().int().min(0).optional().describe("With list (or a run's groups): where the page starts (default 0)."),
+  offset: z.number().int().min(0).optional().describe("With list (or a run's groups): where the page starts (default 0). With view and no list: the card the page starts at, in place of page; a page cut for size gives it."),
   groupDepth: z
     .number()
     .int()
@@ -940,14 +978,16 @@ function hasTriple(id: string): boolean {
   return getValidRelationships(`${parts[0]}.${parts[1]}`, parts[2], `${parts[3]}.${parts[4]}`).length > 0;
 }
 
-function page<T>(items: T[], pageNumber: number, pageSize: number) {
+function page<T>(items: T[], pageNumber: number, pageSize: number, /** Where the page starts, in place of its number. */ offset?: number) {
   const pages = Math.ceil(items.length / pageSize);
+  const start = offset ?? (pageNumber - 1) * pageSize;
   return {
     total: items.length,
-    page: pageNumber,
+    page: offset === undefined ? pageNumber : Math.floor(offset / pageSize) + 1,
+    ...(offset === undefined ? {} : { offset }),
     pageSize,
     pages,
-    items: items.slice((pageNumber - 1) * pageSize, pageNumber * pageSize),
+    items: items.slice(start, start + pageSize),
   };
 }
 
@@ -1248,13 +1288,10 @@ type CardPage = ReturnType<typeof page<UndecidedCard>>;
 /** How many items the other lists show, largest first, when they alone would fill the budget. */
 const LIST_LIMITS = [MAX_LISTED, 20, 5, 1, 0];
 
-/** The paging call that continues after a page cut to its first `shown` cards. */
-function cutInstruction(p: CardPage, shown: number, prefix = ""): string {
-  const next = (p.page - 1) * p.pageSize + shown;
-  return (
-    `call codebase_extract with ${prefix}page: ${Math.floor(next / shown) + 1} and pageSize: ${shown}` +
-    `${next % shown ? " (its first cards may repeat ones you have)" : ""}`
-  );
+/** The call that reads on after a page's first `shown` cards: it starts at the first card not shown, so no card is repeated or skipped (#2431). */
+export function cutInstruction(p: Pick<CardPage, "page" | "pageSize" | "offset">, shown: number, prefix = "view: {}, "): string {
+  const next = (p.offset ?? (p.page - 1) * p.pageSize) + shown;
+  return `call codebase_extract with ${prefix}offset: ${next} and pageSize: ${p.pageSize}`;
 }
 
 /** The card fields of an answer's undecided section: a card's own notes stay when the answer's reading notes are left out. */
@@ -1298,8 +1335,8 @@ function fitCards(
   cards: UndecidedCard[],
   p: CardPage,
   render: (items: Array<Partial<UndecidedCard>>, fit: PageFit) => Record<string, unknown>,
-  /** What the paging call needs before `page` to read the same cards (`view: {...}, `). */
-  prefix = "",
+  /** What the paging call needs to read the same cards (`view: {...}, `). */
+  prefix = "view: {}, ",
   /** compact: a compact view (detail: "compact", #2542), its cards start at compact detail. full: detail: "full" was asked for, so the budget is FULL_BUDGET_BYTES and the notes stay. */
   options: { compact?: boolean; full?: boolean } = {}
 ): Record<string, unknown> {
@@ -1764,10 +1801,13 @@ function pageLayout(args: Pick<CodebaseExtractArgs, "groupBy" | "groupDepth">): 
   return args.groupBy ? { groupBy: args.groupBy, ...(args.groupDepth ? { depth: args.groupDepth } : {}) } : {};
 }
 
-/** What a paging call names before `page` to read the same cards: the view, the layout and a compact detail (`view: {...}, groupBy: "file", `). */
-function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "groupDepth" | "detail">): string {
+/**
+ * What a paging call names to read the same cards: the changeset, the view, the layout and a compact detail (`view: {...}, groupBy: "file", `).
+ * The view is always there: without one, a call with offset is a run.
+ */
+function viewCallArgs(args: Pick<CodebaseExtractArgs, "view" | "groupBy" | "groupDepth" | "detail">, changeset?: string): string {
   return (
-    `${args.view ? `view: ${JSON.stringify(args.view)}, ` : ""}${args.groupBy ? `groupBy: "${args.groupBy}", ` : ""}` +
+    `${changeset ? `changeset: "${changeset}", ` : ""}view: ${JSON.stringify(args.view ?? {})}, ${args.groupBy ? `groupBy: "${args.groupBy}", ` : ""}` +
     `${args.groupBy && args.groupDepth ? `groupDepth: ${args.groupDepth}, ` : ""}` +
     // A compact page's next page is compact too (#2542).
     `${args.detail === "compact" ? 'detail: "compact", ' : ""}`
@@ -1934,6 +1974,7 @@ function undecidedSection(
   extra: Record<string, unknown> = {},
   layout: PageLayout = {}
 ): Record<string, unknown> {
+  items = items.map(({ code: _code, ...card }) => card);
   // What each type the page's cards name (candidates, hint, Tier 1's type) requires, once per
   // type, so the first model_add from these cards sends valid attributes (#1153).
   const requiredAttributes = requiredAttributesFor(
@@ -2203,18 +2244,17 @@ function documentationResult(plan: ElementPlan, describe: DescribeItem[], error:
 /** Verify mode, the card step: stage cards as the code names them, never as the plan does. */
 function verifyCardStep(undecidedPages: number, readOn?: string, grouped = false): string {
   return (
-    "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and stage the other element cards with model_add, named after the card's symbol (the card's name when it has one), never the plan's element, and never copy plan elements here: " +
-    'a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint, sourceFile = file, sourceSymbol = symbol, sourceProvenance: "extracted". ' +
-    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows (sourceProvenance: "manual"). ` +
+    "Read the diff and the code, then decide the cards: accept the suggestions you agree with in bulk (decide with as: \"suggestion\"), and place the other element cards with decide too (as, name, attributes), named after the card's symbol (or its name), never copied from the plan: " +
+    "a layer and type from its candidates (or the undecided.candidateLists entry its candidateList names) or hint. " +
+    `Cards are only the declarations the index reports: read the diff for changes no card shows (an entry point, a file-based route, a configuration file) and stage what the code shows with model_add (sourceProvenance: "manual", and this changeset as changeset). ` +
     `Ask the user about cards you can't place, in one short list. ${readFurther(undecidedPages, readOn, grouped)}`
   );
 }
 
-function verifyLandStep(plan: { id: string; name: string }, why = "", resume = true): string {
+function verifyLandStep(plan: { id: string; name: string }): string {
   return (
     `After verify, the plan '${plan.name}' lands (changeset_commit when the user asks), not this changeset: discard this one or keep it as a record. ` +
-    `Landing it first drifts the plan's base, so the plan would need force.` +
-    (resume ? ` Call changeset_activate with "${plan.id}" to resume the plan${why}.` : "")
+    `If this one landed first, the plan's adds of the same elements would be skipped, so its descriptions would not apply to them.`
   );
 }
 
@@ -2500,48 +2540,8 @@ export function filesChangedBetween(dir: string, from: string, to: string): stri
   }
 }
 
-/** A decided card of an extended reconcile that the new commits changed, with its earlier decision (#2525). */
-interface ChangedDecidedCard {
-  cardId: string;
-  file: string | null;
-  symbol: string;
-  decision: "staged" | "not-an-element" | "decided";
-  element?: string;
-  reason?: string;
-}
-
-/** The decided cards of `run` (out of the pile, staged, or not an element) whose files are in `changed` (the extension's new commits). */
-export function decidedCardsChanged(
-  changed: string[] | undefined,
-  run: Pick<StoredCards, "earlierCards" | "staged" | "cards"> | null | undefined,
-  notElements: Record<string, { reason: string }>
-): ChangedDecidedCard[] | undefined {
-  if (!changed) return undefined;
-  const files = new Set(changed.map(normFile));
-  const earlier = new Set((run?.earlierCards ?? []).map((c) => c.cardId));
-  const out: ChangedDecidedCard[] = [];
-  const seen = new Set<string>();
-  // A card is decided once it left the pile (earlierCards), or while a decision stands for it: staged, or not an element.
-  for (const card of [...(run?.earlierCards ?? []), ...(run?.cards ?? [])]) {
-    if (seen.has(card.cardId) || !card.file || !files.has(normFile(card.file))) continue;
-    seen.add(card.cardId);
-    const key = decisionKey(card.file, card.symbol);
-    const staged = run?.staged?.find((st) => decisionKey(st.file, st.symbol) === key);
-    const rejected = notElements[key];
-    if (!staged && !rejected && !earlier.has(card.cardId)) continue;
-    out.push({
-      cardId: card.cardId,
-      file: card.file,
-      symbol: card.symbol,
-      ...(staged ? { decision: "staged" as const, element: staged.id } : rejected ? { decision: "not-an-element" as const, reason: rejected.reason } : { decision: "decided" as const }),
-    });
-  }
-  return out;
-}
-
 /** The `extended` answer of a reconcile run extended to a newer head (#2525). */
-function extendedAnswer(extension: { since: string; from: string; to: string }, changedDecided: ChangedDecidedCard[] | undefined): Record<string, unknown> {
-  const listed = changedDecided?.slice(0, 20);
+function extendedAnswer(extension: { since: string; from: string; to: string }): Record<string, unknown> {
   return {
     since: extension.since,
     from: extension.from.slice(0, 7),
@@ -2549,12 +2549,7 @@ function extendedAnswer(extension: { since: string; from: string; to: string }, 
     note:
       `This reconcile was read at ${extension.from.slice(0, 7)} and the code is now at ${extension.to.slice(0, 7)}, so the run was extended (since: ${extension.since} is inside its range): ` +
       "it re-read its own since up to the current head, its new cards are undecided as usual, and its landing stamps the newest head it read. " +
-      (changedDecided === undefined
-        ? "The files the new commits changed could not be read, so check the decided cards against them."
-        : changedDecided.length
-          ? `The new commits changed the files of ${changedDecided.length} card(s) decided before: each is listed with its decision, still decided. Read their code again; confirm the decisions in bulk if they hold, or change them.`
-          : "The new commits changed no decided card's file."),
-    ...(changedDecided?.length ? { changedDecided: { total: changedDecided.length, cards: listed } } : {}),
+      "Decisions whose code the new commits changed come back as check-again cards (carried).",
   };
 }
 
@@ -2584,7 +2579,7 @@ function requiredWhere(grouped: boolean): string {
 function readFurther(undecidedPages: number, readOn?: string, grouped = false): string {
   if (grouped) return `view: {} lists the cards a page at a time (${undecidedPages} pages).`;
   return readOn
-    ? `This page was cut to keep the response small: for the cards after it, ${readOn}, and page on with that pageSize.`
+    ? `This page was cut to keep the response small: for the cards after it, ${readOn}.`
     : `Read further pages with page: 2 and on (${undecidedPages} in all).`;
 }
 
@@ -2679,17 +2674,14 @@ function nextSteps(
   since?: string,
   readOn?: string,
   grouped = false,
-  /** A plan was named in the call, so the as-built changeset was not made active (#1352). */
-  leftActive = false,
-  /** With a plan named: the changeset still active after the call (#1761), null when none. */
+  /** When the as-built changeset is not active: the changeset that is (#1761, #2472), null when none. */
   stillActive?: { id: string; name: string } | null
 ): string[] {
   const steps = [
-    leftActive
-      ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it` +
-        `${stillActive ? `: '${stillActive.name}' (${stillActive.id}) is still active` : ": none is active"}. ` +
-        `To stage by hand into this one, pass changeset: "${changeset.id}" to model_add, model_update, model_delete and relationship_add; without it they stage into the active changeset. Nothing reaches the base model until the user lands it.`
-      : `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`,
+    stillActive === undefined
+      ? `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`
+      : `'${changeset.name}' was staged into and is not active${stillActive ? `: '${stillActive.name}' (${stillActive.id}) still is` : " (none is)"}. ` +
+        `decide, acceptLinks and acceptDeletes stage into it by name. To stage by hand into it, pass changeset: "${changeset.id}" to model_add, model_update, model_delete and relationship_add; without it they stage into the active changeset. Nothing reaches the base model until the user lands it.`,
   ];
   if (changedCards > 0) {
     steps.push(
@@ -2727,7 +2719,7 @@ function nextSteps(
   if (verify) {
     steps.push(
       `Then call changeset_verify with changeset: "${previous!.id}" and against: {changeset: "${changeset.id}"}.`,
-      verifyLandStep(previous!, "", !leftActive)
+      verifyLandStep(previous!)
     );
     return steps;
   }
@@ -2735,13 +2727,11 @@ function nextSteps(
     "Cards are only the declarations the index reports: read the code for what none shows (entry points, file-based routes, configuration, schemas held in constants) and model_add it with its sourceFile, then say what you checked, added and couldn't settle."
   );
   steps.push("Call changeset_brief to see what the changeset covers and its gaps, then review_open and give the user the link.");
-  if (previous) {
-    steps.push(
-      `'${previous.name}' was active before this call. To check it against this build, call changeset_verify with changeset: "${previous.id}" and against: {changeset: "${changeset.id}"}. Call changeset_activate with "${previous.id}" to resume it.`
-    );
-  } else {
-    steps.push("The user lands the changeset with changeset_commit when they ask, or in the viewer.");
-  }
+  steps.push(
+    previous
+      ? `To check the plan '${previous.name}' against this build, call changeset_verify with changeset: "${previous.id}" and against: {changeset: "${changeset.id}"}.`
+      : "The user lands the changeset with changeset_commit when they ask, or in the viewer."
+  );
   return steps;
 }
 
@@ -2751,30 +2741,21 @@ function nextSteps(
  */
 function pendingSteps(
   name: string,
-  active: { id: string; name: string } | null,
+  previous: { id: string; name: string } | null,
+  activeNow: { id: string; name: string } | null,
+  /** Whether intent makes the changeset before anything is staged: a bootstrap or a reconcile. */
+  reconciling: boolean,
   undecidedPages: number,
   plan: Pick<ElementPlan, "candidateDeletes" | "sketchesToCheck" | "outsideRange">,
   changedCards: number,
   since?: string,
   readOn?: string,
-  grouped = false,
-  /** The plan was named in the call: it need not be active, and the as-built changeset is staged into by name. */
-  planNamed = false
+  grouped = false
 ): string[] {
-  // A since run with a plan active is the verify workflow: the changeset to create is the
-  // as-built side, and creating it deactivates the plan.
-  const verify = !!since && !!active;
+  // A since run with a plan is the verify workflow: the changeset to make is the as-built side.
+  const verify = !!since && !!previous;
   const steps = [
-    verify && planNamed
-      ? `Nothing was staged, so no as-built changeset was created. Before you stage a card or delete a candidate, call codebase_extract again with changeset: "${name}", since: "${since}", plan: "${active!.name}" and intent ` +
-        `(what the user confirmed it is for): it creates the as-built changeset for the plan, and the active changeset stays as it is.`
-      : verify
-      ? `Nothing was staged, so no as-built changeset was created and '${active!.name}' is still active. Before you stage a card or delete a candidate, call codebase_extract with ` +
-        `${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the as-built changeset from this run's record and makes it active, ` +
-        `so model_add and model_delete stage into it and not into the plan (changeset_create with name: "${name}" does the same with no intent).`
-      : `Nothing was staged, so no changeset was created or activated. Before you model a card or delete a candidate, call codebase_extract again with ` +
-        `${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it creates that changeset with the extraction's purpose and makes it active, ` +
-        `so model_add and model_delete stage into it. changeset_create with name: "${name}" does the same with no intent; without either they would ${active ? `stage into '${active.name}'` : "write the base model"}.`,
+    `Nothing was staged, so no ${verify ? "as-built " : ""}changeset was made${activeNow ? ` and '${activeNow.name}' is still active` : ""}. Next: ${nextStepToStage(name, since, reconciling)}`,
   ];
   if (changedCards > 0) {
     steps.push(`${changedCards} card(s) have changedInRange: their lines are new or changed in the range, so they come first. The rest are symbols in the same files that the range didn't touch.`);
@@ -2801,9 +2782,9 @@ function pendingSteps(
   if (since && plan.outsideRange > 0) steps.push(outsideRangeStep(plan.outsideRange, since));
   if (verify) {
     steps.push(
-      `Then call changeset_verify with changeset: "${active!.id}" and against: {changeset: "${name}"}.`,
-      verifyLandStep(active!, " (changeset_create deactivated it)", !planNamed),
-      `If no card is an element and nothing is deleted, there is no as-built changeset to verify against: call changeset_verify with changeset: "${active!.id}" and against: {base: true, extracted: true} instead.`
+      `Then call changeset_verify with changeset: "${previous!.id}" and against: {changeset: "${name}"}.`,
+      verifyLandStep(previous!),
+      `If no card is an element and nothing is deleted, there is no as-built changeset to verify against: call changeset_verify with changeset: "${previous!.id}" and against: {base: true, extracted: true} instead.`
     );
     return steps;
   }
@@ -3004,10 +2985,13 @@ async function declareExtractionPurpose(
   if (changeset.purpose && EXTRACTION_PURPOSES.has(changeset.purpose)) {
     // A re-run read the code at a newer head: the record says so, as an extended reconcile's does (#2551).
     const scope = changeset.scope;
-    if (scope?.since && record.gitHead && scope.since === record.since && scope.codeCommit !== record.gitHead) {
-      const declaration = { purpose: changeset.purpose, ...(changeset.verifies ? { verifies: changeset.verifies } : {}), scope: { ...scope, codeCommit: record.gitHead } };
+    const moved = !!scope?.since && !!record.gitHead && scope.since === record.since && scope.codeCommit !== record.gitHead;
+    // A verification record made with no plan known says which it verifies once a run knows it (#2667).
+    const verifies = changeset.verifies ?? (changeset.purpose === "verification" ? record.verifies : undefined);
+    if (moved || verifies !== changeset.verifies) {
+      const declaration = { purpose: changeset.purpose, ...(verifies ? { verifies } : {}), ...(scope ? { scope: moved ? { ...scope, codeCommit: record.gitHead } : scope } : {}) };
       await manager.declarePurpose(changeset.id!, declaration);
-      Object.assign(changeset, { scope: declaration.scope });
+      Object.assign(changeset, { verifies, scope: declaration.scope });
     }
     return;
   }
@@ -3024,18 +3008,22 @@ function recordedPurpose(decision: ExtractionPurposeDecision | undefined): Pick<
   return { purpose: decision.declaration.purpose, ...(decision.declaration.verifies ? { verifies: decision.declaration.verifies } : {}) };
 }
 
-/** The purposes of the changesets codebase_extract stages. */
-const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
-
 /**
- * How a run that staged nothing gets a changeset to stage into (#2050): the as-built changeset is made by this tool, or by changeset_create
- * with the run's name (the waiting cards give it the run's purpose). A plan the agent already has is never that changeset: it is `plan`.
+ * How a run that staged nothing gets a changeset to stage into (#2050): the decision that stages first makes it (#2284), or changeset_create
+ * with the run's name (the waiting cards give it the run's purpose); a bootstrap or a reconcile is also made by its intent. A plan the
+ * agent already has is never that changeset: it is `plan`.
  */
-function nextStepToStage(name: string, since?: string | null): string {
+function nextStepToStage(name: string, since: string | null | undefined, reconciling: boolean): string {
   return (
-    `call codebase_extract again with ${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the as-built changeset with the run's purpose, keeps these cards for it and makes it active; ` +
-    `or changeset_create with name: "${name}" does the same with no intent. A plan you already have goes in plan, with since, never in changeset: it is the other side of the comparison and its purpose is never changed.`
+    `call codebase_extract again with ${runCallArgs({ changeset: name, since })} and your decisions (decide, acceptLinks, acceptDeletes): the first that stages makes the as-built changeset. ` +
+    (reconciling ? `With intent: "<what this extraction is for>" the call makes it before that. ` : "") +
+    `To model_add first, make it with changeset_create and name: "${name}" (it becomes active: changeset_activate your plan after). Your plan is never that changeset: name it in plan, with since.`
   );
+}
+
+/** Whether intent makes a run's changeset with nothing staged: a bootstrap or a reconcile lands as it is, an empty verification record says nothing (#2284). */
+function makesOnIntent(run: Pick<StoredCards, "since" | "purpose"> | undefined): boolean {
+  return RECONCILING_PURPOSES.includes(run?.purpose ?? (run?.since ? "verification" : "bootstrap"));
 }
 
 /** What codebase_extract adds to the shared stale-base warning: its next call is a new run. */
@@ -3045,13 +3033,13 @@ const NEW_RUN_NOTE = "a new run, so its default changeset name is made from that
  * The `pending` line of a read that finds a run's record but no changeset (the run staged nothing). A run that left no cards, links
  * or updates says so in one line: nothing was staged, no changeset was made, and its lists are empty (#2054).
  */
-function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists" | "since">): string {
+function noChangesetYet(name: string, record?: Pick<StoredCards, "cards" | "lists" | "since" | "purpose">): string {
   // The account of the range's files is no list of things to decide: a run that left only that left nothing.
   const lists = Object.keys(record?.lists ?? {});
   if (record && !record.cards.length && !lists.some((list) => list !== "rangeFiles")) {
-    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every ${lists.length ? "other list than rangeFiles" : "list of it"} is empty (total 0). Next: ${nextStepToStage(name, record.since)}`;
+    return `The run '${name}' staged nothing and left nothing to decide, so no changeset was made and every ${lists.length ? "other list than rangeFiles" : "list of it"} is empty (total 0). Next: ${nextStepToStage(name, record.since, makesOnIntent(record))}`;
   }
-  return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name, record?.since)}`;
+  return `No changeset yet: the run that read these cards staged nothing. Next: ${nextStepToStage(name, record?.since, makesOnIntent(record))}`;
 }
 
 /**
@@ -3072,7 +3060,7 @@ async function noRecordHints(projectRoot: string, name: string, changesetExists:
       hints.push(
         gaveIntent
           ? // The call named a changeset that no run left cards for and gave its intent (#2509): a read makes a changeset only under the name of the run that left the cards.
-            `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): a view or list makes the changeset only under that run's name, so call codebase_extract with changeset: "${record.changesetName}", the intent and the same view or list`
+            `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): ${makesOnIntent(record) ? `a view or list makes the changeset only under that run's name, so call codebase_extract with changeset: "${record.changesetName}", the intent and the same view or list` : `call codebase_extract with changeset: "${record.changesetName}" and the same view or list to read its cards; a verification record is made by the decision that stages into it first`}`
           : `The last run that staged nothing was '${record.changesetName}' (read at ${record.gitHead.slice(0, 7)}): call codebase_extract with changeset: "${record.changesetName}" and the same view or list to read it, or with no changeset`
       );
     }
@@ -3151,86 +3139,6 @@ function planAsBuiltRefusal(changeset: Changeset, since: string | undefined): CL
       "To stage into this plan itself, use model_add and relationship_add: extraction suggests, and what you add by hand carries sourceFile and sourceSymbol",
     ]
   );
-}
-
-/** The id of the active changeset when the call's `plan` names it (by name or id), else null: the plan is never the as-built side (#1907). */
-function namedPlanId(plan: string | undefined, active: Changeset): string | null {
-  return plan && (plan === active.id || plan === active.name) ? active.id! : null;
-}
-
-/**
- * Whether a staged changeset is an as-built record codebase_extract may stage a decide call into when none is named (#1907): one that
- * holds an extraction (its run's record, an extraction purpose, or the description codebase_extract writes), or one still empty that
- * says it is the as-built side (as-built in its name or description). A plan, or an empty changeset that doesn't say, is not.
- */
-async function isAsBuiltRecord(projectRoot: string, changeset: Changeset): Promise<boolean> {
-  if (changeset.purpose && EXTRACTION_PURPOSES.has(changeset.purpose)) return true;
-  if (existsSync(cardsPath(projectRoot, changeset.id!))) return true;
-  if ((await extractionOrigin(projectRoot, changeset)).asBuilt) return true;
-  return (changeset.changes?.length ?? 0) === 0 && /as[-\s]?built/i.test(`${changeset.name} ${changeset.description ?? ""}`);
-}
-
-/**
- * The refusal of a decision that names no since and would leave the range its as-built record was made with (#2675): read without it, the
- * call covers the whole repository, and a rule that listed a few cards of the range decides every match in it. Null when the call has a range,
- * or the last run had none.
- */
-async function rangeLeftOut(call: {
-  projectRoot: string;
-  manager: StagingAreaManager;
-  head: string;
-  changeset: Changeset | null;
-  stored: StoredCards | null;
-  named: boolean;
-  latest: StoredCards | null;
-}): Promise<CLIError | null> {
-  const { projectRoot, manager, changeset, stored } = call;
-  if (stored) return null;
-  if (changeset) {
-    // Its run's record is gone from this worktree (or it is another checkout's): only a since run verifies or reconciles.
-    if (changeset.purpose !== "verification" && changeset.purpose !== "reconcile") return null;
-    return new CLIError(
-      `'${changeset.name}' was made with since, and this worktree has no record of its run: a decision without since would cover the whole repository. Nothing was read, staged or recorded`,
-      ErrorCategory.USER,
-      [`Call codebase_extract with changeset: "${changeset.name}" and since (the ref the work started from) to read its range here, then decide`]
-    );
-  }
-  if (call.named) return null;
-  const empty = await readJson<StoredCards>(path.join(extractDir(projectRoot), LAST_RUN_FILE));
-  const runs = [call.latest, empty].filter((r): r is StoredCards => r?.gitHead === call.head);
-  for (const c of await runsAt(projectRoot, manager, call.head)) {
-    const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id!));
-    if (record) runs.push(record);
-  }
-  const last = runs.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
-  if (!last?.since) return null;
-  return new CLIError(
-    `The last run here read a range (since: ${last.since}, '${last.changesetName}'): a decision that names no since and no changeset would cover the whole repository instead. Nothing was read, staged or recorded`,
-    ErrorCategory.USER,
-    [
-      `To decide in that run, repeat the call with ${runCallArgs({ changeset: last.changesetName, since: last.since })}`,
-      "For the whole repository, run codebase_extract with no since and no decisions first, then decide on its cards",
-    ]
-  );
-}
-
-/** The staged changesets with an extraction run at this commit. */
-async function runsAt(projectRoot: string, manager: StagingAreaManager, head: string): Promise<Changeset[]> {
-  let entries: string[];
-  try {
-    entries = await readdir(extractDir(projectRoot));
-  } catch {
-    return [];
-  }
-  const out: Changeset[] = [];
-  for (const entry of entries) {
-    if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
-    const stored = await readJson<StoredCards>(path.join(extractDir(projectRoot), entry));
-    if (!stored || stored.pending || stored.gitHead !== head || !stored.changesetId) continue;
-    const changeset = await manager.load(stored.changesetId);
-    if (changeset?.status === "staged") out.push(changeset);
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------------------
@@ -3359,7 +3267,7 @@ function rangeStep(r: RangeReport, since: string): string {
 export function indexesFirst(args: CodebaseExtractArgs): boolean {
   if (args.autoIndex === false || args.preview === true || args.list !== undefined) return false;
   const mayDecide = !!args.decide?.length || !!args.file;
-  if (args.view !== undefined) return mayDecide || (args.page ?? 1) <= 1;
+  if (args.view !== undefined) return mayDecide || !pastFirst(args);
   if ((args.page ?? 1) > 1) return false;
   return !(!mayDecide && (!!args.reject?.length || args.clearRejected !== undefined));
 }
@@ -3372,16 +3280,12 @@ export function indexesFirst(args: CodebaseExtractArgs): boolean {
 export function readsRecordOnly(args: CodebaseExtractArgs): boolean {
   if (args.preview === true || args.decide?.length || args.file || args.reject?.length || args.clearRejected !== undefined) return false;
   if (args.acceptLinks?.length || args.acceptDeletes?.length || args.acceptTier1) return false;
-  return args.list !== undefined || (args.page ?? 1) > 1;
+  return args.list !== undefined || pastFirst(args);
 }
 
-/** The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them. */
-export function runCallArgs(run: { changeset?: string; since?: string | null; layers?: string[] | null }): string {
-  return [
-    ...(run.changeset ? [`changeset: "${run.changeset}"`] : []),
-    ...(run.since ? [`since: "${run.since}"`] : []),
-    ...(run.layers?.length ? [`layers: ${JSON.stringify(run.layers)}`] : []),
-  ].join(", ");
+/** Whether a call reads the cards past the first page: by page, or by the offset a view starts at (#2431). */
+function pastFirst(args: CodebaseExtractArgs): boolean {
+  return (args.page ?? 1) > 1 || (args.view !== undefined && args.list === undefined && (args.offset ?? 0) > 0);
 }
 
 /**
@@ -3391,7 +3295,7 @@ export function runCallArgs(run: { changeset?: string; since?: string | null; la
  */
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
-  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : (args.page ?? 1) > 1 ? "page" : "reject or clearRejected";
+  const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
   const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers });
   return (
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
@@ -3516,6 +3420,8 @@ async function savedRunFor(call: {
   projectRoot: string;
   codebaseRoot: string;
   manager: StagingAreaManager;
+  /** The plan the call is about: with no as-built record active, rejects are for its record. */
+  plan: PlanInForce | null;
   deps: CodebaseToolDeps;
 }): Promise<PlannedFrom | null> {
   const { args, projectRoot, codebaseRoot, manager, deps } = call;
@@ -3553,9 +3459,10 @@ async function savedRunFor(call: {
     own = named ? await readJson<StoredCards>(cardsPath(projectRoot, named.id!)) : null;
     if (!own && waiting?.pending && waiting.changesetName === (named?.name ?? args.changeset)) own = waiting;
   } else if (rejectsOnly) {
-    // The active extraction, else the only one at this commit; the waiting cards when they are later.
-    const runs = activeRecord ? [] : await atThisCommit();
-    const extraction = activeRecord ?? (runs.length === 1 ? runs[0].record : null);
+    // The active extraction, else the plan's, else the only one at this commit; the waiting cards when they are later.
+    const planRun = activeRecord ? null : await recordOfPlan(projectRoot, manager, call.plan);
+    const runs = activeRecord || planRun ? [] : await atThisCommit();
+    const extraction = activeRecord ?? planRun?.record ?? (runs.length === 1 ? runs[0].record : null);
     own = extraction && waitingRun && extraction.createdAt < waitingRun.createdAt ? waitingRun : (extraction ?? waitingRun);
   } else if (decides) {
     // Only a decide item stages into the active as-built record when the call names no changeset (#1907).
@@ -3631,7 +3538,7 @@ function byItem(waiting: readonly WaitingDecision[]): WaitingDecision[] {
 
 export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
   const runHandler = async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
-    return runTool(async () => {
+    return runTool(() => inTurn(async (turn) => {
       const acceptLinks = normalizeAcceptLinks(rawArgs.acceptLinks);
       const acceptDeletes = normalizeAcceptDeletes(rawArgs.acceptDeletes);
       const { acceptLinks: _links, acceptDeletes: _deletes, ...rest } = rawArgs;
@@ -3642,8 +3549,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const deadline = startedAt + (deps.budgetMs ?? DEFAULT_BUDGET_MS);
       /** What the run got through, with the time it was in when it did: said when the budget runs out. */
       const ranStages: string[] = [];
+      const { projectRoot, codebaseRoot } = await canonicalRoots(await loadModel(args.rootPath));
+      await turn.start(projectRoot);
       const model = await loadModel(args.rootPath);
-      const { projectRoot, codebaseRoot } = await canonicalRoots(model);
       // What came before the changes are read, with the time it took: a budget error names the stage a run was in, so a slow load isn't read as slow reading.
       ranStages.push(`loading the model (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
 
@@ -3719,7 +3627,28 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // decide, acceptLinks or acceptDeletes with view is a run that answers with that view's page of the cards left (#1350, #1739).
       const acceptsInRun = !!(args.acceptLinks?.length || args.acceptDeletes?.length);
       // A decision, an accepted suggestion or a preview is planned from what the run read (#2670): no index is needed and no code is read.
-      const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, deps });
+      // The plan the call is about, and with no changeset named the as-built record it goes on with, chosen as if it had been named (#2454, #2472).
+      const planNow = await planInForce(projectRoot, manager, args.plan);
+      let chosen: AsBuiltRun | null = null;
+      const choose = async () => {
+        if (args.changeset) return;
+        chosen = await changesetForRun({
+          projectRoot,
+          manager,
+          head: (deps.gitHead ?? currentGitHead)(codebaseRoot),
+          plan: planNow,
+          since: args.since,
+          layers: argLayers,
+          purpose: args.purpose,
+          decides: decideItems.length > 0 || acceptsInRun,
+          isAncestor: (a, b) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b),
+        });
+        if (chosen) args.changeset = chosen.name;
+      };
+      const readsRecord = args.list !== undefined || (args.page ?? 1) > 1 || args.view !== undefined;
+      const onlyRejects = !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
+      if (decideItems.length || acceptsInRun || !(readsRecord || onlyRejects)) await choose();
+      const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps });
 
       // The uncommitted files before the index is judged: one edited (or committed) from here until the graph is read is marked in the saved
       // run, so decisions on it wait (#2670).
@@ -3758,6 +3687,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // A view or a list reads the last run's record, as a later page does: nothing is extracted or staged.
       const reading = !viewAfterRun && (args.view !== undefined || args.list !== undefined);
       const paging = !viewAfterRun && ((args.page ?? 1) > 1 || reading);
+      if (viewAfterRun && args.since !== undefined) await choose();
       if (paging && decideItems.length) {
         throw new CLIError("decide is applied in a run; it can't be combined with page without view, nor with list when the items come from file", ErrorCategory.USER, [
           "Call codebase_extract with decide and the run's own arguments (changeset, or since and layers); add view: {} (and page) to get the cards left",
@@ -3795,14 +3725,18 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       if (!args.changeset && (paging || decisionsOnly)) {
         const activeId = await manager.getActiveId();
         const active = activeId ? await manager.load(activeId) : null;
-        if (active?.status === "staged" && existsSync(cardsPath(projectRoot, active.id!))) {
-          changeset = active;
-          name = active.name;
+        const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
+        if (active && activeRecord) {
+          // A later run at this commit left the active one as it was (#2472): its cards are the ones the agent was shown last.
+          const later = await latestRunAt(projectRoot, manager, head);
+          changeset = later && later.createdAt > activeRecord.createdAt ? later.changeset : active;
+          name = changeset.name;
         } else {
           // The extraction changeset isn't the active one (the agent switched back to its plan):
           // the run at this commit into a staged changeset, when there is only one. With several,
           // guessing could reject (and unstage) from the wrong one, so the call is refused.
-          const runs = await runsAt(projectRoot, manager, head);
+          const ofPlan = await recordOfPlan(projectRoot, manager, planNow);
+          const runs = ofPlan ? [(await manager.load(ofPlan.id))!] : await runsAt(projectRoot, manager, head);
           if (runs.length === 1) {
             changeset = runs[0];
             name = runs[0].name;
@@ -3859,7 +3793,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (active?.status === "staged" && active.id !== namedPlanId(args.plan, active) && (await isAsBuiltRecord(projectRoot, active))) {
           // An extraction of another scope (a since run, when this call names none or another) is another run: the default name applies.
           const record = await readJson<StoredCards>(cardsPath(projectRoot, active.id!));
-          const sameScope = !record || (args.since ?? undefined) === (record.since ?? undefined);
+          const sameScope = !record || ((args.since ?? undefined) === (record.since ?? undefined) && !(await ofAnotherPlan(projectRoot, active, planNow)));
           if (sameScope) {
             changeset = active;
             name = active.name;
@@ -3997,11 +3931,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         namedPlan = { id: found.id!, name: found.name };
       }
-      // A later run into a changeset made with a named plan keeps that plan, and leaves the active changeset alone too.
-      if (!namedPlan && stored?.planNamed && stored.previousActive) {
+      // A later run into a changeset keeps the plan its first run had, whichever is active now.
+      let besidePlan: { id: string; name: string } | null = namedPlan;
+      if (!besidePlan && stored?.previousActive) {
         const kept = await manager.load(stored.previousActive.id);
-        if (kept?.status === "staged") namedPlan = { id: kept.id!, name: kept.name };
+        if (kept?.status === "staged" && (await purposeOf(projectRoot, kept)).purpose === "plan") besidePlan = { id: kept.id!, name: kept.name };
       }
+      // Else the plan in force. Compared with, never replaced as the active changeset (#2472).
+      if (!besidePlan && planNow && planNow.id !== changeset?.id && planNow.name !== args.changeset) besidePlan = { id: planNow.id, name: planNow.name };
+      // Only a since run is the as-built side of a plan; a bootstrap only remembers which plan it can be checked against.
+      if (since) namedPlan = besidePlan;
       // The scope: every file, or the files changed since a ref (a run, or a default name to find).
       let changes: CodeChangesResult | null = null;
       if (since && (!(paging || decisionsOnly) || (!changeset && !stored))) changes = saved ? changesOf(saved.run) : await (deps.codeChanges ?? codeChangesSince)(codebaseRoot, since);
@@ -4016,8 +3955,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             : `extract-${changes.base.slice(0, 7)}..${head.slice(0, 7)}`;
         name = defaultName;
         changeset = await manager.load(name);
-        // A default name already landed (or discarded) at this commit: take the next free one.
-        for (let n = 2; changeset && changeset.status !== "staged"; n++) {
+        // A default name already landed (or discarded) at this commit, or the as-built side of another plan: take the next free one.
+        for (let n = 2; changeset && (changeset.status !== "staged" || (await ofAnotherPlan(projectRoot, changeset, since ? namedPlan && { ...namedPlan, named: false } : null))); n++) {
           name = `${defaultName}-${n}`;
           changeset = await manager.load(name);
         }
@@ -4075,15 +4014,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
 
       // One call per project at a time, from reading the decisions and the model to staging.
-      await mkdir(extractDir(projectRoot), { recursive: true });
-      const lock = new FileLock(path.join(extractDir(projectRoot), "run"));
-      try {
-        await lock.acquire({ timeout: 2000, staleLockThreshold: (deps.budgetMs ?? DEFAULT_BUDGET_MS) + 60_000 });
-      } catch {
-        throw new CLIError("Another codebase_extract run is in progress for this project", ErrorCategory.USER, [
-          "Wait for it to finish, then call codebase_extract again",
-        ]);
-      }
+      const decidesHere = decideItems.length > 0 || acceptsInRun || decisionsOnly;
+      const sameRun = turn.sameRun(saved?.record?.run);
+      await turn.take({ decides: decidesHere, writes: !preview && !(paging && !args.intent && !rejectItems.length && args.clearRejected === undefined), budgetMs: deps.budgetMs ?? DEFAULT_BUDGET_MS, waitMs: deps.waitMs });
       // The project's write lock (shared.ts), taken before the check that the model didn't move and
       // held through staging and activation, so no other tool's write lands in between.
       let releaseWriteLock: (() => void) | undefined;
@@ -4101,7 +4034,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (saved?.record && !preview) {
           const now = await readJson<StoredCards>(saved.record.file);
           // Another decision on the same run writes the record again and names the same run: nothing was read, so this one still stands.
-          if (now?.run !== saved.record.run) {
+          if (!sameRun || now?.run !== saved.record.run) {
             throw new CLIError("Nothing was staged or recorded: while this call waited, another codebase_extract call read the code again or moved these cards into their changeset", ErrorCategory.USER, [
               "Send the decision again: it is planned from the run as it is now. Read its cards first if that call read the code",
             ]);
@@ -4331,17 +4264,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // An except entry may name any staged element by its id, on the extraction changeset or the active plan: it protects that element's code (#1994).
           const exceptGraphs: ChangesetGraph[] = graph ? [graph] : [];
           if (rejects.files.some((f) => f.except?.length)) {
-            const activeId = await manager.getActiveId();
-            const active = activeId && activeId !== changeset?.id ? await manager.load(activeId) : null;
+            const planId = planNow?.id ?? (await manager.getActiveId());
+            const active = planId && planId !== changeset?.id ? await manager.load(planId) : null;
             if (active?.status === "staged") exceptGraphs.push(await ChangesetGraph.build(model, active));
           }
           // Whose a file#symbol no run showed is: the model's, this extraction's or the plan's (#2378). Built only when an item names one that way.
           const symbolOwners = async (extraction: ChangesetGraph | null): Promise<(key: string) => string[]> => {
             if (!rejects.cards.some((c) => c.card.includes("#"))) return () => [];
             const graphs = [extraction ?? (await ChangesetGraph.build(model, changeset ?? emptyChangeset()))];
-            for (const id of new Set([await manager.getActiveId(), stored?.previousActive?.id])) {
-              const plan = id && id !== changeset?.id ? await manager.load(id) : null;
-              if (plan?.status === "staged") graphs.push(await ChangesetGraph.build(model, plan));
+            for (const id of new Set([await manager.getActiveId(), planNow?.id, stored?.previousActive?.id])) {
+              const other = id && id !== changeset?.id ? await manager.load(id) : null;
+              if (other?.status === "staged") graphs.push(await ChangesetGraph.build(model, other));
             }
             return ownersOfSymbols(graphs);
           };
@@ -4365,7 +4298,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ? "modelled"
                   : null,
           undefined,
-          (c) => !!stored?.rangeOnly && !c.changedInRange,
+          (c) => !!stored?.rangeOnly && !inPile(c),
           elementCodeResolver
           );
           for (const [index, counts] of inFiles.skipped) skippedPerItem.set(index, counts);
@@ -4769,10 +4702,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A paging read that names a changeset and gives an intent makes the changeset, as any run does (#2493): the run that left these
           // cards waiting made none, and the call that names it with its purpose is the one the answer's next step points at.
           let createdHere = false;
-          if (!previewRead && args.intent && args.changeset && !changeset && stored?.pending && stored.changesetName === args.changeset) {
+          if (!previewRead && args.intent && args.changeset && !changeset && stored?.pending && stored.changesetName === args.changeset && makesOnIntent(stored)) {
             changeset = await manager.create(args.changeset, args.intent, { kind: "extract" });
             createdHere = true;
-            if (!args.plan) await manager.setActive(changeset.id!);
+            if (!(await manager.getActiveId())) await manager.setActive(changeset.id!);
             await reloadModel(args.rootPath);
             name = changeset.name;
           }
@@ -4836,8 +4769,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             }
           }
           const live = stored.cards
-            .filter((c) => !notElementKeys.has(decisionKey(c.file, c.symbol)))
+            .filter((c) => {
+              // A check-again card stays one until its symbol is recorded again with the code it has now.
+              const key = decisionKey(c.file, c.symbol);
+              return !notElementKeys.has(key) || (!!c.checkAgain && decisions.notElements[key]?.code?.codeHash !== c.code?.codeHash);
+            })
             .map((c) => {
+              if (c.checkAgain) return unstagedSince(c, graph);
               const modelled = c.file ? modelledAt.get(`${c.file}#${c.symbol}`) : undefined;
               return modelled ? { ...c, modelled } : c;
             });
@@ -4853,7 +4791,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ? { preview: true, note: "The last preview's cards and lists: nothing was staged or recorded." }
               : changeset
                 ? createdHere
-                  ? { created: `Made the as-built changeset '${changeset.name}' from this call's intent, with the run's purpose, and made it active (it holds the cards below, none staged).` }
+                  ? { created: `Made the as-built changeset '${changeset.name}' from this call's intent, with the run's purpose${(await manager.getActiveId()) === changeset.id ? ", and made it active" : ""} (it holds the cards below, none staged).` }
                   : {}
                 : { pending: noChangesetYet(runName, stored) }),
             ...(stale ? { stale } : {}),
@@ -4957,8 +4895,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const layout = pageLayout(args);
           const inLayout = inLayoutOrder(cards, layout);
           const readFolded = foldedForReading(inLayout, stored.since ?? undefined, graph.elements.values());
-          const p = page(readFolded.cards, pageNumber, effectivePageSize);
-          const viewArg = viewCallArgs(args);
+          const p = page(readFolded.cards, pageNumber, effectivePageSize, args.offset);
+          const nextOffset = args.offset === undefined ? undefined : args.offset + p.items.length;
+          const viewArg = viewCallArgs(args, previewRead ? undefined : args.changeset);
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941). The whole page: one cut for size
           // says which cards it left out and the call that reads them (fitCards), so they are cards of the page the agent was told about, not held for it (#2614).
           // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
@@ -4988,7 +4927,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...rejectSection(),
               ...(fit.readOn
                 ? { next: `This page was cut to keep the response small: for the cards after it, ${fit.readOn}.` }
-                : pageNumber < p.pages
+                : nextOffset !== undefined
+                  ? nextOffset < p.total && p.items.length
+                    ? { next: `Call codebase_extract with ${viewArg}offset: ${nextOffset} and pageSize: ${p.pageSize} for the next cards.` }
+                    : {}
+                  : pageNumber < p.pages
                   ? { next: `Call codebase_extract with ${viewArg}page: ${pageNumber + 1} for the next cards.` }
                   : {}),
             }), viewArg, { compact: args.detail === "compact", full: args.detail === "full" })),
@@ -5000,7 +4943,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const edited = indexJudgement.editedSince;
 
         // What the model has: the base, plus the extraction changeset's own changes when it exists.
-        const before = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
+        let working: Changeset = changeset ?? emptyChangeset();
+        let before = await ChangesetGraph.build(model, working);
         ranStages.push(`building the model graph (${Math.round((Date.now() - startedAt) / 1000)} s in)`);
         const referenced = new Set<string>();
         /** Elements sourced to each file: what the triage groups say the model already has there. */
@@ -5009,21 +4953,25 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const liveIds = new Set<string>();
         // The elements this changeset adds, by the symbols they name: a card the agent staged.
         const addedAt = new Map<string, string>();
-        for (const e of before.elements.values()) {
-          if (e.status === "deleted") continue;
-          liveIds.add(e.id);
-          for (const l of e.sourceReference?.locations ?? []) {
-            const file = l.file?.replace(/\\/g, "/").replace(/^\.\//, "");
-            if (file) {
-              referenced.add(file);
-              referencedCount.set(file, (referencedCount.get(file) ?? 0) + 1);
+        const readLive = () => {
+          for (const held of [referenced, referencedCount, liveKeys, liveIds, addedAt]) held.clear();
+          for (const e of before.elements.values()) {
+            if (e.status === "deleted") continue;
+            liveIds.add(e.id);
+            for (const l of e.sourceReference?.locations ?? []) {
+              const file = l.file?.replace(/\\/g, "/").replace(/^\.\//, "");
+              if (file) {
+                referenced.add(file);
+                referencedCount.set(file, (referencedCount.get(file) ?? 0) + 1);
+              }
+              if (!l.symbol) continue;
+              const key = decisionKey(file || null, l.symbol);
+              liveKeys.add(key);
+              if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
             }
-            if (!l.symbol) continue;
-            const key = decisionKey(file || null, l.symbol);
-            liveKeys.add(key);
-            if (e.status === "added" && !e.alreadyInBase && !addedAt.has(key)) addedAt.set(key, e.id);
           }
-        }
+        };
+        readLive();
 
         // Elements this tool staged into the changeset that the agent unstaged from it (the
         // changeset keeps a tombstone of the unstaged add): not elements, while it stays staged.
@@ -5031,7 +4979,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const unstagedAdds = new Set(
           (changeset?.unstaged ?? []).filter((t) => !t.rewritten && t.change.type === "add").map((t) => t.change.elementId)
         );
-        const stillStaged: StagedBySymbol[] = [];
+        // Those a run was unstaging when it was cut off were no decision of the agent's.
+        for (const id of storedBefore?.leaving ?? []) unstagedAdds.delete(id);
+        let stillStaged: StagedBySymbol[] = [];
+        /** The code of the last run's cards: a check-again card was shown the code as it changed, not as the element was decided on. */
+        const codeNow = new Map((storedBefore?.cards ?? []).flatMap((c) => (c.code ? [[decisionKey(c.file, c.symbol), c.code] as const] : [])));
         for (const st of storedBefore?.staged ?? []) {
           const key = decisionKey(st.file, st.symbol);
           if (liveIds.has(st.id) || liveKeys.has(key)) {
@@ -5041,6 +4993,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               file: st.file,
               symbol: st.symbol,
               label: st.label,
+              ...(codeNow.has(key) || st.code ? { code: codeNow.get(key) ?? st.code } : {}),
               reason: `${st.id} was staged by codebase_extract and then unstaged`,
               how: "unstaged",
               changeset: changeset!.name,
@@ -5061,7 +5014,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (!id || recorded.has(`${id} ${key}`)) continue;
           recorded.add(`${id} ${key}`);
           const element = before.getElement(id);
-          stillStaged.push({ id, file: c.file, symbol: c.symbol, label: c.label, ...stagedAs(element?.name, element?.attributes), origin: { by: "agent" } });
+          stillStaged.push({ id, file: c.file, symbol: c.symbol, label: c.label, ...(c.code ? { code: c.code } : {}), ...stagedAs(element?.name, element?.attributes), origin: { by: "agent" } });
         }
         // Relationships this tool staged into the changeset that are gone from it while both ends
         // stay (the agent unstaged them), and those of extraction changesets that landed without
@@ -5352,6 +5305,59 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const dirtyNow = saves ? await uncommittedFileHashes(codebaseRoot, (f) => savedRunSees(f) || f in reader.files) : null;
         const editedDuringRead = saves ? editedWhileRead(dirtyBefore, dirtyNow, head, (deps.gitHead ?? currentGitHead)(codebaseRoot), (from, to) => (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, from, to)) : null;
 
+        // The decisions made before this run, read against the code as it is now (#2454): what changed is a card again, and what is gone or
+        // renamed is edited in the changeset with this run's own changes. A run planned from a saved one looks for nothing gone: that run did.
+        const edits = new StagedEdits(working, before);
+        const testsRead = new Set(extraction.testFiles ?? []);
+        const holding = new Set(extraction.symbols.map((s) => normFile(s.card.file_path)));
+        const behind = new Set([...staleFiles, ...edited].map((f) => normFile(f)!));
+        /** The files changed from a commit to now; null when git can't say. */
+        const changedFrom = new Map<string, Set<string> | null>();
+        const carriedDecisions = carryDecisions({
+          staged: stillStaged,
+          notElements: decisions.notElements,
+          notElementKeys,
+          graph: before,
+          liveKeys,
+          symbols: extraction.symbols,
+          cardsBefore: [...(storedBefore?.cards ?? []), ...(storedBefore?.earlierCards ?? [])],
+          fileState: (file) => {
+            const f = normFile(file)!;
+            if (behind.has(f) || hasChanged(f)) return "unread";
+            if (holding.has(f) || testsRead.has(f) || extraction.fileSymbols[f]?.length) return "read";
+            if (!existsSync(path.join(codebaseRoot, f))) return "missing";
+            if (since && !changes?.changed.has(f)) return "outside";
+            // The index is at this file's code and has no symbol in it: read, with nothing in it, unless it was told to leave the file out.
+            return (indexJudgement.state === "stale" && !staleFiles.length) || cbmIgnored(codebaseRoot, [f]).size ? "unread" : "empty";
+          },
+          inGraph: (file, symbol) => !!extraction.fileSymbols[file]?.includes(symbol) || extraction.routes.includes(symbol),
+          inText: (file, symbol) => fileNamesSymbol(codebaseRoot, file, symbol),
+          isRecord: (file, symbol) => !!extraction.decisions?.some((d) => d.file === file && d.id === symbol) || (/\.(mdx?|adoc|rst)$/i.test(file) && path.posix.basename(file).replace(/\.[^.]+$/, "") === symbol),
+          looksForGone: !saved && !narrowing && sameLayers(recordLayers ?? null, layers ?? null),
+          ...(changeset?.id ? { changesetId: changeset.id } : {}),
+          ...(storedBefore?.gitHead ? { recordHead: storedBefore.gitHead } : {}),
+          changedSince: (file, commit) => {
+            if (!commit) return true;
+            if (!changedFrom.has(commit)) {
+              const files = commit === head ? [] : (deps.filesChanged ?? filesChangedBetween)(codebaseRoot, commit, head);
+              changedFrom.set(commit, files ? new Set([...files, ...Object.keys(dirtyBefore ?? {})].map((f) => normFile(f)!)) : null);
+            }
+            return changedFrom.get(commit)?.has(normFile(file)!) ?? true;
+          },
+        });
+        const { checkAgain } = carriedDecisions;
+        for (const [key, again] of checkAgain) if (again.decided === "none") notElementKeys.delete(key);
+        const carriedEdit = editCarried(carriedDecisions, stillStaged, edits, before);
+        const carriedDone = carriedEdit.done;
+        stillStaged = carriedEdit.staged;
+        /** Reads the model again over the edits made to the changeset so far. */
+        const rereadLive = async () => {
+          working = edits.changeset;
+          before = await ChangesetGraph.build(model, working);
+          readLive();
+        };
+        if (edits.any) await rereadLive();
+
         const descriptionsFile = path.join(extractDir(projectRoot), DESCRIPTIONS_FILE);
         const extractedDescriptions = (await readJson<Record<string, string>>(descriptionsFile)) ?? {};
         // The call's decide items, as rules beside the project's, and decisions on single cards.
@@ -5371,8 +5377,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             }))
           : [];
         // An item may name an element of the plan (element): the plan named, the active one, or the one the run into this changeset replaced.
-        const activeBefore = await manager.getActiveId();
-        const targetPlanId = namedPlan?.id ?? (activeBefore && activeBefore !== changeset?.id ? activeBefore : storedBefore?.previousActive?.id);
+        const targetPlanId = namedPlan?.id ?? (planNow && planNow.id !== changeset?.id ? planNow.id : storedBefore?.previousActive?.id);
         const targetPlanChangeset = targetPlanId && decideItems.some((d) => d.element !== undefined) ? await manager.load(targetPlanId) : null;
         const targetPlan = targetPlanChangeset?.status === "staged" ? await ChangesetGraph.build(model, targetPlanChangeset) : null;
         const ownersBefore = ownersOfSymbols([before]);
@@ -5382,7 +5387,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           new Set(fileRules.map((r) => r.rule.name)),
           runCards,
           {
-            owners: (card) => ownersBefore(decisionKey(normFile(card.file), card.symbol)),
+            // A check-again card's own element does not stand in the way: this call decides whether it stays.
+            owners: (card) => {
+              const key = decisionKey(normFile(card.file), card.symbol);
+              return checkAgain.has(key) ? [] : ownersBefore(key);
+            },
             find: (id) => decisionTarget(id, before, targetPlan),
             separateTests: (target, card) => separateTests(target, card, extraction.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)),
           }
@@ -5411,7 +5420,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // What decisions recorded before this call left out of the range's cards: a run with no card says why (#2378). Unknown without the changed lines.
         const leftOut = rangeChanged
           ? leftOutOfRange(
-              extraction.symbols.map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) })),
+              extraction.symbols
+                .map((s) => ({ key: decisionKey(s.card.file_path ?? null, sourceSymbolOf(s)), changed: symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) }))
+                .filter(({ key }) => !checkAgain.has(key)),
               decidedBefore
             )
           : null;
@@ -5419,22 +5430,30 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const shownIds = decideItems.length ? await readShown(projectRoot, changeset?.name ?? name, head, codebaseRoot) : new Set<string>();
         const holds = !preview && !args.confirm;
         // Only a symbol that is a card of this run counts: one already recorded as not an element, or one an element names (staged or in the model), is never listed in an answer.
-        const named = modelledKeys(before);
+        let named = modelledKeys(before);
+        // One decided before whose code changed since is a card again.
         const isCard = (s: ExtractedSymbol) => {
           const key = decisionKey(s.card.file_path ?? null, sourceSymbolOf(s));
-          return !notElementKeys.has(key) && !named.has(key);
+          return checkAgain.has(key) || (!notElementKeys.has(key) && !named.has(key));
         };
         /** What the call's decisions and the kept rules did, as last planned. */
         let applied!: AppliedDecisions;
+        /** Decisions that say a check-again card's type again with attributes it can't have. */
+        let refusedSame: NotReplaced[] = [];
+        /** The rules this call's own decide items made, beside the ones kept in the project's file. */
+        const ofThisCall = new Set([...decided.rules.map((r) => `${PROJECT_RULE_PREFIX}${r.compiled.rule.name}`), ...[...decided.byCard.values()].map((d) => d.rule)]);
         const planFrom = (graph: ExtractionGraph) => {
-          applied = applyDecisions(graph, decided, rules, {
+          const byRules = applyDecisions(graph, decided, rules, {
             ownerTypeOf,
             isCard,
             ...(rangeChanged ? { changed: (s) => symbolChangedInRange(s, rangeChanged.hunks, rangeChanged) } : {}),
             ...(saved?.changed.size ? { waits: (s) => hasChanged(s.card.file_path) } : {}),
             ...(holds ? { shown: shownIds } : {}),
           });
-          return planWith(applied.extraction);
+          applied = leftToTheAgent(byRules, graph, carriedDecisions, ofThisCall, before, new Set(refusedSame.map((n) => n.cardId)));
+          const planned = planWith(applied.extraction);
+          countConfirmed(planned, carriedDone);
+          return planned;
         };
         // With a plan named or active before a since run: the code its elements name, so a card the plan names pairs with the element it updates (#2190).
         const planForCards = since ? targetPlanId : undefined;
@@ -5452,6 +5471,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             changes,
             extractedDescriptions,
             notElements: notElementKeys,
+            checkAgain,
             ...(saved
               ? {
                   fileExists: (file) => (saved.run.files[file]?.text ?? null) !== null,
@@ -5467,6 +5487,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const held = holdStaleInPlan(planned, staleHeld);
           heldStale = held.held;
           return held.plan;
+        };
+        /** Why a planned add can't be staged: its attributes, or a type the declared spec lacks. */
+        const refusedAdds = async (adds: PlannedElement[]) => {
+          const out = new Map<string, { errors: string[]; sent: string[] }>();
+          for (const { add, errors, sentInvalid: sent } of await validatePlannedAdds(adds, new Date().toISOString())) {
+            const gap = typeNotInDeclaredSpec(model.manifest, `${add.layer}.${normalizeNodeType(add.layer, add.type)}`);
+            if (errors.length) out.set(add.id, { errors: errors.map((e) => e.replace(/^Element '[^']*':\s*/, "")), sent });
+            else if (gap && !gap.assumed) out.set(add.id, { errors: [gap.message], sent: [] });
+          }
+          return out;
         };
         // The `staleIndex` block of the answer on an index stale in only some files (#2603), worked out when the answer is built (the plan can be planned again).
         const staleIndexBlock = (): { staleIndex?: NonNullable<ReturnType<typeof staleIndexSection<object>>> } => {
@@ -5500,6 +5530,29 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           "extract.files.changed_since": saved?.changed.size ?? 0,
         });
         let plan = planFrom(extraction);
+        let notReplaced: NotReplaced[] = [];
+        if (carriedDecisions.stagedAgain.size) {
+          const stagedThen = stillStaged;
+          const putBack = markCarried(carriedDecisions, edits, carriedDone);
+          const settle = async (except?: ReadonlySet<string>) => {
+            const open = checkAgain.size;
+            stillStaged = settleCarried(carriedDecisions, applied.extraction.symbols, ofThisCall, stagedThen, edits, before, carriedDone, except);
+            if (checkAgain.size === open && !except) return;
+            await rereadLive();
+            named = modelledKeys(before);
+            plan = planFrom(extraction);
+          };
+          refusedSame = await refusedAttributes(carriedDecisions, applied.extraction.symbols, ofThisCall, before, refusedAdds);
+          await settle(refusedSame.length ? new Set(refusedSame.map((n) => n.key)) : undefined);
+          // A decision that would stage nothing replaces nothing: its card keeps the element it has, and says why.
+          const nothing = await replacedByNothing(carriedDone, applied.extraction.symbols, plan, before, refusedAdds);
+          notReplaced = [...refusedSame, ...nothing];
+          if (nothing.length) {
+            putBack();
+            await rereadLive();
+            await settle(new Set(notReplaced.map((n) => n.key)));
+          }
+        }
         const planningMs = Date.now() - planStartedAt;
 
         // Tier 1 (TIER1_DESIGN.md section 1.1): the first pass says which cards Tier 0 narrowed or
@@ -5583,11 +5636,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (sent.length) sentInvalidByRule.set(ruleName, sent);
           d.staged = kept;
         }
+        for (const { rule, errors, sent } of notReplaced) {
+          if (errors.length) needsAttributesByRule.set(rule, (needsAttributesByRule.get(rule) ?? 0) + 1);
+          if (sent.length) sentInvalidByRule.set(rule, [...(sentInvalidByRule.get(rule) ?? []), ...sent]);
+        }
         // Staged adds with no description that a doc section describes (cards carry their own docs).
         const describe: DescribeItem[] = adds.filter((a) => !a.description && a.symbol.docs?.length).map((a) => ({ id: a.id, docs: a.symbol.docs! }));
         // Tier 1 only suggests: every card stays a card, with its hint, the accept band first and the not-element band last.
-        const hinted = withTier1Hints(sortUndecided(attributeChangedLines([...plan.undecided, ...invalid], changes?.hunks)), tier1Run?.hints ?? new Map());
-        let undecided = hinted;
+        const hinted = withTier1Hints(sortUndecided(attributeChangedLines([...plan.undecided, ...invalid.map((c) => asCheckAgain(c, checkAgain))], changes?.hunks)), tier1Run?.hints ?? new Map());
+        const keptAsStaged = new Map(notReplaced.map((n) => [n.cardId, n]));
+        let undecided = !keptAsStaged.size ? hinted : hinted.map((c) => {
+          const n = keptAsStaged.get(c.cardId);
+          return n ? { ...c, reason: `${c.reason} This call's decision was not taken: ${n.errors.join("; ") || (n.heldBy ? `${n.heldBy} names this symbol too, so no element of another type was made for it: unstage or retype that one first` : "this run does not cover its layer")}.` } : c;
+        });
         // A since run with a plan active (verify mode): a card whose symbol an element of the plan
         // names is that planned element as built, and says so (#1394).
         if (plannedAt.size) {
@@ -5623,7 +5684,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const inFiles = filesReject(undecided, deferredFiles, changeset?.name ?? name, (c) =>
               decided.byCard.has(c.cardId) || decided.refusedCards.has(c.cardId) || (c.rule && callRules.has(c.rule)) ? "decided" : rejectWaits(c) ? "waiting" : heldCards.has(c.cardId) ? "held" : c.planned ? "planned" : null,
               (entry) => [...decided.byCard.values()].some((d) => d.card.cardId === entry || namesCode(d.card, entry)),
-              (c) => !!rangeChanged && !c.changedInRange,
+              (c) => !!rangeChanged && !inPile(c),
               elementCodeResolver
             );
             for (const p of inFiles.problems) problemAt.set(p.index, { ...p, message: `${p.message} once this call's decide items applied` });
@@ -5651,7 +5712,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // A since run's pile is what the range changed. Symbols it did not touch in the same files
         // are counted and kept in the record (view: {changed: false} lists them), not listed.
         const rangeOnly = !!rangeChanged;
-        const shown = rangeOnly ? undecided.filter((c) => c.changedInRange) : undecided;
+        const shown = rangeOnly ? undecided.filter(inPile) : undecided;
         const untouchedCards = undecided.length - shown.length;
         // A narrower re-run (files, forAdded, fewer layers) read part of the run's range: the run's cards it did
         // not read, and nobody has decided, stay in the pile; the pile is not cut to what this pass saw.
@@ -5668,7 +5729,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const earlierRun = narrowedRun && carrySource?.gitHead === head ? carrySource : null;
           const openNow = new Map(shown.map((c) => [c.cardId, c] as const));
           for (const c of earlierRun?.cards ?? []) {
-            if (openNow.has(c.cardId) || (narrowing && changes.changed.has(c.file ?? "")) || (rangeOnly && !c.changedInRange)) continue;
+            if (openNow.has(c.cardId) || (narrowing && changes.changed.has(c.file ?? "")) || (rangeOnly && !inPile(c))) continue;
             const key = decisionKey(c.file, c.symbol);
             if (!liveKeys.has(key) && !notElementKeys.has(key) && !decisions.notElements[key]) openNow.set(c.cardId, c);
           }
@@ -5867,7 +5928,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           sentInvalidByRule,
           retiredByRule,
           applied,
-          invalidCards: new Set(invalid.map((c) => c.cardId)),
+          invalidCards: new Set([...invalid, ...notReplaced.filter((n) => n.errors.length)].map((c) => c.cardId)),
           symbols: extraction.symbols,
           plannedAt,
           notElementKeys,
@@ -5917,7 +5978,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         const stagedUpdates: PlannedUpdate[] = [];
         for (const update of plan.updates) {
-          const current = await currentSnapshot(model, before, changeset ?? emptyChangeset(), update.id, update.layer);
+          const current = await currentSnapshot(model, before, working, update.id, update.layer);
           if (!current) continue;
           const after = patched(current.snapshot, update, now);
           if (current.stagedAdd) {
@@ -5947,6 +6008,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // as-built changeset's own add, is not in the base model, or that elements which stay still
         // reference is not staged, and says why.
         const stagedDeletes: StagedDelete[] = [];
+        plan.candidateDeletes = addedForNoCode(plan.candidateDeletes, before, carriedDecisions);
         // An element the plan updates whose symbol is gone was probably renamed or moved: say so on the candidate (#1712).
         if (since && planForCards && plan.candidateDeletes.length) {
           const verified = await manager.load(planForCards);
@@ -5974,7 +6036,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const why = new Map<string, string>();
           const ready = new Map<string, { snapshot: Record<string, unknown>; base: { id?: unknown; path?: unknown } }>();
           for (const d of deleteAcceptance.accepted) {
-            const current = await currentSnapshot(model, before, changeset ?? emptyChangeset(), d.id, d.layer);
+            const current = await currentSnapshot(model, before, working, d.id, d.layer);
             const base = (await model.getBaseLayer(d.layer))?.getElement(d.id);
             if (!current || current.stagedAdd || !base) {
               why.set(d.id, "the as-built changeset adds this element, or the base model does not have it");
@@ -6075,7 +6137,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           crossModel = {
             plan: crossPlan,
             unreadable,
-            ...(await stageReferences(crossPlan.references, batch, rewrites, model, before, changeset ?? emptyChangeset(), elements, now)),
+            ...(await stageReferences(crossPlan.references, batch, rewrites, model, before, working, elements, now)),
           };
         }
 
@@ -6125,7 +6187,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const recordNone = (ruleName: string, reason: string) => {
             for (const n of plan.byRule.get(ruleName)?.none ?? []) {
               const key = decisionKey(n.file, n.symbol);
-              if (decisions.notElements[key]) continue;
+              if (decisions.notElements[key] && !checkAgain.has(key)) continue;
               decisions.notElements[key] = notElementRecord(n, reason, "rejected", { name: decidedIn, id: changeset?.id ?? null }, now);
               recordedNow.push({ symbol: n.symbol, file: n.file, how: "rejected" });
               wrote = true;
@@ -6181,7 +6243,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           for (const { card, reason, index } of deferredTaken) {
             if (keepAt(index) && deferredRuled.has(index) && !unkeepable(card)) continue;
             const key = decisionKey(card.file, card.symbol);
-            if (decisions.notElements[key]) continue;
+            if (decisions.notElements[key] && !checkAgain.has(key)) continue;
             decisions.notElements[key] = notElementRecord(card, reason, "rejected", { name: decidedIn, id: changeset?.id ?? null }, now);
             recordedNow.push({ symbol: card.symbol, file: card.file, how: "rejected" });
             wrote = true;
@@ -6453,6 +6515,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("apiClientCandidates", apiClientCandidates);
         keepList("contentChanges", contentChanges);
         keepList("rangeFiles", rangeFiles ?? []);
+        keepList("carried", carriedItems(carriedDecisions, carriedDone));
         for (const r of rules) {
           const d = plan.byRule.get(r.rule.name);
           keepList(`ruleDecided:${r.rule.name}`, [
@@ -6564,6 +6627,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       `than it could ask in its time, so nothing was sent to Tier 1 and nothing was staged (tier1.notice). ${would}`,
                   }),
               ...(heldForWarming && tier1Block ? { tier1: tier1Block } : {}),
+              ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: true, listed: `list: "carried" with preview: true lists every one` }),
               ...waitingSection(),
               ...(runNotSaved ? { runNotSaved } : {}),
               changeset: target,
@@ -6653,47 +6717,21 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           );
         }
 
-        // The changeset active before: the one active now, or (on a later run, when the extraction
-        // changeset is already active) the one the first run replaced, while it is still staged.
+        // The changeset active now: a run replaces none (#2472). The plan this as-built side is compared with is another matter.
         const activeId = await manager.getActiveId();
-        let previousActive: { id: string; name: string } | null = null;
-        if (activeId && activeId !== changeset?.id) {
-          const prev = await manager.load(activeId);
-          previousActive = { id: activeId, name: prev?.name ?? activeId };
-        } else if (storedBefore?.previousActive) {
-          const prev = await manager.load(storedBefore.previousActive.id);
-          if (prev?.status === "staged") previousActive = { id: prev.id!, name: prev.name };
-        }
-        // The record keeps the plan the first run replaced: that is the plan this as-built side
-        // verifies, even when a later run happens while another changeset is active. The next
-        // steps verify against it too; the result's previousActive still says what this run replaced.
-        let recordedPrevious = previousActive;
-        // With a plan named the active changeset is untouched; say which one it is (#1761), since previousActive is null then.
-        const stillActive = namedPlan && activeId ? { id: activeId, name: (await manager.load(activeId))?.name ?? activeId } : null;
-        // A plan named in the call is the plan, and nothing was replaced as the active changeset.
-        if (namedPlan) {
-          previousActive = null;
-          recordedPrevious = namedPlan;
-        } else if (storedBefore?.previousActive && storedBefore.previousActive.id !== previousActive?.id) {
-          const first = await manager.load(storedBefore.previousActive.id);
-          if (first?.status === "staged") recordedPrevious = { id: first.id!, name: first.name };
-        }
-        // Only a plan is verified: an active reconcile, bootstrap or record replaced by this run is not the plan its
-        // as-built side is compared with (#2525), so a since run then decides its purpose as with no plan active.
-        if (!namedPlan && recordedPrevious) {
-          const replaced = await manager.load(recordedPrevious.id);
-          if (replaced && (await purposeOf(projectRoot, replaced)).purpose !== "plan") recordedPrevious = null;
-        }
+        const activeNow = activeId ? { id: activeId, name: (await manager.load(activeId))?.name ?? activeId } : null;
+        const recordedPrevious = besidePlan;
 
         // The purpose of the changeset this run makes (#1370): decided once and kept in the run's
         // record, so a changeset created later for waiting cards declares the same. A run into a
         // changeset that already holds one keeps the purpose recorded then.
         let purposeDecision: ExtractionPurposeDecision | undefined;
         if (since) {
+          // A verification record made when no plan was known takes the plan known now (#2667).
+          const verifies = stored?.verifies ?? (stored?.purpose === "verification" ? namedPlan?.id : undefined);
           const earlier = stored?.purpose
-            ? readPurpose({ purpose: stored.purpose, verifies: stored.verifies, scope: stored.since ? { since: stored.since, codeCommit: stored.gitHead } : undefined })
+            ? readPurpose({ purpose: stored.purpose, verifies, scope: stored.since ? { since: stored.since, codeCommit: stored.gitHead } : undefined })
             : undefined;
-          const planNamed = (id?: string) => (id ? { id, name: allKnownNames.get(id) ?? id } : undefined);
           const allKnownNames = new Map<string, string>();
           const stagedPlans: Array<{ id: string; name: string }> = [];
           for (const other of await manager.listMetadata()) {
@@ -6706,14 +6744,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 declaration: earlier,
                 note:
                   earlier.purpose === "verification"
-                    ? `A verification record, never landed.${earlier.verifies ? ` It verifies the plan '${planNamed(earlier.verifies)!.name}'.` : " It found no staged plan to verify."}`
+                    ? `A verification record, never landed.${earlier.verifies ? ` It verifies the plan '${allKnownNames.get(earlier.verifies) ?? earlier.verifies}'.` : " It found no staged plan to verify."}`
                     : "A reconcile: landing it reconciles the model with the code it read.",
               }
             : decideExtractionPurpose({
                 since,
                 gitHead: head,
                 explicit: args.purpose,
-                previousActive: namedPlan ? null : recordedPrevious,
+                // An active plan makes the run its verification; one named only says which it would verify (#1352).
+                previousActive: args.plan ? null : namedPlan,
                 plan: namedPlan,
                 sinceCommit: (deps.resolveCommit ?? resolveCommit)(codebaseRoot, since),
                 reconciledCommit: model.manifest.reconciled?.read_commit ?? model.manifest.reconciled?.code_commit,
@@ -6724,20 +6763,21 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // A run makes a changeset only to stage into it: a run that stages nothing leaves its cards
         // and candidate deletes for the agent without creating or activating an empty changeset
         // (which would then sit in project_status as the next thing to resume).
-        const stages = batch.length > 0 || rewrites.length > 0;
+        const stages = batch.length > 0 || rewrites.length > 0 || edits.any;
         const hasWork = stages || undecided.length > 0 || plan.candidateDeletes.length > 0 || suggestedLinks.length > 0;
         let created = false;
         // Updates whose value lands over a newer one of the base's (#2732).
         let resolvedConflicts: ElementRebase[] = [];
         let active = !!changeset && activeId === changeset.id;
-        // With intent the caller has a confirmed purpose for the changeset: it is created for the
+        // With intent the caller has a confirmed purpose for the changeset: a bootstrap or a reconcile is created for the
         // cards too, so their elements are staged into one of the right purpose, with no changeset_create detour.
         // A reconcile or bootstrap the caller asked for (intent, or a changeset named) is made even when it
         // stages nothing (#1331): landing it as it is records that the model matches the code it read.
-        // A verification record of a plan that staged nothing is not: there is nothing to record.
+        // A verification record that staged nothing is not: there is nothing to record (#2284).
         const declaredPurpose = purposeDecision?.declaration.purpose ?? (since ? "reconcile" : "bootstrap");
-        const emptyReconcile = !changeset && !hasWork && !layers && (!!args.intent || !!args.changeset) && RECONCILING_PURPOSES.includes(declaredPurpose as ChangesetPurpose);
-        if (changeset ? hasWork : stages || (!!args.intent && hasWork) || emptyReconcile) {
+        const reconciling = makesOnIntent({ since: since ?? null, purpose: declaredPurpose as ChangesetPurpose });
+        const emptyReconcile = !changeset && !hasWork && !layers && (!!args.intent || !!args.changeset) && reconciling;
+        if (changeset ? hasWork || edits.any : stages || (!!args.intent && hasWork && reconciling) || emptyReconcile) {
           if (!changeset) {
             // Its purpose: a verification record of the plan active before (verify mode), a
             // reconcile (since, no plan) or a bootstrap (the whole code).
@@ -6752,16 +6792,31 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           try {
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
             assertAgentDecided(batch);
-            resolvedConflicts = await manager.stageMany(changeset.id!, batch, rewrites);
+            const write = edits.with(batch, rewrites);
+            // Said in the record first, as it is on disk, so a run cut off after the write is not read as the agent's own unstaging.
+            const asRead = write.removals.length ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null;
+            if (asRead) {
+              const followed = new Set(carriedDone.renamed.map((r) => r.to.id));
+              await writeCardsRecord(projectRoot, changeset.id!, { ...asRead, staged: [...(asRead.staged ?? []), ...stillStaged.filter((st) => followed.has(st.id))], leaving: write.removals });
+            }
+            try {
+              resolvedConflicts = await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
+            } catch (error) {
+              // Put back only when nothing was written: an error can also come after the changeset was saved.
+              const held = asRead ? await manager.load(changeset.id!).catch(() => null) : null;
+              if (held && write.removals.every((id) => held.changes.some((c) => c.elementId === id))) await writeCardsRecord(projectRoot, changeset.id!, asRead!);
+              throw error;
+            }
           } catch (error) {
             // A changeset this run made and couldn't fill is not left behind.
             if (created) await manager.delete(changeset.id!).catch(() => undefined);
             throw error;
           }
-          // Activate last, once staging has succeeded.
-          // With a plan named, the active changeset is left as it was (#1352).
-          if (!namedPlan && activeId !== changeset.id) await manager.setActive(changeset.id!);
-          active = !namedPlan || activeId === changeset.id;
+          // Activate last, once staging has succeeded: only a bootstrap or a reconcile, and only when nothing is active (#2472).
+          if (created && !activeId && reconciling) {
+            await manager.setActive(changeset.id!);
+            active = true;
+          }
           await reloadModel(args.rootPath);
           if (Object.keys(plan.descriptions).length) {
             await writeFile(descriptionsFile, JSON.stringify({ ...extractedDescriptions, ...plan.descriptions }), "utf-8");
@@ -6775,8 +6830,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // A pass over some files replaces what it read again and keeps the rest; one over fewer layers replaces the lists it has.
           const merged = narrowing ? mergeRunLists(carrySource?.lists, runLists, changes?.changed ?? exactFiles ?? new Set()) : { ...carrySource?.lists, ...runLists };
           if (merged.suggestedLinks) merged.suggestedLinks = (merged.suggestedLinks as Array<{ key: string }>).filter((l) => !acceptedKeys.has(l.key) && !decisions.notRelationships[l.key]);
-          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried.
-          for (const held of ["heldDeletes", "heldSketches"] as const) {
+          // What a stale index holds out is this pass's own (#2609): which files are stale changes between runs, so an earlier run's held items are never carried; nor is what a run did with the decisions before it.
+          for (const held of ["heldDeletes", "heldSketches", "carried"] as const) {
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
@@ -6796,11 +6851,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ? // Its cards outside the narrowing were read at the earlier run's commit: they stand for this one only if that is this commit.
               holdsRun && storedBefore?.gitHead === head ? storedBefore?.basis : undefined
             : { analyzer: basisAnalyzer, readWith: saved?.run.readWith ?? basisReadWith, decided: decidedByFile(rangeChanges.changed, decidedKeys), ...(routesRecorded && "reach" in routesRecorded ? { routes: routesRecorded.reach } : {}) };
-        const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && !decidedKeys.has(decisionKey(c.file, c.symbol)) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
+        const carriedCards = narrowedRun ? (carrySource?.cards ?? []).filter((c) => !nowCards.has(c.cardId) && (c.checkAgain || !decidedKeys.has(decisionKey(c.file, c.symbol))) && !(wantedFiles && c.file && fileMatches(c.file, wantedFiles))) : [];
         const carried = new Set(carriedCards.map((c) => c.cardId));
-        // An extended reconcile (#2525): the decided cards whose files the new commits changed are listed with their decision,
-        // for the agent to read again; they stay decided, never silently. Cards the commits left alone stay decided as they were.
-        const changedDecided = extension ? decidedCardsChanged((deps.filesChanged ?? filesChangedBetween)(codebaseRoot, extension.from, extension.to), storedBefore, decisions.notElements) : undefined;
         const earlierCards = new Map<string, EarlierCard>();
         for (const c of [...(storedBefore?.earlierCards ?? []), ...(storedBefore?.cards ?? [])]) {
           // The whole card (candidates, name, proposed), so verify can check type and name against it.
@@ -6910,6 +6962,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const lastRunPath = path.join(extractDir(projectRoot), LAST_RUN_FILE);
         const uncommittedHashes = saved ? saved.run.uncommitted : await uncommittedAsRead();
         const uncommittedRecord: Pick<StoredCards, "uncommitted"> = Object.keys(uncommittedHashes).length ? { uncommitted: uncommittedHashes } : {};
+        // A symbol recorded as not an element and staged by this call is one now; and records compared for the first time keep their code's hash.
+        const elementNow = adds.map((a) => decisionKey(a.symbol.card.file_path, sourceSymbolOf(a.symbol))).filter((key) => decisions.notElements[key]);
+        for (const key of elementNow) delete decisions.notElements[key];
+        if (elementNow.length || carriedDecisions.hashed) await writeDecisions(projectRoot, decisions);
         // The record of the last run is this run's: an earlier run's empty record goes.
         await rm(lastRunPath, { force: true });
         if (changeset) {
@@ -6920,13 +6976,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               file: a.symbol.card.file_path,
               symbol: sourceSymbolOf(a.symbol),
               label: a.symbol.card.label,
+              ...(a.symbol.code ? { code: a.symbol.code } : {}),
               ...stagedAs(a.name, a.attributes),
               ...(a.defaulted?.length ? { defaulted: a.defaulted } : {}),
               origin: addOrigins.get(a.id)!,
             });
           }
           // The links the agent accepted from the suggestions stay recorded: one it unstages later is its decision that the link is wrong.
-          const stagedRelationships = [...new Set([...relationshipsBefore.still, ...relationships.map(relationshipKey)])];
+          const stagedRelationships = [...new Set([...carriedLinks(relationshipsBefore.still, carriedDone), ...relationships.map(relationshipKey)])];
           const record: StoredCards = {
             changesetId: changeset.id!,
             changesetName: changeset.name,
@@ -6938,7 +6995,6 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
             previousActive: recordedPrevious,
-            ...(namedPlan ? { planNamed: true } : {}),
             ...recordedPurpose(purposeDecision),
             ...uncommittedRecord,
             createdAt: now,
@@ -6966,8 +7022,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             baseModified,
             ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
-            previousActive,
-            ...(namedPlan ? { planNamed: true } : {}),
+            previousActive: recordedPrevious,
             ...recordedPurpose(purposeDecision),
             ...uncommittedRecord,
             createdAt: now,
@@ -6996,8 +7051,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             baseModified,
             ...(runName ? { run: runName } : {}),
             ...(runBasis ? { basis: runBasis } : {}),
-            previousActive,
-            ...(namedPlan ? { planNamed: true } : {}),
+            previousActive: recordedPrevious,
             ...recordedPurpose(purposeDecision),
             ...uncommittedRecord,
             createdAt: now,
@@ -7047,14 +7101,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const viewedAll = viewAfterRun ? inLayoutOrder(filterCards(undecided, viewFilter), layout) : shown;
         const runFolded = foldedForReading(viewedAll, since, before.elements.values());
         const viewed = runFolded.cards;
-        const viewArg = viewAfterRun ? viewCallArgs(args) : "";
-        const cards = page(viewed, viewAfterRun ? (args.page ?? 1) : 1, effectivePageSize);
+        const viewOffset = viewAfterRun ? args.offset : undefined;
+        const cards = page(viewed, viewAfterRun ? (args.page ?? 1) : 1, effectivePageSize, viewOffset);
+        const nextOffset = viewOffset === undefined ? undefined : viewOffset + cards.items.length;
         // More cards than a page: the answer is the groups, and the cards are read by view and page.
         const grouped = !viewAfterRun && shown.length > effectivePageSize;
         // Cards the plan's elements name (verify mode): stage them as the planned type, by card.
         const plannedCards = shown.filter((c) => c.planned).length;
         const changedCards = rangeOnly ? 0 : shown.filter((c) => c.changedInRange).length;
         const changesetRef = changeset ? { id: changeset.id!, name: changeset.name } : null;
+        const viewArg = viewCallArgs(args, args.changeset ?? (active ? undefined : (changesetRef?.name ?? name)));
         // The impacted list in full once per extraction: a later run with the same list gives its count (#1350).
         const impactedRepeated =
           impactedList.length > 0 && !!storedBefore?.lists?.impacted && JSON.stringify(storedBefore.lists.impacted) === JSON.stringify(impactedList);
@@ -7084,8 +7140,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const baseMessage = !hasWork
           ? verifyMode && !changeset
             ? contradiction
-              ? `Nothing staged, but the code disagrees with the model: ${contradiction} No as-built changeset was created; ${previousActive ? `'${previousActive.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
-              : `Nothing to stage: ${nothingRead ? noneRead : filesNotRead ? "nothing this run read differs from the model" : "nothing in the range is observable to extraction or differs from the model"}. No as-built changeset was created; ${previousActive ? `'${previousActive.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
+              ? `Nothing staged, but the code disagrees with the model: ${contradiction} No as-built changeset was created; ${activeNow ? `'${activeNow.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
+              : `Nothing to stage: ${nothingRead ? noneRead : filesNotRead ? "nothing this run read differs from the model" : "nothing in the range is observable to extraction or differs from the model"}. No as-built changeset was created; ${activeNow ? `'${activeNow.name}' is still active.` : `the plan is '${recordedPrevious!.name}'.`}`
             : changeset && created
               ? nothingRead
                 ? `Nothing to stage: ${noneRead}. '${changeset.name}' was created${active ? " and made active" : ""}, empty, as asked. Landing it moves the drift baseline to ${head.slice(0, 7)}: read the changed files first, and stage what the model should say of them.`
@@ -7104,8 +7160,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 : `Nothing to stage: ${nothingRead ? noneRead : `the model already says what ${thisCode} says`}. No changeset was created or activated.`
           : !changeset
             ? `Nothing was staged, so no changeset was made. ${shown.length} card(s)` +
-              `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left for you to decide; ` +
-              `to stage any, call codebase_extract with ${runCallArgs({ changeset: name, since })} and intent: "<what this extraction is for>": it makes the changeset and keeps these cards for it. A plan you already have goes in plan, with since, never in changeset (next says how).`
+              `${changedCards ? ` (${changedCards} changed in the range)` : ""} and ${plan.candidateDeletes.length} candidate delete(s) are left to decide: ` +
+              `call codebase_extract with ${runCallArgs({ changeset: name, since })} and your decisions. A plan you already have goes in plan, with since, never in changeset.`
             : undefined;
         const contentFiles = contentChangeFiles(contentChanges);
         // The message counts what contentChanges.total counts, folders, and says so; the files in them are the second number (#2618).
@@ -7143,10 +7199,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   changesetChosen:
                     `No changeset was named, so decide staged into the active changeset '${usedActive}', an as-built record. Pass changeset with another name to stage elsewhere.`,
                 }
-              : {}),
-            previousActive,
-            ...(namedPlan ? { stillActive } : {}),
-            ...(extension ? { extended: extendedAnswer(extension, changedDecided) } : {}),
+              : (chosen as AsBuiltRun | null)
+                ? { changesetChosen: `No changeset was named, so this run went on with '${name}', the as-built record of the same range and plan. Pass changeset with another name for a separate one.` }
+                : {}),
+            ...(recordedPrevious ? { plan: recordedPrevious } : {}),
+            ...(active ? {} : { stillActive: activeNow }),
+            ...(extension ? { extended: extendedAnswer(extension) } : {}),
+            ...carriedAnswer(carriedDecisions, carriedDone, shown, { preview: false, listed: `list: "carried" lists every one` }),
             ...(message ? { message } : {}),
             ...heldAnswer,
             ...waitingSection(),
@@ -7156,8 +7215,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ? {
                   purposeNote: changesetRef
                     ? purposeDecision.note
-                    : `${purposeDecision.note} Nothing was staged, so no changeset has this purpose yet: changeset_create with name: "${name}" (it takes no purpose argument) ` +
-                      `makes it a ${purposeDecision.declaration.purpose} from this run's record, or call codebase_extract again with changeset: "${name}" and intent.`,
+                    : `${purposeDecision.note} No changeset has it yet: the first decision that stages makes one, or changeset_create with name: "${name}" (it takes no purpose argument).`,
                 }
               : {}),
             ...(warnings.length ? { ruleWarnings: fit.compact ? firstLines(warnings, "rule warning(s)") : warnings } : {}),
@@ -7514,8 +7572,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ? {
                           view: args.view,
                           ofAll: shown.length,
-                          ...(cards.page < cards.pages && !fit.readOn
-                            ? { more: `Call codebase_extract with ${viewArg}page: ${cards.page + 1} for the next cards (a read: nothing is extracted).` }
+                          ...((nextOffset === undefined ? cards.page < cards.pages : nextOffset < cards.total && cards.items.length) && !fit.readOn
+                            ? { more: `Call codebase_extract with ${viewArg}${nextOffset === undefined ? `page: ${cards.page + 1}` : `offset: ${nextOffset} and pageSize: ${cards.pageSize}`} for the next cards (a read: nothing is extracted).` }
                             : {}),
                         }
                       : {}),
@@ -7602,15 +7660,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
-                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, !!namedPlan, stillActive)
+                    ? nextSteps(changesetRef, recordedPrevious, 0, plan, 0, since, undefined, false, active ? undefined : activeNow)
                     : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
                   : plan.sketchesToCheck.length
                     ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
                     : []
                 : withCardHints(
                     changesetRef
-                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan, stillActive)
-                      : pendingSteps(name, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, !!namedPlan),
+                      ? nextSteps(changesetRef, recordedPrevious, cards.pages, plan, changedCards, since, fit.readOn, grouped, active ? undefined : activeNow)
+                      : pendingSteps(name, recordedPrevious, activeNow, reconciling, cards.pages, plan, changedCards, since, fit.readOn, grouped),
                     [
                       ...(range?.long && shown.length ? [rangeStep(range, since!)] : []),
                       ...(grouped ? [triageStep(shown.length, allGroups.some((g) => g.noElement))] : []),
@@ -7655,9 +7713,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       } finally {
         endSpan(planSpan);
         releaseWriteLock?.();
-        await lock.release().catch(() => undefined);
       }
-    });
+    }));
   };
   return withListAfterDecision(runHandler);
 }
@@ -7732,7 +7789,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
     "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
-    "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name; the active changeset is then left alone, the as-built changeset is not made active and verifies that plan), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
+    "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
     "With since, scope.changedSymbols says how changed symbols were found (the analyzer's detect_changes, or git's changed " +
     "lines, with why; detectChangesFallback, first in the answer, says when detect_changes failed and what to do next), and impacted lists existing elements whose code calls changed code: review hints, never staged. " +
@@ -7752,9 +7809,11 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "that need attention (verbose: true for every item). sharedHelpers lists functions that realize more services than sharedBy: decide their relationship none if they are shared helpers. " +
     "A long since range says so (range) with narrower since refs; preview: true counts a run, with its groups, without staging anything. " +
     "A run or page into an extraction changeset keeps that run's since and layers; a re-run may narrow inside them (fewer layers, files, or forAdded: true for the files of elements you added) to get suggested links for new elements fast, and a run that runs past its budget says how far it got and the exact narrower call. " +
-    "The changeset (default extract-<sha>) is created and made active when the run stages something, or when intent is given (the confirmed purpose, used as its description); " +
-    "a run that only leaves cards or candidate deletes creates nothing and says which changeset to create first. previousActive is the one " +
-    "active before the first run (null when plan is named: the run replaces nothing, and stillActive says which changeset is active after it). A run, and a view (page 1), indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; a view then re-runs, so its cards are of this commit; " +
+    "With no changeset named, a run goes on with the staged as-built record of the same range and plan, at whatever commit it was read, else makes extract-<sha>. Decisions made in it stand: a decided card whose code changed since comes back first as a check-again card (checkAgain: what was decided, and why) and stays staged until you decide it again; " +
+    "a renamed test's sketch follows the test; a staged item whose symbol is gone is unstaged, or listed to check when that can't be confirmed (carried says all of it). " +
+    "The changeset is created when a decision stages something; a bootstrap or a reconcile is also created by intent (the confirmed purpose, used as its description), a verification record never empty. " +
+    "A run never replaces the active changeset: only a bootstrap or a reconcile becomes active, when nothing is. plan names the plan the run is compared with, stillActive the changeset that is active when this one is not. Calls sent at once take turns. " +
+    "A run, and a view (page 1), indexes first when the code is not indexed or the index is stale (index.indexedFirst says why and how long it took; a view then re-runs, so its cards are of this commit; " +
     "a run that outlasts this call's budget is left running and the error says how to wait; autoIndex: false refuses instead). A since run's detect_changes is read in the background and cached by (merge base, head, index): when it outlasts the call the answer is resumable: true (nothing staged) and interpret says to call with status: true, wait: 30 until job.state is done and then repeat the call. Never writes the base model or commits. " +
     "In a since run, the cards of private helpers and tests of an element the model already holds are folded into one card per element (kind: \"group\", \"N helpers/tests of X changed\"): its members are the full cards, " +
     "each opened, decided or rejected by its own cardId; nothing is hidden or decided by the grouping. " +

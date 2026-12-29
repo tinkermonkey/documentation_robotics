@@ -255,7 +255,7 @@ export async function runVerify(
   const asBuilt = asBuiltName ? await resolveChangeset(manager, asBuiltName) : undefined;
   // `against` names the as-built record and `changeset` the plan, whether or not `changeset` is sent (#2488).
   // With no plan named the plan is the active changeset; when none is active, or the active one is itself an
-  // as-built record (codebase_extract leaves its record active, #2174), it is the plan the record verifies. A
+  // as-built record (a reconcile is made active, or the agent activated it, #2174), it is the plan the record verifies. A
   // record whose plan can't be found is refused, never compared with itself or read as the plan.
   let planned: Changeset;
   let defaultedPlan: string | undefined;
@@ -597,7 +597,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       note: true,
     });
     if (defaulted?.note) report.notes.unshift(defaulted.note);
-    // The as-built changeset is usually the active one here: the ready calls say they are for the plan (#2249).
+    // Another changeset can be the active one here: the ready calls say they are for the plan (#2249).
     const { elements: e, relationships: r } = report;
     const offered = [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
     for (const item of offered) item.takeBuilt = callsInto(planned, item.takeBuilt!);

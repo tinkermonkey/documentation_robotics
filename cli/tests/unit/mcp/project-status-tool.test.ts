@@ -933,6 +933,32 @@ describe("project_status", () => {
       expect(data.nextStep.summary).not.toContain("pick up the plan");
     });
 
+    it("sends an active plan with a staged as-built record to verify (#2472)", async () => {
+      await initModel(rootPath);
+      const plan = await ok(await changesetCreateHandler({ name: "add-export", rootPath }));
+      const asBuilt = await ok(
+        await changesetCreateHandler({ name: "extract-abc1234", description: AS_BUILT_DESCRIPTION, rootPath })
+      );
+      const record = join(rootPath, ".dr", "analyzers", "extract");
+      await mkdir(record, { recursive: true });
+      await writeFile(
+        join(record, `${asBuilt.id}.json`),
+        JSON.stringify({ changesetId: asBuilt.id, changesetName: asBuilt.name, previousActive: { id: plan.id, name: plan.name }, cards: [] })
+      );
+      await ok(
+        await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Exporter", attributes: { type: "internal" }, rootPath } as any)
+      );
+      await ok(await changesetActivateHandler({ changeset: plan.id, rootPath }));
+      clearModelCache();
+
+      const data = await status(rootPath);
+
+      expect(data.changesets.active.id).toBe(plan.id);
+      expect(data.nextStep.tool).toBe("changeset_verify");
+      expect(data.nextStep.args).toEqual({ changeset: plan.id, against: { changeset: asBuilt.id }, rootPath });
+      expect(data.nextStep.also).toMatchObject({ tool: "changeset_brief" });
+    });
+
     it("is a keep-as-built catch-up when no plan is staged: reviewed and landed as itself", async () => {
       await initModel(rootPath);
       const asBuilt = await ok(

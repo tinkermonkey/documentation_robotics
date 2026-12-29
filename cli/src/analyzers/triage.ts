@@ -71,6 +71,11 @@ function asList(v: string | string[] | undefined): string[] | undefined {
   return v === undefined ? undefined : Array.isArray(v) ? v : [v];
 }
 
+/** Whether a since run lists a card to decide: the range changed its lines, or its code changed since it was decided (#2454). */
+export function inPile(c: Pick<UndecidedCard, "changedInRange" | "checkAgain">): boolean {
+  return !!c.changedInRange || !!c.checkAgain;
+}
+
 export function filterCards<T extends UndecidedCard>(cards: readonly T[], filter: CardFilter): T[] {
   const files = asList(filter.files)?.map(filesMatcher);
   const labels = asList(filter.label);
@@ -82,7 +87,7 @@ export function filterCards<T extends UndecidedCard>(cards: readonly T[], filter
     if (visibility && !visibilityMatches(visibility, c)) return false;
     if (kinds && !kinds.includes(c.kind)) return false;
     if (filter.nested !== undefined && !!c.nested !== filter.nested) return false;
-    if (filter.changed !== undefined && !!c.changedInRange !== filter.changed) return false;
+    if (filter.changed !== undefined && inPile(c) !== filter.changed) return false;
     if (filter.planned !== undefined && !!c.planned !== filter.planned) return false;
     return true;
   });

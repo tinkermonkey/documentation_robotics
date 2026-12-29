@@ -993,20 +993,21 @@ describe("codebase_extract", () => {
     expect(firstAgain.unchanged.modelled).toBe(1);
   });
 
-  it("leaves the extraction changeset active and returns the one active before", async () => {
+  it("leaves the active plan active, and names it (#2472)", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "add-owner-page", rootPath }));
     const h = harness();
     const result = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(result.previousActive).toEqual({ id: plan.id, name: "add-owner-page" });
-    expect(result.changeset.active).toBe(true);
+    expect(result.plan).toEqual({ id: plan.id, name: "add-owner-page" });
+    expect(result.stillActive).toEqual({ id: plan.id, name: "add-owner-page" });
+    expect(result.changeset.active).toBe(false);
     // Without since it is a bootstrap (#1171), declared in its metadata.
     expect(result.changeset.purpose).toBe("bootstrap");
     expect((await changesetOf(result.changeset.id)).purpose).toBe("bootstrap");
     clearModelCache();
     const model = await Model.load(rootPath);
-    expect(await new StagingAreaManager(rootPath, model).getActiveId()).toBe(result.changeset.id);
-    expect(result.next.join(" ")).toContain(`changeset_activate with "${plan.id}"`);
+    expect(await new StagingAreaManager(rootPath, model).getActiveId()).toBe(plan.id);
+    expect(result.next[0]).toContain(`pass changeset: "${result.changeset.id}" to model_add`);
     // The plan's own changes are not part of the as-built changeset.
     expect((await changesetOf(plan.id)).changes).toHaveLength(0);
   });
@@ -1026,7 +1027,7 @@ describe("codebase_extract", () => {
     ok(await modelAddHandler({ layer: "data-model", type: "objectschema", name: "Owner", attributes: { type: "object" }, rootPath }));
     const h = harness();
     const extraction = ok(await createCodebaseExtractHandler(h.deps)({ rootPath }));
-    expect(extraction.previousActive.name).toBe("owner-page");
+    expect(extraction.plan.name).toBe("owner-page");
 
     clearModelCache();
     const report = ok(await changesetVerifyHandler({ detail: "full", changeset: "owner-page", against: { changeset: extraction.changeset.id }, rootPath }));
@@ -1345,20 +1346,20 @@ describe("codebase_extract review fixes", () => {
     expect(again.undecided.items.filter((c: any) => c.kind === "ambiguous")).toEqual([]);
   });
 
-  it("B4: returns previousActive on later runs too, while that changeset is staged", async () => {
+  it("B4: names the plan on later runs too, while it is staged", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
     const handler = createCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    expect(first.previousActive).toEqual({ id: plan.id, name: "owner-page" });
+    expect(first.plan).toEqual({ id: plan.id, name: "owner-page" });
     const second = ok(await handler({ rootPath }));
-    expect(second.previousActive).toEqual({ id: plan.id, name: "owner-page" });
+    expect(second.plan).toEqual({ id: plan.id, name: "owner-page" });
     expect(second.next.join(" ")).toContain("changeset_verify");
     expect(second.next.join(" ")).not.toContain("changeset_commit");
   });
 
-  it("keeps the plan the first run replaced in the record when a later run happens under another plan", async () => {
+  it("keeps the plan the first run was compared with when a later run happens under another plan", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const handler = createCodebaseExtractHandler(harness().deps);
@@ -1367,9 +1368,9 @@ describe("codebase_extract review fixes", () => {
     // Another plan is opened, and extraction is re-run into the same as-built changeset.
     const other = ok(await changesetCreateHandler({ name: "unrelated-plan", rootPath }));
     const again = ok(await handler({ rootPath, changeset: asBuiltId }));
-    // The run reports what it replaced now...
-    expect(again.previousActive).toEqual({ id: other.id, name: "unrelated-plan" });
-    // ...and the record still names the plan this as-built side verifies.
+    // The run leaves the other plan active, and the record still names the plan this as-built side verifies.
+    expect(again.stillActive).toEqual({ id: other.id, name: "unrelated-plan" });
+    expect(again.plan).toEqual({ id: plan.id, name: "owner-page" });
     const record = JSON.parse(await readFile(join(rootPath, ".dr", "analyzers", "extract", `${asBuiltId}.json`), "utf-8"));
     expect(record.previousActive).toEqual({ id: plan.id, name: "owner-page" });
     // ...and the next steps verify against that plan, not the one that happened to be active.
@@ -1408,7 +1409,7 @@ describe("codebase_extract review fixes", () => {
     const lock = new FileLock(join(rootPath, ".dr", "analyzers", "extract", "run"));
     await lock.acquire();
     try {
-      const busy = fail(await createCodebaseExtractHandler(h.deps)({ rootPath }));
+      const busy = fail(await createCodebaseExtractHandler({ ...h.deps, waitMs: 50 })({ rootPath }));
       expect(busy.error).toContain("in progress");
     } finally {
       await lock.release();
@@ -1885,7 +1886,7 @@ describe("codebase_extract review of PR 1061", () => {
     expect(other.error).toContain("since: develop (its run had since: main, which starts at abc1234; develop starts at 0000000)");
   });
 
-  it("a page call with no changeset reads the active extraction run, even when another run has cards at this commit", async () => {
+  it("a page call with no changeset reads the run made last, though an earlier one is active", async () => {
     await indexed();
     const h = sinceHarness();
     const handler = createCodebaseExtractHandler(h.deps);
@@ -1954,7 +1955,7 @@ describe("codebase_extract review of PR 1061", () => {
     const lock = new FileLock(join(rootPath, ".dr", "analyzers", "extract", "run"));
     await lock.acquire();
     try {
-      const busy = fail(await handler({ reject: [{ card: mains[0].cardId, reason: "x" }], rootPath }));
+      const busy = fail(await createCodebaseExtractHandler({ ...h.deps, waitMs: 50 })({ reject: [{ card: mains[0].cardId, reason: "x" }], rootPath }));
       expect(busy.error).toContain("in progress");
     } finally {
       await lock.release();
@@ -2220,7 +2221,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.undecided.untouched).toBeUndefined();
     // One line says nothing was staged and what to call next (#2054); the other way to make the changeset is the first next step.
     expect(result.message).toContain("Nothing was staged, so no changeset was made.");
-    expect(result.next[0]).toContain(`changeset_create with name: "${name}"`);
+    expect(result.next[0]).toContain(`changeset_create and name: "${name}"`);
     expect(result.next[0]).toContain(`'owner-page' is still active`);
     // The purpose note says how the verification purpose gets onto a changeset: changeset_create takes no purpose argument (#1731).
     expect(result.purposeNote).toContain("A verification record");
@@ -2268,7 +2269,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const adopted = ok(await handler({ changeset: name, rootPath }));
     expect(h.sinceCalls).toEqual(["HEAD"]);
     expect(adopted.changeset).toMatchObject({ name, created: false, active: true });
-    expect(adopted.previousActive).toEqual({ id: plan.id, name: "owner-page" });
+    expect(adopted.plan).toEqual({ id: plan.id, name: "owner-page" });
     expect(adopted.undecided.items.map((c: any) => c.symbol)).toEqual(["OwnerService"]);
     expect(existsSync(PENDING())).toBe(false);
   });
@@ -2511,12 +2512,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const first = parse(raw);
     const shown = first.undecided.items.length;
     expect(shown).toBeLessThan(30);
-    expect(first.undecided.cut).toContain(`page: 2 and pageSize: ${shown}`);
-    expect(first.next.join(" ")).toContain(`page: 2 and pageSize: ${shown}`);
+    expect(first.undecided.cut).toContain(`view: {}, offset: ${shown} and pageSize: 30`);
+    expect(first.next.join(" ")).toContain(`view: {}, offset: ${shown} and pageSize: 30`);
     expect(first.next.join(" ")).not.toContain("Read further pages with page: 2 and on");
 
     // Following it reads the card right after the cut.
-    const rest = parse(await handler({ page: 2, pageSize: shown, rootPath }));
+    const rest = parse(await handler({ view: {}, offset: shown, pageSize: 30, rootPath }));
     expect(rest.undecided.items[0].symbol.slice(0, 4)).toBe(`fn${String(shown).padStart(2, "0")}`);
   });
 
@@ -2732,7 +2733,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
       origin: { by: "agent" },
     };
     const staged = (await storedRecord(first.changeset.id)).staged;
-    expect(staged.filter((s: any) => s.id === entry.id)).toEqual([entry]);
+    // With the hash of the code it was read from, so a later run can say whether it changed (#2454).
+    expect(staged.filter((s: any) => s.id === entry.id)).toEqual([{ ...entry, code: { codeHash: expect.any(String), bodyHash: expect.any(String) } }]);
     expect(staged).toHaveLength(6);
 
     const rejected = ok(await handler({ reject: [{ card: helpers.cardId, reason: "a utility" }], rootPath }));
@@ -2759,7 +2761,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     clearModelCache();
     ok(await handler({ changeset: run.changeset.name, rootPath }));
     expect((await storedRecord(run.changeset.id)).updated).toEqual([{ id: SCHEMA, fields: ["description"], values: { description: "A pet owner, with contact details." } }]);
-    ok(await changesetUnstageHandler({ elementId: SCHEMA, rootPath }));
+    ok(await changesetUnstageHandler({ changesetId: run.changeset.id, elementId: SCHEMA, rootPath }));
     clearModelCache();
     h.project.nodes.find((n) => n.name === "Owner")!.docstring = "An owner of pets.";
     ok(await handler({ changeset: run.changeset.name, rootPath }));
@@ -2866,7 +2868,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect((await manager.list()).map((c) => c.name)).toEqual(["owner-page"]);
   });
 
-  it("verify mode: a run that only leaves cards gives the verify wording, and to reactivate the plan", async () => {
+  it("verify mode: a run that only leaves cards gives the verify wording, and leaves the plan active", async () => {
     await indexed();
     const plan = ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
     const h = harness();
@@ -2875,12 +2877,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const name = `extract-${HEAD.slice(0, 7)}+worktree`;
     expect(result.changeset).toBeNull();
     const next = result.next.join(" ");
-    expect(next).toContain(`changeset_create with name: "${name}"`);
-    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain(`changeset_create and name: "${name}"`);
+    expect(next).toContain("never copied from the plan");
     expect(next).toContain("Ask the user about cards you can't place, in one short list");
     expect(next).toContain(`Call codebase_extract again with changeset: "${name}", since: "HEAD" for their relationships`);
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${name}"}`);
-    expect(next).toContain(`changeset_activate with "${plan.id}" to resume the plan (changeset_create deactivated it)`);
+    expect(next).toContain("'owner-page' is still active");
     expect(next).toContain("against: {base: true, extracted: true}");
     expect(next).not.toContain("nothing to land and nothing to clean up");
   });
@@ -2892,11 +2894,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     h.changes.value = { base: "abc1234def", changed: new Set([OWNER_FILE, SERVICE_FILE, HELPERS_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE, SERVICE_FILE, HELPERS_FILE) };
     const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
     const next = result.next.join(" ");
-    expect(next).toContain("never the plan's element, and never copy plan elements here");
+    expect(next).toContain("never copied from the plan");
     expect(next).toContain("Ask the user about cards you can't place, in one short list");
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {changeset: "${result.changeset.id}"}`);
     expect(next).toContain("the plan 'owner-page' lands (changeset_commit when the user asks), not this changeset");
-    expect(next).toContain("the plan would need force");
+    expect(next).toContain("the plan's adds of the same elements would be skipped, so its descriptions would not apply to them");
+    expect(next).not.toContain("force");
     expect(next).not.toContain("changeset_brief");
     // Verify mode declares a verification record of the plan, with its scope (#1171).
     expect(result.changeset.purpose).toBe("verification");
@@ -2966,11 +2969,12 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const handler = createRealCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
     expect(first.changeset).toBeNull();
-    expect(first.message).toContain('call codebase_extract with changeset: "extract-1111111" and intent: "');
+    expect(first.message).toContain('call codebase_extract with changeset: "extract-1111111" and your decisions');
     expect(first.message).toContain("A plan you already have goes in plan, with since, never in changeset");
     const read = ok(await handler({ view: {}, rootPath }));
     expect(read.pending).toContain("No changeset yet");
-    expect(read.pending).toContain('codebase_extract again with changeset: "extract-1111111" and intent');
+    expect(read.pending).toContain('codebase_extract again with changeset: "extract-1111111" and your decisions');
+    expect(read.pending).toContain("With intent:");
     // The advised path is not refused: changeset_create with the run's name makes the as-built changeset (the waiting cards give it the run's purpose),
     // and a call that names it stages into it.
     const made = ok(await changesetCreateHandler({ name: "extract-1111111", rootPath }));
@@ -3009,8 +3013,8 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
       const h = harness();
       const handler = createRealCodebaseExtractHandler(h.deps);
       h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
-      const first = ok(await handler({ since: "HEAD", rootPath }));
-      const name = first.message.match(/changeset: "([^"]+)", since: "HEAD" and intent/)![1];
+      const first = ok(await handler({ since: "HEAD", purpose: "reconcile", rootPath }));
+      const name = first.message.match(/changeset: "([^"]+)", since: "HEAD"/)![1];
       const made = await handler({ since: "HEAD", changeset: name, intent: "record the work", ...read, rootPath } as any);
       expect(made.isError, JSON.stringify(made)).toBeFalsy();
       const answer = ok(made);
@@ -3025,7 +3029,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const h = harness();
     const handler = createRealCodebaseExtractHandler(h.deps);
     h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE, HELPERS_FILE]), deleted: new Map() };
-    ok(await handler({ since: "HEAD", rootPath }));
+    ok(await handler({ since: "HEAD", purpose: "reconcile", rootPath }));
     const refused = await handler({ since: "HEAD", changeset: "work-as-built", intent: "record the work", view: {}, rootPath });
     expect(refused.isError).toBe(true);
     const body = JSON.parse(refused.content[0].text);
@@ -3038,7 +3042,7 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     const viaWaiting = ok(await handler({ since: "HEAD", changeset: waiting, intent: "record the work", view: {}, rootPath }));
     expect(viaWaiting.changeset).toMatchObject({ name: waiting });
     expect(viaWaiting.created).toContain("Made the as-built changeset");
-    const viaRun = ok(await handler({ since: "HEAD", changeset: "work-as-built", intent: "record the work", rootPath }));
+    const viaRun = ok(await handler({ since: "HEAD", changeset: "work-as-built", purpose: "reconcile", intent: "record the work", rootPath }));
     expect(viaRun.changeset).toMatchObject({ name: "work-as-built" });
   });
 
@@ -4236,14 +4240,15 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
   it("refuses a decide that names no since and no changeset while a since run's extraction is active, naming what to pass (#2067)", async () => {
     const h = await setup();
     const handler = createCodebaseExtractHandler(h.deps);
-    const run = ok(await handler({ since: "main", intent: "verify the build", rootPath }));
+    ok(await handler({ since: "main", intent: "verify the build", rootPath }));
+    const run = `extract-abc123..${HEAD.slice(0, 7)}`;
     const refused = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, rootPath });
     expect(refused.isError).toBe(true);
     const text = JSON.parse(refused.content[0].text);
-    expect(text.error).toContain("extraction of a since run");
-    expect(text.suggestions[0]).toContain(`changeset: "${run.changeset.name}"`);
+    expect(text.error).toContain("read a range (since: main");
+    expect(text.suggestions[0]).toContain(`changeset: "${run}"`);
     // Naming the changeset (or the same since) is the call it asks for.
-    const again = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, changeset: run.changeset.name, rootPath });
+    const again = await handler({ decide: [{ where: { files: HELPERS_FILE }, as: "none", reason: "helpers" }], view: {}, changeset: run, rootPath });
     expect(again.isError).toBeFalsy();
   });
 
@@ -4635,7 +4640,8 @@ describe("helpers", () => {
     const behindUpstream = { branch: "main", upstream: "origin/main", upstreamBase: "def4567890abcdef", behind: 4, files: 40, upstreamFiles: 9 };
     h.changes.value = { base: "abc1234567890abc", changed: new Set([OWNER_FILE]), deleted: new Map(), behindUpstream };
     const handler = createRealCodebaseExtractHandler(h.deps);
-    const stale = ok(await handler({ since: "main", intent: "extract my work", rootPath }));
+    const decided = { confirm: true, decide: [{ card: "Owner", as: "data-model.objectschema", reason: "the entity" }] };
+    const stale = ok(await handler({ ...decided, since: "main", rootPath }));
     expect(stale.scope.base).toBe("abc1234567890abc");
     expect(stale.sinceWarning).toContain("since: main is a local branch 4 commit(s) behind origin/main");
     expect(stale.sinceWarning).toContain("and reads 40 file(s), earlier work included");
@@ -4645,7 +4651,7 @@ describe("helpers", () => {
 
     // The corrected re-run, with no changeset named, is a run of its own: its default name is made from the new base, not refused.
     h.changes.value = { base: "def4567890abcdef", changed: new Set([OWNER_FILE]), deleted: new Map() };
-    const corrected = ok(await handler({ since: "origin/main", intent: "extract my work", rootPath }));
+    const corrected = ok(await handler({ ...decided, since: "origin/main", rootPath }));
     expect(corrected.sinceWarning).toBeUndefined();
     expect(corrected.changeset).toMatchObject({ name: "extract-def4567..1111111", created: true });
     // Another ref that gives the same base is the same range, so the same default name: not another run's since.
@@ -5019,6 +5025,9 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
   const RECONCILED = "2".repeat(40);
 
   /** A since run over one file; intent makes the changeset even though the rules stage nothing. */
+  /** A decision, so a verification run stages something: an empty one makes no changeset (#2284). */
+  const DECIDED = { confirm: true, decide: [{ card: "OwnerService", as: "application.applicationservice", name: "Owner Service", reason: "the service" }] };
+
   function sinceRun(h: Harness, extra: Record<string, unknown> = {}) {
     h.changes.value = { base: HEAD, changed: new Set([SERVICE_FILE]), deleted: new Map(), hunks: allLines(SERVICE_FILE) };
     return createCodebaseExtractHandler(h.deps)({ since: "release-base", intent: "What was built", rootPath, ...extra });
@@ -5048,7 +5057,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     await indexed();
     const h = harness();
     await reconciledAt(h, RECONCILED, { "release-base": "3".repeat(40) });
-    const result = ok(await sinceRun(h));
+    const result = ok(await sinceRun(h, DECIDED));
     expect(result.changeset.purpose).toBe("verification");
     expect(result.purposeNote).toContain("found no staged plan");
     const made = await changesetOf(result.changeset.id);
@@ -5064,7 +5073,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     clearModelCache();
     const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
     await manager.clearActive();
-    const result = ok(await sinceRun(h));
+    const result = ok(await sinceRun(h, DECIDED));
     expect(result.changeset.purpose).toBe("verification");
     expect(result.purposeNote).toContain("verifies the plan 'the-plan'");
     expect((await changesetOf(result.changeset.id)).verifies).toBe(plan.id);
@@ -5074,7 +5083,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     await indexed();
     const h = harness();
     await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-    const verification = ok(await sinceRun(h, { purpose: "verification", changeset: "as-verification" }));
+    const verification = ok(await sinceRun(h, { ...DECIDED, purpose: "verification", changeset: "as-verification" }));
     expect(verification.changeset.purpose).toBe("verification");
 
     await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
@@ -5086,7 +5095,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     await indexed();
     const h = harness();
     await reconciledAt(h, RECONCILED, { "release-base": RECONCILED });
-    const first = ok(await sinceRun(h, { purpose: "verification", changeset: "as-verification" }));
+    const first = ok(await sinceRun(h, { ...DECIDED, purpose: "verification", changeset: "as-verification" }));
     expect((await changesetOf(first.changeset.id)).scope).toMatchObject({ codeCommit: HEAD });
 
     h.head.value = NEW_HEAD;
@@ -5121,8 +5130,6 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     const extended = ok(await sinceRun(h, { since: HEAD, changeset: first.changeset.name }));
     expect(asked).toEqual([`reconcile:${HEAD}`]);
     expect(extended.extended).toMatchObject({ since: HEAD, from: HEAD.slice(0, 7), to: NEW_HEAD.slice(0, 7) });
-    // The decided card the new commits changed is listed with its decision, still decided: the agent reads it again.
-    expect(extended.extended.changedDecided).toMatchObject({ total: 1, cards: [{ cardId: card.cardId, decision: "not-an-element", reason: "not an element" }] });
     expect(extended.scope.since).toBe("release-base");
     // The run's record moved to the newest head it read, which its landing stamps.
     expect(await storedRecord(first.changeset.id)).toMatchObject({ since: "release-base", gitHead: NEW_HEAD });
@@ -5134,8 +5141,6 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     h.deps.filesChanged = () => [];
     const again = ok(await sinceRun(h, { changeset: first.changeset.name }));
     expect(again.extended).toMatchObject({ since: "release-base", from: NEW_HEAD.slice(0, 7), to: "7777777" });
-    expect(again.extended.changedDecided).toBeUndefined();
-    expect(again.extended.note).toContain("changed no decided card's file");
 
     // A since outside the range is another run, refused as before, and the refusal says how to extend.
     const outside = fail(await sinceRun(h, { since: "elsewhere", changeset: first.changeset.name }));
@@ -5151,7 +5156,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     expect(reconcile.changeset.purpose).toBe("reconcile");
     // Another since run under a new name while the reconcile is active: not a verification record of it.
     await reconciledAt(h, RECONCILED, { "release-base": RECONCILED, "other-base": "3".repeat(40) });
-    const other = ok(await sinceRun(h, { since: "other-base", changeset: "other-run" }));
+    const other = ok(await sinceRun(h, { ...DECIDED, since: "other-base", changeset: "other-run" }));
     expect(other.changeset.purpose).toBe("verification");
     expect(other.purposeNote).not.toContain(reconcile.changeset.name);
     expect((await changesetOf(other.changeset.id)).verifies).toBeUndefined();
@@ -5162,7 +5167,7 @@ describe("codebase_extract: the purpose of a since run by rule (#1370)", () => {
     await indexed();
     const h = harness();
     await reconciledAt(h, "4".repeat(40), { "release-base": "3".repeat(40) });
-    const verification = ok(await sinceRun(h, { changeset: "as-built-record" }));
+    const verification = ok(await sinceRun(h, { ...DECIDED, changeset: "as-built-record" }));
     expect(verification.changeset.purpose).toBe("verification");
 
     const again = fail(await sinceRun(h, { purpose: "reconcile", changeset: "as-built-record" }));

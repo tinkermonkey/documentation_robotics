@@ -126,15 +126,15 @@ product.feature.change-planning-workflow:
   attributes:
     priority: high
     status: delivered
-    documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). Verify means the as-built record accounts for every change in the diff, settled by reading the code: extraction is the head start (cards with evidence and suggestions the agent decides), the agent fills what it couldn't see, and the report says what was checked, added or corrected, and what couldn't be settled. The human then chooses: discard the as-built record (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197). Bootstrap and reconcile say the same (#1463)."
+    documentation: "Claude Code: /dr-plan (integrations/claude_code/commands/dr-plan.md) and the dr_change_planning skill, shipped in the DR plugin for Claude Code; dr claude install still copies them into a project. GitHub Copilot: the same skill under integrations/github_copilot, installed by dr copilot install and brought up to date by dr upgrade. The loop is Frame, Orient, Draft, Pressure-test, Review, Build, Verify, Land, over the MCP tools. Build commits only the plan's own changeset directory with the code; which changeset is active is no longer a file under changesets/, so there is no marker to keep out of the commit (#1218). Verify means the as-built record accounts for every change in the diff, settled by reading the code: extraction is the head start (cards with evidence and suggestions the agent decides), the agent fills what it couldn't see, and the report says what was checked, added or corrected, and what couldn't be settled. The human then chooses: discard the as-built record (changeset_discard), or keep it, in which case it stays staged and its directory is committed beside the plan's in the same PR. It is never landed (#1197). Bootstrap and reconcile say the same (#1463). A verify's codebase_extract leaves the plan active (#2653): the as-built changeset is activated only to add elements to it by hand, and the plan again afterwards."
   source_reference:
     provenance: manual
     locations:
       - file: integrations/claude_code/skills/dr_change_planning/SKILL.md
   metadata:
     created_at: 2026-11-09T21:54:57.494Z
-    updated_at: 2026-11-09T21:54:57.494Z
-    version: 1
+    updated_at: 2026-12-29T00:10:54.399Z
+    version: 2
 product.feature.changed-files-accounted-for:
   id: 4107512c-00a8-4c4e-b837-6fcf79ad767d
   path: product.feature.changed-files-accounted-for
@@ -494,6 +494,25 @@ product.feature.decisions-from-a-saved-run:
     provenance: manual
     locations:
       - file: cli/src/mcp/tools/codebase-extract-run.ts
+  metadata:
+    created_at: 2026-12-28T14:52:58.073Z
+    updated_at: 2026-12-28T14:52:58.073Z
+    version: 1
+product.feature.decisions-kept-with-their-changeset:
+  id: e2a25f1d-31f7-4bdc-8680-d235d0130c7d
+  path: product.feature.decisions-kept-with-their-changeset
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Decisions kept with their changeset
+  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed symbol, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
+  attributes:
+    priority: high
+    status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
   metadata:
     created_at: 2026-12-28T14:52:58.073Z
     updated_at: 2026-12-28T14:52:58.073Z

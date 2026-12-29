@@ -155,8 +155,8 @@ builds it; git and the PR are the gate.
 Commits that land on the base branch while a reconcile is being decided can still come in: call
 `codebase_extract` again with `changeset` set to the reconcile's name and its own `since`, or `since`
 set to the head it read (any commit inside its range). The run is extended to the current head, keeps its decisions, and its
-landing stamps the newest head it read. Its `extended.changedDecided` lists the decided cards the new
-commits changed: read their code again and confirm or change each decision.
+landing stamps the newest head it read. The decided cards the new
+commits changed come back first, with `checkAgain`: read their code again and confirm or change each decision.
 
 ## Related
 
