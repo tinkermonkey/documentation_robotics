@@ -20,7 +20,9 @@ to a pull request cancels the run in progress.
 - **Build & Smoke Tests**: installs the CLI, builds it, runs lint and the curated smoke suite
   (`cli/tests/ci-smoke.manifest.ts`, what `npm run test:smoke` runs locally).
 - **Validate Specification and Schemas**: JSON Schema syntax for every node and relationship
-  schema, markdown lint, and the check that `cli/src/schemas/bundled/` matches `spec/dist/`.
+  schema, markdown lint, the check that `cli/src/schemas/bundled/` matches `spec/dist/`, and the
+  checks that the generated plugin agents, the shared skill copies and the layer skills (their
+  relationship tables and copies) match their sources.
 - **Comprehensive Tests**: visualization and performance suites; runs on manual dispatch only.
 
 Beyond the smoke suite's files, the integration tests are not run here, nor are the compatibility
