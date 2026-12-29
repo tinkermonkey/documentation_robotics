@@ -1,0 +1,136 @@
+/**
+ * Whose code a call is: the elements that name the symbols at a call's two ends, the function a nested
+ * function belongs to, and the calls a function makes through a private helper that is no element
+ * (#2367, #2387). planRelationships (extraction-plan.ts) turns these into suggested links.
+ */
+
+/** Elements that say why or what for, and cite the code that answers them. */
+const INTENT_LAYERS: ReadonlySet<string> = new Set(["motivation", "business", "product"]);
+/** Elements that cite code they are about rather than implement. */
+const ABOUT_LAYERS: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
+
+/** How directly an element of a type stands for the code its source names: 0 is the function itself. */
+function standing({ layer, type }: { layer: string; type: string }): number {
+  if (INTENT_LAYERS.has(layer)) return 4;
+  if (ABOUT_LAYERS.has(layer) || (layer === "testing" && type !== "testcasesketch")) return 3;
+  if (type === "applicationfunction" || type === "testcasesketch") return 0;
+  return layer === "application" && type !== "dataobject" ? 1 : 2;
+}
+
+/**
+ * The elements naming one symbol, the implementing one first: one function can be named by a feature, a service and the function
+ * element itself, and a call to it is a call to the function. An element that only cites the code is left out when another
+ * implements it. Ties keep the order given.
+ */
+export function elementsNaming(ids: Iterable<string>, elements: ReadonlyMap<string, { layer: string; type: string }>): string[] {
+  const ranked = [...new Set(ids)]
+    .flatMap((id) => (elements.has(id) ? [{ id, rank: standing(elements.get(id)!) }] : []))
+    .sort((a, b) => a.rank - b.rank);
+  const implemented = ranked.length > 0 && ranked[0].rank < 3;
+  return ranked.filter((r) => !implemented || r.rank < 3).map((r) => r.id);
+}
+
+/** A symbol as this module reads it: extraction's symbols have all of these. */
+export interface DeclaredSymbol {
+  qualifiedName: string;
+  card: { name: string; label: string; file_path: string | null; start_line: number | null; end_line: number | null };
+  triage?: { nested?: boolean };
+}
+
+const HOLDS_CODE: ReadonlySet<string> = new Set(["Function", "Method"]);
+
+const linesOf = (s: DeclaredSymbol): [number, number] | undefined => (s.card.start_line && s.card.end_line ? [s.card.start_line, s.card.end_line] : undefined);
+
+/**
+ * For each function declared inside another, the innermost function or method around it (by the lines each covers): what a closure
+ * calls, the function it is written in calls. The analyzer names both under their file, so only the lines say it.
+ */
+export function enclosingSymbols<S extends DeclaredSymbol>(symbols: readonly S[]): Map<string, S> {
+  const byFile = new Map<string, S[]>();
+  for (const s of symbols) {
+    if (!s.card.file_path || !HOLDS_CODE.has(s.card.label)) continue;
+    (byFile.get(s.card.file_path) ?? byFile.set(s.card.file_path, []).get(s.card.file_path)!).push(s);
+  }
+  const out = new Map<string, S>();
+  for (const s of symbols) {
+    if (!s.triage?.nested || !s.card.file_path) continue;
+    const own = linesOf(s);
+    let inner: S | undefined;
+    let innerSize = Infinity;
+    for (const o of own ? (byFile.get(s.card.file_path) ?? []) : []) {
+      const around = linesOf(o);
+      if (!around || around[0] > own![0] || around[1] < own![1]) continue;
+      const size = around[1] - around[0];
+      if (size > own![1] - own![0] && size < innerSize) [inner, innerSize] = [o, size];
+    }
+    if (inner) out.set(s.qualifiedName, inner);
+  }
+  return out;
+}
+
+/** How many helpers in a row a call is followed through. */
+export const MAX_HELPER_STEPS = 3;
+/** A helper that more modelled callers than this reach is shared code, and its calls are nobody's in particular. */
+export const MAX_HELPER_CALLERS = 3;
+
+interface CallEdge {
+  type: string;
+  from: { qualifiedName: string; file: string | null };
+  to: { qualifiedName: string; file: string | null };
+}
+
+/** A call a helper makes, and the modelled caller it is made for. */
+export interface HelperCall<E, R> {
+  owner: R;
+  /** The call into the helper, from the owner's code. */
+  into: E;
+  /** The helper's own call. */
+  call: E;
+  /** The helpers it goes through, the owner's first. */
+  through: string[];
+}
+
+/**
+ * The calls modelled functions make through helpers of their own file that are no elements (#2387). `isHelper` says which symbols
+ * are; `ownerOf` gives the element a caller is, or undefined. A helper more than {@link MAX_HELPER_CALLERS} elements reach is left out.
+ */
+export function callsThroughHelpers<E extends CallEdge, R extends { id: string }>(
+  edges: readonly E[],
+  isHelper: (qualifiedName: string) => boolean,
+  callerOf: (edge: E) => string,
+  ownerOf: (edge: E) => R | undefined
+): HelperCall<E, R>[] {
+  const into = new Map<string, E[]>();
+  const outOf = new Map<string, E[]>();
+  for (const e of edges) {
+    if (e.type !== "CALLS") continue;
+    if (e.from.file === e.to.file && isHelper(e.to.qualifiedName)) (into.get(e.to.qualifiedName) ?? into.set(e.to.qualifiedName, []).get(e.to.qualifiedName)!).push(e);
+    const caller = callerOf(e);
+    if (isHelper(caller)) (outOf.get(caller) ?? outOf.set(caller, []).get(caller)!).push(e);
+  }
+  const out: HelperCall<E, R>[] = [];
+  for (const [helper, calls] of outOf) {
+    const owners = new Map<string, { owner: R; into: E; through: string[] }>();
+    const seen = new Set([helper]);
+    let step: string[][] = [[helper]];
+    for (let i = 0; i < MAX_HELPER_STEPS && step.length; i++) {
+      const next: string[][] = [];
+      for (const through of step) {
+        for (const e of into.get(through[0]) ?? []) {
+          const caller = callerOf(e);
+          if (isHelper(caller)) {
+            if (!seen.has(caller)) next.push([caller, ...through]);
+            seen.add(caller);
+            continue;
+          }
+          const owner = ownerOf(e);
+          if (owner && !owners.has(owner.id)) owners.set(owner.id, { owner, into: e, through });
+        }
+      }
+      step = next;
+    }
+    if (owners.size > MAX_HELPER_CALLERS) continue;
+    for (const o of owners.values()) for (const call of calls) if (!isHelper(call.to.qualifiedName)) out.push({ ...o, call });
+  }
+  return out;
+}

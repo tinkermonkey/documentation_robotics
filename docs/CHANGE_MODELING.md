@@ -959,7 +959,8 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    no `changeset`, the active changeset is used when it is an as-built record (an extraction already,
    with the same `since`, or an empty one that says as-built in its name or description); the answer's
    `changesetChosen` says so. `acceptLinks` takes an item, a list, or a string (`"all"`, or one
-   `source::predicate::target` key); `changeset_verify`'s `against` takes the as-built changeset's name
+   `source::predicate::target` key), and in an item `all` beside other conditions takes only what they
+   select (as in `acceptDeletes`); `changeset_verify`'s `against` takes the as-built changeset's name
    as a string.
 
    A `reject` item names one of `card`, `files` or `relationship`. A `card` may name code no run showed, as
@@ -1129,7 +1130,13 @@ matched nothing says why in its `message`, and a shape `acceptDeletes` doesn't t
 forms it takes ([#2588](https://github.com/tinkermonkey/documentation_robotics/issues/2588)). Relationships work the same way: the edge mapping's links
 (calls, usages, tests links inferred from a test file's name) are `suggested.links`, each with the
 CBM edge, call sites and resolution confidence, and `acceptLinks` stages the ones the agent accepts
-(origin `{by: agent, suggestedBy: edge:<CBM edge>}`). `changeset_verify` lists a planned link or
+(origin `{by: agent, suggestedBy: edge:<CBM edge>}`). A call belongs to the element whose source names
+the calling or called symbol (the function before a feature or service that names it too), then to the
+one around it (its class, or the function a closure is written in), then to an element sourced at its
+whole file, which `rolledUpEnds` says; never to an element whose code is in another file. A call made
+through a private helper you rejected is its modelled caller's, as `CALL_VIA_HELPER` with the helper in
+`via` ([#2367](https://github.com/tinkermonkey/documentation_robotics/issues/2367),
+[#2387](https://github.com/tinkermonkey/documentation_robotics/issues/2387)). `changeset_verify` lists a planned link or
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
 not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when

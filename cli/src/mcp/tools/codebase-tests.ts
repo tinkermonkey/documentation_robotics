@@ -46,14 +46,14 @@ const acceptLinkItem = strictItem("An acceptLinks[] item", {
   keys: z.array(z.string().min(1)).optional().describe("Specific suggestions, as sketch::tests::element."),
   target: z.string().min(1).optional().describe("Every suggestion whose element is this one."),
   files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A test file, or a folder (ending in /): every suggestion from a test in it."),
-  all: z.literal(true).optional().describe("Every suggestion this call lists. A decision to take all of them: read them first."),
+  all: z.literal(true).optional().describe("Every suggestion this call lists; beside keys, target or files it adds nothing to what they select. A decision to take all of them: read them first."),
 });
 
 const acceptClusterItem = strictItem("An acceptClusters[] item", {
   keys: z.array(z.string().min(1)).optional().describe("Specific clusters, by key (covers:<element id>, suite:<file>#<describe>, file:<file>)."),
   covers: z.literal(true).optional().describe("Every cluster whose tests exercise an element (key covers:...): the ones with a subject."),
   minMembers: z.number().int().positive().optional().describe("With covers or all: only clusters of at least this many sketches."),
-  all: z.literal(true).optional().describe("Every cluster. A decision to take all of them: read them first."),
+  all: z.literal(true).optional().describe("Every cluster; beside keys or covers it adds nothing to what they select. A decision to take all of them: read them first."),
 });
 
 const inputSchema = {
@@ -232,26 +232,28 @@ async function plan(args: CodebaseTestsArgs): Promise<Plan & { codebaseRoot: str
   };
 }
 
-function selectClusters(items: NonNullable<CodebaseTestsArgs["acceptClusters"]>, all: Plan["clusters"]): Plan["clusters"] {
+/** The clusters the items accept: `all` holds alone, never widening the item's other conditions (#2768). */
+export function selectClusters(items: NonNullable<CodebaseTestsArgs["acceptClusters"]>, all: Plan["clusters"]): Plan["clusters"] {
   const picked = new Map<string, Plan["clusters"][number]>();
   for (const item of items) {
     const conditions = [item.keys, item.covers, item.all].filter((v) => v !== undefined).length;
     if (!conditions) throw new CLIError("An acceptClusters item names no cluster", ErrorCategory.USER, ["Give keys, covers: true or all: true"]);
     for (const c of all) {
-      const hit = item.all === true || (item.covers === true && c.key.startsWith("covers:")) || (item.keys?.includes(c.key) ?? false);
-      if (hit && (item.keys && !item.all && !item.covers ? true : c.members.length >= (item.minMembers ?? 1))) picked.set(c.key, c);
+      const hit = (item.all === true && !item.covers && !item.keys) || (item.covers === true && c.key.startsWith("covers:")) || (item.keys?.includes(c.key) ?? false);
+      if (hit && (item.keys && !item.covers ? true : c.members.length >= (item.minMembers ?? 1))) picked.set(c.key, c);
     }
   }
   return [...picked.values()];
 }
 
-function selectLinks(items: NonNullable<CodebaseTestsArgs["acceptLinks"]>, all: TestLinkSuggestion[]): TestLinkSuggestion[] {
+/** The links the items accept: `all` holds alone, never widening the item's other conditions (#2768). */
+export function selectLinks(items: NonNullable<CodebaseTestsArgs["acceptLinks"]>, all: TestLinkSuggestion[]): TestLinkSuggestion[] {
   const picked = new Map<string, TestLinkSuggestion>();
   for (const item of items) {
     if (!item.keys && !item.target && !item.files && !item.all) throw new CLIError("An acceptLinks item names no link", ErrorCategory.USER, ["Give keys, target, files or all: true"]);
     const files = typeof item.files === "string" ? [item.files] : item.files;
     for (const l of all) {
-      const hit = item.all === true || (item.keys?.includes(l.key) ?? false) || (!!item.target && l.target === item.target) || (!!files && inFiles(l.evidence.testFile, files));
+      const hit = (item.all === true && !item.keys && !item.target && !files) || (item.keys?.includes(l.key) ?? false) || (!!item.target && l.target === item.target) || (!!files && inFiles(l.evidence.testFile, files));
       if (hit) picked.set(l.key, l);
     }
   }

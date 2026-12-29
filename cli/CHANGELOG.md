@@ -76,6 +76,17 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **`codebase_extract` links a call to the element whose code it is (#2367, #2387):**
+  - When several elements name one function, the function's own element takes the call. A feature matched first took it before, and the link was lost.
+  - A call made by a closure counts for the function it is written in, and one made through a private helper you rejected for the modelled function that calls the helper. The second is listed as `CALL_VIA_HELPER`, with the helper in `via`; `acceptLinks` by `edge: "CALLS"` does not take it. A helper more than three modelled functions reach is left out.
+  - A call is never given to an element whose code is in another file. An element sourced at a whole file still takes the calls to symbols nothing else names, and `rolledUpEnds` says so.
+  - A link's three call sites include the ones the range changed, so a new call is no longer lost behind older ones.
+  - `unmodelledCalls` leaves out reads and writes matched only by a variable's name, and calls matched only by a name of one or two letters. `nameMatchesLeftOut` counts them.
+
+- **`all: true` beside other conditions no longer accepts everything (#2768):** `acceptLinks: [{all: true, files: "src/a"}]` took every suggestion. The other conditions now narrow it, in `acceptLinks` and `acceptDeletes` of `codebase_extract` and `acceptLinks` and `acceptClusters` of `codebase_tests`. A delete that only its id takes must also meet the item's other conditions.
+
+- **A new symbol in a file several elements share is offered one only with a reason (#2763):** the first by name was suggested. `sameFile` now lists the only element of the type in the file, or ones whose symbol's name extends the new one's, each with `why`, and is absent otherwise.
+
 - **Moved code is offered the element it has (#2381, #2658):** of 18 moved symbols, 3 were listed, because the old file still imported or re-exported the rest. With `since`, a symbol that a file declared at the base and only names now is a candidate delete when another file of the range declares it, and `movedTo` names those files whether or not a card asks (its `cardId` is then absent). A `decide` item that gives a card `element` replaces the element's old location; one that decides the card as a type without `element` is held (`hold: "moved-symbol"`) with the element offered, and `separate: true` on the item stages a second element.
 
 - **A deleted file is no longer hidden by an element's other locations (#2317):** an element with two locations, one in a file the range deleted, was not listed, and `acceptDeletes` naming it matched nothing without a word. It is listed with `otherLocations`, and `alsoGone` when more than one location is gone (only its id accepts it). Each element the plan deletes and the run does not suggest is in `plannedDeletesNotSuggested` with why, and each `acceptDeletes` id with no suggestion says why.

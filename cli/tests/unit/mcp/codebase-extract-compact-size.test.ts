@@ -607,10 +607,10 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       for (let i = 0; i < 60; i++) project.nodes.push(fn(files[i % 3], `freshFunction${i}`));
       const h = harness(project);
       h.changes.value = { base: "abc123", changed: new Set(files), deleted: new Map() };
-      // Elements of the cards' type the model already has in those files: each card of a file carries them as sameFile.
+      // The one element of the cards' type the model already has in each file: each card of the file carries it as sameFile.
       await modelAddHandler({
         elements: files.flatMap((file, k) =>
-          [0, 1, 2, 3].map((j) => ({
+          [0].map((j) => ({
             layer: "application",
             type: "applicationfunction",
             name: `modelled ${k} ${j}`,
@@ -637,7 +637,7 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       const pageFiles = [...new Set(page.items.map((c: any) => c.file))].sort();
       expect(pageFiles.length).toBeGreaterThan(0);
       expect(Object.keys(page.sameFileElements).sort()).toEqual(pageFiles);
-      expect(page.sameFileElements[files[0]]).toHaveLength(4);
+      expect(page.sameFileElements[files[0]]).toHaveLength(1);
       expect(page.items.some((c: any) => c.sameFile)).toBe(false);
       const rule = page.items[0].suggestion.rule;
       expect(page.suggestionRules[rule].evidence).toBeDefined();
@@ -646,7 +646,7 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       // The full view keeps each card whole.
       const full = ok(await handler({ rootPath, changeset: "extract-big", view: {}, pageSize: 3, detail: "full" }));
       expect(full.undecided.sameFileElements).toBeUndefined();
-      expect(full.undecided.items[0].sameFile).toHaveLength(4);
+      expect(full.undecided.items[0].sameFile).toHaveLength(1);
       // The next page reads on, compact, with nothing listed twice.
       const second = within(await handler({ rootPath, changeset: "extract-big", view: {}, detail: "compact", page: 2 }), 15 * 1024);
       const firstIds = new Set(page.items.map((c: any) => c.cardId));

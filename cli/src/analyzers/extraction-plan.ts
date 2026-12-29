@@ -26,6 +26,7 @@ import type { CodeHashes } from "./cards/code-hash.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
+import { callsThroughHelpers, elementsNaming, enclosingSymbols, type HelperCall } from "./link-ends.js";
 import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./edge-relationships.js";
 import {
   FILE_JOINED_EDGES,
@@ -130,6 +131,8 @@ export interface SameFileElement {
   type: string;
   /** The symbols it names in that file (empty when it names the file alone). */
   symbols: string[];
+  /** Why it is offered for a symbol beside it: the only one of its type there, or a name that extends the symbol's. */
+  why: string;
 }
 
 export interface PlannedUpdate {
@@ -168,7 +171,8 @@ export interface LinkSite {
 /**
  * The evidence behind a suggested relationship. `kind` is `edge:<CBM edge>` (the edge mapping's
  * suggestion), or `edge:TEST_FILE_NAME` / `edge:TEST_CALL_VIA_REJECTED` for a tests link inferred
- * from a file name or from following a test's calls through a symbol no element stands for.
+ * from a file name or from following a test's calls through a symbol no element stands for, or
+ * `edge:CALL_VIA_HELPER` for a call a function makes through a private helper rejected as not an element.
  */
 export interface LinkEvidence {
   kind: string;
@@ -189,6 +193,8 @@ export interface LinkEvidence {
    * file (`file`), never as another symbol that happens to share the file.
    */
   rolledUpEnds?: RolledUpEnd[];
+  /** For a CALL_VIA_HELPER link: the helpers the call goes through (without the project prefix), the caller's first. */
+  via?: string[];
   /** For a tests link inferred from a name: what it was inferred from. */
   inferredFrom?: string;
 }
@@ -200,12 +206,12 @@ export interface RolledUpEnd {
   /** The element it counts as. */
   element: string;
   /**
-   * What contains the symbol: its class or module (`container`, the symbol's parent) or the file an element is sourced at as
+   * What contains the symbol: its class or module, or the function a nested one is declared in (`container`), or the file an element is sourced at as
    * a whole (`file`). A test's call into code no element stands for counts as a test of the element that owns the file
    * (`file-owner`, which may be one function or class of it): an inference the link is marked with.
    */
   as: "container" | "file" | "file-owner";
-  /** The class or module's name, or the file's path. */
+  /** The class's, module's or enclosing function's name, or the file's path. */
   in: string;
 }
 
@@ -977,12 +983,17 @@ export function indexExisting(graph: ChangesetGraph, options: { renames?: Rename
 }
 
 export function findBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement | undefined {
-  if (!file) return undefined;
+  return allBySymbol(index, file, spellings)[0];
+}
+
+/** Every element naming a symbol in a file, by the first of its spellings any names. */
+function allBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement[] {
+  if (!file) return [];
   for (const s of spellings) {
     const hit = index.matcher.bySymbol(file, s);
-    if (hit.length) return hit[0].element;
+    if (hit.length) return elementsOf(hit);
   }
-  return undefined;
+  return [];
 }
 
 /**
@@ -1800,9 +1811,21 @@ function checkAgainNote(again: CheckAgain): string {
     : `Check again: ${again.decided} was staged for this symbol${why}, and its code changed since. Read the code: give the same type if it still is that, another type or none if it isn't. The element stays staged until you do.`) + rule;
 }
 
+/** A name's words, lower-cased: `acceptedLinksNote` is accepted, links, note. */
+const wordsOf = (symbol: string): string[] => toKebabCase(symbol.slice(symbol.lastIndexOf(".") + 1)).split("-").filter(Boolean);
+
+/** Whether one name is the other with words added at its start or end (two words or more in common). */
+function extendsName(a: string, b: string): boolean {
+  const [short, long] = [wordsOf(a), wordsOf(b)].sort((x, y) => x.length - y.length);
+  if (short.length < 2) return false;
+  return short.every((w, i) => long[i] === w) || short.every((w, i) => long[long.length - short.length + i] === w);
+}
+
 /**
  * The elements of a type that name a file under other symbols (#2089, #2156): a symbol next to them may be one more
  * location of one, or a second element of its own (two in a file are legitimate). Evidence for the agent, never a match.
+ * Each says why it is offered. Where several share the file, only one whose symbol's name extends this one, or the other way
+ * round: sharing the file with all of them points to none (#2763).
  */
 export function sameFileElements(live: readonly GraphElement[], file: string | null, symbol: string, types: readonly string[], renames?: RenameMap): SameFileElement[] {
   if (!file || !types.length) return [];
@@ -1823,9 +1846,16 @@ export function sameFileElements(live: readonly GraphElement[], file: string | n
     if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
     const here = locationsOf(e).filter((l) => l.file === file);
     if (here.some((l) => l.symbol === symbol)) continue;
-    out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))] });
+    out.push({ id: e.id, type, symbols: [...new Set(here.flatMap((l) => (l.symbol ? [l.symbol] : [])))], why: "" });
   }
-  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+  if (out.length === 1) return [{ ...out[0], why: `the only ${out[0].type} in the file` }];
+  return out
+    .flatMap((e) => {
+      const alike = e.symbols.find((s) => extendsName(s, symbol));
+      return alike ? [{ ...e, why: `its ${alike} and ${symbol} share a name` }] : [];
+    })
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .slice(0, 5);
 }
 
 /** The live elements by the files they name (at their new path when the range renamed them), built once per model read. */
@@ -1850,9 +1880,9 @@ function suiteNamedBy(live: readonly GraphElement[], file: string | null, title:
 /** What to tell the agent about a symbol that sits beside elements of its type in one file. */
 export function sameFileNote(symbol: string, file: string, near: readonly SameFileElement[], short = false): string {
   if (short) {
-    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
+    return `Beside ${near[0].id}${near.length > 1 ? ` and ${near.length - 1} more` : ""} in this file (sameFile; ${near[0].why}): if it is one more location of ${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}"; if not, two elements in one file are fine.`;
   }
-  const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")})` : ""}`).join("; ");
+  const names = near.map((n) => `${n.id}${n.symbols.length ? ` (names ${n.symbols.join(", ")}; ${n.why})` : ` (${n.why})`}`).join("; ");
   return (
     `${symbol} is in ${file}, where ${names} already name${near.length === 1 ? "s" : ""} other symbols: if it is one more location of ` +
     `${near[0].id}, model_update it with sourceFile ${file} and sourceSymbol "${symbol}" instead of adding a second element; ` +
@@ -2601,6 +2631,8 @@ export interface RelationshipPlan {
    * so the agent decides what to model. Most calls first.
    */
   unmodelledCalls: UnmodelledCall[];
+  /** Uses left out of `unmodelledCalls`: only a variable's name, or a name of one or two letters, matched them. */
+  unmodelledNameMatches: number;
 }
 
 /** A callee no element names, with the elements whose code calls it. */
@@ -2646,6 +2678,9 @@ export const INFERRED_TEST_EDGE = "TEST_FILE_NAME";
  * or, when that file has no owner, to the elements the rejected symbol itself calls (#1443).
  */
 export const INFERRED_TEST_CALL_EDGE = "TEST_CALL_VIA_REJECTED";
+
+/** A call a modelled function makes through a private helper of its file that was rejected as not an element (#2387). */
+export const HELPER_CALL_EDGE = "CALL_VIA_HELPER";
 
 /** A helper called from at least this many test files, none named after it, is not any one test's subject (#1412). */
 export const SHARED_TEST_HELPER_FILES = 3;
@@ -2763,6 +2798,12 @@ export interface PlanRelationshipsOptions {
    * it reports as already present, #1468).
    */
   matchInferredPresent?: boolean;
+  /** The symbols decided not to be elements ({@link decisionKey}): what a private one calls is its modelled caller's. */
+  notElements?: ReadonlySet<string>;
+  /** The symbols a `since` range changed: their call sites are kept first among a link's {@link MAX_LINK_SITES}. */
+  seeds?: ReadonlySet<string>;
+  /** The files a `since` range renamed: an element still sourced at a file's old path is one of the new path's. */
+  renames?: RenameMap;
 }
 
 /**
@@ -2791,11 +2832,16 @@ export function planRelationships(
   // there: this run's top-level declarations, else what the model already sources in the file.
   // A file that declares none, or several, takes no such edge.
   const add = (m: Map<string, Set<string>>, file: string, id: string) => (m.get(file) ?? m.set(file, new Set()).get(file)!).add(id);
+  // An element whose code the model has in other files only is no element of this one (#2367).
+  const elsewhere = (id: string, file: string): boolean => {
+    const locations = index.byId.has(id) ? elementLocations(index.byId.get(id)!, options.renames ? { renames: options.renames } : {}) : [];
+    return locations.length > 0 && !locations.some((l) => l.file === file);
+  };
   const declaredIn = new Map<string, Set<string>>();
   for (const s of extraction.symbols) {
     const id = elementOf.get(s.qualifiedName);
     const file = s.card.file_path;
-    if (!id || !file || s.card.parent_class || s.card.label === "Method" || parseRouteName(s.card.name)) continue;
+    if (!id || !file || elsewhere(id, file) || s.card.parent_class || s.card.label === "Method" || parseRouteName(s.card.name)) continue;
     add(declaredIn, file, id);
   }
   const sourcedIn = new Map<string, Set<string>>();
@@ -2869,18 +2915,33 @@ export function planRelationships(
     refs.add(e.to.qualifiedName);
   }
 
-  // The element a symbol is: this run's add or match, else (out of scope) an element naming it.
-  const direct = (qualifiedName: string, name: string, file: string | null): string | undefined => {
+  const symbolAt = new Map(extraction.symbols.map((s) => [s.qualifiedName, s] as const));
+  const declarations = new Map<string, number>();
+  const placeOf = (s: ExtractedSymbol) => `${s.card.file_path}#${sourceSymbolOf(s)}`;
+  for (const s of extraction.symbols) declarations.set(placeOf(s), (declarations.get(placeOf(s)) ?? 0) + 1);
+  // The elements a symbol is, the implementing one first: this run's add or match and every other element whose source names it
+  // (a feature, a service and a function can all name one function, #2387). Two symbols of one name in a file can't be told
+  // apart by an element's location: there only the run's own match counts.
+  const direct = (qualifiedName: string, name: string, file: string | null): string[] => {
     const own = elementOf.get(qualifiedName);
-    if (own) return own;
-    if (inScope.has(qualifiedName)) return undefined; // a symbol in scope with no element
+    const s = symbolAt.get(qualifiedName);
+    if (s && (own || !parseRouteName(name))) {
+      const sole = s.card.file_path && declarations.get(placeOf(s)) === 1;
+      const naming = sole ? elementsOf(index.matcher.bySymbol(s.card.file_path!, sourceSymbolOf(s))).map((e) => e.id) : [];
+      return elementsNaming([...(own ? [own] : []), ...naming], elements);
+    }
+    if (own) return [own];
+    if (inScope.has(qualifiedName)) return []; // a route in scope with no element
     const route = parseRouteName(name) ?? parseRouteName(qualifiedName);
     if (route) {
       const key = `${route.method} ${normPath(route.path)}`;
-      return (index.matcher.byRouteAnyFile(key)[0] ?? index.matcher.byAttributes(key)[0])?.element.id;
+      const id = (index.matcher.byRouteAnyFile(key)[0] ?? index.matcher.byAttributes(key)[0])?.element.id;
+      return id ? [id] : [];
     }
-    return findBySymbol(index, file, symbolSpellings(qualifiedName, name, project))?.id;
+    return elementsNaming(allBySymbol(index, file, symbolSpellings(qualifiedName, name, project)).map((e) => e.id), elements);
   };
+  // What a closure calls, the function it is written in calls.
+  const enclosing = enclosingSymbols(extraction.symbols);
   // The symbols a test sketch stands for: a sketch is one case (#1642), so the calls of another case in
   // its file, a case no element stands for, are not its own and it is no owner of them.
   const symbolsOf = new Map<string, Set<string>>();
@@ -2896,36 +2957,45 @@ export function planRelationships(
     return ![...symbols].some((s) => spellings.has(s));
   };
   // An edge end: its own element; for a file-joined edge, the one element its file declares; else,
-  // for a symbol with no element of its own, the class or module it is in; else the element sourced
-  // at its whole file. A symbol nothing contains has no element here (an unmodelled call, when it is called).
-  const resolve = (end: EdgeEnd, fileJoined: boolean, testCaller = false): { id: string; rolledUp?: string; viaFile?: "module" | "owner" } | undefined => {
+  // for a symbol with no element of its own, the function (a closure that calls), class or module it is in; else the
+  // element sourced at its whole file. A symbol nothing contains has no element here (an unmodelled call, when it is called).
+  // Several elements naming the symbol are all given, the implementing one first.
+  type Resolved = { id: string; rolledUp?: string; viaFile?: "module" | "owner" };
+  const resolve = (end: EdgeEnd, fileJoined: boolean, as: "caller" | "callee" | "tested" = "callee"): Resolved[] => {
     const own = direct(end.qualifiedName, end.name, end.file);
-    if (own) return { id: own };
+    if (own.length) return own.map((id) => ({ id }));
     if (fileJoined) {
       const id = soleElementOf(end.file);
-      return id ? { id } : undefined;
+      return id ? [{ id }] : [];
     }
-    if (parseRouteName(end.name)) return undefined;
+    if (parseRouteName(end.name)) return [];
+    if (as === "caller") {
+      for (let around = enclosing.get(end.qualifiedName); around; around = enclosing.get(around.qualifiedName)) {
+        const ids = direct(around.qualifiedName, around.card.name, around.card.file_path);
+        if (ids.length) return ids.map((id) => ({ id, rolledUp: around!.qualifiedName }));
+      }
+    }
     const cut = end.qualifiedName.lastIndexOf(".");
     const parent = cut > 0 ? end.qualifiedName.slice(0, cut) : "";
-    if (parent && parent !== project) {
-      const id = direct(parent, parent.slice(parent.lastIndexOf(".") + 1), end.file);
-      if (id) return { id, rolledUp: parent };
+    // A file's qualified name can be another file's symbol's: what contains a symbol is in the symbol's file (#2367).
+    const parentFile = symbolAt.get(parent)?.card.file_path;
+    if (parent && parent !== project && (!parentFile || !end.file || parentFile === end.file)) {
+      const ids = direct(parent, parent.slice(parent.lastIndexOf(".") + 1), end.file);
+      if (ids.length) return ids.map((id) => ({ id, rolledUp: parent }));
     }
     // Else the element that stands for its whole file. Another symbol's element that shares the file
     // is not it: a call to a helper no element names is not a call to the function next to it (#2019).
     const module = moduleOwner(end.file);
-    if (module) return standsForOther(module, end) ? undefined : { id: module, viaFile: "module" };
+    if (module) return standsForOther(module, end) ? [] : [{ id: module, viaFile: "module" }];
     // A test's call into code no element stands for counts as a test of the element that owns the file
     // (#1162): a deliberate inference, marked as inferred on the link, that only a test's call makes.
-    const owner = testCaller ? fileOwner(end.file) : undefined;
-    if (owner && standsForOther(owner, end)) return undefined;
-    return owner ? { id: owner, viaFile: "owner" } : undefined;
+    const owner = as === "tested" ? fileOwner(end.file) : undefined;
+    return owner && !standsForOther(owner, end) ? [{ id: owner, viaFile: "owner" }] : [];
   };
   /** Layers whose elements cite code they are about rather than implement: a test of that code tests its implementation. */
   const CROSS_CUTTING: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
 
-  type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; rolledEnds?: RolledUpEnd[]; inferredFrom?: string; site?: LinkSite };
+  type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; rolledEnds?: RolledUpEnd[]; inferredFrom?: string; site?: LinkSite; helper?: HelperCall<ExtractedEdge, Resolved> };
   const found: Found[] = [];
   const weakPairs = new Map<string, Found>();
   // What a symbol calls, for the test calls that reach a symbol no element stands for (#1443).
@@ -2951,7 +3021,6 @@ export function planRelationships(
     if (label) return CLASS_LABELS.has(label) ? parent : undefined;
     return /^[A-Z]/.test(parent.slice(parent.lastIndexOf(".") + 1)) ? parent : undefined;
   };
-  type Resolved = NonNullable<ReturnType<typeof resolve>>;
   // What a rolled-up end counts as, for the link's evidence.
   const rolledEndOf = (end: EdgeEnd, r: Resolved, file: string | null): RolledUpEnd | undefined => {
     if (r.rolledUp) return { symbol: shortQualifiedName(end.qualifiedName, project), element: r.id, as: "container", in: shortQualifiedName(r.rolledUp, project) };
@@ -2959,23 +3028,24 @@ export function planRelationships(
     return undefined;
   };
   // Calls to code no element names and none contains: listed, never linked.
+  let unmodelledNameMatches = 0;
   const unmodelled = new Map<string, { file: string; calls: number; nameOnlyCalls: number; callers: Set<string> }>();
-  const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean) => {
+  const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean, helper?: HelperCall<ExtractedEdge, Resolved>): boolean => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
-    if (languageFamily(edge.from.file) && languageFamily(edge.to.file) && languageFamily(edge.from.file) !== languageFamily(edge.to.file) && CALL_LIKE_EDGES.has(edge.type)) return;
+    if (languageFamily(edge.from.file) && languageFamily(edge.to.file) && languageFamily(edge.from.file) !== languageFamily(edge.to.file) && CALL_LIKE_EDGES.has(edge.type)) return true;
     const isWeak = weak(edge);
     // A member rolled up to its class says nothing about that class's own members.
-    if (ra.rolledUp && edge.to.qualifiedName.startsWith(ra.rolledUp + ".")) return;
-    if (rb.rolledUp && edge.from.qualifiedName.startsWith(rb.rolledUp + ".")) return;
+    if (ra.rolledUp && edge.to.qualifiedName.startsWith(ra.rolledUp + ".")) return true;
+    if (rb.rolledUp && edge.from.qualifiedName.startsWith(rb.rolledUp + ".")) return true;
     // Two symbols of one file that both count as its owner say nothing about the owner.
-    if (ra.viaFile && rb.viaFile && edge.from.file === edge.to.file) return;
+    if (ra.viaFile && rb.viaFile && edge.from.file === edge.to.file) return true;
     const a = ra.id;
     let b = rb.id;
-    if (a === b) return;
+    if (a === b) return true;
     const ea = elements.get(a);
     let eb = elements.get(b);
-    if (!ea || !eb) return;
+    if (!ea || !eb) return false;
     // A test's call into code that a cross-cutting element (security, technology, APM) cites is a
     // test of the element that implements that code, when the file has one (#1181).
     if (ea.layer === "testing" && CROSS_CUTTING.has(eb.layer)) {
@@ -3004,19 +3074,24 @@ export function planRelationships(
       (ea.layer === "testing" || nameResolved(edge)) &&
       !(edge.from.file && (refersToClass(referencedIn.get(edge.from.file), memberClass) || (edge.to.file && importsFiles.get(edge.from.file)?.has(edge.to.file))));
     const rel = relationshipFor(m, `${ea.layer}.${ea.type}`, `${eb.layer}.${eb.type}`, hasTriple, edge.evidence?.strategy ? { strategy: edge.evidence.strategy } : undefined);
-    if (!rel) return;
+    if (!rel) return false;
     const [sourceId, destinationId] = rel.inverted ? [b, a] : [a, b];
     // A test that reached its subject only through code no element stands for: marked as inferred.
-    const label = inferred || (ea.layer === "testing" && rb.viaFile && rel.predicate === "tests") ? INFERRED_TEST_CALL_EDGE : edge.type;
+    const label = inferred || (ea.layer === "testing" && rb.viaFile && rel.predicate === "tests") ? INFERRED_TEST_CALL_EDGE : helper ? HELPER_CALL_EDGE : edge.type;
     if (isWeak || unreferencedMember) {
       const key = `${sourceId}|${rel.id}|${destinationId}`;
       if (!weakPairs.has(key)) {
         weakPairs.set(key, { sourceId, destinationId, relationship: rel, edge: edge.type, reason: isWeak ? "name-matched" : "member-of-unreferenced-class" });
       }
-      return;
+      return true;
     }
-    const rolledEnds = [rolledEndOf(edge.from, ra, edge.from.file), rolledEndOf(edge.to, rb, edge.to.file)].filter((x): x is RolledUpEnd => !!x);
-    found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {}) });
+    const rolledEnds = [rolledEndOf((helper?.into ?? edge).from, ra, edge.from.file), rolledEndOf(edge.to, rb, edge.to.file)].filter((x): x is RolledUpEnd => !!x);
+    found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {}), ...(helper ? { helper } : {}) });
+    return true;
+  };
+  // The first pair of the two ends' elements the catalog links, the implementing elements first: one call is one link.
+  const considerFirst = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], as: Resolved[], bs: Resolved[], inferred: boolean, helper?: HelperCall<ExtractedEdge, Resolved>) => {
+    for (const ra of as) for (const rb of bs) if (consider(edge, m, ra, rb, inferred, helper)) return;
   };
   const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean) => {
     const caller = elements.get(ra.id);
@@ -3029,36 +3104,63 @@ export function planRelationships(
     if (file === edge.from.file || caller.layer === "testing" || weak(edge)) return;
     if (languageFamily(edge.from.file) && languageFamily(file) && languageFamily(edge.from.file) !== languageFamily(file)) return;
     if (layerSet && !layerSet.has(caller.layer)) return;
+    // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
+    const nameOnly = nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "");
+    // A read or write so matched is a variable that shares the name, and one or two letters match anything: no call (#2387).
+    if (nameOnly && (edge.type !== "CALLS" || edge.to.name.length <= 2)) {
+      unmodelledNameMatches++;
+      return;
+    }
     const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
     seen.calls++;
-    // Matched by the callee's name alone, from a file the imports don't tie to the callee's: it may be a namesake (#2430).
-    if (nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "")) seen.nameOnlyCalls++;
+    if (nameOnly) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
     const m = mappings.get(edge.type);
     if (!m) continue;
     const fileJoined = FILE_JOINED_EDGES.has(edge.type);
-    const ra = resolve(edge.from, fileJoined);
-    if (!ra) continue;
-    const rb = resolve(edge.to, fileJoined, elements.get(ra.id)?.layer === "testing");
-    if (rb) {
-      consider(edge, m, ra, rb, false);
+    const as = resolve(edge.from, fileJoined, "caller");
+    if (!as.length) continue;
+    const testing = elements.get(as[0].id)?.layer === "testing";
+    const bs = resolve(edge.to, fileJoined, testing ? "tested" : "callee");
+    if (bs.length) {
+      considerFirst(edge, m, as, bs, false);
       continue;
     }
-    noteUnmodelled(edge, ra, fileJoined);
+    noteUnmodelled(edge, as[0], fileJoined);
     // A test whose call reaches a symbol no element stands for, in a file with no owner: follow
     // the symbol's own calls to the elements they reach (one hop), when they are few (#1443).
-    const from = elements.get(ra.id);
-    if (from?.layer !== "testing" || fileJoined || weak(edge)) continue;
-    const reached = new Map<string, { edge: ExtractedEdge; rb: Resolved }>();
+    if (!testing || fileJoined || weak(edge)) continue;
+    const reached = new Map<string, Resolved[]>();
     for (const onward of callsFrom.get(edge.to.qualifiedName) ?? []) {
-      const next = resolve(onward.to, FILE_JOINED_EDGES.has(onward.type), true);
-      if (next && next.id !== ra.id && !weak(onward) && elements.get(next.id)?.layer !== "testing") reached.set(next.id, { edge: onward, rb: next });
+      const next = resolve(onward.to, FILE_JOINED_EDGES.has(onward.type), "tested");
+      if (next.length && next[0].id !== as[0].id && !weak(onward) && elements.get(next[0].id)?.layer !== "testing") reached.set(next[0].id, next);
     }
     if (reached.size > MAX_FOLLOWED_SUBJECTS) {
       for (const id of reached.keys()) candidate(edge.from.file, id);
-    } else for (const { rb: next } of reached.values()) consider(edge, m, ra, next, true);
+    } else for (const next of reached.values()) considerFirst(edge, m, as, next, true);
+  }
+  // What a private helper rejected as not an element calls, its modelled caller calls (#2387): after the calls themselves, and
+  // only for a pair none of them links.
+  const rejectedHelper = (qualifiedName: string): boolean => {
+    const s = symbolAt.get(qualifiedName);
+    if (!s || !["Function", "Method"].includes(s.card.label) || !["local", "private"].includes(s.triage?.visibility ?? "")) return false;
+    const rejected = options.notElements?.has(decisionKey(s.card.file_path, sourceSymbolOf(s))) || (isAgentDecision(s.tier0) && s.tier0?.kind === "reject");
+    return !!rejected && !resolve({ qualifiedName, name: s.card.name, file: s.card.file_path }, false).length;
+  };
+  const callerOf = (edge: ExtractedEdge) => {
+    let qualifiedName = edge.from.qualifiedName;
+    while (!elementOf.has(qualifiedName) && enclosing.has(qualifiedName)) qualifiedName = enclosing.get(qualifiedName)!.qualifiedName;
+    return qualifiedName;
+  };
+  const ownerOf = (edge: ExtractedEdge) => resolve(edge.from, false, "caller").find((r) => !r.viaFile && elements.get(r.id)?.layer !== "testing");
+  const linked = new Set(found.map((r) => `${r.sourceId}|${r.destinationId}`));
+  const strongCalls = extraction.edges.filter((e) => e.type === "CALLS" && mappings.has(e.type) && !weak(e));
+  for (const through of callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf)) {
+    const bs = resolve(through.call.to, false);
+    if (bs.some((b) => linked.has(`${through.owner.id}|${b.id}`) || linked.has(`${b.id}|${through.owner.id}`))) continue;
+    considerFirst(through.call, mappings.get(through.call.type)!, [through.owner], bs, false, through);
   }
 
   // A helper many test files call and none is named after is not their subject (#1412).
@@ -3183,6 +3285,22 @@ export function planRelationships(
     })
     .sort((x, y) => y.cases - x.cases || x.file.localeCompare(y.file));
 
+  // The sites kept are the range's own first, so a call the range changed is not lost behind older ones (#2387).
+  const inRange = (site: LinkSite) => !!options.seeds && (options.seeds.has(site.from) || options.seeds.has(site.to));
+  const keepSite = (sites: LinkSite[], site: LinkSite) => {
+    if (sites.length < MAX_LINK_SITES) sites.push(site);
+    else if (inRange(site)) {
+      const older = sites.findIndex((x) => !inRange(x));
+      if (older >= 0) sites.splice(older, 1, site);
+    }
+  };
+  const siteOf = (e: ExtractedEdge): LinkSite => ({
+    from: e.from.qualifiedName,
+    fromFile: e.from.file,
+    to: e.to.qualifiedName,
+    toFile: e.to.file,
+    ...(e.evidence?.callee ? { callee: e.evidence.callee } : {}),
+  });
   // Every edge of a pair, before the pair is one suggestion: what the agent weighs it by.
   const evidenceOf = new Map<string, LinkEvidence>();
   for (const r of found) {
@@ -3196,22 +3314,21 @@ export function planRelationships(
       if (ends.length < MAX_LINK_SITES && !ends.some((x) => x.symbol === end.symbol && x.element === end.element)) ends.push(end);
     }
     if (r.inferredFrom && !ev.inferredFrom) ev.inferredFrom = r.inferredFrom;
-    if (r.site && ev.sites.length < MAX_LINK_SITES) ev.sites.push(r.site);
+    if (r.site) keepSite(ev.sites, r.site);
     if (r.site?.fromFile) (ev.sourceFiles ??= []).includes(r.site.fromFile) || ev.sourceFiles.push(r.site.fromFile);
     const via = r.via;
     if (!via) continue;
     const srcFile = r.relationship.inverted ? via.to.file : via.from.file;
     if (srcFile && !(ev.sourceFiles ??= []).includes(srcFile)) ev.sourceFiles.push(srcFile);
-    if (ev.sites.length < MAX_LINK_SITES) {
-      ev.sites.push({
-        from: via.from.qualifiedName,
-        fromFile: via.from.file,
-        to: via.to.qualifiedName,
-        toFile: via.to.file,
-        ...(via.evidence?.callee ? { callee: via.evidence.callee } : {}),
-      });
+    // A call through a helper rests on both calls, and is no surer than the less sure of them.
+    if (r.helper) {
+      ev.via ??= r.helper.through.map((q) => shortQualifiedName(q, project));
+      keepSite(ev.sites, siteOf(r.helper.into));
     }
-    const c = via.evidence?.confidence;
+    keepSite(ev.sites, siteOf(via));
+    const into = r.helper?.into.evidence?.confidence;
+    const own = via.evidence?.confidence;
+    const c = own !== undefined && into !== undefined ? Math.min(own, into) : own;
     if (c !== undefined && (ev.confidence === undefined || c > ev.confidence)) {
       ev.confidence = c;
       if (via.evidence?.strategy) ev.strategy = via.evidence.strategy;
@@ -3278,7 +3395,7 @@ export function planRelationships(
     }))
     // Callees only a name matches come last: the graph can't tell that they are called at all.
     .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledNameMatches, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 
 // ---------------------------------------------------------------------------

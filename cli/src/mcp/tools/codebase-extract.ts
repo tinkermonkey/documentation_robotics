@@ -145,6 +145,7 @@ import {
   planElements,
   linkTouchesRange,
   planRelationships,
+  renamesOf,
   sortUndecided,
   sourceSymbolOf,
   asSentence,
@@ -462,13 +463,13 @@ type RunListName = (typeof RUN_LISTS)[number];
 
 /**
  * Which suggested links the agent accepts, as its own decision. Every condition given must hold; an
- * item with none is refused (`all: true` says "every suggestion", on purpose).
+ * item with none is refused (`all: true` alone says "every suggestion", on purpose; beside other conditions they narrow it).
  */
 const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
   edge: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
     .optional()
-    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name) or TEST_CALL_VIA_REJECTED."),
+    .describe("The evidence the suggestion rests on: the CBM edge (CALLS, USAGE, ...), TEST_FILE_NAME (a tests link inferred from a test file's name), TEST_CALL_VIA_REJECTED (a test's call followed through code no element stands for) or CALL_VIA_HELPER (a call made through a private helper rejected as not an element)."),
   predicate: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("The suggested relationship's predicate (tests, depends-on, ...)."),
   files: z
     .union([z.string().min(1), z.array(z.string().min(1)).min(1)])
@@ -478,7 +479,7 @@ const acceptLinkItemSchema = strictItem("An acceptLinks[] item", {
   target: z.string().min(1).optional().describe("A suggestion's target element id."),
   minConfidence: z.number().min(0).max(1).optional().describe("Only suggestions whose best call has at least this resolution confidence (a suggestion with no recorded confidence is not matched, and the answer says when that is why an item matched nothing)."),
   keys: z.array(z.string().min(1)).optional().describe("Specific suggestions, as source::predicate::target."),
-  all: z.literal(true).optional().describe("Every suggestion this run lists. A decision to take all of them: read them first."),
+  all: z.literal(true).optional().describe("Every suggestion this run lists; beside other conditions, they narrow it to the ones they select. A decision to take all of them: read them first."),
   reason: z
     .string()
     .min(1)
@@ -508,7 +509,7 @@ const acceptDeleteItemSchema = strictItem("An acceptDeletes[] item", {
     .describe("The suggestion's evidence: file-deleted, symbol-missing, file-renamed, file-missing, reference-never-matched, decision-superseded."),
   files: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]).optional().describe("A file, a folder or a glob: suggested deletes whose element's code was there."),
   ids: z.array(z.string().min(1)).optional().describe("Specific elements, by id."),
-  all: z.literal(true).optional().describe("Every suggested delete this run lists. A decision to take all of them: read them first."),
+  all: z.literal(true).optional().describe("Every suggested delete this run lists; beside other conditions, they narrow it to the ones they select. A decision to take all of them: read them first."),
 });
 
 /**
@@ -1094,7 +1095,7 @@ export function acceptDeletesReport(
     // A suggested delete held out because its file changed since the index was taken (#2603): said so, never "nothing to accept".
     const item = items[i];
     const itemFiles = new Set(item.files === undefined ? [] : Array.isArray(item.files) ? item.files : [item.files]);
-    const heldForStale = (run.staleHeld ?? []).filter((d) => item.all || item.ids?.includes(d.id) || itemFiles.has(d.file));
+    const heldForStale = (run.staleHeld ?? []).filter((d) => ((item.all && !item.evidence) || item.ids || item.files) && (!item.ids || item.ids.includes(d.id)) && (!item.files || itemFiles.has(d.file)));
     if (heldForStale.length) {
       return (
         `${heldForStale.length} delete(s) this item names are held, not checked: their files changed since the index was taken, so the index can't say whether the code is gone ` +
@@ -5826,7 +5827,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const elements = new Map<string, { layer: string; type: string }>();
         for (const e of before.elements.values()) if (e.status !== "deleted") elements.set(e.id, { layer: e.layer, type: e.type });
         for (const a of adds) elements.set(a.id, { layer: a.layer, type: a.type });
-        const plannedAll = planRelationships(extraction, before, plan.elementOf, elements, hasTriple, layers, { includePresent: true });
+        const plannedAll = planRelationships(extraction, before, plan.elementOf, elements, hasTriple, layers, {
+          includePresent: true,
+          notElements: new Set(Object.keys(decisions.notElements)),
+          ...(changes?.seeds ? { seeds: changes.seeds } : {}),
+          ...(changes ? { renames: renamesOf(changes) } : {}),
+        });
         // A since run suggests the links the range's own code makes: a link between untouched symbols that
         // only share a changed file is left out and counted (#1640, #1674).
         const rangeSeeds = changes && !changes.hunksError ? { seeds: changes.seeds, changed: changes.changed } : null;
@@ -7443,7 +7449,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                             ...capped(suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)), bulk, "suggestedLinks"),
                             note:
                               "Relationships the edge mapping suggests from CBM edges (a call, a usage, a test file's name): none is staged, because a call is not a rule for how the code is modelled. " +
-                              "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, or the element sourced at its whole file). You decide: read a sample against the code, " +
+                              "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, its enclosing function's, or the element sourced at its whole file; CALL_VIA_HELPER is a call the source makes through a private helper you rejected, which via names). You decide: read a sample against the code, " +
                               "then acceptLinks in bulk (edge, predicate, files, source, target, minConfidence, keys, all) as your own decision, and reject the wrong ones. " +
                               "A link with a conflict would be a second parent (or a second link out of its source) the catalog allows no second of: acceptLinks does not stage it, and the conflict names the link that holds the slot, for you to decide. " +
                               "weakCalls (unchanged) are lower-confidence links the index matched by name: listed to check, not acceptable here; wire a real one with relationship_add.",
@@ -7517,13 +7523,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   }
                 : {}),
               // Calls to code no element names: no link is suggested for them, the agent decides what to model.
-              ...(planned.unmodelledCalls.length
+              ...(planned.unmodelledCalls.length || planned.unmodelledNameMatches
                 ? {
                     unmodelledCalls: {
+                      ...(planned.unmodelledNameMatches ? { nameMatchesLeftOut: planned.unmodelledNameMatches } : {}),
                       ...capped(planned.unmodelledCalls, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
-                        "a function or class that only shares the callee's file is not what the call reaches. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
+                        "a function or class that only shares the callee's file is not what the call reaches. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
                     },
                   }
                 : {}),

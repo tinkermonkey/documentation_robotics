@@ -72,13 +72,13 @@ interface LinkFacts {
 }
 
 /**
- * Every condition of an item must hold; an item with none matches nothing (`all: true` is the explicit "every one").
+ * Every condition of an item must hold; an item with none matches nothing. `all: true` alone is the explicit "every one"; beside
+ * other conditions they narrow it, so an item never takes more than its conditions select (#2768).
  * With `ignoreConfidence` the minConfidence condition holds for every link (an item with only that condition matches every link): it is how an item is asked whether the other conditions
  * hold for a link that has no recorded confidence (#1977).
  */
 function factsMatch(item: AcceptLinkItem, facts: LinkFacts, ignoreConfidence = false): boolean {
-  if (item.all) return true;
-  let conditions = 0;
+  let conditions = item.all ? 1 : 0;
   const check = (given: boolean, holds: () => boolean): boolean => {
     if (!given) return true;
     conditions++;
@@ -201,17 +201,16 @@ export function idOnlyReason(d: CandidateDelete): "plannedUpdate" | "movedTo" | 
   return undefined;
 }
 
-/** Whether the item's conditions (all, evidence, files, ids) hold for the candidate, before the id-only rule. */
+/** Whether the item's conditions (evidence, files, ids; all alone is every candidate) hold for the candidate, before the id-only rule. */
 function conditionsHold(item: AcceptDeleteItem, d: CandidateDelete): boolean {
-  if (item.all) return true;
   const evidence = list(item.evidence);
   const files = list(item.files);
-  const given = !!evidence || !!files || !!item.ids;
+  const given = !!item.all || !!evidence || !!files || !!item.ids;
   return given && (!evidence || evidence.includes(d.evidence)) && (!files || [d, ...(d.alsoGone ?? [])].some((gone) => fileMatches(gone.file, files))) && (!item.ids || item.ids.includes(d.id));
 }
 
 function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
-  if (idOnlyReason(d)) return !!item.ids?.includes(d.id);
+  if (idOnlyReason(d)) return !!item.ids && conditionsHold(item, d);
   return conditionsHold(item, d);
 }
 
