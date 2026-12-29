@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798499833195-6tolsohbm",
   "changesetName": "decisions-work-from-a-saved-run-as-built-2653",
-  "gitHead": "433c1800219e83e92afd85ad5fa8ca767cb1e419",
+  "gitHead": "60b6464b9d800f9ed25f1fc1c15b85962e199277",
   "since": "origin/main",
-  "base": "c8bf5dfbc3eec463ffd95d33ccbd10c7029fa2d3",
+  "base": "7fd996ecd07b2603426c62f701e4c37e8cbd1b55",
   "layers": null,
-  "writtenAt": "2026-12-28T23:35:32.975Z",
+  "writtenAt": "2026-12-28T23:54:11.798Z",
   "staged": [
     {
       "id": "application.applicationfunction.code-hashes",
@@ -790,6 +790,42 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-decision-on-a-check-again-card-takes-a-name-that-gives-the-same-id",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "a new decision on a check-again card > takes a name that gives the same id",
+      "name": "a new decision on a check-again card > takes a name that gives the same id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-makes-nothing-as-another-element-names-the-symbol-leaves-4aced9b8",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "a new decision on a check-again card > that makes nothing, as another element names the symbol, leaves the element",
+      "name": "a new decision on a check-again card > that makes nothing, as another element names the symbol, leaves the element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "a new decision on a check-again card > that renames an element of two symbols keeps the other one's card",
+      "name": "a new decision on a check-again card > that renames an element of two symbols keeps the other one's card",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "a new decision on a check-again card > that renames an element of two symbols takes the other's decision too",
+      "name": "a new decision on a check-again card > that renames an element of two symbols takes the other's decision too",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -823,13 +859,18 @@
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-names-the-links-that-went-with-the-element-it-replaces::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-takes-the-attributes-it-sends-or-says-why-it-3ed30163::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-under-another-name-renames-the-element-links-e097e797::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-takes-a-name-that-gives-the-same-id::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-cant-be-staged-leaves-the-element-and-says-what-it-lacks::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-makes-nothing-as-another-element-names-the-symbol-leaves-4aced9b8::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-staged-item-whose-symbol-is-gone-is-dropped::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.carry-decisions-names-a-copy-as-a-look-alike-while-the-originals-name-is-still-in-the-file-and-00451e3c::tests::application.applicationfunction.code-hashes",
+    "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2::tests::application.applicationfunction.collect-extraction",
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::product.feature.changed-files-accounted-for",
