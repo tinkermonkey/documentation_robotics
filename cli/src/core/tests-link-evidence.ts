@@ -6,6 +6,7 @@
  * read, never a verdict: a call is not yet a check.
  */
 
+import { CALL_PATH_LIMITS } from "../analyzers/call-path.js";
 import type { CallPathFinder } from "./changeset-verify.js";
 import type { CodeRef, LinkReader, TestCaseReading, TestStep } from "./link-evidence.js";
 
@@ -34,6 +35,8 @@ export interface TestsLink {
 }
 
 const HOOK = /#(before|after)(Each|All)?$/;
+/** How far the graph was read, said with every "no path": a longer way, or one through a name, is not seen. */
+const SEARCHED = `looked for ${CALL_PATH_LIMITS.hops} calls and ${CALL_PATH_LIMITS.nodes} symbols deep`;
 const PATTERN_ONLY = " (the title only matches as a pattern: check which case is meant)";
 
 type Found = Extract<TestCaseReading, { found: true }>;
@@ -101,14 +104,14 @@ export async function readTestsLinks(
     } else if (!asked && pairs.size > 0) {
       out[i] = { reading: "not-followed", says: `Nothing in the test case refers to ${target.symbol}, and the code graph was not asked for a path of calls: read the test` };
     } else if (!reading) {
-      out[i] = { reading: "not-followed", says: `${test.file} is read by the code graph only, which shows no path of calls to ${target.symbol}: read the test` };
+      out[i] = { reading: "not-followed", says: `${test.file} is read by the code graph only, which shows no path of calls to ${target.symbol} (${SEARCHED}): read the test` };
     } else if (placed && !placed.has(label(target))) {
       out[i] = { reading: "not-followed", says: `The code graph has no ${target.symbol} in ${target.file}, so no path to it could be looked for (codebase_index brings the graph up to date)` };
     } else {
       out[i] = {
         reading: "no-path",
         says: reading.calls.length
-          ? `Nothing in the test case refers to ${target.symbol}, and the code graph shows no path of calls to it from what the case calls${unsure}: read the test for how it gets there`
+          ? `Nothing in the test case refers to ${target.symbol}, and the code graph shows no path of calls to it from what the case calls (${SEARCHED})${unsure}: read the test for how it gets there, such as a tool or route called by its name`
           : `The test case names none of the project's code outside its tests${unsure}: read the test for how it reaches ${target.symbol}`,
       };
     }

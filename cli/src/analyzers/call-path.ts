@@ -15,6 +15,9 @@ export interface CodeSymbol {
   symbol: string;
 }
 
+/** How far a search goes unless told otherwise: past it, no path found is not no path. */
+export const CALL_PATH_LIMITS = { hops: 5, nodes: 300 } as const;
+
 export interface CallPathOptions {
   /** The most calls a path may have (default 5). */
   maxHops?: number;
@@ -132,8 +135,8 @@ const label = (n: NodeRef) => (n.file ? `${n.file}#${n.name}` : n.name);
  * within the hops and node budget. A path of one step means the symbol reaches itself.
  */
 export async function findCallPath(graph: CardGraph, from: CodeSymbol, to: CodeSymbol, options: CallPathOptions = {}): Promise<string[] | null> {
-  const maxHops = options.maxHops ?? 5;
-  const maxNodes = options.maxNodes ?? 300;
+  const maxHops = options.maxHops ?? CALL_PATH_LIMITS.hops;
+  const maxNodes = options.maxNodes ?? CALL_PATH_LIMITS.nodes;
   const targets = new Set((await (options.toAnyInFile ? nodesInFile(graph, to.file) : nodesOf(graph, to))).map((n) => n.qualifiedName));
   const starts = await nodesOf(graph, from);
   // A walk from a file's own symbols to its other symbols says nothing of the file being reached.

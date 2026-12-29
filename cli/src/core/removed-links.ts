@@ -6,6 +6,7 @@
 
 import { linksWithoutCalls } from "../analyzers/removed-calls.js";
 import type { CodeChangesResult } from "../analyzers/code-changes.js";
+import { CALL_PATH_LIMITS } from "../analyzers/call-path.js";
 import type { BuiltSide, CallPathFinder, Plan, RelationshipMatch, VerifyElement, VerifyRelationship, VerifyReport } from "./changeset-verify.js";
 import { elementLocations } from "./code-matcher.js";
 
@@ -78,7 +79,7 @@ export async function settleRemovedLinks({ report, plan, built, changes, fileTex
       continue;
     }
     settled.add(entry);
-    matches.push({ planned: entry.planned, built: held, op: "delete", match: "probable", reason: `${was}, and the code graph shows no other path of calls between the two` });
+    matches.push({ planned: entry.planned, built: held, op: "delete", match: "probable", reason: `${was}, and the code graph shows no other path of calls between the two (looked for ${CALL_PATH_LIMITS.hops} calls and ${CALL_PATH_LIMITS.nodes} symbols deep)` });
   }
   if (settled.size === 0) return false;
   report.relationships.matched.push(...matches);

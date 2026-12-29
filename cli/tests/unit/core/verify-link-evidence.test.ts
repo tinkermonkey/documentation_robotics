@@ -672,7 +672,7 @@ describe("a tests link the build doesn't show", () => {
     const entry = await verify("handler > calls another factory", DEEP, async (pairs) => pairs.map(() => null));
     expect(entry.reading).toBe("no-path");
     expect(entry.reason).toBe(
-      "not found in the build. Nothing in the test case refers to deep, and the code graph shows no path of calls to it from what the case calls: read the test for how it gets there"
+      "not found in the build. Nothing in the test case refers to deep, and the code graph shows no path of calls to it from what the case calls (looked for 5 calls and 300 symbols deep): read the test for how it gets there, such as a tool or route called by its name"
     );
     expect(entry.files).toEqual(["tests/handler.test.ts", "src/deep.ts"]);
   });
