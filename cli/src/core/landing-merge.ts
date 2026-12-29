@@ -157,14 +157,17 @@ export function setBackFields(found: Fields, planned: Fields, seen: Fields, left
   return fields;
 }
 
-/** Of the fields that were set, those whose value lands over the base's (for a list, over an entry of it), with what the base has. */
-export function landingOver(set: Fields, now: Fields): RebasedField[] {
+/** Of the fields that were set, those whose value lands over the base's (for a list, over an entry the base has, or over
+ * the base having taken out an entry the plan first found), with what the base has. */
+export function landingOver(found: Fields, set: Fields, now: Fields): RebasedField[] {
   return [...set.keys()]
     .filter((field) => {
       const [base, value] = [now.get(field), set.get(field)];
-      if (!ENTRY_LISTS.has(field) || !Array.isArray(base) || !Array.isArray(value)) return !sameField(base, value);
-      const lands = new Set(value.map(stable));
-      return base.some((entry) => !lands.has(stable(entry)));
+      if (!ENTRY_LISTS.has(field)) return !sameField(base, value);
+      const [had, has, lands] = [found.get(field), base, value].map((list) => (Array.isArray(list) ? list : []));
+      const [landing, keys] = [new Set(lands.map(stable)), new Set(has.map((entry) => entryKey(field, entry)))];
+      const back = new Set(lands.map((entry) => entryKey(field, entry)).filter((key) => !keys.has(key)));
+      return has.some((entry) => !landing.has(stable(entry))) || had.some((entry) => back.has(entryKey(field, entry)));
     })
     .sort()
     .map((field) => ({ field, base: now.get(field) ?? null }));
@@ -336,6 +339,8 @@ export function resolvedWarning(resolved: ReadonlyArray<RebasedField>): string {
  *   read as never having changed it, and the landing would drop the value for the base's. It can't
  *   be left as a conflict to refuse, for `before` and `after` say nothing changed.
  *
+ * A list of entries (accepted gaps) is settled by any change to it: see `setBackFields`.
+ *
  * Every other field keeps its `before`, so the plan's other changes still land and the base's other
  * edits still stay. A different value sent for the first time for a field the base had changed is
  * left to the landing to refuse: it may have been written without seeing the base's.
@@ -358,7 +363,7 @@ export function rebaseRestated(
   for (const field of mergeStagedUpdate(before, earlier, base).conflicts.filter(restated)) {
     if (!set.has(field)) set.set(field, left.get(field));
   }
-  return { before: set.size > 0 ? takeFields(before, now, [...set.keys()]) : before, set, rebased: landingOver(set, now) };
+  return { before: set.size > 0 ? takeFields(before, now, [...set.keys()]) : before, set, rebased: landingOver(found, set, now) };
 }
 
 /** One staged update that lands on an element the base edited. */
@@ -447,7 +452,8 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
     "whole (model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
     "base's present value. Whole means description, not descriptionPatch, and for a source reference sourceFile or clearSourceReference " +
     "(add further locations after). sourceFile keeps the symbols and repository the plan has for that file: send clearSourceReference " +
-    "first to send the reference exactly. The fields only one side changed need nothing. A field those calls can't set (accepted_gaps, references) " +
+    "first to send the reference exactly. The fields only one side changed need nothing. No model_update sets accepted_gaps: gap_accept or " +
+    "gap_reopen does (to accept the same gap again, give another reason). No call sets references: that " +
     "needs changeset_unstage of the element's change, and the change made again."
   );
 }

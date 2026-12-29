@@ -48,7 +48,8 @@ interface Update {
  * Folds a later update of an element into the one already staged. `before` stays the staged one's, with
  * one exception (#2732): a field the update sets to the value the plan first found, while the base has
  * another, is a change from the base's value. Left as it was, the plan would read as never having changed
- * the field and the landing would keep the base's. `rebased` lists those that land over the base's.
+ * the field and the landing would keep the base's. So is any change to a list of entries (accepted gaps),
+ * which is put on the base's list (`setBackFields`). `rebased` lists those that land over the base's.
  *
  * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
  * that is not the plan's own can only have come from the base.
@@ -60,7 +61,7 @@ export function foldUpdate(staged: Update, update: Update, base?: Snapshot): Upd
   const set = setBackFields(found, planned, seen, left, now);
   const fields = [...set.keys()];
   if (fields.length === 0) return { before: staged.before, after, rebased: [] };
-  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(set, now) };
+  return { before: takeFields(staged.before, now, fields), after: takeFields(after, set, fields), rebased: landingOver(found, set, now) };
 }
 
 /**

@@ -562,8 +562,9 @@ describe("staged items whose symbol is gone or renamed (#2454)", () => {
     const stageMany = StagingAreaManager.prototype.stageMany;
     let cut: any;
     const stage = spyOn(StagingAreaManager.prototype, "stageMany").mockImplementationOnce(async function (this: StagingAreaManager, ...args: any[]) {
-      await (stageMany as any).apply(this, args);
+      const rebased = await (stageMany as any).apply(this, args);
       cut = await record(first.changeset.id);
+      return rebased;
     });
     await run();
     stage.mockRestore();

@@ -430,6 +430,17 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
     expect(await gapsLanded()).toEqual(["product.milestone"]);
   });
 
+  it("says so when another gap call lands a gap again that the base took back", async () => {
+    await start({ description: "original" });
+    await baseAccepts(persona, milestone);
+    await ok("changeset_discard", { changesetId: "plan", confirm: true });
+    await ok("changeset_create", { name: "plan", description: "The plan" });
+    await ok("gap_accept", { ...persona, reason: "The plan's own reason" });
+    await baseGaps("third", () => ok("gap_reopen", persona));
+    const answer = await ok("gap_accept", { ...gap("motivation.value", "delivers"), reason: "Not needed" });
+    expect(answer.resolvedConflicts).toMatchObject([{ field: "accepted_gaps", base: [{ other_spec_node_id: "product.milestone" }] }]);
+  });
+
   it("lands the plan taking back a gap the base accepted, and says so", async () => {
     await start({ description: "original" });
     await baseAccepts(persona);
