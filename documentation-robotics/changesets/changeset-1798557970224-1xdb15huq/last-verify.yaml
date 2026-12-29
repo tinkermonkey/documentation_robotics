@@ -1,0 +1,20 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798558011976-rsiz6twzc
+  name: unmet-update-is-still-an-end-as-built
+at: 2026-12-29T15:28:33.769Z
+commit: 21964e6e74a4139c30719d81b11d62bd9eca2c3f
+judged:
+  - 0b1b2e3bf3
+  - 2239b29e62
+  - 32940a53be
+  - 367607935f
+  - 433a08e1d4
+  - 79c7296c9f
+  - 8d0b45bd1e
+  - a2ff5277c3
+  - d63745ee2c
+built: 5
+missing: 0
+unverifiable: 4

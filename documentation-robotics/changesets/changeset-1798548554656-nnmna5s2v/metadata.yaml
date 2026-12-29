@@ -1,0 +1,19 @@
+id: changeset-1798548554656-nnmna5s2v
+name: missing-links-need-evidence
+description: |-
+  `changeset_verify` counts a planned link missing only on evidence that the code lacks it (#2803, and #2759).
+
+  **In scope:**
+  - `application.applicationfunction.verify-changeset`: a planned link the build doesn't show is listed to check (`unverifiable`, with `notFoundInBuild`), unless an end was not built.
+  - `application.applicationfunction.create-link-reader` and `data-model.objectschema.link-reader`: one reading of how an end's code uses the other, which tells apart a use, no use, and code that can't be read.
+  - `application.applicationfunction.apply-link-evidence`: a link whose code was read and doesn't use the other end becomes missing.
+  - The counts, notes and guidance keep such links visible: the summary, confidence, interpret block, stored verify note and landing line.
+
+  **Done when:** a link of a kind no rule names is listed to check, a link that is really absent still reads missing, and plans already landed give the numbers before and after.
+created: 2026-12-29T12:49:14.797Z
+modified: 2026-12-29T15:09:16.570Z
+status: committed
+baseSnapshot: v2:sha256:fce1a16191217cb54e293ba929be43516fed533f3ae07ac822113926fe440523
+origin:
+  kind: plan
+purpose: plan

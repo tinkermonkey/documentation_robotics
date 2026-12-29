@@ -146,7 +146,7 @@ describe("a planned rename", () => {
     );
     const report = verifyChangeset(planOf(more), base);
     expect(report.relationships.matched).toMatchObject([{ planned: { source: NEW, target: wanted }, built: { source: OLD, target: wanted } }]);
-    expect(report.relationships.missing).toMatchObject([{ planned: { source: NEW, target: USER } }]);
+    expect(report.relationships.unverifiable).toMatchObject([{ planned: { source: NEW, target: USER }, notFoundInBuild: true }]);
   });
 
   it("leaves a link the plan drops with the rename a planned delete", () => {

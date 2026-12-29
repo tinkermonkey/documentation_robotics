@@ -1422,7 +1422,7 @@ application.applicationfunction.apply-call-paths:
   type: applicationfunction
   layer_id: application
   name: applyCallPaths
-  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. A planned relationship delete listed to check says in its reason which call path still joins its ends (#2400). Evidence only; the agent reads the path."
+  description: "Moves a planned link the build has no direct link for, whose ends are matched to elements naming code, from missing or the links not found in the build to callPathsToCheck with the call path between them (#1464), and works the summary and counts out again. For a depends-on whose target element stands for a module (sourced to a whole file, or to one symbol of it), a call that reaches any other symbol of the target's file is listed too, with toFile and the other elements that name the reached symbol (#2479): never counted as built, and no other predicate is looked at past the named symbol. A planned relationship delete listed to check says in its reason which call path still joins its ends (#2400). Evidence only; the agent reads the path."
   source_reference:
     provenance: extracted
     locations:
@@ -1430,8 +1430,8 @@ application.applicationfunction.apply-call-paths:
         symbol: applyCallPaths
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-28T20:43:55.682Z
-    version: 4
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 5
 application.applicationfunction.apply-catalog-migrations:
   id: 79baa7a7-ce27-4073-8409-473694f1d2c8
   path: application.applicationfunction.apply-catalog-migrations
@@ -1524,9 +1524,8 @@ application.applicationfunction.apply-link-evidence:
   layer_id: application
   name: applyLinkEvidence
   description: |-
-    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729, #2734):
-    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show whose target is named only inside a closure whose uses the graph doesn't give to the function (a named nested function, an arrow a variable or property holds, or a function outside any other, such as a `memo` callback), with the line and the files. `serves` is read from the called end's code, `realizes` from either. A union shows a function holds its members only when every part is the shape;
-    - a link between two data shapes where one names the other as a member type (an interface or type alias member, a class field or parameter property) leaves `missing` too, since the graph records no edge from the shape for it;
+    Reads the code behind the planned links the build doesn't show, so that a link counts as missing only on evidence that the code lacks it (#2707, #2713, #2729, #2734, #2803):
+    - a link not found in the build whose ends are both built becomes `missing` when the code that would show it, by its predicate, was read whole (all the places the build and the plan name) and doesn't use the other end, and the code index has both ends and no calls between them. Every other one stays `unverifiable`, marked `notFoundInBuild`, with what was read: the line that names the other end, holds it unnamed, names it in a closure or as a member type or may use it, the calls that lead there, or why the code could not settle it (another language, no symbol, calls not followed, a kind of link no rule covers);
     - a planned `tests` link the build lacks, listed to check, says how the test reaches its target, read by `readTestsLinks` from the test's text and the code graph (#2446);
     - a link a sketch rename carried over, held under the old id and still referred to by the renamed case, is a probable match, unless the case's title only matches as a pattern.
     A near match the built side holds between the same elements stays listed. The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
@@ -1537,8 +1536,8 @@ application.applicationfunction.apply-link-evidence:
         symbol: applyLinkEvidence
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T05:08:28.833Z
-    version: 3
+    updated_at: 2026-12-29T15:09:04.483Z
+    version: 4
 application.applicationfunction.apply-project-rules:
   id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
   path: application.applicationfunction.apply-project-rules
@@ -1563,7 +1562,7 @@ application.applicationfunction.apply-record-limit:
   type: applicationfunction
   layer_id: application
   name: applyRecordLimit
-  description: "For a verify against an as-built record limited to some files: moves what the record can't speak for to unverifiable. An item stays matched when a file of it is among them (or the record itself staged it); it stays missing, not done or listed to check only when all of its files are. verifyChangeset runs it before it counts its lists and writes its notes, so no note speaks of what it moved. Source-reference candidates are still offered from the whole range, as leads."
+  description: "For a verify against an as-built record limited to some files: moves what the record can't speak for to unverifiable. An item stays matched when a file of it is among them (or the record itself staged it); it stays missing, not found in the build, not done or listed to check only when all of its files are. verifyChangeset runs it before it counts its lists and writes its notes, so no note speaks of what it moved. Source-reference candidates are still offered from the whole range, as leads."
   source_reference:
     provenance: manual
     locations:
@@ -1571,8 +1570,8 @@ application.applicationfunction.apply-record-limit:
         symbol: applyRecordLimit
   metadata:
     created_at: 2026-12-29T08:28:46.377Z
-    updated_at: 2026-12-29T13:10:28.358Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.509Z
+    version: 3
 application.applicationfunction.apply-recovery:
   id: ceb0101b-f57a-40dc-9edc-a98e7c85b119
   path: application.applicationfunction.apply-recovery
@@ -6371,7 +6370,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, and what is unverifiable points to the one table of what extraction can see.
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see.
   source_reference:
     provenance: extracted
     locations:
@@ -6379,8 +6378,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-21T22:10:07.586Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.483Z
+    version: 3
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -9375,7 +9374,7 @@ application.applicationfunction.confidence-of:
   type: applicationfunction
   layer_id: application
   name: confidenceOf
-  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, an as-built record limited by files (low, #2444), hand-staged matches, planned links never compared because the as-built side has no relationships, and items left for the agent."
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, an already-applied plan, an as-built record limited by files (low, #2444), hand-staged matches, planned links never compared because the as-built side has no relationships, planned links the build doesn't show and nothing shows absent (#2803), and items left for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -9383,8 +9382,8 @@ application.applicationfunction.confidence-of:
         symbol: confidenceOf
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 3
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 4
 application.applicationfunction.config-key:
   id: 7cb8752e-797f-4c30-93b6-a6862b156c48
   path: application.applicationfunction.config-key
@@ -10291,7 +10290,7 @@ application.applicationfunction.counts-of-report:
   type: applicationfunction
   layer_id: application
   name: countsOfReport
-  description: How much of a plan a changeset_verify report against an as-built record found built, missing or unverifiable, links to check among the unverifiable.
+  description: How much of a plan a changeset_verify report against an as-built record found built, missing or unverifiable, links to check among the unverifiable, and how many of those the build doesn't show.
   source_reference:
     provenance: extracted
     locations:
@@ -10299,8 +10298,8 @@ application.applicationfunction.counts-of-report:
         symbol: countsOfReport
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 2
 application.applicationfunction.coverage-analyzer-analyze-all:
   id: b788d4de-5092-4bd8-a731-26c73aa96240
   path: application.applicationfunction.coverage-analyzer-analyze-all
@@ -10545,7 +10544,7 @@ application.applicationfunction.create-link-reader:
   type: applicationfunction
   layer_id: application
   name: createLinkReader
-  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure the graph gives the use to, whether a data shape names another as a member type, and what a test case refers to or calls through a factory's result."
+  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: how a function, a class, a variable or a data shape uses a target (by name, only in a closure, held without naming it, or as a member type), and what a test case refers to or calls through a factory's result. A use, code that may hold one (through a function of its file, another file's value or base class, or a value whose type or import doesn't resolve), no use in code read whole, and code that can't be read are different answers (#2803)."
   source_reference:
     provenance: manual
     locations:
@@ -10553,8 +10552,8 @@ application.applicationfunction.create-link-reader:
         symbol: createLinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T02:16:45.380Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.420Z
+    version: 3
 application.applicationfunction.create-open-router-model:
   id: f0e0368d-8dd4-4f64-a532-a07b5339fed4
   path: application.applicationfunction.create-open-router-model
@@ -16491,7 +16490,7 @@ application.applicationfunction.find-call-path:
   type: applicationfunction
   layer_id: application
   name: findCallPath
-  description: The shortest call path from one code symbol to another, as file#symbol steps, or null within the hops and nodes budget; with toAnyInFile it ends at any symbol of the target's file, but never from a symbol of that same file (#2479).
+  description: The shortest call path from one code symbol to another, as file#symbol steps, or null within the hops and nodes budget; with toAnyInFile it ends at any symbol of the target's file, but never from a symbol of that same file (#2479); with sayGaveUp a search that ran out of nodes answers an empty path, since it doesn't say there is none (#2803).
   source_reference:
     provenance: extracted
     locations:
@@ -16499,8 +16498,8 @@ application.applicationfunction.find-call-path:
         symbol: findCallPath
   metadata:
     created_at: 2026-12-03T19:38:34.799Z
-    updated_at: 2026-12-23T03:10:23.624Z
-    version: 3
+    updated_at: 2026-12-29T15:09:04.509Z
+    version: 4
 application.applicationfunction.find-content-folders:
   id: 7498e2fe-4010-4dcc-895d-2de685281366
   path: application.applicationfunction.find-content-folders
@@ -22168,7 +22167,7 @@ application.applicationfunction.landing-verify-warnings:
   type: applicationfunction
   layer_id: application
   name: landingVerifyWarnings
-  description: The warnings for a plan about to land with no verify on record, or whose last verify failed, found none of it, can't be read, did not judge changes staged since or was of a record limited by files to part of its range (#2444), and for as-built records that name no plan. No verify warning when the branch changes no code; nothing holds the landing.
+  description: The warnings for a plan about to land with no verify on record, or whose last verify failed, found none of it, found none of its links in the build with nothing showing whether the code has them (#2803), can't be read, did not judge changes staged since or was of a record limited by files to part of its range (#2444), and for as-built records that name no plan. No verify warning when the branch changes no code; nothing holds the landing.
   source_reference:
     provenance: manual
     locations:
@@ -22176,8 +22175,8 @@ application.applicationfunction.landing-verify-warnings:
         symbol: landingVerifyWarnings
   metadata:
     created_at: 2026-12-28T14:58:58.771Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.531Z
+    version: 3
 application.applicationfunction.landing-writes:
   id: 22776c04-640b-4021-91e8-defbea076b50
   path: application.applicationfunction.landing-writes
@@ -26220,7 +26219,7 @@ application.applicationfunction.move-uncompared-links:
   type: applicationfunction
   layer_id: application
   name: moveUncomparedLinks
-  description: Moves the missing links between two elements the build has, planned by the change or left alone by it, to unverifiable, for an as-built side that holds no relationship to compare them with. A link with an end that was not built stays missing (#2742).
+  description: "Says of the links between two elements the build has, planned by the change or left alone by it, that nothing was there to compare them with, for an as-built side that holds no relationship: they stay unverifiable and are not counted as not found in the build. A link with an end that was not built stays missing (#2742, #2803)."
   source_reference:
     provenance: extracted
     locations:
@@ -26228,8 +26227,8 @@ application.applicationfunction.move-uncompared-links:
         symbol: moveUncomparedLinks
   metadata:
     created_at: 2026-12-21T19:32:48.571Z
-    updated_at: 2026-12-29T05:08:28.833Z
-    version: 2
+    updated_at: 2026-12-29T15:09:04.483Z
+    version: 3
 application.applicationfunction.moved-candidate-text:
   id: 0be17c27-ab76-4547-a4b8-634671c51017
   path: application.applicationfunction.moved-candidate-text
@@ -46199,7 +46198,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742). Given the files an as-built record was limited to, it moves what the record can't speak for to unverifiable before it counts and writes notes (#2444)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. A planned link the built side doesn't show is missing only when an end of it wasn't built (an element the build has without its planned update is built); with both ends built it is listed to check, as unverifiable and `notFoundInBuild`, until the code is read (`applyLinkEvidence`, #2803). Software the project runs with no source reference has no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742). Given the files an as-built record was limited to, it moves what the record can't speak for to unverifiable before it counts and writes notes (#2444)."
   source_reference:
     provenance: extracted
     locations:
@@ -46207,8 +46206,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-29T13:10:28.363Z
-    version: 7
+    updated_at: 2026-12-29T15:31:40.657Z
+    version: 9
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model

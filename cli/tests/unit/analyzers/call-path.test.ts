@@ -90,6 +90,14 @@ describe("findCallPath (#1464)", () => {
     expect(await findCallPath(g, { file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" }, { maxHops: 1 })).toBeNull();
   });
 
+  it("says it gave up, when asked, where the node limit stopped the search (#2803)", async () => {
+    const g = graph(nodes, [["p.h", "p.helper"], ["p.helper", "p.leaf"]]);
+    const [from, to] = [{ file: "src/handler.ts", symbol: "handler" }, { file: "src/leaf.ts", symbol: "leaf" }];
+    expect(await findCallPath(g, from, to, { maxNodes: 1, sayGaveUp: true })).toEqual([]);
+    expect(await findCallPath(g, from, to, { maxNodes: 1 })).toBeNull();
+    expect(await findCallPath(g, from, { file: "src/other.ts", symbol: "other" }, { sayGaveUp: true })).toBeNull();
+  });
+
   it("names a method by its last part", async () => {
     const g = graph([{ qn: "p.m", file: "src/a.ts", name: "plan" }, { qn: "p.t", file: "src/b.ts", name: "t" }], [["p.m", "p.t"]]);
     expect(await findCallPath(g, { file: "src/a.ts", symbol: "Manager.plan" }, { file: "src/b.ts", symbol: "t" })).toEqual(["src/a.ts#plan", "src/b.ts#t"]);

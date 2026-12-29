@@ -240,7 +240,7 @@ export function formatVerifyReport(report: VerifyReport): string {
   lines.push(
     ansis.dim(
       `Relationships: ${r.planned} planned, ${r.matched} matched (${r.divergent} with differences), ${r.missing} missing` +
-        `${unverifiable(r.unverifiable)}, ${r.unplanned} unplanned, ${r.deletionsNotDone} deletions not done` +
+        `${unverifiable(r.unverifiable)}${r.notFoundInBuild ? ` (${r.notFoundInBuild} not found in the build)` : ""}, ${r.unplanned} unplanned, ${r.deletionsNotDone} deletions not done` +
         `${r.testsToCheck ? `, ${r.testsToCheck} tests links to check` : ""}` +
         `${r.suggestedToCheck ? `, ${r.suggestedToCheck} suggested to check` : ""}` +
         `${r.callPathsToCheck ? `, ${r.callPathsToCheck} call paths to check` : ""}` +
@@ -346,8 +346,12 @@ export function formatVerifyReport(report: VerifyReport): string {
   );
   if (report.relationships.callPathsToCheck?.length) lines.push("", ansis.dim(CALL_PATHS_TO_CHECK_NOTE));
   section(
+    "Planned links not found in the build (any may be a gap: read each in the code)",
+    report.relationships.unverifiable.filter((u) => u.notFoundInBuild).map((u) => `${ansis.yellow("?")} ${rel(u.planned)}: ${u.reason}`)
+  );
+  section(
     "Unverifiable relationships (extraction can't see them)",
-    report.relationships.unverifiable.map((u) => `${ansis.dim("?")} ${rel(u.planned)}: ${u.reason}`)
+    report.relationships.unverifiable.filter((u) => !u.notFoundInBuild).map((u) => `${ansis.dim("?")} ${rel(u.planned)}: ${u.reason}`)
   );
   section(
     "Divergent relationships",

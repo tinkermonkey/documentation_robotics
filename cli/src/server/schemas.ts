@@ -1098,6 +1098,8 @@ const VerificationCountsSchema = z.object({
   deletionsNotDone: z.number().int(),
   deletionsToCheck: z.number().int().optional().describe('Planned relationship deletes of links the built side still has, to check in the code'),
   unverifiable: z.number().int(),
+  missingUnlessRegisteredByName: z.number().int().optional().describe('Elements only: of unverifiable, those a code file may register by name'),
+  notFoundInBuild: z.number().int().optional().describe('Relationships only: of unverifiable, the planned links the build could have shown and does not, with nothing to show the code lacks them. Any may be a gap'),
   renamed: z.number().int().optional().describe('Planned changes read as part of a rename: the delete of the old id, or the links the rename moved'),
 }).passthrough();
 
@@ -1130,9 +1132,11 @@ export const ChangesetVerificationSchema = z.object({
     divergent: z.array(z.object({
       planned: VerifyRelationshipSchema, built: VerifyRelationshipSchema, fields: z.array(FieldDifferenceSchema),
     }).passthrough()),
-    missing: z.array(z.object({ planned: VerifyRelationshipSchema, reason: z.string() }).passthrough()),
+    missing: z.array(z.object({ planned: VerifyRelationshipSchema, reason: z.string() }).passthrough())
+      .describe('Planned links the code lacks: an end is not in the build, or the code that would show the link was read and does not'),
     unverifiable: z.array(z.object({
       planned: VerifyRelationshipSchema, op: z.enum(['add', 'delete'] as const), reason: z.string(),
+      notFoundInBuild: z.boolean().optional().describe('The build could have shown this link and does not, and nothing shows the code lacks it: it may be a gap, to read in the code'),
     }).passthrough()),
     unplanned: z.array(VerifyRelationshipSchema.extend({
       change: z.enum(['added', 'deleted', 'present'] as const),

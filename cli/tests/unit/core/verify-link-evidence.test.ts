@@ -1,8 +1,9 @@
 /**
- * A planned link counts as missing only when the code graph could have shown it: an `accesses` link to
- * a shape the function never names (#2707), a use written in a closure or a data shape named as a member
- * type (#2734), a link to software the project runs (#2722), and `tests` links through a handler factory
- * (#2729) or carried over by a sketch rename (#2713). Each with the side where the link is really absent.
+ * A planned link counts as missing only on evidence that the code lacks it (#2803): an end the build doesn't have, or code
+ * that was read and doesn't use the other end. Every other link the build doesn't show is listed to check, with what the
+ * code says: an `accesses` link to a shape the function never names (#2707), a use written in a closure or a data shape
+ * named as a member type (#2734), an initializer (#2759), a link to software the project runs (#2722), and `tests` links
+ * through a handler factory (#2729) or carried over by a sketch rename (#2713). Each with the side where the link is really absent.
  */
 
 import { afterAll, describe, expect, it } from "bun:test";
@@ -13,6 +14,7 @@ import { Changeset, type Change } from "../../../src/core/changeset.js";
 import {
   applyLinkEvidence,
   compactVerifyReport,
+  confidenceOf,
   planFromChangeset,
   verifyChangeset,
   type BuiltRelationship,
@@ -77,7 +79,19 @@ const builtOf = (elements: Sourced[], relationships: BuiltRelationship[] = []): 
   notes: [],
 });
 
-async function run(root: string, changes: Change[], built: BuiltSide, find?: CallPathFinder, base: BuiltRelationship[] = [], symbolLines?: SymbolLinesFinder) {
+/** A code graph that has every symbol of the build, and no calls between them. */
+const NO_CALLS: CallPathFinder = async (pairs) => pairs.map(() => null);
+const hasAllOf =
+  (built: BuiltSide): SymbolLinesFinder =>
+  async (files) =>
+    new Map(
+      files.map((file) => [
+        file,
+        built.elements.flatMap((e) => e.sourceReference?.locations ?? []).flatMap((l) => (l.file === file && l.symbol ? [{ qualifiedName: l.symbol, name: l.symbol.split(".").pop()!, start: 1, end: 1 }] : [])),
+      ])
+    );
+
+async function run(root: string, changes: Change[], built: BuiltSide, find: CallPathFinder = NO_CALLS, base: BuiltRelationship[] = [], symbolLines: SymbolLinesFinder = hasAllOf(built)) {
   const plan = planFromChangeset(changeset(changes));
   const report = verifyChangeset(plan, built);
   await applyLinkEvidence(report, plan, built, root, { callPaths: find, symbolLines, baseRelationships: async () => base });
@@ -165,19 +179,32 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.unverifiable[0].reason).toContain("closed names Rejection only inside one (src/code.ts:");
   });
 
-  it("leaves a link missing when the function names the shape, or holds none of it", async () => {
+  it("lists a link whose function names the shape, though the build has no such link (#2803)", async () => {
     const report = await verify([
       ["named", "Rejection"],
       ["both", "Rejection"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons[0]).toContain("named names Rejection (src/code.ts:");
+    expect(reasons[1]).toContain("both names Rejection (src/code.ts:");
+    expect(reasons[0]).toContain("though the build has no such link");
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 2, notFoundInBuild: 2 });
+  });
+
+  it("reads a link as missing when the function was read and holds none of the shape", async () => {
+    const report = await verify([
       ["absent", "Deletion"],
       ["absent", "Read"],
       ["passes", "Deletion"],
     ]);
-    expect(report.relationships.missing).toHaveLength(5);
+    expect(report.relationships.missing).toHaveLength(3);
+    expect(report.relationships.missing[0].reason).toContain("absent (src/code.ts) was read, and doesn't use Deletion");
     expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.summary.relationships.notFoundInBuild).toBeUndefined();
   });
 
-  it("leaves a link missing when a union doesn't show which of its members the function holds", async () => {
+  it("lists a link when a union doesn't show which of its members the function holds", async () => {
     const shapes = [
       "export interface Created { kind: 'created'; at: number }",
       "export interface Deleted { kind: 'deleted'; why: string }",
@@ -217,9 +244,12 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     );
     expect(report.relationships.unverifiable.map((u) => `${u.planned.source.split(".").pop()} ${u.planned.target.split(".").pop()}`)).toEqual([
       "creates created",
+      "ignores deleted",
+      "passesOn deleted",
       "narrows deleted",
     ]);
-    expect(report.relationships.missing).toHaveLength(3);
+    // It builds the other member, and that is all it holds.
+    expect(report.relationships.missing.map((m) => `${m.planned.source.split(".").pop()} ${m.planned.target.split(".").pop()}`)).toEqual(["creates deleted"]);
   });
 
   it("holds a generic result's argument and an optional enum", async () => {
@@ -250,7 +280,7 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a depends-on missing when the function only holds a value of the target, or declares it", async () => {
+  it("lists a depends-on when the function only holds a value of the target, or declares it", async () => {
     const root = await project({
       "src/shapes.ts": "export class Store {}\n",
       "src/code.ts": [
@@ -272,8 +302,9 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
       [...elements.map((e) => element("add", e)), rel("relationship-add", fn("passes")[0], "depends-on", store[0]), rel("relationship-add", fn("make")[0], "depends-on", helper[0])],
       builtOf(elements)
     );
-    expect(report.relationships.missing).toHaveLength(2);
-    expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("passes names Store (src/code.ts:2, `Store`)");
+    expect(report.relationships.unverifiable[1].reason).toContain("make declares helper");
   });
 
   it("lists a depends-on whose call is written inside a closure, and reads an overload's body", async () => {
@@ -327,7 +358,7 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a link missing when the function or the shape can't be read", async () => {
+  it("lists a link when the function or the shape can't be read, with why", async () => {
     const root = await project({ "src/shapes.ts": SHAPES, "src/code.ts": CODE, "src/shape.json": "{}" });
     const elements: Sourced[] = [fn("built"), ["data-model.objectschema.json", "src/shape.json", "Rejection"], ["data-model.objectschema.gone", "src/gone.ts", "Rejection"]];
     const report = await run(
@@ -335,7 +366,12 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
       [...elements.map((e) => element("add", e)), ...elements.slice(1).map((e) => rel("relationship-add", elements[0][0], "accesses", e[0]))],
       builtOf(elements)
     );
-    expect(report.relationships.missing).toHaveLength(2);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(2);
+    for (const { reason, files } of report.relationships.unverifiable) {
+      expect(reason).toContain("so nothing shows whether the code has this link");
+      expect(files).toContain("src/code.ts");
+    }
   });
 });
 
@@ -442,26 +478,37 @@ describe("a use written in a closure (#2734)", () => {
       ["Button", "depends-on", "codeOf"],
       ["Card", "depends-on", "codeOf"],
     ]);
-    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0], fn("Card")[0]]);
-    expect(report.relationships.unverifiable[2].reason).toContain("Card names codeOf only inside a function no name holds");
+    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0], fn("Button")[0], fn("Card")[0]]);
+    expect(report.relationships.unverifiable[3].reason).toContain("Card names codeOf only inside a function no name holds");
     expect(report.relationships.unverifiable[0].reason).toContain("listed names codeOf only inside each");
     expect(report.relationships.unverifiable[1].reason).toContain("table names codeOf only inside run");
-    expect(report.relationships.missing.map((m) => m.planned.source)).toEqual([fn("Button")[0]]);
+    // The graph knows this one by the holder's own name, so it could have shown the call: named, not in a closure.
+    expect(report.relationships.unverifiable[2].reason).toContain("Button names codeOf (src/code.ts:");
+    expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a link missing when no closure names the target, or the graph could show the call", async () => {
+  it("lists a call the graph could have shown, with its line (#2803)", async () => {
     const report = await verify([
-      ["reader", "depends-on", "unused"],
-      ["createHandler", "realizes", "unused"],
       ["anonymous", "depends-on", "ignored"],
       // A function expression with no name of its own: the graph gives its call to the function itself.
       ["reader", "uses", "fileOf"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("anonymous names ignored (src/code.ts:");
+    expect(report.relationships.unverifiable[1].reason).toContain("reader names fileOf (src/code.ts:9");
+  });
+
+  it("reads a link as missing when no closure names the target, or the call runs the other way", async () => {
+    const report = await verify([
+      ["reader", "depends-on", "unused"],
+      ["createHandler", "realizes", "unused"],
       // Only a predicate the called end is the subject of reads the call the other way round.
       ["store", "depends-on", "createHandler"],
       // `serves` runs from the called end: this call shows that store serves createHandler, not the reverse.
       ["createHandler", "serves", "store"],
     ]);
-    expect(report.relationships.missing).toHaveLength(6);
+    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.missing[1].reason).toContain("were read, and neither uses the other");
     expect(report.relationships.unverifiable).toEqual([]);
   });
 });
@@ -523,18 +570,322 @@ describe("a data shape that names another as a member type (#2734)", () => {
     expect(reasons).toHaveLength(6);
   });
 
-  it("leaves a link missing when no member's type names the target", async () => {
+  it("reads a link as missing when the shape names the target nowhere", async () => {
     const report = await verify([
-      // Named nowhere; only as a property's name; only as what the shape extends.
+      // Named nowhere; only as a property's name.
       ["Reading", "references", "Unnamed"],
       ["Lookalike", "references", "Unnamed"],
-      ["Holder", "references", "Base"],
       ["FactoryCall", "references", "Reading"],
-      // A class that names the shape in no field or parameter property of its own.
+    ]);
+    expect(report.relationships.missing).toHaveLength(3);
+    expect(report.relationships.unverifiable).toEqual([]);
+  });
+
+  it("lists a link when the shape names the target other than as a member's type (#2803)", async () => {
+    const report = await verify([
+      // Only as what the shape extends; only in a class's constructor and methods.
+      ["Holder", "references", "Base"],
       ["Plain", "references", "FactoryCall"],
     ]);
-    expect(report.relationships.missing).toHaveLength(5);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("Holder names Base (src/shapes.ts:5");
+    expect(report.relationships.unverifiable[1].reason).toContain("Plain names FactoryCall (src/shapes.ts:11");
+  });
+});
+
+describe("a planned link the build doesn't show, and what the code says of it (#2803)", () => {
+  const CODE = [
+    "export function codeOf(id: string) { return id; }",
+    "export class Dep {}",
+    "declare function inject<T>(type: new () => T): T;",
+    // Initializers: no function makes these calls (#2759).
+    "export class Holder {",
+    "  private dep = inject(Dep);",
+    '  private code = codeOf("x");',
+    "  run() { return [this.dep, this.code]; }",
+    "}",
+    "export const registry = { fn: codeOf };",
+    "declare function makeClient(read: typeof codeOf): unknown;",
+    "export const client = makeClient(codeOf);",
+    "export interface Shape { id: string }",
+    // A type only a function nested in a closure names (#2759).
+    "export function outer() {",
+    "  return () => {",
+    "    function inner(one: Shape) { return one; }",
+    "    return inner;",
+    "  };",
+    "}",
+    "function helper(id: string) { return codeOf(id); }",
+    "export function through(id: string) { return helper(id); }",
+    "export function alone() { return 1; }",
+    "type Ref = { shape: Shape };",
+    "export interface Wide { ref: Ref }",
+  ].join("\n");
+  const FILES = { "src/code.ts": CODE, "src/tool.py": "def other():\n    return 1\n" };
+  const at = (name: string, type = "applicationfunction", file = "src/code.ts"): Sourced => [
+    `${type === "objectschema" ? "data-model" : "application"}.${type}.${name.toLowerCase()}`,
+    file,
+    name,
+  ];
+  const DEP = at("Dep", "applicationcomponent");
+  const HOLDER = at("Holder", "applicationcomponent");
+  const SHAPE = at("Shape", "objectschema");
+  const OTHER = at("other", "applicationfunction", "src/tool.py");
+
+  async function verify(links: Array<[source: Sourced, predicate: string, target: Sourced]>, built?: (elements: Sourced[]) => BuiltSide) {
+    const root = await project(FILES);
+    const elements = [...new Map(links.flatMap(([s, , t]) => [s, t]).map((e) => [e[0], e])).values()];
+    const changes = [...elements.map((e) => element("add", e)), ...links.map(([s, p, t]) => rel("relationship-add", s[0], p, t[0]))];
+    return run(root, changes, (built ?? builtOf)(elements));
+  }
+
+  it("lists a use in a class field's or a constant's initializer, with the line and the file (#2759)", async () => {
+    const report = await verify([
+      [HOLDER, "depends-on", DEP],
+      [HOLDER, "depends-on", at("codeOf")],
+      [at("registry"), "depends-on", at("codeOf")],
+      [at("client"), "depends-on", at("codeOf")],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons).toHaveLength(4);
+    [5, 6, 9, 11].forEach((line, i) => expect(reasons[i]).toContain(`(src/code.ts:${line}`));
+    expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts"]);
+  });
+
+  it("lists a type only a function nested in a closure names (#2759)", async () => {
+    const report = await verify([[at("outer"), "accesses", SHAPE]]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("(src/code.ts:15");
+  });
+
+  it("lists a use a function reaches through another of its file", async () => {
+    const report = await verify([
+      [at("through"), "depends-on", at("codeOf")],
+      [at("Wide", "objectschema"), "references", SHAPE],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const [call, member] = report.relationships.unverifiable.map((u) => u.reason);
+    expect(call).toContain("may use codeOf through helper, which it names");
+    expect(member).toContain("may use Shape through Ref, which it names");
+  });
+
+  it("lists a link of a kind no rule names, whatever its code shows", async () => {
+    const report = await verify([
+      [at("alone"), "specializes", at("codeOf")],
+      [at("alone"), "triggers", at("codeOf")],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(2);
+    expect(report.relationships.unverifiable[0]).toMatchObject({ notFoundInBuild: true, files: ["src/code.ts"] });
+    expect(report.relationships.unverifiable[0].reason).toContain("no rule says which code would show a specializes link");
+  });
+
+  it("lists a link whose code is in a language that isn't read", async () => {
+    const report = await verify([
+      [OTHER, "depends-on", at("codeOf")],
+      [at("alone"), "depends-on", OTHER],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    for (const { reason } of report.relationships.unverifiable) expect(reason).toContain("src/tool.py");
+  });
+
+  it("reads a link as missing when an end is not in the build", async () => {
+    const report = await verify([[at("through"), "depends-on", at("codeOf")]], (elements) => builtOf(elements.slice(0, 1)));
     expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing[0].reason).toContain(`endpoint ${at("codeOf")[0]} not found in the build`);
+  });
+
+  it("reads the code of a link whose end the build has without the plan's update to it", async () => {
+    const [CODE_OF, THROUGH, ALONE] = [at("codeOf"), at("through"), at("alone")];
+    const before = snapshot(CODE_OF);
+    const update: Change = { type: "update", elementId: CODE_OF[0], layerName: "application", before, after: { ...before, attributes: { kind: "async" } } };
+    const links = [THROUGH, ALONE].map((source) => rel("relationship-add", source[0], "depends-on", CODE_OF[0]));
+    const report = await run(await project(FILES), [element("add", THROUGH), element("add", ALONE), update, ...links], builtOf([CODE_OF, THROUGH, ALONE]));
+    expect(report.elements.missing.map((m) => m.reason)).toEqual(["the element exists but the build does not carry the planned update"]);
+    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([THROUGH[0]]);
+    expect(report.relationships.missing.map((m) => m.reason)).toEqual([expect.stringContaining("alone (src/code.ts) was read, and doesn't use codeOf")]);
+  });
+
+  it("reads that end's code where the build has it, not where the plan's update left it", async () => {
+    const moved = at("through");
+    const stale: Sourced = [moved[0], "src/old.ts", "through"];
+    const before = snapshot(stale);
+    const update: Change = { type: "update", elementId: stale[0], layerName: "application", before, after: { ...before, attributes: { kind: "async" } } };
+    const renamed: Sourced = [`${moved[0]}x`, "src/code.ts", "through"];
+    const built = builtOf([renamed, at("codeOf")]);
+    built.elements[0].name = before.name;
+    const root = await project({ ...FILES, "src/old.ts": "export function through() { return 1; }" });
+    const report = await run(root, [element("add", at("codeOf")), update, rel("relationship-add", stale[0], "depends-on", at("codeOf")[0])], built);
+    expect(report.elements.missing.map((m) => m.built)).toEqual([renamed[0]]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("may use codeOf through helper");
+  });
+
+  it("reads a link as missing when the code that would show it was read and doesn't use the other end", async () => {
+    const report = await verify([[at("alone"), "depends-on", at("codeOf")]]);
+    expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing[0].reason).toContain("alone (src/code.ts) was read, and doesn't use codeOf");
+  });
+
+  it("counts the listed links apart, says so in the confidence and names each on a line of its own", async () => {
+    const report = await verify([
+      [at("alone"), "specializes", at("codeOf")],
+      [at("through"), "depends-on", at("codeOf")],
+    ]);
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 2, notFoundInBuild: 2 });
+    expect(confidenceOf(report).because.join("; ")).toContain("2 planned link(s) the build doesn't show, and nothing shows the code lacks");
+    const lines = compactVerifyReport(report as never).unverifiable;
+    expect(lines[0]).toContain(`${at("alone")[0]} --specializes--> ${at("codeOf")[0]}`);
+    expect(lines[1]).toContain(`${at("through")[0]} --depends-on--> ${at("codeOf")[0]}`);
+  });
+});
+
+describe("what keeps a link from being read as missing (#2803)", () => {
+  const TSCONFIG = JSON.stringify({ compilerOptions: { strict: true, module: "ESNext", moduleResolution: "Bundler", target: "ESNext", allowJs: true, experimentalDecorators: true } });
+  /** One link from `run` to the target, read from these files. */
+  const read = async (files: Record<string, string>, target: Sourced, options: { predicate?: string; run?: Sourced; find?: CallPathFinder; lines?: SymbolLinesFinder } = {}) => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...files });
+    const user = options.run ?? ["application.applicationfunction.run", Object.keys(files)[0], "run"];
+    const link = rel("relationship-add", user[0], options.predicate ?? "accesses", target[0]);
+    const report = await run(root, [element("add", user), element("add", target), link], builtOf([user, target]), options.find, [], options.lines);
+    return { missing: report.relationships.missing.map((m) => m.reason), listed: report.relationships.unverifiable.filter((u) => u.notFoundInBuild).map((u) => u.reason) };
+  };
+  const SAVE: Sourced = ["application.applicationfunction.save", "src/s.ts", "save"];
+  const USER: Sourced = ["data-model.objectschema.user", "src/s.ts", "User"];
+  const S = "export function save() { return 1; }\nexport interface User { name: string }\nexport class Account { name = ''; }\n";
+  const ACCOUNT: Sourced = ["data-model.objectschema.account", "src/s.ts", "Account"];
+
+  const cases: Array<[what: string, files: Record<string, string>, target: Sourced, why: string]> = [
+    ["an untyped parameter", { "src/a.js": "export function run(user) { return user.name; }" }, ACCOUNT, "holds user, which has no type"],
+    ["an untyped member taken apart", { "src/a.js": "export function run({ user }) { return user; }" }, ACCOUNT, "which has no type"],
+    ["a value read from text", { "src/a.ts": "export function run(t: string) { const u = JSON.parse(t); return u.name; }" }, USER, "holds u, which has no type"],
+    ["a value read from text and passed on", { "src/a.ts": "export function run(t: string) { return JSON.parse(t); }" }, USER, "holds JSON.parse(t), which has no type"],
+    ["a value read from text and put in another", { "src/a.ts": "export function run(t: string) { return { user: JSON.parse(t) }; }" }, USER, "holds JSON.parse(t), which has no type"],
+    ["a table another file fills", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: string) { return table.get(k)!(); }', "src/h.ts": 'import { save } from "./s.js";\nexport const table = new Map<string, () => number>();\ntable.set("a", save);' }, SAVE, "through table"],
+    ["a value read from text and given to what takes the shape", { "src/a.ts": 'import { store } from "./h.js";\nexport function run(t: string) { store(JSON.parse(t)); }', "src/h.ts": 'import type { User } from "./s.js";\nexport function store(u: User) { void u; }' }, USER, "holds JSON.parse(t), which has no type"],
+    ["a value read from text and returned untyped", { "src/a.ts": "export async function run(t: string): Promise<any[]> { return JSON.parse(t); }" }, USER, "has no type"],
+    ["a function given to an object it then calls", { "src/a.ts": 'import { save } from "./s.js";\nimport { bus } from "./h.js";\nbus.on("saved", save);\nexport function run() { return bus.emit("saved"); }', "src/h.ts": "class Bus { fns = new Map<string, () => number>();\n on(name: string, fn: () => number) { this.fns.set(name, fn); }\n emit(name: string) { return this.fns.get(name)!(); } }\nexport const bus = new Bus();" }, SAVE, "through bus"],
+    ["a list of untyped values", { "src/a.ts": "export function run(rows: any[]) { return rows.length; }" }, USER, "holds rows, which has no type"],
+    ["an overload's signature that may name it", { "src/a.ts": 'import type { save } from "./s.js";\nexport function run(f: typeof save): void;\nexport function run(f: unknown): void { void f; }' }, SAVE, "only as a type"],
+    ["a table filled call by call", { "src/a.ts": 'import { save } from "./s.js";\nconst table = new Map<string, () => number>();\ntable.set("a", save);\nexport function run(k: string) { return table.get(k)!(); }' }, SAVE, "through table"],
+    ["a kind of the shape", { "src/a.ts": 'import { admin } from "./b.js";\nexport function run() { return admin().name; }', "src/b.ts": 'import type { User } from "./s.js";\ninterface Admin extends User { level: number }\nexport function admin(): Admin { return { name: "", level: 1 }; }' }, USER, "a kind of User"],
+    ["a member assigned later", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { h: () => number;\n constructor() { this.h = save; }\n run() { return this.h(); } }' }, SAVE, "through h"],
+    ["a table of another file's own functions", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: "a") { return table[k](); }', "src/h.ts": 'import { save } from "./s.js";\nfunction onA() { return save(); }\nexport const table = { a: onA };' }, SAVE, "through onA"],
+    ["an overload's signature", { "src/a.ts": 'import type { User } from "./s.js";\nexport function run(u: User): string;\nexport function run(u: any): string { return String(u); }' }, USER, "run names User"],
+    ["a type query through a namespace", { "src/a.ts": 'import * as ns from "./s.js";\nexport function run(f: typeof ns.save) { return f; }' }, SAVE, "only as a type"],
+    ["a private method", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { run() { return this.#h(); }\n #h() { return save(); } }' }, SAVE, "through #h"],
+    ["a destructured module value", { "src/a.ts": 'import * as store from "./s.js";\nconst { save: keep } = store;\nexport function run() { return keep(); }' }, SAVE, "through keep"],
+    ["a variable assigned later", { "src/a.ts": 'import { save } from "./s.js";\nlet keep: () => number;\nkeep = save;\nexport function run() { return keep(); }' }, SAVE, "through keep"],
+    ["a table in another file", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: "a") { return table[k](); }', "src/h.ts": 'import { save } from "./s.js";\nexport const table = { a: save };' }, SAVE, "through table"],
+    ["a base class in another file", { "src/a.ts": 'import { Base } from "./h.js";\nexport class run extends Base {}', "src/h.ts": 'import { save } from "./s.js";\nexport class Base { go() { return save(); } }' }, SAVE, "through Base"],
+    ["a module loaded by its path", { "src/a.ts": 'export function run() { return new Worker(new URL("./s.ts", import.meta.url)); }' }, SAVE, "loads src/s.ts"],
+    ["an import that doesn't resolve", { "src/a.ts": 'import keep from "@/gone/x";\nexport function run() { return keep(); }' }, SAVE, "doesn't resolve"],
+    [
+      "a package of the project read as its build",
+      {
+        "packages/app/a.ts": 'import { keep } from "@acme/s";\nexport function run() { return keep(); }',
+        "packages/app/package.json": '{ "name": "@acme/app" }',
+        "node_modules/@acme/s/package.json": '{ "name": "@acme/s", "types": "index.d.ts" }',
+        "node_modules/@acme/s/index.d.ts": "export declare function keep(): number;",
+        "src/package.json": '{ "name": "@acme/s" }',
+      },
+      SAVE,
+      "doesn't lead to its source",
+    ],
+    [
+      "a type of its name from another package's build",
+      {
+        "src/a.ts": 'import { load } from "@acme/mid";\nexport function run() { return load(); }',
+        "node_modules/@acme/mid/package.json": '{ "name": "@acme/mid", "types": "index.d.ts" }',
+        "node_modules/@acme/mid/index.d.ts": "interface User { name: string }\nexport declare function load(): User;",
+      },
+      USER,
+      "holds a User that the type checker doesn't tie to src/s.ts",
+    ],
+    [
+      "a type read from a value",
+      { "src/a.ts": 'import { load } from "./t.js";\nexport function run() { return load().port; }', "src/t.ts": "export function load() { return { port: 1 }; }\nexport type Settings = ReturnType<typeof load>;" },
+      ["data-model.objectschema.settings", "src/t.ts", "Settings"],
+      "written in terms of",
+    ],
+    ["a pattern that takes the shape apart", { "src/a.ts": 'import { ctx } from "./c.js";\nexport function run() { const { user: { name } } = ctx(); return name; }', "src/c.ts": 'import type { User } from "./s.js";\nexport function ctx(): { user: User } { return { user: { name: "" } }; }' }, USER, "holds User without naming it"],
+    ["an interface the class implements", { "src/a.ts": 'import type { Keeper } from "./k.js";\nexport function run(k: Keeper) { return k.keep(); }', "src/k.ts": "export interface Keeper { keep(): void }\nexport class FileKeeper implements Keeper { keep() {} }" }, ["application.applicationcomponent.file-keeper", "src/k.ts", "FileKeeper"], "Keeper"],
+  ];
+  for (const [what, files, target, why] of cases) {
+    it(`lists a use through ${what}`, async () => {
+      const owner = /class run/.test(Object.values(files)[0]) ? "run" : /class Store/.test(Object.values(files)[0]) ? "Store.run" : "run";
+      const { missing, listed } = await read({ "src/s.ts": S, ...files }, target, { run: ["application.applicationfunction.run", Object.keys(files)[0], owner] });
+      expect(missing).toEqual([]);
+      expect(listed[0]).toContain(why);
+    });
+  }
+
+  const APART = { "src/a.ts": 'import { other } from "./b.js";\nexport function run() { return other(); }', "src/b.ts": "export function other() { return 2; }", "src/s.ts": S };
+  it("reads it as missing when the code graph has both ends and no calls lead there", async () => {
+    expect((await read(APART, SAVE)).missing[0]).toContain("run (src/a.ts) was read, and doesn't use save");
+  });
+
+  it("lists it when the calls were not followed: no index answered, or it lacks an end", async () => {
+    const unasked = await read(APART, SAVE, { find: async () => Promise.reject(new Error("no index")) });
+    expect([unasked.missing, unasked.listed[0].includes("no code index of the code as it is now answered")]).toEqual([[], true]);
+    const empty = await read(APART, SAVE, { lines: async (files) => new Map(files.map((f) => [f, []])) });
+    expect([empty.missing, empty.listed[0].includes("the code index doesn't have run of src/a.ts")]).toEqual([[], true]);
+  });
+
+  it("lists it when the search of the calls gave up at its limit", async () => {
+    const gaveUp = await read(APART, SAVE, { find: async (pairs) => pairs.map((p) => (p.sayGaveUp ? [] : null)) });
+    expect([gaveUp.missing, gaveUp.listed[0].includes("run leads to more code than one search reads")]).toEqual([[], true]);
+  });
+
+  it("reads a component that uses a style sheet or an image as any other", async () => {
+    const files = { "src/a.ts": 'import css from "./a.module.css";\nimport logo from "@/logo.svg";\nexport function run() { return [css, logo]; }', "src/a.module.css": "", "src/s.ts": S };
+    expect((await read(files, SAVE)).missing).toHaveLength(1);
+  });
+
+  it("reads a function whose only untyped values are a caught error or a library's as any other", async () => {
+    const files = { "src/a.ts": 'import { list } from "not-installed";\nexport function run(p: Promise<number>) { list().map((f) => f.name); return p.catch((e) => (e ? 1 : 0)); }', "src/s.ts": S };
+    expect((await read(files, USER)).missing).toHaveLength(1);
+  });
+
+  it("reads a function whose untyped value is given another type where it stands as any other", async () => {
+    for (const body of ["const c: C = JSON.parse(t); return c.port;", "return (JSON.parse(t) as C).port;", "const out = []; out.push(t.length); return out;"]) {
+      const files = { "src/a.ts": `interface C { port: number }\nexport function run(t: string) { ${body} }`, "src/s.ts": S };
+      expect([body, (await read(files, USER)).missing.length]).toEqual([body, 1]);
+    }
+  });
+
+  it("doesn't take the arguments of any method as held by what it is called on", async () => {
+    const files = { "src/a.ts": 'import { save } from "./s.js";\nexport function other() { return JSON.stringify(save()); }\nexport function run(n: number) { return JSON.stringify(n); }', "src/s.ts": S };
+    expect((await read(files, SAVE)).missing).toHaveLength(1);
+  });
+
+  it("lists it when the plan names code of an end that can't be read", async () => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.py": "def more(): pass", "src/d.ts": "export const d = 1;", "src/more/m.ts": "export const m = 1;", "src/e.ts": "export interface Keeper { keep(): void }" });
+    const RUN: Sourced = ["application.applicationfunction.run", "src/a.ts", "run"];
+    for (const [location, why] of [[{ file: "src/c.py", symbol: "more" }, "src/c.py is not TypeScript"], [{ file: "src/e.ts", symbol: "Keeper.keep" }, "declares no Keeper.keep that can be read"], [{ file: "src/d.ts" }, "a file with no symbol"], [{ file: "src/more" }, "a file with no symbol"]] as const) {
+      const planned = element("add", RUN);
+      (planned.after as any).source_reference.locations.push(location);
+      const report = await run(root, [planned, element("add", SAVE), rel("relationship-add", RUN[0], "accesses", SAVE[0])], builtOf([RUN, SAVE]));
+      expect([report.relationships.missing.length, report.relationships.unverifiable[0].reason.includes(why)]).toEqual([0, true]);
+    }
+  });
+
+  it("follows the calls from the end the predicate says would make them", async () => {
+    const back: CallPathFinder = async (pairs) => pairs.map((p) => (p.from.symbol === "save" ? ["src/s.ts#save", "src/b.ts#other", "src/a.ts#run"] : null));
+    const { missing, listed } = await read(APART, SAVE, { predicate: "serves", find: back });
+    expect(missing).toEqual([]);
+    expect(listed[0]).toContain("calls lead there: src/s.ts#save -> src/b.ts#other -> src/a.ts#run");
+  });
+
+  it("reads the code the plan names beside what the build matched", async () => {
+    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.ts": 'import { save } from "./s.js";\nexport function more() { return save(); }' });
+    const RUN: Sourced = ["application.applicationfunction.run", "src/a.ts", "run"];
+    const planned = element("add", RUN);
+    (planned.after as any).source_reference.locations.push({ file: "src/c.ts", symbol: "more" }, { file: "src/gone.ts", symbol: "gone" });
+    const report = await run(root, [planned, element("add", SAVE), rel("relationship-add", RUN[0], "accesses", SAVE[0])], builtOf([RUN, SAVE]));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("more names save (src/c.ts:2");
   });
 });
 
@@ -579,10 +930,11 @@ describe("a link to software the project runs (#2722)", () => {
     expect(report.relationships.unverifiable[0].reason).not.toContain(`${GIT[0]}, ${BARE[0]}`);
   });
 
-  it("leaves a link missing when its end is not such software, or wasn't built", async () => {
+  it("lists a link whose end should have a source reference, and reads one whose end wasn't built as missing", async () => {
     const lacking = await verify([[BARE[0], "uses", RUNNER[0]]], builtWith(BARE));
-    expect(lacking.relationships.missing).toHaveLength(1);
-    expect(lacking.relationships.missing[0].reason).toContain(`${BARE[0]} has no source reference`);
+    expect(lacking.relationships.missing).toEqual([]);
+    expect(lacking.relationships.unverifiable[0]).toMatchObject({ notFoundInBuild: true });
+    expect(lacking.relationships.unverifiable[0].reason).toContain(`${BARE[0]} has no source reference`);
     const unbuilt = await verify([[GIT[0], "serves", RUNNER[0]]], builtWith());
     expect(unbuilt.relationships.missing).toHaveLength(1);
     expect(unbuilt.relationships.missing[0].reason).toContain(`endpoint ${GIT[0]} not found in the build`);
@@ -591,8 +943,8 @@ describe("a link to software the project runs (#2722)", () => {
   it("asks for the source reference as before when the built side is not extraction's", async () => {
     const plan = planFromChangeset(changeset([rel("relationship-add", GIT[0], "serves", RUNNER[0])]));
     const report = verifyChangeset(plan, builtWith(GIT));
-    expect(report.relationships.unverifiable).toEqual([]);
-    expect(report.relationships.missing[0].reason).toContain(`${GIT[0]} has no source reference`);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain(`${GIT[0]} has no source reference`);
   });
 
   it("keeps the near match when the built side holds another link between the two", async () => {

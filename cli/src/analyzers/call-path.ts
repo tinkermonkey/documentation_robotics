@@ -29,13 +29,14 @@ export interface CallPathOptions {
    * its exports. The path's last step says which.
    */
   toAnyInFile?: boolean;
+  /** Answer an empty path, not null, when `maxNodes` ran out: the search gave up, and doesn't say there is no path. */
+  sayGaveUp?: boolean;
 }
 
-/** A pair of code symbols to look a call path up between; `toAnyInFile` ends it at any symbol in the target's file. */
-export interface CallPathPair {
+/** A pair of code symbols to look a call path up between; the rest is as in {@link CallPathOptions}. */
+export interface CallPathPair extends Pick<CallPathOptions, "toAnyInFile" | "sayGaveUp"> {
   from: CodeSymbol;
   to: CodeSymbol;
-  toAnyInFile?: boolean;
 }
 
 interface NodeRef {
@@ -151,7 +152,7 @@ export async function findCallPath(graph: CardGraph, from: CodeSymbol, to: CodeS
   for (let hop = 1; hop <= maxHops && frontier.length > 0; hop++) {
     const next: NodeRef[] = [];
     for (const node of frontier) {
-      if (read++ >= maxNodes) return null;
+      if (read++ >= maxNodes) return options.sayGaveUp ? [] : null;
       for (const ref of await reachFrom(graph, node)) {
         if (seen.has(ref.qualifiedName)) continue;
         seen.add(ref.qualifiedName);

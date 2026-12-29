@@ -558,11 +558,21 @@ describe("codebase_extract limited by files (#2444)", () => {
     const none = { matched: [], divergent: [], missing: [], deletionsNotDone: [] };
     const report = {
       elements: { ...none, unverifiable: [] },
-      relationships: { ...none, unverifiable: [] as any[], callPathsToCheck: [{ planned: inside }, { planned: outside }], deletionsToCheck: [{ planned: outside }] },
+      relationships: {
+        ...none,
+        // Listed to check because the build doesn't show it (#2803): past the limit, that says nothing.
+        unverifiable: [inside, outside].map((planned) => ({ planned, op: "add", reason: "not found in the build", notFoundInBuild: true })) as any[],
+        callPathsToCheck: [{ planned: inside }, { planned: outside }], deletionsToCheck: [{ planned: outside }],
+      },
     };
     applyRecordLimit(report as any, { elements, relationships: [] } as any, { elements: [] } as any, [SERVICE_FILE]);
     expect(report.relationships.callPathsToCheck).toEqual([{ planned: inside }]);
     expect(report.relationships.deletionsToCheck).toBeUndefined();
-    expect(report.relationships.unverifiable.map((u) => [u.op, u.planned.target])).toEqual([["add", "c"], ["delete", "c"]]);
+    expect(report.relationships.unverifiable.map((u) => [u.op, u.planned.target, u.notFoundInBuild])).toEqual([
+      ["add", "b", true],
+      ["add", "c", undefined],
+      ["add", "c", undefined],
+      ["delete", "c", undefined],
+    ]);
   });
 });

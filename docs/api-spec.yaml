@@ -4947,6 +4947,17 @@ paths:
                               check in the code
                           unverifiable:
                             type: integer
+                          missingUnlessRegisteredByName:
+                            type: integer
+                            description:
+                              "Elements only: of unverifiable, those a code file may register by
+                              name"
+                          notFoundInBuild:
+                            type: integer
+                            description:
+                              "Relationships only: of unverifiable, the planned links the build
+                              could have shown and does not, with nothing to
+                              show the code lacks them. Any may be a gap"
                           renamed:
                             type: integer
                             description:
@@ -4986,6 +4997,17 @@ paths:
                               check in the code
                           unverifiable:
                             type: integer
+                          missingUnlessRegisteredByName:
+                            type: integer
+                            description:
+                              "Elements only: of unverifiable, those a code file may register by
+                              name"
+                          notFoundInBuild:
+                            type: integer
+                            description:
+                              "Relationships only: of unverifiable, the planned links the build
+                              could have shown and does not, with nothing to
+                              show the code lacks them. Any may be a gap"
                           renamed:
                             type: integer
                             description:
@@ -5323,6 +5345,9 @@ paths:
                             - planned
                             - reason
                           additionalProperties: {}
+                        description:
+                          "Planned links the code lacks: an end is not in the build, or the
+                          code that would show the link was read and does not"
                       unverifiable:
                         type: array
                         items:
@@ -5350,6 +5375,12 @@ paths:
                                 - delete
                             reason:
                               type: string
+                            notFoundInBuild:
+                              type: boolean
+                              description:
+                                "The build could have shown this link and does not, and nothing
+                                shows the code lacks it: it may be a gap, to
+                                read in the code"
                           required:
                             - planned
                             - op

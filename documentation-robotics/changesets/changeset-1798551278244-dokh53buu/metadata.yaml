@@ -1,0 +1,14 @@
+id: changeset-1798551278244-dokh53buu
+name: missing-links-need-evidence-as-built
+description: "As-built record of #2803: a planned link is missing only on evidence that the code lacks it"
+created: 2026-12-29T13:34:38.327Z
+modified: 2026-12-29T15:09:16.649Z
+status: recorded
+baseSnapshot: v2:sha256:5dd14340e37cd76292fde04a7cf4ee64b5bf18c1cdda29928e99d2d6f224dae5
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798548554656-nnmna5s2v
+scope:
+  since: origin/main
+  codeCommit: ae49147e52f38e8a2b135c4744fcfec549a988c0

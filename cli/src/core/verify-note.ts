@@ -32,6 +32,8 @@ export interface VerifyCounts {
   missing: number;
   /** What the comparison could not see, for the agent to check. */
   unverifiable: number;
+  /** Of `unverifiable`, the planned links the build could have shown and doesn't: any may be a gap (#2803). Absent when there are none. */
+  notFoundInBuild?: number;
 }
 
 /** A verify's counts, or that it ran and failed. */
@@ -59,7 +61,8 @@ export type VerifyNote = {
 } & (VerifyCounts | { failed: true });
 
 export function countsOfReport(summary: VerifyReport["summary"]): VerifyCounts {
-  const counts = { built: 0, missing: 0, unverifiable: 0 };
+  const { notFoundInBuild } = summary.relationships;
+  const counts: VerifyCounts = { built: 0, missing: 0, unverifiable: 0, ...(notFoundInBuild ? { notFoundInBuild } : {}) };
   for (const c of [summary.elements, summary.relationships]) {
     counts.built += c.matched; // the probable ones among them
     counts.missing += c.missing + c.deletionsNotDone;
@@ -118,6 +121,7 @@ function isNote(value: unknown): value is VerifyNote {
   if (!note || note.version !== 1 || typeof note.at !== "string" || !Array.isArray(note.judged)) return false;
   const against = note.against as Partial<VerifiedAgainst> | undefined;
   if (typeof against?.name !== "string") return false;
+  if (note.notFoundInBuild !== undefined && typeof note.notFoundInBuild !== "number") return false;
   return note.failed === true || ["built", "missing", "unverifiable"].every((key) => typeof note[key] === "number");
 }
 
@@ -256,6 +260,7 @@ export async function landingVerifyWarnings(args: {
     const since = judgedKeys(changeset).filter((key) => !judged.has(key)).length;
     if ("failed" in note) what = `${last} failed.`;
     else if (foundNothing(note)) what = `${last} found none of what it plans.`;
+    else if (note.built === 0 && note.notFoundInBuild) what = `${last} found none of its links in the build, and nothing showed whether the code has them: read the ones it lists as notFoundInBuild.`;
     else if (since > 0) what = `${since} element(s) or link(s) were staged in ${name} after ${last}, so it did not check them.`;
     else if (note.against.limited) what = `${last} was of a record limited by files to part of its range, so it did not check the rest of the build.`;
   }
@@ -277,6 +282,6 @@ export async function verifiedWith(
 ): Promise<(VerifyCounts & { against: string; at: string; of?: string }) | undefined> {
   const note = await readVerifyNote(rootPath, changesetId);
   if (!note || note === "unreadable" || "failed" in note || foundNothing(note)) return undefined;
-  const { built, missing, unverifiable, at, of } = note;
-  return { against: note.against.name, at, built, missing, unverifiable, ...(of ? { of } : {}) };
+  const { built, missing, unverifiable, notFoundInBuild, at, of } = note;
+  return { against: note.against.name, at, built, missing, unverifiable, ...(notFoundInBuild ? { notFoundInBuild } : {}), ...(of ? { of } : {}) };
 }
