@@ -4604,6 +4604,13 @@ paths:
                       codeCommit:
                         type: string
                         description: The commit extraction read the code at
+                      limitedTo:
+                        type: array
+                        items:
+                          type: string
+                        description:
+                          "The files the run was limited to, when it read only part of the
+                          range: the record says nothing of the rest"
                     required:
                       - since
                     description: "For a verification record: what its extraction read"

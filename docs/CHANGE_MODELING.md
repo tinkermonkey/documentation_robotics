@@ -185,7 +185,8 @@ to it:
   without a plan active. A verification record never lands, so a `since` run can't stamp
   `reconciled` unless it is a reconcile.
 - A verification record also carries the plan it verifies (`verifies`, the plan's changeset id)
-  and what its extraction read (`scope: {since, codeCommit}`).
+  and what its extraction read (`scope: {since, codeCommit}`, and `limitedTo` when [limited by
+  files](#what-codebase_extract-stages)).
 - The changeset `codebase_extract` asks the agent to create for its waiting cards (a run that
   staged nothing) declares the run's purpose when `changeset_create` makes it. `codebase_extract`
   never changes a plan's purpose: `changeset: <a plan>` is refused (a preview too), and the refusal
@@ -738,8 +739,8 @@ names the commit that run read.
   neither missing nor drift.
 - **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), or another
   call replaced it while this one waited its turn, a decision or a rejected card is refused, nothing is staged, and the error gives the call that reads the code again. A first call that
-  decides is the run itself, and `acceptTier1` reads the code. So does a decision after a pass over some files (`files`,
-  `forAdded`) at a newer commit, which saves no run: it applies to the code as it is now, and nothing waits. Outside a git checkout nothing can say what
+  decides is the run itself, and `acceptTier1` reads the code. So does a decision after a pass that narrows a run to some files (`files`
+  beside a run, `forAdded`; not a run limited by files, which is saved as any run) at a newer commit, which saves no run: it applies to the code as it is now, and nothing waits. Outside a git checkout nothing can say what
   changed, so every call reads the code.
 - **What is stored.** `.dr/analyzers/extract/runs/<hash>.json.gz`, one file per run: the symbols, edges and card
   excerpts read from the code graph, and the text of the files the run's range covers (for a whole-codebase run, the files
@@ -1130,7 +1131,9 @@ names no file of the range and why; when none does, or the list is empty, the ca
 is a verification record of its own (`extract-<base>..<head>-files`), never a reconcile or a bootstrap,
 and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, with or without `files`;
 a decision that names neither `files` nor `changeset`, when the latest run of the range (at this commit or
-an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active. `changeset_verify` against such a record reports a planned item it
+an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active.
+When a later commit of the same change touches more files, name the record as `changeset` with all of
+them: a longer list that covers the old one extends the limit, and the decisions stand. `changeset_verify` against such a record reports a planned item it
 can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
 record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
 ignores `scope.limitedTo` and reads the record as the whole range's.

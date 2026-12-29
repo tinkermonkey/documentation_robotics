@@ -77,8 +77,7 @@ function refused(result: any): string {
   return result.content[0].text;
 }
 
-function handler() {
-  const project = springProject();
+function handler(project = springProject()) {
   const backend = {
     name: "cbm",
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
@@ -225,6 +224,7 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(absolute.scope.limitedTo.inRange).toBe(1);
     expect(ok(await run({ rootPath, since: base, preview: true, files: ["src/owner"] })).scope.limitedTo.inRange).toBe(2);
     expect(ok(await run({ rootPath, since: base, preview: true, files: ["src/util/*.java"] })).scope.limitedTo.inRange).toBe(1);
+    expect(ok(await run({ rootPath, since: base, preview: true, files: ["src"] })).message).toContain("Limited by files, which name all 3 file(s)");
   });
 
   it("refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list", async () => {
@@ -247,6 +247,76 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(deleted.scope.limitedTo.notMatched).toBeUndefined();
     const renamed = ok(await run({ rootPath, since: "HEAD~1", preview: true, files: [OWNER_FILE] }));
     expect(renamed.scope.limitedTo).toMatchObject({ inRange: 2, leftOut: { total: 1, files: [HELPERS_FILE] } });
+  });
+
+  // What the run reads, not only what its scope says: an entry is applied once, as git names the files.
+  it("reads the cards of a file named by its absolute path, and of a renamed one named by its old path", async () => {
+    const run = handler();
+    const absolute = [path.join(rootPath, SERVICE_FILE)];
+    ok(await run({ rootPath, since: base, files: absolute }));
+    expect(await cardFiles(run, { since: base, files: absolute })).toEqual([SERVICE_FILE]);
+
+    git("mv", OWNER_FILE, "src/owner/Person.java");
+    git("commit", "-q", "-m", "rename the owner away");
+    const before = git("rev-parse", "HEAD");
+    git("mv", "src/owner/Person.java", OWNER_FILE);
+    write(OWNER_FILE, source("owner").replace("owner 10\n", "a changed line\n"));
+    git("add", "--", "src");
+    git("commit", "-q", "-m", "and back");
+    await indexed();
+    const args = { since: before, files: ["src/owner/Person.java"] };
+    const renamed = ok(await run({ rootPath, ...args }));
+    expect(renamed.scope.files).toEqual({ carded: 1, deleted: 1 });
+    expect(await cardFiles(run, args)).toEqual([OWNER_FILE]);
+  });
+
+  it("plans a decision from the run it was made on, as any run is saved", async () => {
+    const run = handler();
+    const args = { since: base, files: [SERVICE_FILE] };
+    ok(await run({ rootPath, ...args }));
+    const [card] = await cards(run, args);
+    write("docs/later.md", "later");
+    commit("a later commit, not indexed");
+    const decided = ok(await run({ rootPath, ...args, decide: [asService(card, "Owner Service")] }));
+    expect(decided.scope.savedRun).toMatchObject({ changedSince: 1 });
+    expect(decided.changeset.name).toEndWith("-files");
+  });
+
+  it("drops a staged element whose code is gone when the run is read again with the same files", async () => {
+    const project = springProject();
+    const run = handler(project);
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const changes = () => readFileSync(path.join(rootPath, "documentation-robotics", "changesets", staged.changeset.id, "changes.yaml"), "utf-8");
+    expect(changes()).toContain("application.applicationservice.owner-service");
+
+    project.nodes = project.nodes.filter((n) => n.name !== "OwnerService");
+    write(SERVICE_FILE, source("the service is gone"));
+    commit("remove the service");
+    await indexed();
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE], changeset: staged.changeset.name }));
+    expect(changes()).not.toContain("application.applicationservice.owner-service");
+  });
+
+  it("takes a reject that repeats the run's files, and keeps the record limited", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const reject = [{ card: `${SERVICE_FILE}#OwnerService`, reason: "not an element" }];
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE], reject }));
+    expect(metadataOf(staged.changeset.id)).toContain("limitedTo");
+  });
+
+  it("extends the limit of a named record when a longer list covers it, and keeps its decisions", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    expect(metadataOf(staged.changeset.id)).toContain("limited by files to part of the range");
+    const longer = { since: base, files: [SERVICE_FILE, OWNER_FILE], changeset: staged.changeset.name };
+    const grown = ok(await run({ rootPath, ...longer }));
+    expect(grown.changeset.id ?? grown.changeset).toBeDefined();
+    expect(grown.scope.limitedTo).toMatchObject({ inRange: 2, leftOut: { total: 1, files: [HELPERS_FILE] } });
+    expect(await cardFiles(run, longer)).toEqual([OWNER_FILE]);
+    expect(metadataOf(staged.changeset.id)).toContain(OWNER_FILE);
+    // A list that drops a file the run read is another run.
+    expect(refused(await run({ rootPath, since: base, changeset: staged.changeset.name, files: [HELPERS_FILE] }))).toContain("limited to other files");
   });
 
   it("is never a reconcile or a bootstrap, and files without since or a run is still refused", async () => {

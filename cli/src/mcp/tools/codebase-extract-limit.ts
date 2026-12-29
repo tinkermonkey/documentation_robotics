@@ -135,10 +135,10 @@ export function limitBlock(limit: RangeLimit | LimitedTo): Record<string, unknow
 
 /** The sentence a limited run's message opens with. */
 export function limitSentence(limit: LimitedTo): string {
-  return (
-    `Limited by files to ${limit.files.length} of the ${limit.files.length + limit.leftOut} file(s) the range changed: ` +
-    `this is not the whole change (scope.limitedTo). `
-  );
+  const ofRange = limit.files.length + limit.leftOut;
+  return limit.leftOut === 0
+    ? `Limited by files, which name all ${ofRange} file(s) the range changes now (scope.limitedTo). `
+    : `Limited by files to ${limit.files.length} of the ${ofRange} file(s) the range changed: this is not the whole change (scope.limitedTo). `;
 }
 
 /**

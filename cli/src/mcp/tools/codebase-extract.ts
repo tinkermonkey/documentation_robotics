@@ -3959,22 +3959,28 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // The layers the record keeps: the run's own, even when this call narrowed them.
       const holdsRun = !!stored && (changeset ? changeset.status === "staged" : !!stored.pending) && !decisionsOnly;
       const recordLayers = holdsRun ? (stored!.layers ?? undefined) : layers;
-      // The files the run is limited to (#2444): its record's, else those this call names for a new run. `files` beside a run that has
-      // no limit, or naming part of a limit, narrows this pass only.
-      const heldLimit = stored ? (holdsRun || paging ? stored.limitedTo?.asked : undefined) : changeset?.scope?.limitedTo;
+      // The files of the run (#2444), resolved once: `limit` is what it reads of the range (its record's, else what this call names for a new
+      // run) and `narrowFiles` what this pass alone narrows to (`files` beside a run with no limit, or naming part of one). Nothing after reads args.files.
+      const heldLimit = stored ? (holdsRun || paging || decisionsOnly ? stored.limitedTo?.asked : undefined) : changeset?.scope?.limitedTo;
       let limit = heldLimit;
-      let narrowFiles = args.files;
+      let narrowFiles = asked;
       if (heldLimit) {
-        if (!asked || sameLimit(heldLimit, asked)) narrowFiles = undefined;
-        else {
-          const heldFiles = stored?.limitedTo?.files ?? heldLimit;
-          const outside = asked.filter((entry) => !heldFiles.some((file) => fileMatches(file, [entry])));
-          if (outside.length) {
-            throw new CLIError(`'${stored?.changesetName ?? name}' holds a run limited to other files: ${outside.join(", ")} names none of them. Nothing was read, staged or created`, ErrorCategory.USER, [
-              "Leave files out to go on in that run, with its own limit",
-              "For a run of these files, call with since and files and no changeset, or a new changeset name",
-            ]);
-          }
+        const heldFiles = stored?.limitedTo?.files ?? heldLimit;
+        const outside = (asked ?? []).filter((entry) => !heldFiles.some((file) => fileMatches(file, [entry])));
+        // A longer list that names all the run read: the change grew (a review fix), and the run's decisions stand. Not on a call that decides,
+        // which is planned from what the run read.
+        const grows =
+          outside.length > 0 && holdsRun && !paging && !preview && !decideItems.length && !acceptsInRun && !acceptTier1 &&
+          (heldLimit.every((entry) => asked!.includes(entry)) || heldFiles.every((file) => fileMatches(file, asked!)));
+        if (!asked || grows || sameLimit(heldLimit, asked)) {
+          narrowFiles = undefined;
+          if (grows) limit = asked;
+        } else if (outside.length) {
+          throw new CLIError(`'${stored?.changesetName ?? name}' holds a run limited to other files: ${outside.join(", ")} names none of them. Nothing was read, staged or created`, ErrorCategory.USER, [
+            "Leave files out to go on in that run, with its own limit",
+            "To add files to it (the change grew), name all of its files with the new ones, on a call with no decisions",
+            "For a run of other files, call with since and files and no changeset, or a new changeset name",
+          ]);
         }
       } else if (asked && since && !holdsRun && !paging && !decisionsOnly) {
         limit = asked;
@@ -3982,6 +3988,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
       if ((narrowFiles?.length || args.forAdded) && !(holdsRun && !paging)) {
         throw new CLIError("codebase_extract: files and forAdded narrow a re-run into a changeset that holds an extraction run; there is none for this call", ErrorCategory.USER, [
+          ...(asked && since && paging && !args.changeset ? ["No run limited to these files has been made here: run the same call without view, list or page first"] : []),
           "Pass changeset with the name of the extraction changeset, or leave files and forAdded out",
           ...(args.files?.length && !since ? ["Or pass since too: a run is then limited to those files of the range"] : []),
         ]);
@@ -5175,7 +5182,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
         let narrowing = narrowRerun({
-          files: args.files,
+          files: narrowFiles,
           forAdded: args.forAdded === true,
           layers: argLayers,
           recordLayers,
@@ -5330,7 +5337,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           ...crossLastRun.warnings,
         ];
         if (Date.now() > deadline) {
-          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, limited: !!limit, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!args.files?.length }, ...detectKeptOf(detection) });
+          throw budgetError({ seconds: Math.round((deadline - startedAt) / 1000), gotThrough: `before reading the symbols (${ranStages.join("; ")})`, scope: scopeText(), changeset: changeset?.name ?? args.changeset, rerun: holdsRun, since, layers, limited: !!limit, runLayers: recordLayers, used: { forAdded: args.forAdded === true, files: !!narrowFiles?.length }, ...detectKeptOf(detection) });
         }
         const saves = !saved && !narrowing;
         /** The files this run searches the graph for; an incremental one takes the others' symbols from the earlier run. */
@@ -5375,7 +5382,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               layers,
               limited: !!limit,
               runLayers: recordLayers,
-              used: { forAdded: args.forAdded === true, files: !!args.files?.length },
+              used: { forAdded: args.forAdded === true, files: !!narrowFiles?.length },
               ...detectKeptOf(detection),
             });
           }
@@ -6286,7 +6293,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             since,
             layers,
             runLayers: recordLayers,
-            used: { forAdded: args.forAdded === true, files: !!args.files?.length },
+            used: { forAdded: args.forAdded === true, files: !!narrowFiles?.length },
           });
         }
         if (context?.signal?.aborted) {
@@ -6913,7 +6920,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             // reconcile (since, no plan) or a bootstrap (the whole code).
             changeset = await manager.create(
               name,
-              args.intent ?? `As-built extraction of the code at ${head.slice(0, 7)}${since ? `, files changed since ${since}` : ""}. Staged by codebase_extract.`,
+              args.intent ?? `As-built extraction of the code at ${head.slice(0, 7)}${limit ? ", limited by files to part of the range" : ""}${since ? `, files changed since ${since}` : ""}. Staged by codebase_extract.`,
               { kind: "extract" },
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
             );

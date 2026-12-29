@@ -206,17 +206,21 @@ export async function limitLeftOut(call: {
     const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
     if (record) records.push(record);
   }
-  const [last] = records
+  const ofRange = records
     .filter((r) => r.since === since && (r.gitHead === head || (!MOVES_WITH_HEAD.test(since) && call.isAncestor(r.gitHead, head))))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const [last] = ofRange;
   if (!last?.limitedTo) return null;
   if (last.changesetId && last.changesetId === (await manager.getActiveId())) return { changeset: last.changesetName };
+  const whole = ofRange.find((r) => !r.limitedTo && r.changesetId);
   throw new CLIError(
     `The last run of this range was limited by files ('${last.changesetName}', limited to ${last.limitedTo.files.length} file(s) of it): a decision that names neither files nor changeset would cover the whole range instead. Nothing was read, staged or recorded`,
     ErrorCategory.USER,
     [
       `To decide in that run, repeat the call with ${runCallArgs({ changeset: last.changesetName, since: last.since })}`,
-      "For the whole range, run codebase_extract with since and no files or decisions first, then decide on its cards",
+      whole
+        ? `For the whole range, repeat the call with ${runCallArgs({ changeset: whole.changesetName, since })}`
+        : "For the whole range, run codebase_extract with since and no files or decisions first, then decide on its cards",
     ]
   );
 }
