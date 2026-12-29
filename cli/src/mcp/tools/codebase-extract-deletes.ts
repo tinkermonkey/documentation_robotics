@@ -151,7 +151,7 @@ export function linksToCheckNote(notRead: readonly string[]): string {
   return (
     "Links of the model that a call supported at the start of the range (callAtBase) and none does now, read from the text of each element's own code and of the helpers beside it that no element stands for. " +
     "To check, not drift, and nothing is staged: read the code, then relationship_delete (into this changeset) the ones that are no longer true and leave the rest. " +
-    "Outside JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at all. " +
+    "Outside JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at all, and a call written without parentheses is not seen there. " +
     "It can't see a call made under another name (an alias, a dispatch table, an injected dependency, an event), and tells a method from another class's by its receiver as far as the text says (stillUsed), " +
     "so a listed link may still hold; links that no call ever supported, and links of elements that are gone, are not read." +
     unread

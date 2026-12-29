@@ -227,8 +227,8 @@ function scriptBody(file: ScriptFile, path: string, symbol: string, follow: "cal
     const use: Use = { receiver, called, file: path, line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1, classes: classesOf(node) };
     for (const known of new Set([name, file.aliases.get(name) ?? name])) uses.set(known, [...(uses.get(known) ?? []), use]);
     // A method of the symbol's own class is beside it, whether called on `this`, the class or an instance.
-    const on = receiver?.replace(/^this\./, "");
-    const own = receiver === null || receiver === "this" || use.classes.includes(receiver) || use.classes.includes(file.types.get(on!) ?? "");
+    const on = receiver?.replace(/^this\./, "").replace(/^new /, "");
+    const own = receiver === null || receiver === "this" || use.classes.includes(on!) || use.classes.includes(file.types.get(on!) ?? "");
     if (own && (called || follow === "names")) helpers.push(name);
   };
   /** What a member is named on, as one string: `new X` for a construction, else the text. */
@@ -323,7 +323,10 @@ function blockOf(path: string, code: string, symbol: string): { text: string; li
 const CALL = /(?:([A-Za-z_$][\w$]*)(?:\.|::|->|\?\.))?([A-Za-z_$][\w$]*)[ \t]*\(/g;
 /** A name that is not the one a keyword declares. */
 const NAME = /(?<![\w$])(?<!\b(?:def|func|fn|fun|function|sub|class|struct|trait|interface)[ \t]+)[A-Za-z_$][\w$]*/g;
-const IMPORT_LINE = /^[ \t]*(?:import|from[ \t]+[\w.]+[ \t]+import|use|using|#[ \t]*include|require(?:_relative)?)\b.*$/gm;
+/** Words, then the name: a declaration's header (`public void save(`, `def save(`), unless a word takes a value. */
+const HEADER = /^[ \t]*(?:(?!(?:return|await|yield|throw|new|else|case|go|defer|in|not|and|or|if|unless|while|until|print|puts|raise|assert)\b)[\w$<>\[\],.?*&:]+[ \t]+)+$/;
+/** A line that only brings names in: `import a.b`, `use a::b`, not a call on something of that name. */
+const IMPORT_LINE = /^[ \t]*(?:import|from[ \t]+[\w.]+[ \t]+import|use|#[ \t]*include)[ \t]+[^(=\n]*$/gm;
 
 /** The calls a declaration's own block makes: what a link rested on at the base. */
 function blockCalls(path: string, text: string, symbol: string): Body | null {
@@ -331,8 +334,16 @@ function blockCalls(path: string, text: string, symbol: string): Body | null {
   const root = blockOf(path, codeOnly(path, text), symbol);
   if (!root) return null;
   const uses = new Map<string, Use[]>();
+  const self = symbol.split(".").pop()!;
+  let declared = false;
   for (const m of root.text.matchAll(CALL)) {
     const [, on, name] = m;
+    // The symbol's own header, and the headers inside its block, call nothing.
+    if (!declared && name === self) {
+      declared = true;
+      continue;
+    }
+    if (HEADER.test(root.text.slice(root.text.lastIndexOf("\n", m.index) + 1, m.index))) continue;
     // Without a receiver, or on the object itself, it may be any method of the name.
     const own = !on || /^(self|this|cls)$/.test(on);
     const use: Use = { receiver: own ? null : on, ...(own ? { own: true as const } : {}), called: true, file: path, line: root.line, classes: [] };
@@ -343,14 +354,14 @@ function blockCalls(path: string, text: string, symbol: string): Body | null {
 
 /**
  * Every name a file still has, while it declares the symbol: what a link is checked against now. These
- * languages are read by their text alone, so a call moved to a helper, an implicit receiver or a call
- * inside a string is not told apart: any of them keeps the link off the list.
+ * languages are read by their text alone, so a call moved to a helper, an implicit receiver, a call
+ * inside a string or one commented out is not told apart: any of them keeps the link off the list.
  */
 function fileNames(path: string, text: string, symbol: string): Body | null {
   if (!DECLARABLE.test(symbol) || !blockOf(path, codeOnly(path, text), symbol)) return null;
   const use: Use = { receiver: null, own: true, called: false, file: path, line: 1, classes: [] };
   const uses = new Map<string, Use[]>();
-  for (const [name] of withoutComments(path, text).replace(IMPORT_LINE, "").matchAll(NAME)) uses.set(name, [use]);
+  for (const [name] of text.replace(IMPORT_LINE, "").matchAll(NAME)) uses.set(name, [use]);
   return { uses, types: new Map(), modules: new Set(), destructured: new Set(), elementHelpers: new Set() };
 }
 

@@ -196,6 +196,27 @@ describe("a link whose call the range removed (#2712)", () => {
     expect((await read(elements, { "app/run.py": python("return 2"), "app/model.py": "" }, { "app/run.py": python("store.write()") }, [link("caller", "callee")])).map((l) => l.callAtBase)).toEqual([{ caller: "app/run.py#B.save", callee: "write" }]);
   });
 
+  it("does not take a line that only looks like an import for one, or a string's call for a comment", async () => {
+    const elements = { caller: ["app/a_test.go#TestSave"], callee: ["app/store.go#write"] };
+    const go = (line: string) => `func TestSave(t *testing.T) {\n\t${line}\n}\n`;
+    expect(await read(elements, { "app/a_test.go": go("require.NoError(t, write())"), "app/store.go": "" }, { "app/a_test.go": go("write()") }, [link("caller", "callee")])).toEqual([]);
+    const python = { caller: ["app/a.py#run"], callee: ["app/b.py#title"] };
+    const now = 'def run():\n    return f"""\n# {title()}\n"""\n';
+    expect(await read(python, { "app/a.py": now, "app/b.py": "" }, { "app/a.py": "def run():\n    return title()\n" }, [link("caller", "callee")])).toEqual([]);
+  });
+
+  it("does not take a declaration's header for a call of another symbol of the name", async () => {
+    const elements = { caller: ["app/a.py#Service.save", "app/a.py#Service"], callee: ["app/b.py#Repo.save"] };
+    const service = (more: string) => `class Service:\n    def save(self, x):\n        self.q.put(x)\n${more}`;
+    expect(await read(elements, { "app/a.py": service(""), "app/b.py": "" }, { "app/a.py": service("\n    def other(self):\n        pass\n") }, [link("caller", "callee")])).toEqual([]);
+  });
+
+  it("follows a method called on a construction of the caller's own class", async () => {
+    const elements = { caller: ["src/model.ts#Model.open"], callee: ["src/deps.ts#chain"] };
+    const file = (body: string) => `export class Model {\n  static open() {\n    ${body};\n  }\n  private project() {\n    chain();\n  }\n}\n`;
+    expect(await read(elements, { "src/model.ts": file("new Model().project()"), "src/deps.ts": "export function chain() {}\n" }, { "src/model.ts": file("chain()") }, [link("caller", "callee")])).toEqual([]);
+  });
+
   it("does not take the callee's own declaration for a call, nor another class's static", async () => {
     const elements = { caller: ["app/a.py#run"], callee: ["app/a.py#write"] };
     const file = (body: string) => `def run():\n    ${body}\n\ndef write():\n    pass\n`;
