@@ -295,7 +295,7 @@ describe("the suggested order for a plan and its slices (#2338)", () => {
     for (const changesets of [["plan", "two"], ["two", "plan"]]) {
       const report = await ok("changeset_overlaps", { changesets });
       expect(report.suggestedOrder).toEqual(["plan", "two"]);
-      expect(report.overlaps[0].severity).toBe("info");
+      expect(report.overlaps[0].severity).toBe("ordered");
     }
     const other = await call("changeset_commit", { changesets: ["two", "plan"] });
     expect(other.content[0].text).toContain("'description' was changed by the plan and by the base");
@@ -319,6 +319,108 @@ describe("the suggested order for a plan and its slices (#2338)", () => {
     expect((await base(THING))?.size).toBe("l");
     const links = (await Model.load(rootPath)).relationships.getAll().map((r: any) => `${r.source} ${r.target}`);
     expect(links).toContain(`${NEW} ${THING}`);
+  });
+
+  it("says an update is refused after a replacement that writes the same field", async () => {
+    await stage("replace", async () => {
+      await ok("model_delete", { id: THING });
+      await ok("model_add", feature("thing", "original text"));
+    });
+    await stage("moves", async () => {
+      await ok("model_update", { id: THING, description: "moved on" });
+    });
+    await ok("changeset_commit", { changeset: "moves" });
+    await stage("update", async () => {
+      await ok("model_update", { id: THING, description: "built text" });
+    });
+
+    const report = await ok("changeset_overlaps", { changesets: ["update", "replace"] });
+    expect(report.suggestedOrder).toEqual(["replace", "update"]);
+    expect(report.overlaps[0].severity).toBe("conflict");
+    expect(report.overlaps[0].consequence).toContain("description");
+  });
+
+  it("lets dependsOn fix the order, with a link to an element added again", async () => {
+    await stage("linker", async () => {
+      await ok("model_add", feature("new-thing", "planned new"));
+      await ok("relationship_add", { source: NEW, predicate: "depends-on", target: THING });
+    });
+    await stage("replacer", async () => {
+      await ok("changeset_update", { dependsOn: ["linker"] });
+      await ok("model_delete", { id: THING });
+      await ok("model_add", feature("thing", "replaced text"));
+    });
+
+    const report = await ok("changeset_overlaps", { changesets: ["replacer", "linker"] });
+    expect(report.suggestedOrder).toEqual(["linker", "replacer"]);
+    expect(report.orderNotes.join(" ")).not.toContain("no order satisfies");
+    expect(report.orderNotes.join(" ")).not.toContain("would go before");
+  });
+
+  it("puts the source-referenced version first where both orders refuse, before an order that merges", async () => {
+    await stage("add-other", async () => {
+      await ok("model_add", feature("new-thing", "original new"));
+    });
+    await ok("changeset_commit", { changeset: "add-other" });
+    await stage("plan", async () => {
+      await ok("model_update", { id: THING, description: "planned text" });
+      await ok("model_update", { id: NEW, description: "planned new" });
+    });
+    await stage("drift", async () => {
+      await ok("model_update", { id: THING, description: "planned text" });
+    });
+    await ok("changeset_commit", { changeset: "drift" });
+    await stage("slice", async () => {
+      await ok("model_update", { id: THING, description: "built text" });
+      await ok("model_update", { id: NEW, description: "built new", sourceFile: "src/new.ts" });
+    });
+
+    const report = await ok("changeset_overlaps", { changesets: ["plan", "slice"] });
+    expect(report.suggestedOrder).toEqual(["slice", "plan"]);
+  });
+
+  it("predicts no git conflict for a field keep-base leaves to the base", async () => {
+    const git = (...args: string[]) => {
+      const run = Bun.spawnSync(["git", "-c", "user.email=t@example.test", "-c", "user.name=t", "-c", "commit.gpgsign=false", ...args], { cwd: rootPath });
+      if (run.exitCode !== 0) throw new Error(run.stderr.toString());
+    };
+    await stage("plan", async () => {
+      await ok("model_update", { id: THING, description: "planned text", attributePatch: { size: "m" } });
+    });
+    const land = async (name: string, description: string) => {
+      await stage(name, async () => {
+        await ok("model_update", { id: THING, description });
+      });
+      await ok("changeset_commit", { changeset: name });
+      git("add", "-A");
+      git("commit", "-qm", name);
+    };
+    git("init", "-qb", "main");
+    git("add", "-A");
+    git("commit", "-qm", "start");
+    git("checkout", "-qb", "work");
+    await land("first", "built text");
+    git("branch", "-f", "main", "work");
+    git("checkout", "-q", "main");
+    await land("second", "built again");
+    git("checkout", "-q", "work");
+    clearModelCache();
+
+    const preview = await ok("changeset_commit_preview", { changeset: "plan", onConflict: "keep-base" });
+    expect(preview.summary).not.toContain("so they will conflict");
+  });
+
+  it("tells a changeset-only session that the viewer's Apply has no keep-base", async () => {
+    await stage("plan", async () => {
+      await ok("model_update", { id: THING, description: "planned text" });
+    });
+    process.env.DR_CHANGESET_ONLY = "true";
+    try {
+      const preview = await ok("changeset_commit_preview", { changeset: "plan", onConflict: "keep-base" });
+      expect(preview.next).toContain("Apply has no keep-base");
+    } finally {
+      delete process.env.DR_CHANGESET_ONLY;
+    }
   });
 
   it("sees accepted gaps, which landing refuses when both changesets accept one", async () => {

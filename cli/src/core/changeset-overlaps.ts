@@ -202,14 +202,17 @@ const isRecorded = (touch: ElementTouch): touch is Recorded => touch.op === "upd
 /**
  * The fields landing `later` after `earlier` would refuse, read with the landing's own merge (accepted
  * gaps, references and the other fields a graph element leaves out included) against the element as
- * the base has it now. Only fields `earlier` changes are the pair's: the rest is the base's drift. The
+ * the base has it now. Only fields `earlier` writes are the pair's: the rest is the base's drift. The
  * fields carry the names a refusal gives them.
  */
 function refusedAfter(earlier: Recorded, later: Recorded, now: Record<string, unknown> | undefined): string[] {
   const base = now ?? later.beforeRecord;
   const landed = earlier.replaced ? earlier.afterRecord : mergeStagedUpdate(earlier.beforeRecord, earlier.afterRecord, base).record;
+  const { conflicts } = mergeStagedUpdate(later.beforeRecord, later.afterRecord, landed);
+  // A replacement writes every field, so each refusal after it is the pair's.
+  if (earlier.replaced) return conflicts;
   const changed = changedFields(earlier);
-  return mergeStagedUpdate(later.beforeRecord, later.afterRecord, landed).conflicts.filter((field) => changed.includes(field));
+  return conflicts.filter((field) => changed.includes(field));
 }
 
 /** The fields an update changes, as landing names them. */
@@ -366,7 +369,7 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
         ...base,
         kind: "both-full-change",
         combined,
-        merges: { a: !!ta.before, b: !!tb.before },
+        merges: { a: !!ta.beforeRecord, b: !!tb.beforeRecord },
         ...(ta.replaced || tb.replaced ? { replaces: { a: !!ta.replaced, b: !!tb.replaced } } : {}),
       };
       if (ta.op === "update" && tb.op === "update") orderUpdates(raw, names, ta, tb, now(id));
@@ -443,15 +446,13 @@ function orderUpdates(
   b: ElementTouch,
   now: Record<string, unknown> | undefined
 ): void {
-  const [wa, wb] = [!!a.replaced || !a.before, !!b.replaced || !b.before];
-  if (wa || wb) {
-    if (wa !== wb) raw.whole = wa ? "a" : "b";
-    return;
-  }
+  const [wa, wb] = [!!a.replaced || !a.beforeRecord, !!b.replaced || !b.beforeRecord];
+  if (wa !== wb) raw.whole = wa ? "a" : "b";
   if (!isRecorded(a) || !isRecorded(b)) return;
-  const [whenA, whenB] = [refusedAfter(b, a, now), refusedAfter(a, b, now)];
+  // One that replaces is never refused: it lands whole on whatever is there.
+  const [whenA, whenB] = [a.replaced ? [] : refusedAfter(b, a, now), b.replaced ? [] : refusedAfter(a, b, now)];
   raw.combinedWhenLater = { a: combine(name, a, b, whenA), b: combine(name, a, b, whenB) };
-  if (whenA.length === 0 && whenB.length === 0) return;
+  if (wa || wb || (whenA.length === 0 && whenB.length === 0)) return;
   // Refused only when `a` lands second: `a` goes first.
   if (whenA.length === 0 || whenB.length === 0) raw.clean = whenA.length > 0 ? "a" : "b";
   else if (setsSourceReference(a) !== setsSourceReference(b)) raw.sourced = setsSourceReference(a) ? "a" : "b";
@@ -473,12 +474,12 @@ function preferredFirst(raws: RawOverlap[]): Array<[string, string, string]> {
       why: (first, what) => `only '${first}' sets a source reference for ${what}, and what lands first stands`,
     },
     {
-      side: (raw) => raw.clean,
-      why: (first, what) => `${what} then merges, and the other way round '${first}' is refused`,
-    },
-    {
       side: (raw) => (raw.opA === "add" ? undefined : raw.sourced),
       why: (first, what) => `only '${first}' sets a source reference for ${what}, and what lands first stands`,
+    },
+    {
+      side: (raw) => raw.clean,
+      why: (first, what) => `${what} then merges, and the other way round '${first}' is refused`,
     },
   ];
   const preferred: Array<[string, string, string]> = [];
@@ -520,10 +521,18 @@ function orderChangesets(
       if (depName) edges.push([depName, f.changeset.name, `'${f.changeset.name}' depends on '${depName}'`]);
     }
   }
+  const declared = edges.slice();
+  // Whether `x` depends on `y`, also through others: that fixes their order, whatever each stages.
+  const dependsOn = (x: string, y: string, seen = new Set<string>()): boolean =>
+    declared.some(([first, then]) => then === x && (first === y || (!seen.has(first) && !!seen.add(first) && dependsOn(first, y, seen))));
   for (const raw of raws) {
     if (raw.before) {
       const [first, then] = raw.before === "a" ? [raw.a, raw.b] : [raw.b, raw.a];
-      edges.push([first, then, `'${then}' stages a change to ${raw.endpoint ?? raw.id} that '${first}' adds`]);
+      // A replacement staged on top of the link saw it, and stages its removal itself.
+      if (!(raw.kind === "link-to-replaced" && dependsOn(first, then))) {
+        const does = raw.kind === "link-to-replaced" ? "deletes and adds again" : "adds";
+        edges.push([first, then, `'${then}' stages a change to ${raw.endpoint ?? raw.id} that '${first}' ${does}`]);
+      }
     }
     if (raw.last) {
       const [then, first] = raw.last === "a" ? [raw.a, raw.b] : [raw.b, raw.a];
@@ -539,6 +548,7 @@ function orderChangesets(
   const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
     from === to || (!seen.has(from) && !!seen.add(from) && constraints.some(([x, y]) => x === from && reaches(y, to, seen)));
   for (const [first, then, why] of preferredFirst(raws)) {
+    if (dependsOn(first, then) || dependsOn(then, first)) continue;
     if (!reaches(then, first)) constraints.push([first, then, why]);
     else if (!reaches(first, then)) {
       notes.push(
@@ -641,7 +651,7 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
       if (fields.length === 0) {
         return {
           reason: "changed-in-base",
-          severity: "info",
+          severity: raw.clean ? "ordered" : "info",
           consequence: `${prefix}Landing merges them field by field: '${names.later}' lands what it changed on '${names.earlier}''s version, and neither loses a field.`,
           resolve: raw.clean ? `Land them in this order: the other way round '${names.earlier}' is refused.` : "Nothing to do.",
         };

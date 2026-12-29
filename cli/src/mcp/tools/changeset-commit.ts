@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -456,7 +456,9 @@ async function landingWarnings(target: LandingTarget, options: { preview?: boole
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
-  const conflicts = planConflictsWithBase(target.rootPath, target.changeset);
+  // With keep-base, what lands leaves out the fields the base already changed, so those can't conflict.
+  const lands = target.onConflict === "keep-base" ? await readChangesKeepingBase(target.model, target.changeset) : target.changeset;
+  const conflicts = planConflictsWithBase(target.rootPath, lands);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
   // Several landings in one call: found here, said once they are all in (changesetCommitHandler).
   const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
