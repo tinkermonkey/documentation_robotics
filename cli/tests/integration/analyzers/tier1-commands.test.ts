@@ -204,14 +204,29 @@ describe("dr analyzer tier1", () => {
     expect(JSON.parse(readFileSync(configPath(), "utf8")).monthlyCapUsd).toBe(40);
   });
 
+  it("enable succeeds, and keeps the line, once it does what the refusal says (#2766)", async () => {
+    writeKeyed();
+    // `!*/` defeats /.dr/, and enable rewrites DR's own .dr lines before it asks git
+    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n!*/\n");
+    await expectRefused(ENABLE_ENV, ADVICE);
+
+    appendFileSync(join(dir.path, ".gitignore"), "/.dr/analyzers/cbm/tier1.json*\n");
+    expect((await dr(ENABLE_ENV, CREDS)).exitCode).toBe(0);
+    expect(readFileSync(configPath(), "utf8")).toContain(FAKE_TOKEN);
+    expect(readFileSync(join(dir.path, ".gitignore"), "utf8")).toContain("/.dr/analyzers/cbm/tier1.json*");
+    expect(git("status", "--porcelain", "-uall")).not.toContain("tier1.json");
+  });
+
   it("set rewrites no key into a tier1.json git tracks (#2766)", async () => {
     writeKeyed();
     writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n");
     git("add", "-f", configPath());
     await expectRefused(SET_CAP, "git tracks .dr/analyzers/cbm/tier1.json");
-    await expectRefused(SET_CAP, "git rm --cached .dr/analyzers/cbm/tier1.json");
+    await expectRefused(SET_CAP, "git rm --cached -f .dr/analyzers/cbm/tier1.json");
 
-    git("rm", "-q", "--cached", ".dr/analyzers/cbm/tier1.json");
+    // Staged, then changed: git refuses to untrack this without -f
+    writeFileSync(configPath(), `${KEYED}\n`, { mode: 0o600 });
+    git("rm", "-q", "--cached", "-f", ".dr/analyzers/cbm/tier1.json");
     appendFileSync(join(dir.path, ".gitignore"), "/.dr/analyzers/cbm/tier1.json*\n");
     expect((await dr(SET_CAP, CREDS)).exitCode).toBe(0);
   });

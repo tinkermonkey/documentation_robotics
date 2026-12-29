@@ -57,6 +57,19 @@ describe("ensureDotDrIgnored", () => {
     expect(text.endsWith(`${DOT_DR_IGNORE_LINE}\n`)).toBe(true);
   });
 
+  it.serial("leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)", async () => {
+    gitInit(dir);
+    const line = "/.dr/analyzers/cbm/tier1.json*";
+    // The `!` line defeats /.dr/, so this line alone keeps the file out of git
+    await writeFile(path.join(dir, ".gitignore"), `${DOT_DR_IGNORE_LINE}\n!*/\n${line}\n`, "utf-8");
+    await mkdir(path.join(dir, ".dr/analyzers/cbm"), { recursive: true });
+    await writeFile(path.join(dir, ".dr/analyzers/cbm/tier1.json"), "{}", "utf-8");
+
+    await ensureDotDrIgnored(dir);
+    expect((await readFile(path.join(dir, ".gitignore"), "utf-8")).endsWith(`!*/\n${line}\n`)).toBe(true);
+    expect(git(dir, "check-ignore", ".dr/analyzers/cbm/tier1.json").trim()).toBe(".dr/analyzers/cbm/tier1.json");
+  });
+
   it.serial("changes nothing when .dr/ is already ignored, in any spelling", async () => {
     gitInit(dir);
     await writeFile(path.join(dir, ".gitignore"), ".dr\n", "utf-8");

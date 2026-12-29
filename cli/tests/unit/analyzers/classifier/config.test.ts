@@ -404,7 +404,7 @@ describe("no key where git would add tier1.json (#2766)", () => {
     writeFileSync(path.join(root, ".gitignore"), `/.dr/*\n!/.dr/analyzers/\n/${rel}*\n`);
     const message = await refusal(writeTier1File(paths, keyed));
     expect(message).toContain(".dr/analyzers/.gitignore:1:!tier1.json");
-    expect(message).toContain("To fix it, remove that line");
+    expect(message).toContain("To fix it, remove that line, and add /");
 
     rmSync(path.join(root, ".dr/analyzers/.gitignore"));
     await writeTier1File(paths, keyed);

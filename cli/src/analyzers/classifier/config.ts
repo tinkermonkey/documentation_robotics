@@ -307,14 +307,14 @@ export function keyRisk(paths: Tier1Paths): KeyRisk | null {
     : `add /${rel}* as the last line of the project's .gitignore`;
   switch (risk.answer) {
     case "tracked":
-      return { tracked: true, why: `git tracks ${rel}`, fix: `run \`git rm --cached ${rel}\` and ${ignore}` };
+      return { tracked: true, why: `git tracks ${rel}`, fix: `run \`git rm --cached -f ${rel}\` (the file stays on disk) and ${ignore}` };
     case "would-add": {
       // A .gitignore inside .dr/ outranks the project's
       const nested = risk.rule !== null && /(^|\/)\.dr\//.test(risk.rule.split(":")[0]);
       return {
         tracked: false,
         why: `git would add ${rel}${risk.rule ? ` (a \`!\` line matches it: ${risk.rule})` : ""}`,
-        fix: nested ? "remove that line" : ignore,
+        fix: nested ? `remove that line, and ${ignore}` : ignore,
       };
     }
     case "unknown":

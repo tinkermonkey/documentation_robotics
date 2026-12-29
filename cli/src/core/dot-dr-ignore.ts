@@ -496,13 +496,21 @@ function commentNamesDotDr(line: string): boolean {
     .some((word) => /^!?\/?\.dr(\/\S*)?$/.test(word));
 }
 
-/** The lines of a `.gitignore` that are about `.dr`: its rules, DR's own headings, and comments naming the folder. */
+/** A rule that ignores an analyzer's `tier1.json`, which may hold keys: DR's block never takes its place (#2766). */
+function ignoresKeyFile(line: string): boolean {
+  return !line.startsWith("!") && /(^|\/)tier1\.json\*?$/.test(patternPath(line));
+}
+
+/**
+ * The lines of a `.gitignore` that are about `.dr`: its rules, DR's own headings, and comments
+ * naming the folder. A rule that keeps a `tier1.json` out of git stays the developer's.
+ */
 function dotDrLineIndexes(lines: string[]): number[] {
   const indexes: number[] = [];
   lines.forEach((raw, index) => {
     const line = raw.trim();
     if (!line) return;
-    if (line.startsWith("#") ? line === HEADING || line === KEEP_HEADING || commentNamesDotDr(line) : isDotDrRule(line)) {
+    if (line.startsWith("#") ? line === HEADING || line === KEEP_HEADING || commentNamesDotDr(line) : isDotDrRule(line) && !ignoresKeyFile(line)) {
       indexes.push(index);
     }
   });
