@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798500453331-23rzz5y2b",
+  "changesetName": "as-built-2732",
+  "gitHead": "d2fb10faba9500bbc697748ce5a79ca433f9af00",
+  "since": "origin/main",
+  "base": "40097c361847936571c0a94f8846bc920768c0e3",
+  "layers": null,
+  "writtenAt": "2026-12-29T01:23:01.348Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.kept-field",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "KeptField",
+      "name": "KeptField",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.merged-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "MergedFields",
+      "name": "MergedFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.kept-hint",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "keptHint",
+      "name": "keptHint",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merged-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "mergedFields",
+      "name": "mergedFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.take-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "takeFields",
+      "name": "takeFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fold-update",
+      "file": "cli/src/core/staged-snapshot-fold.ts",
+      "symbol": "foldUpdate",
+      "name": "foldUpdate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.virtual-projection-engine-project-dependencies",
+      "file": "cli/src/core/virtual-projection.ts",
+      "symbol": "VirtualProjectionEngine.projectDependencies",
+      "name": "VirtualProjectionEngine.projectDependencies",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fold-update-keeps-what-the-update-only-saw-out-of-the-plans-change",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "foldUpdate > keeps what the update only saw out of the plan's change",
+      "name": "foldUpdate > keeps what the update only saw out of the plan's change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fold-update-leaves-a-field-the-plan-itself-changed-and-sets-back-as-untouched",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "foldUpdate > leaves a field the plan itself changed and sets back as untouched",
+      "name": "foldUpdate > leaves a field the plan itself changed and sets back as untouched",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fold-update-reads-a-field-set-back-to-the-value-first-found-over-a-newer-one-as-changed-from-the-eb41be7c",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "foldUpdate > reads a field set back to the value first found, over a newer one, as changed from the newer one",
+      "name": "foldUpdate > reads a field set back to the value first found, over a newer one, as changed from the newer one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.fold-update-removes-a-cleared-attribute-and-nothing-else",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "foldUpdate > removes a cleared attribute and nothing else",
+      "name": "foldUpdate > removes a cleared attribute and nothing else",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "landingMerges > says a field lands from the plan when a later stacked update changes it over the base's",
+      "name": "landingMerges > says a field lands from the plan when a later stacked update changes it over the base's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > has the plan's value for a field in conflict, which the landing refuses",
+      "name": "mergeStagedUpdate > has the plan's value for a field in conflict, which the landing refuses",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-lands-an-update-that-records-no-before-whole",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > lands an update that records no before whole",
+      "name": "mergeStagedUpdate > lands an update that records no before whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.merge-staged-update-lands-the-snapshot-whole-where-the-base-edited-nothing",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "mergeStagedUpdate > lands the snapshot whole where the base edited nothing",
+      "name": "mergeStagedUpdate > lands the snapshot whole where the base edited nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a changeset an older version staged (#2732) > lands as it did, keeping the base's value where the plan holds the one it first found",
+      "name": "a changeset an older version staged (#2732) > lands as it did, keeping the base's value where the plan holds the one it first found",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a changeset an older version staged (#2732) > lands whole when it records no before, as the view shows it",
+      "name": "a changeset an older version staged (#2732) > lands whole when it records no before, as the view shows it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a changeset that depends on another (#2732) > reads what the one it depends on stages as the base its landing will meet",
+      "name": "a changeset that depends on another (#2732) > reads what the one it depends on stages as the base its landing will meet",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a field the plan never changed (#2732) > is named in the preview and the landing, with the value kept, the plan's and how to land that one",
+      "name": "a field the plan never changed (#2732) > is named in the preview and the landing, with the value kept, the plan's and how to land that one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-bases-newer-value-also-after-the-plan-3b1108c8",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a field the plan never changed (#2732) > shows and lands the base's newer value, also after the plan writes another field and the base moves again",
+      "name": "a field the plan never changed (#2732) > shows and lands the base's newer value, also after the plan writes another field and the base moves again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > does the same for an attribute, in a list of updates",
+      "name": "what the changeset's view shows is what lands (#2732) > does the same for an attribute, in a list of updates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-description-cleared-that-the-base-added",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands a description cleared that the base added",
+      "name": "what the changeset's view shows is what lands (#2732) > lands a description cleared that the base added",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-field-set-back-to-the-value-the-plan-184d7cf3",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands a field set back to the value the plan first found, and never calls it unchanged",
+      "name": "what the changeset's view shows is what lands (#2732) > lands a field set back to the value the plan first found, and never calls it unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-source-reference-cleared-that-the-base-144841fb",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands a source reference cleared that the base added",
+      "name": "what the changeset's view shows is what lands (#2732) > lands a source reference cleared that the base added",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-an-attribute-removed-that-the-base-added",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands an attribute removed that the base added",
+      "name": "what the changeset's view shows is what lands (#2732) > lands an attribute removed that the base added",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-first-value-again-after-the-plan-and-cba75ae1",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands the first value again after the plan and the base made the same change",
+      "name": "what the changeset's view shows is what lands (#2732) > lands the first value again after the plan and the base made the same change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-value-a-patch-brings-back-naming-the-91e5321a",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the changeset's view shows is what lands (#2732) > lands the value a patch brings back, naming the base's it replaces",
+      "name": "what the changeset's view shows is what lands (#2732) > lands the value a patch brings back, naming the base's it replaces",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unhashed-merges",
+      "file": "cli/src/core/changeset-base-index.ts",
+      "symbol": "unhashedMerges",
+      "name": "unhashedMerges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changeset-graph-get-record",
+      "file": "cli/src/core/changeset-graph.ts",
+      "symbol": "ChangesetGraph.getRecord",
+      "name": "ChangesetGraph.getRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-over",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "landingOver",
+      "name": "landingOver",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.set-back-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "setBackFields",
+      "name": "setBackFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unsent-fields",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "unsentFields",
+      "name": "unsentFields",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.fold-stacked",
+      "file": "cli/src/core/staged-snapshot-fold.ts",
+      "symbol": "foldStacked",
+      "name": "foldStacked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-landing-base",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.landingBase",
+      "name": "StagingAreaManager.landingBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landing-base",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "LandingBase",
+      "name": "LandingBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "a staged update whose before is not an element (#2732) > lands, since it has nothing to merge against",
+      "name": "a staged update whose before is not an element (#2732) > lands, since it has nothing to merge against",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element the plan adds and updates (#2732) > lands an update of an element the plan deletes and adds again",
+      "name": "an element the plan adds and updates (#2732) > lands an update of an element the plan deletes and adds again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element the plan adds and updates (#2732) > shows the base's element when the base gained it first, since the landing skips the add",
+      "name": "an element the plan adds and updates (#2732) > shows the base's element when the base gained it first, since the landing skips the add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an update staged by another tool than model_update (#2732) > lands a value set back over the plan's own, with the base at ${base}",
+      "name": "an update staged by another tool than model_update (#2732) > lands a value set back over the plan's own, with the base at ${base}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "updates an older version stacked (#2732) > land the base's newer value for a field a later one only saw, also after an unrelated update",
+      "name": "updates an older version stacked (#2732) > land the base's newer value for a field a later one only saw, also after an unrelated update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "updates an older version stacked (#2732) > read the same as one element and as part of its layer",
+      "name": "updates an older version stacked (#2732) > read the same as one element and as part of its layer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > a refused reopen is settled the way the refusal says",
+      "name": "what the preview says about a field that stays the base's (#2732) > a refused reopen is settled the way the refusal says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > keeps a gap the base accepted when the plan takes its own back",
+      "name": "what the preview says about a field that stays the base's (#2732) > keeps a gap the base accepted when the plan takes its own back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > lands a gap accepted beside one of the base's, and never the base's as its own once the base dropped it",
+      "name": "what the preview says about a field that stays the base's (#2732) > lands a gap accepted beside one of the base's, and never the base's as its own once the base dropped it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > lands neither of two gaps the plan takes back, ${order.map((g) => g.otherType).join(\" first, then \")}",
+      "name": "what the preview says about a field that stays the base's (#2732) > lands neither of two gaps the plan takes back, ${order.map((g) => g.otherType).join(\" first, then \")}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > lands the plan taking back a gap the base accepted, and says so",
+      "name": "what the preview says about a field that stays the base's (#2732) > lands the plan taking back a gap the base accepted, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > names accepted gaps the base gained, and how they are set",
+      "name": "what the preview says about a field that stays the base's (#2732) > names accepted gaps the base gained, and how they are set",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > says how to land the plan's source reference, and doing so lands it",
+      "name": "what the preview says about a field that stays the base's (#2732) > says how to land the plan's source reference, and doing so lands it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > says so when another gap call lands a gap again that the base took back",
+      "name": "what the preview says about a field that stays the base's (#2732) > says so when another gap call lands a gap again that the base took back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract: a base edit after the changeset first updated the element (#2732) > stages the code's value over the base's once, and finds nothing left to update on the next run",
+      "name": "codebase_extract: a base edit after the changeset first updated the element (#2732) > stages the code's value over the base's once, and finds nothing left to update on the next run",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field",
+    "testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before",
+    "testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417",
+    "testing.testcasesketch.merge-staged-update-reads-a-snapshot-that-says-nothing-about-the-source-reference-as-leaving-the-82ccd4d7",
+    "testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits"
+  ],
+  "suggestedLinks": [
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-by-the-elements-id-stays-answered-too::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-goes-with-a-reject-and-a-new-decision-of-the-same-call::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-refused-for-its-own-attributes-only-not-for-another-cards-4aa64aed::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-the-agents-to-send-a-kept-rule-that-says-otherwise-is-only-2a49955c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-names-the-links-that-went-with-the-element-it-replaces::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-takes-the-attributes-it-sends-or-says-why-it-3ed30163::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-under-another-name-renames-the-element-links-e097e797::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-takes-a-name-that-gives-the-same-id::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-cant-be-staged-leaves-the-element-and-says-what-it-lacks::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-makes-nothing-as-another-element-names-the-symbol-leaves-4aced9b8::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-staged-item-whose-symbol-is-gone-is-dropped::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-sent-at-the-same-time-2692-from-separate-processes-are-all-in-the-record-too::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-sent-at-the-same-time-are-all-recorded::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-a-cleared-rejection-is-an-open-card-not-a-check-again-one::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-a-run-that-leaves-such-a-decision-unread-keeps-the-commit-it-94e316d7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-asks-about-a-model-add-element-whose-code-changed-too::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-list-a-decision-kept-without-its-codes-hash-once-and-compare-from-ea3e1054::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-offer-a-new-card-and-never-apply-a-decision-to-it::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-reject-answers-a-check-again-card-and-it-stays-answered::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.decisions-through-later-runs-2454-replace-the-staged-element-when-a-check-again-card-is-decided-as-7b04b0b4::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.reading-on-after-a-page-cut-for-size-2431-a-decide-with-a-view-reads-from-its-offset::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-followed-rename-is-kept-when-the-run-is-cut-off-37717d6f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-renamed-tests-sketch-follows-the-test::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-view-says-so-when-the-agent-unstaged-a-check-f66077e0::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-an-element-the-agent-unstaged-is-not-staged-again::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-does-not-read-a-runs-own-unstaging-cut-off-before-474b7dbd::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-deleted-and-offers-16fd2099::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-drops-an-element-whose-file-is-still-there-with-6ac7cd81::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-a-type-script-test-through-a-new-title-6ebe774e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-follows-neither-of-two-new-tests-with-the-same-6a08302f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-keeps-an-element-whose-file-cbmignore-now-leaves-96de21e8::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-a-followed-rename-in-the-record-when-the-567da0dd::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-the-record-as-it-was-when-the-changeset-94f18bc7::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-an-added-element-that-names-no-code-to-b86c14cf::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-and-keeps-one-the-file-still-names-or-the-bece9518::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-lists-what-is-past-the-first-20-by-its-list::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-says-nothing-of-a-decision-record-that-is-still-14c18405::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-compares-with-the-plan-an-active-as-built-record-verifies-e4e9464a::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-gives-a-staged-record-that-found-no-plan-the-one-named-ee765527::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-makes-no-verification-changeset-active-when-nothing-was-da7d7ed2::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-active-plan-and-empty-runs-2472-2284-names-the-plan-in-a-record-whose-waiting-run-knew-none-2667::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-active-plan-stays-active-and-an-empty-run-leaves-no-folder::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-record-a-run-goes-on-with-is-none-for-a-ref-that-moved-with-head-another-branchs-or-another-d6de4dac::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.the-record-a-run-goes-on-with-is-none-when-records-of-two-plans-fit-and-no-plan-is-in-force::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}
