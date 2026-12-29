@@ -4625,6 +4625,132 @@ testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge
     created_at: 2026-12-29T02:05:26.968Z
     updated_at: 2026-12-29T02:05:26.968Z
     version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0:
+  id: f311568c-d895-4ff6-8094-efb46adf39d0
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > is refused without the option, and says what keep-base would keep
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > is refused without the option, and says what keep-base would keep
+  metadata:
+    created_at: 2026-12-29T03:19:33.126Z
+    updated_at: 2026-12-29T03:19:33.126Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base:
+  id: 0de5d949-fede-4629-b370-14fe03df193e
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > lands a part of the plan with keep-base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > lands a part of the plan with keep-base
+  metadata:
+    created_at: 2026-12-29T03:19:33.126Z
+    updated_at: 2026-12-29T03:19:33.126Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base:
+  id: 8dd48fcd-7c83-48a1-89f2-d159126a5513
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > lands several in one call with keep-base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > lands several in one call with keep-base
+  metadata:
+    created_at: 2026-12-29T03:19:33.126Z
+    updated_at: 2026-12-29T03:19:33.126Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1:
+  id: badb9446-4b03-4b6c-a66d-e5ad8cbf91ff
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f:
+  id: 9065fe78-8bec-4e6e-add2-82c14816f3d5
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a plan landing after its slices keeps what they landed (#2337) > previews and lands with keep-base: the base's value stays, the plan's own fields land"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: "a plan landing after its slices keeps what they landed (#2337) > previews and lands with keep-base: the base's value stays, the plan's own fields land"
+  metadata:
+    created_at: 2026-12-29T03:19:33.126Z
+    updated_at: 2026-12-29T03:19:33.126Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7:
+  id: 5938f431-5545-4b1e-8ad0-3e2f85002f5f
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
+    version: 1
+testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4:
+  id: a7c04578-ea88-4b2d-85b4-f9082398799b
+  path: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landing after its slices keeps what they landed (#2337) > writes nothing to an element where keep-base leaves the plan nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: a plan landing after its slices keeps what they landed (#2337) > writes nothing to an element where keep-base leaves the plan nothing
+  metadata:
+    created_at: 2026-12-29T03:19:33.126Z
+    updated_at: 2026-12-29T03:19:33.126Z
+    version: 1
 testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-checks-that-source-files-changed-and-symbols-are-still-4af01449:
   id: 4c76d351-ceed-4370-8e70-367b32bdff3c
   path: testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-checks-that-source-files-changed-and-symbols-are-still-4af01449
@@ -19459,6 +19585,24 @@ testing.testcasesketch.changeset-merge-carries-the-other-branchs-model-changes-a
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f:
+  id: 43be528e-d962-4c32-8db9-66328384f658
+  path: testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-overlaps-depends-on.test.ts
+        symbol: changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing
+  metadata:
+    created_at: 2026-12-29T03:48:32.697Z
+    updated_at: 2026-12-29T03:48:32.697Z
     version: 1
 testing.testcasesketch.changeset-overlaps-1209-says-nothing-overlaps-when-nothing-does-and-pages-with-true-totals:
   id: 4d477caf-dae4-4e8f-9970-5a8b687b7a2d
@@ -40897,6 +41041,60 @@ testing.testcasesketch.dr-changeset-commit-after-re-baselines-of-a-change-that-r
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1:
+  id: ada7d3dc-8417-465f-b8ff-80ac8482aef4
+  path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit --on-conflict keep-base (#2337) > is refused by default, naming both values and the option
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr changeset commit --on-conflict keep-base (#2337) > is refused by default, naming both values and the option
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642:
+  id: 6c0c08c6-4332-4ee5-92f2-73dc5e1931df
+  path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit --on-conflict keep-base (#2337) > keeps the base's value and lands the rest of the plan, saying what it kept
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr changeset commit --on-conflict keep-base (#2337) > keeps the base's value and lands the rest of the plan, saying what it kept
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know:
+  id: 74ff1d66-0116-41a8-9fea-06dc2b004bda
+  path: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset commit --on-conflict keep-base (#2337) > refuses a value it doesn't know
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/integration/changeset-conflict-remedy-cli.test.ts
+        symbol: dr changeset commit --on-conflict keep-base (#2337) > refuses a value it doesn't know
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
 testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e:
   id: a64eaf45-6792-49be-a003-989890de77cb
   path: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e
@@ -56426,6 +56624,24 @@ testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model
   metadata:
     created_at: 2026-12-13T15:18:30.483Z
     updated_at: 2026-12-13T15:18:30.483Z
+    version: 1
+testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9:
+  id: c6a54b28-0648-47e6-a2cd-6cdf0136e29f
+  path: testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/landing-merge.test.ts
+        symbol: keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
     version: 1
 testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0:
   id: 770b6394-8462-46bb-846d-cde8921774a4
@@ -91594,6 +91810,240 @@ testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e:
+  id: e11420bc-5a3e-4c27-8820-ac2b3e501ad3
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > does not put the plan first for an element the base already holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > does not put the plan first for an element the base already holds
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f:
+  id: 7a428c7e-30a1-4b11-a093-0441c7d6c3a5
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > lets dependsOn fix the order, with a link to an element added again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > lets dependsOn fix the order, with a link to an element added again
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560:
+  id: 6f7bddc1-0748-45ca-9385-e4e9d4e6d678
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > predicts no git conflict for a field keep-base leaves to the base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > predicts no git conflict for a field keep-base leaves to the base
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439:
+  id: 70f3da0b-50af-43a5-8dd7-73c0d08ddb8f
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > puts the changeset that adds an element again first, so the other's change and link stay
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > puts the changeset that adds an element again first, so the other's change and link stay
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6:
+  id: eb00b0f6-b5fb-49e8-b5e0-665dfa687ea1
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > puts the changeset whose version of a shared add has a source reference first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > puts the changeset whose version of a shared add has a source reference first
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25:
+  id: c423ddc8-5239-4818-9c88-1f7c0cacc557
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5:
+  id: 96b47b2f-417c-40f7-a023-2716fed9721c
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > puts the source-referenced version first where both orders refuse, before an order that merges
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > puts the source-referenced version first where both orders refuse, before an order that merges
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c:
+  id: fbf01def-2f8c-46b2-a36f-3ad1278ccd57
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the suggested order for a plan and its slices (#2338) > reads each landing order against the base: only the refused one is a conflict"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: "the suggested order for a plan and its slices (#2338) > reads each landing order against the base: only the refused one is a conflict"
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b:
+  id: 56d77ef5-1d8a-4108-ba89-3d360882fbf2
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a:
+  id: f61fa7d5-838e-4555-8f5b-d984cf7252f6
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > says an update is refused after a replacement that writes the same field
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > says an update is refused after a replacement that writes the same field
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45:
+  id: a6e047f1-89f8-4488-9413-2d53b6871460
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > says two updates of one element are merged, or refused for the fields both change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > says two updates of one element are merged, or refused for the fields both change
+  metadata:
+    created_at: 2026-12-29T03:19:33.127Z
+    updated_at: 2026-12-29T03:19:33.127Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7:
+  id: 45ada74d-fef8-4ed4-9a7b-0d774a49796a
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one
+  metadata:
+    created_at: 2026-12-29T03:48:32.696Z
+    updated_at: 2026-12-29T03:48:32.696Z
+    version: 1
+testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37:
+  id: 11f2b3e0-f70c-4055-a7ff-fc143cfd3c78
+  path: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the suggested order for a plan and its slices (#2338) > tells a changeset-only session that the viewer's Apply has no keep-base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/plan-lands-after-slices.test.ts
+        symbol: the suggested order for a plan and its slices (#2338) > tells a changeset-only session that the viewer's Apply has no keep-base
+  metadata:
+    created_at: 2026-12-29T04:40:05.126Z
+    updated_at: 2026-12-29T04:40:05.126Z
     version: 1
 testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635:
   id: bac129f2-0233-4f18-90e2-fc9e5a76635e

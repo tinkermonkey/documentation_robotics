@@ -5329,6 +5329,23 @@ application.applicationfunction.changes-by-type:
     created_at: 2026-11-20T15:07:07.581Z
     updated_at: 2026-11-20T15:07:07.581Z
     version: 1
+application.applicationfunction.changes-keeping-base:
+  id: a04ad295-63eb-4f65-9a5c-b6d1772a4c0d
+  path: application.applicationfunction.changes-keeping-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesKeepingBase
+  description: "The plan's changes as a landing that keeps the base makes them: each field both the plan and the base changed is put back to what the update was staged on, so the base's value stays and the landing, its validation and its committed record carry only what lands. Also gives the merges, naming each value kept beside the plan's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: changesKeepingBase
+  metadata:
+    created_at: 2026-12-29T03:05:46.988Z
+    updated_at: 2026-12-29T03:05:46.988Z
+    version: 1
 application.applicationfunction.changes-missing-from-base:
   id: 92f62afb-a763-40c9-a23b-82fc04954d03
   path: application.applicationfunction.changes-missing-from-base
@@ -5980,7 +5997,7 @@ application.applicationfunction.changeset-validator-validate-changeset-report:
   type: applicationfunction
   layer_id: application
   name: ChangesetValidator validateChangesetReport
-  description: Judge the change, not the base
+  description: Judge the change, not the base. A landing with onConflict keep-base has the changeset judged as that landing would leave it (#2337).
   source_reference:
     provenance: extracted
     locations:
@@ -5988,8 +6005,8 @@ application.applicationfunction.changeset-validator-validate-changeset-report:
         symbol: ChangesetValidator.validateChangesetReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 application.applicationfunction.changeset-verify-format-verify-report:
   id: f6aace8d-7eb1-46d8-915c-a20d426caa93
   path: application.applicationfunction.changeset-verify-format-verify-report
@@ -8832,7 +8849,7 @@ application.applicationfunction.compute-changeset-overlaps:
   type: applicationfunction
   layer_id: application
   name: computeChangesetOverlaps
-  description: "Compares staged changesets pairwise: each element or link two both change, with the drift report's reasons read as the later landing over the earlier, a severity, what a combined change needs, and a suggested landing order. Merges nothing."
+  description: "Compares staged changesets pairwise: each element or link two both change, with the drift report's reasons read as the later landing over the earlier, a severity, what a combined change needs, and a suggested landing order. Two updates of one element are read with the landing's own field merge against the base, in each order, so what is said is what that order does (#2338). Given what the base holds, adding an element already there orders nothing (deleting it still lands last). Where either order lands and neither changeset depends on the other, it prefers in turn: the changeset that lands an element whole, the only source-referenced version where both add an element or two updates are refused in both orders, then the order in which the updates merge. A link to an element another changeset deletes and adds again lands after it. Merges nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -8840,8 +8857,8 @@ application.applicationfunction.compute-changeset-overlaps:
         symbol: computeChangesetOverlaps
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-11-28T13:33:42.094Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.766Z
+    version: 2
 application.applicationfunction.compute-directory-hashes:
   id: 85d40779-975f-4e2e-989c-06446ba96458
   path: application.applicationfunction.compute-directory-hashes
@@ -9034,7 +9051,7 @@ application.applicationfunction.conflict-message:
   type: applicationfunction
   layer_id: application
   name: conflictMessage
-  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711). For accepted gaps it names gap_accept and gap_reopen, and for references unstaging the change and making it again (#2732)."
+  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711). For accepted gaps it names gap_accept and gap_reopen, and for references unstaging the change and making it again (#2732). It names each field with the base's value and the plan's, and says that onConflict keep-base (--on-conflict) lands the plan with the base's values (#2337)."
   source_reference:
     provenance: extracted
     locations:
@@ -9042,8 +9059,8 @@ application.applicationfunction.conflict-message:
         symbol: conflictMessage
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 3
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 4
 application.applicationfunction.conflicts-of-overlaps:
   id: cc660705-074a-44c6-8ee0-21b1997a91b1
   path: application.applicationfunction.conflicts-of-overlaps
@@ -20933,7 +20950,7 @@ application.applicationfunction.kept-hint:
   type: applicationfunction
   layer_id: application
   name: keptHint
-  description: "How to land the value the plan holds for a field that stays the base's (#2732): said with the fields a landing keeps, since a value the plan set back to the one it first found can't be told from one it never touched. Null when it keeps none."
+  description: "How to land the value the plan holds for a field that stays the base's (#2732): said with the fields a landing keeps, since a value the plan set back to the one it first found can't be told from one it never touched. Null when it keeps none. A value kept over one the plan also changed (keep-base) gets no such hint (#2337)."
   source_reference:
     provenance: extracted
     locations:
@@ -20941,8 +20958,8 @@ application.applicationfunction.kept-hint:
         symbol: keptHint
   metadata:
     created_at: 2026-12-28T23:32:52.907Z
-    updated_at: 2026-12-28T23:32:52.907Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 application.applicationfunction.kept-rule-conflicts:
   id: d6a0a753-f06c-483a-9672-13d2d3a4b52a
   path: application.applicationfunction.kept-rule-conflicts
@@ -21241,7 +21258,7 @@ application.applicationfunction.landing-merges:
   type: applicationfunction
   layer_id: application
   name: landingMerges
-  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's with the value kept and the value the plan holds (kept, #2732), and the fields both changed. Several updates to one element are read in order, each against what the one before leaves; a field an earlier one left as the base's and a later one changes counts as landing from the plan."
+  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's with the value kept and the value the plan holds (kept, #2732), and the fields both changed, with both values. A landing that keeps the base (onConflict keep-base) counts a field both changed as staying the base's and marks it in kept. Several updates to one element are read in order, each against what the one before leaves; a field an earlier one left as the base's and a later one changes counts as landing from the plan."
   source_reference:
     provenance: extracted
     locations:
@@ -21249,8 +21266,8 @@ application.applicationfunction.landing-merges:
         symbol: landingMerges
   metadata:
     created_at: 2026-12-14T23:02:41.074Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.766Z
+    version: 3
 application.applicationfunction.landing-over:
   id: c997528d-88fc-4c38-baae-f51badd9c1bb
   path: application.applicationfunction.landing-over
@@ -23695,7 +23712,7 @@ application.applicationfunction.merge-staged-update:
   type: applicationfunction
   layer_id: application
   name: mergeStagedUpdate
-  description: "Merges a staged update onto the element as the base has it now, and gives the element the landing leaves (record): the landing writes it, and the projection and the changeset graph show it, so what the view shows is what lands (#2732). Three-way, field by field (before is the common ancestor, after the plan's, the base element now the other side). A field only the plan changed takes the plan's value; a field only the base changed keeps the base's; both sides changing one field to different values is a conflict that refuses the landing and names the field (the view shows the plan's value). Fields: each top-level key of the element (name, description, type, source reference, accepted gaps, references, relationships), and each key of attributes on its own; a nested value is one field. A description, attribute or accepted gap that before had and the snapshot leaves out is removed; any other field it leaves out, the source reference included, stays the element's. A staged update whose before is missing or is not an element has nothing to merge against: every field its snapshot holds lands."
+  description: "Merges a staged update onto the element as the base has it now, and gives the element the landing leaves (record): the landing writes it, and the projection and the changeset graph show it, so what the view shows is what lands (#2732). Three-way, field by field (before is the common ancestor, after the plan's, the base element now the other side). A field only the plan changed takes the plan's value; a field only the base changed keeps the base's; both sides changing one field to different values is a conflict that refuses the landing and names the field (the view shows the plan's value). Fields: each top-level key of the element (name, description, type, source reference, accepted gaps, references, relationships), and each key of attributes on its own; a nested value is one field. A description, attribute or accepted gap that before had and the snapshot leaves out is removed; any other field it leaves out, the source reference included, stays the element's. A staged update whose before is missing or is not an element has nothing to merge against: every field its snapshot holds lands. With onConflict keep-base, a field both changed stays the base's and the plan's other fields land; those fields are named as settled (#2337)."
   source_reference:
     provenance: manual
     locations:
@@ -23703,8 +23720,8 @@ application.applicationfunction.merge-staged-update:
         symbol: mergeStagedUpdate
   metadata:
     created_at: 2026-12-14T22:24:39.711Z
-    updated_at: 2026-12-29T02:37:59.324Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 application.applicationfunction.merge-summary:
   id: bdd0f0b6-a9a3-4bac-8914-94d50c175dd2
   path: application.applicationfunction.merge-summary
@@ -23712,7 +23729,7 @@ application.applicationfunction.merge-summary:
   type: applicationfunction
   layer_id: application
   name: mergeSummary
-  description: "What a landing does with an element the base edited, one line per element, for the summaries: the plan's fields that land, and the base's fields that stay, each with the value kept and the value the plan still holds (#2732)."
+  description: "What a landing does with an element the base edited, one line per element, for the summaries: the plan's fields that land, and the base's fields that stay, each with the value kept and the value the plan still holds (#2732). A value kept over one the plan also changed reads 'where the plan has' (#2337)."
   source_reference:
     provenance: extracted
     locations:
@@ -23720,8 +23737,8 @@ application.applicationfunction.merge-summary:
         symbol: mergeSummary
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 application.applicationfunction.merged-after-landing:
   id: ee975263-4428-4822-a605-fcc81fdd5382
   path: application.applicationfunction.merged-after-landing
@@ -27272,7 +27289,7 @@ application.applicationfunction.overlaps-for-landing:
   type: applicationfunction
   layer_id: application
   name: overlapsForLanding
-  description: How the changesets one changeset_commit call lands overlap each other, from the same comparison as changeset_overlaps.
+  description: How the changesets one changeset_commit call lands overlap each other, from the same comparison as changeset_overlaps. It reads what the base holds, so an element already landed orders nothing (#2338).
   source_reference:
     provenance: extracted
     locations:
@@ -27280,8 +27297,8 @@ application.applicationfunction.overlaps-for-landing:
         symbol: overlapsForLanding
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-11-28T13:33:42.094Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 application.applicationfunction.page-layer-report:
   id: 8b486b3a-a156-432b-a9ff-cfdc8f67e6d3
   path: application.applicationfunction.page-layer-report
@@ -44422,7 +44439,7 @@ application.applicationfunction.virtual-projection-engine-project-model:
   type: applicationfunction
   layer_id: application
   name: VirtualProjectionEngine projectModel
-  description: Project entire model by applying staged changes to all layers.
+  description: Project entire model by applying staged changes to all layers. A caller may pass how the changeset is to be landed (asLanding), for a validation of that landing; such a projection is not cached (#2337).
   source_reference:
     provenance: extracted
     locations:
@@ -44430,8 +44447,8 @@ application.applicationfunction.virtual-projection-engine-project-model:
         symbol: VirtualProjectionEngine.projectModel
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 application.applicationfunction.visibility-matches:
   id: 652eb49a-b6de-487a-bb4b-3b5fe02d11af
   path: application.applicationfunction.visibility-matches

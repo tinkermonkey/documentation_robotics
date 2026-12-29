@@ -53,7 +53,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedUpdate, readLandingMerges, recordedBefore, type LandingMerge } from "./landing-merge.js";
+import { landingConflicts, LandingConflictError, mergeStagedUpdate, readChangesKeepingBase, readLandingMerges, recordedBefore, type LandingMerge, type OnConflict } from "./landing-merge.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
   isTelemetryEnabled,
@@ -89,6 +89,11 @@ export interface CommitOptions {
   force?: boolean;
   validate?: boolean; // Run validation (default: true)
   dryRun?: boolean; // Preview without applying
+  /**
+   * What to do with a field both the plan and the base changed: refuse the landing (default), or
+   * keep the base's value and land the plan's other fields (#2337).
+   */
+  onConflict?: OnConflict;
   /**
    * Called with each step of a real commit (never a dry run): `validating` with the total, then
    * `applying` as each change starts (the changes before it handled, its layer) and once all are,
@@ -1120,7 +1125,7 @@ export class StagingAreaManager {
    *
    * The answer never refuses a landing (#1200): commit reports it in its result.
    */
-  async detectDrift(changesetOrId: string | Changeset, options: { base?: BaseRead } = {}): Promise<DriftReport> {
+  async detectDrift(changesetOrId: string | Changeset, options: { base?: BaseRead; onConflict?: OnConflict } = {}): Promise<DriftReport> {
     if (!this.model) {
       throw new Error("Model required for drift detection");
     }
@@ -1172,6 +1177,7 @@ export class StagingAreaManager {
         described = await describeDrift(this.model, await ChangesetGraph.build(this.model, changeset), undefined, {
           overlapWarning: false,
           base: options.base,
+          onConflict: options.onConflict,
         });
         // Something that could not be checked is never reported as no drift (review of PR 1272):
         // every confirmation states it.
@@ -1463,7 +1469,7 @@ export class StagingAreaManager {
       // Step 1: Detect drift. It is a warning, not a refusal (#1200): the landing goes ahead and
       // the result says what overlapped, read here, before the changes apply.
       const driftSpan = isTelemetryEnabled ? startSpan("staging.detectDrift") : null;
-      const drift = await this.detectDrift(changesetId);
+      const drift = await this.detectDrift(changesetId, { onConflict: options.onConflict });
       if (isTelemetryEnabled && driftSpan) {
         (driftSpan as any).setAttribute("drift.detected", drift.isDrifted);
         (driftSpan as any).setAttribute("drift.baseSnapshotId", drift.baseSnapshotId);
@@ -1475,7 +1481,14 @@ export class StagingAreaManager {
       // An update to an element the base edited since lands by merging the fields the plan changed
       // onto the base's edit (#2072). It is refused, before anything is written, only when both
       // sides changed the same field: drift never refuses a landing otherwise (#1200).
-      const merges = await readLandingMerges(model, changeset);
+      // Keeping the base: what lands, is validated and is recorded is the plan without its change to
+      // each field both changed (#2337). The plan as staged is put back if the landing rolls back.
+      const planned = changeset.changes;
+      const kept = options.onConflict === "keep-base" ? await readChangesKeepingBase(model, changeset) : undefined;
+      if (kept) changeset.changes = kept.changes;
+      // Updates that had something to settle: one left with nothing to land writes nothing.
+      const settled = new Set(changeset.changes.filter((change, index) => change !== planned[index]));
+      const merges = kept?.merges ?? (await readLandingMerges(model, changeset));
       const conflicts = landingConflicts(merges);
       if (conflicts.length > 0) {
         emitLog(SeverityNumber.ERROR, "Commit refused: the plan and the base changed the same field", {
@@ -1501,6 +1514,7 @@ export class StagingAreaManager {
             const { ChangesetGraph } = await import("./changeset-graph.js");
             driftDetail = await describeDrift(model, await ChangesetGraph.build(model, changeset), drift, {
               overlapWarning: false,
+              onConflict: options.onConflict,
             });
           }
         } catch (error) {
@@ -1533,7 +1547,7 @@ export class StagingAreaManager {
       // reported, so a model with old problems can still take a change.
       if (shouldValidate) {
         await startActiveSpan("staging.validate", async (validationSpan) => {
-          const report = await this.validator.validateChangesetReport(model, changesetId);
+          const report = await this.validator.validateChangesetReport(model, changesetId, kept ? changeset : undefined);
           const validation = report.result;
           result.validation.preExistingErrors = report.preExistingErrors.length;
           if (report.preExistingErrors.length > 0) {
@@ -1747,6 +1761,14 @@ export class StagingAreaManager {
                     // The preflight reads the same merges, so this is not reached; if it ever is, the landing
                     // refuses as a conflict (and rolls back) rather than land the plan's value over the base's.
                     throw new LandingConflictError([{ elementId: change.elementId, layer: change.layerName, ...merge }]);
+                  }
+                  if (settled.has(change) && merge.plan.length === 0) {
+                    result.skipped = (result.skipped ?? 0) + 1;
+                    result.skippedDetails = result.skippedDetails ?? [];
+                    result.skippedDetails.push(
+                      `'${change.elementId}' in '${change.layerName}' left as the base has it: the base changed every field the plan did`
+                    );
+                    continue;
                   }
                   // The record is the whole element, so what it lacks is cleared (#2259, #2442, #2732).
                   Object.assign(element, {
@@ -2043,7 +2065,7 @@ export class StagingAreaManager {
           endSpan(rollbackSpan);
         }
         // The landing did not happen: writes stage into the changeset again, whatever the model's state.
-        await this.undoLandingMarkers(changeset, landing);
+        await this.undoLandingMarkers(changeset, landing, planned);
 
         // CRITICAL: Validate backup integrity BEFORE suggesting manual restoration
         let backupHealth: { isValid: boolean; filesChecked: number; errors: string[] };
@@ -2298,12 +2320,15 @@ export class StagingAreaManager {
    */
   private async undoLandingMarkers(
     changeset: Changeset,
-    landing: { noteWritten: boolean; markerCleared: boolean; statusSaved: boolean }
+    landing: { noteWritten: boolean; markerCleared: boolean; statusSaved: boolean },
+    planned: Changeset["changes"]
   ): Promise<void> {
     try {
       if (landing.statusSaved) {
         const saved = await this.storage.load(changeset.id!);
         if (saved && saved.status === "committed") {
+          // The plan as staged: a landing that keeps the base saved it without the fields it kept.
+          saved.changes = planned;
           saved.markStaged();
           await this.storage.save(saved);
         }

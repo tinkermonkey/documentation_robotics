@@ -53,7 +53,7 @@ afterEach(async () => {
 });
 
 describe("changeset_overlaps (#1209)", () => {
-  it("reports two full-element updates of one element as a conflict, and what a combined update needs", async () => {
+  it("reports two updates of one element that change different fields as merged at landing", async () => {
     await plan("plan-a");
     await modelUpdateHandler({ id: BASE_FN, description: "Text from A", rootPath });
     await changesetDeactivateHandler({ rootPath });
@@ -63,14 +63,14 @@ describe("changeset_overlaps (#1209)", () => {
 
     const result = parse(await changesetOverlapsHandler({ rootPath }));
     expect(result.counts.total).toBe(1);
-    expect(result.counts.bySeverity.conflict).toBe(1);
+    expect(result.counts.bySeverity.conflict).toBe(0);
     const overlap = result.overlaps[0];
-    expect(overlap).toMatchObject({ of: "element", id: BASE_FN, severity: "conflict", reason: "changed-in-base" });
-    expect(overlap.consequence).toContain("silently");
-    // Different fields changed, but each carries the whole element: the later one puts the other's back.
+    expect(overlap).toMatchObject({ of: "element", id: BASE_FN, severity: "info", reason: "changed-in-base" });
+    // Different fields changed: landing merges them (#2072), so neither puts the other's back.
+    expect(overlap.consequence).toContain("field by field");
     expect(overlap.combined.conflicts).toEqual([]);
     expect(overlap.combined.keeps.map((k: any) => k.field).sort()).toEqual(["description", "name"]);
-    expect(overlap.combined.needs).toContain("whole element");
+    expect(overlap.combined.needs).toContain("field by field");
     expect(result.notChecked.length).toBeGreaterThan(0);
   });
 

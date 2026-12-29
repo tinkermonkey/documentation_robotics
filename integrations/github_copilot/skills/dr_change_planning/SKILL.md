@@ -380,7 +380,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `changeset_commit_preview(changeset=<id>)` is the read-only dry run (`changeset`, the id or name, defaults to the active changeset; it previews one at a time, and `changeset_commit` always names the one it lands), if you want its `summary` first. Drift doesn't
    refuse it: the result lists each staged change the base overlapped and what landing did about it, so
    tell them that (`force` is ignored; `changeset_update` with `rebaseline: true` re-baselines a plan
-   whose base moved). Then commit the result's `filesToCommit`: the model's changed files, the manifest
+   whose base moved). One thing does refuse it: a field both the plan and the base changed, named with
+   both values. For a plan that lands after slices built from it under its ids (a milestone plan, say),
+   land the slices first, then preview and commit the plan with `onConflict: "keep-base"`: the base's
+   value stays for those fields, the plan's other fields land, and the result names each value kept
+   beside the plan's (`kept`, `bothChanged`): tell them. Where the plan's value should stand instead,
+   send that field again with `model_update`. Then commit the result's `filesToCommit`: the model's changed files, the manifest
    and the changeset's folder, with the code on the branch (`project_status` warns when a landed
    changeset's folder is untracked, or a landing record is not committed). A validation error refuses it, and so does a changeset-only
    (DrBot) session: there the user lands it in the viewer (`review_open`, then Apply on the changeset).

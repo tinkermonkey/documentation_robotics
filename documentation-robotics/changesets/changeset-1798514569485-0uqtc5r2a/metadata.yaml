@@ -1,0 +1,14 @@
+id: changeset-1798514569485-0uqtc5r2a
+name: plans-after-slices-as-built
+description: 'Verification record of "plans-land-after-their-slices": what the branch built, read from the code.'
+created: 2026-12-29T03:22:49.564Z
+modified: 2026-12-29T04:48:58.492Z
+status: recorded
+baseSnapshot: v2:sha256:90b585e59bd0119ee60d98d4c0114367e6097ef50eb2fd0b375bf000e97d3465
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798513535427-fxt65wt3e
+scope:
+  since: origin/main
+  codeCommit: b454cc62fff2f24c6ca796048b874657ff648387

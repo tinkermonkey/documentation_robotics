@@ -55,3 +55,34 @@ describe("dr update on a field the plan and the base both changed (#2711)", () =
     expect(landed.description).toBe("plan text");
   });
 });
+
+describe("dr changeset commit --on-conflict keep-base (#2337)", () => {
+  const baseThing = async () => (await (await Model.load(root)).getBaseLayer("product"))!.getElement(THING)!;
+
+  it("is refused by default, naming both values and the option", async () => {
+    const refused = await dr("changeset", "commit", "plan", "--force");
+    expect(refused.exitCode).not.toBe(0);
+    const said = refused.stderr + refused.stdout;
+    expect(said).toContain('the base has "base text", the plan "plan text"');
+    expect(said).toContain("--on-conflict keep-base");
+    expect((await baseThing()).description).toBe("base text");
+  });
+
+  it("keeps the base's value and lands the rest of the plan, saying what it kept", async () => {
+    // The plan is active, so this is staged into it: something only the plan has.
+    await ok("add", "product", "feature", "other", "--attributes", '{"priority":"high","status":"planned"}');
+
+    const said = await ok("changeset", "commit", "plan", "--force", "--on-conflict", "keep-base");
+    expect(said).toContain('\'description\' stays "base text", where the plan has "plan text"');
+    expect((await baseThing()).description).toBe("base text");
+    const layer = (await (await Model.load(root)).getBaseLayer("product"))!;
+    expect(layer.getElement("product.feature.other")).toBeDefined();
+  });
+
+  it("refuses a value it doesn't know", async () => {
+    const refused = await dr("changeset", "commit", "plan", "--on-conflict", "keep-plan");
+    expect(refused.exitCode).not.toBe(0);
+    expect(refused.stderr + refused.stdout).toContain("keep-base");
+    expect((await baseThing()).description).toBe("base text");
+  });
+});
