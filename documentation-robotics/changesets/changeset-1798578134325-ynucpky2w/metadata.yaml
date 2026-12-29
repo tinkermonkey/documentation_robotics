@@ -4,9 +4,9 @@ description: |-
   "Fresh" means the analyzer holds an index of the project and that index holds the committed code (#2812, #2815).
 
   **In scope:**
-  - One `index_status` call asks codebase-memory-mcp whether it still holds the project before anything says "fresh" (`application.applicationfunction.cbm-analyzer-index`, `application.applicationservice.create-codebase-index-handler`); a graph read of a project it doesn't hold says so.
+  - One `index_status` call asks codebase-memory-mcp whether it still holds the project before `codebase_index`, `dr analyzer index` or `dr analyzer status` says "fresh" (`application.applicationfunction.cbm-holds-index`, `application.applicationfunction.index-doubt`, `application.applicationfunction.cbm-analyzer-index`, `application.applicationservice.create-codebase-index-handler`); a graph read of a project it doesn't hold says so. `project_status` reads local files only.
   - The files a change to which makes the index stale follow what the analyzer makes nodes from: YAML and other declarative files and decision records count, other documentation doesn't (`application.applicationfunction.is-indexed-source`).
-  - Drift keeps counting only source code.
+  - Drift keeps counting only source code (`application.applicationfunction.is-code-source`).
 
   **Done when:** a deleted or missing analyzer index is indexed again with the reason, and a committed change to an Ansible task file reads stale.
 created: 2026-12-29T21:02:14.395Z
