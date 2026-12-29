@@ -16,7 +16,7 @@ import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
+import { renameCandidates, selectUnplanned } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 
 describe("changeset_adopt_unplanned (#2064)", () => {
@@ -243,26 +243,6 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(text(await call("changeset_show", { changeset: "plan" }))).toContain(other);
   });
 
-  it("holds it back when only a companion symbol of the planned element is still declared (#2693)", async () => {
-    await writeFile(join(rootPath, "src", "b.ts"), "export type Row = string;\nexport function other() {}\n");
-    await call("model_add", {
-      changeset: "plan",
-      layer: "application",
-      type: "applicationfunction",
-      name: "formatRows",
-      sourceFile: "src/b.ts",
-      sourceSymbol: "formatRows",
-      sourceProvenance: "extracted"
-    });
-    await call("model_update", {
-      changeset: "plan",
-      id: "application.applicationfunction.format-rows",
-      addSourceLocation: { file: "src/b.ts", symbol: "Row" }
-    });
-    const said = JSON.parse(text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built" })));
-    expect(said.notTaken?.map((n: { what: string }) => n.what)).toEqual(["application.applicationfunction.other"]);
-  });
-
   it("files narrows the elements, and a link goes only with the elements taken", async () => {
     const said = JSON.parse(
       text(
@@ -433,5 +413,38 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     const said = JSON.parse(text(result));
     expect(said.counts).toMatchObject({ elements: 2, relationships: 2 });
     expect(said.notes[0]).toContain("only staged as-built record, 'built'");
+  });
+});
+
+describe("renameCandidates, when verify finds a symbol of the planned element declared (#2693)", () => {
+  const id = (name: string) => `application.applicationfunction.${name}`;
+  const element = (name: string, ...at: Array<[string, string]>) => ({
+    id: id(name),
+    layer: "application",
+    type: "applicationfunction",
+    name,
+    op: "add" as const,
+    attributes: {},
+    sourceReference: { provenance: "manual" as const, locations: at.map(([file, symbol]) => ({ file, symbol })) }
+  });
+  const built = {
+    ...element("paint-canvas"),
+    change: "added" as const,
+    takeBuilt: [{ field: "element", tool: "model_add", arguments: { sourceFile: "src/b.ts", sourceSymbol: "paintCanvas" } }]
+  };
+  const held = (mine: ReturnType<typeof element>, file: string, symbol: string) => [
+    ...renameCandidates(
+      { label: "plan", elements: [mine], relationships: [], notes: [] },
+      [{ planned: mine.id, declaredSymbol: { file, symbol } }],
+      [built as never]
+    ).keys()
+  ];
+
+  it("holds a built element unless the declared symbol is the planned one's own in that file", () => {
+    const companion = element("format-rows", ["src/b.ts", "formatRows"], ["src/b.ts", "Row"]);
+    expect(held(companion, "src/b.ts", "Row")).toEqual([built.id]);
+    expect(held(companion, "src/b.ts", "formatRows")).toEqual([]);
+    const elsewhere = element("format-rows", ["src/t.ts", "Row"], ["src/b.ts", "formatRows"]);
+    expect(held(elsewhere, "src/t.ts", "Row")).toEqual([built.id]);
   });
 });
