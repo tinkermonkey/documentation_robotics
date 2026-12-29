@@ -304,7 +304,7 @@ export function drBotMcpPrompt(mode: DrBotMode): string {
     lines.push(
       "This session may change the model only through a changeset. Call changeset_create first (it activates the " +
         "new changeset), then stage changes with model_add, model_update, model_delete, relationship_add and " +
-        "relationship_delete, and review them with changeset_brief. Writes with no active changeset are refused. " +
+        "relationship_delete, and review them with changeset_brief. A write with no active changeset, that names none as `changeset`, is refused. " +
         "Never commit or apply a changeset: the user reviews and commits it."
     );
   } else if (mode === "read-safe") {

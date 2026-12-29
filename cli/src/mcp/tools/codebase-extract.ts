@@ -2688,7 +2688,7 @@ function nextSteps(
     leftActive
       ? `The as-built changeset '${changeset.name}' was staged into without becoming active: the plan was named, so the active changeset is as you left it` +
         `${stillActive ? `: '${stillActive.name}' (${stillActive.id}) is still active` : ": none is active"}. ` +
-        `model_add, model_update, model_delete and relationship_add stage into the active changeset: call changeset_activate with "${changeset.id}" to stage by hand into this one, and activate yours again after. Nothing reaches the base model until the user lands it.`
+        `To stage by hand into this one, pass changeset: "${changeset.id}" to model_add, model_update, model_delete and relationship_add; without it they stage into the active changeset. Nothing reaches the base model until the user lands it.`
       : `The as-built changeset '${changeset.name}' is active: model_add, model_update, model_delete and relationship_add stage into it. Nothing reaches the base model until the user lands it.`,
   ];
   if (changedCards > 0) {

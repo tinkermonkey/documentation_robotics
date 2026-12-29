@@ -40,7 +40,7 @@ import { routerPrefixReader } from "../../core/code-matcher.js";
 import { readFileSync } from "node:fs";
 import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
-import { assertChangesetsExist, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
@@ -156,7 +156,7 @@ const inputSchema = {
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
         'that take the built value; ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
         "relationship_add per link to the plan or the model), a ready relationship_add for a link no element the build added carries (one an added element carries has takeBuiltWith naming it, and no takeBuilt of its own), or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
-        "judge each first, activate the plan, then make the call.", VERIFY_SECTIONS_NOT_TAKEN),
+        "judge each first. Each call names the plan as its changeset while the plan is staged; to send several in one list, put changeset once on the call, not on its items.", VERIFY_SECTIONS_NOT_TAKEN),
   layers: z
     .array(z.string())
     .optional()
@@ -597,6 +597,11 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       note: true,
     });
     if (defaulted?.note) report.notes.unshift(defaulted.note);
+    // The as-built changeset is usually the active one here: the ready calls say they are for the plan (#2249).
+    const { elements: e, relationships: r } = report;
+    const offered = [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
+    for (const item of offered) item.takeBuilt = callsInto(planned, item.takeBuilt!);
+    if (offered.length > 0 && planned.status !== "staged") report.notes.push(`takeBuilt: ${closedPlanNote(planned)}`);
     const milestone = await milestoneFilter(model, planned, args.milestone);
     const result = fitVerifyReport(report, {
       detail: args.detail,
@@ -625,7 +630,10 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "string such as an MCP tool (text evidence: a note names it until you confirm " +
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), and planned deletions that still exist. A planned relationship delete the built side still has is listed to check (deletionsToCheck, with the files to read), " +
-    "not as still existing: extraction stages no relationship deletes. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
+    "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
+    "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so is an accesses or depends-on link whose target it names only in a closure, with the line and the files. A planned tests " +
+    "link the build lacks is listed to check (testsToCheck), saying what the test's text shows (it refers to the target, or calls what a factory returns), and one " +
+    "a sketch rename carried over is a probable match when the built side or the base model holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +

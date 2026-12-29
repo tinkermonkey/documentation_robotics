@@ -2249,7 +2249,9 @@ export class StagingAreaManager {
   }
 
   /**
-   * Where a write goes: the active changeset, or null for the base model. Refuses, naming the
+   * Where a write goes: the changeset the model was built for (Model.asChangeset, a write that
+   * names its changeset, #2249), else the active changeset, or null for the base model. A named one
+   * that is no longer staged is refused, never swapped for the active one. Refuses too, naming the
    * changeset, when the checkout's active changeset was landed and nothing was activated, created
    * or deactivated since (the landed note, #1437): a write aimed at it is never made in the base
    * model in its place. Every write path asks this instead of getActive.
@@ -2257,6 +2259,13 @@ export class StagingAreaManager {
    * @throws ChangesetClosedToWritesError when the active changeset was landed
    */
   async getWriteTarget(): Promise<Changeset | null> {
+    const named = this.model?.getNamedChangeset?.()?.id;
+    if (named) {
+      const changeset = await this.storage.load(named);
+      if (!changeset) throw new CLIError(`Changeset ${named} is gone, so nothing was staged into it`, ErrorCategory.NOT_FOUND);
+      if (changeset.status !== "staged") throw changesetNotStagedError(changeset);
+      return changeset;
+    }
     const active = await this.getActive();
     if (active) return active;
     const landed = await readLandedNote(this.rootPath);

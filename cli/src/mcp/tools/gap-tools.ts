@@ -34,7 +34,8 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { findElementLayer } from "../../utils/element-utils.js";
-import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
+import { loadModelFor, writeChangesetSchema, type WriteTarget } from "./changeset-shared.js";
+import { jsonResult, reloadModel, rootPathSchema, runTool, withProjectWriteLock, type McpToolDefinition } from "./shared.js";
 
 const tripleSchema = {
   element: elementIdArgument("Element ID or path the gap is on (e.g. 'api.operation.export-layout').", { required: true }),
@@ -60,11 +61,13 @@ const acceptInputSchema = {
     .string()
     .optional()
     .describe("Who decided: the person who asked for it, or the agent (default \"agent\"). The human approves it when the changeset lands."),
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
 const reopenInputSchema = {
   ...tripleSchema,
+  changeset: writeChangesetSchema,
   rootPath: rootPathSchema,
 };
 
@@ -89,15 +92,15 @@ function indexOfGap(gaps: AcceptedGap[], key: string): number {
   return gaps.findIndex((g) => acceptedGapProblem(g) === null && acceptedGapKey(g) === key);
 }
 
-/** The active changeset and the element as it leaves it; refuses without an active changeset. */
-async function resolveTarget(elementRef: string, rootPath: string | undefined, toolName: string): Promise<Target> {
-  const model = await loadModel(rootPath);
+/** The changeset the call names, else the active one, and the element as it leaves it; refuses without either. */
+async function resolveTarget(elementRef: string, where: WriteTarget, toolName: string): Promise<Target> {
+  const model = await loadModelFor(where);
   const changeset = await new StagingAreaManager(model.rootPath, model).getWriteTarget();
   if (!changeset) {
     throw new CLIError(
-      `${toolName} stages into the active changeset, and none is active. An accepted gap is a decision the human approves when the changeset lands.`,
+      `${toolName} stages into a changeset: this call names none and none is active. An accepted gap is a decision the human approves when the changeset lands.`,
       ErrorCategory.USER,
-      ['Call "changeset_create" (or "changeset_activate" from "changeset_list"), then call it again']
+      ['Pass "changeset" (changeset_list shows the staged ones), or call "changeset_create", then call it again']
     );
   }
   const layerName = await findElementLayer(model, elementRef);
@@ -118,7 +121,7 @@ async function resolveTarget(elementRef: string, rootPath: string | undefined, t
   };
 }
 
-/** Stages the element's new list of accepted gaps (an empty list clears them) into the active changeset. */
+/** Stages the element's new list of accepted gaps (an empty list clears them). */
 async function stageGaps(target: Target, next: AcceptedGap[], rootPath: string | undefined): Promise<{ foldedIntoAdd: boolean; resolved: { resolvedConflicts?: RebasedField[] } }> {
   const handler = new MutationHandler(target.model, target.elementId, target.layerName);
   await handler.executeUpdate(target.element, async (elem, after) => {
@@ -140,7 +143,7 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
         'Use "spec_type" for the types the element may connect to',
       ]);
     }
-    const target = await resolveTarget(args.element, args.rootPath, "gap_accept");
+    const target = await resolveTarget(args.element, args, "gap_accept");
     const triple = { direction: args.direction as GapDirection, predicate: args.predicate, other_spec_node_id: args.otherType };
     const described = describeTriple(target.specNodeId, triple);
 
@@ -183,6 +186,7 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
     if (existing && existing.reason === gap.reason && existing.decided_by === gap.decided_by && existing.disposition === gap.disposition) {
       return jsonResult({
         status: "already-accepted",
+        changeset: { id: target.changeset.id, name: target.changeset.name },
         element: target.elementId,
         triple: described,
         gap: acceptedGapView(existing),
@@ -208,7 +212,7 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
 
 export async function gapReopenHandler(args: GapReopenArgs): Promise<CallToolResult> {
   return runTool(() => withProjectWriteLock(args.rootPath, async () => {
-    const target = await resolveTarget(args.element, args.rootPath, "gap_reopen");
+    const target = await resolveTarget(args.element, args, "gap_reopen");
     const wanted = gapTripleKey(args.direction as GapDirection, args.predicate, args.otherType);
     const existing = target.gaps[indexOfGap(target.gaps, wanted)] as AcceptedGap | undefined;
     if (!existing) {
@@ -231,7 +235,7 @@ export async function gapReopenHandler(args: GapReopenArgs): Promise<CallToolRes
       element: target.elementId,
       reopened: acceptedGapView(existing),
       // Read after the write: gaps the base accepted show once the plan's own is gone.
-      remaining: (await resolveTarget(args.element, args.rootPath, "gap_reopen")).gaps.length,
+      remaining: (await resolveTarget(args.element, args, "gap_reopen")).gaps.length,
       ...(foldedIntoAdd ? { foldedIntoAdd: true } : {}),
       ...resolved,
       note: "Staged in the changeset: the connection counts as unwired again once it lands (in this changeset's brief now).",
@@ -243,8 +247,8 @@ export const gapAcceptTool: McpToolDefinition<typeof acceptInputSchema> = {
   name: "gap_accept",
   description:
     "Accept a gap: record on an element that a connection the catalog allows for its type is deliberately absent, " +
-    "with the reason (one triple: direction, predicate, other type). Staged in the active changeset (refused without " +
-    "one); the human approves it when the changeset lands. changeset_brief then lists the connection as accepted, " +
+    "with the reason (one triple: direction, predicate, other type). Staged in the active changeset, or the one changeset names (refused without " +
+    "either); the human approves it when the changeset lands. changeset_brief then lists the connection as accepted, " +
     "not unwired, and extraction and verification report it as contradicted if the code shows it. Refused for a " +
     "triple the catalog doesn't define, one it marks required, or one the element already has.",
   inputSchema: acceptInputSchema,
@@ -256,7 +260,7 @@ export const gapReopenTool: McpToolDefinition<typeof reopenInputSchema> = {
   name: "gap_reopen",
   description:
     "Reopen an accepted gap: remove the decision that a connection doesn't apply to an element, so it counts as " +
-    "unwired again. Staged in the active changeset (refused without one).",
+    "unwired again. Staged in the active changeset, or the one changeset names (refused without either).",
   inputSchema: reopenInputSchema,
   writes: () => true,
   handler: gapReopenHandler,

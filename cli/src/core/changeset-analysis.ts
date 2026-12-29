@@ -337,7 +337,7 @@ export interface BriefGap {
   element: string;
   detail: string;
   /** For `contradicted-accepted`: the gap_reopen call that takes the stale decision back. */
-  reopen?: { tool: "gap_reopen"; element: string; direction: "outgoing" | "incoming"; predicate: string; otherType: string };
+  reopen?: { tool: "gap_reopen"; element: string; direction: "outgoing" | "incoming"; predicate: string; otherType: string; changeset?: string };
   /** For `peer-pattern`: up to three existing connections of this shape. */
   examples?: string[];
   /**
@@ -727,6 +727,8 @@ export function buildBrief({
   // Accepted gaps on the changed elements: decided against, with the reason. A peer-pattern gap one
   // answers was left out of `gaps` above; a live relationship with the triple contradicts it.
   const acceptedGaps: BriefAcceptedGap[] = [];
+  // The reopening call names this plan, which need not be the active one (#2249).
+  const into = changeset.status === "staged" ? changeset.id : undefined;
   for (const element of changed) {
     if (element.status === "deleted" || !element.acceptedGaps?.length) continue;
     const live = graph.neighbors(element.id);
@@ -753,13 +755,14 @@ export function buildBrief({
           element: element.id,
           detail:
             `Accepted as absent (${triple}: ${view.reason}) but the plan wires ${wired.relationship.source} --${wired.relationship.predicate}--> ${wired.relationship.target}. ` +
-            `Reopen the decision (gap_reopen element: ${element.id}, direction: ${gap.direction}, predicate: ${gap.predicate}, otherType: ${gap.other_spec_node_id}) or delete the relationship.`,
+            `Reopen the decision (gap_reopen element: ${element.id}, direction: ${gap.direction}, predicate: ${gap.predicate}, otherType: ${gap.other_spec_node_id}${into ? `, changeset: ${into}` : ""}) or delete the relationship.`,
           reopen: {
             tool: "gap_reopen",
             element: element.id,
             direction: gap.direction,
             predicate: gap.predicate,
             otherType: gap.other_spec_node_id,
+            ...(into ? { changeset: into } : {}),
           },
         });
       }

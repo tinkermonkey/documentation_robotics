@@ -7,6 +7,7 @@
  * - The mapping loader
  */
 
+import type { AtBaseMark } from "./difference-at-base.js";
 import type { SourceReference } from "../types/source-reference.js";
 
 /**
@@ -528,7 +529,7 @@ export interface NotIndexedEntry extends ModelOnlyEntry {
 }
 
 /** One element in a layer's check (codebase_verify beyond the API layer). */
-export interface LayerVerifyEntry {
+export interface LayerVerifyEntry extends Partial<AtBaseMark> {
   /** The model element's id; for in_graph_only, the id extraction would give it. */
   id: string;
   /** `layer.type`: the model's type, or for in_graph_only the type a Tier 0 rule suggests (`suggested_by`): a suggestion, never a decision. */
@@ -555,7 +556,7 @@ export interface LayerVerifyEntry {
   in_range?: true;
 }
 
-export interface LayerVerifyRelationship {
+export interface LayerVerifyRelationship extends Partial<AtBaseMark> {
   source: string;
   predicate: string;
   target: string;

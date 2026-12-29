@@ -1179,6 +1179,25 @@ data-model.objectschema.ask-result:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.at-base-mark:
+  id: 50738d56-3978-4ff7-bb18-df8f3291242a
+  path: data-model.objectschema.at-base-mark
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AtBaseMark
+  description: "The mark a drift entry carries under since: difference_at_base (absent, present or unknown), and why when it is unknown for a reason of its own."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: AtBaseMark
+  metadata:
+    created_at: 2026-12-28T21:38:43.411Z
+    updated_at: 2026-12-28T21:38:43.411Z
+    version: 1
 data-model.objectschema.attribute-constraint:
   id: e27b3a08-c8ca-44a9-b58e-701b140c3b90
   path: data-model.objectschema.attribute-constraint
@@ -7747,6 +7766,44 @@ data-model.objectschema.diff-formatter-options:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
     version: 1
+data-model.objectschema.difference-at-base:
+  id: 983610f8-25ac-4052-b95e-121b6ba27185
+  path: data-model.objectschema.difference-at-base
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DifferenceAtBase
+  description: "The comparison one call holds: the mark for a drift entry of a compared list, and why the base couldn't be read when it couldn't."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: DifferenceAtBase
+  metadata:
+    created_at: 2026-12-28T22:12:31.506Z
+    updated_at: 2026-12-28T22:12:31.506Z
+    version: 1
+data-model.objectschema.difference-at-base-input:
+  id: ccf80947-c218-4d5e-a665-bd04ccc410fe
+  path: data-model.objectschema.difference-at-base-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DifferenceAtBaseInput
+  description: "What the comparison reads: the range's changes with the base's files, the project and codebase roots, the elements the report compared, and how to read the model at the base."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: DifferenceAtBaseInput
+  metadata:
+    created_at: 2026-12-28T22:12:31.507Z
+    updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
 data-model.objectschema.differential-analysis:
   id: 6e817a2b-13c6-4a4d-8e45-d058570e8cca
   path: data-model.objectschema.differential-analysis
@@ -10072,6 +10129,25 @@ data-model.objectschema.extraction-visibility-row:
   metadata:
     created_at: 2026-12-21T21:34:46.065Z
     updated_at: 2026-12-21T21:34:46.065Z
+    version: 1
+data-model.objectschema.factory-call:
+  id: 6399cb4c-b1fd-4de5-b64d-f8970e4547a3
+  path: data-model.objectschema.factory-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FactoryCall
+  description: A call, in a test case or a helper it uses, of what another function returned.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: FactoryCall
+  metadata:
+    created_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-28T21:43:03.441Z
     version: 1
 data-model.objectschema.facts-index:
   id: 025ff53b-a39b-47f6-aa09-973221852e3c
@@ -13305,6 +13381,25 @@ data-model.objectschema.link-open-args:
     created_at: 2026-12-03T20:08:09.069Z
     updated_at: 2026-12-03T20:08:09.069Z
     version: 1
+data-model.objectschema.link-reader:
+  id: 8d9836aa-f507-4ef6-bab5-b7995f9037bb
+  path: data-model.objectschema.link-reader
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkReader
+  description: "The questions a link reader answers about the code: a function's unnamed use of a target, and a test case's references and factory calls."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: LinkReader
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
+    version: 1
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
   path: data-model.objectschema.list-options
@@ -14515,6 +14610,7 @@ data-model.objectschema.missing-relationship:
   type: objectschema
   layer_id: data-model
   name: MissingRelationship
+  description: A planned relationship the build lacks, with why, and the files to read when there are some.
   attributes:
     type: object
   source_reference:
@@ -14524,8 +14620,8 @@ data-model.objectschema.missing-relationship:
         symbol: MissingRelationship
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 2
 data-model.objectschema.model-add-args:
   id: a6b938ab-f129-4365-bd4f-9ff7d0129990
   path: data-model.objectschema.model-add-args
@@ -19361,7 +19457,7 @@ data-model.objectschema.rename-outcome:
   type: objectschema
   layer_id: data-model
   name: RenameOutcome
-  description: What a rename did.
+  description: "What a rename did: the old and new id, the changeset it was staged into (null when it was written to the model), how many relationships moved, whether it restored an element the changeset deleted, and the elements whose attributes still mention the old id."
   attributes:
     type: object
   source_reference:
@@ -19371,8 +19467,8 @@ data-model.objectschema.rename-outcome:
         symbol: RenameOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-03T19:20:54.682Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.630Z
+    version: 2
 data-model.objectschema.renamed-title:
   id: 539c4c9e-a067-4a3d-b40c-42e8a1fa8fed
   path: data-model.objectschema.renamed-title
@@ -22390,7 +22486,7 @@ data-model.objectschema.stale-location:
   type: objectschema
   layer_id: data-model
   name: StaleLocation
-  description: A planned element's source location the current code does not hold, with why and a ready call that removes it.
+  description: A planned element's source location the current code does not hold, with why and a ready model_update call that removes it, naming the plan as its changeset so it stages there whichever changeset is active (#2249).
   attributes:
     type: object
   source_reference:
@@ -22400,8 +22496,8 @@ data-model.objectschema.stale-location:
         symbol: StaleLocation
   metadata:
     created_at: 2026-12-28T15:03:03.725Z
-    updated_at: 2026-12-28T15:03:03.725Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.630Z
+    version: 2
 data-model.objectschema.start-central-server:
   id: ea92f709-ca7a-4f15-8d00-0efc1a240440
   path: data-model.objectschema.start-central-server
@@ -23355,7 +23451,7 @@ data-model.objectschema.take-built-call:
   type: objectschema
   layer_id: data-model
   name: TakeBuiltCall
-  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
+  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. changeset_verify's answer names the plan as each call's changeset while the plan is staged, so it writes there whichever changeset is active (#2249)."
   attributes:
     type: object
   source_reference:
@@ -23365,8 +23461,8 @@ data-model.objectschema.take-built-call:
         symbol: TakeBuiltCall
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.629Z
+    version: 2
 data-model.objectschema.tally-bucket:
   id: e7a6701c-8b65-4ebc-a6e3-84c8f6998182
   path: data-model.objectschema.tally-bucket
@@ -23438,6 +23534,25 @@ data-model.objectschema.test-case-options:
   metadata:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
+    version: 1
+data-model.objectschema.test-case-reading:
+  id: 7a636f19-cb4f-4336-8e2b-b4b144525c1e
+  path: data-model.objectschema.test-case-reading
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestCaseReading
+  description: "What a test case's text shows of a target: whether the file has the case, the line it refers to the target at, and the factories whose results it calls."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: TestCaseReading
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
     version: 1
 data-model.objectschema.test-case-stats:
   id: eb5492c1-66b8-43e1-82c8-1c26835f63fc
@@ -24710,6 +24825,25 @@ data-model.objectschema.unmodelled-call:
     created_at: 2026-12-13T19:09:38.909Z
     updated_at: 2026-12-28T20:04:10.351Z
     version: 2
+data-model.objectschema.unnamed-use:
+  id: 30444d72-7d45-4ba1-9d40-4f216a6db229
+  path: data-model.objectschema.unnamed-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnnamedUse
+  description: "Where a function uses a data shape, or a function inside a closure, without the code graph seeing it: the line, the expression or name that shows it, and the closure when the use is written only there."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: UnnamedUse
+  metadata:
+    created_at: 2026-12-28T21:20:39.467Z
+    updated_at: 2026-12-28T21:20:39.467Z
+    version: 1
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element
@@ -25015,7 +25149,7 @@ data-model.objectschema.unverifiable-relationship:
   type: objectschema
   layer_id: data-model
   name: UnverifiableRelationship
-  description: A planned relationship extraction can't produce
+  description: A planned relationship extraction can't produce, with why, and the files to read when the reason comes from reading them.
   attributes:
     type: object
   source_reference:
@@ -25025,8 +25159,8 @@ data-model.objectschema.unverifiable-relationship:
         symbol: UnverifiableRelationship
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
-    updated_at: 2026-11-20T15:08:11.171Z
-    version: 1
+    updated_at: 2026-12-28T23:10:34.066Z
+    version: 2
 data-model.objectschema.unwired-by-type:
   id: 406dbbcc-231e-4f29-83aa-7c08af3422b2
   path: data-model.objectschema.unwired-by-type
@@ -25665,7 +25799,7 @@ data-model.objectschema.verify-scope-options:
   type: objectschema
   layer_id: data-model
   name: VerifyScopeOptions
-  description: What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince).
+  description: What the call asked, with the range already read (analyzers/code-changes.ts codeChangesSince) and, under since, the comparison with its base (analyzers/difference-at-base.ts readDifferenceAtBase).
   attributes:
     type: object
   source_reference:
@@ -25675,8 +25809,8 @@ data-model.objectschema.verify-scope-options:
         symbol: VerifyScopeOptions
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-26T23:24:00.220Z
-    version: 1
+    updated_at: 2026-12-28T23:24:49.667Z
+    version: 2
 data-model.objectschema.verify-sections-report:
   id: 9a9f9e58-f8fa-412b-95d3-09140fe8eabe
   path: data-model.objectschema.verify-sections-report
@@ -26273,6 +26407,25 @@ data-model.objectschema.worktree-snapshot:
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
+    version: 1
+data-model.objectschema.write-target:
+  id: 9ec61dc5-16ce-4104-b052-915cbcfadeef
+  path: data-model.objectschema.write-target
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WriteTarget
+  description: "Where a write goes: the project, and the changeset the call names (the active one, else the base model, when it names none)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: WriteTarget
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
     version: 1
 data-model.objectschema.written-directory-candidate:
   id: 2d94dfec-75c7-491e-affb-7c4b2a6a2aaf
