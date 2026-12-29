@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798519259384-s1qgdq0ri",
+  "changesetName": "plans-after-slices-final-as-built",
+  "gitHead": "44e8526dfd7d810efb07a6ca7b41528bcd373d60",
+  "since": "origin/main",
+  "base": "1684cccb589852eebf6e4d373633225b13a0d452",
+  "layers": null,
+  "writtenAt": "2026-12-29T04:41:55.469Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > is refused without the option, and says what keep-base would keep",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > is refused without the option, and says what keep-base would keep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > lands a part of the plan with keep-base",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > lands a part of the plan with keep-base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > lands several in one call with keep-base",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > lands several in one call with keep-base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > previews and lands with keep-base: the base's value stays, the plan's own fields land",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > previews and lands with keep-base: the base's value stays, the plan's own fields land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > writes nothing to an element where keep-base leaves the plan nothing",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > writes nothing to an element where keep-base leaves the plan nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > does not put the plan first for an element the base already holds",
+      "name": "the suggested order for a plan and its slices (#2338) > does not put the plan first for an element the base already holds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > lets dependsOn fix the order, with a link to an element added again",
+      "name": "the suggested order for a plan and its slices (#2338) > lets dependsOn fix the order, with a link to an element added again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > predicts no git conflict for a field keep-base leaves to the base",
+      "name": "the suggested order for a plan and its slices (#2338) > predicts no git conflict for a field keep-base leaves to the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > puts the changeset that adds an element again first, so the other's change and link stay",
+      "name": "the suggested order for a plan and its slices (#2338) > puts the changeset that adds an element again first, so the other's change and link stay",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > puts the changeset whose version of a shared add has a source reference first",
+      "name": "the suggested order for a plan and its slices (#2338) > puts the changeset whose version of a shared add has a source reference first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built",
+      "name": "the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > puts the source-referenced version first where both orders refuse, before an order that merges",
+      "name": "the suggested order for a plan and its slices (#2338) > puts the source-referenced version first where both orders refuse, before an order that merges",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > reads each landing order against the base: only the refused one is a conflict",
+      "name": "the suggested order for a plan and its slices (#2338) > reads each landing order against the base: only the refused one is a conflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change",
+      "name": "the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > says an update is refused after a replacement that writes the same field",
+      "name": "the suggested order for a plan and its slices (#2338) > says an update is refused after a replacement that writes the same field",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > says two updates of one element are merged, or refused for the fields both change",
+      "name": "the suggested order for a plan and its slices (#2338) > says two updates of one element are merged, or refused for the fields both change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one",
+      "name": "the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > tells a changeset-only session that the viewer's Apply has no keep-base",
+      "name": "the suggested order for a plan and its slices (#2338) > tells a changeset-only session that the viewer's Apply has no keep-base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > is refused by default, naming both values and the option",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > is refused by default, naming both values and the option",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > keeps the base's value and lands the rest of the plan, saying what it kept",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > keeps the base's value and lands the rest of the plan, saying what it kept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > refuses a value it doesn't know",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > refuses a value it doesn't know",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record",
+      "name": "keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-depends-on.test.ts",
+      "symbol": "changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing",
+      "name": "changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationfunction.capture-base-index::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.land-one::depends-on::application.applicationfunction.changesets-named",
+    "application.applicationfunction.overlaps-for-landing::depends-on::application.applicationfunction.capture-base-index",
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f::tests::application.applicationservice.changeset-overlaps-handler",
+    "testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9::tests::data-model.objectschema.landing-merge",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-3dac62aa::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd::tests::application.applicationcomponent.staging-area-manager"
+  ],
+  "suggestedDeletes": []
+}

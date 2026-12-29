@@ -709,6 +709,11 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
       conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
       kept: keptFieldsSchema('To land the plan\'s, send the field again in the changeset before it is committed'),
+      conflicting: z.array(z.object({
+        field: z.string(),
+        base: z.string().nullable(),
+        plan: z.string().nullable(),
+      })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({

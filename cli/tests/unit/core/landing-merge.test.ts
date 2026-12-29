@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "bun:test";
 import {
+  changesKeepingBase,
   conflictMessage,
   fieldsOf,
   landingConflicts,
@@ -234,5 +235,22 @@ describe("landingMerges", () => {
     expect(message).toContain(ID);
     expect(message).toContain("'description', 'name'");
     expect(message).toContain("Nothing was landed");
+  });
+});
+
+describe("keeping the base across several updates of one element (#2337)", () => {
+  it("leaves no earlier value in a later update's record", () => {
+    const element = (description: string, size: string) => ({ id: "x", type: "feature", name: "X", description, attributes: { size } });
+    const { changes } = changesKeepingBase(
+      [
+        { type: "update", layerName: "product", elementId: "x", sequenceNumber: 0, before: element("old", "s"), after: element("planned", "s") },
+        { type: "update", layerName: "product", elementId: "x", sequenceNumber: 1, before: element("planned", "s"), after: element("planned", "m") },
+      ] as any,
+      () => element("built", "s")
+    );
+    expect(changes.map((c: any) => [c.before.description, c.after.description, c.after.attributes.size])).toEqual([
+      ["built", "built", "s"],
+      ["built", "built", "m"],
+    ]);
   });
 });

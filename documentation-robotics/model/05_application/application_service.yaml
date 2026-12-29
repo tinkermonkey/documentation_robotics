@@ -327,7 +327,7 @@ application.applicationservice.changeset-commit-command:
   type: applicationservice
   layer_id: application
   name: changesetCommitCommand
-  description: Apply staged changes to the base model, warning first when the plan has no verify on record that checked the build or the base branch changed what the plan changes, and naming the files to commit after
+  description: Apply staged changes to the base model, warning first when the plan has no verify on record that checked the build or the base branch changed what the plan changes, and naming the files to commit after. With --on-conflict keep-base a field both the plan and the base changed keeps the base's value.
   attributes:
     serviceType: synchronous
   source_reference:
@@ -337,8 +337,8 @@ application.applicationservice.changeset-commit-command:
         symbol: changesetCommitCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-12-29T03:59:23.018Z
-    version: 3
+    updated_at: 2026-12-29T04:48:48.815Z
+    version: 4
 application.applicationservice.changeset-commit-handler:
   id: 1bb79314-ed04-4de4-b9c7-f834fbe36ebc
   path: application.applicationservice.changeset-commit-handler
@@ -346,7 +346,7 @@ application.applicationservice.changeset-commit-handler:
   type: applicationservice
   layer_id: application
   name: changesetCommitHandler
-  description: "changeset_commit: lands staged changesets. The as-built records it moves to recorded are listed in filesToCommit with what to do: commit each record folder beside the plan (a kept record), or changeset_discard it."
+  description: "changeset_commit: lands staged changesets. With onConflict keep-base a field both the plan and the base changed keeps the base's value and the plan's other fields land (a plan landing after its slices). The as-built records it moves to recorded are listed in filesToCommit with what to do: commit each record folder beside the plan (a kept record), or changeset_discard it."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -356,8 +356,8 @@ application.applicationservice.changeset-commit-handler:
         symbol: changesetCommitHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-22T22:03:53.020Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.766Z
+    version: 3
 application.applicationservice.changeset-commit-preview-handler:
   id: a009f07a-c024-4483-9e33-cd7aced97a7d
   path: application.applicationservice.changeset-commit-preview-handler
@@ -365,7 +365,7 @@ application.applicationservice.changeset-commit-preview-handler:
   type: applicationservice
   layer_id: application
   name: changesetCommitPreviewHandler
-  description: "Checks a staged changeset for landing without writing anything and returns the landing summary (it returns no token: changeset_commit needs none); reports a changeset already landed as an answer. With no changeset named it previews the active one, and with none active is refused naming changeset_list and changeset_activate (#2071); changeset_commit never defaults. It is never refused for a DR process whose installed CLI changed under it: it writes nothing, so only the landing is guarded (#2181)."
+  description: "Checks a staged changeset for landing without writing anything and returns the landing summary (it returns no token: changeset_commit needs none); reports a changeset already landed as an answer. A landing the base's edits would refuse says what onConflict keep-base would keep, and with that option the summary names each value kept. With no changeset named it previews the active one, and with none active is refused naming changeset_list and changeset_activate (#2071); changeset_commit never defaults. It is never refused for a DR process whose installed CLI changed under it: it writes nothing, so only the landing is guarded (#2181)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -375,8 +375,8 @@ application.applicationservice.changeset-commit-preview-handler:
         symbol: changesetCommitPreviewHandler
   metadata:
     created_at: 2026-11-20T15:08:59.540Z
-    updated_at: 2026-12-23T11:51:31.384Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.766Z
+    version: 3
 application.applicationservice.changeset-create-command:
   id: eba0074f-1d4d-47c8-a781-e0887cf7fd0d
   path: application.applicationservice.changeset-create-command
@@ -672,7 +672,7 @@ application.applicationservice.changeset-overlaps-handler:
   type: applicationservice
   layer_id: application
   name: changesetOverlapsHandler
-  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals. Reads the plan set changeset_create lists as siblings: this checkout's plans and those in the project's other worktrees (#2409), leaving plans that already landed out. A name this checkout lacks is looked up in the other checkouts (a name several plans share is refused with their ids). Plans of this checkout that share a name are shown as name (id), and the next step says to pass the id (#2738). The answer adds inOtherCheckouts, leftOut (landed plans, with why) and siblingPlansNotRead (why the other checkouts could not be read)."
+  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals. Reads the plan set changeset_create lists as siblings: this checkout's plans and those in the project's other worktrees (#2409), leaving plans that already landed out. A name this checkout lacks is looked up in the other checkouts (a name several plans share is refused with their ids). Plans of this checkout that share a name are shown as name (id), and the next step says to pass the id (#2738). The answer adds inOtherCheckouts, leftOut (landed plans, with why) and siblingPlansNotRead (why the other checkouts could not be read). Its findings and suggested order read what the base already holds (#2338)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -682,8 +682,8 @@ application.applicationservice.changeset-overlaps-handler:
         symbol: changesetOverlapsHandler
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-12-29T01:26:19.696Z
-    version: 4
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 5
 application.applicationservice.changeset-preview-command:
   id: bb940ba9-867a-4ce4-92c6-2313d7dd2ae3
   path: application.applicationservice.changeset-preview-command
