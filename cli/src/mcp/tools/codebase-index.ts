@@ -498,7 +498,9 @@ export async function indexFirst(
       if (doubt?.held !== false) return { assessment: before, indexedFirst: null };
       await removeIndexMeta(projectRoot, before.analyzer);
     }
-    why = doubt || !before.analyzer || !freshness.indexed || !judgement ? "the code was not indexed" : `the index was stale: ${judgement.reason ?? "by the freshness rule"}`;
+    why = doubt
+      ? `the code was not indexed (${doubt.reason})`
+      : !before.analyzer || !freshness.indexed || !judgement ? "the code was not indexed" : `the index was stale: ${judgement.reason ?? "by the freshness rule"}`;
     // Re-indexing would rebuild it with the older analyzer this dr runs (#2396): that is the agent's call.
     if (judgement?.analyzerMismatch?.installedIsOlder) {
       throw new CLIError(

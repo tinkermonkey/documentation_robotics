@@ -943,6 +943,10 @@ describe("index freshness (bug 11)", () => {
       "go.mod",
       ".devcontainer/Dockerfile",
       ".env.example",
+      "scripts/deploy.sh",
+      "Dockerfile-prod",
+      "Containerfile_arm",
+      "tasks.justfile",
     ]) {
       expect([file, isIndexedSource(file)]).toEqual([file, true]);
       // None of them is source code, which is what the model's drift counts.
@@ -1513,7 +1517,7 @@ describe("a recorded index the analyzer no longer holds (#2812)", () => {
     // The fake run never finishes: the call runs out of its wait, saying why it started one.
     await expect(
       indexFirst({ projectRoot: rootPath, codebaseRoot: rootPath }, h.deps, { tool: "codebase_extract", deadline: Date.now() + 200 })
-    ).rejects.toThrow("The code was not indexed");
+    ).rejects.toThrow("The code was not indexed (the analyzer holds no index of this project");
     expect(h.spawns).toHaveLength(1);
     expect(await readIndexMeta(rootPath, "cbm")).toBeNull();
   });

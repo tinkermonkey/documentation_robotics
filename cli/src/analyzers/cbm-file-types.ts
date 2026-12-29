@@ -16,11 +16,11 @@ const EXTENSIONS = new Set(
   cjs cl clib clinc clj cljc cljs cls clsp cmake cob comp conf cpp cppm cr cs cshtml csproj css csv cts cu cuh
   cxx d dart dockerfile dpr dts dtsi el elm env erl ets ex exs f03 f08 f90 f95 fc fish fnc fnl frag frm fs fsi
   fsproj fsx fx gd gemspec geom gleam glsl gn gni go gotmpl gql gradle graphql groovy h ha hcl hh hl hlsl hlsli
-  hpp hs htm html hxx inc ini int ispc ixx janet java jinja jinja2 jl js json json5 jsonnet jsx j2 just kdl kt
+  hpp hs htm html hxx inc ini int ispc ixx janet java jinja jinja2 jl js json json5 jsonnet jsx j2 just justfile kdl kt
   kts ld lds lean libsonnet liquid lisp ll lpr lsp lua luau m mac mag magma manifest matlab meson mjs mk ml mli
   mlx mojo move mts nasm ncl nix nut nuspec odin overlay pas pck php pine pkb pkl pks pl plb plist plsql pls pm
   po pony pot pp prc prisma properties props proto ps1 psd1 psm1 purs py qml r rake razor rb re res resi resx
-  rkt ron rs rtn runsettings s sc scala scm scss slang slnx smali smithy sol soql sosl sql ss st star sv svelte
+  rkt ron rs rtn runsettings s sc scala scm scss sh slang slnx smali smithy sol soql sosl sql ss st star sv svelte
   sw swift targets tcl td templ tesc tese tf tfvars thrift tl tla tmpl tofu toml tpb tpl tps trg trigger ts tsx
   v vb vbproj vert vhd vhdl vim vimrc vue wgsl wit wl wls xaml axaml appxmanifest xcprivacy xml xsd xsl yaml
   yml zig zsh zshenv zshrc zprofile`.split(/\s+/)
@@ -28,7 +28,7 @@ const EXTENSIONS = new Set(
 
 /** Files the analyzer knows by their whole name. */
 const NAMES =
-  /^((Dockerfile|Containerfile)(\..*)?|GNUmakefile|[Mm]akefile|\.?[Jj]ustfile|CMakeLists\.txt|requirements(-dev|-test)?\.txt|meson\.build|meson\.options|meson_options\.txt|go\.mod|(BUILD|WORKSPACE)(\.bazel)?|Kconfig|Kustomization|ssh_config|sshd_config|\.env(\..+)?|\.gitattributes)$/;
+  /^((Dockerfile|Containerfile)([._-].*)?|GNUmakefile|[Mm]akefile|\.?[Jj]ustfile|CMakeLists\.txt|requirements(-dev|-test)?\.txt|meson\.build|meson\.options|meson_options\.txt|go\.mod|(BUILD|WORKSPACE)(\.bazel)?|Kconfig|Kustomization|ssh_config|sshd_config|\.env(\..+)?|\.gitattributes)$/;
 
 /** JSON files the analyzer ignores by name. */
 const IGNORED_JSON = new Set(
