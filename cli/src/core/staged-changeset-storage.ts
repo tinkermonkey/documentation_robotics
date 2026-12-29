@@ -15,7 +15,7 @@
  */
 
 import { createHash } from "crypto";
-import { readFile, readdir, rename, rm, stat } from "fs/promises";
+import { readFile, readdir, rename, rm, stat, writeFile } from "fs/promises";
 import { atomicWrite, fileExists, ensureDir } from "../utils/file-io.js";
 import { FileLock } from "../utils/file-lock.js";
 import { ChangesetClosedToWritesError, changesetNotStagedError, refuseDeleteWhileLanding, refuseWhileLanding } from "./changeset-write-refusal.js";
@@ -456,7 +456,10 @@ export class StagedChangesetStorage {
     const pending = this.hiddenPath("new", changesetPath);
     try {
       await ensureDir(pending);
+      // Left by a killed process, it keeps itself out of git
+      await writeFile(path.join(pending, ".gitignore"), "*\n");
       await write(pending);
+      await rm(path.join(pending, ".gitignore"));
       try {
         await rename(pending, changesetPath);
       } catch (error) {
@@ -901,8 +904,13 @@ export class StagedChangesetStorage {
         let doomed = this.hiddenPath("removed", changesetPath);
         try {
           await rename(changesetPath, doomed);
-        } catch {
+          // Left by a killed process, it keeps itself out of git
+          await writeFile(path.join(doomed, ".gitignore"), "*\n").catch(() => undefined);
+        } catch (error) {
           // Already gone, or a platform that won't rename a folder with a file open: remove it where it is
+          if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
+            console.warn(ansis.yellow(`⚠ Could not move ${changesetPath} out of sight (${getErrorMessage(error)}); removing it where it is`));
+          }
           doomed = changesetPath;
         }
 

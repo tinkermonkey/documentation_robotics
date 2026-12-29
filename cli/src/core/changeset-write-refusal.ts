@@ -101,16 +101,23 @@ export function refuseWhileLanding(changesetId: string) {
       : null;
 }
 
+/** A discard or delete refused for what its changeset is doing or became: nothing was removed. */
+export class ChangesetRemovalRefusedError extends CLIError {
+  constructor(message: string, next: string) {
+    super(message, ErrorCategory.USER, [next]);
+    this.name = "ChangesetRemovalRefusedError";
+  }
+}
+
 /** The same for a delete: removing the folder under a landing would take what it is landing. */
 export function refuseDeleteWhileLanding(changesetId: string) {
   return (owner: LockOwner | null) =>
     owner?.purpose === LANDING_LOCK_PURPOSE
-      ? new CLIError(
+      ? new ChangesetRemovalRefusedError(
           `Changeset '${typeof owner.changeset === "string" ? owner.changeset : changesetId}' is being landed${
             owner.since ? ` (since ${owner.since})` : ""
           }, so it was not discarded or deleted.`,
-          ErrorCategory.USER,
-          ["Wait for the landing to finish: a landed changeset stays as its record"]
+          "Wait for the landing to finish, then discard it again: if the landing failed it is still staged, and a landed changeset stays as its record"
         )
       : null;
 }

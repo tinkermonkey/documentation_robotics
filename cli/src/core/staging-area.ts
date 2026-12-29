@@ -25,13 +25,7 @@ import {
   writeActiveMarker,
   writeLandedNote,
 } from "./active-changeset-marker.js";
-import {
-  changesetNotStagedError,
-  LANDED_PLAN_NEXT_STEP,
-  landedActiveChangesetError,
-  landingLockOwner,
-  refuseWhileLanding,
-} from "./changeset-write-refusal.js";
+import { changesetNotStagedError, LANDED_PLAN_NEXT_STEP, landedActiveChangesetError, landingLockOwner, refuseWhileLanding, ChangesetRemovalRefusedError } from "./changeset-write-refusal.js";
 import { BaseSnapshotManager } from "./base-snapshot-manager.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
 import { Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
@@ -1041,6 +1035,7 @@ export class StagingAreaManager {
    *
    * @param changesetId - ID of the changeset to discard
    * @throws Error if changeset ID is invalid, changeset not found, or it is committed
+   * @throws ChangesetRemovalRefusedError while it is being landed, or if it landed while waiting
    */
   async discard(changesetId: string): Promise<void> {
     this.validateChangesetId(changesetId);
@@ -1058,6 +1053,14 @@ export class StagingAreaManager {
     // The active marker must not name a folder that is gone (the model would stage into nothing),
     // so it is cleared first, once nothing refuses the delete.
     await this.storage.delete(id, async () => {
+      // Under the lock, on a fresh read: a landing may have finished since this call read it
+      const now = await this.storage.load(id);
+      if (now?.status === "committed") {
+        throw new ChangesetRemovalRefusedError(
+          `Changeset '${now.name}' is committed; only a staged changeset can be discarded`,
+          "It landed while the discard waited: it stays as its record"
+        );
+      }
       if ((await this.readActiveMarker()) === id) await this.clearActive();
     });
     // Nor its last writer: nothing writes into it now.

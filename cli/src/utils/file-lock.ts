@@ -45,6 +45,9 @@ export interface LockOwner {
 
 const OWNER_FILE = "owner.json";
 
+/** A lock that stayed held for the whole wait. */
+export class LockTimeoutError extends Error {}
+
 /**
  * FileLock provides exclusive access to a resource using lockfiles
  */
@@ -107,7 +110,7 @@ export class FileLock {
             const owner = await FileLock.readOwner(this.lockPath.replace(/\.lock$/, ""));
             const since = owner?.since ? ` since ${owner.since}` : "";
             const by = owner?.pid ? ` (process ${owner.pid})` : "";
-            throw new Error(
+            throw new LockTimeoutError(
               `Failed to acquire lock on ${this.lockPath} within ${timeout}ms. ` +
                 (owner?.purpose
                   ? `It is held for ${owner.purpose}${since}${by}.`

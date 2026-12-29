@@ -1,7 +1,7 @@
 /**
  * A reader finds a changeset that is being created or removed whole or not at all, never
  * "corrupted" (#2791). Each interleaving is forced at the file call where it happens, not left to
- * timing.
+ * timing. Serial: the core block runs with --concurrent, and these replace module functions.
  */
 
 import { afterEach, beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
@@ -9,6 +9,7 @@ import * as fsp from "fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import * as fileIo from "../../../src/utils/file-io.js";
 import { FileLock } from "../../../src/utils/file-lock.js";
 
@@ -68,20 +69,26 @@ afterEach(async () => {
 });
 
 describe("a changeset being created (#2791)", () => {
-  it("is not there to any reader between its two files", async () => {
+  it.serial("is not there to any reader between its two files", async () => {
     let seen: unknown;
+    let ignore: string | undefined;
     beforeWriting("changes.yaml", async () => {
       seen = await readers();
+      const hidden = (await onDisk()).find((name) => name.startsWith(".new-"))!;
+      ignore = await fsp.readFile(path.join(folder(hidden), ".gitignore"), "utf-8");
     });
 
     await create();
 
     expect(seen).toEqual(NOT_THERE);
+    // Hidden from git too while it is being written, and not once it is published
+    expect(ignore).toBe("*\n");
+    expect(await fsp.readdir(folder())).toEqual(expect.not.arrayContaining([".gitignore"]));
     expect((await readers()).listed).toEqual(["plan"]);
     expect(await onDisk()).toEqual([ID]);
   });
 
-  it("is not there either when it is first written by save, as an import is", async () => {
+  it.serial("is not there either when it is first written by save, as an import is", async () => {
     const made = await create();
     await storage.delete(ID);
     let seen: unknown;
@@ -95,7 +102,7 @@ describe("a changeset being created (#2791)", () => {
     expect((await storage.load(ID))?.name).toBe("plan");
   });
 
-  it("is whole when two calls create one id at once, and leaves nothing behind", async () => {
+  it.serial("is whole when two calls create one id at once, and leaves nothing behind", async () => {
     // Each call holds at its second file until the other is there too: neither has published.
     let waiting = 0;
     let release!: () => void;
@@ -115,7 +122,7 @@ describe("a changeset being created (#2791)", () => {
     expect(await onDisk()).toEqual([ID]);
   });
 
-  it("leaves no folder when its write fails", async () => {
+  it.serial("leaves no folder when its write fails", async () => {
     beforeWriting("changes.yaml", async () => {
       throw new Error("no space left");
     });
@@ -125,7 +132,7 @@ describe("a changeset being created (#2791)", () => {
     expect(await onDisk()).toEqual([]);
   });
 
-  it("is not listed from the hidden folder a killed write left", async () => {
+  it.serial("is not listed from the hidden folder a killed write left", async () => {
     await fsp.mkdir(folder(`.new-${ID}-99-1`), { recursive: true });
     await fsp.writeFile(path.join(folder(`.new-${ID}-99-1`), "metadata.yaml"), `id: ${ID}\nname: plan\nstatus: staged\n`);
 
@@ -134,7 +141,7 @@ describe("a changeset being created (#2791)", () => {
 });
 
 describe("a changeset being removed (#2791)", () => {
-  it("is not there to any reader while its files are deleted", async () => {
+  it.serial("is not there to any reader while its files are deleted", async () => {
     await create();
     let seen: unknown;
     spyOn(fsp, "rm").mockImplementation((async (target: string, options: any) => {
@@ -152,7 +159,7 @@ describe("a changeset being removed (#2791)", () => {
     expect(await onDisk()).toEqual([]);
   });
 
-  it("waits for a write under way, which would otherwise leave half a folder behind", async () => {
+  it.serial("waits for a write under way, which would otherwise leave half a folder behind", async () => {
     await create();
     let deleted!: Promise<void>;
     await new FileLock(folder()).withLock(async () => {
@@ -166,7 +173,28 @@ describe("a changeset being removed (#2791)", () => {
     expect(await onDisk()).toEqual([]);
   });
 
-  it("is refused while the changeset is being landed, before anything else is done", async () => {
+  it.serial("leaves a plan that landed while its discard waited", async () => {
+    const made = await create();
+    const lock = new FileLock(folder());
+    await lock.acquire();
+    // The discard has read the plan as staged and now finds the lock held: the landing finishes.
+    let landed = false;
+    spyOn(FileLock, "readOwner").mockImplementation(async () => {
+      if (!landed) {
+        landed = true;
+        made.status = "committed";
+        await storage.save(made);
+        await lock.release();
+      }
+      return null;
+    });
+    await expect(new StagingAreaManager(root).discard(ID)).rejects.toThrow("is committed");
+
+    expect(landed).toBe(true);
+    expect((await storage.load(ID))?.status).toBe("committed");
+  });
+
+  it.serial("is refused while the changeset is being landed, before anything else is done", async () => {
     await create();
     let deactivated = false;
 
@@ -181,7 +209,7 @@ describe("a changeset being removed (#2791)", () => {
     expect((await storage.load(ID))?.name).toBe("plan");
   });
 
-  it("reads as not there when it goes between the look for its folder and for its files", async () => {
+  it.serial("reads as not there when it goes between the look for its folder and for its files", async () => {
     await create();
     let gone = false;
     spyOn(fileIo, "fileExists").mockImplementation(async (file: string) => {
@@ -197,7 +225,7 @@ describe("a changeset being removed (#2791)", () => {
   });
 
   for (const file of ["metadata.yaml", "changes.yaml"]) {
-    it(`reads as not there, and is not reported, when it goes as ${file} is read`, async () => {
+    it.serial(`reads as not there, and is not reported, when it goes as ${file} is read`, async () => {
       await create();
       let gone = false;
       spyOn(fsp, "readFile").mockImplementation((async (target: string, options: any) => {
@@ -213,7 +241,7 @@ describe("a changeset being removed (#2791)", () => {
     });
   }
 
-  it("is still read when a side file goes as it is read, as a revert removes them", async () => {
+  it.serial("is still read when a side file goes as it is read, as a revert removes them", async () => {
     await create();
     const unstaged = path.join(folder(), "unstaged.yaml");
     await fsp.writeFile(unstaged, "");
@@ -232,7 +260,7 @@ describe("a changeset being removed (#2791)", () => {
 });
 
 describe("a write's lock beside the changesets (#2791)", () => {
-  it("is not listed as a changeset that may be corrupted", async () => {
+  it.serial("is not listed as a changeset that may be corrupted", async () => {
     await create();
 
     const seen = await new FileLock(folder()).withLock(readers);
@@ -245,7 +273,7 @@ describe("a write's lock beside the changesets (#2791)", () => {
 
 describe("a changeset that is damaged", () => {
   for (const file of ["metadata.yaml", "changes.yaml"]) {
-    it(`is still reported when ${file} is missing`, async () => {
+    it.serial(`is still reported when ${file} is missing`, async () => {
       await create();
       await realRm(path.join(folder(), file));
 
@@ -256,7 +284,7 @@ describe("a changeset that is damaged", () => {
     });
   }
 
-  it("is still reported when its folder is empty", async () => {
+  it.serial("is still reported when its folder is empty", async () => {
     await fsp.mkdir(folder(), { recursive: true });
 
     await expect(storage.load(ID)).rejects.toThrow("is corrupted (missing metadata.yaml)");
