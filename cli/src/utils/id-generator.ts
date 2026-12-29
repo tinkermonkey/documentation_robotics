@@ -8,6 +8,7 @@
  */
 
 import crypto from "node:crypto";
+import { normalizeNodeType } from "../generated/node-types.js";
 
 /**
  * Convert text to kebab-case.
@@ -392,7 +393,7 @@ export function existingUnderEarlierId(
   const candidates = [...earlier, ...near];
   const same =
     candidates.find((e) => e.name === shownName) ??
-    candidates.find((e) => e.name !== undefined && namesShareAnId(layer, elementType, e.name, shownName));
+    candidates.find((e) => typeof e.name === "string" && namesShareAnId(layer, elementType, e.name, shownName));
   if (same) return { existing: same.id, ...(same.name !== shownName && same.name !== undefined ? { existingName: same.name } : {}) };
   if (near.length === 0) return {};
   return {
@@ -419,6 +420,33 @@ export function existingElementsIn<T extends { id: string; name?: string }>(
 }
 
 const indexOf = new WeakMap<object, { byId: Map<string, unknown>; byCompact: Map<string, unknown[]> }>();
+
+/**
+ * The type an element's id is derived with: the stored type where the id spells it so, else its long
+ * form (`businessprocess` for a stored `process`). An id segment that names another type is stale.
+ */
+export function idTypeSegment(layer: string, id: string, type: string): string {
+  return id.split(".")[1] === type ? type : normalizeNodeType(layer, type);
+}
+
+/**
+ * The id an element's name gives now, when that is not its id (#2382), else undefined. An id an
+ * earlier naming rule gave from the name doesn't count ({@link existingUnderEarlierId}), nor does a
+ * name that gives no id, or one that gives another element's id (a rename to it would be refused).
+ * `elements` is every element to look in.
+ */
+export function idTheNameGives(
+  element: { id: string; layer: string; type: string; name: string },
+  elements: ExistingElements
+): string | undefined {
+  // A missing or non-string name is the validator's to report; a missing one loads as the element's id.
+  if (typeof element.name !== "string" || element.name === element.id) return undefined;
+  const type = idTypeSegment(element.layer, element.id, element.type);
+  const { id, slug } = deriveElementId(element.layer, type, element.name);
+  if (!slug || id === element.id || elements.byId(id)) return undefined;
+  const found = existingUnderEarlierId(element.layer, type, element.name, id, elements);
+  return found.existing === element.id ? undefined : id;
+}
 
 /**
  * The element among `elements` that `name` describes under an earlier rule's id

@@ -190,15 +190,15 @@ product.feature.changeset-commit:
   attributes:
     priority: critical
     status: delivered
-    documentation: "MCP: changeset_commit lands when the user asks; git and the pull request are the gate (#1419). Several changesets land in one call (#1256). The result names the paths to commit (#1367). A landing clears the active-changeset marker; if the marker cannot be cleared the landing stands and the result warns (#1218)."
+    documentation: "MCP: changeset_commit lands when the user asks; git and the pull request are the gate (#1419). Several changesets land in one call (#1256). The result names the paths to commit (#1367). A landing clears the active-changeset marker; if the marker cannot be cleared the landing stands and the result warns (#1218). It warns, never refusing, about elements left under an id their name no longer gives and added test case sketches no coverage target composes (#2382, #2443)."
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/staging-area.ts
   metadata:
     created_at: 2026-11-09T21:54:57.863Z
-    updated_at: 2026-12-28T21:56:18.909Z
-    version: 3
+    updated_at: 2026-12-29T01:10:01.146Z
+    version: 4
 product.feature.changeset-impact:
   id: a98cd774-cc48-480a-a395-8ea4e2a02a1b
   path: product.feature.changeset-impact
@@ -391,7 +391,7 @@ product.feature.commit-preview:
     priority: high
     status: developing
     size: s
-    documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439)."
+    documentation: "The confirmation token (an HMAC over the changeset id, an expiry and the confirmed state) and the requiresUserInteraction flag were removed on 2026-11-26 (#1419): the token's hour ran while the person looked at the prompt. changeset_commit_preview's validation also refuses a type or relationship the changeset adds that the model's declared spec lacks (#1411), and its summary names the model files the landing would lay out anew from an earlier dr's layout (#1439). It warns about the elements the changeset renames without moving the id and the test case sketches it adds that no coverage target composes, while both can still be fixed in the plan (#2382, #2443)."
   source_reference:
     provenance: manual
     locations:
@@ -399,8 +399,8 @@ product.feature.commit-preview:
         symbol: changesetCommitPreviewHandler
   metadata:
     created_at: 2026-11-28T15:15:13.398Z
-    updated_at: 2026-12-28T21:56:18.909Z
-    version: 2
+    updated_at: 2026-12-29T01:10:01.146Z
+    version: 3
 product.feature.commit-progress:
   id: 7f92476e-ed85-44a4-acac-542ec029d028
   path: product.feature.commit-progress
@@ -854,15 +854,15 @@ product.feature.model-validation:
   attributes:
     priority: high
     status: delivered
-    documentation: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids and changeset narrow the errors, warnings and orphans to those elements (the whole view is still checked; an unknown id is refused; a stage that could not run still counts against valid). The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. CLI: dr validate, dr conformance.'
+    documentation: 'MCP: model_validate over the base model or the active changeset''s projection, naming the view. The default is a summary: validity, a page of errors whole, and warnings counted by kind, layer and type; warnings: [...] lists a kind, orphans: true reports orphans alone, detail: "full" returns every warning. ids and changeset narrow the errors, warnings and orphans to those elements (the whole view is still checked; an unknown id is refused; a stage that could not run still counts against valid). The list a call returns is paged with limit and offset, and the verdict and counts are of the whole model. Motivation, business and product elements are not asked for a source reference. Two kinds, id-name-mismatch and uncomposed-sketch, also come with their first five and the fix (#2382, #2443). CLI: dr validate, dr conformance.'
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/mcp/tools/model-validate.ts
   metadata:
     created_at: 2026-11-09T21:54:57.405Z
-    updated_at: 2026-12-23T14:07:53.043Z
-    version: 2
+    updated_at: 2026-12-29T01:10:01.146Z
+    version: 3
 product.feature.one-set-of-decision-rules:
   id: be3b0e13-04dd-480c-b5c6-210eb6dd449a
   path: product.feature.one-set-of-decision-rules

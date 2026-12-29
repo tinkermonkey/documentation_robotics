@@ -1,0 +1,19 @@
+id: changeset-1798496707790-5nj5jb27g
+name: renamed-ids-and-loose-sketches-are-named
+description: |-
+  An element whose name no longer gives its id, and a test case sketch no coverage target composes, are named where a landing would otherwise miss them (#2382, #2443). Both are warnings, never refusals.
+
+  **In scope:**
+  - One shared rule for "the name no longer gives the id": an id an earlier naming rule gave does not count. The repository's id-rules test uses the same rule.
+  - `model_validate` lists both as warning kinds `id-name-mismatch` and `uncomposed-sketch` (count, first few, the rest by kind); `dr validate` and the other doors that add model warnings see them too.
+  - `changeset_commit_preview` and `changeset_commit` name the elements the changeset renames without moving the id, and the sketches it adds that no coverage target composes, with the call that fixes each.
+  - This repository's own three stale ids are renamed with `renameId: true`.
+
+  **Done when:** the four doors name both cases, tests cover them, and the counts on this model are in the PR. The sketches already uncomposed are left to the reconcile before the release (#2643).
+created: 2026-12-28T22:25:07.853Z
+modified: 2026-12-29T01:10:09.918Z
+status: committed
+baseSnapshot: v2:sha256:841937f6a2a70d13f3865e27723c88dc18ae71d6f951fe122c4b72f9c6ce8819
+origin:
+  kind: plan
+purpose: plan

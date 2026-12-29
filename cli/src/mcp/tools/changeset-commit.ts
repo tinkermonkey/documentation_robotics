@@ -46,6 +46,7 @@ import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMe
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
+import { findLeftBehind, landingLeftBehind, notChecked, stillLeftBehind, type LeftBehind } from "../../core/landing-left-behind.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import {
   describeDrift,
@@ -438,19 +439,29 @@ async function emptyReconcileLine(target: LandingTarget): Promise<string | undef
 
 /**
  * What the person should know before landing: an as-built changeset landing while the plan is
- * staged (the plan should land instead), and evidence that something is still writing into it.
+ * staged (the plan should land instead), evidence that something is still writing into it, and what
+ * the landing leaves for them to link or rename ({@link landingLeftBehind}).
  */
-async function landingWarnings(target: LandingTarget): Promise<string[]> {
+async function landingWarnings(target: LandingTarget, options: { preview?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}): Promise<string[]> {
   const uncommitted = await uncommittedCodeWarning(target);
   const asBuiltFirst = await asBuiltFirstWarning(target.manager, target.rootPath, target.changeset);
   const stillWriting = await target.manager.writeActivityWarning(target.changeset);
   const recordsBehind = await verificationRecordBehindWarnings(target);
   const unverified = await landingVerifyWarnings({ ...target, codebaseRoot: target.model.codebaseRoot ?? target.rootPath });
+  // Several landings in one call: found here, said once they are all in (changesetCommitHandler).
+  const args = { model: target.model, changeset: target.changeset, preview: options.preview, planOfPart: options.planOfPart };
+  const leftBehind = options.afterCall
+    ? await findLeftBehind(args).then(
+        (found) => (options.afterCall!.push(found), []),
+        (error) => [notChecked(error)]
+      )
+    : await landingLeftBehind(args);
   return [
     ...(uncommitted ? [uncommitted] : []),
     ...(asBuiltFirst ? [asBuiltFirst] : []),
     ...unverified,
     ...recordsBehind,
+    ...leftBehind,
     ...(stillWriting ? [stillWriting] : []),
   ];
 }
@@ -565,7 +576,12 @@ interface LandingSummary {
  * Checks the landing with a dry run, so the preview never promises a commit that would fail, and
  * builds the summary. Writes nothing.
  */
-export async function summarizeLanding(target: LandingTarget, toolName: string): Promise<LandingSummary> {
+export async function summarizeLanding(
+  target: LandingTarget,
+  toolName: string,
+  /** The plan the changeset is a part of, when the preview is of a part. */
+  planOfPart?: Changeset
+): Promise<LandingSummary> {
   const { model, manager, changeset, hash } = target;
   let preExistingErrors = 0;
   try {
@@ -575,7 +591,7 @@ export async function summarizeLanding(target: LandingTarget, toolName: string):
     throw commitError(error, changeset.name);
   }
   const drift = await describeDriftSafely(target, toolName);
-  const warnings = await landingWarnings(target);
+  const warnings = await landingWarnings(target, { preview: true, planOfPart });
   const { total, named } = overlapSummary(drift, OVERLAPS_NAMED_PER_KIND);
   const landsOn = await landsOnSentence(target.rootPath);
   const emptyLine = await emptyReconcileLine(target);
@@ -651,7 +667,7 @@ export async function landOne(
   name: string,
   rootArg: string | undefined,
   forceIgnored: boolean,
-  options: { relayout?: "with-landing"; reland?: boolean } = {}
+  options: { relayout?: "with-landing"; reland?: boolean; planOfPart?: Changeset; afterCall?: LeftBehind[] } = {}
 ): Promise<LandedChangeset> {
   // A process whose installed CLI changed under it would land with the old code: refuse before the
   // person is asked anything (#1427). Only the landing is guarded: the preview writes nothing, so it
@@ -661,7 +677,7 @@ export async function landOne(
   if ("answer" in prepared) return prepared.answer as LandedChangeset;
   const target = prepared.landing;
   const { rootPath, changeset } = target;
-  const warnings = await landingWarnings(target);
+  const warnings = await landingWarnings(target, { planOfPart: options.planOfPart, afterCall: options.afterCall });
   // A landing writes each layer file per entry, so it never re-lays out a whole file and is never
   // refused for one (#2118): relayout: "with-landing" is accepted and ignored.
 
@@ -905,14 +921,14 @@ export async function changesetCommitHandler(
     const preManager = new StagingAreaManager((await loadModel(args.rootPath)).rootPath);
     if (!part) await assertDependenciesInOrder(preManager, names);
     const overlapsBefore = names.length > 1 ? await overlapsForLanding(preManager, names) : undefined;
-
     const landed: LandedChangeset[] = [];
+    const found: LeftBehind[] = [];
     let stopped: { changeset: string; error: string; suggestions: string[] } | undefined;
     for (const name of names) {
       try {
         const one = part
           ? await landPart({ ...args, changeset: name }, forceIgnored && !forceWarned)
-          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland });
+          : await landOne(name, args.rootPath, forceIgnored && !forceWarned, { relayout: args.relayout, reland: args.reland, afterCall: names.length > 1 ? found : undefined });
         if (one.status === "committed") forceWarned = true;
         landed.push(one);
       } catch (error) {
@@ -924,7 +940,17 @@ export async function changesetCommitHandler(
       }
     }
 
-    const landedOn = await landsOnSentence((await loadModel(args.rootPath)).rootPath);
+    const after = await loadModel(args.rootPath);
+    // Later landings first: what two of them introduced is said by the last.
+    const said = new Set<string>();
+    for (const each of [...found].reverse()) {
+      const one = landed.find((l) => l.id === each.changeset.id && l.status === "committed");
+      if (!one) continue;
+      const warnings = await stillLeftBehind(after, each, said);
+      if (warnings.length > 0) one.warnings = [...(one.warnings ?? []), ...warnings];
+    }
+
+    const landedOn = await landsOnSentence(after.rootPath);
     const files = [...new Set(landed.flatMap((one) => one.filesToCommit ?? []))].sort();
     const next =
       files.length > 0
@@ -973,7 +999,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
     "says how they overlap each other (changeset_overlaps lists them all). The result gives each changeset's counts and " +
     "layers, the branch it landed on, and filesToCommit: the model files and the changeset folders to commit with " +
-    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. To land part of a plan (what is built, the rest " +
+    "the code. changeset_commit_preview is the read-only dry run. A landing says what it was checked against: verifiedWith names what the plan's last verify compared it with, and a plan with no verify on record, whose last one failed or found none of it, or with changes staged since it, lands with a warning naming what to run (never a refusal; none when the branch changes no code). A plan whose latest verification record was read at another commit or base than the branch has now lands with a warning naming both (it holds nothing; extract again if you want the record current). An as-built record that names no plan is tied to the plan and kept with it when the branch added that plan and no other; otherwise a warning names it and the call that ties it. It also warns, never refusing, about elements it gave a name that no longer gives their id (renameId: true renames one) and test case sketches it added that no coverage target composes (with the call that links them); changeset_commit_preview says both while the fix can still go into the plan. To land part of a plan (what is built, the rest " +
     "still planned), choose the part with ids, milestone (a milestone's elements) and/or withSourceReference " +
     "(the elements tied to code): the part lands as its own committed changeset and stays out of the plan, which " +
     "stays staged with the rest. Staged links between the part and an element it does not take cross the boundary: " +
@@ -1047,7 +1073,7 @@ export const changesetCommitPreviewTool: McpToolDefinition<typeof previewInputSc
     "what landing does about it; when a kind has many it names the first and says where the rest are), and the " +
     "files the landing would put in the commit. Drift does not stop a landing, except a field both the plan and the base changed (the preview is refused, naming it); an update to an element the base edited lands only the fields the plan changed. A read-only dry run: it returns no " +
     "token and changeset_commit needs none. A changeset already landed is answered with status 'already-landed' " +
-    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan. stillWriting says when something writes into it now, " +
+    "(when, its files, whether git has them): nothing to do. Its warnings are the landing's: no verify on record (or a last one that failed or found nothing, or changes staged since it), a latest as-built record that is behind, an as-built record that names no plan; elements it gives a name that no longer gives their id, each with the rename that fixes it, and test case sketches it adds that no coverage target composes, with the call that links them (each a count and the first few, and how to read the rest). stillWriting says when something writes into it now, " +
     "or another process staged into it moments ago. With ids, milestone or withSourceReference it previews landing that part " +
     "of the plan: what lands and what stays staged, and the staged links that cross the boundary (listed; the landing " +
     "refuses them unless crossing is \"include\" or \"leave\"), checked as the part's own landing. linksToBase lists the links it takes to elements " +
