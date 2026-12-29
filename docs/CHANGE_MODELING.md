@@ -332,8 +332,9 @@ supposed to confirm it, and git already shows everything that changed.
   full result in `landed`. One changeset gives that landing's result alone.
 - The result names the paths to commit (#1367): `filesToCommit` lists the model files the landing
   wrote, `manifest.yaml`, and each changeset's own folder under `documentation-robotics/changesets/`,
-  which git doesn't track yet. `landedOn` names the branch. `dr changeset commit`, `dr changeset
-apply` and the viewer's Apply (in its response) name the same files. `project_status` warns
+  which git doesn't track yet. `landedOn` names the branch.
+  `dr changeset commit`, `dr changeset apply` and the viewer's Apply (in its response) name the same
+  files. `project_status` warns
   (`changesets.untracked`) when a committed or recorded changeset's folder is untracked, or a landing
   record in `model/landings/` is not committed (untracked, staged or changed).
 - Only an upgrade moves the `changeset_history` an older dr wrote into `manifest.yaml` out to
