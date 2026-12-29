@@ -1,0 +1,23 @@
+id: changeset-1798565014089-2c8fwatkd
+name: unread-source-is-unverifiable
+description: |-
+  `changeset_verify` calls a planned element missing when its only source files are ones `codebase_extract` never reads (TOML job files behind a `technology.artifact`, #2819). No as-built record can hold such an element, so it is unverifiable, with the files to read.
+
+  **In scope:**
+
+  - `application.applicationfunction.unread-source-reason`: as a last resort before "missing" (and before a deletion "not done"), says that an element's existing files are all ones extraction doesn't read, and names them.
+  - `application.applicationfunction.is-extracted-file`: the one rule for which files extraction reads, shared by `codebase_extract` and verify, in place of a new list of extensions.
+  - Adds, updates the build doesn't carry, deletes, and links with such an element at an end.
+
+  **Done when:**
+
+  - the reported add and delete-and-add rename read unverifiable with the file named;
+  - an element whose files are gone, or one of whose files extraction reads, still reads missing;
+  - so does an operation with a route, and code in an indexed language whose text doesn't name the symbol.
+created: 2026-12-29T17:23:34.174Z
+modified: 2026-12-29T18:05:42.467Z
+status: committed
+baseSnapshot: v2:sha256:77d5e71b71cf2f2474bdc85c9adca6563bfdf802a4a42119088202577509ef02
+origin:
+  kind: plan
+purpose: plan

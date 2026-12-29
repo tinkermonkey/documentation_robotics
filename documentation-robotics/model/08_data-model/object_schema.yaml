@@ -26708,6 +26708,25 @@ data-model.objectschema.unplanned-selection:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+data-model.objectschema.unread-source-context:
+  id: d984965a-f549-4d01-8b4e-bfa0eddba191
+  path: data-model.objectschema.unread-source-context
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnreadSourceContext
+  description: "What unreadSourceReason knows of the build beside the files: the files the as-built record read, the ones .cbmignore leaves out, and the source locations the plan keeps (#2819)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/unverifiable-classification.ts
+        symbol: UnreadSourceContext
+  metadata:
+    created_at: 2026-12-29T17:54:00.553Z
+    updated_at: 2026-12-29T17:54:00.553Z
+    version: 1
 data-model.objectschema.unreadable-entry:
   id: 03d07b47-a86d-4f7b-af27-a259d36333f9
   path: data-model.objectschema.unreadable-entry

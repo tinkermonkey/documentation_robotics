@@ -20,14 +20,19 @@
  * - `unindexed-language`: a planned element sourced to files in a language the code index doesn't
  *   read (shell scripts). The agent extracts, models and verifies them by reading the code (#1319).
  *
+ * What is left before an element is called missing is {@link unreadSourceReason}: extraction makes no cards
+ * from its source files (TOML, JSON, a workflow file), so no as-built record can hold it (#2819).
+ *
  * The evidence is the file's text, not the code graph: the index is an aid, and where it can't
  * see, the agent does the work.
  *
  * A planned link can also be one the code can't be searched for: {@link softwareWithoutCode} (#2722).
  */
 
+import { statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { INDEXED_EXT, SOURCE_EXT, isExtractedFile } from "../analyzers/cards/build.js";
 import { codeChangesSince } from "../analyzers/code-changes.js";
 import { rejectionIsCertain, rejectionRemedy, rejectionStopped, rejectionText, type RejectionLookup } from "../analyzers/recorded-rejections.js";
 import type { SourceReference } from "../types/source-reference.js";
@@ -144,6 +149,84 @@ async function readInside(root: string, file: string): Promise<string | undefine
   } catch {
     return undefined;
   }
+}
+
+/** What is at a source location: a file, nothing, or something that is not a file inside the root (a folder, a path outside it). */
+function fileAt(root: string, file: string): "file" | "gone" | "other" {
+  const abs = path.resolve(root, file);
+  if (path.isAbsolute(file) || !abs.startsWith(path.resolve(root) + path.sep)) return "other";
+  try {
+    return statSync(abs).isFile() ? "file" : "other";
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code === "ENOENT" || code === "ENOTDIR" ? "gone" : "other";
+  }
+}
+
+/** A YAML file, and a symbol only a resource (`Deployment/web`, not a label such as `CI/CD`) or an environment variable of one has. */
+const YAML_FILE = /\.ya?ml$/i;
+const RESOURCE_SYMBOL = /^[A-Z]\w*[a-z]\w*\/\S+$/;
+const INFRA_SYMBOL = new RegExp(`${RESOURCE_SYMBOL.source}|^[A-Z][A-Z0-9_]*$`);
+
+/** What {@link unreadSourceReason} knows of the build beside the files themselves. */
+export interface UnreadSourceContext {
+  codebaseRoot: string;
+  /** Files the as-built record staged or offered something from: extraction read them, whatever their kind. */
+  readFiles?: ReadonlySet<string>;
+  /** Files the codebase's `.cbmignore` keeps out of the index, so extraction makes no cards from them, whatever their kind. */
+  ignoredFiles?: ReadonlySet<string>;
+  /** Source locations (`file#symbol`) of what the plan adds or updates: a delete that names one is a rename, and the code stays. */
+  keptLocations?: ReadonlySet<string>;
+}
+
+/**
+ * Why an element the comparison doesn't show can't be called missing: extraction makes no cards from any of its source
+ * files, by the rule extraction itself uses ({@link isExtractedFile}), and at least one is there (#2819). The reason
+ * names the files. Undefined when the gap is real, or may be: every file is gone; one is a file extraction reads, or
+ * not a file; the element is an operation with a route, which extraction finds by the route whatever file it is
+ * sourced to; or a file whose text would name the symbol (code in a language the index reads, a Kubernetes resource)
+ * doesn't. A delete is judged the other way round: it is not done when a file still names the symbol, unless the plan
+ * gives that same code to another element. A resource (`Deployment/web`) is left for the agent to read, since its kind
+ * and its name may be those of two others in the file.
+ */
+export function unreadSourceReason(element: UnseenCandidate, context: UnreadSourceContext): string | undefined {
+  const locations = locationsOf(element);
+  if (locations.length === 0) return undefined;
+  const { http_method, http_path, method, path: route } = element.attributes ?? {};
+  if (element.layer === "api" && element.type === "operation" && (http_method || http_path || method || route)) return undefined;
+
+  const present = new Set<string>();
+  const gone = new Set<string>();
+  const unnamed: string[] = [];
+  for (const { file, symbol } of locations) {
+    if ((isExtractedFile(file) && !context.ignoredFiles?.has(file)) || context.readFiles?.has(file)) return undefined;
+    const at = fileAt(context.codebaseRoot, file);
+    if (at === "other") return undefined;
+    (at === "file" ? present : gone).add(file);
+    if (at === "gone" || !symbol) continue;
+    const { state } = readSymbolInFile(context.codebaseRoot, file, symbol);
+    const resource = YAML_FILE.test(file) && RESOURCE_SYMBOL.test(symbol);
+    if (element.op === "delete" && state === "names" && !resource && !context.keptLocations?.has(`${file}#${symbol}`)) return undefined;
+    if (state !== "lacks") continue;
+    const wouldNameIt = SOURCE_EXT.test(file) || INDEXED_EXT.test(file) || (YAML_FILE.test(file) && INFRA_SYMBOL.test(symbol));
+    if (element.op !== "delete" && wouldNameIt) return undefined;
+    unnamed.push(`${file} doesn't name ${symbol}`);
+  }
+  if (present.size === 0) return undefined;
+  const files = [...present].join(", ");
+  const ignored = [...present].filter((file) => isExtractedFile(file));
+  const why = [
+    ...(ignored.length < present.size ? ["by its rule for source and infrastructure files"] : []),
+    ...(ignored.length > 0 ? [`as .cbmignore leaves ${ignored.length < present.size ? ignored.join(", ") : ignored.length > 1 ? "them" : "it"} out of the index`] : []),
+  ].join(" and ");
+  return (
+    `extraction makes no cards from ${files}, ${why}, so ` +
+    (element.op === "delete"
+      ? `nothing it read shows whether this is gone: read ${files} and check that what it stood for is gone`
+      : `the comparison can't show ${element.op === "update" ? "this update" : "it"}: read ${files} and check it against the plan`) +
+    (gone.size > 0 ? `. Not there: ${[...gone].join(", ")}` : "") +
+    (unnamed.length > 0 ? `. By its text, ${unnamed.join("; ")}` : "")
+  );
 }
 
 /**

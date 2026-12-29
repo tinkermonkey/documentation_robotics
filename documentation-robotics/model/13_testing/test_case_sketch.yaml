@@ -5779,6 +5779,402 @@ testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-
     created_at: 2026-12-29T04:15:14.813Z
     updated_at: 2026-12-29T04:15:14.813Z
     version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-against-the-base-a7b72161:
+  id: 3f7bcf79-0882-4986-a431-0fbae3c08aba
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-against-the-base-a7b72161
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing against the base model when its plan has landed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing against the base model when its plan has landed
+  metadata:
+    created_at: 2026-12-29T17:59:17.372Z
+    updated_at: 2026-12-29T17:59:17.372Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-file-in-an-a46502c3:
+  id: 9ede326e-0577-425c-99ec-8d633f97c460
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-file-in-an-a46502c3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when a file in an indexed language does not name its symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when a file in an indexed language does not name its symbol
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-yaml-file-81522a62:
+  id: 2a88d334-1f4e-40d4-8bd7-e4da56373c54
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-yaml-file-81522a62
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when a YAML file does not name its resource or variable
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when a YAML file does not name its resource or variable
+  metadata:
+    created_at: 2026-12-29T17:52:14.744Z
+    updated_at: 2026-12-29T17:52:14.744Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-extraction-36d3ebd2:
+  id: 45a00c5f-3bc5-4583-936c-d8ad007b03ff
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-extraction-36d3ebd2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when extraction reads another of its files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when extraction reads another of its files
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-it-is-an-0e47cef5:
+  id: a0b3c92c-2c53-4c8f-8e97-6a5d5cdb1aa7
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-it-is-an-0e47cef5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when it is an operation with a route, which extraction finds whatever its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when it is an operation with a route, which extraction finds whatever its file
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-file-is-589b6323:
+  id: 09dfb441-8c2e-4050-968f-f9c9f9edae47
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-file-is-589b6323
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when its file is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when its file is gone
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-source-is-3c12fe8e:
+  id: 815f0f42-4ed8-4866-93f3-4d8d93bc7f94
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-source-is-3c12fe8e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when its source is a folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when its source is a folder
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-the-record-46983df4:
+  id: 617edeac-a26a-4e39-a270-7645c2f792fc
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-the-record-46983df4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is missing when the record staged or offered something from its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is missing when the record staged or offered something from its file
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-not-done-when-it-is-ccd47510:
+  id: 073f935f-f983-431c-b41f-3dcf02356aa8
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-not-done-when-it-is-ccd47510
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is not done when it is deleted and its file still names its symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is not done when it is deleted and its file still names its symbol
+  metadata:
+    created_at: 2026-12-29T17:52:14.743Z
+    updated_at: 2026-12-29T17:52:14.743Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-against-the-2f5458d3:
+  id: a6eb311f-0cef-4b73-ac11-a177451a7770
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-against-the-2f5458d3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable against the base model, which can't hold a staged add
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable against the base model, which can't hold a staged add
+  metadata:
+    created_at: 2026-12-29T17:52:14.743Z
+    updated_at: 2026-12-29T17:52:14.743Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-a-89ffaa23:
+  id: 671768e8-1b07-43b3-9484-c2ee0ad878e8
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-a-89ffaa23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when a resource is deleted whose kind and name other resources of the file have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when a resource is deleted whose kind and name other resources of the file have
+  metadata:
+    created_at: 2026-12-29T17:59:17.372Z
+    updated_at: 2026-12-29T17:59:17.372Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-c50781a9:
+  id: 940b18b7-a211-49dd-bcaf-be805bb750c1
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-c50781a9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when .cbmignore keeps its source file out of the index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when .cbmignore keeps its source file out of the index
+  metadata:
+    created_at: 2026-12-29T17:52:14.743Z
+    updated_at: 2026-12-29T17:52:14.743Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-214fa351:
+  id: 08e1eee4-efe7-402e-b1c0-81222b72fbcb
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-214fa351
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-4ffb0c9b:
+  id: 9b5ecba8-b8e9-4cbc-a7c3-3244474363d3
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-4ffb0c9b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add that keep its symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add that keep its symbol
+  metadata:
+    created_at: 2026-12-29T17:52:14.743Z
+    updated_at: 2026-12-29T17:52:14.743Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-c1ca254c:
+  id: 75076e6e-5366-4c78-92e4-ef56c45a8161
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-c1ca254c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is deleted and its file is still there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is deleted and its file is still there
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-its-id-e250427e:
+  id: d963d0b8-eae4-4ad5-8a5c-283778acf2e8
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-its-id-e250427e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when its id is renamed in one call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when its id is renamed in one call
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-the-b127cef7:
+  id: 14d51c18-4008-4458-95a2-b1b4fca13994
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-the-b127cef7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when the build does not carry its update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when the build does not carry its update
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-with-the-file-6862f157:
+  id: 7deed939-04eb-4725-af2e-c80c0eb1c697
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-with-the-file-6862f157
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable, with the file to read, when it is added
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable, with the file to read, when it is added
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-keeps-the-links-of-an-element-2735965b:
+  id: 4506f185-cfde-458e-b82f-ce1615b95938
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-keeps-the-links-of-an-element-2735965b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > keeps the links of an element whose update alone can't be shown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > keeps the links of an element whose update alone can't be shown
+  metadata:
+    created_at: 2026-12-29T17:52:14.743Z
+    updated_at: 2026-12-29T17:52:14.743Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-makes-a-link-to-it-f76529c0:
+  id: c91b6857-2bc4-47e3-87b0-11758f3a2a9f
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-makes-a-link-to-it-f76529c0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > makes a link to it unverifiable
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > makes a link to it unverifiable
+  metadata:
+    created_at: 2026-12-29T17:23:45.904Z
+    updated_at: 2026-12-29T17:23:45.904Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-names-the-files-that-are-gone-c2fdaef1:
+  id: 29f60940-f70c-445a-b59a-5ee533ef9285
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-names-the-files-that-are-gone-c2fdaef1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > names the files that are gone beside the ones to read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > names the files that are gone beside the ones to read
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
+testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-says-when-a-file-does-not-3862a536:
+  id: 1f337186-d7bf-42a6-82b7-2f4029353ec3
+  path: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-says-when-a-file-does-not-3862a536
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned element sourced to files extraction reads nothing from (#2819) > says when a file does not name its symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-unread-files.test.ts
+        symbol: a planned element sourced to files extraction reads nothing from (#2819) > says when a file does not name its symbol
+  metadata:
+    created_at: 2026-12-29T17:23:45.905Z
+    updated_at: 2026-12-29T17:23:45.905Z
+    version: 1
 testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes:
   id: 02d104c2-074d-42dd-b68b-fb657109ad9c
   path: testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes

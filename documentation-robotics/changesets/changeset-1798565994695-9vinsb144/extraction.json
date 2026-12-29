@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798565994695-9vinsb144",
+  "changesetName": "unread-source-as-built",
+  "gitHead": "86b2bf7139f71df873d397259dee4999f1cd067a",
+  "since": "origin/main",
+  "base": "9a04b0692ce029d7700beb5bc926cb518f900c2b",
+  "layers": null,
+  "writtenAt": "2026-12-29T18:04:59.903Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-file-in-an-a46502c3",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when a file in an indexed language does not name its symbol",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when a file in an indexed language does not name its symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-extraction-36d3ebd2",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when extraction reads another of its files",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when extraction reads another of its files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-it-is-an-0e47cef5",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when it is an operation with a route, which extraction finds whatever its file",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when it is an operation with a route, which extraction finds whatever its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-file-is-589b6323",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when its file is gone",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when its file is gone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-its-source-is-3c12fe8e",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when its source is a folder",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when its source is a folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-the-record-46983df4",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when the record staged or offered something from its file",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when the record staged or offered something from its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-c1ca254c",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is deleted and its file is still there",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is deleted and its file is still there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-214fa351",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-its-id-e250427e",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when its id is renamed in one call",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when its id is renamed in one call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-the-b127cef7",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when the build does not carry its update",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when the build does not carry its update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-with-the-file-6862f157",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable, with the file to read, when it is added",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable, with the file to read, when it is added",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-makes-a-link-to-it-f76529c0",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > makes a link to it unverifiable",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > makes a link to it unverifiable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-names-the-files-that-are-gone-c2fdaef1",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > names the files that are gone beside the ones to read",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > names the files that are gone beside the ones to read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-says-when-a-file-does-not-3862a536",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > says when a file does not name its symbol",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > says when a file does not name its symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-extracted-file",
+      "file": "cli/src/analyzers/cards/build.ts",
+      "symbol": "isExtractedFile",
+      "name": "Is Extracted File",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unread-source-reason",
+      "file": "cli/src/core/unverifiable-classification.ts",
+      "symbol": "unreadSourceReason",
+      "name": "Unread Source Reason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-when-a-yaml-file-81522a62",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when a YAML file does not name its resource or variable",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing when a YAML file does not name its resource or variable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-not-done-when-it-is-ccd47510",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is not done when it is deleted and its file still names its symbol",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is not done when it is deleted and its file still names its symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-against-the-2f5458d3",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable against the base model, which can't hold a staged add",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable against the base model, which can't hold a staged add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-c50781a9",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when .cbmignore keeps its source file out of the index",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when .cbmignore keeps its source file out of the index",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-it-is-4ffb0c9b",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add that keep its symbol",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when it is renamed by a delete and an add that keep its symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-keeps-the-links-of-an-element-2735965b",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > keeps the links of an element whose update alone can't be shown",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > keeps the links of an element whose update alone can't be shown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.unread-source-context",
+      "file": "cli/src/core/unverifiable-classification.ts",
+      "symbol": "UnreadSourceContext",
+      "name": "UnreadSourceContext",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-missing-against-the-base-a7b72161",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is missing against the base model when its plan has landed",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is missing against the base model when its plan has landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-a-89ffaa23",
+      "file": "cli/tests/unit/mcp/changeset-verify-unread-files.test.ts",
+      "symbol": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when a resource is deleted whose kind and name other resources of the file have",
+      "name": "a planned element sourced to files extraction reads nothing from (#2819) > is unverifiable when a resource is deleted whose kind and name other resources of the file have",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

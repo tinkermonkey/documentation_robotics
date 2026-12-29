@@ -98,7 +98,7 @@ import {
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { accountForRangeFiles, cbmIgnored, rangeCoverage, rangeReadCounts, type RangeCoverage, type RangeFile, type RangeFileList } from "../../analyzers/range-coverage.js";
 import { codeChangesSince, inDirs, scopeChanges, sinceWarning, type CodeChangesResult } from "../../analyzers/code-changes.js";
-import { CARD_VERSION, INFRA_FILE, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { CARD_VERSION, INFRA_FILE, VENDOR_EXCLUDE, isExtractedFile } from "../../analyzers/cards/build.js";
 import { findContentFolders, groupContentChanges, scanWrittenDirectories, type CodeSite, type ContentChangeGroup, type ContentFolderCandidate, type StoreCandidate } from "../../analyzers/cards/store-candidates.js";
 import { readCodebaseFiles } from "../../analyzers/codebase-files.js";
 import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/route-candidates.js";
@@ -5187,7 +5187,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const ofRange = changes.changed;
           // From a saved run, the changed files in scope are the ones it read: an element added since names no file into it.
           inCodeScope = (f) =>
-            readBySaved && ofRange.has(f) ? readBySaved.has(f) : ((SOURCE_EXT.test(f) || INFRA_FILE.test(f)) && !VENDOR_EXCLUDE.test(f)) || referenced.has(f);
+            readBySaved && ofRange.has(f) ? readBySaved.has(f) : isExtractedFile(f) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.

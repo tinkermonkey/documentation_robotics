@@ -65,9 +65,13 @@ export interface RangeCoverage {
   notRead?: Partial<Record<NotReadStatus, RangeFileList<string | Omit<RangeFile, "status">>>>;
 }
 
-/** Which of `files` the codebase's `.cbmignore` excludes, read with git's own ignore matching (read-only; empty without the file or git). */
-export function cbmIgnored(codebaseRoot: string, files: readonly string[]): Set<string> {
+/**
+ * Which of `files` the codebase's `.cbmignore` excludes, read with git's own ignore matching (read-only; empty without the
+ * file or git). A path outside the codebase is left out: git refuses a whole call that names one.
+ */
+export function cbmIgnored(codebaseRoot: string, paths: readonly string[]): Set<string> {
   const ignoreFile = path.join(codebaseRoot, ".cbmignore");
+  const files = paths.filter((file) => file && !path.isAbsolute(file) && !/^\.\.(?:\/|$)/.test(path.posix.normalize(file)));
   if (!files.length || !existsSync(ignoreFile)) return new Set();
   const out = new Set<string>();
   // -c: tracked files, -o: untracked ones; -i with --exclude-from lists the ones the patterns match.

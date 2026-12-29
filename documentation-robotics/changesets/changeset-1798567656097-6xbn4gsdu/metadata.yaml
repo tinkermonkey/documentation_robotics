@@ -1,0 +1,18 @@
+id: changeset-1798567656097-6xbn4gsdu
+name: unread-source-feature-text
+description: |-
+  Corrects what the landed plan `unread-source-is-unverifiable` (#2819) left untrue or unsaid.
+
+  **In scope:**
+
+  - `product.feature.changeset-verify`: a deleted Kubernetes resource in YAML is left to read; against the base, only a staged plan gets the unread-file answer.
+  - `application.applicationfunction.cbm-ignored`: paths outside the codebase are dropped, and the `.cbmignore` test sketch tests it.
+
+  **Done when:** the texts and the link match the code; no code changes.
+created: 2026-12-29T18:07:36.177Z
+modified: 2026-12-29T18:08:23.188Z
+status: committed
+baseSnapshot: v2:sha256:9aabcf2c9b128ed939f2d7342f3c85bc0ea789bc020ccbe2a530620829ee03d6
+origin:
+  kind: plan
+purpose: plan

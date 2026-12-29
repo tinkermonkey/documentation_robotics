@@ -22,7 +22,7 @@ import {
 } from "../../analyzers/active-analyzer.js";
 import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { compareSpecVersions } from "../../utils/spec-version.js";
-import { SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { INDEXED_EXT, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
 import { analyzerChanged } from "../../analyzers/version.js";
 import { indexUntrusted, readSession } from "../../analyzers/session-state.js";
@@ -233,13 +233,6 @@ export const runGit: GitRunner = (args, cwd) =>
 
 /** DR's own folders. Changes under them never make the code index stale. */
 const DR_FOLDERS = new Set(["documentation-robotics", ".dr"]);
-
-/**
- * Source files the analyzer indexes: what extraction reads (SOURCE_EXT), plus the other languages
- * codebase-memory-mcp supports (spec/analyzers/cbm/analyzer.json) and their header and module
- * variants.
- */
-const INDEXED_EXT = /\.(mts|cts|kts|c|cc|cpp|cxx|h|hh|hpp|hxx|lua|dart|groovy)$/i;
 
 /**
  * Whether a change to `file` (relative to the codebase root) can change what the index holds: a

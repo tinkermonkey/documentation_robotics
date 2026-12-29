@@ -1,0 +1,14 @@
+id: changeset-1798565994695-9vinsb144
+name: unread-source-as-built
+description: "As-built record of #2819, for verifying the plan unread-source-is-unverifiable."
+created: 2026-12-29T17:39:54.780Z
+modified: 2026-12-29T18:05:42.537Z
+status: recorded
+baseSnapshot: v2:sha256:77d5e71b71cf2f2474bdc85c9adca6563bfdf802a4a42119088202577509ef02
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798565014089-2c8fwatkd
+scope:
+  since: origin/main
+  codeCommit: 86b2bf7139f71df873d397259dee4999f1cd067a
