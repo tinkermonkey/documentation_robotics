@@ -82,7 +82,9 @@ from) when something has one. For a large codebase the cards come back grouped b
 decide by group with `decide`, using `preview: true` first to see what an item would cover; an item that
 covers cards you were not shown is held, alone, until you send it again with `confirm: true`. When
 Reconciling, also read what changed under elements the model already has (`candidateDeletes` for
-code that is gone) and update those elements with `model_update`.
+code that is gone, `movedTo` on one whose symbol another file now declares, `stillAt` on one with only
+some of its locations gone; `linksWithoutCalls` for links whose calls a `since` range removed) and
+update those elements and links.
 
 ## 4. Decide every card
 
@@ -139,6 +141,10 @@ in `candidateDeletes`. Accept the links you judge right with `acceptLinks` and t
 `acceptDeletes`; reject a wrong one with `reject` and `relationship: {source, predicate, target}`. Wire
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
 truly does not apply with `gap_accept` and the reason.
+
+A `since` run also lists `linksWithoutCalls`: links of the model that a call supported at `since` and
+none does now. Read each caller and `relationship_delete` the ones that are no longer true. Nothing is
+staged for them, a call made under another name is not seen, and they are not drift.
 
 ## 7. Verify and report
 

@@ -147,6 +147,7 @@ import {
   planRelationships,
   sortUndecided,
   sourceSymbolOf,
+  asSentence,
   symbolChangedInRange,
   type ElementPlan,
   type PlannedElement,
@@ -167,6 +168,7 @@ import { Element } from "../../core/element.js";
 import type { Model } from "../../core/model.js";
 import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
+import { LINKS_WITHOUT_CALLS_NOTE, PLANNED_DELETES_NOTE, linksStep, linksToCheck, markPlanned, plannedDeletesNotListed, plannedSide, whyNotSuggested, type SuggestionContext } from "./codebase-extract-deletes.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
@@ -420,6 +422,8 @@ const RUN_LISTS = [
   "groups",
   "candidateDeletes",
   "sketchesToCheck",
+  "linksWithoutCalls",
+  "plannedDeletesNotListed",
   "heldDeletes",
   "heldSketches",
   "unjudged",
@@ -639,7 +643,8 @@ const inputSchema = {
     .describe(
       "Apply decide items that reach beyond the cards you were shown. A where item that covers cards no answer of this run listed to you (a folder, a label, a visibility, a suggestion rule: " +
         "any sweep) is held, alone: the answer gives its count and the symbols it covers (limit and offset page them), and the call's other items apply, its reject items included. Check them, then narrow the item or send it again with " +
-        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown)."
+        "confirm: true. An item that covers only cards an answer of this run listed, and one `card`, applies as sent (a re-run keeps what you were shown). " +
+        "One exception: a `card` decided without `element` whose symbol an element of the model lost (it probably moved) is held, with that element offered; confirm: true stages it as an element of its own."
     ),
   clusters: z
     .boolean()
@@ -1044,8 +1049,9 @@ export function listWithinBudget(
 /** What each id-only reason means, for a suggested delete an item's conditions held for but only its id takes (#2588). */
 const ID_ONLY_WHY: Record<NonNullable<ReturnType<typeof idOnlyReason>>, string> = {
   renamedTo: "a test with a near title is in the same file: probably renamed",
-  movedTo: "cards for its symbol are in another file: probably moved",
+  movedTo: "its symbol is in another file: probably moved",
   plannedUpdate: "the plan updates this element: probably renamed or moved",
+  stillAt: "some of its code is still there",
 };
 
 /**
@@ -1057,9 +1063,29 @@ const ID_ONLY_WHY: Record<NonNullable<ReturnType<typeof idOnlyReason>>, string> 
 export function acceptDeletesReport(
   items: readonly AcceptDeleteItem[],
   acceptance: ReturnType<typeof acceptedDeletes>,
-  run: { staged: number; listed: number; rerun: string; shown: number; staleHeld?: readonly { id: string; file: string }[] }
+  run: {
+    staged: number;
+    listed: number;
+    rerun: string;
+    shown: number;
+    staleHeld?: readonly { id: string; file: string }[];
+    suggested?: readonly { id: string }[];
+    /** Why the run suggests no delete of an element an item names by id (#2317). */
+    whyNot?: (id: string) => string;
+  }
 ): Record<string, unknown> {
+  const notSuggested = (item: AcceptDeleteItem) => {
+    const suggested = new Set((run.suggested ?? []).map((d) => d.id));
+    const ids = run.whyNot ? (item.ids ?? []).filter((id) => !suggested.has(id)) : [];
+    if (!ids.length) return {};
+    return {
+      notSuggested: ids.slice(0, run.shown).map((id) => ({ id, why: run.whyNot!(id) })),
+      ...(ids.length > run.shown ? { notSuggestedNotListed: ids.length - run.shown } : {}),
+    };
+  };
   const held = acceptance.heldBack;
+  // Said only when one is held for it: an element with some of its code still there (#2317).
+  const stillThere = held.some((d) => idOnlyReason(d) === "stillAt");
   // The call names the ones listed here, so it is complete as written; list: "candidateDeletes" reads the rest.
   const heldIds = held.slice(0, run.shown).map((d) => d.id);
   const takeCall = `call codebase_extract with ${run.rerun ? `${run.rerun}, ` : ""}acceptDeletes: [{ids: ${JSON.stringify(heldIds)}}]`;
@@ -1080,15 +1106,16 @@ export function acceptDeletesReport(
       return one.heldBack.length > 0;
     }).length;
     return heldHere
-      ? `Matched no delete it can take: the ${heldHere} its conditions hold for are likely renames or moves, which only an id takes (heldBack lists them).`
+      ? `Matched no delete it can take: the ${heldHere} its conditions hold for are likely renames or moves${stillThere ? ", or have code still there" : ""}, which only an id takes (heldBack lists them).`
       : `Matched none of the ${run.listed} suggested delete(s): list: "candidateDeletes" lists them with their evidence and files.`;
   };
   return {
     staged: run.staged,
-    items: items.map((_, i) => ({
+    items: items.map((item, i) => ({
       index: i,
       matched: acceptance.matched[i] ?? 0,
       ...(acceptance.unmatched.includes(i) ? { message: unmatchedMessage(i) } : {}),
+      ...notSuggested(item),
     })),
     ...(acceptance.empty.length ? { problems: acceptance.empty.map((i) => ({ index: i, message: "names no condition: give evidence, files or ids, or all: true" })) } : {}),
     ...(acceptance.unmatched.length ? { matchedNothing: acceptance.unmatched } : {}),
@@ -1097,13 +1124,13 @@ export function acceptDeletesReport(
           heldBack: {
             count: held.length,
             message:
-              `${held.length} suggested delete(s) these items' conditions hold for were left out: each is probably a rename or a move (why), so all, evidence and files never take it, only its id. ` +
+              `${held.length} suggested delete(s) these items' conditions hold for were left out: each is probably a rename or a move${stillThere ? ", or has code still there" : ""} (why), so all, evidence and files never take it, only its id. ` +
               "Read the code: when the element's code was renamed or moved, update the element (model_update) instead of deleting it; when it is really gone, " +
               `${takeCall} stages ${heldIds.length === 1 ? "it" : held.length > heldIds.length ? `the ${heldIds.length} listed here` : "them"} as your decision` +
               `${held.length > heldIds.length ? ` (list: "candidateDeletes" lists the other ${held.length - heldIds.length})` : ""}.`,
             items: held.slice(0, run.shown).map((d) => {
               const why = idOnlyReason(d)!;
-              const to = why === "renamedTo" ? d.renamedTo?.[0]?.symbol : why === "movedTo" ? d.movedTo?.[0]?.file ?? undefined : undefined;
+              const to = why === "renamedTo" ? d.renamedTo?.[0]?.symbol : why === "movedTo" ? d.movedTo?.[0]?.file ?? undefined : why === "stillAt" ? d.stillAt?.[0]?.file : undefined;
               return { id: d.id, why: ID_ONLY_WHY[why], ...(to ? { [why]: to } : {}) };
             }),
             ...(held.length > run.shown ? { notListed: held.length - run.shown } : {}),
@@ -2504,7 +2531,7 @@ function suggestionSteps(s: {
   }
   if (s.deletes) {
     steps.push(
-      `${s.deletes} element(s) are suggested for deletion (candidateDeletes): the index no longer finds their code. Confirm in the code (a moved or renamed file is not a deletion), ` +
+      `${s.deletes} element(s) are suggested for deletion (candidateDeletes): the index no longer finds their code. Confirm in the code (moved or renamed code is not a deletion: movedTo and stillAt say what the run saw), ` +
         `then ${s.rerun} and acceptDeletes: [{evidence: "file-deleted"}] (also files, ids, all: true).`
     );
   }
@@ -5471,6 +5498,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extractedDescriptions,
             notElements: notElementKeys,
             checkAgain,
+            ...(args.confirm ? { movedConfirmed: true } : {}),
             ...(saved
               ? {
                   fileExists: (file) => (saved.run.files[file]?.text ?? null) !== null,
@@ -6008,17 +6036,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // reference is not staged, and says why.
         const stagedDeletes: StagedDelete[] = [];
         plan.candidateDeletes = addedForNoCode(plan.candidateDeletes, before, carriedDecisions);
-        // An element the plan updates whose symbol is gone was probably renamed or moved: say so on the candidate (#1712).
-        if (since && planForCards && plan.candidateDeletes.length) {
-          const verified = await manager.load(planForCards);
-          const verifiedPlan = verified ? await planFromModel(model, verified) : null;
-          const updating = new Set((verifiedPlan?.elements ?? []).filter((e) => e.op === "update").map((e) => e.id));
-          for (const d of plan.candidateDeletes) {
-            if (!updating.has(d.id)) continue;
-            d.plannedUpdate = true;
-            d.detail += " The plan updates this element, so the symbol was probably renamed or moved: find the card that is it and update the element, or name its id in acceptDeletes to delete it anyway.";
-          }
-        }
+        // What the plan updates or deletes is said on the suggestion (#1712, #2317).
+        const planSide = since && planForCards ? await plannedSide(model, manager, planForCards) : null;
+        if (planSide) markPlanned(plan.candidateDeletes, planSide);
+        const suggestedDeletes = [...plan.candidateDeletes];
+        const notSuggestedIn: SuggestionContext = { graph: before, planned: planSide, ...(layers ? { layers } : {}), changes, plan, heldStale: heldStale.candidateDeletes };
+        const plannedNotListed = plannedDeletesNotListed(suggestedDeletes, notSuggestedIn);
         const deleteAcceptance = acceptedDeletes(args.acceptDeletes ?? [], plan.candidateDeletes);
         const deletesWaiting = deleteAcceptance.accepted.filter((d) => deleteWaitsOn(d).length);
         if (deletesWaiting.length) {
@@ -6055,7 +6078,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const left: CandidateDelete[] = [];
           for (const d of plan.candidateDeletes) {
             if (!going.has(d.id)) {
-              left.push(why.has(d.id) ? { ...d, detail: `${d.detail}. Not staged: ${why.get(d.id)}` } : d);
+              left.push(why.has(d.id) ? { ...d, detail: `${asSentence(d.detail)} Not staged: ${why.get(d.id)}` } : d);
               continue;
             }
             const { snapshot, base } = ready.get(d.id)!;
@@ -6086,6 +6109,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // Not staged ones stay suggestions; the ones accepted stay in the record as what extraction offered.
           plan.candidateDeletes = left;
         }
+
+        // Links whose calls the range removed (#2712): read before the run is saved, so it holds the base texts asked for.
+        const linksWithout = since && changes ? linksToCheck({
+          graph: before,
+          changes,
+          fileText: saved ? (file) => saved.run.files[file]?.text : (file) => reader.text(file),
+          suggested: suggestedDeletes,
+          planned: planSide,
+          ...(layers ? { layers } : {}),
+          root: codebaseRoot,
+        }) : [];
 
         // Existing elements whose code calls what the range changed, though their own code didn't
         // change: hints for the agent to review, never staged.
@@ -6489,6 +6523,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         };
         keepList("candidateDeletes", plan.candidateDeletes);
         keepList("sketchesToCheck", plan.sketchesToCheck);
+        keepList("linksWithoutCalls", linksWithout);
+        keepList("plannedDeletesNotListed", plannedNotListed);
         keepList("unjudged", plan.unjudged);
         keepList("heldDeletes", heldStale.candidateDeletes);
         keepList("heldSketches", heldStale.sketchesToCheck);
@@ -7169,7 +7205,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const sketchesNote = plan.sketchesToCheck.length
           ? ` ${plan.sketchesToCheck.length} test case sketch(es) were not judged because their file still quotes the title though no test the reader found has it: sketchesToCheck lists them for you to check (not deletes, not drift).`
           : "";
-        const message = baseMessage ? `${baseMessage}${unseenStep ? ` ${unseenStep}` : ""}${!hasWork ? `${outsideNote}${notReadNote}` : ""}${shown.length ? "" : leftOutNote(leftOut)}${sketchesNote}${contentNote}` : baseMessage;
+        const linksNote = linksWithout.length ? ` ${linksWithout.length} link(s) of the model had a call at the start of the range and have none now: linksWithoutCalls lists them for you to check (nothing staged, not drift).` : "";
+        const message = baseMessage ? `${baseMessage}${unseenStep ? ` ${unseenStep}` : ""}${!hasWork ? `${outsideNote}${notReadNote}` : ""}${shown.length ? "" : leftOutNote(leftOut)}${sketchesNote}${linksNote}${contentNote}` : baseMessage;
         // The cards left to decide: a since run's untouched symbols are not cards of this run (budget.untouched counts them), so every count of the open cards is this one (#2160, #2226).
         const interpret = interpretBlock(
           shown,
@@ -7448,6 +7485,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                                     rerun: `${runCallArgs({ changeset: changesetRef?.name ?? name, since, layers })}${args.plan ? `, plan: "${args.plan}"` : ""}`,
                                     shown: fit.compact ? COMPACT_ATTENTION : 20,
                                     staleHeld: heldStale.candidateDeletes,
+                                    suggested: suggestedDeletes,
+                                    whyNot: (id) => whyNotSuggested(id, notSuggestedIn),
                                   }),
                                 }
                               : {}),
@@ -7518,11 +7557,17 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...capped(plan.candidateDeletes, bulk, "candidateDeletes"),
               note:
                 "Suggested deletions, none staged on their own: the index no longer finds the element's code (file-deleted, symbol-missing) or its reference never matched (reference-never-matched), " +
-                "or the file was renamed (file-renamed; replacedBy names the element at the new path). A route the code no longer has may name replacedByRoute (a route that is it with segments added: a suggestion from the path, never a rule) or replacementCandidates (several equally close); move the element's relationships onto its replacement before deleting it. A candidate with movedTo names the cards for its symbol in another file: it probably moved, so update the element (model_update) rather than delete it and add a card's symbol as a second one; acceptDeletes with all leaves it out. Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
+                "or the file was renamed (file-renamed; replacedBy names the element at the new path). A route the code no longer has may name replacedByRoute (a route that is it with segments added: a suggestion from the path, never a rule) or replacementCandidates (several equally close); move the element's relationships onto its replacement before deleting it. A candidate with movedTo names where its symbol probably went (the files of the range that declare it now, with cardId the card for it): update the element (model_update), or decide that card with element, rather than delete it and add a second one. One with stillAt has a location that is gone and others still there: remove that location rather than the element. acceptDeletes with all leaves both out. Each has its evidence. Read the code, then acceptDeletes (by evidence, files or ids) for the ones that are really gone, " +
                 "or model_delete one. An element that stays and still references a suggested delete blocks it (detail says so). staged.deleted lists the ones you accepted.",
             },
             ...(plan.sketchesToCheck.length
               ? { sketchesToCheck: { ...capped(plan.sketchesToCheck, bulk, "sketchesToCheck"), note: SKETCHES_TO_CHECK_NOTE } }
+              : {}),
+            ...(linksWithout.length
+              ? { linksWithoutCalls: { ...capped(linksWithout, bulk, "linksWithoutCalls"), note: LINKS_WITHOUT_CALLS_NOTE } }
+              : {}),
+            ...(plannedNotListed.length
+              ? { plannedDeletesNotListed: { ...capped(plannedNotListed, bulk, "plannedDeletesNotListed"), note: PLANNED_DELETES_NOTE } }
               : {}),
             ...unjudgedSection(plan, bulk),
             ...(plan.leftOutByLayers.length
@@ -7653,6 +7698,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             durationMs: Date.now() - startedAt,
             next: shortNext([
               ...(unseenStep ? [unseenStep] : []),
+              ...(linksWithout.length ? [linksStep(linksWithout.length)] : []),
               ...(!hasWork
                 ? verifyMode
                   ? changesetRef
@@ -7783,7 +7829,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun). " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element whose code is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are still there (stillAt), why each element the plan deletes is not suggested (plannedDeletesNotListed), and lists the model's links that a call supported at since and none does now (linksWithoutCalls): to check against the code, never drift and never staged. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +
