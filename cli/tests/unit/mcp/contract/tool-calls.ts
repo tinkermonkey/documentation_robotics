@@ -30,6 +30,7 @@ import { createCodebaseExtractHandler } from "../../../../src/mcp/tools/codebase
 import { createCodebaseIndexHandler } from "../../../../src/mcp/tools/codebase-index.js";
 import { createCodebaseQueryHandler } from "../../../../src/mcp/tools/codebase-query.js";
 import { createCodebaseVerifyHandler } from "../../../../src/mcp/tools/codebase-verify.js";
+import { createChangesetVerifyHandler } from "../../../../src/mcp/tools/changeset-verify.js";
 import { createReviewOpenHandler } from "../../../../src/mcp/tools/review-open.js";
 import { createViewerLinkHandler } from "../../../../src/mcp/tools/viewer-link.js";
 import { createProjectListHandler } from "../../../../src/mcp/tools/project-list.js";
@@ -585,6 +586,7 @@ export function codebaseDeps(code: CodeFixture = {}): CodebaseToolDeps {
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     extract: async (_root: string, options: any) =>
       collectExtraction(fakeGraph(graph), CONFIG, "cbm", options),
+    withCodeGraph: async (_root: string, read: (g: ReturnType<typeof fakeGraph>) => Promise<unknown>) => read(fakeGraph(graph)),
     verify: async (projectRoot: string, options: any) =>
       new VerifyEngine().computeReport(
         projectRoot,
@@ -644,6 +646,7 @@ export function contractHandlers(
   handlers.set("codebase_index", createCodebaseIndexHandler(deps));
   handlers.set("codebase_query", createCodebaseQueryHandler(deps));
   handlers.set("codebase_verify", createCodebaseVerifyHandler(deps));
+  handlers.set("changeset_verify", createChangesetVerifyHandler(deps));
   handlers.set("review_open", createReviewOpenHandler(central() as any));
   handlers.set("viewer_link", createViewerLinkHandler(central() as any));
   handlers.set(

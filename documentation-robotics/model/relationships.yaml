@@ -1717,6 +1717,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationfunction.cbm-analyzer-holds-index
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationfunction.cbm-analyzer-index
   predicate: assigned-to
   layer: application
@@ -9238,6 +9243,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.analyzer-commands
+  target: application.applicationfunction.index-doubt
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.analyzer-commands
   target: application.applicationfunction.index-meta-path
   predicate: depends-on
   layer: application
@@ -13911,6 +13921,47 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: data-model.objectschema.analyzer-codebase-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.cbm-analyzer-detect
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.cbm-holds-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.cbm-not-installed-error
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.stdio-client-close
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.stdio-client-initialize
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.stdio-client-spawn
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-holds-index
+  target: application.applicationfunction.version-get-cli-version
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.cbm-analyzer-index
   target: data-model.objectschema.analyzer-codebase-options
   predicate: accesses
@@ -13937,6 +13988,11 @@
   category: structural
 - source: application.applicationfunction.cbm-analyzer-index
   target: application.applicationfunction.cbm-analyzer-status
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-analyzer-index
+  target: application.applicationfunction.cbm-holds-index
   predicate: depends-on
   layer: application
   category: structural
@@ -14371,6 +14427,18 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.cbm-holds-index
+  target: data-model.objectschema.index-count-tools
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-holds-index
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.cbm-ignored
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -14391,6 +14459,12 @@
   target: application.applicationfunction.cbm-not-installed-message
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cbm-reads-file
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-tools-call
   target: application.applicationfunction.assert-tool-result
@@ -17747,7 +17821,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-code-drift
-  target: application.applicationfunction.is-indexed-source
+  target: application.applicationfunction.is-code-source
   predicate: depends-on
   layer: application
   category: structural
@@ -28858,6 +28932,29 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.index-doubt
+  target: data-model.objectschema.analyzer-backend
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-doubt
+  target: data-model.objectschema.analyzer-codebase-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.index-doubt
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-doubt
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.index-existing
   target: application.dataobject.layer
   predicate: accesses
@@ -28960,12 +29057,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.index-first
+  target: application.applicationfunction.index-doubt
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-first
   target: application.applicationfunction.launch-index-run
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.index-first
   target: application.applicationfunction.read-index-job
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.index-first
+  target: application.applicationfunction.remove-index-meta
   predicate: depends-on
   layer: application
   category: structural
@@ -29652,6 +29759,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.is-code-source
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.is-declared-variable
   target: application.applicationfunction.declaration-of
   predicate: depends-on
@@ -29689,6 +29802,27 @@
   target: application.applicationfunction.find-project-root
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.is-indexed-source
+  target: application.applicationfunction.cbm-reads-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-indexed-source
+  target: application.applicationfunction.generated-file-kind
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-indexed-source
+  target: application.applicationfunction.is-code-source
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-indexed-source
+  target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.is-json
   target: application.applicationservice.changeset-activate-command
@@ -71881,6 +72015,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-index-first-indexes-again-however-fresh-the-cf0ec484
+  target: application.applicationfunction.index-first
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
   target: application.applicationfunction.recorded-changes
   predicate: tests
@@ -75025,6 +75189,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b
+  target: application.applicationservice.create-codebase-index-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-an-index-joined-from-another-processs-run-is-stale-too-and-says-so
   target: application.applicationfunction.judge-index
   predicate: tests
@@ -75081,6 +75251,12 @@
   category: structural
 - source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
   target: application.applicationfunction.stale-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173
+  target: application.applicationservice.create-codebase-index-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -76993,6 +77169,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced
+  target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef
+  target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files
   target: application.applicationfunction.cbm-analyzer-callees
   predicate: tests
@@ -77091,6 +77279,42 @@
   category: structural
 - source: testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-type-once-and-gives-every-reader-its-own-b4181e26
   target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory
+  target: application.applicationfunction.cbm-holds-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23
+  target: application.applicationfunction.cbm-holds-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-is-false-for-an-index-the-analyzer-says-to-rebuild-unreadable-tables-or-a-e0843c33
+  target: application.applicationfunction.cbm-holds-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-is-false-when-the-analyzer-answers-for-a-project-above-the-folder-as-it-does-c747f3c8
+  target: application.applicationfunction.cbm-holds-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint
+  target: application.applicationfunction.assert-tool-result
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on
+  target: application.applicationfunction.cbm-holds-index
   predicate: tests
   layer: testing
   targetLayer: application
@@ -106861,6 +107085,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80
+  target: application.applicationfunction.is-code-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80
+  target: application.applicationfunction.is-indexed-source
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-covers-every-language-the-analyzer-reads-and-leaves-out-vendored-and-built-fc7d5b84
   target: application.applicationfunction.is-indexed-source
   predicate: tests
@@ -106911,6 +107147,12 @@
   category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-gives-extract-a-freshness-that-follows-the-rule-so-its-describe-index-isnt-3c231230
   target: application.applicationfunction.write-session
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3
+  target: application.applicationservice.create-codebase-index-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -106971,6 +107213,12 @@
   category: structural
 - source: testing.testcasesketch.index-freshness-bug-11-keeps-the-index-fresh-when-commits-since-it-touched-only-drs-folders
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815
+  target: application.applicationfunction.is-indexed-source
   predicate: tests
   layer: testing
   targetLayer: application
@@ -127233,6 +127481,24 @@
   category: structural
 - source: testing.testcasesketch.the-idle-rule-runs-the-limit-from-the-last-activity
   target: application.applicationfunction.central-idle-reason
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8
+  target: application.applicationfunction.analyzer-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8
+  target: application.applicationfunction.cbm-analyzer-index
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812
+  target: application.applicationfunction.cbm-analyzer-index
   predicate: tests
   layer: testing
   targetLayer: application

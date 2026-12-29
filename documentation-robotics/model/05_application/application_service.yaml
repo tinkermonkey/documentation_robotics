@@ -887,10 +887,12 @@ application.applicationservice.changeset-verify-handler:
     locations:
       - file: cli/src/mcp/tools/changeset-verify.ts
         symbol: changesetVerifyHandler
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: createChangesetVerifyHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T00:10:54.589Z
-    version: 5
+    updated_at: 2026-12-29T23:12:11.502Z
+    version: 6
 application.applicationservice.chat-command:
   id: d58924f4-eb07-4679-9687-7b127f751b42
   path: application.applicationservice.chat-command
@@ -1047,7 +1049,7 @@ application.applicationservice.create-codebase-index-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseIndexHandler
-  description: "codebase_index. Its ignoreFile result says when the run wrote DR's .cbmignore (hidden from git through the local exclude: nothing to commit) or, for a .cbmignore the developer tracks, which lines it lacks (missing) for the developer to add (#1300); a status call says it for the last run, an automatic one included (#2334). An index that holds no code reads stale, and a run that could not read its counts fails (#1345)."
+  description: "codebase_index. It says the index is fresh only when the analyzer still holds the project (indexDoubt): otherwise a status call reads not indexed and says why, and any other call drops the record, indexes again and says why; an analyzer that can't be asked is an error, or state unknown on a status call (#2812). Content the index read that no commit holds any more forces the run, without force (#2815). Its ignoreFile result says when the run wrote DR's .cbmignore (hidden from git through the local exclude: nothing to commit) or, for a .cbmignore the developer tracks, which lines it lacks (missing) for the developer to add (#1300); a status call says it for the last run, an automatic one included (#2334). An index that holds no code reads stale, and a run that could not read its counts fails (#1345)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1057,8 +1059,8 @@ application.applicationservice.create-codebase-index-handler:
         symbol: createCodebaseIndexHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-28T16:02:02.630Z
-    version: 2
+    updated_at: 2026-12-29T23:12:11.492Z
+    version: 3
 application.applicationservice.create-codebase-query-handler:
   id: 94f0d965-3bde-4c14-8a80-b44c86ed067e
   path: application.applicationservice.create-codebase-query-handler

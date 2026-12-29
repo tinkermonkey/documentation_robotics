@@ -5,7 +5,7 @@ data-model.schemacomposition.analyzer-status:
   type: schemacomposition
   layer_id: data-model
   name: AnalyzerStatus
-  description: Current status of an analyzer for a project Discriminated union on `indexed` field to enforce index_meta presence when indexed
+  description: Current status of an analyzer for a project. Discriminated union on `indexed` field to enforce index_meta presence when indexed, with a reason when it isn't fresh though the record of the index alone would say it is (#2812).
   source_reference:
     provenance: extracted
     locations:
@@ -13,8 +13,8 @@ data-model.schemacomposition.analyzer-status:
         symbol: AnalyzerStatus
   metadata:
     created_at: 2026-11-20T15:07:42.637Z
-    updated_at: 2026-11-20T15:07:42.637Z
-    version: 1
+    updated_at: 2026-12-29T23:12:11.517Z
+    version: 2
 data-model.schemacomposition.answer:
   id: c86afdf8-ae6c-4ce9-80a1-8e82c5c5e992
   path: data-model.schemacomposition.answer
