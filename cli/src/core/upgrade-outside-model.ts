@@ -14,7 +14,7 @@
 
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { GIT_MISSING, ensureDotDrIgnored, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
+import { GIT_MISSING, ensureDotDrIgnored, linkedRulesWarning, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles } from "./prettier-ignore.js";
 import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
@@ -126,6 +126,7 @@ export async function scanOutsideModel(
     const ignore = await ensureDotDrIgnored(projectRoot, { dryRun: true, tracked: options.dotDr });
     const file = inProject(projectRoot, ignore.path);
     if (ignore.gitMissing) outside.errors.push(GIT_MISSING);
+    if (ignore.linkedRules) outside.errors.push(linkedRulesWarning(file));
     if (ignore.decision) {
       outside.gitignore = { path: file, decision: ignore.decision };
     } else if (ignore.wouldWrite || ignore.wouldUntrack) {

@@ -100,6 +100,8 @@ export interface DotDrIgnoreResult {
   gitChecked: boolean;
   /** git isn't installed though there is a `.git`: what it tracks under `.dr/` wasn't checked. */
   gitMissing?: boolean;
+  /** The lines about `.dr` are in a `.gitignore` that is a link, which git doesn't read. */
+  linkedRules?: boolean;
   /**
    * Set when git tracks files under `.dr/` and no choice was passed: nothing was changed. Put it
    * to the user and call again with their choice.
@@ -341,8 +343,13 @@ async function ignoredAfter(projectRoot: string, files: string[], after: IgnoreR
       const parts = `${prefix}${file}`.replace(/\/$/, "").split("/");
       for (let depth = 0; depth < parts.length; depth++) ignoreFiles.add([...parts.slice(0, depth), ".gitignore"].join("/"));
     }
-    // git runs from here; the paths asked about need not exist
+    // git runs from here; the paths asked about need not exist, except a nested repository's
+    // folder (listed as `folder/`): with none there git matches its rules on an empty last name
     await mkdir(path.join(scratch, prefix), { recursive: true });
+    for (const file of files.filter((file) => file.endsWith("/"))) {
+      await mkdir(path.join(scratch, prefix, file), { recursive: true });
+    }
+    const asName = (file: string) => file.replace(/\/$/, "");
     for (const file of ignoreFiles) {
       if (after.replacesSpec && file.startsWith(`${prefix}.dr/spec/`)) continue;
       // git doesn't read a linked .gitignore, so what the run writes through one has no effect
@@ -364,13 +371,14 @@ async function ignoredAfter(projectRoot: string, files: string[], after: IgnoreR
         "-z",
         "--stdin",
       ],
-      files.join("\0") + "\0"
+      files.map(asName).join("\0") + "\0"
     );
     // Exit 0: some are ignored; 1: none; anything else: an error.
     if (!asked || (asked.status !== 0 && asked.status !== 1)) {
       throw new Error(`git check-ignore failed: ${asked?.stderr.trim() || "git did not run"}`);
     }
-    return new Set(asked.stdout.split("\0").filter(Boolean));
+    const ignored = new Set(asked.stdout.split("\0"));
+    return new Set(files.filter((file) => ignored.has(asName(file))));
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -530,10 +538,13 @@ export async function ensureDotDrIgnored(
     gitChecked,
     ...(gitMissing ? { gitMissing } : {}),
   };
+  // git doesn't read a .gitignore that is a link: DR's lines in one have no effect
+  const linked = gitChecked && isSymbolicLink(file);
+  const unread = linked ? { linkedRules: true } : {};
+
   // The developer's own arrangement: `!/.dr/`, or `/.dr/*` with paths re-included
-  if (negated || keepsSome) {
-    return { ...result, ignored: keepsSome ? true : result.ignored };
-  }
+  if (negated) return { ...result, ignored: keepsSome ? true : result.ignored };
+  if (keepsSome) return { ...result, ignored: !linked, ...unread };
 
   // The file's own lines about .dr, which DR's block takes the place of
   const indexes = dotDrLineIndexes(rawLines);
@@ -559,6 +570,7 @@ export async function ensureDotDrIgnored(
     wouldAdd: true,
     wouldWrite: block.filter((line) => !line.startsWith("#")),
     wouldBecome: textWith(block),
+    ...unread,
     ...withReplaced(replacedBy(block)),
   });
 
@@ -600,7 +612,16 @@ export async function ensureDotDrIgnored(
       if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...wouldWrite(block) };
       const replaced = replacedBy(block);
       await writeBlock(block);
-      return { ...result, added: true, ignored: true, applied: choice, keptTracked, ...showing, ...withReplaced(replaced) };
+      return {
+        ...result,
+        added: true,
+        ignored: !linked,
+        applied: choice,
+        keptTracked,
+        ...unread,
+        ...showing,
+        ...withReplaced(replaced),
+      };
     }
     // untrack. The rule is written when nothing ignores the folder yet, and also when the file's
     // own lines say otherwise, so it does not go on contradicting what was just done.
@@ -620,6 +641,7 @@ export async function ensureDotDrIgnored(
     return {
       ...result,
       added: writes,
+      ...(writes ? unread : {}),
       ignored: gitSaysIgnored(projectRoot) ?? true,
       trackedFiles: trackedUnderDotDr(projectRoot).length,
       applied: choice,
@@ -634,7 +656,7 @@ export async function ensureDotDrIgnored(
   const replaced = replacedBy(ignoreBlock);
   await writeBlock(ignoreBlock);
   const after = gitChecked ? gitSaysIgnored(projectRoot) : null;
-  return { ...result, added: true, ignored: after ?? true, ...withReplaced(replaced) };
+  return { ...result, added: true, ignored: after ?? true, ...unread, ...withReplaced(replaced) };
 }
 
 /**
@@ -663,7 +685,9 @@ export function dotDrDecisionLines(decision: DotDrDecision, options: { full?: bo
 export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
   const notes: string[] = [];
   const file = path.basename(result.path);
-  if (result.applied === "keep-tracked" && result.added) {
+  if (result.linkedRules && result.added) {
+    notes.push(`Wrote DR's lines about .dr/ through the link at ${file} (commit the change to the file it points at)`);
+  } else if (result.applied === "keep-tracked" && result.added) {
     notes.push(
       `${file} now ignores .dr/ except ${result.keptTracked?.map((line) => line.slice(1)).join(", ")} (commit the .gitignore change)`
     );
@@ -696,6 +720,10 @@ export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
   return notes;
 }
 
+export const linkedRulesWarning = (file: string) =>
+  `${file} is a link, which git doesn't read as a .gitignore, so lines about .dr/ in it have no effect: ` +
+  "make it a regular file, or put them in .git/info/exclude.";
+
 export const GIT_MISSING =
   "git isn't installed, so whether it tracks files under .dr/ wasn't checked: run git ls-files .dr before committing.";
 
@@ -710,9 +738,13 @@ export function dotDrIgnoreWarnings(result: DotDrIgnoreResult): string[] {
     warnings.push(
       `${result.path} un-ignores .dr/ (a "!" line), so DR left it alone. .dr/ holds per-checkout state and should not be committed.`
     );
-  } else if (!result.ignored && result.added) {
-    const why = isSymbolicLink(result.path) ? "git doesn't read a .gitignore that is a link" : "another ignore file un-ignores it";
-    warnings.push(`.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: ${why}.`);
+  } else if (!result.ignored && result.added && !result.linkedRules) {
+    warnings.push(
+      `.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: another ignore file un-ignores it.`
+    );
+  }
+  if (result.linkedRules) {
+    warnings.push(linkedRulesWarning(result.path));
   }
   if (result.gitMissing) {
     warnings.push(GIT_MISSING);

@@ -14,8 +14,8 @@ import {
 } from "../../../src/core/dot-dr-ignore.js";
 
 function git(cwd: string, ...args: string[]) {
-  const result = spawnSync("git", args, { cwd, stdio: "pipe", encoding: "utf-8" });
-  if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
+  const result = spawnSync("git", args, { cwd, stdio: "pipe", encoding: "utf-8", maxBuffer: 1 << 28 });
+  if (result.error || result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
   return result.stdout;
 }
 
@@ -479,6 +479,15 @@ describe("the files a choice un-ignores under .dr/ (#2746)", () => {
     expect(await keepTracked()).toEqual([".dr/analyzers/clone/"]);
   });
 
+  it.serial("names a hidden clone a rule about its contents would not hide", async () => {
+    await tracking(".dr/\n");
+    await write(".dr/analyzers/.gitignore", "*\n!*/\n!*.json\n");
+    await mkdir(path.join(dir, ".dr/analyzers/clone"));
+    gitInit(path.join(dir, ".dr/analyzers/clone"));
+    await write(".dr/analyzers/clone/file.json");
+    expect(await keepTracked()).toContain(".dr/analyzers/clone/");
+  });
+
   it.serial("names a file directly under .dr/ that a later negation brings back", async () => {
     await tracking(".dr/\n!*.json\n");
     await write(".dr/top.json");
@@ -519,8 +528,26 @@ describe("the files a choice un-ignores under .dr/ (#2746)", () => {
     await symlink("rules", path.join(dir, ".gitignore"));
     // The rule untrack writes through the link hides nothing
     expect(await gitNewlyShows(dir, [".dr/spec/new.json"], "untrack")).toEqual([".dr/spec/new.json"]);
-    const result = await ensureDotDrIgnored(dir, { tracked: "untrack" });
-    expect(dotDrIgnoreWarnings(result).join(" ")).toContain("a .gitignore that is a link");
+    for (const tracked of ["keep-tracked", "untrack"] as const) {
+      await write("rules", "");
+      git(dir, "add", ".dr/analyzers/kept.json");
+      const result = await ensureDotDrIgnored(dir, { tracked });
+      expect(result).toMatchObject({ added: true, ignored: false, linkedRules: true });
+      expect(dotDrIgnoreWarnings(result).join(" ")).toContain("is a link, which git doesn't read");
+      expect(dotDrIgnoreNotes(result).join(" ")).toContain("through the link");
+    }
+  });
+
+  it.serial("says so again where the linked .gitignore already holds the lines", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "/.dr/*\n!/.dr/analyzers/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result).toMatchObject({ added: false, ignored: false, linkedRules: true });
+    expect(dotDrIgnoreWarnings(result)).toHaveLength(1);
   });
 
   it.serial("says what wasn't checked where git isn't installed and there is a .git", async () => {
