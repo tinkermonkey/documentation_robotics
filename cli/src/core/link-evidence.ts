@@ -46,6 +46,16 @@ export type UseReading =
   | { use: "none" }
   | { use: "unread"; why: string };
 
+/** A call of a target written in a symbol's own code, the closures and methods inside it included (#2709). */
+export interface DirectCall {
+  file: string;
+  line: number;
+  /** The callee as written (`store.save`). */
+  expression: string;
+  /** The functions inside the symbol that the call is written in, outermost first, by the name each is held under. */
+  within: string[];
+}
+
 /** A call, in a test case or a helper it uses, of what another function returned. */
 export interface FactoryCall {
   /** The factory's name and the file that declares it, relative to the root. */
@@ -89,6 +99,11 @@ export type TestCaseReading =
 export interface LinkReader {
   /** How the code of `user` (a function, a class, a variable or a data shape) uses the target, a shape or a function. */
   useOf(user: CodeRef, target: CodeRef): UseReading;
+  /**
+   * The first call of the target that the code of `user` makes itself, where the type checker ties the callee to the
+   * target's own declaration (a class's members and `new` count for the class). Null when it shows none, or can't be read.
+   */
+  callOf(user: CodeRef, target: CodeRef): DirectCall | null;
   /** Whether the code has no such file, or the file was read and declares no such symbol. False when it can't be read. */
   isGone(ref: CodeRef): boolean;
   /**
@@ -231,7 +246,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node
         ? checker.getShorthandAssignmentValueSymbol(node.parent)
         : checker.getSymbolAtLocation(node);
-    return symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    const own = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+    // A member of an instantiated type (`this`, a generic) is a copy of the declared one, not the same symbol.
+    const roots = own && own.flags & ts.SymbolFlags.Transient ? checker.getRootSymbols(own) : [];
+    return roots.length === 1 ? roots[0] : own;
   };
 
   /** The target as the program of the file that uses it has it (a file it imports, or one read beside it), with that file. */
@@ -339,6 +357,40 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
   const within = (inner: TS.Node, outer: TS.Node): boolean => {
     for (let up: TS.Node | undefined = inner; up; up = up.parent) if (up === outer) return true;
     return false;
+  };
+
+  const callOf = (user: CodeRef, target: CodeRef): DirectCall | null => {
+    if (unreadable(user) ?? unreadable(target)) return null;
+    const reached = reach(user, target);
+    if (!reached?.declared) return null;
+    const { checker, declared, wanted } = reached;
+    const isTarget = (symbol: TS.Symbol) =>
+      symbol === wanted || (ts.isClassDeclaration(declared) && !!symbol.declarations?.length && symbol.declarations.every((d) => d.parent === declared));
+    const heldName = (node: TS.Node): string | null =>
+      nameOf(node) ?? (ts.isArrowFunction(node) || ts.isFunctionExpression(node) ? nameOf(node.parent) : null);
+    let found: DirectCall | null = null;
+    for (const code of declarationsOf(reached.source, user.symbol, isReadable)) {
+      const own = ts.isVariableDeclaration(code) || ts.isPropertyAssignment(code) || ts.isPropertyDeclaration(code) ? code.initializer : undefined;
+      const visit = (node: TS.Node, within: string[]): void => {
+        if (found) return;
+        const name = node !== code && node !== own && ts.isFunctionLike(node) ? heldName(node) : null;
+        const inner = name ? [...within, name] : within;
+        if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+          let callee: TS.Expression = node.expression;
+          while (ts.isParenthesizedExpression(callee) || ts.isNonNullExpression(callee) || ts.isAsExpression(callee)) callee = callee.expression;
+          const at = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) ? callee.name : null;
+          const symbol = at && symbolAt(checker, at);
+          if (symbol && isTarget(symbol)) {
+            found = { file: user.file, line: lineOf(node), expression: shown(callee), within: inner };
+            return;
+          }
+        }
+        ts.forEachChild(node, (child) => visit(child, inner));
+      };
+      visit(code, []);
+      if (found) break;
+    }
+    return found;
   };
 
   const useOf = (user: CodeRef, target: CodeRef): UseReading => {
@@ -818,5 +870,5 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return { found: true, exact: written.length > 0, refers, factories, calls, ...(callsLeft ? { callsLeft } : {}), runs };
   };
 
-  return { useOf, isGone, memberType, testCase };
+  return { useOf, callOf, isGone, memberType, testCase };
 }

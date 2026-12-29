@@ -1216,7 +1216,16 @@ through a private helper you rejected is its modelled caller's, as `CALL_VIA_HEL
 listed in `helperCallsLeftOut` for you to read instead ([#2367](https://github.com/tinkermonkey/documentation_robotics/issues/2367),
 [#2387](https://github.com/tinkermonkey/documentation_robotics/issues/2387)). `changeset_verify` lists a planned link or
 deletion that extraction suggested and nobody decided under `suggestedToCheck`, not as missing or
-not done. Extraction stages no relationship deletes, so a planned relationship delete whose link the
+not done. A suggested link nobody decided that names an element the build adds, and is neither planned nor
+built, is in no list: a note names it ([#2813](https://github.com/tinkermonkey/documentation_robotics/issues/2813)).
+
+A planned `depends-on` or `uses` link the built side lacks, suggested or not, is matched when the source's own
+code calls the target, closures inside it included: the TypeScript type checker ties the call to the target's
+declaration, and the match's `reason` names the line ([#2709](https://github.com/tinkermonkey/documentation_robotics/issues/2709)). A call
+written in a function that another element names is that element's, and code in other languages is not read
+this way. A matched link that only your own edit of the as-built changeset holds (no suggestion behind it, and
+reading the code shows nothing) is marked `unbacked`, counted in `summary.relationships.unbacked` and said under
+`confidence` ([#2806](https://github.com/tinkermonkey/documentation_robotics/issues/2806)). Extraction stages no relationship deletes, so a planned relationship delete whose link the
 built side still has is listed under `deletionsToCheck`, with the files to read (and the call path, when
 the code graph still joins the ends), and is not counted as not done (#2400). When the range removed the
 call from the source to the target, the source's code makes no such call now and the code graph has both ends and shows no

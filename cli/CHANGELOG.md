@@ -9,10 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **`changeset_verify` marks a matched link that only your own edit of the as-built changeset holds as `unbacked`.** A hand-added link, or a hand-staged delete, that extraction didn't suggest and the code read doesn't show is still matched, counted in `summary.relationships.unbacked` and said under `confidence` (#2806).
 - **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
 
 ### Fixed
 
+- **`changeset_verify` matches a planned `depends-on` or `uses` link whose source's code calls the target**, inside the source's closures too, where the as-built record has no such link (TypeScript and JavaScript). It was listed as not found in the build, or as a call path or suggestion to check (#2709).
+- **`changeset_verify` says which suggested links nobody decided name an element the build adds** and are neither planned nor built; no list had them (#2813).
+- **`changeset_verify` reads a method called on a generic or returned instance as the declared method**, where it reported it could not tell (#2709).
 - **`changeset_verify`: a shared file alone no longer pairs two elements that name different symbols in it.** `Order.cancel` and `Invoice.cancel` are different symbols, and so are two paths that only end alike. Such a pair is made only when the descriptions and names also read alike and the planned element's own symbol isn't found declared, so a rename within a file still pairs. Otherwise the planned element is unverifiable, with the declaration found or the built elements in the file as candidates. `codebase_extract`'s plan coverage follows the same rule (#2693).
 - **`changeset_adopt_unplanned` doesn't take a built element that may be a planned one under another name.** It is listed in `notTaken` with the planned element it may be and the call that takes it by id, so a bulk call doesn't land both (#2693).
 - **`changeset_verify`: one planned link already in the base is no longer reported as the plan having been applied before it was built.** `confidence` and the reasons say what the base already holds; only a committed plan's matches are called possibly the plan matching itself (#2693).
