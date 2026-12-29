@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798540336263-o495wa0y4",
   "changesetName": "extract-3fe0850..026f04b",
-  "gitHead": "58cd25063d227a1ba1e846e83b109b2115079e5b",
+  "gitHead": "a05f15c32d87d42765b8f560d88646cc75c101b2",
   "since": "3fe0850aa4912b32129e8faf79e50f2820df823d",
   "base": "3fe0850aa4912b32129e8faf79e50f2820df823d",
   "layers": null,
-  "writtenAt": "2026-12-29T11:31:43.726Z",
+  "writtenAt": "2026-12-29T11:40:24.152Z",
   "staged": [
     {
       "id": "application.applicationfunction.require-type-script",
@@ -1102,6 +1102,24 @@
       "file": "cli/tests/unit/reports/model-layer-report-generator.test.ts",
       "symbol": "ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec",
       "name": "ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.declaration-scope",
+      "file": "cli/src/analyzers/moved-symbols.ts",
+      "symbol": "DeclarationScope",
+      "name": "DeclarationScope",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.file-state",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "FileState",
+      "name": "FileState",
       "origin": {
         "by": "agent"
       }
