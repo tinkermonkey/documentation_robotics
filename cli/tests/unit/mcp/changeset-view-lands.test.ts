@@ -462,6 +462,27 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
     expect(await gapsLanded()).toEqual(["product.milestone"]);
   });
 
+  it("a refused reopen whose connection the plan adds is settled the way the refusal says", async () => {
+    await start({ description: "original" });
+    await ok("model_add", { layer: "product", type: "persona", name: "buyer", description: "A buyer", attributes: { category: "primary", proficiency: "novice" } });
+    await ok("gap_accept", { ...persona, reason: "From before" });
+    await ok("changeset_commit", { changeset: "plan" });
+    await ok("changeset_create", { name: "second", description: "Adds the connection" });
+    await ok("gap_reopen", persona);
+    await ok("relationship_add", { source: THING, predicate: "serves", target: "product.persona.buyer" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "other", description: "The base moves" });
+    await ok("gap_accept", { ...milestone, reason: "Not needed" });
+    await ok("changeset_commit", { changeset: "other" });
+    await ok("changeset_activate", { changeset: "second" });
+    expect((await call("changeset_commit", { changeset: "second" })).content[0].text).toContain("changeset_unstage the element's change");
+    expect((await call("gap_accept", { ...persona, reason: "Again" })).isError).toBe(true);
+    await ok("changeset_unstage", { elementId: THING });
+    await ok("gap_reopen", persona);
+    await ok("changeset_commit", { changeset: "second" });
+    expect(await gapsLanded()).toEqual(["product.milestone"]);
+  });
+
   it("lands the plan taking back a gap the base accepted, and says so", async () => {
     await start({ description: "original" });
     await baseAccepts(persona);
@@ -476,5 +497,39 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
     expect(JSON.stringify(await ok("changeset_commit_preview", { changeset: "plan" }))).toContain("sourceProvenance included");
     await ok("model_update", { id: THING, sourceFile: "src/a.ts", sourceProvenance: "extracted" });
     expect((await landsAsShown()).files).toEqual(["src/a.ts"]);
+  });
+});
+
+describe("renaming an element the base edited (#2732)", () => {
+  const WIDGET = "product.feature.widget";
+
+  it("is refused while a field is in conflict, and works once it is settled", async () => {
+    await start({ description: "original" });
+    await ok("model_update", { id: THING, description: "the plan's" });
+    await baseEdits({ description: "the base's" });
+    const refused = await call("model_update", { id: THING, newId: WIDGET });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain("both changed 'description'");
+    expect((await ok("model_update", { id: THING, newId: WIDGET, description: "settled" })).resolvedConflicts).toMatchObject([{ field: "description", base: "the base's" }]);
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await Model.load(rootPath)).getElementById(WIDGET)?.description).toBe("settled");
+  });
+
+  it("is refused when the call itself sends another value for a field the base changed", async () => {
+    await start({ description: "original" });
+    await baseEdits({ description: "the base's" });
+    const refused = await call("model_update", { id: THING, newId: WIDGET, description: "the plan's" });
+    expect(refused.isError).toBe(true);
+    expect((await ok("model_show", { id: THING })).element.description).toBe("the plan's");
+  });
+
+  it("and back keeps what the base changed in between, and lands the plan's own change", async () => {
+    await start({ description: "original" });
+    await ok("model_update", { id: THING, newId: WIDGET });
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: WIDGET, newId: THING });
+    const after = await landsAsShown();
+    expect(after.description).toBe("the base's");
+    expect(after.attributes.status).toBe("developing");
   });
 });

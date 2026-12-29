@@ -376,7 +376,8 @@ supposed to confirm it, and git already shows everything that changed.
   a yes lands it: read the element as the base has it (`model_show` with `base: true`), then send each
   named field again (`model_update`, or `dr update`) with the value that should stand, the plan's own
   included. Accepted gaps are settled by `gap_accept` or `gap_reopen`, which change only their own entry of the
-  base's list (accept the same gap again with another reason; to take the same one back again, accept it, then reopen it). Send a field whole: `description`, not `descriptionPatch`, and for a source reference
+  base's list (accept the same gap again with another reason; to take the same one back again, accept it, then reopen it, or, when the plan
+  adds that connection, unstage the element's change and make it again). An element with a conflict is not renamed until it is settled. Send a field whole: `description`, not `descriptionPatch`, and for a source reference
   `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`

@@ -167,6 +167,21 @@ describe("renaming a dependency's element (#2750)", () => {
     expect(links).toEqual(linksOf("aa"));
   });
 
+  it("an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone", async () => {
+    await planTwoOnOne();
+    await call("model_update", { id: fn("aa"), description: "Edited by two" });
+    await rename("aa", "bb");
+    await rename("bb", "aa");
+    expect(await staged("two")).toEqual([`update ${fn("aa")}`]);
+    await rename("aa", "dd");
+    await land("one");
+    await land("two");
+    const { ids, links, model } = await landed();
+    expect(ids).toEqual([CALLER, fn("dd"), HELPER]);
+    expect(links).toEqual(linksOf("dd"));
+    expect(model.getElementById(fn("dd"))!.description).toBe("Edited by two");
+  });
+
   it("renaming back and then again lands only the last id", async () => {
     await planTwoOnOne();
     await rename("aa", "bb");
