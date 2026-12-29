@@ -24,9 +24,9 @@ import {
   VERIFY_PAGE_SIZE,
   VERIFY_SIZE_TARGET,
 } from "../../../src/mcp/tools/codebase-verify.js";
-import { describeIndex, indexStaleFiles, isIndexedSource, judgeIndex, requireFreshIndex, staleSuggestions, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { describeIndex, indexStaleFiles, isCodeSource, isIndexedSource, judgeIndex, requireFreshIndex, staleSuggestions, type CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { finishIndexJob, readIndexJob, recordIndexJobFill, type SpawnFn } from "../../../src/analyzers/index-job.js";
-import { readSession, writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { readIndexMeta, readSession, writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine, apiLayerReport, type DiscoveredRoute } from "../../../src/analyzers/verify-engine.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import { followClientRoots, resetProjectRoot } from "../../../src/mcp/project-root.js";
@@ -921,6 +921,84 @@ describe("index freshness (bug 11)", () => {
     expect(isIndexedSource("pkg/.dr/tool.py")).toBe(false);
   });
 
+  it("counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)", () => {
+    for (const file of [
+      "roles/web/tasks/main.yml",
+      ".github/workflows/ci.yaml",
+      "db/schema.sql",
+      "infra/main.tf",
+      "api/service.proto",
+      "Dockerfile",
+      "deploy/Makefile",
+      "docs/adr/0001-use-queues.md",
+      "decisions/why.md",
+      "docs/ADR-7-queues.rst",
+      "docs/architecture-decisions/use-queues.md",
+      "docs/adr_0002.md",
+      "templates/nginx.conf.j2",
+      "chart/templates/_helpers.tpl",
+      "build.gradle",
+      "web/Views/Home.cshtml",
+      "public/index.html",
+      "go.mod",
+      ".devcontainer/Dockerfile",
+      ".env.example",
+      "scripts/deploy.sh",
+      "Dockerfile-prod",
+      "Containerfile_arm",
+      "tasks.justfile",
+    ]) {
+      expect([file, isIndexedSource(file)]).toEqual([file, true]);
+      // None of them is source code, which is what the model's drift counts.
+      expect(isCodeSource(file)).toBe(false);
+    }
+  });
+
+  it("leaves out documentation, generated files and what the analyzer skips (#2815)", () => {
+    for (const file of [
+      "README.md",
+      "docs/guide.mdx",
+      "CHANGELOG.md",
+      "notes.txt",
+      "changelog.d/12.fixed.yml",
+      "pnpm-lock.yaml",
+      "poetry.lock",
+      "src/__snapshots__/a.json",
+      "package.json",
+      "Dockerfile-notes.md",
+      "Dockerfile.dockerignore",
+      "settings.json",
+      ".prettierrc.json",
+      "docs/flow.drawio",
+      "assets/logo.svg",
+      "LICENSE",
+      ".gitignore",
+      "tmp/scratch.yml",
+      "pkg/tsconfig.json",
+      ".vscode/settings.json",
+      ".claude/settings.json",
+      "documentation-robotics/model/01_motivation/goals.yaml",
+      "node_modules/x/config.yml",
+      "assets/logo.png",
+    ]) {
+      expect([file, isIndexedSource(file)]).toEqual([file, false]);
+    }
+  });
+
+  it("is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)", async () => {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const changed = { value: ["roles/local-agents/tasks/main.yml"] };
+    const h = harness({ committedChanges: async () => changed.value });
+    h.head.value = NEW_HEAD;
+    const stale = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(stale.index).toMatchObject({ fresh: false, state: "stale" });
+
+    changed.value = ["README.md"];
+    const fresh = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(fresh.index).toMatchObject({ fresh: true, state: "fresh" });
+  });
+
   it("covers every language the analyzer reads, and leaves out vendored and built code", () => {
     for (const file of ["src/a.cpp", "src/a.h", "src/a.hpp", "src/a.lua", "src/a.mts", "src/a.cts", "build.gradle.kts", "lib/a.dart", "src/A.groovy"]) {
       expect(isIndexedSource(file)).toBe(true);
@@ -1391,6 +1469,71 @@ describe("an index that holds no code (#1345)", () => {
     expect((await analyzer.status(rootPath)).fresh).toBe(false);
     await writeIndexMeta({ ...META, git_head: head }, rootPath, "cbm");
     expect((await analyzer.status(rootPath)).fresh).toBe(true);
+  });
+});
+
+describe("a recorded index the analyzer no longer holds (#2812)", () => {
+  /** A harness whose analyzer answers `holdsIndex` as given, with a record of a fresh index. */
+  async function recorded(holdsIndex: () => Promise<boolean>) {
+    await selectCbm();
+    await writeIndexMeta(META, rootPath, "cbm");
+    const h = harness();
+    const base = await h.deps.getAnalyzer("cbm");
+    h.deps.getAnalyzer = async () => ({ ...base!, holdsIndex });
+    return h;
+  }
+
+  it("codebase_index indexes again and says why, instead of calling the index fresh", async () => {
+    const h = await recorded(async () => false);
+    const result = ok(await createCodebaseIndexHandler(h.deps)({ rootPath }));
+    expect(result.started).toBe(true);
+    expect(result.message).toContain("holds no index of this project");
+    expect(h.spawns).toHaveLength(1);
+    expect(await readIndexMeta(rootPath, "cbm")).toBeNull();
+  });
+
+  it("a status call says the code is not indexed, why, and the next call, and changes nothing", async () => {
+    const h = await recorded(async () => false);
+    const result = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(result.index).toEqual({ indexed: false, fresh: false, reason: expect.stringContaining("holds no index") });
+    expect(result.next).toContain("codebase_index");
+    expect(h.spawns).toHaveLength(0);
+    expect(await readIndexMeta(rootPath, "cbm")).not.toBeNull();
+  });
+
+  it("says it couldn't ask, never fresh, when the analyzer can't be asked", async () => {
+    const h = await recorded(async () => {
+      throw new Error("MCP server did not start");
+    });
+    const status = ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(status.index).toMatchObject({ fresh: false, state: "unknown", reason: expect.stringContaining("MCP server did not start") });
+    const run = await createCodebaseIndexHandler(h.deps)({ rootPath });
+    expect(run.isError).toBe(true);
+    expect(JSON.stringify(run.content)).toContain("MCP server did not start");
+    expect(await readIndexMeta(rootPath, "cbm")).not.toBeNull();
+  });
+
+  it("indexFirst indexes again, however fresh the record reads", async () => {
+    const h = await recorded(async () => false);
+    const { indexFirst } = await import("../../../src/mcp/tools/codebase-index.js");
+    // The fake run never finishes: the call runs out of its wait, saying why it started one.
+    await expect(
+      indexFirst({ projectRoot: rootPath, codebaseRoot: rootPath }, h.deps, { tool: "codebase_extract", deadline: Date.now() + 200 })
+    ).rejects.toThrow("The code was not indexed (the analyzer holds no index of this project");
+    expect(h.spawns).toHaveLength(1);
+    expect(await readIndexMeta(rootPath, "cbm")).toBeNull();
+  });
+
+  it("asks once, and only of an index the rule would call fresh", async () => {
+    let asked = 0;
+    const h = await recorded(async () => (asked++, true));
+    expect(ok(await createCodebaseIndexHandler(h.deps)({ rootPath })).message).toContain("The index is fresh");
+    expect(asked).toBe(1);
+    expect(ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath })).index).toMatchObject({ fresh: true });
+    expect(asked).toBe(2);
+    await rm(join(rootPath, ".dr", "analyzers", "cbm", "index-meta.json"));
+    ok(await createCodebaseIndexHandler(h.deps)({ status: true, rootPath }));
+    expect(asked).toBe(2);
   });
 });
 

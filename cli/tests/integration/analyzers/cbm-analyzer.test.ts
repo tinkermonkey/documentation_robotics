@@ -226,6 +226,20 @@ setTimeout(() => {
         detected: { installed: true, binary_path: "node", contract_ok: true, mcp_registered: false },
       });
 
+      // The analyzer is asked whether it still holds the index (#2812).
+      const { StdioClient } = await import("@/analyzers/stdio-client.js");
+      const { spawn, initialize, invokeTool, close } = StdioClient.prototype;
+      Object.assign(StdioClient.prototype, {
+        spawn() {},
+        async initialize() {
+          return { capabilities: {} };
+        },
+        async invokeTool() {
+          return { project: "p", status: "ready", nodes: 10, edges: 20 };
+        },
+        close() {},
+      });
+
       try {
         const result = await analyzer.index(tempDir);
 
@@ -233,6 +247,7 @@ setTimeout(() => {
         expect(result.edge_count).toBe(20);
         expect(result.git_head).toBe("a".repeat(40));
       } finally {
+        Object.assign(StdioClient.prototype, { spawn, initialize, invokeTool, close });
         (analyzer as any).status = originalStatus;
       }
     });

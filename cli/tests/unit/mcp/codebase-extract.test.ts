@@ -2221,8 +2221,10 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(result.undecided.untouched).toBeUndefined();
     // One line says nothing was staged and what to call next (#2054); the other way to make the changeset is the first next step.
     expect(result.message).toContain("Nothing was staged, so no changeset was made.");
-    expect(result.next[0]).toContain(`changeset_create and name: "${name}"`);
-    expect(result.next[0]).toContain(`'owner-page' is still active`);
+    // The cards are grouped (pageSize 2), so reading them comes first (#2757).
+    expect(result.next[0]).toContain("view: {}, pageSize: 2");
+    expect(result.next[1]).toContain(`changeset_create and name: "${name}"`);
+    expect(result.next[1]).toContain(`'owner-page' is still active`);
     // The purpose note says how the verification purpose gets onto a changeset: changeset_create takes no purpose argument (#1731).
     expect(result.purposeNote).toContain("A verification record");
     expect(result.purposeNote).toContain(`changeset_create with name: "${name}" (it takes no purpose argument)`);

@@ -86,7 +86,8 @@ graph checks the plan for you. The full design is `docs/CHANGE_MODELING.md` in t
   (`git add -f .cbmignore`: DR's local exclude hides it until it is tracked), so every checkout
   and clone indexes the same files; DR never edits a tracked `.cbmignore`. When a `since` run reports `range` (it
   reaches far back), check the range with the developer before working through its cards;
-  `preview: true` counts a narrower `since` without staging anything.
+  `preview: true` counts a narrower `since` without staging anything, and `preview: true` with
+  `view: {}` reads the cards that run would leave.
 - `codebase_extract` cards come from the declarations the code index reports (classes, interfaces,
   functions, methods, routes, types). A file is never a card: it is where an element was found,
   recorded as its source reference. So no card arrives for what has no declaration: an entry point
@@ -250,8 +251,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    committed, not in the turn that builds it. It means the as-built record accounts for every change in
    the diff, and you checked that by reading the code. Extraction is the head start, not the check.
 
-   _Start._ Re-index the committed code: `codebase_index` with `wait: 30` (it re-indexes when source files
-   changed since the last index, committed or not), then `status: true` and `wait: 30` until the job is
+   _Start._ Re-index the committed code: `codebase_index` with `wait: 30` (it re-indexes when files the index holds
+   changed since the last index, source code or declarative files such as YAML, committed or not), then `status: true` and `wait: 30` until the job is
    done; don't call it in a quick loop. DR's own `.cbmignore` (it keeps DR's folders out of the index) is
    hidden from git, so there is nothing to commit; if the result reports `ignoreFile.missing`, the
    developer's own `.cbmignore` lacks those lines: ask them to add them. Then `codebase_extract` with

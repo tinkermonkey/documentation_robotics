@@ -569,15 +569,22 @@ function sectionsFor<S extends string>(sections: readonly string[] | undefined, 
   return sections as S[];
 }
 
-export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
+/** changeset_verify over `deps`: what it reads the code graph through (a test gives a fake one). */
+export function createChangesetVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  return (args: ChangesetVerifyArgs): Promise<CallToolResult> => verifyCall(args, deps);
+}
+
+export const changesetVerifyHandler = createChangesetVerifyHandler();
+
+async function verifyCall(args: ChangesetVerifyArgs, deps: CodebaseToolDeps): Promise<CallToolResult> {
   return runTool(async () => {
     if (normalizeAgainst(args.against)?.code) {
-      return jsonResult(await codeEvidenceAnswer(args, defaultCodebaseToolDeps), { compact: true });
+      return jsonResult(await codeEvidenceAnswer(args, deps), { compact: true });
     }
     const sections = sectionsFor<VerifySection>(args.sections, VERIFY_SECTIONS, "changeset_verify against an as-built changeset or the base", `Against the code ({"code": true}) the sections are ${CODE_EVIDENCE_SECTIONS.join(", ")}`);
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
-      codeGraph: defaultCodebaseToolDeps,
+      codeGraph: deps,
       offerCode: true,
       note: true,
     });

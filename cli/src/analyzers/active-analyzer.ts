@@ -8,7 +8,8 @@ import { spawnSync } from "node:child_process";
 import { AnalyzerRegistry } from "./registry.js";
 import { MappingLoader } from "./mapping-loader.js";
 import { readIndexMeta, readSession } from "./session-state.js";
-import type { AnalyzerBackend } from "./base-analyzer.js";
+import { NO_INDEX_CAUSES } from "./cbm-responses.js";
+import type { AnalyzerBackend, AnalyzerCodebaseOptions } from "./base-analyzer.js";
 import type { DetectionResult, IndexMeta } from "./types.js";
 import { VERIFIABLE_LAYERS } from "./types.js";
 import { binaryVersion } from "./version.js";
@@ -173,4 +174,24 @@ export async function readIndexFreshness(
   if (!meta) return { indexed: false, fresh: false };
   const head = gitHead(codebaseRoot);
   return { indexed: true, fresh: head !== null && head === meta.git_head, meta, currentGitHead: head };
+}
+
+/**
+ * What an analyzer says against a recorded index (#2812): the record says a run indexed the code, not
+ * that the analyzer still has it. Undefined when it holds it, or can't be asked. `held: false` when it
+ * holds no index; `held: "unknown"` when asking it failed. One call.
+ */
+export async function indexDoubt(
+  backend: Pick<AnalyzerBackend, "holdsIndex"> | undefined,
+  projectRoot: string,
+  options: AnalyzerCodebaseOptions
+): Promise<{ held: false | "unknown"; reason: string } | undefined> {
+  if (!backend?.holdsIndex) return undefined;
+  try {
+    if (await backend.holdsIndex(projectRoot, options)) return undefined;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { held: "unknown", reason: `couldn't ask the analyzer whether it still holds this index: ${message}` };
+  }
+  return { held: false, reason: `the analyzer holds no index of this project (${NO_INDEX_CAUSES})` };
 }

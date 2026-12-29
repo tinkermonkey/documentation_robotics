@@ -1002,15 +1002,15 @@ motivation.requirement.index-state-is-read-as-it-is:
   type: requirement
   layer_id: motivation
   name: Index state is read as it is
-  description: "Every tool reads the code index's state (job, freshness, head commit, ignore rules) from the one freshness rule, and says what is true now: a change the index leaves out on purpose (.cbmignore) doesn't make it stale, content the index already read isn't called stale or uncommitted, an analyzer version mismatch names the binary dr resolves, a run that joined another process's says the index is still stale with the next call, and an old failed run isn't reported as the index's state when a later index replaced it. Where a tool can't tell, it says so and names the call that settles it."
+  description: "Every tool reads the code index's state (job, freshness, head commit, ignore rules) from the one freshness rule, and says what is true now: an index is fresh only when the analyzer still holds it and it holds the committed code, a change the index leaves out on purpose (.cbmignore) doesn't make it stale, content the index already read isn't called stale or uncommitted, an analyzer version mismatch names the binary dr resolves, a run that joined another process's says the index is still stale with the next call, and an old failed run isn't reported as the index's state when a later index replaced it. Where a tool can't tell, it says so and names the call that settles it."
   attributes:
     requirementType: functional
     priority: high
     obligation: must
   metadata:
     created_at: 2026-12-23T11:15:27.213Z
-    updated_at: 2026-12-23T11:15:27.213Z
-    version: 1
+    updated_at: 2026-12-29T23:12:11.492Z
+    version: 2
 motivation.requirement.landing-a-change-needs-a-humans-confirmation:
   id: de220664-6286-46c8-9741-94ab45f0c3c9
   path: motivation.requirement.landing-a-change-needs-a-humans-confirmation

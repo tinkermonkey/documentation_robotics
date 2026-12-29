@@ -704,7 +704,9 @@ describe("compact answers stay within their size budget (#2235, #2370, #2406)", 
       const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath, detail: "compact" }));
       expect(run.changeset).toBeNull();
       expect(run.message).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main" and your decisions/);
-      expect(run.next[0]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and your decisions/);
+      // The cards are grouped, so reading them is the first step (#2757) and the call that makes the changeset is the next.
+      expect(run.next[0]).toMatch(/call codebase_extract with changeset: "[^"]+", since: "main", view: \{\}/);
+      expect(run.next[1]).toMatch(/call codebase_extract again with changeset: "[^"]+", since: "main" and your decisions/);
     },
     SLOW
   );
@@ -825,9 +827,11 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
     expect((light.interpret as any).start).toHaveLength(8);
     // An answer that already is the full one is not sent to detail: "full" for what a fold left out.
     const full = foldForSize(guided, 300, { full: true });
-    expect(full.foldedForSize).not.toContain("scope.notRead (first files)");
     expect(full.foldedForSize).not.toContain("interpret.start (first lines)");
-    expect((full.scope as any).notRead.notCode.files).toHaveLength(40);
+    // Its file lists, which a list: call reads, go only when nothing else brings it under, and after everything else (#2809).
+    expect((full.foldedForSize as string[]).at(-1)).toBe("scope.notRead (first files)");
+    expect((full.scope as any).notRead.notCode.more).toContain('list: "rangeFiles"');
+    expect((foldForSize(guided, bytesOf(second), { full: true }).scope as any).notRead.notCode.files).toHaveLength(40);
   });
 
   it(
