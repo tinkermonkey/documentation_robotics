@@ -3,19 +3,22 @@ against:
   kind: changeset
   id: changeset-1798516380683-55z78txud
   name: verify-reads-renames-and-new-tests-as-built
-at: 2026-12-29T04:05:52.691Z
-commit: 5e53e289c224b1e722a7c1369ba9f8a6c8f39ae1
+at: 2026-12-29T04:41:23.815Z
+commit: 30bbf1ec9ab5c5059984d78df0efab1e8973694b
 judged:
   - 00794ed482
   - 010f8db57a
   - 014dff8802
+  - "01e5286671"
   - 028a2be8d7
   - 02ddd513af
   - 035d34e848
   - "04e9656356"
+  - 051c0d06d1
   - 05c265b0ff
   - 05fa002bea
   - 0603dd9161
+  - 07102bc312
   - 07c0c26479
   - 08affc5aa7
   - "0920352323"
@@ -24,42 +27,69 @@ judged:
   - 0a12f28639
   - 0a2fdfa30d
   - 0b0f7fd47a
+  - 0b7db9ec5c
+  - 0ba27a023c
   - 0c399a68f6
+  - 0c434baf1c
+  - 0cbb60a0d8
   - 0ce09f303c
   - 0ce4d3c868
   - 0cea2c5db0
+  - 0d06c5f52a
+  - 0dd6cc18dc
   - 0ea1895cd5
   - 0ec23c2628
+  - 0efac7400e
   - 0fb27ff742
+  - 110d42ff85
+  - 12d14c9cbc
+  - 12f936b2fc
   - 1340d9d239
   - 15a4a11cfd
   - 1626172ba9
+  - 164516999a
   - 165d28862d
   - 165f0a6a73
   - 182f6884e5
   - 186bc4b577
+  - 187e39ffa0
   - 195f2236c8
   - 1a29c86a0a
   - 1c1d215548
+  - 1e8a0d72cf
+  - 1f58f2558a
+  - 210399dca2
   - 21266a4c26
   - 2185ed849d
   - 21bcd60132
   - 220fbf1f9c
+  - 222108174a
   - 22b5d96bcf
   - 22eb5c397d
   - "2331746128"
   - 24214c31e8
   - 263d1bd25e
+  - 26be7ba048
+  - 26eea8a8b2
+  - 26f34aa9ae
   - 273a056019
   - 282edaa681
+  - "2854460635"
+  - 2a622d9fed
+  - 2ab5783b75
   - 2b134f31b4
   - 2ba249af7a
   - 2c9257cd01
+  - 2d66121b58
   - 2e18893c04
+  - 2f1d03c727
   - 2f6dde15cd
   - 2fc41685b8
   - 302f93f85e
+  - 30e3eb7b6d
+  - 32854b010f
   - 32be529a24
+  - 352892caf1
   - 3541c8de1f
   - 367f2cc51c
   - 36da7e8ceb
@@ -67,48 +97,65 @@ judged:
   - 37dc442fdb
   - 3830412bc8
   - 3910b94e3c
+  - 396b6bcf50
   - 3a3bb9e180
   - 3a4bb99d4c
+  - 3b0d268f98
+  - 3b2bc5c369
   - 3b462c1459
   - 3b5d783ef0
   - 3c000c403d
   - 3c8954694e
   - 3cd9a978df
   - 3d8ee8f119
+  - 3d933fea7d
   - 3dc6ebaba2
   - 3e51fb5249
+  - "3e99194562"
   - 3f4937fb83
   - 3faca135bb
   - 404b3a1e3f
   - 416e575f78
   - 434097d73a
   - 4340e588aa
+  - 44f37882fb
+  - 4513d8c3de
   - 4523a10aad
   - 45efea9695
+  - 480c2c463d
+  - 4834f29d0c
+  - 4bb848b49a
+  - 4cef15a9d7
   - 4e09d1bb82
   - 4e8a644555
-  - 4efa31345c
   - 4ff94ff1ce
+  - 5087a4b908
   - 512d17abaa
+  - 51a0f9886b
   - 52cbc2da28
   - 5374ea7565
   - 540d591f8a
   - 5412d76171
   - 54909bcd74
   - 54a40583e0
+  - 55012efeb6
   - "5588e75150"
   - 57a0db3450
   - 5875952bce
   - 59c08db24b
+  - 5a32da2fbf
   - 5a3bdc8c14
   - 5be362eb27
   - 5beb5367a9
+  - 5c7b865e21
+  - 5cd2f7e9ab
   - 5d4056ed84
   - 5dd1f2f43c
   - 5f30485496
   - 603a3aab8c
   - 6127d9cb2c
   - 619e7f6330
+  - 61d7e57e77
   - 61e40e4feb
   - "6839308769"
   - 6866e17a26
@@ -117,6 +164,7 @@ judged:
   - 6d0ca51831
   - 7125141a16
   - 71bedb6747
+  - 72b542d79a
   - 72f6c74d15
   - 736fa77d53
   - 74d1485d0a
@@ -125,7 +173,11 @@ judged:
   - 756febd2a3
   - 75bafc0774
   - 76939fa4da
+  - 7718e69ae6
   - 774790aaaa
+  - 7773ae93b7
+  - 7a98fa1f66
+  - 7ae36199d2
   - 7de90ebaa7
   - 7ed5f233f6
   - 7edcd9a66c
@@ -138,46 +190,62 @@ judged:
   - 87bdf974f8
   - 884fbfaec2
   - 89bdcccf11
+  - 8a380cfbb3
   - 8a6ea9bf4a
   - 8bf8b74e94
   - 8c6f2a9334
+  - 8d0b45bd1e
   - 8d47f05818
   - 8d4c0fe5a3
   - 8d7e6321cd
+  - 8da1716b3c
   - 8e48d041e4
   - 8ed87c07ef
   - 8f65b89da6
   - 8fd254cd90
+  - 926452893c
+  - 94330c5dbe
   - 94e16079b6
+  - 94f233f1c9
+  - 95f486754c
   - 95faa750dc
   - 9739fd7c59
+  - 97447fbeed
   - 9bb7d73d3f
   - 9bc59bd93c
   - 9daf4a0476
   - 9ddacd671b
   - 9e62e804fd
   - 9e94cc3a04
+  - 9f83367d45
   - a19ea32575
   - a2e003f33f
   - a4bf543349
   - a57853ccd1
   - a578ab1645
+  - a5bebd8291
   - aa0845bac6
+  - aac5a5678b
+  - abdee3a7c7
   - acdb2cec61
+  - acf91b1265
   - af51629d25
+  - b078a3ff6e
   - b49e9d8d89
   - b5f81c44a5
   - b62199c590
   - b6798ed1fe
   - b68eb4b487
-  - b7aee28b1b
   - b82aeb30d0
   - b87ddbd716
   - b995410169
   - b9ef732d71
   - bb1dac5abc
   - c19d5b6213
+  - c2211b4b80
   - c2f046bfdf
+  - c374803775
+  - c478119cec
   - c647f3015f
   - c6d6e9abd3
   - c6e410b8fe
@@ -187,10 +255,12 @@ judged:
   - c840af1796
   - c84b67685b
   - c8c639c2e0
+  - c9e5433cf4
   - cab9250f8f
   - cc086de259
   - cd1c5847ca
   - d0157e9118
+  - d1b079ff9d
   - d2d0ffc028
   - d2e5c5c768
   - d568408b7c
@@ -199,35 +269,49 @@ judged:
   - d6b4872709
   - d70b1dbe75
   - d730465596
+  - d7409d0dde
   - d752638a61
   - d7cdef79b0
+  - d7d9ec1be2
   - d97d6da6ef
+  - d9936fa704
   - da1a0d30a3
   - da3bba7529
   - dcf8d84017
   - ddc8069775
   - de7ac7db70
+  - df2fbd35d2
+  - e0d632b32e
+  - e1e5dcf677
+  - e253bf2e3b
   - e3effc0339
+  - e4c5c0baed
   - e5496e1189
   - e623cedade
   - e757900241
   - e9196a3a72
+  - e927879536
   - e992a13784
+  - ea25891410
   - ea3a8f8ecd
   - ea475eb903
+  - ea7a842159
+  - ed3411e980
   - eeadc83597
   - efb65c5771
+  - f15549b748
   - f263dc4fd9
+  - f3b829c297
   - f596161e0c
-  - f6f4e9212a
+  - f6a94e6db9
+  - f6c4413005
   - f764bc3b0e
   - f7d1ffe938
-  - f8fe030650
   - f901f21ac7
   - f9b14140f3
   - f9ff86722a
   - fe7ff3be74
   - fefd44b9dc
-built: 116
+built: 151
 missing: 1
-unverifiable: 104
+unverifiable: 153

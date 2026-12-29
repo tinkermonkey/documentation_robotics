@@ -2,6 +2,7 @@ id: changeset-1798516380683-55z78txud
 name: verify-reads-renames-and-new-tests-as-built
 description: "As-built record of the build of verify-reads-renames-and-new-tests (#2742, #2446, #2419), read since origin/main."
 created: 2026-12-29T03:53:00.772Z
+modified: 2026-12-29T04:41:29.082Z
 status: staged
 baseSnapshot: v2:sha256:b739b076d34d70d2f35afe81e27a12919cf31d7b7e74439d47dee356452c1dba
 origin:
@@ -10,4 +11,4 @@ purpose: verification
 verifies: changeset-1798512157074-600zhi7qs
 scope:
   since: origin/main
-  codeCommit: 3f0d23286287b8e2fa8a02fa67377613a1a0add9
+  codeCommit: 30bbf1ec9ab5c5059984d78df0efab1e8973694b
