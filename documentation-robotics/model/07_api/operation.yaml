@@ -667,7 +667,7 @@ api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-
   type: operation
   layer_id: api
   name: POST /api/projects/{project}/checkouts/{checkout}/changesets/{changesetId}/discard
-  description: Discard a checkout's changeset. Token required; 404 for a project or checkout the registry does not list.
+  description: "Discard a checkout's changeset. Token required; 404 for a project or checkout the registry does not list. 409 with the reason while the changeset is being landed, when it landed while the discard waited, or when another write holds it past the lock wait: nothing is removed (#2791)."
   attributes:
     operationId: discardCheckoutChangeset
     summary: Discard a checkout's changeset
@@ -681,8 +681,8 @@ api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-
         symbol: discardChangesetRoute
   metadata:
     created_at: 2026-11-21T17:14:54.806Z
-    updated_at: 2026-11-21T17:14:54.806Z
-    version: 1
+    updated_at: 2026-12-29T09:46:44.707Z
+    version: 2
 api.operation.post-mcp:
   id: 4c140e62-e7ef-48d2-b62a-5654fa5c7e58
   path: api.operation.post-mcp

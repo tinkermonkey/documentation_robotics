@@ -12,6 +12,7 @@ import { createTestWorkdir } from "../helpers/golden-copy.js";
 import { runDr } from "../helpers/cli-runner.js";
 import { Model } from "../../src/core/model.js";
 import { StagingAreaManager } from "../../src/core/staging-area.js";
+import { FileLock } from "../../src/utils/file-lock.js";
 import { startTestFarmServer, type TestFarmServer } from "../helpers/test-farm-server.js";
 import { extractionPurpose } from "../../src/core/changeset-purpose.js";
 import { createFakeWs, waitFor } from "../unit/server/helpers.js";
@@ -166,6 +167,24 @@ describe("changeset commit/discard API", () => {
   });
 
   // #1169: landing one changeset rewrote the manifest, so every other one read as drifted.
+  it("refuses to discard a changeset being landed (409), saying what to do, and leaves it active", async () => {
+    const id = await stageOneAdd();
+    const folder = join(dir, "documentation-robotics", "changesets", id);
+
+    await new FileLock(folder).withLock(
+      async () => {
+        const res = await post(`/changesets/${id}/discard`);
+        expect(res.status).toBe(409);
+        expect((await res.json()).error).toContain("Wait for the landing to finish");
+      },
+      { owner: { purpose: "landing" } }
+    );
+
+    expect(existsSync(folder)).toBe(true);
+    const model = await Model.load(dir, { lazyLoad: true });
+    expect(await new StagingAreaManager(dir, model).getActiveId()).toBe(id);
+  });
+
   it("commits a changeset staged before another one landed, when the other touched other elements", async () => {
     const id = await stageOneAdd();
     expect((await runDr(["changeset", "deactivate"], { cwd: dir })).exitCode).toBe(0);

@@ -694,7 +694,7 @@ export const changesetDiscardTool: McpToolDefinition<typeof discardInputSchema> 
   description:
     "Abandon a staged changeset: PERMANENTLY deletes it, its staged changes and its folder under " +
     "documentation-robotics/changesets/ (deactivating it if active); no record of it is kept. Not recoverable, so it " +
-    "requires confirm: true. A name two changesets share is refused with their ids: pass the id. A verification record kept after its plan landed (status recorded) is discarded the same way. The base model is not touched. To undo part of a plan use changeset_unstage; to pause " +
+    "requires confirm: true. Refused while the changeset is being landed. A name two changesets share is refused with their ids: pass the id. A verification record kept after its plan landed (status recorded) is discarded the same way. The base model is not touched. To undo part of a plan use changeset_unstage; to pause " +
     "it use changeset_deactivate.",
   inputSchema: discardInputSchema,
   writes: () => true,
