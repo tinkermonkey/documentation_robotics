@@ -17187,7 +17187,7 @@ application.applicationfunction.fold-for-size:
   type: applicationfunction
   layer_id: application
   name: foldForSize
-  description: Folds the heaviest sections of a codebase_extract answer to their counts and the exact call that lists them, one at a time in a fixed order, until the answer fits its budget (#2612). Totals stay whole; the answer names what it folded in foldedForSize. An answer that already fits comes back as it was.
+  description: Folds the heaviest sections of a codebase_extract answer to their counts and the exact call that lists them, one at a time in a fixed order, until the answer fits its budget (#2612). In a full answer the files read and not read are folded only after every other fold, and the reading guide is never folded (#2809). Totals stay whole; the answer names what it folded in foldedForSize. An answer that already fits comes back as it was.
   source_reference:
     provenance: extracted
     locations:
@@ -17195,8 +17195,8 @@ application.applicationfunction.fold-for-size:
         symbol: foldForSize
   metadata:
     created_at: 2026-12-26T16:11:33.594Z
-    updated_at: 2026-12-26T16:11:33.594Z
-    version: 1
+    updated_at: 2026-12-29T23:40:18.706Z
+    version: 2
 application.applicationfunction.fold-helper-cards:
   id: 39eb5592-f227-46d9-8ba6-930ff3f5c6a6
   path: application.applicationfunction.fold-helper-cards
@@ -19849,6 +19849,23 @@ application.applicationfunction.in-pile:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.in-preview-turn:
+  id: e8387e21-1318-47a1-a367-7a83cf58c265
+  path: application.applicationfunction.in-preview-turn
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: inPreviewTurn
+  description: "Queues one preview call of a checkout behind the one before it in this server process: every preview writes the one saved preview."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-turn.ts
+        symbol: inPreviewTurn
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
     version: 1
 application.applicationfunction.in-turn:
   id: 057e8963-64c9-48cf-8f3f-1f9388b7d436
@@ -23444,7 +23461,7 @@ application.applicationfunction.list-within-budget:
   type: applicationfunction
   layer_id: application
   name: listWithinBudget
-  description: "Holds a list read's page to the one 15 KB budget, whole answer included (#2589): as many items as fit, at most the limit and never fewer than one."
+  description: "Holds a list read's page to its budget, whole answer included (#2589): the one 15 KB budget, or, after a decide, what that answer leaves of it and at least half (#2677). As many items as fit, at most the limit and never fewer than one."
   source_reference:
     provenance: extracted
     locations:
@@ -23452,8 +23469,8 @@ application.applicationfunction.list-within-budget:
         symbol: listWithinBudget
   metadata:
     created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-24T13:10:47.473Z
-    version: 1
+    updated_at: 2026-12-29T23:40:18.711Z
+    version: 2
 application.applicationfunction.list-worktrees:
   id: 622009bf-ced2-4d33-9478-3c86a2886690
   path: application.applicationfunction.list-worktrees
@@ -27943,6 +27960,23 @@ application.applicationfunction.normalize-trace-path:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.not-element-items:
+  id: 943ae965-dcda-4720-a902-015ca2743828
+  path: application.applicationfunction.not-element-items
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notElementItems
+  description: 'The recorded not-an-element decisions as list: "notElements" lists them, all of them or those files names: a file, folder or glob of the decided code, or one symbol as file#symbol (#2473).'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notElementItems
+  metadata:
+    created_at: 2026-12-29T21:33:52.179Z
+    updated_at: 2026-12-29T21:33:52.179Z
+    version: 1
 application.applicationfunction.not-element-record:
   id: e21463f3-8a0b-4bae-809a-51f6d5fb328c
   path: application.applicationfunction.not-element-record
@@ -27959,6 +27993,23 @@ application.applicationfunction.not-element-record:
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+application.applicationfunction.not-elements-narrowed:
+  id: ec0d1246-bd14-45eb-9166-082df60fb6fe
+  path: application.applicationfunction.not-elements-narrowed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notElementsNarrowed
+  description: "What a notElements list narrowed by files says beside its items: the files asked, how many decisions are recorded in all and, when none match, what files takes (#2473)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: notElementsNarrowed
+  metadata:
+    created_at: 2026-12-29T22:25:13.630Z
+    updated_at: 2026-12-29T22:25:13.630Z
     version: 1
 application.applicationfunction.not-elements-result:
   id: 48a224e5-dc8c-4654-8fc1-7810cb36ddd0
@@ -37312,7 +37363,7 @@ application.applicationfunction.run-call-args:
   type: applicationfunction
   layer_id: application
   name: runCallArgs
-  description: "The arguments of the run call that reads the code as it is now (#2538): the run's changeset, since and layers, written as a call takes them."
+  description: "The arguments of a run or preview call (#2538), written as a call takes them: the changeset, since, layers, files and forAdded it names."
   source_reference:
     provenance: extracted
     locations:
@@ -37320,8 +37371,8 @@ application.applicationfunction.run-call-args:
         symbol: runCallArgs
   metadata:
     created_at: 2026-12-26T23:24:00.220Z
-    updated_at: 2026-12-29T00:10:54.451Z
-    version: 2
+    updated_at: 2026-12-29T23:40:18.773Z
+    version: 3
 application.applicationfunction.run-changeset-analysis:
   id: b8783f16-1088-41b9-9d05-c84af44bc2da
   path: application.applicationfunction.run-changeset-analysis
@@ -39472,7 +39523,7 @@ application.applicationfunction.short-next:
   type: applicationfunction
   layer_id: application
   name: shortNext
-  description: "next[] of a codebase_extract answer: the one next call and a pointer to the rest; detail full lists every step (#1671)."
+  description: "next[] of a codebase_extract answer: the one next call and a pointer to the rest; detail full lists every step (#1671). A lead step, the call that reads the cards a grouped answer only counts, goes before them in either (#2757)."
   source_reference:
     provenance: extracted
     locations:
@@ -39480,8 +39531,8 @@ application.applicationfunction.short-next:
         symbol: shortNext
   metadata:
     created_at: 2026-12-04T22:14:30.021Z
-    updated_at: 2026-12-04T22:14:30.021Z
-    version: 1
+    updated_at: 2026-12-29T23:40:18.711Z
+    version: 2
 application.applicationfunction.short-qualified-name:
   id: ca78886d-9ce9-4bad-b8fb-42ee8f38c526
   path: application.applicationfunction.short-qualified-name
@@ -43501,7 +43552,7 @@ application.applicationfunction.suggested-link-item:
   type: applicationfunction
   layer_id: application
   name: suggestedLinkItem
-  description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence); a link acceptLinks did not stage because it would be a second parent (or a second link out of its source) carries a conflict naming the link that holds the slot (#2047).
+  description: A suggested link as a codebase_extract result lists it, with who suggests it and the evidence (edge, call sites, resolution confidence); the sites name their symbols without the project prefix, beside their files (#2677). A link acceptLinks did not stage because it would be a second parent (or a second link out of its source) carries a conflict naming the link that holds the slot (#2047).
   source_reference:
     provenance: extracted
     locations:
@@ -43509,8 +43560,8 @@ application.applicationfunction.suggested-link-item:
         symbol: suggestedLinkItem
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
-    updated_at: 2026-11-28T14:48:43.018Z
-    version: 1
+    updated_at: 2026-12-29T23:40:18.706Z
+    version: 2
 application.applicationfunction.suggested-link-matches:
   id: f10f3906-e1ea-4e7a-aa1e-0be39d227a4e
   path: application.applicationfunction.suggested-link-matches
@@ -47730,7 +47781,7 @@ application.applicationfunction.with-list-after-decision:
   type: applicationfunction
   layer_id: application
   name: withListAfterDecision
-  description: "Wraps the codebase_extract run handler for a decide, acceptLinks or acceptDeletes call that also names list (#2564): the call is run without the list, then the list is read from the record that run left and answered under listRead, narrowed until the whole answer fits the compact budget. The decisions' own answer is unchanged; a call without both, or whose run is an error, goes to the handler as it is."
+  description: "Wraps the codebase_extract run handler for a decide, acceptLinks or acceptDeletes call that also names list (#2564): the call is run without the list, then the list is read from the record that run left and answered under listRead. The list's page takes what the decisions' answer leaves of the compact budget and at least half of it, so beside a large decisions' answer the whole can go over the budget; the next-page call keeps the limit asked for (#2677). The decisions' own answer is unchanged; a call without both, or whose run is an error, goes to the handler as it is."
   source_reference:
     provenance: extracted
     locations:
@@ -47738,8 +47789,8 @@ application.applicationfunction.with-list-after-decision:
         symbol: withListAfterDecision
   metadata:
     created_at: 2026-12-24T02:57:39.855Z
-    updated_at: 2026-12-24T02:57:39.855Z
-    version: 1
+    updated_at: 2026-12-29T23:40:18.706Z
+    version: 2
 application.applicationfunction.with-locations:
   id: e7f4d29a-d4e1-4bdd-b050-b1d065b31d62
   path: application.applicationfunction.with-locations
@@ -47807,6 +47858,40 @@ application.applicationfunction.with-named-changeset:
   metadata:
     created_at: 2026-12-28T23:12:41.797Z
     updated_at: 2026-12-28T23:12:41.797Z
+    version: 1
+application.applicationfunction.with-preview-before-read:
+  id: aea4420d-e781-428d-8202-03d08236a724
+  path: application.applicationfunction.with-preview-before-read
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withPreviewBeforeRead
+  description: "Wraps the codebase_extract run handler for a preview call that reads (view, page or list): when it names since, changeset, layers, files or forAdded it previews with those arguments first and then reads that preview; a read naming none of them reads the last preview (#2826). Nothing decides whether a saved preview matches the arguments. The recorded-decision lists and calls that decide, accept or reject go to the handler as they are. Nothing is staged."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: withPreviewBeforeRead
+  metadata:
+    created_at: 2026-12-29T21:33:52.179Z
+    updated_at: 2026-12-29T21:33:52.179Z
+    version: 1
+application.applicationfunction.with-preview-turns:
+  id: 83e33053-cb30-42ed-b20b-be493ec86943
+  path: application.applicationfunction.with-preview-turns
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withPreviewTurns
+  description: "Wraps the codebase_extract handler so preview calls of one checkout take turns in the server: a preview read is answered from the preview it made (#2826). A call cancelled while it waited is not run, and a status call waits for no turn."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: withPreviewTurns
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
     version: 1
 application.applicationfunction.with-project-write-lock:
   id: 8ff0abbd-d79d-47b6-a5a1-bb026475b699

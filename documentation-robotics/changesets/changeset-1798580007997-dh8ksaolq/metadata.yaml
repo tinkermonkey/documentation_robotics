@@ -1,0 +1,21 @@
+id: changeset-1798580007997-dh8ksaolq
+name: extraction-answers-show-next-call
+description: |-
+  A `codebase_extract` run, preview or list answer shows the cards or names the one call that reads them.
+
+  **In scope:**
+  - #2757: a run that answers in groups puts the exact `view` call first in `next`.
+  - #2833: a preview's `next` names the `preview: true` + `view` call that reads the cards it would leave.
+  - #2826: a preview read follows the `since`, `layers` and `files` it is given (previews again when the record differs) and is never refused because of a run's record.
+  - #2809: a full answer folds its file lists as a last resort before it empties lists or cuts cards; coverage wording says adds or updates.
+  - #2677: suggested links name symbols without the project prefix; the list after a decide keeps room and the limit asked for.
+  - #2473: `list: "notElements"` is narrowed by the existing `files` argument.
+
+  **Done when:** each of the six reproductions answers as above, with tests.
+created: 2026-12-29T21:33:28.067Z
+modified: 2026-12-29T23:40:27.980Z
+status: committed
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: plan
+purpose: plan

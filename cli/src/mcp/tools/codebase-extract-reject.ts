@@ -678,6 +678,34 @@ export function relationshipsInFiles(graph: ChangesetGraph, files: string, predi
   return out;
 }
 
+/**
+ * The recorded not-an-element decisions as `list: "notElements"` lists them: all of them, or those `files` names (#2473): a file, folder or
+ * glob of the decided code, or one symbol as file#symbol.
+ */
+export function notElementItems(decisions: Pick<Decisions, "notElements">, files?: readonly string[]) {
+  const items = Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }));
+  if (!files) return items;
+  // A file#symbol entry names its record by the record's own key (a route's is normalized).
+  const keys = files.map((entry) => {
+    const hash = entry.indexOf("#");
+    return hash < 0 ? entry : decisionKey(entry.slice(0, hash), entry.slice(hash + 1));
+  });
+  const inFiles = files.map((entry) => filesMatcher(entry));
+  return items.filter((item) => keys.includes(item.key) || (!!item.file && inFiles.some((matches) => matches(item.file!))));
+}
+
+/** What a `notElements` list narrowed by `files` says it left out. */
+export function notElementsNarrowed(decisions: Pick<Decisions, "notElements">, files: readonly string[], matched: number) {
+  const recordedInAll = Object.keys(decisions.notElements).length;
+  return {
+    files,
+    recordedInAll,
+    ...(matched || !recordedInAll
+      ? {}
+      : { matchedNothing: `No recorded decision is of these files: ${recordedInAll} are recorded in all (list: "notElements" without files lists them). files takes a file, folder, glob or file#symbol.` }),
+  };
+}
+
 /** The recorded not-a-relationship decisions as `list: "notRelationships"` lists them. */
 export function notRelationshipItems(decisions: Pick<Decisions, "notRelationships">) {
   return Object.entries(decisions.notRelationships).map(([key, d]) => ({ key, source: d.source, predicate: d.predicate, target: d.target, how: d.how, reason: d.reason, changeset: d.changeset, at: d.at }));

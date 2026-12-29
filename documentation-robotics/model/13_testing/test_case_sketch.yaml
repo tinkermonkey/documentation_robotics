@@ -6933,6 +6933,312 @@ testing.testcasesketch.a-pr-touching-no-model-relevant-path-is-not-applicable:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24:
+  id: 9263658a-a629-4652-bd63-b51399506a29
+  path: testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview names the call that reads the cards it would leave (#2833) > puts the preview read before the run, and the read stages nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview names the call that reads the cards it would leave (#2833) > puts the preview read before the run, and the read stages nothing
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc:
+  id: 4fd1179a-6b0c-44e3-8b96-37ee9cc95255
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > after a run waiting under another since, reads a preview of this one instead of refusing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > after a run waiting under another since, reads a preview of this one instead of refusing
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c:
+  id: 31a83d89-4225-402a-afe6-cad2374d75f2
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > has nothing to read for a call that names no run and finds no preview
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > has nothing to read for a call that names no run and finds no preview
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675:
+  id: 9b2815d4-827b-4b7b-821f-e4a1dca3a59c
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > previews again after a commit, and a read naming nothing says to preview, not to run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > previews again after a commit, and a read naming nothing says to preview, not to run
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da:
+  id: 06d37932-91ba-46b6-b5f2-d3ad2bdebca5
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > previews again when the saved preview was of another since, and reads the saved one when none is named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > previews again when the saved preview was of another since, and reads the saved one when none is named
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview:
+  id: e87afcaa-41f2-4686-8936-b92609c767c6
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > previews first when there is no saved preview
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > previews first when there is no saved preview
+  metadata:
+    created_at: 2026-12-29T22:31:40.878Z
+    updated_at: 2026-12-29T22:31:40.878Z
+    version: 1
+testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c:
+  id: 8c03be55-f5e4-48a1-bb5b-cf457226cab7
+  path: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read follows the since it is given (#2826) > reads a preview narrowed by files, in any order, and previews again for the whole range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read follows the since it is given (#2826) > reads a preview narrowed by files, in any order, and previews again for the whole range
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940:
+  id: 4569e3bf-f623-472e-9b62-f075cf5b1898
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > after the base model changed, sends a preview read to a preview of its range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > after the base model changed, sends a preview read to a preview of its range
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1:
+  id: 4cfecec0-bf6f-45e7-a922-dc348f1aed2a
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > after the previewed changeset landed, says what the preview had, not a call that is refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > after the previewed changeset landed, says what the preview had, not a call that is refused
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273:
+  id: 0822305a-4481-4689-aea1-4a0f0a3d2adb
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > answers preview reads sent at once each with its own range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > answers preview reads sent at once each with its own range
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace:
+  id: d13e791d-a124-4118-b872-4fa135d0f7e3
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > on a stale index, asks for codebase_index and the same call, never a run
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > on a stale index, asks for codebase_index and the same call, never a run
+  metadata:
+    created_at: 2026-12-29T23:28:39.897Z
+    updated_at: 2026-12-29T23:28:39.897Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a:
+  id: 81079dc8-3015-488e-970f-59dd1d81f305
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > on an index stale in some files, asks for codebase_index before the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > on an index stale in some files, asks for codebase_index before the call
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52:
+  id: 65811dbd-1db0-4e1b-85e7-e5e1c8eea16e
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > previews again for a read naming since, never answering it from the saved preview
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > previews again for a read naming since, never answering it from the saved preview
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f:
+  id: 1f26b4df-038f-4df7-865c-f84fd6e92872
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > previews the whole codebase for layers named with no since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > previews the whole codebase for layers named with no since
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f:
+  id: de13bfef-27fd-4aae-87da-a87041484285
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > previews the whole range again when the saved preview took a changeset's file limit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > previews the whole range again when the saved preview took a changeset's file limit
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b:
+  id: c1196369-4d7f-4506-9b81-b6aba000c493
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > reads a later page from the saved preview, by the hint of the first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > reads a later page from the saved preview, by the hint of the first
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
+testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0:
+  id: 1ea2ad79-a67c-480d-b7d6-5472f3adea9d
+  path: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a preview read is of the range and narrowing the call names (#2826) > reads a preview's decisions by its next step, and previews without them for a read naming since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a preview read is of the range and narrowing the call names (#2826) > reads a preview's decisions by its next step, and previews without them for a read naming since
+  metadata:
+    created_at: 2026-12-29T23:28:39.898Z
+    updated_at: 2026-12-29T23:28:39.898Z
+    version: 1
 testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid:
   id: ef6a763d-14d7-41f5-890a-7281d0e64c1c
   path: testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid
@@ -7960,6 +8266,42 @@ testing.testcasesketch.a-routes-card-says-what-the-graph-shows-and-suggests-only
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13:
+  id: 4c315de9-e27f-4cd6-a358-ecebc3c8197c
+  path: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a run answered in groups names the call that reads its cards (#2757) > after a pass narrowed by files, names a view of those files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a run answered in groups names the call that reads its cards (#2757) > after a pass narrowed by files, names a view of those files
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51:
+  id: f58dcbdc-d3fd-482d-98bb-68f0bcab9866
+  path: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a run answered in groups names the call that reads its cards (#2757) > puts the view call first in next, and that call lists the cards
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a run answered in groups names the call that reads its cards (#2757) > puts the view call first in next, and that call lists the cards
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
     version: 1
 testing.testcasesketch.a-runs-predictions-on-a-corpus-are-none-for-a-corpus-a-spend-cap-stopped-the-run-before-and-its-8b3822ee:
   id: 699300f4-150b-487a-bfe0-51d60f46ea29
@@ -43485,6 +43827,24 @@ testing.testcasesketch.describe-shape-says-what-an-argument-takes-in-a-few-words
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b:
+  id: 4b9a9a41-e4ab-465e-aab7-69f80183739b
+  path: testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'detail: "full" keeps the cards and shortens file lists last (#2809) > lists every card when the range''s files are what is over the budget'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: 'detail: "full" keeps the cards and shortens file lists last (#2809) > lists every card when the range''s files are what is over the budget'
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
 testing.testcasesketch.diff-bundles-compares-attributes-treating-a-missing-required-flag-as-false:
   id: 9ff9df40-fce5-4b7e-9d73-fdfd9817277e
   path: testing.testcasesketch.diff-bundles-compares-attributes-treating-a-missing-required-flag-as-false
@@ -63156,6 +63516,60 @@ testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-t
   metadata:
     created_at: 2026-12-23T18:10:41.631Z
     updated_at: 2026-12-23T18:10:41.631Z
+    version: 1
+testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb:
+  id: 591a1d7b-8aef-4e3a-a95c-d205e5ef1b29
+  path: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'list: "notElements" is narrowed by files (#2473) > filters the list beside a reject, and does not narrow a run'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: 'list: "notElements" is narrowed by files (#2473) > filters the list beside a reject, and does not narrow a run'
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752:
+  id: 58e85209-a0c3-45fe-bd16-85c41ce29026
+  path: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'list: "notElements" is narrowed by files (#2473) > takes a file, a folder or a glob, and says how many are recorded in all'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: 'list: "notElements" is narrowed by files (#2473) > takes a file, a folder or a glob, and says how many are recorded in all'
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278:
+  id: c2fab4e2-97c7-4d76-a850-881b7690054d
+  path: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: 'list: "notElements" is narrowed by files (#2473) > takes one symbol as file#symbol, keeps the filter on the next page, and says when nothing matches'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: 'list: "notElements" is narrowed by files (#2473) > takes one symbol as file#symbol, keeps the filter on the next page, and says when nothing matches'
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
     version: 1
 testing.testcasesketch.lists-pager-has-no-next-offset-when-every-list-fits-the-page:
   id: fdf73986-8c7a-4c10-a689-88827ad18c70
@@ -90653,6 +91067,60 @@ testing.testcasesketch.suggest-next-step-with-an-as-built-changeset-active-final
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188:
+  id: 3c13f666-7126-491c-834e-39b1e08792d4
+  path: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggested links leave a page for links (#2677) > after a decide, fills the list's page and names the next one with the limit asked for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: suggested links leave a page for links (#2677) > after a decide, fills the list's page and names the next one with the limit asked for
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735:
+  id: 0ba65d39-d14d-44b8-a6b0-c61b4e5df23c
+  path: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggested links leave a page for links (#2677) > keeps the list to what a ${detail} decide answer leaves of the budget, or half of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: suggested links leave a page for links (#2677) > keeps the list to what a ${detail} decide answer leaves of the budget, or half of it
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
+    version: 1
+testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389:
+  id: 96910163-e65e-456c-82fe-159b3c328d60
+  path: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: suggested links leave a page for links (#2677) > names call sites without the project prefix, beside their files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: suggested links leave a page for links (#2677) > names call sites without the project prefix, beside their files
+  metadata:
+    created_at: 2026-12-29T22:31:40.879Z
+    updated_at: 2026-12-29T22:31:40.879Z
     version: 1
 testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d:
   id: 99376467-8822-419c-952d-64a49aad613b
