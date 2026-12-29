@@ -236,7 +236,7 @@ export interface MergedAfterLanding {
 function landingCommits(rootPath: string, mergeBase: string): Map<string, string> {
   const commits = new Map<string, string>();
   const log = git(rootPath, [
-    "log", "--format=%x00%H", "-G", "^status: committed", "--name-only", "--relative", `${mergeBase}..HEAD`,
+    "log", "--no-textconv", "--format=%x00%H", "-G", "^status: committed", "--name-only", "--relative", `${mergeBase}..HEAD`,
     "--", "documentation-robotics/changesets/*/metadata.yaml",
   ]);
   // Newest first: the first commit seen for a changeset is the one that last landed it

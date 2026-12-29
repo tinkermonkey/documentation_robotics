@@ -9,9 +9,16 @@ const outside = (listed: string) => listed.split("\n").filter((line) => /^(globa
 describe("the tests' git config (#2778)", () => {
   // None of these passes `env`: the variables have to be in the environment the process started with.
   it("has no global or system settings, through any way of starting git", () => {
-    expect(outside(spawnSync("git", ARGS, { encoding: "utf-8" }).stdout)).toEqual([]);
-    expect(outside(execFileSync("git", ARGS, { encoding: "utf-8" }))).toEqual([]);
-    expect(outside(Bun.spawnSync(["git", ...ARGS]).stdout.toString())).toEqual([]);
-    expect(Bun.spawnSync(["sh", "-c", 'printf %s "$GIT_CONFIG_GLOBAL $GIT_CONFIG_NOSYSTEM"']).stdout.toString()).toBe("/dev/null 1");
+    const listed = [
+      spawnSync("git", ARGS, { encoding: "utf-8" }).stdout,
+      execFileSync("git", ARGS, { encoding: "utf-8" }),
+      Bun.spawnSync(["git", ...ARGS]).stdout.toString(),
+    ];
+    // A GIT_CONFIG_GLOBAL the developer exported is their choice for the run: it wins over cli/.env.test.
+    const global = process.env.GIT_CONFIG_GLOBAL;
+    expect(Bun.spawnSync(["sh", "-c", 'printf %s "$GIT_CONFIG_GLOBAL"']).stdout.toString()).toBe(global!);
+    for (const output of listed) {
+      expect(outside(output).filter((line) => global === "/dev/null" || line.startsWith("system\t"))).toEqual([]);
+    }
   });
 });

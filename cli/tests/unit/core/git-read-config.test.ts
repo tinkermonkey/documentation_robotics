@@ -36,6 +36,9 @@ const DISPLAY_SETTINGS: Array<[string, string]> = [
   ["diff.algorithm", "histogram"],
   ["status.showUntrackedFiles", "no"],
   ["status.renames", "false"],
+  ["status.branch", "true"],
+  // A textconv driver shows its own reading of a file in place of the file (the attributes name it, below).
+  ["diff.first-line.textconv", "sed -n 1p"],
   ["color.ui", "always"],
 ];
 
@@ -136,12 +139,14 @@ describe("a developer's git settings and what DR reads (#2777)", () => {
     expect(clean.headAt).toBe(git("rev-parse", "HEAD"));
 
     for (const [name, value] of DISPLAY_SETTINGS) git("config", name, value);
+    write(".git/info/attributes", "* diff=first-line\n");
     try {
       // the settings are on for a plain call
       expect(spawnSync("git", ["log", "-1", "--format=%H"], { cwd: root, encoding: "utf-8" }).stdout).toContain("signature");
       expect(await read()).toEqual(clean);
     } finally {
       for (const [name] of DISPLAY_SETTINGS) git("config", "--unset", name);
+      rmSync(path.join(root, ".git/info/attributes"));
     }
   });
 });
@@ -172,12 +177,25 @@ describe("every git call that reads pins the settings (#2777)", () => {
     expect(unpinned('execSync("git rev-parse HEAD", {})')).toEqual([]);
   });
 
-  it("leaves none in the CLI's source or the CI model check", () => {
+  const sources = () => {
     const src = path.join(REPO, "cli/src");
     const files = readdirSync(src, { recursive: true, encoding: "utf-8" })
       .filter((f) => f.endsWith(".ts"))
       .map((f) => path.join(src, f));
-    const found = [...files, path.join(REPO, "scripts/dr-model-check.mjs")].flatMap((file) => unpinned(readFileSync(file, "utf-8")).map((call) => `${path.relative(REPO, file)}: ${call}`));
+    return [...files, path.join(REPO, "scripts/dr-model-check.mjs")].map((file) => ({ name: path.relative(REPO, file), text: readFileSync(file, "utf-8") }));
+  };
+
+  it("leaves none in the CLI's source or the CI model check", () => {
+    expect(sources().flatMap(({ name, text }) => unpinned(text).map((call) => `${name}: ${call}`))).toEqual([]);
+  });
+
+  it("leaves no patch read that a textconv driver could rewrite", () => {
+    const found = sources().flatMap(({ name, text }) =>
+      text
+        .split("\n")
+        .filter((line) => /"(log|diff)"/.test(line) && /"-(p|U\d+|G|S)"/.test(line) && !line.includes('"--no-textconv"'))
+        .map((line) => `${name}: ${line.trim()}`)
+    );
     expect(found).toEqual([]);
   });
 });

@@ -6,7 +6,8 @@
  * Only settings that change how git prints an answer belong here. One that changes what git counts as changed or
  * ignored (`core.autocrlf`, `core.fileMode`, `core.excludesFile`) is the developer's, and pinning it would read
  * another working tree than theirs. Flags no setting can stand in for (`--no-color`, `--no-ext-diff`,
- * `--no-textconv`) go on the call that needs them.
+ * `--no-textconv`) go on the call that needs them: a `log` or `diff` that reads or searches patches (`-p`, `-U`,
+ * `-G`, `-S`) always takes `--no-textconv`, since a textconv driver's name is the developer's to choose.
  *
  * `cli/src/core/drift-rule.ts` imports nothing: the readers that run its calls pass these. The CI model check
  * imports this file as it is, so it imports nothing either.
@@ -26,10 +27,12 @@ export const GIT_READ_CONFIG: readonly string[] = [
   "diff.dstPrefix=b/",
   "diff.relative=false",
   "diff.renames=true",
+  "diff.renameLimit=1000",
   "diff.algorithm=myers",
   "diff.indentHeuristic=true",
   "diff.interHunkContext=0",
-  // `status` leaving untracked files out, or listing a rename as a delete and an add.
+  // `status` leaving untracked files out, listing a rename as a delete and an add, or naming the branch first.
   "status.showUntrackedFiles=normal",
   "status.renames=true",
+  "status.branch=false",
 ].flatMap((setting) => ["-c", setting]);
