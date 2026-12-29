@@ -449,7 +449,7 @@ function orderUpdates(
   const [wa, wb] = [!!a.replaced || !a.beforeRecord, !!b.replaced || !b.beforeRecord];
   if (wa !== wb) raw.whole = wa ? "a" : "b";
   if (!isRecorded(a) || !isRecorded(b)) return;
-  // One that replaces is never refused: it lands whole on whatever is there.
+  // A replacement's add lands whole on whatever is there, so that side is read as never refused.
   const [whenA, whenB] = [a.replaced ? [] : refusedAfter(b, a, now), b.replaced ? [] : refusedAfter(a, b, now)];
   raw.combinedWhenLater = { a: combine(name, a, b, whenA), b: combine(name, a, b, whenB) };
   if (wa || wb || (whenA.length === 0 && whenB.length === 0)) return;

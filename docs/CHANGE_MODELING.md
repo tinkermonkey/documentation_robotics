@@ -341,8 +341,8 @@ supposed to confirm it, and git already shows everything that changed.
   and a delete last. It reads the base too (#2338): an element the base already holds is no reason to
   land its adder first, since that add is skipped. Where either order lands and neither changeset depends
   on the other, it prefers, strongest first: the changeset that lands an element whole (deletes and adds
-  it again); the only one with a source reference for an element both add differently, or both change one
-  field of when either order is refused; then the order in which two updates merge.
+  it again); the only one with a source reference, where both add an element differently or where two
+  updates of one are refused in both orders; then the order in which two updates merge.
 - The result names the paths to commit (#1367): `filesToCommit` lists the model files the landing
   wrote, `manifest.yaml`, and each changeset's own folder under `documentation-robotics/changesets/`,
   which git doesn't track yet. `landedOn` names the branch.
