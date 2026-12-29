@@ -7,13 +7,18 @@
  * ├── changes.yaml        # Delta-only change records, one entry per line (merged by git's union rule)
  * ├── unstaged.yaml       # Optional: tombstones of unstaged changes (also union-merged)
  * └── review.yaml         # Optional: the reviewer's per-change verdicts (see changeset-review.ts)
+ *
+ * A folder appears and goes in one step (#2791): a new one is written as a hidden
+ * `.new-…` folder beside the others and renamed into place, and a deleted one is renamed to
+ * `.removed-…` first. So a changeset's folder without its two required files is damaged, not one
+ * another call is writing.
  */
 
 import { createHash } from "crypto";
-import { readFile, readdir, rm, stat } from "fs/promises";
+import { readFile, readdir, rename, rm, stat } from "fs/promises";
 import { atomicWrite, fileExists, ensureDir } from "../utils/file-io.js";
 import { FileLock } from "../utils/file-lock.js";
-import { ChangesetClosedToWritesError, changesetNotStagedError, refuseWhileLanding } from "./changeset-write-refusal.js";
+import { ChangesetClosedToWritesError, changesetNotStagedError, refuseDeleteWhileLanding, refuseWhileLanding } from "./changeset-write-refusal.js";
 import { recordChangesetWrite } from "./changeset-write-activity.js";
 import path from "path";
 import yaml from "yaml";
@@ -40,6 +45,28 @@ import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
 import { ensureMergeRulesForWrite } from "./git-attributes.js";
 import { dropLandedChanges, hasRecordFile, landedChangeHash, landedRevision, readLandedRecords, writeLandedRecord, changeContent } from "./landed-part-records.js";
+
+/**
+ * Whether a directory under changesets/ is a changeset's folder: not a FileLock's `<id>.lock`, nor
+ * a hidden one a changeset is being written in or removed from. A changeset id has no dot, so no
+ * changeset is left out (#2791).
+ */
+export function isChangesetFolder(name: string): boolean {
+  return !name.startsWith(".") && !name.endsWith(".lock");
+}
+
+/** Tells apart the hidden folders one process makes for one changeset. */
+let hiddenSequence = 0;
+
+/** A file's text, or undefined when it is not there (a revert removes side files while others read). */
+async function readIfThere(file: string): Promise<string | undefined> {
+  try {
+    return await readFile(file, "utf-8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
 
 /**
  * How many unstaged changes a changeset keeps as tombstones. Older ones are dropped (and
@@ -382,9 +409,6 @@ export class StagedChangesetStorage {
     const sanitizedId = this.sanitizeId(id);
     const changesetPath = path.join(this.changesetsDir, sanitizedId);
 
-    // Create directory structure
-    await ensureDir(changesetPath);
-
     // Create metadata
     const metadata: Omit<StagedChangesetData, "changes"> = {
       id: sanitizedId,
@@ -398,12 +422,12 @@ export class StagedChangesetStorage {
       ...purposeFields(purpose),
     };
 
-    // Write metadata.yaml
-    await atomicWrite(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata));
-
-    // Write empty changes.yaml: an empty file, not `[]`, so entries that two branches append
-    // (merged by git's union rule, see git-attributes.ts) join into one list
-    await atomicWrite(path.join(changesetPath, "changes.yaml"), "");
+    await this.writeFolder(changesetPath, async (dir) => {
+      await atomicWrite(path.join(dir, "metadata.yaml"), stringifyStaged(metadata));
+      // An empty file, not `[]`, so entries that two branches append (merged by git's union
+      // rule, see git-attributes.ts) join into one list
+      await atomicWrite(path.join(dir, "changes.yaml"), "");
+    });
     // The first write in a clone also registers the model merge driver there (#2287)
     await ensureMergeRulesForWrite(this.rootPath);
 
@@ -423,7 +447,41 @@ export class StagedChangesetStorage {
   }
 
   /**
-   * Load a staged changeset from YAML files
+   * Writes a changeset's files so a reader finds a new changeset whole or not at all (#2791): a
+   * folder that is not there yet is written under a hidden name and renamed into place. One that
+   * is there is written where it is: each file is replaced atomically, and none goes missing.
+   */
+  private async writeFolder(changesetPath: string, write: (dir: string) => Promise<void>): Promise<void> {
+    if (await fileExists(changesetPath)) return write(changesetPath);
+    const pending = this.hiddenPath("new", changesetPath);
+    try {
+      await ensureDir(pending);
+      await write(pending);
+      try {
+        await rename(pending, changesetPath);
+      } catch (error) {
+        // Another call published this id first: write over it, the last one winning. A rename the
+        // platform refused for another reason is said, and the folder is written where it goes.
+        if (!(await fileExists(changesetPath))) {
+          console.warn(
+            ansis.yellow(`⚠ Could not rename ${pending} into place (${getErrorMessage(error)}); writing ${changesetPath} directly`)
+          );
+        }
+        await write(changesetPath);
+      }
+    } finally {
+      await rm(pending, { recursive: true, force: true });
+    }
+  }
+
+  /** A hidden folder beside the changesets, on the same filesystem, so a rename moves one in one step. */
+  private hiddenPath(kind: "new" | "removed", changesetPath: string): string {
+    return path.join(this.changesetsDir, `.${kind}-${path.basename(changesetPath)}-${process.pid}-${++hiddenSequence}`);
+  }
+
+  /**
+   * Load a staged changeset from YAML files. Null when there is none, including one removed while
+   * it was being read.
    */
   async load(id: string): Promise<Changeset | null> {
     const sanitizedId = this.sanitizeId(id);
@@ -441,6 +499,8 @@ export class StagedChangesetStorage {
     const changesExists = await fileExists(changesPath);
 
     if (!metadataExists || !changesExists) {
+      // Removed between the two looks: not there, which is not damaged
+      if (!(await fileExists(changesetPath))) return null;
       // Changeset directory exists but required files are missing - this is corruption
       throw new Error(
         `Changeset '${id}' is corrupted (missing ${!metadataExists ? "metadata.yaml" : "changes.yaml"}). ` +
@@ -465,10 +525,9 @@ export class StagedChangesetStorage {
       // Tombstones: their own file; an older changeset kept them in metadata.yaml. Two branches that
       // unstage the same change each write its tombstone: one is kept.
       const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
+      const unstagedContent = await readIfThere(unstagedPath);
       const unstaged = readTombstones(
-        (await fileExists(unstagedPath))
-          ? parseChangesetFile(unstagedPath, await readFile(unstagedPath, "utf-8"))
-          : metadata.unstaged,
+        unstagedContent !== undefined ? parseChangesetFile(unstagedPath, unstagedContent) : metadata.unstaged,
         id
       );
       if (unstaged) unstaged.splice(0, unstaged.length, ...dedupeTombstones(unstaged));
@@ -533,8 +592,11 @@ export class StagedChangesetStorage {
       }
       data.review = await this.readReviewFile(changesetPath);
 
+      // Removed while it was read: what was read may lack its tombstones or landed records
+      if (!(await fileExists(changesetPath))) return null;
       return Changeset.fromJSON(data);
     } catch (error) {
+      if (!(await fileExists(changesetPath))) return null;
       // YAML parsing or file read error - provide detailed guidance
       // The error names the file that failed (see parseChangesetFile): not always metadata.yaml
       throw new Error(
@@ -561,7 +623,6 @@ export class StagedChangesetStorage {
 
     const sanitizedId = this.sanitizeId(changeset.id);
     const changesetPath = path.join(this.changesetsDir, sanitizedId);
-    await ensureDir(changesetPath);
     if (changeset.changes.length > 0) await releaseEmptyPlanIgnore(changesetPath);
 
     // A change staged in memory without a number gets the next unused one (never one an unstaged
@@ -609,19 +670,21 @@ export class StagedChangesetStorage {
         : {}),
     };
 
-    await atomicWrite(path.join(changesetPath, "metadata.yaml"), stringifyStaged(metadata));
+    await this.writeFolder(changesetPath, async (dir) => {
+      await atomicWrite(path.join(dir, "metadata.yaml"), stringifyStaged(metadata));
 
-    // The tombstones carry staged values too; their own file, which git merges by union. Once a
-    // changeset has had the file it keeps it, empty when nothing is unstaged.
-    const unstagedPath = path.join(changesetPath, UNSTAGED_FILE);
-    if (changeset.unstaged.length > 0) {
-      await atomicWrite(unstagedPath, stringifyEntries(changeset.unstaged));
-    } else if (await fileExists(unstagedPath)) {
-      await atomicWrite(unstagedPath, "");
-    }
+      // The tombstones carry staged values too; their own file, which git merges by union. Once a
+      // changeset has had the file it keeps it, empty when nothing is unstaged.
+      const unstagedPath = path.join(dir, UNSTAGED_FILE);
+      if (changeset.unstaged.length > 0) {
+        await atomicWrite(unstagedPath, stringifyEntries(changeset.unstaged));
+      } else if (await fileExists(unstagedPath)) {
+        await atomicWrite(unstagedPath, "");
+      }
 
-    // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
-    await atomicWrite(path.join(changesetPath, "changes.yaml"), stringifyEntries(numbered));
+      // changes.yaml: an empty plan is an empty file, so appended entries from two branches join
+      await atomicWrite(path.join(dir, "changes.yaml"), stringifyEntries(numbered));
+    });
     // The first write in a clone also registers the model merge driver there (#2287)
     await ensureMergeRulesForWrite(this.rootPath);
   }
@@ -640,7 +703,7 @@ export class StagedChangesetStorage {
     }
     const statuses: ChangesetStatusEntry[] = [];
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
+      if (!entry.isDirectory() || !isChangesetFolder(entry.name)) continue;
       statuses.push({
         id: entry.name,
         status: await cachedMetadataStatus(path.join(this.changesetsDir, entry.name, "metadata.yaml"), counts),
@@ -664,7 +727,7 @@ export class StagedChangesetStorage {
     let notStaged = 0;
     let folders: string[];
     try {
-      folders = (await readdir(this.changesetsDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
+      folders = (await readdir(this.changesetsDir, { withFileTypes: true })).filter((e) => e.isDirectory() && isChangesetFolder(e.name)).map((e) => e.name);
     } catch (error) {
       // No changesets folder is no plans; anything else is a folder that couldn't be read.
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return { summaries, unreadable, absent, notStaged };
@@ -693,8 +756,9 @@ export class StagedChangesetStorage {
             : {}),
         });
       } catch (error) {
-        if ((error as NodeJS.ErrnoException)?.code === "ENOENT") absent.push(id);
-        else unreadable.push(`${id}: ${getErrorMessage(error)}`);
+        if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") unreadable.push(`${id}: ${getErrorMessage(error)}`);
+        // Removed since it was listed: not a folder without metadata, no folder at all
+        else if (await fileExists(path.join(this.changesetsDir, id))) absent.push(id);
       }
     }
     return { summaries, unreadable, absent, notStaged };
@@ -716,7 +780,7 @@ export class StagedChangesetStorage {
       throw error;
     }
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
+      if (!entry.isDirectory() || !isChangesetFolder(entry.name)) continue;
       try {
         const metadata = parseChangesetFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), await readFile(path.join(this.changesetsDir, entry.name, "metadata.yaml"), "utf-8")) as any;
         if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) continue;
@@ -746,7 +810,7 @@ export class StagedChangesetStorage {
   async listIds(): Promise<string[]> {
     try {
       const entries = await readdir(this.changesetsDir, { withFileTypes: true });
-      return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+      return entries.filter((entry) => entry.isDirectory() && isChangesetFolder(entry.name)).map((entry) => entry.name);
     } catch {
       return [];
     }
@@ -789,11 +853,14 @@ export class StagedChangesetStorage {
     }
 
     for (const entry of entries) {
-      if (!entry.isDirectory()) continue;
+      if (!entry.isDirectory() || !isChangesetFolder(entry.name)) continue;
       try {
         const changeset = await this.load(entry.name);
         if (changeset) changesets.push(changeset);
-        else unreadable.push({ id: entry.name, error: "the folder exists but holds no changeset (may be corrupted)" });
+        // Still there: a folder no id names. Gone: removed since it was listed.
+        else if (await fileExists(path.join(this.changesetsDir, entry.name))) {
+          unreadable.push({ id: entry.name, error: "the folder exists but holds no changeset (may be corrupted)" });
+        }
       } catch (loadError) {
         unreadable.push({ id: entry.name, error: getErrorMessage(loadError) });
       }
@@ -802,13 +869,14 @@ export class StagedChangesetStorage {
   }
 
   /**
-   * Delete a staged changeset
+   * Delete a staged changeset. `beforeRemoval` runs once the delete is going ahead, before the
+   * folder goes: what must not name a folder that is gone (the active marker).
    */
-  async delete(id: string): Promise<void> {
-    return this.tracked(() => this.removeChangeset(id));
+  async delete(id: string, beforeRemoval?: () => Promise<void>): Promise<void> {
+    return this.tracked(() => this.removeChangeset(id, beforeRemoval));
   }
 
-  private async removeChangeset(id: string): Promise<void> {
+  private async removeChangeset(id: string, beforeRemoval?: () => Promise<void>): Promise<void> {
     const sanitizedId = this.sanitizeId(id);
     const changesetPath = path.join(this.changesetsDir, sanitizedId);
 
@@ -824,13 +892,30 @@ export class StagedChangesetStorage {
       );
     }
 
-    try {
-      await rm(changesetPath, { recursive: true, force: true });
-    } catch (error) {
-      throw new Error(
-        `Failed to delete changeset '${id}': ${getErrorMessage(error)}`
-      );
-    }
+    // Under the changeset's lock: a write under way would make the folder again with only the files
+    // it had still to write, which would then read as damaged (#2791). A landing is refused at once.
+    await new FileLock(changesetPath).withLock(
+      async () => {
+        await beforeRemoval?.();
+        // Out of every reader's sight in one step, then removed: a reader never finds it half deleted
+        let doomed = this.hiddenPath("removed", changesetPath);
+        try {
+          await rename(changesetPath, doomed);
+        } catch {
+          // Already gone, or a platform that won't rename a folder with a file open: remove it where it is
+          doomed = changesetPath;
+        }
+
+        try {
+          await rm(doomed, { recursive: true, force: true });
+        } catch (error) {
+          throw new Error(
+            `Failed to delete changeset '${id}': ${getErrorMessage(error)}. What is left of it is in ${doomed}`
+          );
+        }
+      },
+      { refuseWhenHeldBy: refuseDeleteWhileLanding(id) }
+    );
   }
 
   /**
@@ -1369,9 +1454,9 @@ export class StagedChangesetStorage {
   /** Reads review.yaml; a missing or unreadable file reads as no decisions (reported, not fatal). */
   private async readReviewFile(changesetPath: string): Promise<ChangesetReview> {
     const reviewPath = path.join(changesetPath, REVIEW_FILE);
-    if (!(await fileExists(reviewPath))) return { decisions: {} };
     try {
-      return readReview(yaml.parse(await readFile(reviewPath, "utf-8")));
+      const content = await readIfThere(reviewPath);
+      return content === undefined ? { decisions: {} } : readReview(yaml.parse(content));
     } catch (error) {
       console.warn(ansis.yellow(`⚠ Could not read ${reviewPath}: ${getErrorMessage(error)}; ignoring the review`));
       return { decisions: {} };

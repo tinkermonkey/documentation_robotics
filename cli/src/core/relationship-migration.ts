@@ -16,7 +16,7 @@ import type { Relationship } from "./relationships.js";
 import type { Change, StagedChange } from "./changeset.js";
 import { nextSequenceNumber } from "./changeset.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { isChangesetFolder, StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { FileLock } from "../utils/file-lock.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { relationshipsFileText } from "./relationships-file.js";
@@ -584,8 +584,7 @@ export async function migrateStagedChangesets(
   let entries: string[];
   try {
     entries = (await readdir(storage.getChangesetsDir(), { withFileTypes: true }))
-      // FileLock keeps "<changeset>.lock" directories beside the changesets
-      .filter((entry) => entry.isDirectory() && !entry.name.endsWith(".lock"))
+      .filter((entry) => entry.isDirectory() && isChangesetFolder(entry.name))
       .map((entry) => entry.name)
       .sort();
   } catch (error) {

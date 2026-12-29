@@ -31,7 +31,7 @@ import { deriveFills, fillsStagedEarlier, stageFills, type StagedEarlier, type U
 import { unfilledRequired, validateBaseModel, withoutStaged, type UnfilledRequired } from "./upgrade-validation.js";
 import type { ValidationIssue } from "../validators/types.js";
 import { BaseSnapshotManager, isContentSnapshot } from "./base-snapshot-manager.js";
-import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import { isChangesetFolder, StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { isRecordPurpose, purposeOf } from "./changeset-purpose.js";
 import { FileLock } from "../utils/file-lock.js";
 import { getErrorMessage } from "../utils/errors.js";
@@ -373,8 +373,7 @@ async function listStagedChangesets(rootPath: string): Promise<{
   let ids: string[];
   try {
     ids = (await readdir(storage.getChangesetsDir(), { withFileTypes: true }))
-      // FileLock keeps "<changeset>.lock" directories beside the changesets
-      .filter((entry) => entry.isDirectory() && !entry.name.endsWith(".lock"))
+      .filter((entry) => entry.isDirectory() && isChangesetFolder(entry.name))
       .map((entry) => entry.name)
       .sort();
   } catch (error) {

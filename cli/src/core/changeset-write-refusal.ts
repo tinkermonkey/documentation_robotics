@@ -100,3 +100,17 @@ export function refuseWhileLanding(changesetId: string) {
       ? changesetBeingLandedError({ id: changesetId, name: typeof owner.changeset === "string" ? owner.changeset : changesetId }, owner)
       : null;
 }
+
+/** The same for a delete: removing the folder under a landing would take what it is landing. */
+export function refuseDeleteWhileLanding(changesetId: string) {
+  return (owner: LockOwner | null) =>
+    owner?.purpose === LANDING_LOCK_PURPOSE
+      ? new CLIError(
+          `Changeset '${typeof owner.changeset === "string" ? owner.changeset : changesetId}' is being landed${
+            owner.since ? ` (since ${owner.since})` : ""
+          }, so it was not discarded or deleted.`,
+          ErrorCategory.USER,
+          ["Wait for the landing to finish: a landed changeset stays as its record"]
+        )
+      : null;
+}

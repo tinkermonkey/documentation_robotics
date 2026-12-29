@@ -492,12 +492,11 @@ export class StagingAreaManager {
       throw new Error(`Changeset '${name}' has no ID and cannot be deleted`);
     }
 
-    // Check if this changeset is the active one and clear it if so
-    if ((await this.readActiveMarker()) === changeset.id) {
-      await this.clearActive();
-    }
-
-    await this.storage.delete(changeset.id);
+    const id = changeset.id;
+    // The active one is deactivated first, once nothing refuses the delete
+    await this.storage.delete(id, async () => {
+      if ((await this.readActiveMarker()) === id) await this.clearActive();
+    });
     // Its last writer is forgotten with it (#1437)
     await clearChangesetWrites(this.rootPath, changeset.id);
   }
@@ -1055,12 +1054,12 @@ export class StagingAreaManager {
     }
     const id = changeset.id ?? changesetId;
 
-    // The active marker must not name a folder that is gone: the model would stage into nothing.
-    if ((await this.readActiveMarker()) === id) {
-      await this.clearActive();
-    }
     // No record is kept: a discarded changeset left as a folder is an artifact nothing owns.
-    await this.storage.delete(id);
+    // The active marker must not name a folder that is gone (the model would stage into nothing),
+    // so it is cleared first, once nothing refuses the delete.
+    await this.storage.delete(id, async () => {
+      if ((await this.readActiveMarker()) === id) await this.clearActive();
+    });
     // Nor its last writer: nothing writes into it now.
     await clearChangesetWrites(this.rootPath, id);
 
