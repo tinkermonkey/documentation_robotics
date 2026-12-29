@@ -300,10 +300,10 @@ describe("StdioClient", () => {
       for (const c of clients.splice(0)) c.close();
     });
 
-    it("defaults to 30 seconds", () => {
-      expect(DEFAULT_INIT_TIMEOUT_MS).toBe(30_000);
-      expect(resolveInitTimeoutMs({})).toBe(30_000);
-      expect(resolveInitTimeoutMs({ [INIT_TIMEOUT_ENV]: "" })).toBe(30_000);
+    it("defaults to 40 seconds, past the analyzer's own 30 s start deadline", () => {
+      expect(DEFAULT_INIT_TIMEOUT_MS).toBe(40_000);
+      expect(resolveInitTimeoutMs({})).toBe(40_000);
+      expect(resolveInitTimeoutMs({ [INIT_TIMEOUT_ENV]: "" })).toBe(40_000);
     });
 
     it("reads DR_CBM_INIT_TIMEOUT_MS", () => {

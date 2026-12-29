@@ -38,20 +38,46 @@ interface JsonRpcNotification {
 export const INIT_TIMEOUT_ENV = "DR_CBM_INIT_TIMEOUT_MS";
 
 /**
- * What to try when an analyzer binary was found but could not be started (for example its
- * initialize handshake timed out). It is installed, so reinstalling it is not the advice.
- * The CLI's counterpart of notInstalledError's advice in the MCP tools (codebase-shared.ts).
+ * Default initialize handshake timeout. A cold start of codebase-memory-mcp on a busy
+ * machine has taken just over 5 s, and the analyzer itself waits 30 s for its shared daemon
+ * before it says why it can't start (startDeadlineMs), so this leaves it that and a margin.
  */
-export const START_FAILURE_SUGGESTIONS: readonly string[] = [
-  `If it timed out on a slow or busy machine, raise ${INIT_TIMEOUT_ENV} (milliseconds), e.g. ${INIT_TIMEOUT_ENV}=60000`,
-  "Otherwise check that the binary runs, e.g. codebase-memory-mcp --version",
-];
+export const DEFAULT_INIT_TIMEOUT_MS = 40_000;
+
+/** The variable codebase-memory-mcp reads for how long to wait for its shared daemon (its default is 30 s). */
+const START_DEADLINE_ENV = "CBM_STARTUP_TIMEOUT_MS";
 
 /**
- * Default initialize handshake timeout. A cold start of codebase-memory-mcp on a busy
- * machine has taken just over 5 s, so this leaves a wide margin.
+ * How long the analyzer is given to start: less than dr waits (by a quarter, at most 10 s), so its
+ * own reason for not starting arrives before dr gives up (#2786). The analyzer's floor is 1 s.
  */
-export const DEFAULT_INIT_TIMEOUT_MS = 30_000;
+export function startDeadlineMs(initTimeoutMs: number): number {
+  return Math.max(1000, initTimeoutMs - Math.min(10_000, Math.floor(initTimeoutMs / 4)));
+}
+
+/**
+ * The analyzer's words without its advice to stop, retire or close something: dr reports, and
+ * another session may be using what the analyzer names (#2786).
+ */
+export function withoutStopAdvice(message: string): string {
+  return message
+    .split(/(?<=\.)\s+/)
+    .map((sentence) =>
+      sentence
+        .split(/;\s+|\s+\u2014\s+/)
+        .filter((part) => !/\b(stop|kill|terminate|retires?|close (it|all|the))\b/i.test(part))
+        .join("; ")
+    )
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** The stderr kept for the message when the analyzer exits, and the most of it that message says. */
+const STDERR_KEPT = 4000;
+const STDERR_SAID = 300;
+
+/** How long after the process exits to wait for the rest of what it wrote. */
+const EXIT_DRAIN_MS = 200;
 
 /** The largest delay setTimeout honours; a larger one fires after 1 ms. */
 const MAX_TIMEOUT_MS = 2_147_483_647;
@@ -113,6 +139,9 @@ export class StdioClient {
   private readonly initTimeoutMs: number;
   /** Whether initTimeoutMs came from DR_CBM_INIT_TIMEOUT_MS or the default (not the caller). */
   private readonly initTimeoutFromEnv: boolean;
+  /** Whether the analyzer has answered the initialize handshake. */
+  private started = false;
+  private stderrTail = "";
 
   /**
    * @throws InitTimeoutConfigError if options.initTimeoutMs or DR_CBM_INIT_TIMEOUT_MS is invalid,
@@ -154,6 +183,12 @@ export class StdioClient {
     } else if (args && typeof args === "object") {
       actualEnv = { ...actualEnv, ...args };
     }
+
+    if (!actualEnv[START_DEADLINE_ENV]) {
+      actualEnv = { ...actualEnv, [START_DEADLINE_ENV]: String(startDeadlineMs(this.initTimeoutMs)) };
+    }
+    this.started = false;
+    this.stderrTail = "";
 
     this.proc = spawn(binaryPath, actualArgs, {
       stdio: ["pipe", "pipe", "pipe"],
@@ -200,6 +235,7 @@ export class StdioClient {
     if (this.proc.stderr) {
       this.proc.stderr.setEncoding("utf-8");
       this.proc.stderr.on("data", (chunk: string) => {
+        this.stderrTail = (this.stderrTail + chunk).slice(-STDERR_KEPT);
         console.error(`[Analyzer stderr] ${chunk}`);
       });
     }
@@ -214,15 +250,30 @@ export class StdioClient {
       if (this.proc === proc) this.rejectPending(error);
     });
 
-    // Handle process exit
+    // Handle process exit. What it wrote can arrive after the exit, so the waiting requests fail
+    // once its streams close, or shortly after when something else still holds them open.
     this.proc.on("exit", (code: number | null, signal: string | null) => {
       this.proc = null;
-      this.rejectPending(new Error(`Process exited with code ${code} (signal: ${signal})`));
+      const fail = (): void => {
+        clearTimeout(drain);
+        proc.removeListener("close", fail);
+        if (this.proc && this.proc !== proc) return;
+        const said = this.lastStderr();
+        this.rejectPending(new Error(`Process exited with code ${code} (signal: ${signal})${said ? `: ${said}` : ""}`));
+      };
+      const drain = setTimeout(fail, EXIT_DRAIN_MS);
+      proc.once("close", fail);
     });
 
     this.proc.on("error", (error: Error) => {
       this.rejectPending(error);
     });
+  }
+
+  /** The last lines the analyzer wrote to stderr, its log lines left out. */
+  private lastStderr(): string {
+    const lines = this.stderrTail.split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("level="));
+    return withoutStopAdvice(lines.slice(-2).join(" ")).slice(-STDERR_SAID);
   }
 
   /** Fail every request still waiting for an answer, with `error`. */
@@ -238,20 +289,22 @@ export class StdioClient {
    * Initialize the analyzer with client information
    *
    * Sends an initialize request and waits for the response. The timeout is the
-   * constructor's initTimeoutMs, else DR_CBM_INIT_TIMEOUT_MS, else 30 seconds
+   * constructor's initTimeoutMs, else DR_CBM_INIT_TIMEOUT_MS, else 40 seconds
    * (read when the client is constructed). It was 2 s, then 5 s (#802); both
    * proved too tight for a cold start of codebase-memory-mcp on a loaded machine.
    *
    * @param clientInfo Client information object
-   * @throws Error if initialize times out or fails
+   * @throws Error if initialize times out or fails, or the analyzer refuses to start (with its reason)
    */
   async initialize(clientInfo: Record<string, unknown>): Promise<unknown> {
-    return this.callTool("initialize", clientInfo, {
+    const result = await this.callTool("initialize", clientInfo, {
       timeout: this.initTimeoutMs,
       timeoutHint: this.initTimeoutFromEnv
         ? `the analyzer did not answer the initialize handshake; set ${INIT_TIMEOUT_ENV} (milliseconds) to allow a slower start`
         : "the analyzer did not answer the initialize handshake",
     });
+    this.started = true;
+    return result;
   }
 
   /**
@@ -440,6 +493,15 @@ export class StdioClient {
     }
 
     const msg = message as Record<string, unknown>;
+
+    // An error with no id answers no request: before the handshake, it is the analyzer saying why
+    // it can't start (codebase-memory-mcp does, then exits), so the waiting handshake fails with it.
+    if (!this.started && msg.id === null && msg.error !== null && typeof msg.error === "object") {
+      const said = (msg.error as { message?: unknown }).message;
+      const why = typeof said === "string" && said ? withoutStopAdvice(said) : "it gave no reason";
+      this.rejectPending(new Error(`the analyzer refused to start: ${why}`));
+      return;
+    }
 
     // Ignore notifications (no id field)
     if (!("id" in msg) || typeof msg.id !== "number") {

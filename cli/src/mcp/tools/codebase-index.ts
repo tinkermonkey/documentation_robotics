@@ -335,6 +335,7 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
       // Content the index read that no commit holds any more: the HEAD may be the one it was taken at.
       let changedSinceRead = false;
       let indexingAgain: string | undefined;
+      let judged: IndexJudgement | null | undefined;
       if (!args.force && !crossRepoChanged) {
         const { judgement } = await assessIndex(projectRoot, analyzer, codebaseRoot, deps);
         if (judgement?.state === "fresh") {
@@ -353,8 +354,18 @@ export function createCodebaseIndexHandler(deps: CodebaseToolDeps = defaultCodeb
           await removeIndexMeta(projectRoot, analyzer);
           indexingAgain = `Indexing again: ${doubt.reason}.`;
         }
+        judged = judgement;
         editedSinceIndex = judgement?.state === "fresh-with-uncommitted-edits";
         changedSinceRead = !!judgement?.changedSinceRead?.length;
+      }
+
+      // Another analyzer than the index's builder: whatever starts the run, it rebuilds with this one, so name both (#2688).
+      if (judged === undefined) ({ judgement: judged } = await assessIndex(projectRoot, analyzer, codebaseRoot, deps, { uncommittedEdits: false }));
+      const other = judged?.analyzerMismatch;
+      if (other) {
+        indexingAgain =
+          `Rebuilding the index with analyzer ${other.installed}${other.binary ? ` (${other.binary})` : ""}: ` +
+          `it was built by ${other.indexedWith}${other.indexedBinary ? ` (${other.indexedBinary})` : ""}.`;
       }
 
       const { started, job: current, replaced, ignoreFile } = await launchIndexRun(projectRoot, codebaseRoot, analyzer, deps, {

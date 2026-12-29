@@ -12,6 +12,7 @@ import { mkdir, readFile, realpath, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { AnalyzerRegistry } from "../../analyzers/registry.js";
 import { analyzerInstallGuide } from "../../analyzers/install-guide.js";
+import { startFailureSuggestions } from "../../analyzers/start-failure.js";
 import {
   analyzerHomepage,
   currentGitHead,
@@ -190,8 +191,7 @@ export async function installSuggestions(name: string): Promise<string[]> {
 export async function notInstalledError(name: string, detail?: string): Promise<CLIError> {
   if (detail) {
     return new CLIError(`The code analyzer ${name} could not be started: ${detail}`, ErrorCategory.USER, [
-      "If it timed out on a slow or busy machine, raise DR_CBM_INIT_TIMEOUT_MS (milliseconds) in the dr MCP server's environment and restart the client",
-      "Otherwise check that the binary runs, e.g. codebase-memory-mcp --version",
+      ...startFailureSuggestions(detail, { mcp: true }),
       "Then call codebase_index again",
     ]);
   }
@@ -435,7 +435,7 @@ export interface IndexJudgement {
    * this process's PATH finds the binary, and whether the one it runs is the older (then
    * re-indexing would rebuild the index with it, #2396).
    */
-  analyzerMismatch?: { indexedWith: string; installed: string; binary?: string; installedIsOlder: boolean };
+  analyzerMismatch?: AnalyzerMismatch;
   /**
    * Source files with uncommitted changes the index did read (they were already there when it was
    * taken, and have not changed since). The index describes them, but no commit does: an
@@ -579,14 +579,25 @@ function listed(files: string[]): string {
 /** The `.cbmignore` at the codebase root, as git names it from there. */
 const CBM_IGNORE = ".cbmignore";
 
+/** An index built by another analyzer version than the one this dr runs: both sides, with their binaries where known. */
+export interface AnalyzerMismatch {
+  indexedWith: string;
+  /** The binary that built the index; absent for an index from before DR recorded it. */
+  indexedBinary?: string;
+  installed: string;
+  binary?: string;
+  installedIsOlder: boolean;
+}
+
 /**
  * The analyzer mismatch's reason: which version built the index, which one this dr runs and where
- * its PATH finds it, and, when the one it runs is older, that re-indexing would rebuild the index
+ * each binary is, and, when the one it runs is older, that re-indexing would rebuild the index
  * with it (#2396): the PATH, not the index, is then what to look at.
  */
 function analyzerMismatchReason(m: NonNullable<IndexJudgement["analyzerMismatch"]>): string {
   const where = m.binary ? ` (${m.binary})` : "";
-  const base = `it was built by analyzer version ${m.indexedWith}, and this dr runs ${m.installed}${where}`;
+  const built = m.indexedBinary ? ` (${m.indexedBinary})` : "";
+  const base = `it was built by analyzer version ${m.indexedWith}${built}, and this dr runs ${m.installed}${where}`;
   if (!m.installedIsOlder) return base;
   return (
     `${base}, an older version: re-indexing would rebuild it with ${m.installed}. If ${m.indexedWith} is installed ` +
@@ -616,7 +627,7 @@ function analyzerMismatchReason(m: NonNullable<IndexJudgement["analyzerMismatch"
  * (reverted, or committed differently), makes it stale, and is never called an uncommitted edit.
  */
 export async function judgeIndex(
-  index: { indexedCommit: string; indexedAt: string; analyzerVersion?: string; nodeCount?: number; joined?: boolean },
+  index: { indexedCommit: string; indexedAt: string; analyzerVersion?: string; analyzerPath?: string; nodeCount?: number; joined?: boolean },
   head: string | null,
   probe: IndexProbe,
   installed?: InstalledAnalyzerBinary | string | null
@@ -630,6 +641,7 @@ export async function judgeIndex(
   if (analyzerChanged({ analyzer_version: index.analyzerVersion }, installedVersion)) {
     const analyzerMismatch = {
       indexedWith: index.analyzerVersion!,
+      ...(index.analyzerPath ? { indexedBinary: index.analyzerPath } : {}),
       installed: installedVersion!,
       ...(installed && typeof installed !== "string" && installed.path ? { binary: installed.path } : {}),
       installedIsOlder: compareSpecVersions(installedVersion!, index.analyzerVersion!) < 0,
@@ -756,6 +768,7 @@ export async function assessIndex(
       indexedCommit: freshness.meta.git_head,
       indexedAt: freshness.meta.timestamp,
       analyzerVersion: freshness.meta.analyzer_version,
+      analyzerPath: freshness.meta.analyzer_path,
       nodeCount: freshness.meta.node_count,
       joined: freshness.meta.joined,
     },
@@ -836,7 +849,7 @@ export function staleSuggestions(judgement: Pick<IndexJudgement, "analyzerMismat
   const m = judgement.analyzerMismatch;
   if (!m?.installedIsOlder) return [reindex];
   return [
-    `Check which codebase-memory-mcp the dr MCP server runs${m.binary ? ` (${m.binary}, ${m.installed})` : ""} against the one you meant to install (${m.indexedWith}); fix the server's PATH or remove the old copy, then restart the client`,
+    `Check which codebase-memory-mcp the dr MCP server runs${m.binary ? ` (${m.binary}, ${m.installed})` : ""} against the one you meant to install (${m.indexedWith}${m.indexedBinary ? `, which built the index from ${m.indexedBinary}` : ""}); fix the server's PATH or remove the old copy, then restart the client`,
     `Or, to use ${m.installed}: ${reindex}`,
   ];
 }

@@ -35,7 +35,8 @@ import type {
 } from "./types.js";
 import { VALID_HTTP_METHODS } from "./types.js";
 import { analyzerInstallGuide } from "./install-guide.js";
-import { START_FAILURE_SUGGESTIONS, StdioClient, resolveInitTimeoutMs } from "./stdio-client.js";
+import { StdioClient, resolveInitTimeoutMs } from "./stdio-client.js";
+import { startFailureSuggestions } from "./start-failure.js";
 import { indexUntrusted, readIndexMeta, removeIndexMeta, writeIndexMeta } from "./session-state.js";
 import type { MappingLoader } from "./mapping-loader.js";
 import { analyzerChanged, binaryVersion, getCliVersion, parseVersion } from "./version.js";
@@ -106,13 +107,12 @@ export function cbmNotInstalledMessage(detection: DetectionResult): string {
 
 /**
  * The error for a failed detection. A binary that was found but could not be started gets
- * start-up advice (raise DR_CBM_INIT_TIMEOUT_MS, check `codebase-memory-mcp --version`),
- * not advice to install what is already installed.
+ * start-up advice (startFailureSuggestions), not advice to install what is already installed.
  */
 export function cbmNotInstalledError(detection: DetectionResult): CLIError {
   const message = cbmNotInstalledMessage(detection);
   if (!detection.installed && detection.error) {
-    return new CLIError(message, ErrorCategory.USER, [...START_FAILURE_SUGGESTIONS]);
+    return new CLIError(message, ErrorCategory.USER, startFailureSuggestions(detection.error));
   }
   return new CLIError(message, ErrorCategory.NOT_FOUND, [
     analyzerInstallGuide(),
@@ -376,10 +376,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         const errorMessage =
           error instanceof Error ? error.message : String(error);
         lastError = `${binaryName} was found at ${binaryPath} but failed to initialize: ${errorMessage}`;
-        handleWarning(
-          `Binary ${binaryName} failed initialization: ${errorMessage}`,
-          ["Check that the binary is properly installed and functional"]
-        );
+        handleWarning(`Binary ${binaryName} failed initialization: ${errorMessage}`);
         continue;
       } finally {
         // Always close the client to prevent orphan processes
@@ -569,6 +566,14 @@ export class CbmAnalyzer implements AnalyzerBackend {
         console.log(`codebase-memory-mcp holds no index of ${effectiveCodebaseRoot} (${NO_INDEX_CAUSES}): indexing it again`);
       }
 
+      // Another analyzer than the one that built the index: say which is which before rebuilding (#2688).
+      if (status.indexed && analyzerChanged(status.index_meta, detection)) {
+        const { analyzer_version: was, analyzer_path: wasAt } = status.index_meta;
+        handleWarning(
+          `Rebuilding the index: it was built by analyzer version ${was}${wasAt ? ` (${wasAt})` : ""}, and this dr runs ${detection.version} (${detection.binary_path})`
+        );
+      }
+
       // Get current git HEAD from the effective codebase root
       // This must happen before index_repository to avoid inconsistent state
       const headResult = spawnSync("git", ["rev-parse", "HEAD"], {
@@ -675,7 +680,7 @@ export class CbmAnalyzer implements AnalyzerBackend {
         timestamp: indexedAt,
         node_count: counts.nodes,
         edge_count: counts.edges,
-        ...(detection.version ? { analyzer_version: detection.version } : {}),
+        ...(detection.version ? { analyzer_version: detection.version, analyzer_path: detection.binary_path } : {}),
         // Another process's run: its commit and start are unknown, so it never reads fresh.
         ...(counts.joined ? { joined: true } : {}),
       };

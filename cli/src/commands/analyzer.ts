@@ -17,6 +17,7 @@
  */
 
 import { Command, Option } from "commander";
+import { analyzerChanged } from "../analyzers/version.js";
 import { intro, outro, select, isCancel } from "@clack/prompts";
 import ansis from "ansis";
 import { promises as fs } from "fs";
@@ -407,8 +408,12 @@ Examples:
             if (status.last_indexed) {
               console.log(`Last indexed: ${ansis.dim(status.last_indexed)}`);
             }
-            if (status.index_meta.analyzer_version) {
-              console.log(`Indexed with: ${ansis.dim(status.index_meta.analyzer_version)}`);
+            const { analyzer_version: builtBy, analyzer_path: builtAt } = status.index_meta;
+            if (builtBy) {
+              console.log(`Indexed with: ${ansis.dim(builtAt ? `${builtBy} (${builtAt})` : builtBy)}`);
+            }
+            if (status.detected.installed && analyzerChanged(status.index_meta, status.detected)) {
+              console.log(ansis.yellow(`This dr runs: ${status.detected.version} (${status.detected.binary_path}), so indexing rebuilds with it`));
             }
           } else {
             if (status.reason) {

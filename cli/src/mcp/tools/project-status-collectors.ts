@@ -58,7 +58,7 @@ import {
   type InstalledCli,
 } from "../../utils/running-code.js";
 import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
-import { generatedFileKind, indexProbe, installedAnalyzer, isCodeSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
+import { generatedFileKind, indexProbe, installedAnalyzer, isCodeSource, judgeIndex, readWorktreeSnapshot, type AnalyzerMismatch, type GitRunner } from "./codebase-shared.js";
 import {
   baseConflictsWarning,
   mergedAfterLanding,
@@ -1302,7 +1302,7 @@ export type CodeIndexSection =
       /** How many there are. */
       ignoredChangesCount?: number;
       /** The analyzer this dr runs is not the version that built the index (#2396). */
-      analyzerMismatch?: { indexedWith: string; installed: string; binary?: string; installedIsOlder: boolean };
+      analyzerMismatch?: AnalyzerMismatch;
       /** For each list shortened here: where the part shown sits in the whole list. */
       pages?: ShortenedPages;
       /** For each shortened list, in one string: what is shown, of how many, and the call that returns the rest. */
@@ -1368,7 +1368,7 @@ export async function collectCodeIndex(ctx: StatusContext): Promise<CodeIndexSec
   // The one rule the codebase tools judge by (judgeIndex), with the analyzer they run (installedAnalyzer).
   const installed = meta.analyzer_version ? await installedAnalyzer(analyzer, { analyzerVersion: ctx.analyzerVersion }) : null;
   const judgement = await judgeIndex(
-    { indexedCommit: meta.git_head, indexedAt: meta.timestamp, analyzerVersion: meta.analyzer_version, nodeCount: meta.node_count, joined: meta.joined },
+    { indexedCommit: meta.git_head, indexedAt: meta.timestamp, analyzerVersion: meta.analyzer_version, analyzerPath: meta.analyzer_path, nodeCount: meta.node_count, joined: meta.joined },
     headCommit,
     indexProbe(await real(codebaseRoot), { git: ctx.git, snapshot: await readWorktreeSnapshot(base, analyzer, meta.timestamp) }),
     installed

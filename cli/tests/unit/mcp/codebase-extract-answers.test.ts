@@ -225,6 +225,13 @@ describe("a detect_changes fallback is said first, with what to do next (#1991)"
     expect(detectionFallbackNotice("detect_changes diffed from def4567, not the range's merge base abc123")!.next).toContain("force: true");
     expect(detectionFallbackNotice("something else")!.next).toContain("The cards don't depend on it");
   });
+
+  it("says to run again, not to re-index, when the analyzer could not resolve the commits (#2689)", () => {
+    const next = detectionFallbackNotice('detect_changes failed: git revision resolution failed: base_branch "abc123" or HEAD is not a commit')!.next;
+    expect(next).toContain("run the same call again");
+    expect(next).toContain("No re-index is needed");
+    expect(next).not.toContain("force: true");
+  });
 });
 
 describe("codebase_extract takes the shapes it documents (#1973)", () => {
