@@ -20,7 +20,7 @@ import { findSymbolDeclaration, isCFamily } from "../core/symbol-declaration.js"
 import { testTitleMatches } from "../core/code-matcher.js";
 import { parseJsTestCalls, requireTypeScript, scriptKind } from "./cards/js-tests.js";
 import { TITLE_SEPARATOR } from "./cards/test-cases.js";
-import { DECLARABLE, SCRIPT_FILE } from "./moved-symbols.js";
+import { DECLARABLE, SCRIPT_FILE, fileDeclares } from "./moved-symbols.js";
 import type { CodeChangesResult } from "./code-changes.js";
 
 export interface LinkWithoutCall {
@@ -166,7 +166,11 @@ function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
       ts.isPropertyAssignment(node) ||
       ts.isPropertyDeclaration(node) ||
       ts.isClassDeclaration(node) ||
-      ts.isAccessor(node);
+      ts.isAccessor(node) ||
+      // A type makes no call: reading it says so.
+      ts.isInterfaceDeclaration(node) ||
+      ts.isTypeAliasDeclaration(node) ||
+      ts.isEnumDeclaration(node);
     return code && nameOf(node) === name && (!owner || within(node));
   };
   const lineOf = (pos: number) => source.getLineAndCharacterOfPosition(pos).line + 1;
@@ -421,11 +425,13 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
       return [{ file: l.file, symbol: l.symbol, name: parts[parts.length - 1], owner: parts[parts.length - 2] }];
     });
   const notRead = new Set<string>();
-  /** Whether the reader can't find a symbol's code, though the file has its name. */
+  /** A symbol whose code the reader can't find, though the file has it: for a script file, by declaration; else by name. */
   const unread = (when: When, from: Location): string[] => {
     const path = when === "now" ? pathNow(from.file) : (renamedFrom.get(from.file) ?? from.file);
     const name = from.symbol!.split(".").pop()!;
-    return DECLARABLE.test(from.symbol!) && textOf(when, path)?.includes(name) ? [`${pathNow(from.file)}#${from.symbol}`] : [];
+    const text = DECLARABLE.test(from.symbol!) ? textOf(when, path) : null;
+    const there = !!text && (SCRIPT_FILE.test(path) ? fileDeclares(path, text, from.symbol!, "any") : text.includes(name));
+    return there ? [`${pathNow(from.file)}#${from.symbol}`] : [];
   };
 
   const out: Array<LinkWithoutCall & { ends: [CodeRef, CodeRef] }> = [];

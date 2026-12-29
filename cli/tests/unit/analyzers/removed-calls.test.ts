@@ -198,6 +198,13 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(found).toEqual({ links: [], notRead: ["app/Model.java#write", "app/Run.java#Run.save"] });
   });
 
+  it("says nothing of a type, or of a name that is no declaration, as unread code", async () => {
+    const elements = { shape: ["src/shape.ts#Plan"], argument: ["src/run.ts#run.plan"], callee: ["src/model.ts#loadModel"] };
+    const now = { "src/shape.ts": "export interface Plan { id: string }\n", "src/run.ts": "export function run(args) { return args.plan; }\n", "src/model.ts": CALLEE };
+    const before = { "src/shape.ts": "export interface Plan {}\n", "src/run.ts": "export function run() {}\n" };
+    expect((await readAll(elements, now, before, [link("shape", "callee"), link("argument", "callee")])).notRead).toEqual([]);
+  });
+
   it("reads a Go method by its receiver", async () => {
     const elements = { caller: ["app/run.go#Store.Save"], callee: ["app/model.go#write"] };
     const go = (call: string) => `func (a *Other) Save() {\n}\n\nfunc (s *Store) Save() {\n\t${call}\n}\n`;
