@@ -933,6 +933,16 @@ describe("index freshness (bug 11)", () => {
       "docs/adr/0001-use-queues.md",
       "decisions/why.md",
       "docs/ADR-7-queues.rst",
+      "docs/architecture-decisions/use-queues.md",
+      "docs/adr_0002.md",
+      "templates/nginx.conf.j2",
+      "chart/templates/_helpers.tpl",
+      "build.gradle",
+      "web/Views/Home.cshtml",
+      "public/index.html",
+      "go.mod",
+      ".devcontainer/Dockerfile",
+      ".env.example",
     ]) {
       expect([file, isIndexedSource(file)]).toEqual([file, true]);
       // None of them is source code, which is what the model's drift counts.
@@ -951,6 +961,13 @@ describe("index freshness (bug 11)", () => {
       "poetry.lock",
       "src/__snapshots__/a.json",
       "package.json",
+      "settings.json",
+      ".prettierrc.json",
+      "docs/flow.drawio",
+      "assets/logo.svg",
+      "LICENSE",
+      ".gitignore",
+      "tmp/scratch.yml",
       "pkg/tsconfig.json",
       ".vscode/settings.json",
       ".claude/settings.json",
@@ -1488,6 +1505,17 @@ describe("a recorded index the analyzer no longer holds (#2812)", () => {
     expect(run.isError).toBe(true);
     expect(JSON.stringify(run.content)).toContain("MCP server did not start");
     expect(await readIndexMeta(rootPath, "cbm")).not.toBeNull();
+  });
+
+  it("indexFirst indexes again, however fresh the record reads", async () => {
+    const h = await recorded(async () => false);
+    const { indexFirst } = await import("../../../src/mcp/tools/codebase-index.js");
+    // The fake run never finishes: the call runs out of its wait, saying why it started one.
+    await expect(
+      indexFirst({ projectRoot: rootPath, codebaseRoot: rootPath }, h.deps, { tool: "codebase_extract", deadline: Date.now() + 200 })
+    ).rejects.toThrow("The code was not indexed");
+    expect(h.spawns).toHaveLength(1);
+    expect(await readIndexMeta(rootPath, "cbm")).toBeNull();
   });
 
   it("asks once, and only of an index the rule would call fresh", async () => {

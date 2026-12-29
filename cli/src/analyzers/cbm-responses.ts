@@ -119,7 +119,7 @@ export class CbmToolError extends CLIError {
 }
 
 /** Why the analyzer can hold no index of code DR has a record of indexing (#2812). */
-export const NO_INDEX_CAUSES = "it was never indexed here, or the index was deleted, its cache cleared, or written with another CBM_CACHE_DIR";
+export const NO_INDEX_CAUSES = "it was never indexed here, or the index was deleted or damaged, its cache cleared, or written with another CBM_CACHE_DIR";
 
 /** CBM answered that it has no index of the project a call names (#2812): the answer says what to do, not what CBM's hint does. */
 export class CbmNoIndexError extends CbmToolError {

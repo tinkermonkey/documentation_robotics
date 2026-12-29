@@ -28,7 +28,6 @@ import {
   readSession,
   writeSession,
   writeStatus,
-  indexDoubt,
   readIndexMeta,
   indexMetaPath,
 } from "../analyzers/session-state.js";
@@ -40,6 +39,7 @@ import {
   getAnalyzerBackend,
   resolveAnalyzerName,
   splitVerifyLayers,
+  indexDoubt,
 } from "../analyzers/active-analyzer.js";
 import { finishIndexJob, INDEX_JOB_TIMEOUT_MS, markIndexJobPhase } from "../analyzers/index-job.js";
 import { fillAfterIndex, tier1FillMarker } from "../analyzers/index-job-fill.js";
@@ -327,10 +327,10 @@ Examples:
             index_meta_path: indexMetaPath(actualProjectRoot, analyzerName),
           };
           // The record says a run indexed the project, not that the analyzer still has it (#2812)
-          const doubt =
-            status.indexed && status.detected.installed
-              ? await indexDoubt(backend, actualProjectRoot, { codebaseRoot: model.codebaseRoot })
-              : undefined;
+          // An analyzer that isn't installed can't be asked either, which is not "fresh".
+          const doubt = status.indexed
+            ? await indexDoubt(backend, actualProjectRoot, { codebaseRoot: model.codebaseRoot })
+            : undefined;
           if (doubt) {
             const { index_meta, ...rest } = status as Extract<AnalyzerStatus, { indexed: true }>;
             status =
@@ -398,7 +398,7 @@ Examples:
 
           if (status.indexed) {
             console.log(
-              `Fresh: ${status.fresh ? ansis.green("✓ Yes") : ansis.yellow("✗ No (use --force to reindex)")}`
+              `Fresh: ${status.fresh ? ansis.green("✓ Yes") : ansis.yellow(status.reason ? "✗ No" : "✗ No (use --force to reindex)")}`
             );
             if (status.reason) {
               console.log(ansis.yellow(`Why: ${status.reason}`));

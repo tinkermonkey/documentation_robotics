@@ -6,6 +6,9 @@
  */
 
 import { describe, expect, it } from "bun:test";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { cbmHoldsIndex, settleIndexCounts, type IndexCountTools } from "../../../src/analyzers/cbm-analyzer.js";
 import { assertToolResult, CbmNoIndexError, CbmToolError } from "../../../src/analyzers/cbm-responses.js";
 
@@ -110,6 +113,30 @@ describe("cbmHoldsIndex (#2812)", () => {
     expect(await cbmHoldsIndex(answers(() => (assertToolResult("index_status", NOT_FOUND), {})), ROOT)).toBe(false);
     expect(await cbmHoldsIndex(answers(() => ({ status: "ready", nodes: 0 })), ROOT)).toBe(false);
     expect(await cbmHoldsIndex(answers(() => ({ status: "failed" })), ROOT)).toBe(false);
+  });
+
+  it("is false when the analyzer answers for a project above the folder, as it does for a worktree with no index", async () => {
+    const above = answers(() => ({ status: "ready", nodes: 8, root_path: "/work" }));
+    expect(await cbmHoldsIndex(above, ROOT)).toBe(false);
+    expect(await cbmHoldsIndex(answers(() => ({ status: "ready", nodes: 8, root_path: ROOT })), ROOT)).toBe(true);
+    // One folder spelled through a symlink is the same folder.
+    const real = mkdtempSync(join(tmpdir(), "dr-holds-"));
+    const link = `${real}-link`;
+    symlinkSync(real, link);
+    try {
+      expect(await cbmHoldsIndex(answers(() => ({ status: "ready", nodes: 8, root_path: real })), link)).toBe(true);
+    } finally {
+      rmSync(link);
+      rmSync(real, { recursive: true });
+    }
+  });
+
+  it("is false for an index the analyzer says to rebuild: unreadable tables, or a corrupt store", async () => {
+    const unreadable = { status: "error", nodes: 0, hint: "The nodes table could not be read; the database may be corrupt. Re-run index_repository(repo_path=...) or remove the project cache and re-index." };
+    const corrupt = { error: "project store is corrupt (left untouched); run index_repository to rebuild it" };
+    for (const answer of [unreadable, corrupt]) {
+      expect(await cbmHoldsIndex(answers(() => (assertToolResult("index_status", answer), {})), ROOT)).toBe(false);
+    }
   });
 
   it("passes another failure on", async () => {

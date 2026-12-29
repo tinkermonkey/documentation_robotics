@@ -23,6 +23,7 @@ import {
 import { cbmIgnored } from "../../analyzers/range-coverage.js";
 import { compareSpecVersions } from "../../utils/spec-version.js";
 import { INDEXED_EXT, SOURCE_EXT, VENDOR_EXCLUDE } from "../../analyzers/cards/build.js";
+import { cbmReadsFile } from "../../analyzers/cbm-file-types.js";
 import { readIndexJob } from "../../analyzers/index-job.js";
 import { analyzerChanged } from "../../analyzers/version.js";
 import { indexUntrusted, readSession } from "../../analyzers/session-state.js";
@@ -234,18 +235,6 @@ export const runGit: GitRunner = (args, cwd) =>
 /** DR's own folders. Changes under them never make the code index stale. */
 const DR_FOLDERS = new Set(["documentation-robotics", ".dr"]);
 
-// What codebase-memory-mcp makes nodes from besides the source code of SOURCE_EXT and INDEXED_EXT, measured on 0.13.0
-// by indexing a file of each kind (#2815). Plain text and documentation that isn't a decision record are left out on
-// purpose, though the graph holds Markdown headings: a documentation edit doesn't make the index stale.
-/** YAML (keys, Ansible tasks, Kubernetes resources), other declarative and configuration files, and languages DR makes no cards from. */
-const INDEXED_OTHER_EXT = /\.(ya?ml|json|toml|sql|tf|tfvars|hcl|proto|graphql|gql|prisma|xml|ini|properties|scss|cmake|mk|sh|bash|erl|ex|exs|hs|ml|fs|ps1|psm1|sol|sv|zig|clj|m|astro)$/i;
-const INDEXED_OTHER_NAME = /(^|\/)((Dockerfile|Containerfile)[^/]*|Makefile|justfile|CMakeLists\.txt|requirements\.txt)$/i;
-/** Decision records: the graph holds them as `ADR` nodes, which extraction reads. */
-const DECISION_RECORD = /(^|\/)((adr|adrs|decisions|rfcs)\/.*|adr-\d+[^/]*)\.(md|mdx|rst)$/i;
-/** Files and folders of those kinds the analyzer skips by name. */
-const ANALYZER_SKIPS =
-  /(^|\/)(\.claude|\.idea|\.vscode|\.devcontainer|coverage|target)\/|(^|\/)(package|tsconfig|jsconfig|composer|angular|deno|lerna|renovate|turbo|\.eslintrc)\.json$/;
-
 /**
  * What tools write rather than people: test snapshots, changelog fragments and lockfiles (#2448). A path
  * is one by where it sits or what it is called, never by reading it.
@@ -288,8 +277,8 @@ export function isCodeSource(file: string): boolean {
 export function isIndexedSource(file: string): boolean {
   if (isCodeSource(file)) return true;
   const posix = projectFile(file);
-  if (posix === null || ANALYZER_SKIPS.test(posix) || generatedFileKind(posix)) return false;
-  return INDEXED_OTHER_EXT.test(posix) || INDEXED_OTHER_NAME.test(posix) || DECISION_RECORD.test(posix);
+  if (posix === null || generatedFileKind(posix)) return false;
+  return cbmReadsFile(posix);
 }
 
 /** An uncommitted change to a source file: `gone` when it was deleted or renamed away. */

@@ -14,6 +14,7 @@
 import { spawnSync } from "child_process";
 import * as path from "path";
 import { mkdir, readFile, writeFile } from "fs/promises";
+import { statSync } from "fs";
 import { CLIError, ErrorCategory, handleWarning } from "../utils/errors.js";
 import type { AnalyzerBackend, AnalyzerCodebaseOptions } from "./base-analyzer.js";
 import type {
@@ -2966,10 +2967,25 @@ const MAX_SETTLE_MS = 30 * 60 * 1000;
 export async function cbmHoldsIndex(tools: Pick<IndexCountTools, "indexStatus">, codebaseRoot: string): Promise<boolean> {
   try {
     const answer = await tools.indexStatus(codebaseRoot);
+    // For a folder it holds no index of, the analyzer answers with the deepest indexed project above it
+    // (a worktree under its main checkout): that is not this folder's index.
+    if (typeof answer.root_path === "string" && answer.root_path && !sameFolder(answer.root_path, codebaseRoot)) return false;
     return answer.status !== "failed" && answer.nodes !== 0;
   } catch (error) {
     if (error instanceof CbmNoIndexError) return false;
+    // Unreadable tables or a corrupt store: the analyzer says to index again.
+    if (error instanceof CbmToolError && /index_repository/.test(`${error.detail} ${error.hint ?? ""}`)) return false;
     throw error;
+  }
+}
+
+/** Whether two paths are one folder, however each is spelled. */
+function sameFolder(a: string, b: string): boolean {
+  try {
+    const [x, y] = [statSync(a), statSync(b)];
+    return x.dev === y.dev && x.ino === y.ino;
+  } catch {
+    return path.resolve(a) === path.resolve(b);
   }
 }
 
