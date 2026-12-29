@@ -376,6 +376,7 @@ application.applicationfunction.add-model-warnings:
   type: applicationfunction
   layer_id: application
   name: addModelWarnings
+  description: "The warnings dr validate and model_validate add after the validation pipeline: orphans, missing source and document references and descriptions, ids an element's name no longer gives, and test case sketches no coverage target composes."
   source_reference:
     provenance: extracted
     locations:
@@ -383,8 +384,8 @@ application.applicationfunction.add-model-warnings:
         symbol: addModelWarnings
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.146Z
+    version: 2
 application.applicationfunction.add-relationship:
   id: 9ba53eaf-0eb6-4f0c-8778-8e8d9b2f5fa7
   path: application.applicationfunction.add-relationship
@@ -8671,6 +8672,23 @@ application.applicationfunction.comparison-verdict:
     created_at: 2026-12-13T15:57:21.900Z
     updated_at: 2026-12-13T15:57:21.900Z
     version: 1
+application.applicationfunction.compile-decide:
+  id: b62fbe53-1743-4afe-a2ac-fcfa51e196c4
+  path: application.applicationfunction.compile-decide
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compileDecide
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: compileDecide
+  metadata:
+    created_at: 2026-11-20T16:56:25.765Z
+    updated_at: 2026-12-28T22:25:13.045Z
+    version: 2
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -15843,6 +15861,23 @@ application.applicationfunction.find-layer:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.find-left-behind:
+  id: 6e5c1794-6926-4360-b3bf-c42dc52edb7e
+  path: application.applicationfunction.find-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findLeftBehind
+  description: "Reads a changeset against the model it has not landed in yet: the elements it adds or renames under an id their name doesn't give, and the sketches it adds that nothing composes."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: findLeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.575Z
+    updated_at: 2026-12-28T23:47:15.575Z
+    version: 1
 application.applicationfunction.find-prediction-file:
   id: fb6724d7-f85f-4de0-9547-73c2389165fd
   path: application.applicationfunction.find-prediction-file
@@ -18544,6 +18579,40 @@ application.applicationfunction.id-only-reason:
     created_at: 2026-12-24T13:10:47.473Z
     updated_at: 2026-12-24T13:10:47.473Z
     version: 1
+application.applicationfunction.id-the-name-gives:
+  id: cd78ff0a-deb3-4fd7-89a8-1f9e8ead1b29
+  path: application.applicationfunction.id-the-name-gives
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: idTheNameGives
+  description: "The shared rule for a stale id (#2382): the id an element's name gives now, when that is not its id, derived with the type idTypeSegment gives. None for an id an earlier naming rule gave from this name, for a name that gives no id or is no name (not text, or missing, which loads as the id), or when another element holds the id the name gives."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: idTheNameGives
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
+    version: 1
+application.applicationfunction.id-type-segment:
+  id: 3b4f66fe-54a3-4d73-96c3-8b54376fafab
+  path: application.applicationfunction.id-type-segment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: idTypeSegment
+  description: "The type an element's id is derived with: the stored type where the id spells it so, else its long form, so that a stored short type never reaches an id and an id segment naming another type counts as stale."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: idTypeSegment
+  metadata:
+    created_at: 2026-12-28T23:47:15.574Z
+    updated_at: 2026-12-28T23:47:15.574Z
+    version: 1
 application.applicationfunction.ignore-file-loader-load:
   id: 2143d3cc-67a6-4aa7-bdc7-f5552acd7547
   path: application.applicationfunction.ignore-file-loader-load
@@ -20889,6 +20958,23 @@ application.applicationfunction.landing-for:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.landing-left-behind:
+  id: f63db8ce-dcbd-4b41-9d82-7f31345055a9
+  path: application.applicationfunction.landing-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingLeftBehind
+  description: "What landing a changeset leaves behind that nothing else says (#2382, #2443): the elements it gives a name that no longer gives their id, and the test case sketches it adds that no coverage target composes, each a count, the first few and the call that fixes or lists them. The MCP landing and its preview, `dr changeset commit` and `apply`, and the viewer's Apply say it. A part's landing counts the links it leaves staged in the plan, and names that plan for the fix. A check that fails says so; a landing is never refused."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: landingLeftBehind
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T23:00:23.930Z
     version: 1
 application.applicationfunction.landing-log-args:
   id: e0417f79-8cdb-4c43-b18b-412474978a70
@@ -27942,23 +28028,6 @@ application.applicationfunction.plan-decision-records:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
-application.applicationfunction.plan-decisions:
-  id: f8805747-b7a1-4d1d-bff9-4b9846ee893e
-  path: application.applicationfunction.plan-decisions
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: compileDecide
-  metadata:
-    created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T21:28:18.936Z
-    version: 2
 application.applicationfunction.plan-drop-record:
   id: b56ca006-9a0f-4dfe-8113-f4816a54097f
   path: application.applicationfunction.plan-drop-record
@@ -30917,9 +30986,9 @@ application.applicationfunction.read-tier1file:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
-application.applicationfunction.read-viewer-record:
-  id: 2431592d-1687-414e-a67c-6f18c470364c
-  path: application.applicationfunction.read-viewer-record
+application.applicationfunction.read-viewer-records:
+  id: abba79c9-8d99-42bd-ab7a-289f0e68800d
+  path: application.applicationfunction.read-viewer-records
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
@@ -30929,12 +30998,10 @@ application.applicationfunction.read-viewer-record:
     provenance: extracted
     locations:
       - file: cli/src/server/viewer-registry.ts
-        symbol: readViewerRecord
-      - file: cli/src/server/viewer-registry.ts
         symbol: readViewerRecords
   metadata:
     created_at: 2026-11-20T15:07:06.101Z
-    updated_at: 2026-11-20T15:07:06.101Z
+    updated_at: 2026-12-28T22:25:13.084Z
     version: 1
 application.applicationfunction.read-worktree-snapshot:
   id: 6741e38f-39c4-43b2-b475-0884afda243a
@@ -40312,6 +40379,23 @@ application.applicationfunction.step-a-claude-session-env:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+application.applicationfunction.still-left-behind:
+  id: 0739602f-7e96-41ab-8b81-027d35ad0a8c
+  path: application.applicationfunction.still-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stillLeftBehind
+  description: "For a call that lands several changesets: of what was found before one landed, what still holds once every landing of the call is in the model, each element said once, by the later landing."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: stillLeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.575Z
+    updated_at: 2026-12-28T23:47:15.575Z
+    version: 1
 application.applicationfunction.stop-child-process:
   id: 27886a00-a6cd-496c-b592-9a2468fc0e84
   path: application.applicationfunction.stop-child-process
@@ -42262,6 +42346,23 @@ application.applicationfunction.uncommitted-version-bump:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
     version: 1
+application.applicationfunction.uncomposed-sketches:
+  id: b011a7a4-ae52-4841-b5d0-457232e502b7
+  path: application.applicationfunction.uncomposed-sketches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: uncomposedSketches
+  description: "The test case sketches no coverage target composes (#2443): those with no composes relationship from a testing.testcoveragetarget, leaving out a sketch whose gap for that link is accepted (gap_accept). A flagged gap (the link applies and is missing) still names the sketch."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/validators/model-warnings.ts
+        symbol: uncomposedSketches
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
+    version: 1
 application.applicationfunction.unconfirmed-use-of:
   id: fb447fa2-3aeb-4ff4-a048-6f20827f8835
   path: application.applicationfunction.unconfirmed-use-of
@@ -42796,7 +42897,7 @@ application.applicationfunction.validate-base-model:
   type: applicationfunction
   layer_id: application
   name: validateBaseModel
-  description: Validate the committed model only, with the warnings `dr validate` adds (orphaned elements, no source reference), so the counts match it.
+  description: Validate the committed model only, with the warnings `dr validate` adds (orphaned elements, no source reference, ids their names no longer give, uncomposed test sketches), so the counts match it.
   source_reference:
     provenance: extracted
     locations:
@@ -42804,8 +42905,8 @@ application.applicationfunction.validate-base-model:
         symbol: validateBaseModel
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.153Z
+    version: 2
 application.applicationfunction.validate-permissions:
   id: 00081ada-7bd3-4970-9300-87cfaa6a0003
   path: application.applicationfunction.validate-permissions
@@ -42932,7 +43033,7 @@ application.applicationfunction.validate-view:
   type: applicationfunction
   layer_id: application
   name: validateView
-  description: "The validation pipeline over a view, plus the warnings the pipeline does not raise: orphaned elements and, outside the intent layers, elements with no source reference."
+  description: "The validation pipeline over a view, plus the warnings the pipeline does not raise: orphaned elements, outside the intent layers elements with no source reference, ids their names no longer give and test case sketches no coverage target composes."
   source_reference:
     provenance: extracted
     locations:
@@ -42940,8 +43041,8 @@ application.applicationfunction.validate-view:
         symbol: validateView
   metadata:
     created_at: 2026-11-20T16:31:17.296Z
-    updated_at: 2026-11-20T16:31:17.296Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.153Z
+    version: 2
 application.applicationfunction.validation-formatter-accepted-gaps:
   id: 87cbd819-742a-4775-8393-dad08dd1281b
   path: application.applicationfunction.validation-formatter-accepted-gaps

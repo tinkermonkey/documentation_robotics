@@ -995,9 +995,9 @@ motivation.requirement.one-sketch-stands-for-several-tests-only-in-a-parameteriz
     created_at: 2026-12-28T14:52:58.073Z
     updated_at: 2026-12-28T14:52:58.073Z
     version: 1
-motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
-  id: 1214a779-73a8-463e-95cf-8ce4681faf4a
-  path: motivation.requirement.only-an-overlapping-base-change-blocks-a-landing
+motivation.requirement.only-an-overlapping-base-change-warns-at-a-landing:
+  id: 34aceb95-35ff-46ba-91b2-558126e23c47
+  path: motivation.requirement.only-an-overlapping-base-change-warns-at-a-landing
   spec_node_id: motivation.requirement
   type: requirement
   layer_id: motivation
@@ -1009,7 +1009,7 @@ motivation.requirement.only-an-overlapping-base-change-blocks-a-landing:
     documentation: "Acceptance: a drifted changeset lands from changeset_commit and the viewer's Apply without force, and each shows what overlapped and what landing did about it. From the CLI it lands when a person at a terminal says yes to the listed overlaps, or with --force; with no terminal and a real overlap dr changeset commit refuses with a non-zero exit and the list, and with no overlap it lands and exits 0. A staged update or delete is compared with the base through the element state it recorded when it was staged, so an update restaged on the current base is not an overlap, and one staged on an older base still is after a re-baseline. A staged delete of an element the base has a relationship on that the plan stages no delete for is an overlap, read from the base as it is now. A change to an element at a link's end that keeps its id is not an overlap (the id carries its layer and type); a removed end is. Without a base index, what changed cannot be listed and the landing says so. The CLI, changeset_commit, the viewer's Apply, project_status and the viewer API's drift field all read the one rule (StagingAreaManager.detectDrift). Validation errors the changeset introduces and records (verification, upgrade) are still refused. Not covered, as before: fields outside the content hash (accepted gaps, metadata, references)."
   metadata:
     created_at: 2026-11-18T20:52:36.711Z
-    updated_at: 2026-11-18T20:52:36.711Z
+    updated_at: 2026-12-28T22:25:13.009Z
     version: 1
 motivation.requirement.only-the-overreaching-decision-is-held:
   id: 68d6e1a4-f6ae-4f0b-8253-0e51b060c40c
@@ -1074,6 +1074,21 @@ motivation.requirement.projects-resolve-through-one-registry:
   metadata:
     created_at: 2026-11-21T17:14:10.880Z
     updated_at: 2026-11-21T17:14:10.880Z
+    version: 1
+motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land:
+  id: 589c1a94-bac1-473a-9cc1-b163d945ef21
+  path: motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Stale ids and uncomposed sketches are named before they land
+  description: "An element whose name no longer gives its id (an id an earlier naming rule gave does not count) and a test case sketch no coverage target composes are named by model_validate, and by changeset_commit_preview and changeset_commit when the changeset being landed makes one, with the call that fixes it. Both are warnings: nothing is refused, renamed or linked until the agent or the user decides."
+  attributes:
+    requirementType: functional
+    priority: medium
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
     version: 1
 motivation.requirement.telemetry-names-its-project-and-checkout:
   id: bb4d59a0-104c-42c2-9d43-2c05c82a89e6
