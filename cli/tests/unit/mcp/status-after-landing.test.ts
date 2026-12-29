@@ -323,6 +323,24 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
     expect(found.note).not.toContain("last model change");
   });
 
+  it("does not call a merge the last model change once the plan was relanded after it", async () => {
+    const root = await landedDelete();
+    await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    // The delete is lost, and the plan lands again
+    await add(root, "Plain Port 6000");
+    commit(root, "delete lost");
+    const landed = parse(await changesetCommitHandler({ changeset: "retire-port", reland: true, rootPath: root }));
+    clearModelCache();
+    expect(landed.error).toBeUndefined();
+    for (const step of ["uncommitted", "committed"]) {
+      if (step === "committed") commit(root, "reland");
+      const found = ((await status(root)) as any).changesets.landedOnBranch.mergedAfter;
+      expect(found.mentions.map((mention: { id: string }) => mention.id)).toEqual(["motivation.goal.audit-events"]);
+      expect(found.lastChange).toBe(false);
+      expect(found.note).not.toContain("last model change");
+    }
+  });
+
   it("does not list mentions of an element the model holds again", async () => {
     const root = await landedDelete();
     await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");

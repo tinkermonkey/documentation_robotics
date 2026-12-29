@@ -7,8 +7,9 @@
  *   of the text it brought names an element the plan deleted.
  *
  * Both are evidence for the agent, never drift and never a refusal. A base branch with no merge base
- * to compare from is said, so silence there doesn't read as "no conflict". Each reads only the model files it needs, and of those parses only the entries it has to
- * (parsing a large layer file takes most of a second), so project_status stays about as fast.
+ * to compare from is said, so silence there doesn't read as "no conflict". Each reads only the model
+ * files it needs, and of those parses only the entries it has to (parsing a large layer file takes
+ * most of a second), so project_status stays about as fast.
  */
 
 import { spawnSync } from "node:child_process";
@@ -18,6 +19,7 @@ import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
 import { fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
+import { landingFileNames } from "./landings.js";
 import { layerEntryTexts } from "./layer-file-text.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { typeToSnakeStem } from "./model.js";
@@ -266,24 +268,25 @@ function branchHistory(rootPath: string, mergeBase: string) {
 }
 
 /**
- * The first-parent merges around a landing: `ahead`, those the landing was made without, and `after`,
- * those whose first parent already held it, oldest first. The merge that brought the landing itself
- * into this branch is ahead of it, not after it.
+ * The first-parent merges after a landing: those whose first parent already held it, oldest first.
+ * The merge that brought the landing itself into this branch is not one.
  */
-function mergesSince({ parents, merges }: ReturnType<typeof branchHistory>, landed: string): { ahead: Set<string>; after: string[] } {
+function mergesSince({ parents, merges }: ReturnType<typeof branchHistory>, landed: string): string[] {
   const holds = new Set([landed]);
   for (const [commit, of] of parents) if (of.some((parent) => holds.has(parent))) holds.add(commit);
-  const held = new Set<string>();
-  const queue = [landed];
-  for (let commit = queue.pop(); commit; commit = queue.pop()) {
-    if (held.has(commit) || !parents.has(commit)) continue;
-    held.add(commit);
-    queue.push(...parents.get(commit)!);
-  }
-  return {
-    ahead: new Set(merges.filter((merge) => !held.has(merge))),
-    after: merges.filter((merge) => holds.has(parents.get(merge)![0])),
-  };
+  return merges.filter((merge) => holds.has(parents.get(merge)![0]));
+}
+
+/**
+ * Whether a plan was landed on top of this merge: a landing record the merge doesn't hold, stamped no
+ * earlier than it. Read from the records, committed or not, since a reland leaves the changeset's own
+ * status as it was.
+ */
+function landedOnTop(rootPath: string, records: ReadonlySet<string>, merge: string): boolean {
+  const at = Number(git(rootPath, ["show", "-s", "--format=%ct", merge]));
+  const stamp = new Date(at * 1000).toISOString().replace(/[^0-9A-Za-z]/g, "");
+  const held = new Set(lines(git(rootPath, ["ls-tree", "-r", "--name-only", merge, "--", `${MODEL_DIR}/landings`])).map((file) => path.basename(file)));
+  return [...records].some((record) => record >= stamp && !held.has(record));
 }
 
 /** Lower case, with `-`, `_` and runs of space read as one space, as model_search matches names. */
@@ -435,7 +438,7 @@ export async function mergedAfterLanding(
   if (history.merges.length === 0) return undefined;
   const landings = plans.flatMap((plan) => {
     const commit = plan.id ? commits.get(plan.id) : undefined;
-    return commit ? [{ plan, ...mergesSince(history, commit) }] : [];
+    return commit ? [{ plan, after: mergesSince(history, commit) }] : [];
   });
   /** Each merge after a landing that changed the model, with the files it changed, oldest first. */
   const changedBy = new Map<string, string[]>();
@@ -452,15 +455,16 @@ export async function mergedAfterLanding(
   const read = await mentionsBrought(rootPath, deleted, changedBy);
   const found = read.found;
   // A landing made on top of a merge is the later model change
-  const followed = (merge: string) => landings.some((landing) => !landing.ahead.has(merge));
-  const reported = [...changedBy.keys()].filter((merge) => !followed(merge) || found.some((mention) => mention.merge === merge));
+  const records = await landingFileNames(rootPath);
+  const followed = new Set([...changedBy.keys()].filter((merge) => landedOnTop(rootPath, records, merge)));
+  const reported = [...changedBy.keys()].filter((merge) => !followed.has(merge) || found.some((mention) => mention.merge === merge));
   if (reported.length === 0) return undefined;
 
   const mentions = new Map(found.map(({ id, field, deleted }) => [`${id} ${field} ${deleted}`, { id, field, deleted }]));
   return {
     plans: landings.filter((landing) => landing.after.some((merge) => reported.includes(merge))).map((landing) => landing.plan.name),
     merges: reported.map((merge) => merge.slice(0, 7)),
-    lastChange: reported.some((merge) => !followed(merge)),
+    lastChange: reported.some((merge) => !followed.has(merge)),
     deleted: read.deleted,
     mentions: [...mentions.values()],
   };
