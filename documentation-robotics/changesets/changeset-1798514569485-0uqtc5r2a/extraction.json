@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798514569485-0uqtc5r2a",
   "changesetName": "plans-after-slices-as-built",
-  "gitHead": "181c23c4cb3ca80e7f0ecde0f752d31ecf404918",
+  "gitHead": "b454cc62fff2f24c6ca796048b874657ff648387",
   "since": "origin/main",
   "base": "0fa4bbe025bca31f5db544f88c2ac85778ac50af",
   "layers": null,
-  "writtenAt": "2026-12-29T03:23:41.588Z",
+  "writtenAt": "2026-12-29T03:56:04.197Z",
   "staged": [
     {
       "id": "application.applicationfunction.changes-keeping-base",
@@ -115,6 +115,69 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9",
+      "file": "cli/tests/unit/core/landing-merge.test.ts",
+      "symbol": "keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record",
+      "name": "keeping the base across several updates of one element (#2337) > leaves no earlier value in a later update's record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f",
+      "file": "cli/tests/unit/mcp/changeset-overlaps-depends-on.test.ts",
+      "symbol": "changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing",
+      "name": "changeset_overlaps (#1209) > reports two updates of one element that change different fields as merged at landing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > names in the preview an element it would leave as the base has it, and how to land it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from",
+      "name": "a plan landing after its slices keeps what they landed (#2337) > records the base's value for a field it kept, not the one the plan started from",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built",
+      "name": "the suggested order for a plan and its slices (#2338) > puts the slice's update first when only it sets a source reference, so keep-base keeps the as-built",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change",
+      "name": "the suggested order for a plan and its slices (#2338) > says an element deleted and added again replaces the other's change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7",
+      "file": "cli/tests/unit/mcp/plan-lands-after-slices.test.ts",
+      "symbol": "the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one",
+      "name": "the suggested order for a plan and its slices (#2338) > sees accepted gaps, which landing refuses when both changesets accept one",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -126,7 +189,13 @@
     "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
     "application.applicationfunction.land-one::depends-on::application.applicationfunction.changesets-named",
     "application.applicationfunction.overlaps-for-landing::depends-on::application.applicationfunction.capture-base-index",
-    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler"
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f::tests::application.applicationservice.changeset-overlaps-handler",
+    "testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9::tests::application.applicationfunction.changes-keeping-base",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-3dac62aa::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd::tests::application.applicationcomponent.staging-area-manager"
   ],
   "suggestedDeletes": []
 }
