@@ -1,0 +1,13 @@
+id: changeset-1798586399063-4ph6rlrqn
+name: extract-14717e9..e96fb86
+description: As-built record of the branch after the review fixes (verification of verify-link-lists-match-code)
+created: 2026-12-29T23:19:59.161Z
+status: staged
+baseSnapshot: v2:sha256:3142fc7c59600bb17293204a05be9a1c862fd8d823bc8af22d2c93f2a1404898
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798583898017-tn0y4lkn4
+scope:
+  since: origin/main
+  codeCommit: e96fb86c3e40922ff1b7106c443a3d9c331fecca
