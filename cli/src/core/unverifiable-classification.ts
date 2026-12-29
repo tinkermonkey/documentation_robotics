@@ -22,6 +22,8 @@
  *
  * The evidence is the file's text, not the code graph: the index is an aid, and where it can't
  * see, the agent does the work.
+ *
+ * A planned link can also be one the code can't be searched for: {@link softwareWithoutCode} (#2722).
  */
 
 import { readFile } from "node:fs/promises";
@@ -57,6 +59,19 @@ export interface UnseenResult {
   unindexedFiles: string[];
   /** Set when the changed files could not be listed. */
   note?: string;
+}
+
+/**
+ * Whether an element is software the project runs rather than writes (an external program, a service, an
+ * external system) and names no code: a link to it that the build doesn't show can't be looked for, since
+ * there is no code of its own to find the other end in. With a source reference it names code, and is read as
+ * any other element; an element of another kind without one should have one, and verify says so.
+ */
+export function softwareWithoutCode(element: Pick<UnseenCandidate, "layer" | "type" | "attributes" | "sourceReference">): boolean {
+  const external =
+    (element.layer === "technology" && (element.type === "systemsoftware" || element.type === "technologyservice")) ||
+    (element.layer === "application" && element.type === "applicationcomponent" && element.attributes?.type === "external");
+  return external && !element.sourceReference?.locations?.some((l) => l.file);
 }
 
 /** Languages the code index doesn't read, by extension: shell and batch scripts. */

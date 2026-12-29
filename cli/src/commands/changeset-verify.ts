@@ -1,6 +1,6 @@
 /**
  * dr changeset verify — compare a planned changeset with what was built (another changeset, or the
- * base model). The same comparison as the `changeset_verify` MCP tool; see
+ * base model). The same comparison as the `changeset_verify` MCP tool, with the same code graph evidence; see
  * `cli/src/core/changeset-verify.ts`. It changes no element, unless `--adopt-source-references` asks it
  * to copy the source references it lists onto the plan, as the `changeset_adopt_source_references` MCP
  * tool does (see `cli/src/core/source-reference-adoption.ts`). Like the tool, it notes a verify of a
@@ -14,15 +14,17 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import {
   confidenceOf,
   movedCandidateText,
+  CALL_PATHS_TO_CHECK_NOTE,
   DELETIONS_TO_CHECK_NOTE,
+  SUGGESTED_TO_CHECK_NOTE,
   TESTS_LINKS_TO_CHECK_NOTE,
   ON_CHANGED_FILES_NOTE,
   UNREFERENCED_CHANGED_FILES_NOTE,
-  verifyChangesetInModel,
   type VerifyReport,
 } from "../core/changeset-verify.js";
 import { changesetVerifyInterpret } from "../core/verify-interpret.js";
 import type { Changeset } from "../core/changeset.js";
+import { verifyWithCodeGraph } from "../mcp/tools/verify-code-graph.js";
 import {
   adoptVerifiedSourceReferences,
   type VerifiedAdoptionReport,
@@ -116,7 +118,7 @@ export async function changesetVerifyCommand(
       ? (outcome: VerifyOutcome) =>
           noteVerify({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, planned: plannedChangeset, against: asBuilt ?? "base", outcome })
       : undefined;
-    const report = await verifyChangesetInModel(model, {
+    const report = await verifyWithCodeGraph(model, {
       planned: plannedChangeset,
       against: asBuilt ? { changeset: asBuilt } : { base: true, extracted: options.extracted === true },
       matchBySource: options.matchBySource,
@@ -227,13 +229,17 @@ export function formatVerifyReport(report: VerifyReport): string {
   lines.push(
     ansis.dim(
       `Elements: ${e.planned} planned, ${e.matched} matched (${e.divergent} with differences), ${e.missing} missing` +
-        `${unverifiable(e.unverifiable)}, ${e.unplanned} unplanned, ${e.deletionsNotDone} deletions not done (${e.probable} probable)`
+        `${unverifiable(e.unverifiable)}, ${e.unplanned} unplanned, ${e.deletionsNotDone} deletions not done` +
+        `${e.suggestedToCheck ? `, ${e.suggestedToCheck} suggested to check` : ""} (${e.probable} probable)`
     )
   );
   lines.push(
     ansis.dim(
       `Relationships: ${r.planned} planned, ${r.matched} matched (${r.divergent} with differences), ${r.missing} missing` +
         `${unverifiable(r.unverifiable)}, ${r.unplanned} unplanned, ${r.deletionsNotDone} deletions not done` +
+        `${r.testsToCheck ? `, ${r.testsToCheck} tests links to check` : ""}` +
+        `${r.suggestedToCheck ? `, ${r.suggestedToCheck} suggested to check` : ""}` +
+        `${r.callPathsToCheck ? `, ${r.callPathsToCheck} call paths to check` : ""}` +
         `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""} (${r.probable} probable)`
     )
   );
@@ -320,6 +326,17 @@ export function formatVerifyReport(report: VerifyReport): string {
     (report.relationships.testsToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`)
   );
   if (report.relationships.testsToCheck?.length) lines.push("", ansis.dim(TESTS_LINKS_TO_CHECK_NOTE));
+  const suggested = [
+    ...(report.relationships.suggestedToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`),
+    ...(report.elements.deletionsToCheck ?? []).map((d) => `${ansis.yellow("?")} delete ${d.planned}: suggested by extraction, not decided`),
+  ];
+  section("Suggested by extraction, not decided (to check)", suggested);
+  if (suggested.length) lines.push("", ansis.dim(SUGGESTED_TO_CHECK_NOTE));
+  section(
+    "Planned links with a call path between their ends (to check)",
+    (report.relationships.callPathsToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`)
+  );
+  if (report.relationships.callPathsToCheck?.length) lines.push("", ansis.dim(CALL_PATHS_TO_CHECK_NOTE));
   section(
     "Unverifiable relationships (extraction can't see them)",
     report.relationships.unverifiable.map((u) => `${ansis.dim("?")} ${rel(u.planned)}: ${u.reason}`)

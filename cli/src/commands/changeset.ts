@@ -2702,7 +2702,8 @@ Examples:
 The planned changeset defaults to the active one. Verify is read-only unless
 --adopt-source-references is passed: it copies the source references the report
 lists onto the plan, before it lands. Matches against as-built elements that
-extraction didn't stage are never copied.
+extraction didn't stage are never copied. Like the changeset_verify tool, it reads
+the code graph, when the code is indexed, for call paths and symbol lines.
 
 Examples:
   $ dr changeset verify export-orders --against export-orders-as-built

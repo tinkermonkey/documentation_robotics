@@ -860,7 +860,7 @@ application.applicationservice.changeset-verify-command:
   type: applicationservice
   layer_id: application
   name: changesetVerifyCommand
-  description: "dr changeset verify: compares a plan with what was built and notes the verify on the plan."
+  description: "dr changeset verify: compares a plan with what was built, with the same code graph evidence as changeset_verify, prints what is listed to check, and notes the verify on the plan."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -870,8 +870,8 @@ application.applicationservice.changeset-verify-command:
         symbol: changesetVerifyCommand
   metadata:
     created_at: 2026-11-20T15:04:48.805Z
-    updated_at: 2026-12-28T16:59:34.975Z
-    version: 2
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 3
 application.applicationservice.changeset-verify-handler:
   id: 098e668c-f250-4ccb-b8f0-0212e33f7efe
   path: application.applicationservice.changeset-verify-handler
