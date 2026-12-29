@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A refused write says which shapes it accepts (#2474).** The tools that take one thing or a list (`model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete`, `changeset_unstage`) name both forms when a call sends a list under a name the tool doesn't take (`changes` was answered "did you mean `changeset`"), or sends the list argument as something else. `model_update` reads `changes` as `updates` only when it is one update or a list of them, each with its `id`; other `changes` were read as `updates` and refused under that name.
+- **`changeset_verify` with `against: "code"` or `"base"` names the object form (#2474)**, when no changeset has that name. The adoption tools do the same.
+- **`model_list` and `model_info` answer a layer with no elements as empty (#2728)**, not as "Layer not found". Inside a changeset they also refuse a name that is no layer, which they answered as empty.
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.

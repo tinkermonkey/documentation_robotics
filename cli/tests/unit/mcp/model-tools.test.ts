@@ -27,6 +27,7 @@ import { modelValidateHandler } from "../../../src/mcp/tools/model-validate.js";
 import { modelExportHandler } from "../../../src/mcp/tools/model-export.js";
 import { modelReloadHandler } from "../../../src/mcp/tools/model-reload.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { getCliBundledSpecVersion } from "../../../src/utils/spec-version.js";
 import { installSpecReference } from "../../../src/utils/spec-installer.js";
 
@@ -506,6 +507,44 @@ describe("MCP model tools", () => {
         const result = await modelStatsHandler({ rootPath });
         const data = parse(result);
         expect(data.statistics.totalElements).toBe(2);
+      });
+    });
+  });
+
+  describe("a layer with no elements (#2728)", () => {
+    /** A canonical layer the model has nothing in has no folder, as in a model that never had an element there. */
+    async function withoutSecurity(fn: (rootPath: string) => Promise<void>): Promise<void> {
+      await withProject(async (rootPath) => {
+        await rm(join(rootPath, "documentation-robotics", "model", "04_security"), { recursive: true, force: true });
+        await fn(rootPath);
+      });
+    }
+
+    it("model_list and model_info answer it as empty", async () => {
+      await withoutSecurity(async (rootPath) => {
+        for (const detail of [undefined, "compact", "full", "summary"] as const) {
+          const listed = parse(await modelListHandler({ layer: "security", detail, rootPath }));
+          expect(listed.count).toBe(0);
+          expect(listed.more).toBe("The model has no elements in the security layer.");
+        }
+        const info = parse(await modelInfoHandler({ layer: "security", rootPath }));
+        expect(info.layer).toEqual({ name: "security", elementCount: 0, elementsByType: {} });
+      });
+    });
+
+    it("a name that is no layer is refused, inside a changeset too, with the nearest one", async () => {
+      await withoutSecurity(async (rootPath) => {
+        for (const active of [false, true]) {
+          if (active) await changesetCreateHandler({ name: "plan", rootPath });
+          for (const handler of [modelListHandler, modelInfoHandler]) {
+            const result = await handler({ layer: "securty", rootPath });
+            expect(result.isError).toBe(true);
+            const data = parse(result);
+            expect(data.category).toBe("not_found");
+            expect(data.suggestions[0]).toBe("Did you mean: security?");
+          }
+          expect(parse(await modelListHandler({ layer: "security", rootPath })).count).toBe(0);
+        }
       });
     });
   });

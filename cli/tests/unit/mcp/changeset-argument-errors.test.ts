@@ -208,3 +208,48 @@ describe("a form of against sent at the top level names against (#1965)", () => 
     expect(refusal(changesetAdoptSourceReferencesTool, { code: true })).not.toContain('{"code": true}');
   });
 });
+
+describe("a form of against sent as its string (#2474)", () => {
+  let rootPath: string;
+
+  beforeEach(async () => {
+    rootPath = join(tmpdir(), `dr-mcp-against-form-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    await mkdir(rootPath, { recursive: true });
+    await Model.init(rootPath, { name: "Against Forms", version: "0.1.0" });
+    await changesetCreateHandler({ name: "plan", rootPath });
+  });
+
+  afterEach(async () => {
+    clearModelCache();
+    await rm(rootPath, { recursive: true, force: true });
+  });
+
+  const error = (result: any): string => {
+    expect(result.isError).toBe(true);
+    return JSON.parse(result.content[0].text).error;
+  };
+
+  it("code and base name the object form, in any case of letters", async () => {
+    for (const [against, form] of [["code", '{"code": true}'], ["Base", '{"base": true}']]) {
+      const message = error(await changesetVerifyHandler({ against, rootPath }));
+      expect(message).toContain(`No changeset is named '${against}'`);
+      expect(message).toContain(`pass "against": ${form}`);
+    }
+  });
+
+  it("the adoption tool does not offer the code graph, which it doesn't take", async () => {
+    const message = error(await changesetAdoptSourceReferencesHandler({ against: "code", rootPath }));
+    expect(message).toContain("is for changeset_verify only");
+    expect(error(await changesetAdoptSourceReferencesHandler({ against: "base", rootPath }))).toContain('pass "against": {"base": true}');
+  });
+
+  it("a changeset of that name is compared with, as any other", async () => {
+    await changesetCreateHandler({ name: "code", activate: false, rootPath });
+    const result = await changesetVerifyHandler({ against: "code", rootPath });
+    expect(result.isError).toBeFalsy();
+  });
+
+  it("another name that matches no changeset is still just not found", async () => {
+    expect(error(await changesetVerifyHandler({ against: "built", rootPath }))).toBe("Changeset built not found");
+  });
+});

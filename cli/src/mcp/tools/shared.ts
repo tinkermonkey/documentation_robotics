@@ -28,14 +28,37 @@ import {
 } from "../../core/model-write-tracker.js";
 import {
   CLIError,
+  ErrorCategory,
   ModelNotFoundError,
+  findSimilar,
+  formatValidOptions,
   getErrorMessage,
   type ErrorContext,
 } from "../../utils/errors.js";
+import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import type { Element } from "../../core/element.js";
 import { ChangesetOnlyError } from "../../core/changeset-only-guard.js";
 import { changesetOnlyError } from "../changeset-only.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
 import { currentMcpSession, currentProjectRoot, nearestCheckouts, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, whenProjectRootSettled } from "../project-root.js";
+
+/**
+ * The elements of the layer a call names (#2728). A canonical layer the model has no element in has no folder, and answers
+ * as empty; a name that is neither canonical nor one of the model's own layers is refused.
+ */
+export async function layerElements(model: Model, name: string): Promise<Element[]> {
+  const layer = await model.getLayer(name);
+  // Asked after the load: inside a changeset getLayer() projects any name, so a layer object does not make it one.
+  if (!isValidLayer(name) && !model.getLayerNames().includes(name)) {
+    const layers = getAllLayerIds();
+    const similar = findSimilar(name, layers, 3);
+    throw new CLIError(`Layer ${name} not found`, ErrorCategory.NOT_FOUND, [
+      ...(similar.length > 0 ? [`Did you mean: ${similar.join(" or ")}?`] : []),
+      `Use a layer name: ${formatValidOptions(layers)}`,
+    ]);
+  }
+  return layer?.listElements() ?? [];
+}
 
 /** Shared input field: lets a client point at a model outside the server's cwd. */
 export const rootPathSchema = z

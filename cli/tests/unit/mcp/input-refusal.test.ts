@@ -9,7 +9,8 @@ import { z } from "zod";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { deferredInputSchema, inputRefusalOf, McpToolRegistry, registeredInputSchema } from "../../../src/mcp/tool-registry.js";
+import { deferredInputSchema, inputRefusalOf, McpToolRegistry, registeredInputSchema, registeredTools } from "../../../src/mcp/tool-registry.js";
+import { ONE_OR_SEVERAL } from "../../../src/mcp/strict-schema.js";
 
 let client: Client;
 
@@ -98,5 +99,64 @@ describe("a refused call is the shared error shape (#2590)", () => {
     expect(refused?.suggestions).toContain("t takes: name (required), rootPath");
     expect((parsed.data as { rootPath?: string }).rootPath).toBe("/x");
     expect(inputRefusalOf(deferredInputSchema("t", shape).parse({ name: "a" }))).toBeUndefined();
+  });
+});
+
+describe("a write tool that takes one or several says both forms when a refusal is about which (#2474)", () => {
+  const BOTH_FORMS = "or several as updates: [{id, and its fields}]";
+
+  it("changes that are not a list of updates are not an argument, and both forms are named", async () => {
+    for (const args of [
+      { changes: "tightened the wording" },
+      { id: "a.b.c", changes: "tightened the wording" },
+      { id: "a.b.c", changes: { description: "d" } },
+      { changes: { description: "d" } },
+    ]) {
+      const body = await refusal("model_update", args);
+      expect(body.error).toContain("model_update doesn't take 'changes' (send one update as id");
+      expect(body.error).toContain(BOTH_FORMS);
+      expect(body.suggestions[0]).toStartWith("Send one update as id");
+    }
+  });
+
+  it("a list name a tool doesn't take gets its forms, not 'did you mean changeset'", async () => {
+    for (const [tool, key, forms] of [
+      ["model_add", "changes", "several as elements:"],
+      ["model_add", "updates", "several as elements:"],
+      ["model_delete", "changes", "several as ids:"],
+      ["relationship_add", "changes", "several as relationships:"],
+      ["relationship_delete", "elements", "several as relationships:"],
+      ["changeset_unstage", "items", "several as changes:"],
+    ]) {
+      const body = await refusal(tool, { [key]: [] });
+      expect(body.error).toContain(`${tool} doesn't take '${key}'`);
+      expect(body.error).toContain(forms);
+      expect(body.error).not.toContain("'changeset' (");
+    }
+  });
+
+  it("a list argument, or an item of it, that isn't one says both forms", async () => {
+    for (const [tool, args, forms] of [
+      ["model_update", { updates: { id: "a.b.c" } }, BOTH_FORMS],
+      ["model_add", { elements: "orders" }, "several as elements:"],
+      ["model_delete", { ids: "a.b.c" }, "several as ids:"],
+      ["relationship_add", { relationships: {} }, "several as relationships:"],
+      ["changeset_unstage", { changes: [3] }, "several as changes:"],
+    ] as const) {
+      const body = await refusal(tool, args);
+      expect(body.error).toContain(forms);
+    }
+  });
+
+  it("a bad field inside an item is about that field, not the form", async () => {
+    const body = await refusal("model_update", { updates: [{ id: "a.b.c", sourceProvenance: "guessed" }] });
+    expect(body.error).not.toContain(BOTH_FORMS);
+  });
+
+  it("every list named is an argument of its tool", () => {
+    const shapes = new Map(registeredTools().map((tool) => [tool.name, Object.keys(tool.inputSchema)]));
+    for (const [tool, { lists }] of Object.entries(ONE_OR_SEVERAL)) {
+      for (const list of lists) expect(shapes.get(tool)).toContain(list);
+    }
   });
 });
