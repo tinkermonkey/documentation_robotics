@@ -243,6 +243,26 @@ describe("changeset_adopt_unplanned (#2064)", () => {
     expect(text(await call("changeset_show", { changeset: "plan" }))).toContain(other);
   });
 
+  it("holds it back when only a companion symbol of the planned element is still declared (#2693)", async () => {
+    await writeFile(join(rootPath, "src", "b.ts"), "export type Row = string;\nexport function other() {}\n");
+    await call("model_add", {
+      changeset: "plan",
+      layer: "application",
+      type: "applicationfunction",
+      name: "formatRows",
+      sourceFile: "src/b.ts",
+      sourceSymbol: "formatRows",
+      sourceProvenance: "extracted"
+    });
+    await call("model_update", {
+      changeset: "plan",
+      id: "application.applicationfunction.format-rows",
+      addSourceLocation: { file: "src/b.ts", symbol: "Row" }
+    });
+    const said = JSON.parse(text(await call("changeset_adopt_unplanned", { changeset: "plan", against: "built" })));
+    expect(said.notTaken?.map((n: { what: string }) => n.what)).toEqual(["application.applicationfunction.other"]);
+  });
+
   it("files narrows the elements, and a link goes only with the elements taken", async () => {
     const said = JSON.parse(
       text(

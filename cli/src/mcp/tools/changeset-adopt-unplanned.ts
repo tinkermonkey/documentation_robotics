@@ -317,7 +317,7 @@ export function selectUnplanned(
  */
 export function renameCandidates(
   plan: Plan,
-  unverifiable: ReadonlyArray<{ planned: string; op?: string; candidates?: string[] }>,
+  unverifiable: ReadonlyArray<{ planned: string; candidates?: string[]; declaredSymbol?: { symbol: string } }>,
   unplanned: readonly UnplannedElement[]
 ): Map<string, string[]> {
   const planned = new Map(plan.elements.map((e) => [e.id, e]));
@@ -326,7 +326,11 @@ export function renameCandidates(
   for (const entry of unverifiable) {
     const mine = planned.get(entry.planned);
     if (!mine || mine.op !== "add" || isSketch(mine)) continue;
-    for (const id of entry.candidates ?? []) {
+    // Verify names no candidates once it finds a symbol declared. A companion's (a type beside a function) says nothing
+    // of the element's own, so then every built element may be it.
+    const own = mine.sourceReference?.locations?.find((l) => l.symbol)?.symbol?.trim();
+    const companion = !!entry.declaredSymbol && entry.declaredSymbol.symbol !== own;
+    for (const id of entry.candidates ?? (companion ? unplanned.map((u) => u.id) : [])) {
       const other = built.get(id);
       if (!other || other.layer !== mine.layer || other.type !== mine.type) continue;
       const locations = (other.takeBuilt ?? []).flatMap((c) => {
@@ -387,7 +391,7 @@ export async function changesetAdoptUnplannedHandler(
         what: item.id,
         why:
           `it may be the planned ${mayBe.join(", ")} under another name (same file, a symbol the plan doesn't name): read the code. ` +
-          "If it is, unstage the planned one (changeset_unstage) before taking it; if it is a separate element, take it by its id",
+          "If it is, point the planned one at its code (model_update with sourceFile and sourceSymbol), so the two pair; if it is a separate element, take it by its id",
         calls: [{ tool: "changeset_adopt_unplanned", arguments: { changeset: planned.id, against, ids: [item.id], confirm: true } }]
       })),
       ...selection.keptRelationshipDeletes.map((link) => ({

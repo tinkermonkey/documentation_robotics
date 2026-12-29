@@ -1526,7 +1526,8 @@ writes itself proves little: a copy of the plan matches by definition.
   and name with a different type; then by a shared source file. Anything but an exact id is
   `probable`, with a reason. An ambiguous match is not guessed: it is reported missing, with the
   candidates. A shared file alone pairs no two elements that name different symbols in it (a
-  qualified name, `Order.cancel`, keeps its type; a path is compared whole): they must also read
+  qualified name, `Order.cancel`, keeps its type; a path that starts with `/`
+  is compared whole): they must also read
   alike (description and name), and the planned element's own symbol (the first it names there)
   must not be found declared, where verify or `codebase_extract` can read the file (#2693). Test
   sketches name titles, not symbols, and pair on the file as before.
