@@ -126,7 +126,8 @@ export async function plannedReferences(model: Model, graph: ChangesetGraph, pla
     if (change.type === "delete") set.delete(id);
     if ((change.type !== "add" && change.type !== "update") || !change.after) continue;
     const after = readStagedSourceReference(change.after);
-    const sets = change.type === "add" || (after.present && !sameField(readStagedSourceReference(change.before).value, after.value));
+    // One that replaces the element (`renamedFrom`) lands whole, its reference or the lack of one included (#2775).
+    const sets = change.type === "add" || !!change.renamedFrom || (after.present && !sameField(readStagedSourceReference(change.before).value, after.value));
     if (sets) set.set(id, after.value);
   }
   const references = new Map<string, PlannedReference>();

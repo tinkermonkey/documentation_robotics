@@ -197,7 +197,7 @@ export class MutationHandler {
    * (its `before` kept, the base element's) rather than a second one stacked, so one element is one
    * staged update (#2053). Several, stacked by an older version, are folded into one by the storage as
    * it stages this one (#2319). Empty when the element has no staged change, an add (see
-   * {@link stagedAddToFoldInto}) or a delete. One that recorded no usable `before` has the base's (#2765).
+   * {@link stagedAddToFoldInto}) or a delete. In staged order; a first one with no usable `before` has the base's (#2765).
    */
   private async stagedUpdatesToFoldInto(changeset: Changeset, element: Element): Promise<Array<StagedChange & SnapshotUpdate>> {
     const ids = new Set(elementIdentifiers(element, this.context.elementId));
@@ -205,9 +205,9 @@ export class MutationHandler {
       (c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)
     );
     if (own.length === 0 || !own.every((c) => c.type === "update" && c.after)) return [];
-    const base = await this.landingElement(changeset);
-    const usable = own.map((c) => withUsableBefore(c, base));
-    return usable.every((c) => c.before) ? (usable as Array<StagedChange & SnapshotUpdate>) : [];
+    const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+    const usable = withUsableBefore(first, await this.landingElement(changeset));
+    return usable.before ? ([usable, ...rest] as Array<StagedChange & SnapshotUpdate>) : [];
   }
 
   /**

@@ -100,12 +100,11 @@ function restoringUpdate(base: Element, before: Record<string, unknown>, renamed
     ...(renamed.toJSON() as unknown as Record<string, unknown>),
     id: base.id,
   };
-  if (renamedFrom) return [{ type: "update", elementId: base.path || base.id, layerName, before, after, renamedFrom }];
   // The rename's own timestamp is not a change.
-  if (changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
+  if (!renamedFrom && changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
   // A snapshot that says nothing about the source reference keeps the model's at landing.
   if (readStagedSourceReference(before).value && !("source_reference" in after)) setStagedSourceReference(after, undefined);
-  return [{ type: "update", elementId: base.path || base.id, layerName, before, after }];
+  return [{ type: "update", elementId: base.path || base.id, layerName, before, after, ...(renamedFrom ? { renamedFrom } : {}) }];
 }
 
 /** When the element in a snapshot was created. */

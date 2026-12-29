@@ -384,8 +384,9 @@ export async function landsOverOverlaps(
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
-  // A clean merge writes nothing of the base's away: it is said after the landing, and asks nothing.
-  const merged = overlapping.filter((e) => e.merge).length;
+  // A clean merge writes nothing of the base's away: it is said after the landing, and asks nothing. An
+  // edit to an element whose id the plan gives to another does go, as with a delete (#2775).
+  const merged = overlapping.filter((e) => e.merge && !e.merge.dropped?.length).length;
   const interactive = options.interactive ?? (!!process.stdin.isTTY && !!process.stdout.isTTY && !isJson());
   const decision = overlapDecision(total - merged, { force: options.force, interactive });
   if (decision === "land") {
@@ -2072,10 +2073,12 @@ export async function changesetCommitCommand(
             commitDetails.merged = result.merged.map(mergedFields);
             if (!isJson()) {
               const keptOverPlan = result.merged.some((m) => m.kept?.some((entry) => entry.bothChanged));
+              const replaced = result.merged.some((m) => m.dropped);
               console.log(
                 ansis.yellow(
                   `⚠ The base edited ${result.merged.length} element(s) after this changeset was staged; the changeset's fields landed on the base's edit` +
-                    (keptOverPlan ? ", except those the base changed too, which stay the base's (--on-conflict keep-base):" : ":")
+                    (keptOverPlan ? ", except those the base changed too, which stay the base's (--on-conflict keep-base)" : "") +
+                    (replaced ? ", but for an element whose id the changeset gave to another, which landed whole:" : ":")
                 )
               );
               for (const m of result.merged) console.log(ansis.yellow(`  - ${m.elementId}: ${mergeSummary(m)}`));

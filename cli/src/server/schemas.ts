@@ -709,7 +709,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
   elements: z.array(z.object({
     id: z.string().describe('The element (dotted id)'),
     reason: z.enum(['already-in-base', 'already-removed', 'changed-in-base', 'removed-in-base', 'linked-in-base'] as const)
-      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove, or of an id the plan gave to another element, which keeps that relationship'),
+      .describe('already-in-base: a staged add of an element the base now has; already-removed: a staged delete of one the base no longer has; changed-in-base: any staged change (an update, a delete, a delete then an add) of one whose base content is not what that change was staged on (an update restaged on the current base is not one); removed-in-base: a staged update or recreate of one the base removed; linked-in-base: a staged delete of one the base has since linked, whose new relationship the delete would remove, or a staged update that gives the element\'s id to another, which then keeps that relationship'),
     ...overlapOutcomeShape,
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
@@ -937,7 +937,7 @@ export const ChangesetActionResultSchema = z.object({
     .describe('Commit only, when the base had drifted under the changeset: it landed all the same, and this says what the base overlapped'),
   merged: z.array(z.object({
     element: z.string().describe('The element (dotted id) the base had edited after the plan was staged'),
-    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed'),
+    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed. With droppedFromBase, each field the element that took the id has otherwise than the base had'),
     keptFromBase: z.array(z.string()).describe('The fields only the base changed: the base\'s value stayed'),
     kept: keptFieldsSchema('If the plan\'s should stand, change the field in a new changeset'),
     droppedFromBase: droppedFieldsSchema,

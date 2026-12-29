@@ -420,11 +420,12 @@ supposed to confirm it, and git already shows everything that changed.
   told apart: a field the plan changed and set back before the base moved reads as untouched, and the base's value stays.
   So the preview and the landing name each field that stays the base's with the value kept and the one the plan holds
   (`kept`), and how to land the plan's: send the field with that value before the landing.
-- An element can take the id of one the plan deletes (`model_update` with `newId`). The change a rename stages carries
+- An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). The change a rename stages carries
   `renamedFrom` in `changes.yaml`: the stored id (UUID) of the element its content came from. On an update it means the element
   at that id is replaced (#2775): it lands whole, and an edit the base made to the element it replaced is
   reported and never merged into it: `dropped` in the drift's `merge`, `droppedFromBase` in the landing's `merged`, each field
-  with both values. `onConflict` changes nothing there. A link the base gave the replaced element stays on the id, and is named (`linked-in-base`). Undoing the rename
+  with both values. `onConflict` changes nothing there. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
+  stays on the id, and is named when the changeset has a base index (`linked-in-base`, or beside the edit in its `consequence`). Undoing the rename
   puts the element back with the base's edits to it. A changeset staged before 0.26.0 has no `renamedFrom`, so its update merges as an edit, as before; so does one a
   0.25.0 dr writes to, since it drops the field from the whole changeset.
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`

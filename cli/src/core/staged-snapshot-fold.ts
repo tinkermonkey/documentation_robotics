@@ -2,7 +2,8 @@
 // MutationHandler (a repeat update, an update of an add) and the staged-changeset storage (#2053, #2238).
 
 import type { Change } from "./changeset.js";
-import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, type RebasedField } from "./landing-merge.js";
+// landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
+import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -74,11 +75,14 @@ export function foldUpdate(staged: SnapshotUpdate, update: SnapshotUpdate, base?
 /**
  * Several updates of one element, as an older version stacked them, as the one update they amount to:
  * each folded into the ones before it, so a value a later one only saw in the base is not taken for the
- * plan's. A snapshot that says nothing about the source reference changes nothing about it (#2335).
+ * plan's. A snapshot that says nothing about the source reference changes nothing about it (#2335). A
+ * later one that recorded no element it was made on is read as made on what the ones before it leave
+ * (#2765): its snapshot is the plan's last word, and against the base it could read as no change.
  */
 export function foldStacked(updates: ReadonlyArray<SnapshotUpdate>): SnapshotUpdate {
   const [first, ...rest] = updates;
-  return rest.reduce<SnapshotUpdate>((folded, { before, after }) => {
+  return rest.reduce<SnapshotUpdate>((folded, update) => {
+    const { before, after } = withUsableBefore(update, folded.after);
     const [was, is] = [readStagedSourceReference(before), readStagedSourceReference(after)];
     const [from, to] = [{ ...before }, { ...after }];
     setStagedSourceReference(from, was.value);
@@ -91,8 +95,9 @@ export function foldStacked(updates: ReadonlyArray<SnapshotUpdate>): SnapshotUpd
  * A plan's changes with the several updates of one element an older version stacked read as the one
  * they amount to ({@link foldStacked}), in the first one's place: what the next write of that element
  * makes of them in the file. The landing and the views read a plan through it, so they say the same before
- * and after that write (#2765). As the write does, it leaves alone an element the plan also adds or
- * deletes, and one whose first update has no usable `before`, which lands whole.
+ * and after that write (#2765). It leaves alone an element the plan also adds or deletes, as the write
+ * does, and one whose first update has no usable `before`: that one lands whole, on the base the write
+ * would give it as its `before`.
  * Returns the changes in the order given, and the same objects but for the ones it folds.
  */
 export function foldStackedUpdates<T extends Change & { sequenceNumber?: number }>(changes: ReadonlyArray<T>): T[] {
@@ -104,7 +109,7 @@ export function foldStackedUpdates<T extends Change & { sequenceNumber?: number 
   }
   const folded = new Map<T, T | undefined>();
   for (const own of byElement.values()) {
-    if (own.length < 2 || own.some((c) => c.type !== "update" || !c.before || !c.after)) continue;
+    if (own.length < 2 || own.some((c) => c.type !== "update" || !c.after)) continue;
     const [first, ...rest] = own
       .map((change, index) => ({ change, at: change.sequenceNumber ?? index }))
       .sort((a, b) => a.at - b.at)

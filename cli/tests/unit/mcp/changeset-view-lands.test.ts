@@ -846,6 +846,112 @@ describe("a base edit made after another element took a deleted element's id (#2
     expect(JSON.stringify(drift.overlapping)).toContain("gave its id to another");
   });
 
+  it("names a link the base gave the replaced element beside its edit to it", async () => {
+    await twins();
+    await takeId();
+    await baseEdits({ description: "the base's" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "links", description: "The base links it" });
+    await ok("model_add", { layer: "product", type: "persona", name: "Buyer", attributes: { category: "primary", proficiency: "novice" } });
+    await ok("relationship_add", { source: THING, predicate: "serves", target: "product.persona.buyer" });
+    await ok("changeset_commit", { changeset: "links" });
+    await ok("changeset_activate", { changeset: "plan" });
+    const { drift } = await ok("changeset_commit", { changeset: "plan" });
+    const said = JSON.stringify(drift.kinds);
+    expect(said).toContain("the base's edit to the element it replaced goes with that one");
+    expect(said).toContain(`${THING} --serves--> product.persona.buyer`);
+  });
+
+  it("lands with no source reference when the element that took the id has none", async () => {
+    await twins();
+    await baseEdits({ sourceFile: "src/thing.ts" });
+    await takeId();
+    expect((await plan()).changes.find((c: any) => c.type === "update").after).toHaveProperty("source_reference", null);
+    expect((await landsAsShown()).files).toEqual([]);
+  });
+
+  it("does not say fields were merged when the base's edit is the value that lands", async () => {
+    await twins({ description: "other's" });
+    await takeId();
+    await baseEdits({ description: "other's" });
+    const landing = await ok("changeset_commit", { changeset: "plan" });
+    expect(JSON.stringify(landing)).toContain("lands as the plan has it");
+    expect(JSON.stringify(landing)).not.toMatch(/landing merges them|only the fields the plan changed/);
+    expect(landing.merged.elements[0].droppedFromBase).toEqual([]);
+  });
+
+  it("each stay on their own element round a cycle of three", async () => {
+    await twins();
+    await ok("changeset_deactivate");
+    await ok("model_add", { layer: "product", type: "feature", name: "third", description: "shared", attributes });
+    await ok("changeset_activate", { changeset: "plan" });
+    const [spare, ids] = ["product.feature.spare", [THING, OTHER, THIRD]];
+    await rename(THING, spare);
+    await rename(OTHER, THING);
+    await rename(THIRD, OTHER);
+    await rename(spare, THIRD);
+    await ok("changeset_deactivate");
+    await ok("model_update", { updates: ids.map((id) => ({ id, description: `${id}, edited` })) });
+    await ok("changeset_activate", { changeset: "plan" });
+    const { merged } = await ok("changeset_commit", { changeset: "plan" });
+    expect(merged.elements.map((one: any) => one.droppedFromBase[0].base).sort()).toEqual(ids.map((id) => `${id}, edited`).sort());
+    const model = await Model.load(rootPath);
+    expect(ids.map((id) => model.getElementById(id)?.description)).toEqual(["shared", "shared", "shared"]);
+  });
+
+  it("is still one to the element that took the id when the plan is landed again", async () => {
+    await twins();
+    await takeId();
+    await ok("model_update", { id: THING, description: "the plan's", attributePatch: { status: "developing" } });
+    await ok("changeset_commit", { changeset: "plan" });
+    await ok("changeset_create", { name: "later", description: "Edits the element that took the id" });
+    await ok("model_update", { id: THING, description: "later", attributePatch: { status: "planned" } });
+    await ok("changeset_commit", { changeset: "later" });
+    const again = await call("changeset_commit", { changeset: "plan", reland: true });
+    expect(again.isError).toBe(true);
+    expect(again.content[0].text).toContain("'description' was changed by the plan and by the base");
+    expect((await landed()).description).toBe("later");
+  });
+
+  it("is dropped again when a landing the base lost is landed again", async () => {
+    await twins();
+    const before = await (await Model.load(rootPath)).getBaseLayer("product");
+    const [thing, other] = [THING, OTHER].map((id) => before!.getElement(id)!);
+    await takeId();
+    await ok("changeset_commit", { changeset: "plan" });
+    const model = await Model.load(rootPath);
+    const layer = (await model.getBaseLayer("product"))!;
+    thing.description = "the base's";
+    layer.updateElement(thing);
+    layer.addElement(other);
+    await model.saveLayer("product");
+    clearModelCache();
+    await ok("changeset_commit", { changeset: "plan", reland: true });
+    expect(await landed()).toMatchObject({ description: "shared" });
+  });
+
+  it("is ordered before the plan that gives the id away, by changeset_overlaps", async () => {
+    await twins();
+    await takeId();
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "edit", description: "Edits the element replaced" });
+    await ok("model_update", { id: THING, description: "edited" });
+    await ok("changeset_create", { name: "link", description: "Links it" });
+    await ok("model_add", { layer: "product", type: "persona", name: "Buyer", attributes: { category: "primary", proficiency: "novice" } });
+    await ok("relationship_add", { source: THING, predicate: "serves", target: "product.persona.buyer" });
+    const result = await ok("changeset_overlaps", { changesets: ["plan", "edit", "link"] });
+    expect(result.suggestedOrder.indexOf("edit")).toBeLessThan(result.suggestedOrder.indexOf("plan"));
+    expect(result.counts.bySeverity.conflict).toBe(0);
+    expect(JSON.stringify(result)).toContain("gives this element's id to another element");
+    expect(JSON.stringify(result)).not.toContain("adds it again");
+  });
+
+  it("is marked in the plan as a replacement", async () => {
+    await twins();
+    await takeId();
+    expect(JSON.stringify(await ok("changeset_show", { changeset: "plan" }))).toContain("(another element takes this id)");
+  });
+
   it("is read as before in a changeset staged before the rename recorded it", async () => {
     await twins();
     await takeId();
@@ -903,6 +1009,29 @@ describe("settling an update an older version staged (#2765)", () => {
     await setAndBack();
     await ok("model_update", { id: THING, name: "Renamed" });
     expect(await landsAsShown()).toMatchObject({ name: "Renamed", description: "base text" });
+  });
+
+  it.each([
+    ["is not an element", { sourceFile: "src/costs.ts", syncSource: "codebase" }],
+    ["is missing", undefined],
+  ])("answers the same before and after a fold when a later update's before %s", async (_, before) => {
+    await start({ description: "original" });
+    await ok("model_update", { id: THING, description: "plan text" });
+    await stackUpdate({}, { description: "original" });
+    await rewritePlan((changes) => {
+      const update = changes.filter((c) => c.type === "update").at(-1)!;
+      if (before) update.before = before;
+      else delete update.before;
+    });
+    expect((await view()).description).toBe("original");
+    await ok("model_update", { id: THING, name: "Renamed" });
+    expect(await landsAsShown()).toMatchObject({ name: "Renamed", description: "original" });
+  });
+
+  it("counts each stacked entry the landing applied", async () => {
+    await setAndBack();
+    const { changes } = await plan();
+    expect((await new StagingAreaManager(rootPath, await Model.load(rootPath)).commit(await Model.load(rootPath), "plan")).committed).toBe(changes.length);
   });
 
   it("lands the field sent again", async () => {

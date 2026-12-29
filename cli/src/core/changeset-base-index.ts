@@ -424,7 +424,9 @@ export interface ChangesetDrift {
    * - `linked-in-base`: a delete of an element the base has a relationship on that the plan stages
    *   no delete for (one the base gained after the delete was staged): landing the delete purges
    *   it. Read from the base as it is now, so a re-baseline does not clear it; staging the
-   *   relationship's delete, or unstaging the element's, does.
+   *   relationship's delete, or unstaging the element's, does. Also an element whose id the plan
+   *   gives to another, when the base gained a relationship on it since the base index: landing
+   *   leaves it on the element that took the id. One listed for another reason says so there.
    * - `endpoint-removed-in-base`: a relationship the plan adds or deletes with an end on a base
    *   element that was removed since (`endpoints` names those ends).
    *
@@ -760,6 +762,8 @@ export async function describeDrift(
     : await tryReadBaseIndex(model.rootPath, changeset.id);
   if (read.warning) warnings.push(read.warning);
 
+  // Links the base gained on an element whose id the plan gave to another, by element.
+  const linkedSince = new Map<string, string[]>();
   let baseChanges: ChangesetDrift["baseChanges"];
   if (read.index) {
     const then = read.index;
@@ -794,7 +798,8 @@ export async function describeDrift(
       if (net.has(key)) continue;
       const ref = parseKey(key);
       for (const id of new Set([ref.source, ref.target])) {
-        if (staged.replaced.has(id)) flagElement(id, "linked-in-base");
+        if (!staged.replaced.has(id)) continue;
+        linkedSince.set(id, [...(linkedSince.get(id) ?? []), `${ref.source} --${ref.predicate}--> ${ref.target}`]);
       }
     }
     // A relationship the changeset stages a change for that the base removed since, whatever the
@@ -904,6 +909,11 @@ export async function describeDrift(
   }
 
   await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings, options.onConflict ?? "refuse");
+  for (const [id, links] of linkedSince) {
+    const listed = overlapping.elements.find((entry) => entry.id === id);
+    if (!listed) flagElement(id, "linked-in-base");
+    else listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
+  }
 
   const baseChanged =
     !!baseChanges &&

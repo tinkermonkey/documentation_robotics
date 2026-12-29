@@ -265,8 +265,8 @@ components:
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
                       linked, whose new relationship the delete would remove, or
-                      of an id the plan gave to another element, which keeps
-                      that relationship"
+                      a staged update that gives the element's id to another,
+                      which then keeps that relationship"
                   consequence:
                     type: string
                     description:
@@ -5987,9 +5987,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or of
-                                    an id the plan gave to another element,
-                                    which keeps that relationship"
+                                    relationship the delete would remove, or a
+                                    staged update that gives the element's id to
+                                    another, which then keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -6187,7 +6187,10 @@ paths:
                           type: array
                           items:
                             type: string
-                          description: "The fields only the plan changed: the plan's value landed"
+                          description:
+                            "The fields only the plan changed: the plan's value landed. With
+                            droppedFromBase, each field the element that took
+                            the id has otherwise than the base had"
                         keptFromBase:
                           type: array
                           items:
@@ -6497,9 +6500,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove, or of
-                                    an id the plan gave to another element,
-                                    which keeps that relationship"
+                                    relationship the delete would remove, or a
+                                    staged update that gives the element's id to
+                                    another, which then keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -6697,7 +6700,10 @@ paths:
                           type: array
                           items:
                             type: string
-                          description: "The fields only the plan changed: the plan's value landed"
+                          description:
+                            "The fields only the plan changed: the plan's value landed. With
+                            droppedFromBase, each field the element that took
+                            the id has otherwise than the base had"
                         keptFromBase:
                           type: array
                           items:

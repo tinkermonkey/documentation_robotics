@@ -203,9 +203,10 @@ function foldIntoStagedUpdate(
   if (own.length === 0 || own.some((c) => c.type !== "update" || !c.after)) return null;
   // One that recorded no element it was made on gets the base's as it is now (#2765).
   const landsOn = base?.element(change);
-  const usable = new Map(own.map((c) => [c, withUsableBefore(c, landsOn)]));
-  if (own.some((c) => !usable.get(c)!.before)) return null;
-  const existing = own.length === 1 ? own[0] : collapseStackedUpdates(changeset, own, usable);
+  const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+  const usable = withUsableBefore(first, landsOn);
+  if (!usable.before) return null;
+  const existing = rest.length === 0 ? first : collapseStackedUpdates(changeset, first, usable, rest);
   if (!unsaved.has(existing.sequenceNumber)) {
     const rewrittenAt = nextSequenceNumber(changeset);
     changeset.lastSequence = rewrittenAt;
@@ -213,7 +214,7 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
-  const { before, after, rebased } = foldUpdate((usable.get(existing) ?? existing) as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
+  const { before, after, rebased } = foldUpdate((existing === first ? usable : existing) as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
   base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
@@ -227,12 +228,11 @@ function foldIntoStagedUpdate(
 
 /**
  * Makes the several updates of one element an older version stacked into one, the plan reading as it
- * did ({@link foldStacked}), in the first one's place. The others are removed in one revision, each kept
+ * did ({@link foldStacked}), in the first one's place. `usable` is the first with a usable `before`. The others are removed in one revision, each kept
  * as a tombstone.
  */
-function collapseStackedUpdates(changeset: Changeset, own: StagedChange[], usable: ReadonlyMap<StagedChange, StagedChange>): StagedChange {
-  const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  const { before, after } = foldStacked([first, ...rest].map((c) => usable.get(c)! as SnapshotUpdate));
+function collapseStackedUpdates(changeset: Changeset, first: StagedChange, usable: StagedChange, rest: StagedChange[]): StagedChange {
+  const { before, after } = foldStacked([usable, ...rest] as SnapshotUpdate[]);
   const collapsed = { ...first, before, after, timestamp: rest[rest.length - 1].timestamp };
   const removedAt = nextSequenceNumber(changeset);
   changeset.lastSequence = removedAt;

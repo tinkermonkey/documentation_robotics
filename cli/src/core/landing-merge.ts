@@ -24,6 +24,12 @@
  * A staged update that records no `before` has nothing to merge against and lands whole, as it
  * always did; so does one the base did not edit.
  *
+ * An update that gives the element's id to another element (`renamedFrom`) is not an edit: it lands
+ * whole, and the base's edits to the element it replaced are named, not merged (#2775).
+ *
+ * Several updates of one element, as an older version stacked them, are read as the one they amount to
+ * (`foldStackedUpdates`, #2765).
+ *
  * The changeset's view (the projection and the changeset graph) shows the element this merge leaves,
  * so what it shows is what lands (#2732).
  */
@@ -216,7 +222,7 @@ export interface FieldMerge {
   /** Each field of `conflicts` with both values: what a landing that keeps the base would keep (#2337). */
   conflicting?: KeptField[];
   /**
-   * Only when another element took the id: each field the base changed on the element it replaced, with
+   * There whenever another element took the id, if empty: each field the base changed on the element it replaced, with
    * the base's value, which goes with that element, and the one that lands (#2775).
    */
   dropped?: KeptField[];
@@ -317,7 +323,7 @@ export function mergeStagedUpdate(
  * An edit is merged field by field. An update that carries another element's content (`renamedFrom`)
  * replaces the element: its snapshot lands whole, a field it leaves out is cleared, and nothing conflicts,
  * whatever the landing does on a conflict. What the base changed on the replaced element is `dropped`:
- * merged, it would be one element's edit on another (#2775).
+ * merged, it would be one element's edit on another (#2775). It is there, if empty, for every replacement.
  */
 export function mergeStagedChange(
   change: Pick<Change, "before" | "after" | "renamedFrom">,
@@ -339,10 +345,19 @@ export function mergeStagedChange(
     conflicts: [],
     kept: [],
     settled: [],
-    ...(dropped.length > 0 ? { dropped } : {}),
+    dropped,
     edited,
     record,
   };
+}
+
+/**
+ * Whether an update that landed still stands in the base: it has a value the update set, or the update set none.
+ */
+export function standsIn(change: Pick<Change, "before" | "after">, base: Record<string, unknown>): boolean {
+  const [before, after, now] = [recordedBefore(change) ?? {}, change.after ?? {}, base].map(fieldsOf);
+  const set = [...new Set([...before.keys(), ...after.keys()])].filter((field) => !IDENTITY.has(field) && !sameField(before.get(field), after.get(field)));
+  return set.length === 0 || set.some((field) => sameField(after.get(field), now.get(field)));
 }
 
 /**
@@ -647,7 +662,8 @@ export function conflictsOfOverlaps(
 export function mergeSummary(merge: FieldMerge): string {
   if (merge.dropped) {
     const lost = merge.dropped.map(({ field, base, plan }) => `'${field}' ${quoted(base)}, where ${quoted(plan)} lands`);
-    return `another element took its id in the plan and lands as the plan has it; the base's edit to the element it replaced goes with that one (${lost.join("; ")})`;
+    const took = "another element took its id in the plan and lands as the plan has it";
+    return lost.length > 0 ? `${took}; the base's edit to the element it replaced goes with that one (${lost.join("; ")})` : took;
   }
   const parts: string[] = [];
   if (merge.plan.length > 0) parts.push(`the plan's ${fieldList(merge.plan)} land`);

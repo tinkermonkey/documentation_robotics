@@ -22,6 +22,8 @@ export interface ChangeSummaryEntry {
   elementType?: string;
   /** Updates: the fields that differ between before and after (`name`, `attributes.summary`, ...). */
   changedFields?: string[];
+  /** An update that gives the element's id to another element, replacing the one there (`Change.renamedFrom`). */
+  replacesElement?: true;
   /** Relationship changes: the relationship's ends and predicate. */
   source?: string;
   predicate?: string;
@@ -176,6 +178,7 @@ export function summarizeChange(change: Change | StagedChange, index: number): C
       change.before as Record<string, unknown> | undefined,
       change.after as Record<string, unknown> | undefined
     );
+    if (change.renamedFrom) entry.replacesElement = true;
   }
   return entry;
 }
@@ -195,7 +198,7 @@ export function changeLine(
   const what =
     entry.source !== undefined
       ? `${entry.source} --${entry.predicate}--> ${entry.target}`
-      : `${entry.elementId ?? "?"}${entry.changedFields?.length ? ` (${entry.changedFields.join(", ")})` : ""}`;
+      : `${entry.elementId ?? "?"}${entry.changedFields?.length ? ` (${entry.changedFields.join(", ")})` : ""}${entry.replacesElement ? " (another element takes this id)" : ""}`;
   const head = options.sequence === false ? entry.operation : `#${entry.sequence} ${entry.operation}`;
   return `${head} ${what}${entry.origin ? ` [${entry.origin}]` : ""}`;
 }

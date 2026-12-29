@@ -18,13 +18,14 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
-import { fieldsOf, mergeStagedChange, sameField } from "./landing-merge.js";
+import { fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
 import { landingFileNames } from "./landings.js";
 import { layerEntryTexts } from "./layer-file-text.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { typeToSnakeStem } from "./model.js";
 import { relationshipKey } from "./model-merge.js";
 import { baseRef, gitOut } from "./reconciliation.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 
 const MODEL_DIR = "documentation-robotics/model";
 const RELATIONSHIPS_FILE = `${MODEL_DIR}/relationships.yaml`;
@@ -130,8 +131,13 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   }
   if (!now) return "removed there";
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
+  // git's merge knows nothing of the replacement: where the values differ it conflicts, and where they
+  // don't it puts their edit on the element that took the id (#2775)
+  if (change.type === "update" && change.renamedFrom) {
+    return differs(was, now) ? "edited there, and the plan gives its id to another element" : undefined;
+  }
   // What the landing's own field merge would refuse against their element, of the fields they changed
-  const { conflicts } = mergeStagedChange(change, now);
+  const { conflicts } = mergeStagedUpdate(recordedBefore(change), change.after, now);
   const theirs = fieldsOf(now);
   const old = fieldsOf(was);
   const both = conflicts.filter((field) => !sameField(old.get(field), theirs.get(field)));
@@ -181,7 +187,7 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
   };
 
   const conflicts = new Map<string, string>();
-  for (const change of changeset.changes) {
+  for (const change of foldStackedUpdates(changeset.changes)) {
     const file = fileOf(change);
     const both = file ? sides(file) : null;
     if (!both) continue;

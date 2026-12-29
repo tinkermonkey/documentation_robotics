@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase, standsIn } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -571,8 +571,16 @@ const EMPTY_PLAN_NEXT =
  * Sets a committed changeset back to staged for landing again (#1662). Its earlier landing records
  * stay until the new landing succeeds, which replaces them (landOne, #2240): a reland refused on the
  * way leaves the record of the landing that did happen.
+ *
+ * An update that gave an element's id to another, and still stands in the base, is staged as an edit of
+ * the one there: what changed since is an edit to that one, to refuse on a conflict and not to replace (#2775).
  */
 async function setBackToStaged(model: Model, changeset: Changeset, missing: number): Promise<void> {
+  for (const change of changeset.changes) {
+    if (change.type !== "update" || !change.renamedFrom) continue;
+    const base = (await model.getLayer(change.layerName))?.getElement(change.elementId);
+    if (base && standsIn(change, base.toJSON() as unknown as Record<string, unknown>)) delete change.renamedFrom;
+  }
   changeset.status = "staged";
   changeset.updateModified();
   await new StagedChangesetStorage(model.rootPath).save(changeset);
@@ -857,7 +865,8 @@ export async function landOne(
       ? {
           merged: {
             note:
-              "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed." +
+              "The base edited these elements after the plan was staged" +
+              (merged.some((one) => !one.droppedFromBase) ? ": only the fields the plan changed landed, and the base's other fields stayed." : ".") +
               (keptOverPlan ? ' So did each field both changed, as onConflict: "keep-base" asks: kept marks them bothChanged.' : "") +
               (merged.some((one) => one.droppedFromBase)
                 ? " Where the plan gave an element's id to another, that one landed whole: droppedFromBase has the base's edits to the element it replaced."
@@ -1055,7 +1064,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
-    "staged lands only the fields the plan changed, on the base's edit; it is refused, naming the fields and writing nothing, only when " +
+    "staged lands only the fields the plan changed, on the base's edit (one that gives the element's id to another lands whole: droppedFromBase); it is refused, naming the fields and writing nothing, only when " +
     "the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
     "onConflict: \"keep-base\" lands it instead, keeping the base's value for those fields only and landing the plan's others, as a plan landing after " +
     "the slices built from it should. A changeset's dependsOn must have landed, or come " +

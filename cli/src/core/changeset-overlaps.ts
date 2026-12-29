@@ -105,8 +105,10 @@ interface ElementTouch {
   /** `before` and `after` as the changes record them, which is what landing merges. */
   beforeRecord?: Record<string, unknown>;
   afterRecord?: Record<string, unknown>;
-  /** The changeset deletes the element and adds it again, or gives its id to another: it lands whole, merged with nothing. */
+  /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
+  /** The changeset gives the element's id to another (`Change.renamedFrom`): that one lands whole, and keeps the links on the id. */
+  taken?: boolean;
 }
 
 interface Footprint {
@@ -165,7 +167,8 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
         after: record(change.after) ?? known?.after,
         beforeRecord: known?.beforeRecord ?? recordedBefore(change),
         afterRecord: afterRecord ?? known?.afterRecord,
-        ...(known?.replaced || change.renamedFrom ? { replaced: true } : {}),
+        ...(known?.replaced ? { replaced: true } : {}),
+        ...(known?.taken || change.renamedFrom ? { taken: true } : {}),
       });
     } else {
       // An element the changeset added and deletes again is nothing to land.
@@ -318,6 +321,8 @@ interface RawOverlap {
   merges?: { a: boolean; b: boolean };
   /** Each side deletes the element and adds it again, so landing it later replaces what the other landed. */
   replaces?: { a: boolean; b: boolean };
+  /** The side that gives the element's id to another element, while the other edits the one it replaces: it should land last. */
+  taker?: "a" | "b";
 }
 
 /** What the base already has, as `captureBaseIndex` reads it. */
@@ -364,11 +369,12 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
     } else if (sameResult(ta, tb)) {
       out.push({ ...base, kind: "same-add" });
     } else {
-      const combined = combine(names, ta, tb);
+      const taker = !!ta.taken === !!tb.taken ? undefined : ta.taken ? "a" : "b";
       const raw: RawOverlap = {
         ...base,
         kind: "both-full-change",
-        combined,
+        // The two are of different elements when one takes the id: there is no one element to combine.
+        ...(taker ? { taker } : { combined: combine(names, ta, tb) }),
         merges: { a: !!ta.beforeRecord, b: !!tb.beforeRecord },
         ...(ta.replaced || tb.replaced ? { replaces: { a: !!ta.replaced, b: !!tb.replaced } } : {}),
       };
@@ -446,6 +452,8 @@ function orderUpdates(
   b: ElementTouch,
   now: Record<string, unknown> | undefined
 ): void {
+  // The order is decided by whose edit it is: the field merges say nothing about it.
+  if (raw.taker) return;
   const [wa, wb] = [!!a.replaced || !a.beforeRecord, !!b.replaced || !b.beforeRecord];
   if (wa !== wb) raw.whole = wa ? "a" : "b";
   if (!isRecorded(a) || !isRecorded(b)) return;
@@ -465,6 +473,10 @@ function orderUpdates(
  */
 function preferredFirst(raws: RawOverlap[]): Array<[string, string, string]> {
   const kinds: Array<{ side: (raw: RawOverlap) => "a" | "b" | undefined; why: (first: string, what: string) => string }> = [
+    {
+      side: (raw) => (raw.taker ? (raw.taker === "a" ? "b" : "a") : undefined),
+      why: (first, what) => `'${first}' edits ${what}, whose id the other gives to another element: landing it second would put the edit on that one`,
+    },
     {
       side: (raw) => raw.whole,
       why: (first, what) => `'${first}' lands ${what} whole, so landing it second would drop what the other landed`,
@@ -629,6 +641,22 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
           severity: "conflict",
           consequence: `${skipped}${raw.sourced ? ` The version with a source reference is '${names.later}''s, so it is lost.` : ""}`,
           resolve: raw.sourced ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
+        };
+      }
+      if (raw.taker === later) {
+        return {
+          reason: "changed-in-base",
+          severity: "ordered",
+          consequence: `${prefix}'${names.later}' gives this element's id to another element, which lands whole: '${names.earlier}''s edit goes with the element replaced, and the landing names it.`,
+          resolve: `Land them in this order. For the edit to stand on the element that took the id, stage it in '${names.later}' too.`,
+        };
+      }
+      if (raw.taker === earlier) {
+        return {
+          reason: "changed-in-base",
+          severity: "conflict",
+          consequence: `${prefix}'${names.earlier}' gives this element's id to another element, and '${names.later}' edits the one it replaces: what lands of the edit would be on the element that took the id.`,
+          resolve: `Land '${names.later}' first, or unstage its edit and stage it on the element it was meant for.`,
         };
       }
       if (raw.replaces?.[later]) {
