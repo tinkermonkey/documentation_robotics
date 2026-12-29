@@ -90,7 +90,8 @@ export const tier1StatusTool: McpToolDefinition<typeof inputSchema> = {
     "Whether Tier 1 (the decision model codebase_extract asks about cards Tier 0 can't decide) is on for this checkout: its state " +
     "(off, misconfigured, no-credentials, on, warming while the codebase_index job fills the answer cache, with its progress; capped) and why, provider and model (for OpenRouter the allowed upstreams), where each key comes from (never its value), " +
     "this month's spend against the cap and by source, and the answer cache. probe: true tests the configuration with one synthetic " +
-    "card (no project code; its small cost is recorded). Never changes the configuration: the user does that with dr analyzer tier1.",
+    "card (no project code; its small cost is recorded). Its warnings say when git would add a tier1.json that holds a key: tell the user. " +
+    "Never changes the configuration: the user does that with dr analyzer tier1.",
   inputSchema,
   // The probe's cost is recorded.
   writes: (args) => args.probe === true,

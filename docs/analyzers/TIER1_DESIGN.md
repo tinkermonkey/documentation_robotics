@@ -274,7 +274,11 @@ permission and tracked-file checks are defence in depth, run every time the file
   skipped and the result says so.
 - **Not tracked.** `git ls-files --error-unmatch` on the file, from the project root (and from the
   codebase root when it differs): if git tracks it, Tier 1 refuses ("tier1.json is tracked by git:
-  `git rm --cached` it, and rotate the keys, which are in the history").
+  `git rm --cached -f` it, and rotate the keys, which are in the history").
+- **No key where git would add it.** The file's one writer (`writeTier1File`, under `enable` and
+  `set`) writes no file holding a key when git tracks it or doesn't ignore it (asked about the file
+  itself), or when there is a `.git` and git couldn't answer. Reading such a file warns: a `git init`
+  or a changed rule can expose it after it was written (#2766).
 - **Written by a person, not an agent.** `dr analyzer tier1 enable --provider <name> --model <id>`
   (and `disable`, which deletes the file) prompts for keys without echoing them, or records that the
   environment supplies them. No MCP tool writes, reads back or returns `tier1.json` or any key;

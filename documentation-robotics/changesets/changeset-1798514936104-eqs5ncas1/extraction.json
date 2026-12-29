@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798514936104-eqs5ncas1",
+  "changesetName": "as-built-tier1-keeps-no-key",
+  "gitHead": "6cd31cbdd710901363c22fc982acaa55028b71f2",
+  "since": "origin/main",
+  "base": "3a6f4644b6679dd57c289abd2751d94922685ca9",
+  "layers": null,
+  "writtenAt": "2026-12-29T04:17:43.393Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.holds-key",
+      "file": "cli/src/analyzers/classifier/config.ts",
+      "symbol": "holdsKey",
+      "name": "holdsKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.key-risk",
+      "file": "cli/src/analyzers/classifier/config.ts",
+      "symbol": "keyRisk",
+      "name": "keyRisk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-add-risk",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitAddRisk",
+      "name": "gitAddRisk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-unavailable",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitUnavailable",
+      "name": "gitUnavailable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.reincluding-rule",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "reincludingRule",
+      "name": "reincludingRule",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.key-risk",
+      "file": "cli/src/analyzers/classifier/config.ts",
+      "symbol": "KeyRisk",
+      "name": "KeyRisk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemacomposition.git-add-risk",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "GitAddRisk",
+      "name": "GitAddRisk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > after enable outside git and then git init, the next tier1 command says git would add the key (#2766)",
+      "name": "dr analyzer tier1 > after enable outside git and then git init, the next tier1 command says git would add the key (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable and set rewrite no key where there is a .git and git can't be run (#2766)",
+      "name": "dr analyzer tier1 > enable and set rewrite no key where there is a .git and git can't be run (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set rewrites no key into a tier1.json git tracks (#2766)",
+      "name": "dr analyzer tier1 > set rewrites no key into a tier1.json git tracks (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set rewrites no key into a tier1.json git would add (#2766)",
+      "name": "dr analyzer tier1 > set rewrites no key into a tier1.json git would add (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set rewrites no key where git can't read the repository (#2766)",
+      "name": "dr analyzer tier1 > set rewrites no key where git can't read the repository (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > a file written before git init is warned about once git would add it, and only then",
+      "name": "no key where git would add tier1.json (#2766) > a file written before git init is warned about once git would add it, and only then",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > set leaves the file as it was, for a file git would add or tracks",
+      "name": "no key where git would add tier1.json (#2766) > set leaves the file as it was, for a file git would add or tracks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > the writer refuses a key git would add, names the rule, and writes a file without one",
+      "name": "no key where git would add tier1.json (#2766) > the writer refuses a key git would add, names the rule, and writes a file without one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored",
+      "name": "no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file",
+      "name": "dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept",
+      "name": "dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode",
+      "name": "dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works",
+      "name": "no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove",
+      "file": "cli/tests/unit/analyzers/classifier/config.test.ts",
+      "symbol": "no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove",
+      "name": "no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)",
+      "name": "dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
+      "name": "ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-refuses-outright-when-git-tracks-tier1-json-even-with-dr-in-gitignore-fbea3af6",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written",
+      "name": "dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766::tests::application.applicationfunction.ensure-dot-dr-ignored"
+  ],
+  "suggestedDeletes": []
+}
