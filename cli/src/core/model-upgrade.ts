@@ -142,7 +142,7 @@ async function upgradeModelFiles(startPath: string, options: ModelUpgradeOptions
   if (options.versionBumpOnly) {
     model.manifest.specVersion = options.toVersion;
     model.manifest.specVersionAssumed = false;
-    await model.saveManifest();
+    await model.saveManifest({ moveHistory: true });
   } else if (options.catalogOnly) {
     const catalog = await applyCatalogMigrations(model);
     if (catalog.errors.length > 0) {
@@ -167,7 +167,7 @@ async function upgradeModelFiles(startPath: string, options: ModelUpgradeOptions
       totalChanges: 1,
     };
     // Saving the manifest stamps cli_version with the dr that upgraded the model
-    await model.saveManifest();
+    await model.saveManifest({ moveHistory: true });
     await model.saveDirtyLayers();
   } else {
     migration = await new MigrationRegistry().applyMigrations(model, {
@@ -176,7 +176,7 @@ async function upgradeModelFiles(startPath: string, options: ModelUpgradeOptions
       dryRun: false,
       validate: options.validate ?? true,
     });
-    await model.saveManifest();
+    await model.saveManifest({ moveHistory: true });
     await model.saveDirtyLayers();
   }
 

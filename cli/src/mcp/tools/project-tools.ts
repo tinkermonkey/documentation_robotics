@@ -1514,7 +1514,14 @@ async function runProjectUpgrade(given: ProjectUpgradeArgs): Promise<CallToolRes
               applied.push(actionSummary(action));
             } else if (action.type === "manifest") {
               const moved = await moveManifestVolatileData(projectRoot);
-              applied.push({ ...actionSummary(action), historyEntries: moved?.historyEntries ?? 0 });
+              const landingFiles = moved?.landingFiles.length ?? 0;
+              applied.push({
+                ...actionSummary(action),
+                historyEntries: moved?.historyEntries ?? 0,
+                ...(landingFiles > 0
+                  ? { commit: `Commit documentation-robotics/model/manifest.yaml with the ${landingFiles} landing file(s) this wrote in model/landings/, in one commit.` }
+                  : {}),
+              });
             } else if (action.type === "relationships") {
               await rewriteRelationshipsFile(projectRoot);
               applied.push(actionSummary(action));

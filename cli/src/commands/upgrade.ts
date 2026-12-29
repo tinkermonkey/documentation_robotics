@@ -529,6 +529,9 @@ async function handleUpgrade(
     } else if (action.type === "manifest") {
       const moved = await moveManifestVolatileData(projectRoot);
       console.log(ansis.green(`✓ Moved ${moved?.historyEntries ?? 0} changeset history entr(ies) out of manifest.yaml into model/landings/`));
+      if (moved?.landingFiles.length) {
+        console.log(`  Commit manifest.yaml with the ${moved.landingFiles.length} new landing file(s): git add ${DR_FOLDER}/model`);
+      }
       console.log();
     } else if (action.type === "relationships") {
       await rewriteRelationshipsFile(projectRoot);

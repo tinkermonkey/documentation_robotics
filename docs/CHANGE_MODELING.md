@@ -332,10 +332,29 @@ supposed to confirm it, and git already shows everything that changed.
   full result in `landed`. One changeset gives that landing's result alone.
 - The result names the paths to commit (#1367): `filesToCommit` lists the model files the landing
   wrote, `manifest.yaml`, and each changeset's own folder under `documentation-robotics/changesets/`,
-  which git doesn't track yet. `landedOn` names the branch. `project_status` warns
-  (`changesets.untracked`) when a committed or recorded changeset's folder is untracked.
+  which git doesn't track yet. `landedOn` names the branch. `dr changeset commit`, `dr changeset
+apply` and the viewer's Apply (in its response) name the same files. `project_status` warns
+  (`changesets.untracked`) when a committed or recorded changeset's folder is untracked, or a landing
+  record in `model/landings/` is not committed (untracked, staged or changed).
+- Only an upgrade moves the `changeset_history` an older dr wrote into `manifest.yaml` out to
+  landing files (#2324): a landing leaves it where it is and writes only its own record. The upgrade
+  says to commit the files it wrote with the manifest.
 - `changeset_commit_preview` is the read-only dry run: validation and the same summary (intent,
   counts, layers, drift, warnings) and `filesToCommit`, with nothing written and no token.
+- A landing warns when the base branch changed, since this branch left it, what the plan changes,
+  in a way that will conflict when the two meet (#2349, `cli/src/core/branch-model-changes.ts`): a
+  field both changed to different values, an element or link one side removed and the other edited,
+  or one both added differently. It reads the local base branch (fetch first to see what landed
+  since), so merge it into the branch and bring the plan up to date before landing. `project_status`
+  says it for the active plan (`changesets.baseConflicts`). A relayout or other edits to the same
+  file don't warn: the merge driver merges those by element (see below). GitHub's merge button runs
+  no custom driver, so this says nothing about what a merge there does by line.
+- After a landing, a merge can bring in model text written without it (#2634).
+  `project_status` then says the landing is not the last model change
+  (`changesets.landedOnBranch.mergedAfter`), and lists the names, descriptions and attributes those
+  merges brought that name an element the plan deleted, by its id or its name, and still do. It is
+  a list to read, not drift: a name can be an ordinary word, and text can name what is gone on
+  purpose.
 - A landing names what it leaves unlinked or misnamed (#2382, #2443,
   `cli/src/core/landing-left-behind.ts`): the elements the changeset renames without moving the id,
   and the test case sketches it adds that no `testing.testcoveragetarget` composes, each a count, the

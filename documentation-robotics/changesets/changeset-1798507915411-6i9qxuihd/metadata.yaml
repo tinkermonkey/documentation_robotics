@@ -1,0 +1,19 @@
+id: changeset-1798507915411-6i9qxuihd
+name: status-shows-what-a-landing-left-behind
+description: |-
+  Status and the landing preview say what a landing left behind (#2324, #2349, #2634, #2687).
+
+  **In scope:**
+  - A plain manifest save (a landing included) leaves an older manifest's `changeset_history` where it is, so no landing record appears outside the landing's own files; only the manifest upgrade moves it, and names the files it wrote (#2324).
+  - `project_status` names landing records that are not committed (#2324).
+  - `changeset_commit_preview` and `project_status` warn when the base branch changed what a staged plan changes, in a way that will conflict (#2349).
+  - `project_status` says when a merge brought model changes in after a plan landed, and lists merged-in text that names an element the plan deleted, to check (#2634).
+  - For a landed plan, `nextStep` checks against the code (#2687).
+
+  **Done when:** each is a line or two in the answer when it applies and nothing when it doesn't, and `project_status` is about as fast as before.
+created: 2026-12-29T01:31:55.480Z
+status: staged
+baseSnapshot: v2:sha256:c625e8a7743c4e2f422e21c37ffd295aa3b90d08693d00dcc7343f7f3d4b2471
+origin:
+  kind: plan
+purpose: plan
