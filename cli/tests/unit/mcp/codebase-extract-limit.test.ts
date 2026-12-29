@@ -343,6 +343,30 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(metadataOf(staged.changeset.id)).toContain("Pet.java");
   });
 
+  it("narrows, never replaces the limit, for a glob that matches its entry's text and not its files", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, "src/**", "Owner Service");
+    const named = { since: base, changeset: staged.changeset.name };
+    refused(await run({ rootPath, ...named, files: ["src/*"] }));
+    ok(await run({ rootPath, ...named }));
+    expect(metadataOf(staged.changeset.id)).toContain(OWNER_FILE);
+  });
+
+  it("refuses a pass over part of a record when the range changes none of the files it read any more", async () => {
+    write("src/owner/Pet.java", source("pet"));
+    commit("add a pet");
+    await indexed();
+    const run = handler();
+    const staged = await stageLimited(run, "src/owner/*.java", "Owner Service");
+    git("reset", "-q", "--hard", base);
+    write("src/owner/Animal.java", source("animal"));
+    commit("an animal instead");
+    await indexed();
+    const before = metadataOf(staged.changeset.id);
+    expect(refused(await run({ rootPath, since: base, changeset: staged.changeset.name, layers: ["application"] }))).toContain("changes none of the files");
+    expect(metadataOf(staged.changeset.id)).toBe(before);
+  });
+
   it("is never a reconcile or a bootstrap, and files without since or a run is still refused", async () => {
     const run = handler();
     expect(refused(await run({ rootPath, since: base, files: [SERVICE_FILE], purpose: "reconcile" }))).toContain("can't be a reconcile");

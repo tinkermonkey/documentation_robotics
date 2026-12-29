@@ -117,10 +117,19 @@ export function limitRange(changes: Pick<CodeChangesResult, "changed" | "deleted
   return { limitedTo: { asked, files, leftOut: leftOut.length }, leftOut, notMatched };
 }
 
-/** A limit as a pass over part of a limited record leaves it: the files it says were read don't grow by a file only that pass matched. */
-export function readBefore(limit: RangeLimit, read: readonly string[]): RangeLimit {
+/**
+ * A limit as a pass over part of a limited record leaves it: the files it says were read don't grow by a file only that pass matched.
+ *
+ * @throws CLIError when the range changes none of the files the run read any more: a record that lists no file would read as one of the whole range
+ */
+export function readBefore(limit: RangeLimit, read: readonly string[], changeset: string): RangeLimit {
   const held = new Set(read);
   const files = limit.limitedTo.files.filter((file) => held.has(file));
+  if (files.length === 0) {
+    throw new CLIError(`codebase_extract: the range changes none of the files '${changeset}' read any more. Nothing was staged or created`, ErrorCategory.USER, [
+      "Read it again with no layers, forAdded or files, or start a run of the files the range changes now",
+    ]);
+  }
   const leftOut = [...limit.leftOut, ...limit.limitedTo.files.filter((file) => !held.has(file))].sort();
   return { ...limit, limitedTo: { ...limit.limitedTo, files, leftOut: leftOut.length }, leftOut };
 }

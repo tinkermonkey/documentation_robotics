@@ -3979,7 +3979,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const grows =
           !!asked && !sameLimit(heldLimit, asked) && holdsRun && !paging && !preview && !decideItems.length && !acceptsInRun && !acceptTier1 &&
           args.forAdded !== true && sameLayers(recordLayers ?? null, layers ?? null) &&
-          (heldLimit.every((entry) => fileMatches(entry, asked)) || (outside.length > 0 && heldFiles.every((file) => fileMatches(file, asked))));
+          // Every entry it had, or every file it read: an entry is never matched against another entry, which says nothing of the files (src/* and src/**).
+          (heldLimit.every((entry) => asked.includes(entry)) || heldFiles.every((file) => fileMatches(file, asked)));
         if (!asked || grows || sameLimit(heldLimit, asked)) {
           narrowFiles = undefined;
           if (grows) limit = asked;
@@ -5180,7 +5181,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             rangeLimit = limitRange(rangeChanges, limit, since!, codebaseRoot);
             const covered = new Set(rangeLimit.limitedTo.files);
             rangeChanges = scopeChanges(rangeChanges, (f) => covered.has(f));
-            if (holdsRun && stored?.limitedTo && partial()) rangeLimit = readBefore(rangeLimit, stored.limitedTo.files);
+            if (holdsRun && stored?.limitedTo && partial()) rangeLimit = readBefore(rangeLimit, stored.limitedTo.files, name);
           }
           const readBySaved = saved?.run.readFiles ? new Set(saved.run.readFiles) : null;
           const ofRange = changes.changed;
