@@ -1,0 +1,13 @@
+id: changeset-1798503169991-gckx6hvxt
+name: extract-125862f..1258dd6
+description: 'As-built verification record of "upgrade-plan-names-every-file-it-changes" (#2745, #2746).'
+created: 2026-12-29T00:12:50.088Z
+status: staged
+baseSnapshot: v2:sha256:f1506f9beac149656d35672c295145401b4bc729afed169fe34203d1f8624190
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798501934203-dui9y38uj
+scope:
+  since: origin/main
+  codeCommit: 1258dd6ea29400ac936cdfba85ae3b3b7990aebc
