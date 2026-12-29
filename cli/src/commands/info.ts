@@ -5,7 +5,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { getActiveSpan } from "../telemetry/index.js";
-import { isLayerName } from "../core/layers.js";
+import { isLayerName, layerSuggestions } from "../core/layers.js";
 import { getErrorMessage } from "../utils/errors.js";
 import {
   TABLE_COLUMN_WIDTHS,
@@ -67,6 +67,7 @@ export async function infoCommand(options: InfoOptions): Promise<void> {
       const layer = await model.getLayer(options.layer);
       if (!isLayerName(options.layer, model.getLayerNames())) {
         console.error(ansis.red(`Error: Layer ${options.layer} not found`));
+        for (const suggestion of layerSuggestions(options.layer)) console.error(suggestion);
         process.exit(1);
       }
 

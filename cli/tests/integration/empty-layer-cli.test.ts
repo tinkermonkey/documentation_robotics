@@ -36,7 +36,10 @@ describe("dr list and dr info on a layer with no elements (#2728)", () => {
   it("refuses a name that is no layer", async () => {
     for (const args of [["list", "securty"], ["info", "--layer", "securty"]]) {
       const result = await runDr(args, { cwd: root });
-      expect(`${result.stdout}${result.stderr}`).toContain("Layer securty not found");
+      expect(result.exitCode).not.toBe(0);
+      const said = `${result.stdout}${result.stderr}`;
+      expect(said).toContain("Layer securty not found");
+      expect(said).toContain("Did you mean: security?");
     }
   });
 });

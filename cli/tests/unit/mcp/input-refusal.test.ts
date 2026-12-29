@@ -141,12 +141,20 @@ describe("a write tool that takes one or several says both forms when a refusal 
     expect(body.error).toContain("did you mean 'source' (a string) for 'sorce'?");
   });
 
+  it("links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms", async () => {
+    for (const tool of ["model_update", "model_delete"]) {
+      const body = await refusal(tool, { id: "a.b.c", relationships: [] });
+      expect(body.error).toContain("relationship_delete");
+      expect(body.error).not.toContain("or several as");
+    }
+  });
+
   it("a bad item of a list sent as changes is refused as that item", async () => {
     const body = await refusal("model_update", { changes: [{ id: "a.b.c", description: "d" }, { description: "d" }] });
     expect(body.error).toContain("updates[1].id");
   });
 
-  it("each form a tool's entry states is one its schema takes", () => {
+  it("the single and the list form of every tool in the table are accepted by its schema", () => {
     const link = { source: "a.b.c", predicate: "realizes", target: "a.b.d" };
     const element = { layer: "motivation", type: "goal", name: "g" };
     const examples: Record<string, Array<Record<string, unknown>>> = {

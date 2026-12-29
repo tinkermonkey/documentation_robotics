@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **A refused write says which shapes it accepts (#2474).** The tools that take one thing or a list (`model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete`, `changeset_unstage`) name both forms when a call sends a list under a name the tool doesn't take (`changes` was answered "did you mean `changeset`"), or sends the list argument as something else. `model_update` reads `changes` as `updates` only when it is one update or a list of them, each with its `id`; other `changes` were read as `updates` and refused under that name.
+- **A refused write says which shapes it accepts (#2474).** The tools that take one thing or a list (`model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete`, `changeset_unstage`) name both forms when a call sends a list under a name the tool doesn't take (`changes` was answered "did you mean `changeset`"), or sends the list argument as something else. `model_update` reads `changes` as `updates` when it is a list of updates, or one update with its `id`, and the call has no `id` of its own; a description string or a single update's fields wrapped in `changes` is refused with both forms, not under the name `updates`.
 - **`changeset_verify` with `against: "code"` or `"base"` names the object form (#2474)**, when no changeset has that name. The adoption tools do the same.
 - **`model_list`, `model_info`, `dr list` and `dr info --layer` answer a layer with no elements as empty (#2728)**, not as "Layer not found". Inside a changeset they also refuse a name that is no layer, which they answered as empty.
 

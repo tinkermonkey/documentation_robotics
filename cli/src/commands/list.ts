@@ -16,7 +16,7 @@ import {
   TABLE_COLUMN_WIDTHS,
   TABLE_SEPARATOR
 } from "../utils/table-formatting.js";
-import { CANONICAL_LAYER_NAMES, isLayerName } from "../core/layers.js";
+import { CANONICAL_LAYER_NAMES, isLayerName, layerSuggestions } from "../core/layers.js";
 import { getNodeTypesForLayer } from "../generated/layer-registry.js";
 
 export interface ListOptions {
@@ -167,10 +167,7 @@ export async function listCommand(
 
     const layerObj = await model.getLayer(layer);
     if (!isLayerName(layer, model.getLayerNames())) {
-      throw new CLIError(`Layer ${layer} not found`, ErrorCategory.NOT_FOUND, [
-        'Use "dr list" to see all available layers',
-        'Use "dr add <layer> <type> <name>" to add an element to a new layer'
-      ]);
+      throw new CLIError(`Layer ${layer} not found`, ErrorCategory.NOT_FOUND, layerSuggestions(layer));
     }
 
     let elements = layerObj?.listElements() ?? [];

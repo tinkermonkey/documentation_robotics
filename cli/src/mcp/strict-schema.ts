@@ -201,6 +201,9 @@ const VERIFY_AGAINST_HINTS: Record<string, string> = {
   extracted: 'it goes inside against: {"base": true, "extracted": true}',
 };
 const ARGUMENT_HINTS: Record<string, Record<string, string>> = {
+  // Links are not a list these two take: without an entry, `relationships` would be answered with their own forms (#2474).
+  model_update: { relationships: "links are changed with relationship_add and relationship_delete" },
+  model_delete: { relationships: "links are removed with relationship_delete" },
   // A plan's purpose is not its intent (#2510): reading `purpose` as `intent` made a call that also sent `description` collide with itself.
   changeset_create: {
     purpose: "a plan's purpose is set when it is made, not by the caller; the change's intent goes in intent (or description), one of them",
