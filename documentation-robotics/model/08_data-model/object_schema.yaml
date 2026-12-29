@@ -8136,7 +8136,7 @@ data-model.objectschema.dot-dr-decision:
   type: objectschema
   layer_id: data-model
   name: DotDrDecision
-  description: "A choice for the user: git tracks files under .dr/; each option with what it writes, removes and untracks"
+  description: "A choice for the user: git tracks files under .dr/; each option with what it writes, removes and untracks, and why a line naming a tier1.json is among the writes"
   attributes:
     type: object
   source_reference:
@@ -8146,8 +8146,8 @@ data-model.objectschema.dot-dr-decision:
         symbol: DotDrDecision
   metadata:
     created_at: 2026-11-20T18:10:52.414Z
-    updated_at: 2026-11-20T18:10:52.414Z
-    version: 1
+    updated_at: 2026-12-29T05:43:38.488Z
+    version: 2
 data-model.objectschema.dot-dr-ignore-options:
   id: 52ee10f7-15d7-4615-bab7-d544fac4d7a2
   path: data-model.objectschema.dot-dr-ignore-options

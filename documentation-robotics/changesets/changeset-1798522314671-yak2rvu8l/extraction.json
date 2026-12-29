@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798522314671-yak2rvu8l",
+  "changesetName": "extract-fc7c38e..215062e",
+  "gitHead": "215062e5153ac00c30fc0e99688340ff88a5f9ff",
+  "since": "origin/main",
+  "base": "fc7c38e33de45960567843baafce8abe812b2e5d",
+  "layers": null,
+  "writtenAt": "2026-12-29T05:32:27.833Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.key-file-lines",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "keyFileLines",
+      "name": "keyFileLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-init-names-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-2782",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "name": "dr analyzer tier1 > init names a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-upgrade-and-enable-name-a-keyed-tier1-json-where-the-line-that-hid-it-is-replaced-af6b98b9",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "name": "dr analyzer tier1 > upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-init-over-mcp-says-which-line-keeps-a-keyed-tier1-json-hidden-where-the-line-that-hid-it-is-18f7ce78",
+      "file": "cli/tests/integration/mcp-project-tools.test.ts",
+      "symbol": "project_init over MCP > says which line keeps a keyed tier1.json hidden where the line that hid it is replaced (#2782)",
+      "name": "project_init over MCP > says which line keeps a keyed tier1.json hidden where the line that hid it is replaced (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-project-upgrade-says-which-line-keeps-a-keyed-tier1-json-hidden-731b4854",
+      "file": "cli/tests/integration/upgrade-tracked-dot-dr.test.ts",
+      "symbol": "dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)",
+      "name": "dr upgrade where git tracks .dr/ (#2445) > project_upgrade says which line keeps a keyed tier1.json hidden, and why (#2782)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-for-a-file-that-holds-no-key",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > adds no line for a file that holds no key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-where-drs-own-rule-hides-the-3becf60f",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > adds no line where DR's own rule hides the file, as it usually does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-gives-the-same-gitignore-twice-for-two-0b732633",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > gives the same .gitignore twice for two analyzers' files, one needing its folder",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > gives the same .gitignore twice for two analyzers' files, one needing its folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-leaves-a-file-with-no-key-to-be-63ada6f7",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked leaves a file with no key to be shared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > keep-tracked says it names a keyed file that its own re-include line would show",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-file-it-cant-parse-which-may-hold-a-966f5c70",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a file it can't parse, which may hold a key",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folder-further-up-where-a-gitignore-94abd570",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a folder further up where a .gitignore above the analyzer's outranks its lines",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a folder further up where a .gitignore above the analyzer's outranks its lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folders-glob-characters-as-themselves",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a folder's glob characters as themselves",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a folder's glob characters as themselves",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-keyed-file-git-could-already-add",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names a keyed file git could already add",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names the file where ${spelling} was all that hid it, the same twice over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-folder-where-a-gitignore-inside-it-de4dd7b8",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > names the folder where a .gitignore inside it outranks a line naming the file",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > names the folder where a .gitignore inside it outranks a line naming the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-a-keyed-file-only-where-a-d8dd537c",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names a keyed file only where a ! line could undo DR's rule",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-of-the-e1496ba9",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder of the outermost .gitignore under .dr/",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder of the outermost .gitignore under .dr/",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-that-has-a-233e034d",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder that has a .gitignore of its own",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > outside git, names the folder that has a .gitignore of its own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-writes-no-line-that-is-already-ec751761",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > outside git, writes no line that is already there after the last ! line",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > outside git, writes no line that is already there after the last ! line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a replaced line and a tier1.json that holds a key (#2782) > says what keep-tracked loses where only /.dr/ can hide the file",
+      "name": "a replaced line and a tier1.json that holds a key (#2782) > says what keep-tracked loses where only /.dr/ can hide the file",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [
+    {
+      "id": "application.applicationfunction.holds-key",
+      "fields": [
+        "source_reference"
+      ],
+      "values": {
+        "source_reference": {
+          "provenance": "manual",
+          "locations": [
+            {
+              "file": "cli/src/analyzers/classifier/config.ts",
+              "symbol": "holdsKey"
+            },
+            {
+              "file": "cli/src/core/dot-dr-ignore.ts",
+              "symbol": "holdsKey"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.set-tier1value::accesses::data-model.schemadefinition.settable",
+    "application.applicationfunction.tier1commands::depends-on::application.applicationfunction.get-error-message",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-for-a-file-that-holds-no-key::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-adds-no-line-where-drs-own-rule-hides-the-3becf60f::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-gives-the-same-gitignore-twice-for-two-0b732633::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-leaves-a-file-with-no-key-to-be-63ada6f7::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7::tests::application.applicationfunction.dot-dr-decision-lines",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-keep-tracked-says-it-names-a-keyed-file-that-cb192eb7::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-file-it-cant-parse-which-may-hold-a-966f5c70::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folder-further-up-where-a-gitignore-94abd570::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-folders-glob-characters-as-themselves::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-a-keyed-file-git-could-already-add::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040::tests::application.applicationfunction.dot-dr-ignore-notes",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040::tests::application.applicationfunction.dot-dr-ignore-warnings",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-file-where-spelling-was-all-that-1a237040::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-names-the-folder-where-a-gitignore-inside-it-de4dd7b8::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-a-keyed-file-only-where-a-d8dd537c::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-of-the-e1496ba9::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-names-the-folder-that-has-a-233e034d::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-outside-git-writes-no-line-that-is-already-ec751761::tests::application.applicationfunction.ensure-dot-dr-ignored",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c::tests::application.applicationfunction.dot-dr-ignore-notes",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c::tests::application.applicationfunction.dot-dr-ignore-warnings",
+    "testing.testcasesketch.a-replaced-line-and-a-tier1-json-that-holds-a-key-2782-says-what-keep-tracked-loses-where-only-dr-5cc8913c::tests::application.applicationfunction.ensure-dot-dr-ignored"
+  ],
+  "suggestedDeletes": []
+}

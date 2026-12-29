@@ -12279,7 +12279,7 @@ application.applicationfunction.dot-dr-decision-lines:
   type: applicationfunction
   layer_id: application
   name: dotDrDecisionLines
-  description: "The decision as lines for a person: the count, the files and each choice with its effect. The first {@link DOT_DR_FILES_SHOWN} files are named, with how many more there are and how to list them, unless `full` asks for all."
+  description: "The decision as lines for a person: the count, the files and each choice with its effect and what it changes, with why any line naming a tier1.json is among its writes. The first {@link DOT_DR_FILES_SHOWN} files are named, with how many more there are and how to list them, unless `full` asks for all."
   source_reference:
     provenance: extracted
     locations:
@@ -12287,8 +12287,8 @@ application.applicationfunction.dot-dr-decision-lines:
         symbol: dotDrDecisionLines
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-29T05:43:38.488Z
+    version: 2
 application.applicationfunction.dot-dr-ignore-notes:
   id: eccbe83b-571f-4f4d-b509-5803c945d809
   path: application.applicationfunction.dot-dr-ignore-notes
@@ -12296,7 +12296,7 @@ application.applicationfunction.dot-dr-ignore-notes:
   type: applicationfunction
   layer_id: application
   name: dotDrIgnoreNotes
-  description: What the call did to `.gitignore` and the index, one line per thing (empty when it changed nothing).
+  description: What the call did to `.gitignore` and the index, one line per thing (empty when it changed nothing), with why any line naming a tier1.json was added.
   source_reference:
     provenance: extracted
     locations:
@@ -12304,8 +12304,8 @@ application.applicationfunction.dot-dr-ignore-notes:
         symbol: dotDrIgnoreNotes
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-29T05:43:38.472Z
+    version: 2
 application.applicationfunction.dot-dr-ignore-warnings:
   id: 3f276a8a-d933-4e90-aec0-fefcbd766901
   path: application.applicationfunction.dot-dr-ignore-warnings
@@ -12313,7 +12313,7 @@ application.applicationfunction.dot-dr-ignore-warnings:
   type: applicationfunction
   layer_id: application
   name: dotDrIgnoreWarnings
-  description: 'Warnings about what the call could not settle or check, one per problem: .dr/ un-ignored by a "!" line, or still not ignored after the write; a linked .gitignore, which git doesn''t read, where its lines about .dr/ would matter; git not installed where there is a .git. A choice still open is not a warning.'
+  description: 'Warnings about what the call could not settle or check, one per problem: .dr/ un-ignored by a "!" line, or still not ignored after the write; keep-tracked given up for .dr/ ignored as a whole, to hide a tier1.json that may hold a key; a linked .gitignore, which git doesn''t read, where its lines about .dr/ would matter; git not installed where there is a .git. A choice still open is not a warning.'
   source_reference:
     provenance: extracted
     locations:
@@ -12321,8 +12321,8 @@ application.applicationfunction.dot-dr-ignore-warnings:
         symbol: dotDrIgnoreWarnings
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-12-29T02:57:19.662Z
-    version: 2
+    updated_at: 2026-12-29T05:43:38.496Z
+    version: 3
 application.applicationfunction.dotted-id-of:
   id: 2dd828cf-bea7-4ba6-88d8-dd4673cc141d
   path: application.applicationfunction.dotted-id-of
@@ -13887,7 +13887,7 @@ application.applicationfunction.ensure-dot-dr-ignored:
   type: applicationfunction
   layer_id: application
   name: ensureDotDrIgnored
-  description: "Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip). Its block takes the place of the file's own lines about `.dr/`, except one that ignores a `tier1.json`, which may hold keys. Git doesn't read a `.gitignore` that is a link: it reports one where nothing git does read ignores what is in `.dr/`, and for keep-tracked's lines written through it in any case."
+  description: "Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip). Its block takes the place of the file's own lines about `.dr/`, except one that ignores a `tier1.json`, which may hold keys. Where what it writes would not hide a tier1.json that holds a key, the file ends with a line naming it or a folder above it. Git doesn't read a `.gitignore` that is a link: it reports one where nothing git does read ignores what is in `.dr/`, and for keep-tracked's lines written through it in any case."
   source_reference:
     provenance: extracted
     locations:
@@ -13895,8 +13895,8 @@ application.applicationfunction.ensure-dot-dr-ignored:
         symbol: ensureDotDrIgnored
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-12-29T04:18:08.669Z
-    version: 3
+    updated_at: 2026-12-29T05:43:38.472Z
+    version: 4
 application.applicationfunction.ensure-merge-rules-for-write:
   id: ddc04d24-d415-4321-a66f-ae8c4f3029da
   path: application.applicationfunction.ensure-merge-rules-for-write
@@ -18829,14 +18829,14 @@ application.applicationfunction.holds-key:
   name: holdsKey
   description: "Whether tier1.json's content holds a key: any value under credentials other than an empty string or null."
   source_reference:
-    provenance: manual
+    provenance: extracted
     locations:
-      - file: cli/src/analyzers/classifier/config.ts
+      - file: cli/src/core/dot-dr-ignore.ts
         symbol: holdsKey
   metadata:
     created_at: 2026-12-29T03:20:04.942Z
-    updated_at: 2026-12-29T03:20:04.942Z
-    version: 1
+    updated_at: 2026-12-29T05:43:38.472Z
+    version: 2
 application.applicationfunction.holds-test-case:
   id: dbbc7b09-1abb-4c65-a138-1b884ceb3e5f
   path: application.applicationfunction.holds-test-case
@@ -21078,6 +21078,23 @@ application.applicationfunction.kept-rule-conflicts:
   metadata:
     created_at: 2026-12-28T20:09:17.043Z
     updated_at: 2026-12-28T20:09:17.043Z
+    version: 1
+application.applicationfunction.key-file-lines:
+  id: 6579d139-adc6-4397-8f70-d7fe4c4701a3
+  path: application.applicationfunction.key-file-lines
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keyFileLines
+  description: The lines a write of `.gitignore` ends with so that no tier1.json holding a key is left where git would add it. Each names the file or, where a `.gitignore` under `.dr/` outranks that, the nearest folder that hides it, up to `.dr/`. git is asked where there is a repository, so a line that would hide nothing is not written; outside one, a `!` line means it can't be told. No key is ever put in output.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: keyFileLines
+  metadata:
+    created_at: 2026-12-29T04:35:25.900Z
+    updated_at: 2026-12-29T04:35:25.900Z
     version: 1
 application.applicationfunction.key-risk:
   id: 6cf507b3-fd05-42b7-9d63-3aede0756ad6
@@ -36302,7 +36319,7 @@ application.applicationfunction.scan-outside-model:
   type: applicationfunction
   layer_id: application
   name: scanOutsideModel
-  description: "What an upgrade would touch outside the model, apart from integrations: spec reference (with the files git tracks under .dr/ that installing it rewrites, removes or adds), reports, .gitignore (with the files already there that its new lines un-ignore) and git's index, .prettierignore, commit hook notes, the active-changeset marker left in its old place and the model's merge driver. What it couldn't check comes back as errors, as do git not installed where there is a .git and a linked .gitignore whose lines about .dr/ would matter. Writes nothing in the project."
+  description: "What an upgrade would touch outside the model, apart from integrations: spec reference (with the files git tracks under .dr/ that installing it rewrites, removes or adds), reports, .gitignore (with the files already there that its new lines un-ignore, and why any line naming a tier1.json is added) and git's index, .prettierignore, commit hook notes, the active-changeset marker left in its old place and the model's merge driver. What it couldn't check comes back as errors, as do git not installed where there is a .git and a linked .gitignore whose lines about .dr/ would matter. Writes nothing in the project."
   source_reference:
     provenance: extracted
     locations:
@@ -36310,8 +36327,8 @@ application.applicationfunction.scan-outside-model:
         symbol: scanOutsideModel
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
-    updated_at: 2026-12-29T02:57:19.662Z
-    version: 3
+    updated_at: 2026-12-29T05:43:38.488Z
+    version: 4
 application.applicationfunction.scan-upgrades:
   id: 6cf220e6-a41c-4e05-a069-acc91966f2c6
   path: application.applicationfunction.scan-upgrades

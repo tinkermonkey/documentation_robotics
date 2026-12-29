@@ -14,7 +14,7 @@
 
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { GIT_MISSING, ensureDotDrIgnored, linkedRulesWarning, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
+import { GIT_MISSING, ensureDotDrIgnored, keyLinesReason, linkedRulesWarning, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles } from "./prettier-ignore.js";
 import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
@@ -52,7 +52,7 @@ export interface OutsideModel {
    * the index (`untrack`), the untracked files a replaced line hides that git status would show
    * (`unignore`, besides what the spec reference names), or the decision it needs before any of that.
    */
-  gitignore?: { path: string; add?: string[]; replace?: string[]; untrack?: number; unignore?: string[]; decision?: DotDrDecision };
+  gitignore?: { path: string; add?: string[]; why?: string; replace?: string[]; untrack?: number; unignore?: string[]; decision?: DotDrDecision };
   /** `.prettierignore`: the entries the upgrade would add, and dr's earlier lines they replace */
   prettierignore?: { path: string; add: string[]; replace?: string[] };
   /** What the project's commit hooks would do to a commit of the files dr writes; dr changes nothing */
@@ -134,6 +134,7 @@ export async function scanOutsideModel(
       outside.gitignore = {
         path: file,
         ...(ignore.wouldWrite ? { add: ignore.wouldWrite } : {}),
+        ...(ignore.keyLines ? { why: keyLinesReason(ignore.keyLines, ignore.applied === "keep-tracked") } : {}),
         ...(ignore.replaced?.length ? { replace: ignore.replaced } : {}),
         ...(ignore.wouldUntrack ? { untrack: ignore.wouldUntrack } : {}),
         ...(unignore.length > 0 ? { unignore } : {}),
@@ -295,6 +296,7 @@ export function outsideModelLines(
   if (outside.gitignore?.add) {
     ignoreFiles.push(`${"add".padEnd(9)} ${outside.gitignore.add.join(", ")} to ${outside.gitignore.path}`);
   }
+  if (outside.gitignore?.why) ignoreFiles.push(`${" ".repeat(9)} ${outside.gitignore.why}`);
   if (outside.gitignore?.replace) {
     ignoreFiles.push(
       `${"remove".padEnd(9)} ${outside.gitignore.replace.length} line(s) about .dr that ${outside.gitignore.path} already has: ${outside.gitignore.replace.join(" | ")}`

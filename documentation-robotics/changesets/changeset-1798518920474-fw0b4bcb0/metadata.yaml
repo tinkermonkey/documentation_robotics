@@ -1,0 +1,15 @@
+id: changeset-1798518920474-fw0b4bcb0
+name: an-upgrade-keeps-a-keyed-tier1-hidden
+description: |-
+  A write of `.gitignore` by `dr init`, `dr upgrade`, `project_upgrade` or `dr analyzer tier1 enable` never leaves a `tier1.json` that holds a key where git would add it (#2782).
+
+  **In scope:** where a `tier1.json` exists, holds a key (or can't be read to tell), and the rewritten `.gitignore` would not hide it, the file ends with a line naming it; the preview and the answer say so and why. The analyzer file is read to tell whether a key is set; nothing of it is kept or shown.
+
+  **Done when:** each spelling in the issue keeps the file hidden; a `.gitignore` whose rule already hides it gets no new line; a file with no key is not newly hidden; a second run changes nothing.
+created: 2026-12-29T04:35:20.541Z
+modified: 2026-12-29T05:43:47.212Z
+status: committed
+baseSnapshot: v2:sha256:2254a65130c7d8fd93bfb4101b55c31ba7988333033a43a57b16ee7f5107d032
+origin:
+  kind: plan
+purpose: plan

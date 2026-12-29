@@ -206,14 +206,44 @@ describe("dr analyzer tier1", () => {
 
   it("enable succeeds, and keeps the line, once it does what the refusal says (#2766)", async () => {
     writeKeyed();
-    // `!*/` defeats /.dr/, and enable rewrites DR's own .dr lines before it asks git
-    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n!*/\n");
+    // The developer's own arrangement, which enable doesn't rewrite
+    writeFileSync(join(dir.path, ".gitignore"), REINCLUDED);
     await expectRefused(ENABLE_ENV, ADVICE);
 
     appendFileSync(join(dir.path, ".gitignore"), "/.dr/analyzers/cbm/tier1.json*\n");
     expect((await dr(ENABLE_ENV, CREDS)).exitCode).toBe(0);
     expect(readFileSync(configPath(), "utf8")).toContain(FAKE_TOKEN);
     expect(readFileSync(join(dir.path, ".gitignore"), "utf8")).toContain("/.dr/analyzers/cbm/tier1.json*");
+    expect(git("status", "--porcelain", "-uall")).not.toContain("tier1.json");
+  });
+
+  it("upgrade and enable name a keyed tier1.json where the line that hid it is replaced (#2782)", async () => {
+    const HIDDEN_BY = "/.dr/\n!*/\n/.dr/analyzers/\n";
+    const why = "/.dr/analyzers/cbm/tier1.json* goes last in .gitignore";
+    writeKeyed();
+    const rules = () => readFileSync(join(dir.path, ".gitignore"), "utf8");
+    for (const [args, says] of [[["upgrade", "--dry-run"], why], [["upgrade", "--yes"], why], [ENABLE_ENV, why]] as const) {
+      writeFileSync(join(dir.path, ".gitignore"), HIDDEN_BY);
+      const r = await dr([...args], CREDS);
+      expect(r.exitCode).toBe(0);
+      expect(out(r).replace(/\s+/g, " ")).toContain(says);
+      expect(out(r)).not.toContain(FAKE_TOKEN);
+      if (args.includes("--dry-run")) expect(rules()).toBe(HIDDEN_BY);
+      expect(git("status", "--porcelain", "-uall")).not.toContain("tier1.json");
+    }
+    const written = rules();
+    expect((await dr(["upgrade", "--yes"])).exitCode).toBe(0);
+    expect(rules()).toBe(written);
+  });
+
+  it("init names a keyed tier1.json where the line that hid it is replaced (#2782)", async () => {
+    writeKeyed();
+    rmSync(join(dir.path, "documentation-robotics"), { recursive: true, force: true });
+    writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n!*/\n/.dr/analyzers/cbm/*.json\n");
+    const r = await dr(["init", "--name", "Again"]);
+    expect(r.exitCode).toBe(0);
+    expect(out(r).replace(/\s+/g, " ")).toContain("/.dr/analyzers/cbm/tier1.json* goes last in .gitignore");
+    expect(out(r)).not.toContain(FAKE_TOKEN);
     expect(git("status", "--porcelain", "-uall")).not.toContain("tier1.json");
   });
 

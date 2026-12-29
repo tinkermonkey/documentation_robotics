@@ -1,0 +1,14 @@
+id: changeset-1798519340987-upprxx90d
+name: extract-1684ccc..56bd640
+description: "As-built record of the #2782 build: a write of .gitignore names a keyed tier1.json it would not otherwise hide."
+created: 2026-12-29T04:42:21.064Z
+modified: 2026-12-29T05:34:22.256Z
+status: recorded
+baseSnapshot: v2:sha256:2254a65130c7d8fd93bfb4101b55c31ba7988333033a43a57b16ee7f5107d032
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798518920474-fw0b4bcb0
+scope:
+  since: origin/main
+  codeCommit: 56bd64019d2de5e33569daa57db9c80f7b920627

@@ -633,12 +633,12 @@ motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add:
   type: requirement
   layer_id: motivation
   name: An API key is never kept in a file git would add
-  description: DR writes no API key into tier1.json where git tracks the file or would add it, or where there is a .git and git can't say. It says what happened and what to do, and warns when a file that already holds a key has become one git would add.
+  description: DR writes no API key into tier1.json where git tracks the file or would add it, or where there is a .git and git can't say. It says what happened and what to do, and warns when a file that already holds a key has become one git would add. Replacing a .gitignore line never leaves an existing tier1.json that holds a key where git would add it.
   attributes:
     requirementType: non-functional
     priority: high
     obligation: must
-    documentation: "Issue #2766. Verified by the tier1 command and config tests: set and enable leave such a file unchanged, and a read warns after git init."
+    documentation: "Issues #2766 and #2782. Verified by the tier1 command, config and .gitignore tests: set and enable leave such a file unchanged, a read warns after git init, and a write of .gitignore that would not hide a keyed tier1.json ends with a line naming it."
   accepted_gaps:
     - direction: incoming
       predicate: satisfies
@@ -649,8 +649,8 @@ motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add:
       changeset: changeset-1798514378728-mdz711pp7
   metadata:
     created_at: 2026-12-29T03:20:04.942Z
-    updated_at: 2026-12-29T03:20:04.942Z
-    version: 1
+    updated_at: 2026-12-29T05:43:38.472Z
+    version: 2
 motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
   id: 08e96998-baea-44fa-a5ce-314290c33698
   path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
