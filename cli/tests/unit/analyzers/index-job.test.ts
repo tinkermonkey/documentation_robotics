@@ -23,6 +23,7 @@ import {
   markIndexJobPhase,
   readIndexJob,
   startIndexJob,
+  type IndexJob,
   type SpawnFn,
 } from "../../../src/analyzers/index-job.js";
 
@@ -66,6 +67,23 @@ function fakeSpawn(pid: number | null = 4242): FakeSpawn {
 
 const alive = () => true;
 const dead = () => false;
+
+/** Waits until `check` holds, for at most 4 s (under the 5 s test limit); the caller asserts what it finds. */
+async function waitUntil(check: () => boolean | Promise<boolean>): Promise<void> {
+  const deadline = Date.now() + 4000;
+  while (!(await check()) && Date.now() < deadline) await Bun.sleep(5);
+}
+
+/**
+ * Waits for the write a child's event starts, which nothing returns a promise for. Read as if the
+ * process were alive, so a record still `running` is not reported as failed.
+ */
+function recordChanged(changed: (job: IndexJob) => boolean): Promise<void> {
+  return waitUntil(async () => {
+    const job = await readIndexJob(projectRoot, { isAlive: alive });
+    return job !== null && changed(job);
+  });
+}
 
 describe("readIndexJob", () => {
   it("is null when there has been no run", async () => {
@@ -183,7 +201,8 @@ describe("startIndexJob", () => {
     expect(job.pid).toBeNull();
 
     fake.children[0].emit("error", new Error("spawn /usr/bin/node ENOENT"));
-    await Bun.sleep(20);
+    // The record already reads failed: the event's write changes its error.
+    await recordChanged((recorded) => recorded.error !== job.error);
     const after = await readIndexJob(projectRoot);
     expect(after?.state).toBe("failed");
     expect(after?.error).toContain("ENOENT");
@@ -193,7 +212,7 @@ describe("startIndexJob", () => {
     const fake = fakeSpawn();
     const { job } = await startIndexJob({ projectRoot, analyzer: "cbm", spawn: fake.spawn, drCommand: DR, isAlive: alive });
     fake.children[0].emit("exit", 1, null);
-    await Bun.sleep(20);
+    await recordChanged((recorded) => recorded.state !== "running");
     const after = await readIndexJob(projectRoot, { isAlive: alive });
     expect(after?.jobId).toBe(job.jobId);
     expect(after?.state).toBe("failed");
@@ -368,7 +387,7 @@ describe("review fixes", () => {
     const { job } = await startIndexJob({ projectRoot, analyzer: "cbm", spawn: fake.spawn, drCommand: DR, isAlive: alive });
     await writeIndexMeta(RESULT, projectRoot, "cbm");
     fake.children[0].emit("exit", 0, null);
-    await Bun.sleep(20);
+    await recordChanged((recorded) => recorded.state !== "running");
     const after = await readIndexJob(projectRoot, { isAlive: dead });
     expect(after?.jobId).toBe(job.jobId);
     expect(after?.state).toBe("done");
@@ -379,7 +398,7 @@ describe("review fixes", () => {
     const fake = fakeSpawn();
     await startIndexJob({ projectRoot, analyzer: "cbm", spawn: fake.spawn, drCommand: DR, isAlive: alive });
     fake.children[0].emit("exit", 0, null);
-    await Bun.sleep(20);
+    await recordChanged((recorded) => recorded.state !== "running");
     const after = await readIndexJob(projectRoot, { isAlive: dead });
     expect(after?.state).toBe("done");
     expect(after?.result).toBeNull();
@@ -391,7 +410,7 @@ describe("review fixes", () => {
       stdio: "ignore",
     });
     try {
-      await Bun.sleep(200);
+      await waitUntil(() => isIndexJobProcess(child.pid!, "job-abc"));
       expect(isIndexJobProcess(child.pid!, "job-abc")).toBe(true);
       expect(isIndexJobProcess(child.pid!, "job-other")).toBe(false);
       // This test runner is alive but is not an index job.
