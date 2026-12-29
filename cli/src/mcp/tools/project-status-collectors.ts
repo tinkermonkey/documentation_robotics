@@ -2484,7 +2484,7 @@ export async function lastNonMigrationCommit(
     git(
       // A merge that brings in a migration shows its manifest change only diffed against its first
       // parent; by default git log prints no diff for a merge, and it would become the baseline.
-      ["log", `-n${MAX_BASELINE_CANDIDATES}`, "-p", "-U0", "--diff-merges=first-parent", "--no-color", "--no-ext-diff", "--format=%x01%H", "--", manifest],
+      ["log", `-n${MAX_BASELINE_CANDIDATES}`, "-p", "-U0", "--diff-merges=first-parent", "--no-color", "--no-ext-diff", "--no-textconv", "--format=%x01%H", "--", manifest],
       repoTop
     ),
   ]);
@@ -2550,7 +2550,7 @@ export async function lastReconcilingCommit(
     return { stamp: null, error: `the reconciled stamp at HEAD could not be read: ${getErrorMessage(error)}` };
   }
   if (!stamp) return { stamp: null, commit: null };
-  const log = await git(["log", "-1", "--format=%H%x00%cI%x00%s", "-S", stamp.changeset_id, "--", manifest, landings], repoTop);
+  const log = await git(["log", "-1", "--no-textconv", "--format=%H%x00%cI%x00%s", "-S", stamp.changeset_id, "--", manifest, landings], repoTop);
   if (!log.ok) return { stamp, error: `git log failed: ${log.error}` };
   return { stamp, commit: parseCommitLine(log.stdout.trim()) };
 }

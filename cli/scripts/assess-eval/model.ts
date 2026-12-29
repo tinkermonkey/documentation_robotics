@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
 import { layerOf } from "./catalog.js";
+import { GIT_READ_CONFIG } from "../../src/core/git-read-config.js";
 
 export interface Location {
   file: string;
@@ -110,7 +111,7 @@ export function loadModel(name: string, dir: string): Model {
   }
   const root = path.resolve(modelDir, "../..");
   const git = (args: string[]) =>
-    spawnSync("git", ["-C", root, ...args], { encoding: "utf8" }).stdout.trim();
+    spawnSync("git", ["-C", root, ...GIT_READ_CONFIG, ...args], { encoding: "utf8" }).stdout.trim();
   const dirty = git(["status", "--short", "--", "documentation-robotics"])
     ? "+dirty"
     : "";

@@ -311,6 +311,12 @@ const workdir = await createTestWorkdir(); // Cloned from golden copy
 - **Golden copy helper**: `cli/tests/helpers/golden-copy.ts`
 - **Auto-initialized**: Via `cli/tests/setup.ts` (preloaded by Bun)
 
+## Git settings and test leftovers
+
+- **What DR reads with git ignores the developer's display settings** (#2777): a git call whose output is read passes `GIT_READ_CONFIG` (`cli/src/core/git-read-config.ts`). `cli/tests/unit/core/git-read-config.test.ts` fails on a call that doesn't.
+- **Tests run git without global or system config** (#2778): `cli/.env.test`, which Bun loads from `cli/` before the tests start. Setting the variables inside a test run does not reach every child process.
+- **A test's code index goes with its folder** (#2513): `createTempWorkdir`'s `cleanup()` (`cli/tests/helpers/cli-runner.ts`) deletes it. A test that indexes a folder it made another way has to delete that index itself.
+
 ## Specification Validation Strategy
 
 **Validation Layers** (Pre-commit + CI):

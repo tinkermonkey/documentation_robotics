@@ -38,6 +38,7 @@ import type { SpecCriteria } from "../../analyzers/classifier/criteria.js";
 import { performDiscover } from "../../commands/discover-logic.js";
 import type { StoreSources } from "../../analyzers/cards/store-candidates.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
 
 export interface CodebaseToolDeps {
   /** The registered backend for an analyzer name. */
@@ -213,7 +214,7 @@ export const runGit: GitRunner = (args, cwd) =>
   new Promise((resolve) => {
     execFile(
       "git",
-      args,
+      [...GIT_READ_CONFIG, ...args],
       {
         cwd,
         timeout: 10_000,

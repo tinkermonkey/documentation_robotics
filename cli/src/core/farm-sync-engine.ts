@@ -18,6 +18,7 @@ import type { FarmProject } from "./farm-manifest.js";
 import { resolveMainCheckout } from "./project-registry.js";
 import { suggestionDriftFor, type SuggestionDriftResult } from "../analyzers/suggestion-drift.js";
 import { readSession } from "../analyzers/session-state.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /**
  * Options for sync operation
@@ -175,7 +176,7 @@ export class FarmSyncEngine {
 
     try {
       // Get diff status between commits using execFileSync to avoid shell interpretation
-      const diffOutput = execFileSync("git", ["diff", "--name-status", `${fromCommit}...${toCommit}`], {
+      const diffOutput = execFileSync("git", [...GIT_READ_CONFIG, "diff", "--name-status", `${fromCommit}...${toCommit}`], {
         cwd: fullPath,
         encoding: "utf-8",
       });

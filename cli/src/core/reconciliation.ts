@@ -22,6 +22,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { ReconciledStamp } from "../types/index.js";
 import { extractionOrigin, purposeOf, RECONCILING_PURPOSES, type PurposeSubject } from "./changeset-purpose.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 // The extraction record is read in changeset-purpose.ts, which decides a changeset's purpose from
 // it; re-exported here for the callers that read it to tell an as-built changeset.
@@ -39,7 +40,7 @@ function gitHead(dir: string): string | null {
 
 export function gitOut(dir: string, args: string[]): string | null {
   try {
-    const r = spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.trim() || null : null;
   } catch {
     return null;
@@ -83,7 +84,7 @@ export async function hashFiles(codeRoot: string, files: readonly string[]): Pro
 /** Whether git reports no uncommitted change to `file` (null when git can't say). */
 function isCommitted(codeRoot: string, file: string): boolean | null {
   try {
-    const r = spawnSync("git", ["status", "--porcelain", "--untracked-files=all", "--", file], { cwd: codeRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", [...GIT_READ_CONFIG, "status", "--porcelain", "--untracked-files=all", "--", file], { cwd: codeRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.trim() === "" : null;
   } catch {
     return null;
@@ -118,7 +119,7 @@ export interface UncommittedCheck {
 /** The files `git diff` lists between two commits, relative to `codeRoot`; null when git can't say. */
 function changedBetween(codeRoot: string, from: string, to: string): string[] | null {
   try {
-    const r = spawnSync("git", ["diff", "--name-only", "--no-renames", "-z", "--relative", from, to, "--"], { cwd: codeRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", [...GIT_READ_CONFIG, "diff", "--name-only", "--no-renames", "-z", "--relative", from, to, "--"], { cwd: codeRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.split("\0").filter((f) => f.length > 0) : null;
   } catch {
     return null;
