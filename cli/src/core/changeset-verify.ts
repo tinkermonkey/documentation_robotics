@@ -3445,18 +3445,21 @@ const lastName = (symbol: string): string => symbol.split(/[.#:/]/).filter(Boole
  * A planned link the built side lacks, whose source's own code calls its target, is in the build: the type checker ties
  * the call to the target's declaration (#2709). Only a call counts, only in TypeScript and JavaScript, and only in the
  * code the built side names for each end. A call held under a name that another element names is that element's. A link
- * the built side holds under another predicate (`candidates`), or one outside a limited record, stays listed as it was.
+ * outside a limited record, or one recorded as not in the code (`rejected`), stays listed: the second with the call, for
+ * the agent to settle. What else the built side holds between the two ends is said with the match.
  */
-export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltSide, root: string): void {
+export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltSide, root: string, rejected: ReadonlySet<string> = new Set()): void {
   const r = report.relationships;
   const present = presentEnds(report, plan, built);
   const { codeOf, builtId } = linkEnds(report, plan, built);
   const unsettled = r.unverifiable.filter((u) => u.op === "add" && u.reason !== REL_ALREADY_IN_BASE_REASON && u.reason !== OUTSIDE_LIMIT_REASON);
   const candidates = [...r.missing, ...unsettled, ...(r.suggestedToCheck ?? [])].flatMap((entry) => {
     const { source, predicate, target } = entry.planned;
-    if (!SHOWN_BY_A_CALL.has(predicate) || entry.candidates?.length || source === target || !present.has(source) || !present.has(target)) return [];
-    const [from, to] = [codeOf(source)?.refs, codeOf(target)?.refs];
-    return from && to ? [{ entry, from, to }] : [];
+    if (!SHOWN_BY_A_CALL.has(predicate) || source === target || !present.has(source) || !present.has(target)) return [];
+    const [from, named] = [codeOf(source)?.refs, codeOf(target)?.refs];
+    // Code both ends name is the source's own: a call of it shows nothing between the two.
+    const to = named?.filter((t) => !from?.some((f) => f.file === t.file && f.symbol === t.symbol));
+    return from && to?.length ? [{ entry, from, to }] : [];
   });
   if (candidates.length === 0) return;
   const reader = createLinkReader(root, candidates.flatMap(({ from, to }) => [...from, ...to].map((ref) => ref.file)));
@@ -3469,9 +3472,11 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
   const probableEnds = new Map(
     [...report.elements.matched, ...report.elements.divergent].flatMap((m) => (m.match === "probable" ? [[m.planned, m.reason] as const] : []))
   );
+  const planned = new Set(plan.relationships.flatMap((p) => [relKey(p), relKey({ ...p, source: builtId(p.source), target: builtId(p.target) })]));
   // Applied together at the end, so a failure on the way leaves every link in one list.
   const done = new Set<object>();
   const matches: VerifyReport["relationships"]["matched"] = [];
+  const contested: string[] = [];
   for (const { entry, from, to } of candidates) {
     const { source, predicate, target } = entry.planned;
     /** A call held under a name another element names is that element's link, not this one's. */
@@ -3486,17 +3491,33 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
       if (shown) break;
     }
     if (!shown) continue;
+    const link = { source: builtId(source), predicate, target: builtId(target) };
+    if (rejected.has(relKey(link)) || rejected.has(relKey(entry.planned))) {
+      contested.push(`${source} --${predicate}--> ${target} (${shown})`);
+      continue;
+    }
     done.add(entry);
     const probable = [source, target].find((id) => probableEnds.has(id));
+    // A link between the two the plan doesn't ask for may be what the model holds instead: said, not judged.
+    const others = built.relationships.filter(
+      (other) => !planned.has(relKey(other)) && ((other.source === link.source && other.target === link.target) || (other.source === link.target && other.target === link.source))
+    );
     matches.push({
       planned: entry.planned,
-      built: { source: builtId(source), predicate, target: builtId(target) },
+      built: link,
       op: "add",
       match: probable ? "probable" : "exact",
-      reason: `the built side has no such link, and the code calls it: ${shown}` + (probable ? `. ${probable} is a probable match: ${probableEnds.get(probable)}` : ""),
+      reason:
+        `the built side has no such link, and the code calls it: ${shown}` +
+        (others.length ? `. The built side also holds ${others.map((o) => `${o.source} --${o.predicate}--> ${o.target}`).join(", ")}` : "") +
+        (probable ? `. ${probable} is a probable match: ${probableEnds.get(probable)}` : ""),
     });
   }
   r.matched.push(...matches);
+  // A note, not the entry's reason: the passes after this one write the reasons.
+  if (contested.length) {
+    report.notes.push(`Recorded as not in the code (codebase_extract's decisions), yet the source calls the target, so not matched; read the line and settle which is right: ${contested.join("; ")}.`);
+  }
   if (done.size === 0) return;
   r.missing = r.missing.filter((m) => !done.has(m));
   r.unverifiable = r.unverifiable.filter((u) => !done.has(u));
@@ -3541,14 +3562,24 @@ export function markUnbackedLinks(
     const predicate = m.built.predicate;
     let backed = false;
     // Whether there was code to read at all: a link to a goal, or between Python files, is one the read can't show.
-    const readable = !!from && !!to && from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread"));
+    // A test case is found by its title, not by a declaration: whether it was read is asked of the test cases.
+    const cases = predicate === "tests" && from && to ? from.refs.flatMap((test) => to.refs.map((target) => ({ test, target, reading: reader.testCase(test, target) }))) : [];
+    const readable =
+      !!from &&
+      !!to &&
+      (predicate === "tests"
+        ? cases.some(({ target, reading }) => !!reading?.found && reader.useOf(target, target).use !== "unread")
+        : from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread")));
     if (from && to && m.op === "delete") {
-      backed = [from, to].some((end) => end.refs.every((ref) => reader.isGone(ref))) || readLink(reader, predicate, from, to).absent;
+      const [sourceGone, targetGone] = [from, to].map((end) => end.refs.every((ref) => reader.isGone(ref)));
+      backed =
+        targetGone ||
+        (predicate === "tests"
+          ? // Gone when no case of the title is in the file, or the case there no longer refers to the target.
+            cases.every(({ test, reading }) => (reading ? !reading.found || !reading.refers : reader.isGone(test)))
+          : sourceGone || readLink(reader, predicate, from, to).absent);
     } else if (from && to && predicate === "tests") {
-      backed = from.refs.some((test) => to.refs.some((target) => {
-        const reading = reader.testCase(test, target);
-        return !!reading?.found && !!reading.refers;
-      }));
+      backed = cases.some(({ reading }) => !!reading?.found && !!reading.refers);
     } else if (from && to) {
       backed = (SHOWN_BY[predicate] ?? (["source", "target"] as const)).some((end) => {
         const [users, used] = end === "source" ? [from, to] : [to, from];
@@ -4275,7 +4306,7 @@ export async function verifyChangesetInModel(
   // Read from the code itself, before the graph's paths: a call the source makes is a match, not a path to check (#2709).
   try {
     // Only of an as-built record: against the base, the question is whether the model holds the link.
-    if ("changeset" in options.against) applyDirectCalls(report, plan, built, model.codebaseRoot);
+    if ("changeset" in options.against) applyDirectCalls(report, plan, built, model.codebaseRoot, await rejectedRelationshipKeys(model.rootPath));
   } catch (error) {
     notes.push(`The code was not read for calls between the ends of links the built side doesn't hold: ${error instanceof Error ? error.message : String(error)}`);
   }

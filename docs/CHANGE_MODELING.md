@@ -1224,8 +1224,9 @@ matched when the source's own code calls the target, closures inside it included
 the call to the target's declaration, and the match's `reason` names the line
 ([#2709](https://github.com/tinkermonkey/documentation_robotics/issues/2709)). Only the code the built side names for each end is read. A link
 stays listed when the call is held under a name another element names, when a symbol is declared twice at one
-depth, when the two ends are the same code (or a class and its own member), when the built side holds the pair
-under another predicate, and when the code is not TypeScript or JavaScript. A matched link that only your own
+depth, when the two ends are the same code (or a class and its own member), when the pair is recorded as not in the
+code (a note then gives the call, for you to settle), and when the code is not TypeScript or JavaScript.
+Another link the built side holds between the two is named in the match's `reason`. A matched link that only your own
 edit of the as-built changeset holds (no suggestion behind it, and the code read shows nothing) is marked
 `unbacked`, counted in `summary.relationships.unbacked` and said under `confidence`
 ([#2806](https://github.com/tinkermonkey/documentation_robotics/issues/2806)); its reason says whether the code was read, or couldn't show it. Extraction stages no relationship deletes, so a planned relationship delete whose link the
