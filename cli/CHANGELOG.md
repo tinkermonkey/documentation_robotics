@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **A `codebase_extract` answer names the call that reads what it only counted.** A run whose cards are more than a page puts the `view` call first in `next`, with the run's changeset and `since` (#2757). A preview that would leave cards names the preview read before the real run (#2833).
+- **A preview read follows the `since`, `layers` and `files` it names.** `preview: true` with `view` or `list` is read from a preview made with them, previewing first when the saved one differs or there is none. It was refused because an earlier run's cards waited under another `since` (#2826).
+- **`detail: "full"` keeps the cards when an answer is large.** The lists of files read and not read are shortened last, with the `list` call for the rest, before the cards are cut to one (#2809).
+- **`list: "suggestedLinks"` after a `decide` fills its page.** Call sites name their symbols without the code graph's project prefix, and the list keeps the `limit` asked for on its next page (#2677).
+- **`list: "notElements"` takes `files`**: a file, folder, glob or `file#symbol`, with how many decisions are recorded in all (#2473).
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.

@@ -1,0 +1,317 @@
+/**
+ * A codebase_extract run, preview or list answer shows the cards or names the one call that reads them
+ * (#2757, #2833, #2826, #2809, #2677, #2473).
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { EventEmitter } from "node:events";
+import { mkdir, realpath, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import {
+  writeIndexMeta,
+  writeSession
+} from "../../../src/analyzers/session-state.js";
+import type { SpawnFn } from "../../../src/analyzers/index-job.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import {
+  CONFIG,
+  P,
+  fakeGraph,
+  type FakeNode,
+  type FakeProject
+} from "../../helpers/fake-cbm-graph.js";
+
+const HEAD = "1111111111111111111111111111111111111111";
+const META = {
+  git_head: HEAD,
+  timestamp: "2026-11-20T12:00:00.000Z",
+  node_count: 120,
+  edge_count: 340
+};
+/** The merge base each since ref of these tests starts at. */
+const BASES: Record<string, string> = { main: "abc1234", other: "def5678" };
+
+let rootPath: string;
+
+beforeEach(async () => {
+  clearModelCache();
+  const dir = join(
+    tmpdir(),
+    `dr-mcp-next-call-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+  await mkdir(dir, { recursive: true });
+  rootPath = await realpath(dir);
+  await Model.init(rootPath, {
+    name: "Next Call Test Model",
+    version: "0.1.0"
+  });
+  await writeSession(
+    { active_analyzer: "cbm", selected_at: new Date().toISOString() },
+    rootPath
+  );
+  await writeIndexMeta(META, rootPath, "cbm");
+});
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(rootPath, { recursive: true, force: true });
+});
+
+const fileOf = (i: number) => `src/area${i % 9}/module${i % 30}.ts`;
+const qnOf = (i: number) =>
+  `${P}.${fileOf(i).replace(/\.ts$/, "").replace(/\//g, ".")}.doThing${i}`;
+
+/** `count` exported functions; with `chain`, each calls the next. */
+function project(count: number, chain = false): FakeProject {
+  const nodes: FakeNode[] = [];
+  const edges: FakeProject["edges"] = [];
+  for (let i = 0; i < count; i++) {
+    nodes.push({
+      label: "Function",
+      name: `doThing${i}`,
+      qualified_name: qnOf(i),
+      file_path: fileOf(i),
+      start_line: 1,
+      end_line: 9,
+      source: `export function doThing${i}() {}`
+    });
+    if (chain && i + 1 < count) {
+      edges.push({
+        type: "CALLS",
+        from: qnOf(i),
+        to: qnOf(i + 1),
+        evidence: {
+          strategy: "lsp_ts_import",
+          confidence: 0.95,
+          candidates: 1,
+          callee: `doThing${i + 1}`,
+          importance: 4
+        }
+      });
+    }
+  }
+  return { nodes, edges };
+}
+
+/** The tool over the faked graph; `changed` are files the range changed beside the graph's own. */
+function extractor(graph: FakeProject, changed: string[] = []) {
+  const files = new Set([...graph.nodes.map((n) => n.file_path!), ...changed]);
+  const backend = {
+    name: "cbm",
+    detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+    extract: async (_root: string, options: any) =>
+      collectExtraction(fakeGraph(graph), CONFIG, "cbm", options)
+  } as unknown as AnalyzerBackend;
+  const spawn: SpawnFn = () =>
+    Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
+  const handler = createCodebaseExtractHandler({
+    getAnalyzer: async (name) => (name === "cbm" ? backend : undefined),
+    discover: async () => ({ found: [], selected: "cbm" }),
+    spawn,
+    drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
+    isAlive: () => true,
+    gitHead: () => HEAD,
+    codeChanges: async (_root, since) => ({
+      base: BASES[since] ?? "0000000",
+      changed: files,
+      deleted: new Map()
+    }),
+    codebaseFiles: () => ({ files: [...files], read: () => "" })
+  } as CodebaseToolDeps);
+  return async (args: Record<string, unknown>) => {
+    const result: any = await handler({ rootPath, ...args } as any);
+    const text: string = result.content[0].text;
+    if (result.isError) throw new Error(text);
+    return Object.assign(JSON.parse(text), {
+      bytes: Buffer.byteLength(text, "utf-8")
+    });
+  };
+}
+
+/** The arguments a step names, as a call takes them: `call codebase_extract with preview: true, since: "main", view: {}.` */
+function argsOf(step: string): Record<string, unknown> {
+  const written = step.slice(
+    step.indexOf("call codebase_extract with ") +
+      "call codebase_extract with ".length
+  );
+  const end = written.indexOf("view: {}") + "view: {}".length;
+  return JSON.parse(`{${written.slice(0, end).replace(/(\w+): /g, '"$1": ')}}`);
+}
+
+describe("a run answered in groups names the call that reads its cards (#2757)", () => {
+  it("puts the view call first in next, and that call lists the cards", async () => {
+    const extract = extractor(project(60));
+    const run = await extract({ since: "main" });
+    expect(run.undecided.items).toBeUndefined();
+    expect(run.next[0]).toStartWith("To read the 60 cards grouped here");
+    const read = await extract(argsOf(run.next[0]));
+    expect(read.undecided.total).toBe(60);
+    expect(read.undecided.items.length).toBeGreaterThan(0);
+  });
+});
+
+describe("a preview names the call that reads the cards it would leave (#2833)", () => {
+  it("puts the preview read before the run, and the read stages nothing", async () => {
+    const extract = extractor(project(3));
+    const preview = await extract({ since: "main", preview: true });
+    expect(preview.next[0]).toStartWith("To read the 3 card(s)");
+    const read = await extract(argsOf(preview.next[0]));
+    expect(read.preview).toBe(true);
+    expect(read.undecided.items.map((c: any) => c.symbol)).toEqual([
+      "doThing0",
+      "doThing1",
+      "doThing2"
+    ]);
+    expect(read.changeset).toBeNull();
+  });
+});
+
+describe("a preview read follows the since it is given (#2826)", () => {
+  it("after a run waiting under another since, reads a preview of this one instead of refusing", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main" });
+    const read = await extract({ since: "other", preview: true, view: {} });
+    expect(read.scope.since).toBe("other");
+    expect(read.undecided.items).toHaveLength(3);
+    // The run's own cards still wait under its since.
+    expect((await extract({ since: "main", view: {} })).scope.since).toBe(
+      "main"
+    );
+  });
+
+  it("previews again when the saved preview was of another since, and reads the saved one when none is named", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main", preview: true });
+    expect(
+      (await extract({ since: "other", preview: true, view: {} })).scope.since
+    ).toBe("other");
+    expect((await extract({ preview: true, view: {} })).scope.since).toBe(
+      "other"
+    );
+    expect(
+      (await extract({ since: "main", preview: true, list: "groups" })).scope
+        .since
+    ).toBe("main");
+  });
+
+  it("previews first when there is no saved preview", async () => {
+    const extract = extractor(project(3));
+    const read = await extract({ since: "main", preview: true, view: {} });
+    expect(read.preview).toBe(true);
+    expect(read.undecided.items).toHaveLength(3);
+    await expect(
+      extractor(project(3))({ preview: true, view: {}, since: undefined })
+    ).resolves.toBeDefined();
+  });
+});
+
+describe('detail: "full" keeps the cards and shortens file lists last (#2809)', () => {
+  it("lists every card when the range's files are what is over the budget", async () => {
+    const long = "a_role_name_long_enough_to_weigh_".repeat(28);
+    const extract = extractor(
+      project(3),
+      Array.from(
+        { length: 200 },
+        (_, i) => `ansible/roles/${long}${i}/tasks/main.yml`
+      )
+    );
+    const run = await extract({ since: "main", detail: "full" });
+    expect(run.undecided.items).toHaveLength(3);
+    expect(run.undecided.detail).toBeUndefined();
+    expect(run.foldedForSize).toContain("scope.notRead (first files)");
+    expect(run.scope.notRead.notCode.total).toBe(200);
+    expect(run.bytes).toBeLessThanOrEqual(40 * 1024);
+  });
+});
+
+describe("suggested links leave a page for links (#2677)", () => {
+  const decideAll = [
+    {
+      where: { files: "src" },
+      as: "application.applicationfunction",
+      reason: "all of them"
+    }
+  ];
+
+  it("names call sites without the project prefix, beside their files", async () => {
+    const extract = extractor(project(4, true));
+    const run = await extract({
+      since: "main",
+      decide: decideAll,
+      confirm: true,
+      detail: "full"
+    });
+    const [site] = run.suggested.links.items[0].evidence.sites;
+    expect(site.from).toStartWith("src.area");
+    expect(site.to).toStartWith("src.area");
+    expect(site.fromFile).toStartWith("src/area");
+  });
+
+  it("after a decide, fills the list's page and names the next one with the limit asked for", async () => {
+    const extract = extractor(project(60, true));
+    const answer = await extract({
+      since: "main",
+      decide: decideAll,
+      confirm: true,
+      list: "suggestedLinks",
+      limit: 100
+    });
+    expect(answer.listRead.total).toBe(59);
+    expect(answer.listRead.returned).toBeGreaterThanOrEqual(8);
+    expect(answer.listRead.more).toContain("limit: 100 and offset: ");
+    expect(answer.bytes).toBeLessThanOrEqual(24 * 1024);
+  });
+});
+
+describe('list: "notElements" is narrowed by files (#2473)', () => {
+  const reject = async () => {
+    const extract = extractor(project(20));
+    await extract({ since: "main" });
+    await extract({
+      since: "main",
+      reject: [{ files: "src/**", reason: "not elements" }]
+    });
+    return extract;
+  };
+
+  it("takes a file, a folder or a glob, and says how many are recorded in all", async () => {
+    const extract = await reject();
+    const all = await extract({ list: "notElements" });
+    expect(all.total).toBe(20);
+    expect(all.recordedInAll).toBeUndefined();
+    const folder = await extract({ list: "notElements", files: ["src/area1"] });
+    expect(folder.items.map((i: any) => i.symbol).sort()).toEqual([
+      "doThing1",
+      "doThing10",
+      "doThing19"
+    ]);
+    expect(folder.total).toBe(3);
+    expect(folder.recordedInAll).toBe(20);
+    expect(
+      (await extract({ list: "notElements", files: ["**/module2.ts"] })).total
+    ).toBe(1);
+  });
+
+  it("takes one symbol as file#symbol, keeps the filter on the next page, and says when nothing matches", async () => {
+    const extract = await reject();
+    const one = await extract({
+      list: "notElements",
+      files: [`${fileOf(1)}#doThing1`]
+    });
+    expect(one.items.map((i: any) => i.symbol)).toEqual(["doThing1"]);
+    const page = await extract({
+      list: "notElements",
+      files: ["src/area1"],
+      limit: 1
+    });
+    expect(page.more).toContain('files: ["src/area1"]');
+    const none = await extract({ list: "notElements", files: ["docs"] });
+    expect(none.total).toBe(0);
+    expect(none.matchedNothing).toContain("20 are recorded in all");
+  });
+});

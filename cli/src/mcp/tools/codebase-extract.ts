@@ -105,7 +105,7 @@ import { findRouteCandidates, type RouteCandidate } from "../../analyzers/cards/
 import { findApiClientCandidates, type ApiClientCandidate } from "../../analyzers/cards/api-client-candidates.js";
 import { elementLocations, routeKey } from "../../core/code-matcher.js";
 import { rangeSize as gitRangeSize, type RangeSize } from "../../analyzers/range-size.js";
-import { ExtractionTimeoutError, type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
+import { ExtractionTimeoutError, shortQualifiedName, type ExtractedSymbol, type ExtractionGraph } from "../../analyzers/cards/extract.js";
 import type { GraphNode } from "../../analyzers/cards/types.js";
 import { currentGitHead, readIndexFreshness } from "../../analyzers/active-analyzer.js";
 import { endSpan, setSpanAttribute, startActiveSpan, startSpan } from "../../telemetry/index.js";
@@ -376,6 +376,8 @@ import {
   exactly,
   relationshipsToReject,
   relationshipsInFiles,
+  notElementItems,
+  notElementsNarrowed,
   notRelationshipItems,
   notRelationshipsResult,
   leftOutNote,
@@ -643,6 +645,7 @@ const inputSchema = {
     .describe(
       "Count what a run with these arguments would stage (only what your decide items and rules decide) and how many cards it would leave, with the range's commits and narrower " +
         "since refs, without staging or recording anything. Use it before a since run that may reach far back. It asks Tier 1 nothing, so its suggestion counts are Tier 0's. " +
+        "Add view: {} to read the cards it would leave, for the since, layers and files named. " +
         "With reject or clearRejected it records, clears and unstages nothing: each reject item says would-record, with its count."
     ),
   confirm: z
@@ -774,7 +777,7 @@ const inputSchema = {
     .optional()
     .describe(
       "Read one list of the last run in full, a page at a time (limit, offset): nothing is extracted or staged. Each list a run shortens says " +
-        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run. " +
+        "which name to pass here. ruleDecided needs rule (the rule's name). notElements and notRelationships read this checkout's recorded decisions, run or no run; files narrows notElements (file, folder, glob or file#symbol). " +
         "A list (and page 2 on) reads the record on a stale index too: its stale block says so and names the run call that reads the code as it is now. " +
         "suggestedLinks takes linkFilter. With decide, acceptLinks or acceptDeletes the list is read from the run they make, under listRead in their answer."
     ),
@@ -1045,12 +1048,13 @@ export function listWithinBudget(
   items: readonly unknown[],
   offset: number,
   limit: number,
-  answer: (held: number) => Record<string, unknown>
+  answer: (held: number) => Record<string, unknown>,
+  budget: number = RESPONSE_BUDGET_BYTES
 ): Record<string, unknown> {
   const bytes = (value: unknown) => Buffer.byteLength(compactJson(value), "utf-8");
-  let held = itemsWithinBudget(items, offset, limit, Math.max(RESPONSE_BUDGET_BYTES - bytes(answer(0)), 1));
+  let held = itemsWithinBudget(items, offset, limit, Math.max(budget - bytes(answer(0)), 1));
   let result = answer(held);
-  while (held > 1 && bytes(result) > RESPONSE_BUDGET_BYTES) result = answer(--held);
+  while (held > 1 && bytes(result) > budget) result = answer(--held);
   return result;
 }
 
@@ -1409,6 +1413,11 @@ function fitCards(
         break;
       }
     }
+    // No list length fits with the light folds alone: fold what else there is, before every list is emptied and the cards are cut to one (#2809).
+    if (!lists && lastLevel) {
+      const limit = LIST_LIMITS.find((l) => fitted(draw([], l < MAX_LISTED ? { listLimit: l } : {})));
+      if (limit !== undefined) lists = limit < MAX_LISTED ? { listLimit: limit } : {};
+    }
     // The reading notes go before any list is shortened.
     if (!lists || (lists.listLimit !== undefined && !lastLevel)) {
       last = { draw, lists: lists ?? { listLimit: 0 } };
@@ -1445,13 +1454,15 @@ const STATUS_STEP = /^(The as-built changeset '|\d+ card\(s\) have changedInRang
 /**
  * next[] as an answer holds it (#1671): the one next call, and a pointer to the rest. The steps are in order of
  * what to do first; the ones that only say where things stand are left out with the rest. `detail: "full"` lists them all.
+ * `lead` goes before them and stays in either: the call that reads what the answer only counted (#2757).
  */
-function shortNext(steps: string[], all: boolean): string[] {
+function shortNext(steps: string[], all: boolean, lead: string[] = []): string[] {
+  if (lead.length) return [...lead, ...shortNext(steps, all)];
   if (all || steps.length <= 1) return steps;
   const calls = steps.filter((s) => !STATUS_STEP.test(s));
   const first = calls[0] ?? steps[0];
   const left = steps.length - 1;
-  return [first, `${left} more step(s) follow this one (what to check, and how the changeset stands): call codebase_extract again with the same arguments and detail: "full" to list them.`];
+  return [first, `${left} more step(s) on what to check and how the changeset stands: the same call with detail: "full" lists them.`];
 }
 
 /** What a compact answer says it left out (#1650, #2235). */
@@ -1582,7 +1593,7 @@ function shortenBatch<R extends { attentionNotListed?: { count: number; groups: 
 function compactRun(answer: Record<string, unknown>, total: number, pages: number): Record<string, unknown> {
   const undecided = answer.undecided as Record<string, unknown> | undefined;
   if (!undecided) return answer;
-  const { items: _i, byFolder: _d, byFile: _f, candidateLists: _c, requiredAttributes: _r, groups: _g, ...counts } = undecided;
+  const { items: _i, byFolder: _d, byFile: _f, candidateLists: _c, requiredAttributes: _r, groups, ...counts } = undecided;
   // The reading guide of a first run is not repeated on a call that is already deciding.
   const { rule: _rule, start: _start, ...guide } = (answer.interpret ?? {}) as Record<string, unknown>;
   // The rules the agent kept are listed for it to re-check, a few of them here; a project with hundreds says how many more (#2406).
@@ -1603,7 +1614,10 @@ function compactRun(answer: Record<string, unknown>, total: number, pages: numbe
       total: left,
       pages,
       cards: left
-        ? `${left} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
+        ? groups
+          ? // A grouped run's first next step is the call that reads them: not said twice.
+            `${left} card(s) are left undecided, not listed here: the first step in next reads them, or detail: "full" for the whole report.`
+          : `${left} card(s) are left undecided and are not listed in a compact answer: call codebase_extract with view: {} (and page) to read them, or detail: "full" for the whole report.`
         : "No card is left undecided.",
     },
   });
@@ -1668,6 +1682,8 @@ const SIZE_FOLDS: Array<{
   light?: true;
   /** Points at what it folded with a call detail: "full" answers: not for an answer that already is one. */
   notInFull?: true;
+  /** A full answer keeps what this folds unless nothing else brings it under: then it goes last (#2809). Its pointer is a list: call, not detail: "full". */
+  lastInFull?: true;
   fold: (answer: Record<string, unknown>) => Record<string, unknown> | undefined;
 }> = [
   {
@@ -1708,7 +1724,7 @@ const SIZE_FOLDS: Array<{
   {
     // The files read and not read: every count whole, the first ten files of each kind.
     name: "scope.notRead (first files)",
-    notInFull: true,
+    lastInFull: true,
     fold: (answer) => {
       const scope = answer.scope as Pick<RangeCoverage, "read" | "notRead"> | undefined;
       const lists = [scope?.read, ...Object.values(scope?.notRead ?? {})];
@@ -1770,8 +1786,9 @@ export function foldForSize(answer: Record<string, unknown>, budget: number, onl
   if (fits(answer)) return answer;
   let current = answer;
   const folded: string[] = [];
-  for (const { name, fold, light, notInFull } of SIZE_FOLDS) {
-    if ((only.light && !light) || (only.full && notInFull)) continue;
+  const folds = only.full ? [...SIZE_FOLDS.filter((f) => !f.notInFull && !f.lastInFull), ...SIZE_FOLDS.filter((f) => f.lastInFull)] : SIZE_FOLDS;
+  for (const { name, fold, light } of folds) {
+    if (only.light && !light) continue;
     const next = fold(current);
     if (!next) continue;
     current = next;
@@ -2107,7 +2124,11 @@ function patched(snapshot: Record<string, unknown>, update: PlannedUpdate, now: 
 }
 
 /** A suggested link as a result lists it: the relationship, who suggests it and the evidence to weigh it by. */
-function suggestedLinkItem(r: PlannedRelationship, conflicts?: ReadonlyMap<string, SuggestedLinkConflict>) {
+function suggestedLinkItem(r: PlannedRelationship, project: string, conflicts?: ReadonlyMap<string, SuggestedLinkConflict>) {
+  // The call sites name their symbols without the code graph's project prefix, as cards do (#2677): the prefix is the checkout's path
+  // and took most of a page. Only here: the plan matches sites against the range's symbols by their full names.
+  const short = (q: string) => shortQualifiedName(q, project);
+  const sites = r.evidence?.sites.map((s) => ({ ...s, from: short(s.from), to: short(s.to), ...(s.writtenIn ? { writtenIn: short(s.writtenIn) } : {}) }));
   const conflict = conflicts?.get(linkKey(r));
   return {
     key: linkKey(r),
@@ -2116,7 +2137,7 @@ function suggestedLinkItem(r: PlannedRelationship, conflicts?: ReadonlyMap<strin
     target: r.target,
     suggested: true as const,
     by: `edge:${linkEdge(r)}`,
-    ...(r.evidence ? { evidence: r.evidence } : {}),
+    ...(r.evidence ? { evidence: { ...r.evidence, sites: sites! } } : {}),
     // The parent the target already has (or the slot's other holder): acceptLinks does not stage it, and the agent decides (#2047).
     ...(conflict ? { conflict: { holder: `${conflict.holder.source} --[${conflict.holder.predicate}]--> ${conflict.holder.target}`, message: conflict.message } } : {}),
   };
@@ -2496,6 +2517,19 @@ function triageStep(cards: number, anyNoElement: boolean): string {
   );
 }
 
+/** The call that reads the cards of a run answered in groups (#2757): the first thing next says. */
+function groupedCardsStep(cards: number, pageSize: number | undefined, run: Parameters<typeof runCallArgs>[0]): string {
+  return (
+    `To read the ${cards} cards grouped here, call codebase_extract with ${runCallArgs(run)}, view: {}${pageSize ? `, pageSize: ${pageSize}` : ""}.`
+  );
+}
+
+/** The call that reads the cards a preview would leave (#2833): it stages and records nothing, as the preview did. */
+function previewCardsStep(cards: number, run: Parameters<typeof runCallArgs>[0]): string {
+  const args = runCallArgs(run);
+  return `To read the ${cards} card(s) it would leave, staging and recording nothing, call codebase_extract with preview: true, ${args ? `${args}, ` : ""}view: {}.`;
+}
+
 function untouchedStep(untouched: number): string {
   return (
     `The cards are the symbols the range changed. ${untouched} more symbol(s) in the changed files have no element and were not touched by the range: ` +
@@ -2505,7 +2539,7 @@ function untouchedStep(untouched: number): string {
 
 function coverageStep(c: { total: number; staged: number; candidates: number; none: number }): string {
   return (
-    `Of the ${c.total} element(s) the plan adds that code can show, the as-built side has ${c.staged}: ${c.candidates} have candidate cards and ${c.none} have none (planCoverage). ` +
+    `Of the ${c.total} element(s) the plan adds or updates that code can show, the as-built side has ${c.staged}: ${c.candidates} have candidate cards and ${c.none} have none (planCoverage). ` +
     "Stage the candidates that are those elements before verifying, at the plan's granularity (one element per module, not one symbol picked to stand for a file); " +
     "a thin as-built makes verify report planned elements and their relationships as missing when they were built."
   );
@@ -3581,7 +3615,8 @@ function byItem(waiting: readonly WaitingDecision[]): WaitingDecision[] {
 }
 
 export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
-  const runHandler = async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
+  /** listBytes: what a list read's answer may weigh when another answer goes with it (withListAfterDecision, #2677). */
+  const runHandler = async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext, listBytes?: number): Promise<CallToolResult> {
     return runTool(() => inTurn(async (turn) => {
       const acceptLinks = normalizeAcceptLinks(rawArgs.acceptLinks);
       const acceptDeletes = normalizeAcceptDeletes(rawArgs.acceptDeletes);
@@ -3623,10 +3658,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       if ((args.list === "notElements" || args.list === "notRelationships") && !args.reject?.length && !args.decide?.length && args.clearRejected === undefined && !args.file) {
         const decisions = await readDecisions(projectRoot);
         const limit = listPageLimit(args.limit, MAX_LISTED, args.list);
-        const items: unknown[] =
-          args.list === "notElements"
-            ? Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason }))
-            : notRelationshipItems(decisions);
+        const narrowedTo = args.list === "notElements" ? askedEntries(args.files, codebaseRoot) : undefined;
+        const items: unknown[] = args.list === "notElements" ? notElementItems(decisions, narrowedTo) : notRelationshipItems(decisions);
         return jsonResult(
           listWithinBudget(items, args.offset ?? 0, limit, (held) => ({
             list: args.list,
@@ -3636,11 +3669,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   "decide with keep: true turns them into rules every checkout applies, and retires the records its rule covers."
                 : "This worktree's recorded not-a-relationship decisions, each with the reason it was recorded (a relationship the agent rejected, or one this tool staged that was unstaged): runs don't stage or suggest them again. " +
                   "Its own file in its git directory, as the not-an-element decisions are; git does not track it. clearRejected with source::predicate::target forgets one.",
-            ...pageOf(items, held, args.offset ?? 0, (next) => `Call codebase_extract with list: "${args.list}"${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`),
+            ...(narrowedTo ? notElementsNarrowed(decisions, narrowedTo, items.length) : {}),
+            ...pageOf(items, held, args.offset ?? 0, (next) => `Call codebase_extract with list: "${args.list}"${narrowedTo ? `, files: ${JSON.stringify(narrowedTo)}` : ""}${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`),
             ...(held < Math.min(limit, items.length - Math.min(args.offset ?? 0, items.length))
               ? { fewerThanLimit: `This page holds ${held} item(s), fewer than the limit (${limit}), to stay under about ${RESPONSE_BUDGET_BYTES / 1024} KB; the total is the true count.` }
               : {}),
-          })),
+          }), listBytes),
           { compact: true }
         );
       }
@@ -3710,7 +3744,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       };
       const readsRecord = args.list !== undefined || (args.page ?? 1) > 1 || args.view !== undefined;
       const onlyRejects = !decideItems.length && !acceptsInRun && (rejectItems.length > 0 || args.clearRejected !== undefined);
-      if (decideItems.length || acceptsInRun || asked || !(readsRecord || onlyRejects)) await choose();
+      // A preview read chooses no run: it reads the preview's record.
+      const readsPreview = args.preview === true && readsRecord && !decideItems.length && !acceptsInRun;
+      if (!readsPreview && (decideItems.length || acceptsInRun || asked || !(readsRecord || onlyRejects))) await choose();
       const saved = await savedRunFor({ args, decideItems, rejectItems, acceptsInRun, projectRoot, codebaseRoot, manager, plan: planNow, deps });
 
       // The uncommitted files before the index is judged: one edited (or committed) from here until the graph is read is marked in the saved
@@ -3783,12 +3819,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
 
       // The changeset: the one named; else, for a page or decisions call, the active extraction
       // changeset (it has a cards file); else the default name for this commit (and range).
-      let changeset: Changeset | null = args.changeset ? await manager.resolve(args.changeset) : null;
+      // A preview read takes none of them: it reads the preview's record, whatever the runs' records hold (#2826).
+      let changeset: Changeset | null = args.changeset && !previewRead ? await manager.resolve(args.changeset) : null;
       let name = changeset?.name ?? args.changeset ?? "";
       /** A record that `files` with since and no changeset name (#2444): one limited to the same. Any record when the call names none. */
       const namedByFiles = (record: StoredCards) => !asked || args.since === undefined || sameLimit(record.limitedTo?.asked, asked);
       // With files, choose() has found any staged run of them: the active or latest one of the range is another.
-      if (!args.changeset && (paging || decisionsOnly) && !(asked && args.since !== undefined)) {
+      if (!args.changeset && (paging || decisionsOnly) && !previewRead && !(asked && args.since !== undefined)) {
         const activeId = await manager.getActiveId();
         const active = activeId ? await manager.load(activeId) : null;
         const activeRecord = active?.status === "staged" ? await readJson<StoredCards>(cardsPath(projectRoot, active.id!)) : null;
@@ -3825,10 +3862,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const stalePending = !!pendingRecord?.pending && pendingRecord.gitHead !== head && !paging;
       const pendingFor = (n: string | undefined) => (pending && n && pending.changesetName === n ? pending : null);
       let stored = changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null;
-      stored ??= pendingFor(changeset?.name ?? args.changeset);
+      stored ??= previewRead ? null : pendingFor(changeset?.name ?? args.changeset);
       if (
         !args.changeset &&
         (paging || decisionsOnly) &&
+        !previewRead &&
         pending &&
         namedByFiles(pending) &&
         (!changeset || !stored || stored.createdAt < pending.createdAt)
@@ -4924,10 +4962,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           if (args.list !== undefined) {
             const limit = listPageLimit(args.limit, args.list === "groups" ? DEFAULT_GROUPS : MAX_LISTED, args.list);
             const offset = args.offset ?? 0;
+            const narrowedTo = args.list === "notElements" ? asked : undefined;
             const storedLists: Record<string, unknown[]> = {
               ...(stored.lists ?? {}),
               groups: groupCards(cards, referencedCount, { depth: args.groupDepth ?? DEFAULT_GROUP_DEPTH, since: !!stored.since, byFile: args.groupBy === "file" }),
-              notElements: Object.entries(decisions.notElements).map(([key, d]) => ({ key, symbol: d.symbol, file: d.file, how: d.how, reason: d.reason })),
+              notElements: notElementItems(decisions, narrowedTo),
               notRelationships: notRelationshipItems(decisions),
             };
             const listName = args.list === "ruleDecided" ? (args.rule ? `ruleDecided:${args.rule}` : "") : args.list;
@@ -4959,7 +4998,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   ? `, rule: "${args.rule}"`
                   : linkRead
                     ? `, linkFilter: ${JSON.stringify(args.linkFilter)}`
-                    : "";
+                    : narrowedTo
+                      ? `, files: ${JSON.stringify(narrowedTo)}`
+                      : "";
             return jsonResult(
               listWithinBudget(items, offset, limit, (held) => asPreviewReads(previewRead, {
                 ...readHeader,
@@ -4973,6 +5014,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     })()
                   : {}),
                 ...filtered,
+                ...(narrowedTo ? notElementsNarrowed(decisions, narrowedTo, items.length) : {}),
                 ...(args.list === "groups" ? { cards: cards.length, ...(untouched ? { untouched } : {}) } : {}),
                 ...(args.list === "rangeFiles" ? { files: rangeCoverage(items as RangeFile[]).counts, note: items.length ? RANGE_FILES_NOTE : "The run had no since, so no range of files to account for." } : {}),
                 ...(args.list === "contentChanges" ? contentChangesUnit(contentChangeFiles(items as ContentChangeGroup[])) : {}),
@@ -6636,7 +6678,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         keepList("unjudged", plan.unjudged);
         keepList("heldDeletes", heldStale.candidateDeletes);
         keepList("heldSketches", heldStale.sketchesToCheck);
-        keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)));
+        keepList("suggestedLinks", suggestedLinks.map((r) => suggestedLinkItem(r, extraction.project, linkConflicts)));
         keepList("deleted", stagedDeletes);
         keepList("retyped", plan.retyped);
         keepList("outsideLayers", plan.leftOutByLayers);
@@ -6841,7 +6883,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ...notRelationshipsResult(onDisk, relationshipsSkipped, [], 0),
               next: [
                 ...(preview
-                  ? ["To run it, call codebase_extract with the same arguments and no preview."]
+                  ? [
+                      ...(summary.cards ? [previewCardsStep(summary.cards, { changeset: args.changeset === undefined ? undefined : target, since, layers: args.layers })] : []),
+                      "To run it, call codebase_extract with the same arguments and no preview.",
+                    ]
                   : [
                       "Tell the user Tier 1 is filling its answer cache in the background (tier1.warming: cards done of total, cost so far, about how long is left). " +
                         "Wait for it: call codebase_index with status: true and wait: 30 until job.tier1.state isn't running (project_status shows it too), " +
@@ -7559,7 +7604,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                           links: {
                             byEdge: tally(suggestedLinks, linkEdge),
                             byPredicate: tally(suggestedLinks, (r) => r.predicate),
-                            ...capped(suggestedLinks.map((r) => suggestedLinkItem(r, linkConflicts)), bulk, "suggestedLinks"),
+                            ...capped(suggestedLinks.map((r) => suggestedLinkItem(r, extraction.project, linkConflicts)), bulk, "suggestedLinks"),
                             note:
                               "Relationships the edge mapping suggests from CBM edges (a call, a usage, a test file's name): none is staged, because a call is not a rule for how the code is modelled. " +
                               "Each carries its evidence (the edge, up to three call sites, the best resolution confidence and how it was resolved, and rolledUpEnds when a symbol with no element counts as its class's or module's element, its enclosing function's, or the element sourced at its whole file; a site's writtenIn names the function its line is in, when from is the file, a variable or another closure of that name; CALL_VIA_HELPER is a call the source makes through a private helper you rejected, which via names). You decide: read a sample against the code, " +
@@ -7865,7 +7910,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 notShown: tier1Run?.notShown ?? 0,
                 uncached: tier1Run?.uncached ?? 0,
               }),
-            ], args.detail === "full"),
+            ], args.detail === "full", grouped ? [groupedCardsStep(shown.length, args.pageSize, { changeset: changesetRef?.name ?? name, since, layers: recordLayers })] : []),
           };
         };
         // The cards this answer lists are the ones in the agent's view (#1941): a grouped or compact answer lists none, and leaves what an earlier answer listed.
@@ -7885,7 +7930,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
     }));
   };
-  return withListAfterDecision(runHandler);
+  return withPreviewBeforeRead(withListAfterDecision(runHandler));
 }
 
 /**
@@ -7894,7 +7939,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
  * second call. The list comes under `listRead`, held to the compact budget with the whole answer: the call for the rest is in it.
  * A call without both, or one whose run answered an error, goes to the handler as it is.
  */
-function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
+function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: McpToolContext, listBytes?: number) => Promise<CallToolResult>) {
   const textOf = (r: CallToolResult) => r.content.map((part) => (part.type === "text" ? part.text : "")).join("");
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
     // An accept item that does not parse is the run's error to say (it names the keys an item takes): the call goes to it as it is.
@@ -7917,19 +7962,55 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
       return made;
     }
     const changesetName = (answer.changeset as { name?: string } | null | undefined)?.name ?? rawArgs.changeset;
-    // The list is read from the record the run left, in pages that keep the whole answer within the compact budget.
-    for (let held = limit ?? 20; ; held = Math.max(1, Math.floor(held / 2))) {
-      const read = await run(
-        { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit: held, offset, rule, linkFilter, groupBy, groupDepth },
-        context
-      );
-      if (read.isError) return read;
-      const listRead = JSON.parse(textOf(read)) as Record<string, unknown>;
-      // What the run's own answer already says (the changeset, its scope, the record's notes) is not repeated.
-      for (const key of ["changeset", "scope", "pending", "created", "stale", "otherRecords", "warning", "message"]) delete listRead[key];
-      const combined = jsonResult({ ...answer, listRead }, { compact: true });
-      if (held === 1 || Buffer.byteLength(textOf(combined)) <= COMPACT_BUDGET_BYTES) return combined;
+    // The list is read from the record the run left. Its page takes what the decisions' answer leaves of the compact budget, and at least
+    // half of it, so a large answer can't shrink the page to an item or two; its next call keeps the limit asked for (#2677).
+    const room = Math.max(COMPACT_BUDGET_BYTES - Buffer.byteLength(textOf(made)), COMPACT_BUDGET_BYTES / 2);
+    const read = await run(
+      { rootPath: rawArgs.rootPath, ...(changesetName ? { changeset: changesetName } : {}), list, limit, offset, rule, linkFilter, groupBy, groupDepth, ...(list === "notElements" ? { files: rawArgs.files } : {}) },
+      context,
+      room
+    );
+    if (read.isError) return read;
+    const listRead = JSON.parse(textOf(read)) as Record<string, unknown>;
+    // What the run's own answer already says (the changeset, its scope, the record's notes) is not repeated.
+    for (const key of ["changeset", "scope", "pending", "created", "stale", "otherRecords", "warning", "message"]) delete listRead[key];
+    return jsonResult({ ...answer, listRead }, { compact: true });
+  };
+}
+
+/**
+ * A preview read (preview with view, list or page) naming a since, layers, files or changeset the saved preview was not made with, or
+ * with no saved preview at all: previewed with those arguments first, then read, so a preview follows what it is given (#2826). A
+ * preview stages and records nothing.
+ */
+function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
+  return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
+    const { view, list, page, offset, limit, rule, linkFilter, groupBy, groupDepth, ...previewArgs } = rawArgs;
+    const reads = rawArgs.preview === true && (view !== undefined || list !== undefined || (page ?? 1) > 1);
+    // The recorded decisions are not the preview's, and a call that decides or rejects is read as it was.
+    if (!reads || list === "notElements" || list === "notRelationships" || rawArgs.decide?.length || rawArgs.reject?.length || rawArgs.file || rawArgs.clearRejected !== undefined) {
+      return run(rawArgs, context);
     }
+    let previewPath: string;
+    try {
+      previewPath = path.join(extractDir((await canonicalRoots(await loadModel(rawArgs.rootPath))).projectRoot), PREVIEW_FILE);
+    } catch {
+      return run(rawArgs, context);
+    }
+    const saved = await readJson<StoredCards>(previewPath);
+    const { since, layers, files, changeset } = previewArgs;
+    const follows = saved
+      ? (since === undefined || since === saved.since) &&
+        (!layers?.length || sameLayers(layers, saved.layers ?? null)) &&
+        (files === undefined || sameLimit(files, saved.limitedTo?.asked)) &&
+        (changeset === undefined || changeset === saved.changesetName)
+      : !(since || layers?.length || files || changeset);
+    if (follows) return run(rawArgs, context);
+    const previewed = await run(previewArgs, context);
+    if (previewed.isError) return previewed;
+    // A preview that did not finish (a detect_changes job or a Tier-1 fill still running) saved nothing: its answer says what to do.
+    const now = await readJson<StoredCards>(previewPath);
+    return !now || now.createdAt === saved?.createdAt ? previewed : run(rawArgs, context);
   };
 }
 

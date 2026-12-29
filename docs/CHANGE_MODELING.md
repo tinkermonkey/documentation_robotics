@@ -1038,6 +1038,7 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    cards each would leave (this run's cards in the files it changes). `next` asks to check the
    range with the user. The run is never held back; `preview: true` gives the same counts, and
    what a run would stage, without staging, recording or writing cards, for checking a range first.
+   `preview: true` with `view: {}` reads the cards that run would leave.
 
 What it stages is only what differs from the model, the base plus the extraction changeset itself:
 
