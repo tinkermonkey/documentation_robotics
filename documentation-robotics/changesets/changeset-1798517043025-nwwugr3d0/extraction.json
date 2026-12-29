@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798517043025-nwwugr3d0",
+  "changesetName": "calls-link-to-the-right-owner-as-built",
+  "gitHead": "b739e1b4526f0713df2439dc502dc762ee647309",
+  "since": "origin/main",
+  "base": "1684cccb589852eebf6e4d373633225b13a0d452",
+  "layers": null,
+  "writtenAt": "2026-12-29T05:18:07.869Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-fast-in-a-file-of-thousands-of-helpers",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are followed fast in a file of thousands of helpers",
+      "name": "a helper's calls beyond the ones that link (#2387) > are followed fast in a file of thousands of helpers",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-through-three-helpers-and-said-to-be-91914718",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are followed through three helpers, and said to be left out past them",
+      "name": "a helper's calls beyond the ones that link (#2387) > are followed through three helpers, and said to be left out past them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-listed-as-the-modelled-callers-when-no-element-1c394212",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are listed as the modelled caller's when no element names what they reach",
+      "name": "a helper's calls beyond the ones that link (#2387) > are listed as the modelled caller's when no element names what they reach",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-caller-the-link-is-bd4e78ea",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are not listed as left out for a caller the link is suggested for some other way",
+      "name": "a helper's calls beyond the ones that link (#2387) > are not listed as left out for a caller the link is suggested for some other way",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-link-the-model-holds",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are not listed as left out for a link the model holds",
+      "name": "a helper's calls beyond the ones that link (#2387) > are not listed as left out for a link the model holds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-for-a-chain-of-helpers-no-element-305e9f6d",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > are not listed for a chain of helpers no element calls",
+      "name": "a helper's calls beyond the ones that link (#2387) > are not listed for a chain of helpers no element calls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-end-in-a-cycle-of-helpers-with-the-link",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > end in a cycle of helpers, with the link",
+      "name": "a helper's calls beyond the ones that link (#2387) > end in a cycle of helpers, with the link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-find-the-models-link-for-a-component-a-helper-18a5ee46",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > find the model's link for a component a helper renders, which is no plain call",
+      "name": "a helper's calls beyond the ones that link (#2387) > find the model's link for a component a helper renders, which is no plain call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-leave-out-a-name-of-one-or-two-letters-matched-by-c31d69ee",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > leave out a name of one or two letters matched by name",
+      "name": "a helper's calls beyond the ones that link (#2387) > leave out a name of one or two letters matched by name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-list-an-element-that-shares-the-helper-and-is-what-e4c558ae",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > list an element that shares the helper and is what it calls",
+      "name": "a helper's calls beyond the ones that link (#2387) > list an element that shares the helper and is what it calls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-the-far-caller-when-a-near-one-is-linked",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > name the far caller when a near one is linked",
+      "name": "a helper's calls beyond the ones that link (#2387) > name the far caller when a near one is linked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-what-a-shared-helper-calls-that-no-element-names",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > name what a shared helper calls that no element names",
+      "name": "a helper's calls beyond the ones that link (#2387) > name what a shared helper calls that no element names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-say-nothing-of-another-element-that-names-a-caller-a48ba483",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a helper's calls beyond the ones that link (#2387) > say nothing of another element that names a caller the helper calls back",
+      "name": "a helper's calls beyond the ones that link (#2387) > say nothing of another element that names a caller the helper calls back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-whose-caller-file-has-a-top-level-function-and-a-closure-of-one-name-2387-gives-each-a323b340",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a since run whose caller file has a top-level function and a closure of one name (#2387) > gives each its own calls, as a run over every file does",
+      "name": "a since run whose caller file has a top-level function and a closure of one name (#2387) > gives each its own calls, as a run over every file does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-whose-caller-is-in-a-file-the-range-left-alone-2387-reads-the-function-around-a-closure-1fa95998",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a since run whose caller is in a file the range left alone (#2387) > reads the function around a closure and the caller of a rejected helper there",
+      "name": "a since run whose caller is in a file the range left alone (#2387) > reads the function around a closure and the caller of a rejected helper there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-since-run-whose-changed-file-calls-from-a-closure-in-a-method-2387-reads-the-call-the-index-b00312dc",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "a since run whose changed file calls from a closure in a method (#2387) > reads the call the index leaves on the file, when the callee's file is unchanged",
+      "name": "a since run whose changed file calls from a closure in a method (#2387) > reads the call the index leaves on the file, when the callee's file is unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.elements-that-stand-for-one-function-alike-2387-take-its-calls-in-the-same-way-whatever-the-order-578e755d",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "elements that stand for one function alike (#2387) > take its calls in the same way whatever the order of the model",
+      "name": "elements that stand for one function alike (#2387) > take its calls in the same way whatever the order of the model",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > counts such a call as the range's when the function around it changed",
+      "name": "who makes a call, by the line it is on (#2387) > counts such a call as the range's when the function around it changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-depend-on-the-order-of-the-elements-when-one-of-b10fa520",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > does not depend on the order of the elements when one of them names both ends",
+      "name": "who makes a call, by the line it is on (#2387) > does not depend on the order of the elements when one of them names both ends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-take-a-variable-whose-name-ends-its-files-name-f265fa2a",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > does not take a variable whose name ends its file's name for the file",
+      "name": "who makes a call, by the line it is on (#2387) > does not take a variable whose name ends its file's name for the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-call-the-index-leaves-on-the-file-to-the-efa6afc1",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > gives a call the index leaves on the file to the function around its line",
+      "name": "who makes a call, by the line it is on (#2387) > gives a call the index leaves on the file to the function around its line",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-closures-call-in-a-method-to-the-class-when-the-31038bb2",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > gives a closure's call in a method to the class, when the method is no element",
+      "name": "who makes a call, by the line it is on (#2387) > gives a closure's call in a method to the class, when the method is no element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-top-level-function-no-call-that-a-closure-of-its-8d0fbc94",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > gives a top-level function no call that a closure of its name makes elsewhere in the file",
+      "name": "who makes a call, by the line it is on (#2387) > gives a top-level function no call that a closure of its name makes elsewhere in the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-usage-which-has-no-line-to-nobody-when-the-5dd0e645",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > gives a usage, which has no line, to nobody when the closure's name is shared",
+      "name": "who makes a call, by the line it is on (#2387) > gives a usage, which has no line, to nobody when the closure's name is shared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-each-call-of-two-closures-with-one-name-to-the-1bce4b08",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > gives each call of two closures with one name to the function it is written in",
+      "name": "who makes a call, by the line it is on (#2387) > gives each call of two closures with one name to the function it is written in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > keeps a call for the element that names a variable holding the function",
+      "name": "who makes a call, by the line it is on (#2387) > keeps a call for the element that names a variable holding the function",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-the-calls-of-a-top-level-function-whose-name-a-de11021c",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > keeps the calls of a top-level function whose name a later closure has",
+      "name": "who makes a call, by the line it is on (#2387) > keeps the calls of a top-level function whose name a later closure has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-reads-the-element-of-a-renamed-file-at-its-new-path",
+      "file": "cli/tests/unit/analyzers/link-ends.test.ts",
+      "symbol": "who makes a call, by the line it is on (#2387) > reads the element of a renamed file at its new path",
+      "name": "who makes a call, by the line it is on (#2387) > reads the element of a renamed file at its new path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.caller-files",
+      "file": "cli/src/analyzers/cards/extract.ts",
+      "symbol": "CallerFiles",
+      "name": "CallerFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.helper-left-out",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "HelperLeftOut",
+      "name": "HelperLeftOut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.written-in",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "WrittenIn",
+      "name": "WrittenIn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.callers-by-line",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "callersByLine",
+      "name": "callersByLine",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-range-that-changed-many-documents-e60bcf3e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f::tests::application.applicationfunction.link-touches-range",
+    "testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26::tests::application.applicationfunction.link-touches-range"
+  ],
+  "suggestedDeletes": []
+}

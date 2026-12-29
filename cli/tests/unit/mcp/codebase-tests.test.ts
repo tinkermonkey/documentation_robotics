@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
-import { codebaseTestsHandler, codebaseTestsTool } from "../../../src/mcp/tools/codebase-tests.js";
+import { codebaseTestsHandler, codebaseTestsTool, selectClusters, selectLinks } from "../../../src/mcp/tools/codebase-tests.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
@@ -226,6 +226,25 @@ describe("codebase_tests", () => {
     await seed();
     const r: any = await codebaseTestsHandler({ rootPath, acceptLinks: [{}] });
     expect(r.isError).toBe(true);
+  });
+});
+
+describe("accepting with all: true beside other conditions (#2768)", () => {
+  it("takes only the links the other conditions select", () => {
+    const links = ["a", "b"].map((n) => ({ key: `${n}::tests::e.${n}`, target: `e.${n}`, evidence: { testFile: `tests/${n}.test.ts` } })) as any;
+    expect(selectLinks([{ all: true }], links)).toHaveLength(2);
+    expect(selectLinks([{ all: true, target: "e.a" }], links).map((l) => l.target)).toEqual(["e.a"]);
+    expect(selectLinks([{ all: true, files: "tests/b.test.ts" }], links).map((l) => l.target)).toEqual(["e.b"]);
+  });
+
+  it("takes only the clusters the other conditions select", () => {
+    const clusters = ["covers:e.a", "file:tests/b.test.ts"].map((key) => ({ key, members: [1, 2] })) as any;
+    expect(selectClusters([{ all: true }], clusters)).toHaveLength(2);
+    expect(selectClusters([{ all: true, minMembers: 3 }], clusters)).toEqual([]);
+    expect(selectClusters([{ all: true, covers: true }], clusters).map((c) => c.key)).toEqual(["covers:e.a"]);
+    expect(selectClusters([{ all: true, keys: ["file:tests/b.test.ts"] }], clusters).map((c) => c.key)).toEqual(["file:tests/b.test.ts"]);
+    expect(selectClusters([{ all: true, keys: ["covers:e.a"], minMembers: 3 }], clusters)).toEqual([]);
+    expect(selectClusters([{ keys: ["covers:e.a"], minMembers: 2 }], clusters).map((c) => c.key)).toEqual(["covers:e.a"]);
   });
 });
 

@@ -86,6 +86,17 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **`codebase_extract` links a call to the element whose code it is (#2367, #2387):**
+  - When several elements name one function, the function's own element takes the call. A feature matched first took it before, and the link was lost.
+  - A call made by a closure counts for the function or method its line is in, or that method's class, also when the caller's file is outside the `since` range. One made through a private helper you rejected counts for the modelled function that calls the helper. That link is listed as `CALL_VIA_HELPER`, with the helper in `via`; `acceptLinks` by `edge: "CALLS"` does not take it. A helper more than three elements call, or one reached only through more than three helpers, suggests no link for them; `helperCallsLeftOut` lists it.
+  - A call is never given to an element whose code is in another file. An element sourced at a whole file still takes the calls to symbols nothing else names, and `rolledUpEnds` says so.
+  - A link's three call sites include the ones the range changed, so a new call is no longer lost behind older ones.
+  - `unmodelledCalls` leaves out reads and writes matched only by a variable's name, and calls matched only by a name of one or two letters. `nameMatchesLeftOut` counts them.
+
+- **`all: true` beside other conditions no longer accepts everything (#2768):** `acceptLinks: [{all: true, files: "src/a"}]` took every suggestion. The other conditions now narrow it, in `acceptLinks` and `acceptDeletes` of `codebase_extract` and `acceptLinks` and `acceptClusters` of `codebase_tests`, where `minMembers` now narrows `keys` too. A delete that only its id takes must also meet the item's other conditions.
+
+- **A new symbol in a file several elements share is offered one only with a reason (#2763):** the first by name was suggested. `sameFile` now lists the only element of the type in the file, or ones whose symbol's name extends the new one's, each with `why`, and is absent otherwise.
+
 - **`changeset_verify` reads a planned rename as one change (#2742):** a renamed element read as a delete not done, with a delete to check for each of its links. `renames` now lists each with the links it moved and any code the old id named that is still there, and `summary` counts what it folds as `renamed`. Deletes and adds that could pair several ways are left as they were, with a note.
 
 - **A planned link delete whose call the range removed reads as done (#2742):** it is a probable match when the source's code no longer calls the target, the code graph has both ends and shows no other path of calls and extraction doesn't suggest the link; otherwise, and always for a `tests` link, it stays to check, with what was seen. A planned link between elements the build has is no longer `missing` because the as-built record staged no relationships.

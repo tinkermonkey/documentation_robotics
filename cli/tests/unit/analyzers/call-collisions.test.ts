@@ -207,7 +207,8 @@ describe("a write to a member of a class that has no element, in a file with one
   const imports: ExtractedEdge = { type: "IMPORTS", from: end("p.local-server.dr_drift.py", "local-server/dr_drift.py"), to: end("p.local-server.domain.mapping.effect", EFFECT_FILE) };
 
   it("does not link the class that only shares the file with the member's class, and says the member is unmodelled (#2019)", () => {
-    const r = run([write("unique_name"), imports]);
+    // Extraction marks the edge `imported` from the same import (cards/extract.ts).
+    const r = run([{ ...write("unique_name"), imported: true }, imports]);
     expect(triples(r).filter((t) => t.includes(SCHEMA))).toEqual([]);
     expect(r.unmodelledCalls).toEqual([expect.objectContaining({ callee: "local-server.domain.mapping.effect.RuleScope.ids", file: EFFECT_FILE, calls: 1, callers: [PLAN], callerCount: 1 })]);
   });

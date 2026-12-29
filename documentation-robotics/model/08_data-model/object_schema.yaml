@@ -2776,6 +2776,25 @@ data-model.objectschema.call-verdict:
     created_at: 2026-11-20T15:04:09.767Z
     updated_at: 2026-11-20T15:04:09.767Z
     version: 1
+data-model.objectschema.caller-files:
+  id: 54bafde2-5469-4a60-83d9-ecd998b3809c
+  path: data-model.objectschema.caller-files
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CallerFiles
+  description: For a run over some of the files (a since range or a files scope), the functions and methods of the files outside it that call into it, and the other calls those files make, read to tell whose a call is. Never cards or links.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/extract.ts
+        symbol: CallerFiles
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
 data-model.objectschema.candidate-delete:
   id: 3d218c5a-70cd-43ec-b93a-5bde7eb4c491
   path: data-model.objectschema.candidate-delete
@@ -11486,6 +11505,44 @@ data-model.objectschema.held-out-verdict:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
     version: 1
+data-model.objectschema.helper-call:
+  id: e41ff876-82b6-4bdf-8596-32b2f52ca6ca
+  path: data-model.objectschema.helper-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HelperCall
+  description: "A call a modelled function makes through private helpers: its caller, the call itself, and the helpers on the way."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: HelperCall
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+data-model.objectschema.helper-left-out:
+  id: b9ab7ebd-425f-4efe-a745-b4370785fb93
+  path: data-model.objectschema.helper-left-out
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: HelperLeftOut
+  description: "A private helper whose calls are no link for some callers: the helper, why (shared or deep), those callers, and what it calls."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: HelperLeftOut
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
 data-model.objectschema.heuristic-parameters:
   id: e68ac436-5a1e-4690-bbca-8abb154b64b5
   path: data-model.objectschema.heuristic-parameters
@@ -13622,7 +13679,7 @@ data-model.objectschema.link-evidence:
   type: objectschema
   layer_id: data-model
   name: LinkEvidence
-  description: "The evidence behind a suggested relationship: the edge, up to three call sites, the best resolution confidence, and rolledUpEnds for each end rolled up to what contains it."
+  description: "The evidence behind a suggested relationship: the edge, up to three call sites (the since range's own first, each with the function its line is in when the index gave the call to another symbol), the best resolution confidence, rolledUpEnds for each end rolled up to what contains it, and via for the private helpers a call goes through."
   attributes:
     type: object
   source_reference:
@@ -13632,8 +13689,8 @@ data-model.objectschema.link-evidence:
         symbol: LinkEvidence
   metadata:
     created_at: 2026-12-13T19:46:04.789Z
-    updated_at: 2026-12-13T19:46:04.789Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 data-model.objectschema.link-filter:
   id: c7daf0bd-cf0e-448e-ad6f-77ca027d246b
   path: data-model.objectschema.link-filter
@@ -19477,6 +19534,7 @@ data-model.objectschema.relationship-plan:
   type: objectschema
   layer_id: data-model
   name: RelationshipPlan
+  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls and how many name-only matches were left out of them, the rejected helpers whose calls are no link (helperCallsLeftOut), and the tests with no link."
   attributes:
     type: object
   source_reference:
@@ -19486,8 +19544,8 @@ data-model.objectschema.relationship-plan:
         symbol: RelationshipPlan
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-11-20T15:05:52.456Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.157Z
+    version: 2
 data-model.objectschema.relationship-recommendation:
   id: d60d2977-017b-4abf-9d9b-ccffe36a532c
   path: data-model.objectschema.relationship-recommendation
@@ -20839,7 +20897,7 @@ data-model.objectschema.same-file-element:
   type: objectschema
   layer_id: data-model
   name: SameFileElement
-  description: "An element of the same layer and type that names the same file under other symbols: id, type and the symbols it names. Evidence on a card or staged add."
+  description: "An element of the same layer and type that names the same file under other symbols: id, type, the symbols it names and why it is offered. Evidence on a card or staged add."
   attributes:
     type: object
   source_reference:
@@ -20849,8 +20907,8 @@ data-model.objectschema.same-file-element:
         symbol: SameFileElement
   metadata:
     created_at: 2026-12-21T18:02:11.275Z
-    updated_at: 2026-12-21T18:02:11.275Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 data-model.objectschema.saved-run:
   id: 635f97b2-217f-44e6-bda9-6e6911e92340
   path: data-model.objectschema.saved-run
@@ -27039,6 +27097,25 @@ data-model.objectschema.written-directory-candidate:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.written-in:
+  id: bf292f5c-f7fd-4031-946f-1ef8c8dc8aa3
+  path: data-model.objectschema.written-in
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WrittenIn
+  description: "Who makes a call: whether the symbol the index names is the caller, and the functions around the call's line."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: WrittenIn
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
     version: 1
 data-model.objectschema.written-store-suggestion:
   id: 67232afc-9b51-4f64-8b0f-b25f901f2e0e

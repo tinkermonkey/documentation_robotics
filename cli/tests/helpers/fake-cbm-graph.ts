@@ -48,7 +48,7 @@ export interface FakeCallEvidence {
 
 export interface FakeProject {
   nodes: FakeNode[];
-  edges: Array<{ type: string; from: string; to: string; evidence?: FakeCallEvidence }>;
+  edges: Array<{ type: string; from: string; to: string; evidence?: FakeCallEvidence; line?: number }>;
   /** IMPORTS edges with the name each one imports: `file` imports `name` from `to` (a file). */
   imports?: Array<{ file: string; name: string; to: string }>;
   /** CBM's get_architecture, when the test gives one. */
@@ -94,14 +94,14 @@ export function fakeGraph(project: FakeProject): CardGraph {
       // The extraction's edge reads: MATCH (a)-[r:TYPE]->(b) RETURN a.qualified_name, a.file_path, a.name, ...
       const edgeRead = /^MATCH \(a\)-\[r:(\w+)\]->\(b\) RETURN a\.qualified_name, a\.file_path, a\.name/.exec(cypher);
       if (edgeRead) {
-        const withEvidence = /r\.strategy, r\.confidence, r\.candidates, r\.callee, b\.importance$/.test(cypher);
+        const withEvidence = /r\.strategy, r\.confidence, r\.candidates, r\.callee, b\.importance, r\.line$/.test(cypher);
         return edgesOf(edgeRead[1]).map((e) => {
           const a = byQn.get(e.from);
           const b = byQn.get(e.to);
           const row = [e.from, a?.file_path ?? "", a?.name ?? e.from, e.to, b?.file_path ?? "", b?.name ?? e.to];
           if (!withEvidence) return row;
           const ev = e.evidence;
-          return [...row, ev?.strategy ?? "", ev ? String(ev.confidence) : "", ev ? String(ev.candidates) : "", ev?.callee ?? "", ev?.importance !== undefined ? String(ev.importance) : ""];
+          return [...row, ev?.strategy ?? "", ev ? String(ev.confidence) : "", ev ? String(ev.candidates) : "", ev?.callee ?? "", ev?.importance !== undefined ? String(ev.importance) : "", e.line !== undefined ? String(e.line) : ""];
         });
       }
       if (cypher.startsWith("MATCH (m:Module) RETURN m.file_path, m.qualified_name, m.is_test")) {
@@ -117,7 +117,7 @@ export function fakeGraph(project: FakeProject): CardGraph {
       const inFiles = /WHERE n\.file_path IN \[(.*)\]/.exec(cypher);
       if (inFiles) {
         const files = [...inFiles[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
-        return project.nodes.filter((n) => files.includes(n.file_path)).map((n) => [n.file_path, n.qualified_name, n.name, n.label]);
+        return project.nodes.filter((n) => files.includes(n.file_path)).map((n) => [n.file_path, n.qualified_name, n.name, n.label, n.start_line ?? "", n.end_line ?? ""]);
       }
       if (/^MATCH \(r:Route\) RETURN r\.qualified_name, r\.name/.test(cypher)) {
         return project.nodes.filter((n) => n.label === "Route" && n.cbm_name).map((n) => [n.qualified_name, n.cbm_name]);
