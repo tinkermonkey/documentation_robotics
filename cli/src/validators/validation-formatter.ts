@@ -3,7 +3,7 @@
  */
 
 import ansis from "ansis";
-import type { ValidationResult } from "./types.js";
+import type { ValidationIssue, ValidationResult } from "./types.js";
 import type { Model } from "../core/model.js";
 import { formatLayerNameWithSuffix } from "../utils/layer-name-formatter.js";
 import { acceptedGapInfo, type AcceptedGapInfo } from "./accepted-gap-info.js";
@@ -15,6 +15,14 @@ interface ValidationStats {
   relationshipsByPredicate: Record<string, number>;
   orphanedElements: string[];
 }
+
+/** The warning categories {@link ValidationFormatter.format} counts and samples, each under its heading (#2382, #2443). */
+const GROUPED_WARNINGS = new Map<ValidationIssue["category"], string>([
+  ["id-name-mismatch", "Ids their names no longer give"],
+  ["uncomposed-sketch", "Test sketches no coverage target composes"],
+]);
+/** How many of a grouped category are named without --verbose. */
+const GROUPED_NAMED = 5;
 
 /**
  * Formats validation results into detailed, human-readable output
@@ -66,7 +74,7 @@ export class ValidationFormatter {
   /**
    * Format standard output (enhanced with stats)
    */
-  private static formatStandard(result: ValidationResult, model: Model): string {
+  private static formatStandard(result: ValidationResult, model: Model, listAll = false): string {
     const lines: string[] = [];
 
     lines.push("");
@@ -124,7 +132,7 @@ export class ValidationFormatter {
     }
 
     // Warning details — split schema/semantic warnings from connectivity (orphan) warnings
-    const schemaWarnings = result.warnings.filter((w) => w.category !== "orphan");
+    const schemaWarnings = result.warnings.filter((w) => w.category !== "orphan" && !GROUPED_WARNINGS.has(w.category));
     const orphanWarnings = result.warnings.filter((w) => w.category === "orphan");
 
     if (schemaWarnings.length > 0) {
@@ -168,6 +176,21 @@ export class ValidationFormatter {
       });
     }
 
+    // Warnings that say one thing about many elements: counted, the fix once, the first few named.
+    for (const [category, title] of GROUPED_WARNINGS) {
+      const warnings = result.warnings.filter((w) => w.category === category);
+      if (warnings.length === 0) continue;
+      lines.push(ansis.bold(`${title}: ${warnings.length}`));
+      lines.push(ansis.dim(`  → ${warnings[0]!.fixSuggestion}`));
+      lines.push("");
+      const shown = listAll ? warnings : warnings.slice(0, GROUPED_NAMED);
+      shown.forEach((warning, index) => lines.push(`${index + 1}. ${warning.message}`));
+      if (shown.length < warnings.length) {
+        lines.push(ansis.dim(`…and ${warnings.length - shown.length} more: --verbose lists them all, as does --output <file>.json.`));
+      }
+      lines.push("");
+    }
+
     // Summary
     lines.push(ansis.bold("Summary:"));
     lines.push(
@@ -199,7 +222,7 @@ export class ValidationFormatter {
    * Format verbose output (detailed with relationship breakdown)
    */
   private static formatVerbose(result: ValidationResult, model: Model): string {
-    const standard = this.formatStandard(result, model);
+    const standard = this.formatStandard(result, model, true);
     const lines = standard.split("\n");
 
     // Find the "Cross-Layer Validation:" section and expand it

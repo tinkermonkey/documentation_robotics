@@ -18,9 +18,13 @@ export interface ValidationIssue {
     | "expected"
     | "no-source-reference"
     | "no-document-reference"
-    | "no-description";
+    | "no-description"
+    | "id-name-mismatch"
+    | "uncomposed-sketch";
   location?: string;
   fixSuggestion?: string;
+  /** On an id-name-mismatch: the element's name, and the id that name gives (what a rename takes). */
+  rename?: { name: string; gives: string };
 }
 
 /**
