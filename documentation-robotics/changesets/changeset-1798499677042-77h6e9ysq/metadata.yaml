@@ -21,8 +21,8 @@ description: |-
   - A field the plan never touched still takes the base's newer value.
   - Changesets already staged on disk land as they did, and say what they keep.
 created: 2026-12-28T23:14:37.109Z
-modified: 2026-12-29T01:30:06.716Z
-status: staged
+modified: 2026-12-29T02:38:08.744Z
+status: committed
 baseSnapshot: v2:sha256:f530811da0429ced89ee1c5b1cb642c121ed16f8402d15e365831ed8a613c3c9
 origin:
   kind: plan

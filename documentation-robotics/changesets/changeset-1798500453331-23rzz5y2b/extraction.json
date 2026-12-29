@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798500453331-23rzz5y2b",
   "changesetName": "as-built-2732",
-  "gitHead": "d2fb10faba9500bbc697748ce5a79ca433f9af00",
+  "gitHead": "3a22fd7d4f1555d240cf3fcb4caa6a645e85f9e7",
   "since": "origin/main",
-  "base": "40097c361847936571c0a94f8846bc920768c0e3",
+  "base": "a1dd63f4e0bb66c177974f56a8e9a96b89bc81c5",
   "layers": null,
-  "writtenAt": "2026-12-29T01:23:01.348Z",
+  "writtenAt": "2026-12-29T02:36:42.370Z",
   "staged": [
     {
       "id": "data-model.objectschema.kept-field",
@@ -457,6 +457,78 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > and back keeps what the base changed in between, and lands the plan's own change",
+      "name": "renaming an element the base edited (#2732) > and back keeps what the base changed in between, and lands the plan's own change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > compares with what the changeset it depends on stages",
+      "name": "renaming an element the base edited (#2732) > compares with what the changeset it depends on stages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > is refused when the call itself sends another value for a field the base changed",
+      "name": "renaming an element the base edited (#2732) > is refused when the call itself sends another value for a field the base changed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > is refused when the changeset it depends on changed the same field since",
+      "name": "renaming an element the base edited (#2732) > is refused when the changeset it depends on changed the same field since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > is refused while a field is in conflict, and works once it is settled",
+      "name": "renaming an element the base edited (#2732) > is refused while a field is in conflict, and works once it is settled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > of an element the changeset it depends on adds moves that element",
+      "name": "renaming an element the base edited (#2732) > of an element the changeset it depends on adds moves that element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "renaming an element the base edited (#2732) > onto a deleted id and back keeps what the base changed in between",
+      "name": "renaming an element the base edited (#2732) > onto a deleted id and back keeps what the base changed in between",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "what the preview says about a field that stays the base's (#2732) > a refused reopen whose connection the plan adds is settled the way the refusal says",
+      "name": "what the preview says about a field that stays the base's (#2732) > a refused reopen whose connection the plan adds is settled the way the refusal says",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -468,6 +540,8 @@
     "testing.testcasesketch.merge-staged-update-removes-an-attribute-the-plan-removed-and-keeps-the-bases-other-edits"
   ],
   "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationfunction.land-one::depends-on::application.applicationfunction.changesets-named",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-by-the-elements-id-stays-answered-too::tests::product.feature.changed-files-accounted-for",
@@ -483,6 +557,7 @@
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-keeps-the-other-ones-180b3f23::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-staged-item-whose-symbol-is-gone-is-dropped::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.decisions-sent-at-the-same-time-2692-from-separate-processes-are-all-in-the-record-too::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.decisions-sent-at-the-same-time-are-all-recorded::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.decisions-through-later-runs-2454-a-cleared-rejection-is-an-open-card-not-a-check-again-one::tests::product.feature.changed-files-accounted-for",
