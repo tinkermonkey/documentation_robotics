@@ -146,8 +146,10 @@ describe("project_upgrade names what git status then shows (#2746)", () => {
           const current = layout === "current";
           expect(preview.status).toBe(current ? "up-to-date" : "preview");
           const plan = current ? preview : preview.outsideModel;
-          expect(named(plan.specReferenceInGit?.adds, plan.gitignore?.shows)).toEqual(shown);
-          expect(named(applied.specReferenceInGit?.adds, applied.gitignore?.shows)).toEqual(shown);
+          expect(named(plan.specReferenceInGit?.adds, plan.gitignore?.unignore)).toEqual(shown);
+          expect(named(applied.specReferenceInGit?.adds, applied.gitignore?.unignored)).toEqual(shown);
+          // What the install put there is not said to have been hidden
+          if (!current) expect(JSON.stringify(applied.gitignore?.notes ?? [])).not.toContain(".dr/spec/product.json");
           expect(plan.gitignore?.untrack ?? 0).toBe(after.unindexed);
           expect(applied.gitignore?.untracked ?? 0).toBe(after.unindexed);
           // untrack takes every tracked file out of the index, so git status no longer says how the
@@ -184,8 +186,9 @@ describe("dr upgrade names what git status then shows (#2746)", () => {
           const after = status(root);
           const shown = added(after.untracked, before.untracked);
 
+          if (layout !== "current") expect(run.stdout).not.toMatch(/a replaced line hid: .*product\.json/);
           for (const output of [preview.stdout, run.stdout]) {
-            expect(named(listed(output, "add"), listed(output, "show"))).toEqual(shown);
+            expect(named(listed(output, "add"), listed(output, "unignore"))).toEqual(shown);
             expect(Number(/^\s*untrack\s+(\d+) file/m.exec(output)?.[1] ?? 0)).toBe(after.unindexed);
             if (layout !== "current" && choice !== "untrack") {
               expect(listed(output, "rewrite")).toEqual(after.rewrites);
@@ -207,5 +210,30 @@ describe("an up-to-date model's preview says what gitignore changes (#2746)", ()
     expect(preview.gitignore.replace).toEqual(["# .dr/spec stays tracked", ".dr/**/*.json"]);
     expect(preview.next).toContain("git's index");
     expect(preview.next).toContain('gitignore: "untrack"');
+  });
+
+  it("shortens a long list of un-ignored files, and returns it whole with detail: full", async () => {
+    const root = await project("current", { name: "hidden", gitignore: ".dr/analyzers/state/\n" });
+    await mkdir(join(root, ".dr/analyzers/state"));
+    for (let file = 10; file < 35; file++) await writeFile(join(root, `.dr/analyzers/state/${file}`), "");
+    const preview = await upgrade(root, { gitignore: "keep-tracked" });
+    expect(preview.gitignore.unignore).toHaveLength(10);
+    expect(preview.gitignore.omitted).toBeGreaterThanOrEqual(15);
+    expect(preview.gitignore.more).toContain('detail: "full"');
+    expect(preview.next).toContain("untracked file(s) under .dr/");
+    const full = await upgrade(root, { gitignore: "keep-tracked", detail: "full" });
+    expect(full.gitignore.unignore.length).toBe(10 + preview.gitignore.omitted);
+    const applied = await upgrade(root, { apply: true, gitignore: "keep-tracked" });
+    expect(applied.gitignore.unignored).toHaveLength(10);
+    expect(applied.gitignore.more).toContain("git status");
+  });
+
+  it("says what it could not check", async () => {
+    const root = await project("current", { name: "none" });
+    await rm(join(root, ".gitignore"), { force: true });
+    await mkdir(join(root, ".gitignore"));
+    const preview = await upgrade(root, {});
+    expect(preview.status).toBe("up-to-date");
+    expect(preview.outsideModelErrors.join(" ")).toContain("Could not check .gitignore");
   });
 });
