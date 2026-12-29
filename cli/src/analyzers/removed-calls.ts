@@ -109,10 +109,11 @@ function localsOf(ts: typeof TS, source: TS.SourceFile): { named: Map<string, TS
 }
 
 /**
- * What a symbol's code calls, and what it names. With `through`, also what the file's own functions
- * it names say, and in a test file its hooks: a call moved into a helper beside it still holds the link.
+ * What a symbol's code calls, and what it names, read through the file's own functions and, in a test
+ * file, its hooks: a call made in a helper beside it holds the link. `follow` says which of its names
+ * lead into one: what it calls, for the call a link rested on; anything it names, for what keeps it.
  */
-function scriptBody(source: TS.SourceFile, file: string, symbol: string, through: boolean): Body | null {
+function scriptBody(source: TS.SourceFile, file: string, symbol: string, follow: "calls" | "mentions"): Body | null {
   const ts = requireTypeScript();
   const nodes = nodesOf(ts, source, file, symbol);
   if (!nodes.length) return null;
@@ -140,18 +141,16 @@ function scriptBody(source: TS.SourceFile, file: string, symbol: string, through
     ts.forEachChild(node, (child) => visit(child, own));
   };
   for (const node of nodes) visit(node, (node as TS.NamedDeclaration).name);
-  if (through) {
-    const { named, hooks } = localsOf(ts, source);
-    const seen = new Set<TS.Node>(nodes);
-    const follow = (node: TS.Node) => {
-      if (seen.has(node)) return;
-      seen.add(node);
-      visit(node, (node as TS.NamedDeclaration).name);
-    };
-    if (TEST_FILE.test(file)) hooks.forEach(follow);
-    // `mentions` grows while it is read, so a helper's helper is followed too.
-    for (const name of mentions) named.get(name)?.forEach(follow);
-  }
+  const { named, hooks } = localsOf(ts, source);
+  const seen = new Set<TS.Node>(nodes);
+  const into = (node: TS.Node) => {
+    if (seen.has(node)) return;
+    seen.add(node);
+    visit(node, (node as TS.NamedDeclaration).name);
+  };
+  if (TEST_FILE.test(file)) hooks.forEach(into);
+  // The set grows while it is read, so a helper's helper is followed too.
+  for (const name of follow === "calls" ? calls : mentions) named.get(name)?.forEach(into);
   return { calls, mentions };
 }
 
@@ -213,8 +212,7 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinkWithoutCal
       const path = when === "now" ? pathNow(file) : (renamedFrom.get(file) ?? file);
       const text = when === "now" ? input.fileText(path) : changes.fileAtBase!(path);
       if (!text) found = null;
-      // The base's call is read from the symbol's own code; what keeps it now is read through its file's helpers.
-      else found = SCRIPT.test(path) ? scriptBody(parsed(`${when}|${path}`, path, text), path, symbol, when === "now") : indentedBody(path, text, symbol);
+      else found = SCRIPT.test(path) ? scriptBody(parsed(`${when}|${path}`, path, text), path, symbol, when === "base" ? "calls" : "mentions") : indentedBody(path, text, symbol);
       bodies.set(key, found);
     }
     return found;

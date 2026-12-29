@@ -81,6 +81,13 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(await read(elements, { "tests/run.test.ts": now, "src/model.ts": CALLEE }, { "tests/run.test.ts": before }, [link("sketch", "callee", "tests")])).toEqual([]);
   });
 
+  it("is listed when the call the base made was in the file's own helper", async () => {
+    const before = `import { loadModel } from "./model.js";\nfunction prepare() { return loadModel(); }\nexport function run() { return prepare(); }\n`;
+    const after = `function prepare() { return 1; }\nexport function run() { return prepare(); }\n`;
+    const found = await read(ELEMENTS, { "src/run.ts": after, "src/model.ts": CALLEE }, { "src/run.ts": before }, [link("caller", "callee")]);
+    expect(found.map((l) => l.had)).toEqual([{ caller: "src/run.ts#run", callee: "loadModel" }]);
+  });
+
   it("is not listed for an element the run lists as gone, nor for a caller it can't find now", async () => {
     const files = { "src/run.ts": AFTER, "src/model.ts": CALLEE };
     expect(await read(ELEMENTS, files, { "src/run.ts": BEFORE }, [link("caller", "callee")], { skip: new Set(["caller"]) })).toEqual([]);
