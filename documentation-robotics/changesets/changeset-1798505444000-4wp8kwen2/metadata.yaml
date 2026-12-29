@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** each case has a test that failed before, and a real range of this repository gives its counts.
 created: 2026-12-29T00:50:44.083Z
-status: staged
+modified: 2026-12-29T03:25:11.623Z
+status: committed
 baseSnapshot: v2:sha256:fbdbe125f2a8bdd3a1d664a34c871af12034556ae0d88b927880d8eb3d276ea9
 origin:
   kind: plan

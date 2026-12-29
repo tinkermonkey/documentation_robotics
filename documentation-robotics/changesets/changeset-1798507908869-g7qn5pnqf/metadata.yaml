@@ -2,7 +2,8 @@ id: changeset-1798507908869-g7qn5pnqf
 name: asbuilt-2767-moved-and-deleted
 description: "As-built record of pull request #2767 (moved and deleted code is flagged), to verify its plan."
 created: 2026-12-29T01:31:48.932Z
-status: staged
+modified: 2026-12-29T03:25:15.663Z
+status: recorded
 baseSnapshot: v2:sha256:c625e8a7743c4e2f422e21c37ffd295aa3b90d08693d00dcc7343f7f3d4b2471
 origin:
   kind: extract
