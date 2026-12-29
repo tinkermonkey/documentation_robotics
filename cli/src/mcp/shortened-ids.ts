@@ -70,7 +70,7 @@ async function elementLookup(
   const model = await loadModel(rootPath);
   const manager = new StagingAreaManager(model.rootPath, model);
   const changesets = [await manager.getActive()];
-  for (const name of named) changesets.push(await manager.load(name));
+  for (const name of named) changesets.push(await manager.resolve(name));
   const graphs: ChangesetGraph[] = [];
   for (const changeset of changesets) {
     if (changeset) graphs.push(await ChangesetGraph.build(model, changeset));

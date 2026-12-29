@@ -616,7 +616,7 @@ application.applicationservice.changeset-import-command:
   type: applicationservice
   layer_id: application
   name: changesetImportCommand
-  description: Import changeset from portable file
+  description: Import changeset from portable file. A name another changeset has (or a changeset's id) is saved under the next free suffix (name-2), and the command says so (#2738).
   attributes:
     serviceType: synchronous
   source_reference:
@@ -626,8 +626,8 @@ application.applicationservice.changeset-import-command:
         symbol: changesetImportCommand
   metadata:
     created_at: 2026-11-20T15:05:23.844Z
-    updated_at: 2026-11-20T15:05:23.844Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.696Z
+    version: 2
 application.applicationservice.changeset-list-command:
   id: c9fd68df-9162-4c0a-ab6b-46b0ad95d435
   path: application.applicationservice.changeset-list-command
@@ -672,7 +672,7 @@ application.applicationservice.changeset-overlaps-handler:
   type: applicationservice
   layer_id: application
   name: changesetOverlapsHandler
-  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals. Reads the plan set changeset_create lists as siblings: this checkout's plans and those in the project's other worktrees (#2409), leaving plans that already landed out. A name this checkout lacks is looked up in the other checkouts (a name several plans share is refused with their ids). The answer adds inOtherCheckouts, leftOut (landed plans, with why) and siblingPlansNotRead (why the other checkouts could not be read)."
+  description: "The changeset_overlaps MCP tool: compares staged changesets with each other, paged with true totals. Reads the plan set changeset_create lists as siblings: this checkout's plans and those in the project's other worktrees (#2409), leaving plans that already landed out. A name this checkout lacks is looked up in the other checkouts (a name several plans share is refused with their ids). Plans of this checkout that share a name are shown as name (id), and the next step says to pass the id (#2738). The answer adds inOtherCheckouts, leftOut (landed plans, with why) and siblingPlansNotRead (why the other checkouts could not be read)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -682,8 +682,8 @@ application.applicationservice.changeset-overlaps-handler:
         symbol: changesetOverlapsHandler
   metadata:
     created_at: 2026-11-28T13:33:42.094Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 3
+    updated_at: 2026-12-29T01:26:19.696Z
+    version: 4
 application.applicationservice.changeset-preview-command:
   id: bb940ba9-867a-4ce4-92c6-2313d7dd2ae3
   path: application.applicationservice.changeset-preview-command

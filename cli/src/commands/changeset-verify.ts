@@ -101,7 +101,7 @@ export async function changesetVerifyCommand(
     const model = await Model.load(options.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
     const load = async (name: string, role: string): Promise<Changeset> => {
-      const changeset = await manager.load(name);
+      const changeset = await manager.resolve(name);
       if (!changeset) return fail(`${role} changeset '${name}' not found`, "Run 'dr changeset list' to see changesets");
       return changeset;
     };

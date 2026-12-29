@@ -158,6 +158,23 @@ describe("the active plan and empty runs (#2472, #2284)", () => {
   }, SLOW);
 });
 
+describe("an as-built record whose name a second changeset shares (#2738)", () => {
+  it("goes on by id when the call names no changeset, instead of being refused", async () => {
+    const planId = await plan();
+    const first = await run({ decide: [ENTITY] });
+    const { id: twinId } = ok(await changesetCreateHandler({ name: "twin-tmp", rootPath: root } as any));
+    const metadata = join(root, "documentation-robotics", "changesets", twinId, "metadata.yaml");
+    await writeFile(metadata, (await readFile(metadata, "utf-8")).replaceAll("twin-tmp", first.changeset.name));
+    ok(await changesetActivateHandler({ changeset: planId, rootPath: root } as any));
+
+    for (const args of [{}, { decide: [NONE] }]) {
+      const answer = await run(args);
+      expect(answer.changeset.id).toBe(first.changeset.id);
+      expect(answer.changesetChosen).toContain(`'${first.changeset.name}'`);
+    }
+  }, SLOW);
+});
+
 describe("decisions through later runs (#2454)", () => {
   it("go on into the same as-built changeset after a commit, without being sent again", async () => {
     await plan();
