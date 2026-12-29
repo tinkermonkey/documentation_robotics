@@ -182,7 +182,7 @@ export async function changesetUpdateHandler(args: ChangesetUpdateArgs): Promise
     if (args.dependsOn !== undefined) {
       const { resolveDependsOn } = await import("../../core/changeset-dependencies.js");
       const { StagedChangesetStorage } = await import("../../core/staged-changeset-storage.js");
-      const { problems } = await resolveDependsOn(new StagedChangesetStorage(model.rootPath), (ref) => manager.load(ref), changeset.id, args.dependsOn, async (found) =>
+      const { problems } = await resolveDependsOn(new StagedChangesetStorage(model.rootPath), (ref) => manager.resolve(ref), changeset.id, args.dependsOn, async (found) =>
         (await manager.landingRefusal(found)) ? `'${found.name}' is a record that never lands, so nothing can depend on it` : null
       );
       if (problems.length > 0) throw new CLIError(`dependsOn refused: ${problems.join("; ")}`, ErrorCategory.USER, ['Use "changeset_list" to find the staged changesets to depend on']);
@@ -694,7 +694,7 @@ export const changesetDiscardTool: McpToolDefinition<typeof discardInputSchema> 
   description:
     "Abandon a staged changeset: PERMANENTLY deletes it, its staged changes and its folder under " +
     "documentation-robotics/changesets/ (deactivating it if active); no record of it is kept. Not recoverable, so it " +
-    "requires confirm: true. A verification record kept after its plan landed (status recorded) is discarded the same way. The base model is not touched. To undo part of a plan use changeset_unstage; to pause " +
+    "requires confirm: true. A name two changesets share is refused with their ids: pass the id. A verification record kept after its plan landed (status recorded) is discarded the same way. The base model is not touched. To undo part of a plan use changeset_unstage; to pause " +
     "it use changeset_deactivate.",
   inputSchema: discardInputSchema,
   writes: () => true,

@@ -1298,6 +1298,222 @@ testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-f
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one:
+  id: a26ef506-0d4a-4f40-b49b-a7a1a84d15cd
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > discards nothing by that name, and by id the right one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > discards nothing by that name, and by id the right one
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10:
+  id: 9e063634-ba7f-4fe7-ad2b-df5a9ebf486a
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > finds the active changeset by id, and takes the id of either everywhere
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f:
+  id: 754a1982-9323-45b5-a5fd-7826bc991014
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is not made by dr changeset import, which saves a taken name under the next free one
+  metadata:
+    created_at: 2026-12-29T00:26:05.817Z
+    updated_at: 2026-12-29T00:26:05.817Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102:
+  id: e8e4d309-864b-4692-aadf-2ba360254958
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan
+  metadata:
+    created_at: 2026-12-29T00:49:22.554Z
+    updated_at: 2026-12-29T00:49:22.554Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b:
+  id: 4caa87b0-cb60-4331-aa02-6a4fdf9eada4
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is refused by every dr changeset command that takes a name, and an id works
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7:
+  id: 372f48fb-ad8b-4f78-a083-c9e1aa8d60e7
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by every tool that acts on a changeset by name, which changes nothing
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057:
+  id: 556de93b-65e1-4377-976f-2f21d4a6f8e0
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is refused by the manager's own operations, and `load` still answers that the name is taken
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id:
+  id: 216efc43-9869-4d2b-99eb-1f38a43b3580
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/changeset-shared-name.test.ts
+        symbol: a changeset name two changesets share > is refused by the viewer's commit and discard, which take the id
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42:
+  id: d20da2a6-26b6-4405-83b2-076609bb9bf6
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land:
+  id: 1459986a-b846-4876-bba5-1f35255d7c1e
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > keeps both landing records when the two land
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > keeps both landing records when the two land
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4:
+  id: 8135d887-ee43-4e37-b22c-d582ec97e5ac
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed
+  metadata:
+    created_at: 2026-12-29T00:49:22.555Z
+    updated_at: 2026-12-29T00:49:22.555Z
+    version: 1
+testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids:
+  id: 4b863191-7302-4785-a356-1b87293b6000
+  path: testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared-changeset-name.test.ts
+        symbol: a changeset name two changesets share > tells the two apart in changeset_overlaps, by their ids
+  metadata:
+    created_at: 2026-12-29T00:12:22.858Z
+    updated_at: 2026-12-29T00:12:22.858Z
+    version: 1
 testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935:
   id: cf182548-9e5e-428c-b789-69cd9788b899
   path: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
@@ -1388,6 +1604,60 @@ testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify
     created_at: 2026-12-23T14:54:53.295Z
     updated_at: 2026-12-23T16:57:27.182Z
     version: 2
+testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25:
+  id: c7a54212-158a-45f2-83cc-939fd5310900
+  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a data shape that names another as a member type (#2734) > leaves a link missing when no member's type names the target
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a:
+  id: 0eb28b93-b975-441b-8498-f60df3c017f5
+  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a data shape that names another as a member type (#2734) > lists a member of a class, a parameter property and a merged interface's second declaration
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a data shape that names another as a member type (#2734) > lists a member of a class, a parameter property and a merged interface's second declaration
+  metadata:
+    created_at: 2026-12-29T02:15:56.238Z
+    updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
+testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8:
+  id: bb179d70-c8ae-44f8-addb-870bfafda8fb
+  path: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a data shape that names another as a member type (#2734) > lists the link with the member, the line and the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a data shape that names another as a member type (#2734) > lists the link with the member, the line and the file
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
 testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply:
   id: d029b083-cf4d-4075-9d12-b453f616cd9b
   path: testing.testcasesketch.a-decision-on-a-changed-file-waits-and-the-others-apply
@@ -2282,6 +2552,114 @@ testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-delete
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike:
+  id: daadc6bd-a5fe-45e4-826d-3065c45d73c4
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > applies to software services and external components alike
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > applies to software services and external components alike
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-asks-for-the-source-reference-as-before-when-the-built-9d09f8fa:
+  id: 9c330489-a45d-4342-bdf7-81b59b114957
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-asks-for-the-source-reference-as-before-when-the-built-9d09f8fa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > asks for the source reference as before when the built side is not extraction's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > asks for the source reference as before when the built side is not extraction's
+  metadata:
+    created_at: 2026-12-29T02:15:56.238Z
+    updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078:
+  id: 111a8c35-5755-4e38-bc0f-6aed134e1072
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > keeps the near match when the built side holds another link between the two
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > keeps the near match when the built side holds another link between the two
+  metadata:
+    created_at: 2026-12-29T02:15:56.238Z
+    updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3:
+  id: 4e034d32-1943-4173-b02c-26da33159e7b
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > leaves a link missing when its end is not such software, or wasn't built
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91:
+  id: eb5ad47e-0380-4090-8159-c81cbfb859e6
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > lists the link as unverifiable, with the reason and the other end's file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > lists the link as unverifiable, with the reason and the other end's file
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85:
+  id: 97db93a5-6936-4d7b-b1ab-8b155e855fa9
+  path: testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link to software the project runs (#2722) > still says an element that should have a source reference lacks one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a link to software the project runs (#2722) > still says an element that should have a source reference lacks one
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
     version: 1
 testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67:
   id: 4202933f-769b-46f5-8ece-7696128a91e8
@@ -6221,6 +6599,96 @@ testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-116
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when-the-built-side-holds-another-link-between-ae13355b:
+  id: 861b50c3-0f1d-4b50-ba3e-36253031ce5d
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when-the-built-side-holds-another-link-between-ae13355b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > keeps the near match when the built side holds another link between the two
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > keeps the near match when the built side holds another link between the two
+  metadata:
+    created_at: 2026-12-29T02:15:56.238Z
+    updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce:
+  id: 7ca30eae-92b5-4165-8568-7ba25e25d95d
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > leaves a link missing when no closure names the target, or the graph could show the call
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596:
+  id: 97e13d5f-0731-4efa-9c7e-2f78e4a57547
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > lists a call a returned object's function makes, with the property, the line and the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > lists a call a returned object's function makes, with the property, the line and the file
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a:
+  id: e942e665-8188-4070-a121-6858bde23ba3
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > lists a link a nested handler's call shows, whichever way the predicate runs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > lists a link a nested handler's call shows, whichever way the predicate runs
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses:
+  id: be1a886e-c4b7-431d-9d71-a1918a73aaf5
+  path: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a use written in a closure (#2734) > reads a function expression by where the graph puts its uses
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/verify-link-evidence.test.ts
+        symbol: a use written in a closure (#2734) > reads a function expression by where the graph puts its uses
+  metadata:
+    created_at: 2026-12-29T02:15:56.238Z
+    updated_at: 2026-12-29T02:15:56.238Z
+    version: 1
 testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a:
   id: 90e6851c-09fc-4b38-81fb-21f9dd2bef65
   path: testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a
@@ -7552,6 +8020,24 @@ testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the
   metadata:
     created_at: 2026-12-28T15:21:34.972Z
     updated_at: 2026-12-28T15:21:34.972Z
+    version: 1
+testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none:
+  id: edc808a7-04e8-4e4d-94ed-2c2c62ff4ed3
+  path: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: An as-built record whose name a second changeset shares goes on by id when the call names none
+  attributes:
+    status: implemented
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-carry.test.ts
+        symbol: an as-built record whose name a second changeset shares (#2738) > goes on by id when the call names no changeset, instead of being refused
+  metadata:
+    created_at: 2026-12-29T01:04:57.794Z
+    updated_at: 2026-12-29T01:04:57.794Z
     version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3
@@ -38844,6 +39330,60 @@ testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-chan
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b:
+  id: f7bb3c0b-2982-48da-aecb-619c3ee9340c
+  path: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset verify and changeset_verify on one plan (#2735) > both list the call path between a missing link's ends, and place the leads by the graph's symbol lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts
+        symbol: dr changeset verify and changeset_verify on one plan (#2735) > both list the call path between a missing link's ends, and place the leads by the graph's symbol lines
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc:
+  id: a4de3fbd-6807-45ca-bdd6-5d8af966fe47
+  path: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset verify and changeset_verify on one plan (#2735) > both say what was not read when no analyzer can be
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts
+        symbol: dr changeset verify and changeset_verify on one plan (#2735) > both say what was not read when no analyzer can be
+  metadata:
+    created_at: 2026-12-28T23:45:51.130Z
+    updated_at: 2026-12-28T23:45:51.130Z
+    version: 1
+testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a:
+  id: f0a896cf-4b18-4d66-bfc7-71bbce121357
+  path: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr changeset verify and changeset_verify on one plan (#2735) > prints the call paths in the command's text report
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-cli-parity.test.ts
+        symbol: dr changeset verify and changeset_verify on one plan (#2735) > prints the call paths in the command's text report
+  metadata:
+    created_at: 2026-12-28T23:45:51.131Z
+    updated_at: 2026-12-28T23:45:51.131Z
     version: 1
 testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1:
   id: e9f79b6b-5c65-4a51-8d54-ad2936432526

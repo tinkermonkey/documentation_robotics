@@ -6812,6 +6812,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationfunction.staging-area-manager-restage
   predicate: assigned-to
   layer: application
@@ -9266,7 +9271,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.annotation-write-target
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -10059,7 +10064,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.assert-changesets-exist
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -14076,6 +14081,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-for-command
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-for-command
   target: application.applicationservice.changeset-diff-command
   predicate: realizes
   layer: application
@@ -14729,6 +14739,11 @@
   category: structural
 - source: application.applicationfunction.changeset-verify-interpret
   target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changesets-named
+  target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
   category: structural
@@ -31890,6 +31905,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-view
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-view
   target: application.applicationservice.model-list-handler
   predicate: realizes
   layer: application
@@ -33732,6 +33752,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.overlaps-for-landing
+  target: application.applicationfunction.with-distinct-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.overlaps-for-landing
   target: application.applicationservice.changeset-commit-handler
   predicate: realizes
   layer: application
@@ -35049,6 +35074,11 @@
   category: structural
 - source: application.applicationfunction.plan-in-force
   target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-in-force
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -40176,7 +40206,7 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.resolve-changeset
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -40687,6 +40717,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.resolve-write-changeset
+  target: application.applicationfunction.changesets-named
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.resolve-write-changeset
   target: application.applicationfunction.find-similar
@@ -42214,6 +42249,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-verify
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-verify
   target: data-model.objectschema.verify-comparison-args
   predicate: accesses
   layer: application
@@ -42273,6 +42314,11 @@
   category: structural
 - source: application.applicationfunction.run-verify
   target: application.applicationfunction.verify-changeset-in-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-verify
+  target: application.applicationfunction.verify-with-code-graph
   predicate: depends-on
   layer: application
   category: structural
@@ -42558,6 +42604,11 @@
   category: structural
 - source: application.applicationfunction.saved-run-for
   target: application.applicationfunction.run-call-args
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.saved-run-for
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -43880,6 +43931,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.sibling-changeset-loader
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
+  target: application.applicationfunction.write-lock-root
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.sibling-changeset-loader
   target: application.applicationservice.changeset-overlaps-handler
   predicate: realizes
   layer: application
@@ -44126,6 +44187,12 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.software-without-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.some-files
   target: data-model.objectschema.range-file-list
@@ -45258,6 +45325,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationservice.changeset-import-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -45737,7 +45809,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-amend-in-place
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -45799,7 +45871,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-capture-base-snapshot
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -45851,7 +45923,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46015,7 +46087,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-declare-purpose
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46030,7 +46102,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-delete
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46092,7 +46164,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-detect-drift
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46112,7 +46184,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-discard
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46293,16 +46365,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-activate-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-apply-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-commit-command
   predicate: realizes
   layer: application
@@ -46328,11 +46390,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-delete-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-diff-command
   predicate: realizes
   layer: application
@@ -46348,22 +46405,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-overlaps-handler
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-preview-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-revert-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.changeset-show-handler
   predicate: realizes
   layer: application
   category: structural
@@ -46379,11 +46421,6 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-load
   target: application.applicationservice.changeset-unstage-command
-  predicate: realizes
-  layer: application
-  category: structural
-- source: application.applicationfunction.staging-area-manager-load
-  target: application.applicationservice.model-validate-handler
   predicate: realizes
   layer: application
   category: structural
@@ -46517,7 +46554,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-rebaseline
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46576,6 +46613,102 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.changesets-named
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.staged-changeset-storage-list-metadata
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-activate-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-delete-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-diff-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-preview-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-revert-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-show-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-staged-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-update-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: application.applicationservice.model-validate-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-resolve
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.staging-area-manager-restage
   target: data-model.objectschema.staged-change
   predicate: accesses
@@ -46593,7 +46726,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-restage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46634,7 +46767,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-revert
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46670,7 +46803,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46711,7 +46844,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46751,7 +46884,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46781,7 +46914,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-many
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46801,7 +46934,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-unstage-sequences
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -46836,7 +46969,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-update
-  target: application.applicationfunction.staging-area-manager-load
+  target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -50374,6 +50507,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset
+  target: application.applicationfunction.software-without-code
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset
   target: application.applicationfunction.take-built-for-element
   predicate: depends-on
   layer: application
@@ -51055,6 +51193,43 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.canonical-roots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.require-fresh-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.verify-changeset-in-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.version-only-change
   target: application.applicationfunction.is-versioned-manifest
   predicate: depends-on
@@ -51697,6 +51872,11 @@
   category: structural
 - source: application.applicationfunction.with-console-on-stderr
   target: application.applicationservice.project-init-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-distinct-names
+  target: application.applicationservice.changeset-overlaps-handler
   predicate: realizes
   layer: application
   category: structural
@@ -53305,6 +53485,12 @@
   target: application.dataobject.changeset
   predicate: accesses
   layer: application
+  category: structural
+- source: application.applicationservice.changeset-import-command
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationservice.changeset-import-command
   target: application.applicationfunction.changeset-commands
@@ -56218,6 +56404,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-shared-changeset-name-is-refused
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-shortened-or-filtered-extraction-answer-says-what-it-left-out
   target: motivation.outcome.verified-plan-to-build-difference-is-small
   predicate: realizes
@@ -58030,6 +58221,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.unstage-and-discard-changes
+  target: motivation.requirement.a-shared-changeset-name-is-refused
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.unstage-and-discard-changes
   target: product.persona.developer
@@ -60558,6 +60755,84 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-discards-nothing-by-that-name-and-by-id-the-right-one
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-not-made-by-dr-changeset-import-which-saves-a-taken-name-b74c6b8f
+  target: application.applicationservice.changeset-import-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-dr-changeset-command-that-takes-a-name-cdbc018b
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-viewers-commit-and-discard-which-take-the-id
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4
+  target: application.applicationfunction.remove-landings-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-name-two-changesets-share-tells-the-two-apart-in-changeset-overlaps-by-their-ids
+  target: application.applicationfunction.with-distinct-names
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
   target: application.applicationcomponent.mcp-session-root
   predicate: tests
@@ -60584,6 +60859,36 @@
   category: structural
 - source: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-exactly-with-nothing-to-copy-d345e0f0
   target: application.applicationfunction.adopt-verified-source-references
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a
+  target: application.applicationfunction.create-link-reader
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -60944,6 +61249,66 @@
   category: structural
 - source: testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-deleted-by-a-save-pr-1266-review-still-removes-a-2f35bc70
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-asks-for-the-source-reference-as-before-when-the-built-9d09f8fa
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62778,8 +63143,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62790,8 +63167,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62802,8 +63191,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62814,8 +63215,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62826,12 +63239,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-says-nothing-for-one-or-two
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -62888,6 +63313,54 @@
   category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-warns-when-most-missing-relationships-0da869c3
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when-the-built-side-holds-another-link-between-ae13355b
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses
+  target: application.applicationfunction.create-link-reader
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63612,8 +64085,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63624,8 +64109,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63636,8 +64133,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63648,14 +64157,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63710,6 +64237,12 @@
   category: structural
 - source: testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-tied-to-the-plan-and-kept-with-it-when-the-branch-78003374
   target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86228,6 +86761,48 @@
   category: structural
 - source: testing.testcasesketch.dr-changeset-verify-adopt-source-references-the-clis-changeset-adopt-source-references-refuses-when-52a86618
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationfunction.verify-with-code-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a
+  target: application.applicationfunction.changeset-verify-format-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a
+  target: application.applicationservice.changeset-verify-command
   predicate: tests
   layer: testing
   targetLayer: application

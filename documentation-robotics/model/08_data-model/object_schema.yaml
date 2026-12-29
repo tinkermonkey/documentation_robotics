@@ -13526,7 +13526,7 @@ data-model.objectschema.link-reader:
   type: objectschema
   layer_id: data-model
   name: LinkReader
-  description: "The questions a link reader answers about the code: a function's unnamed use of a target, and a test case's references and factory calls."
+  description: "The questions a link reader answers about the code: a function's unnamed use of a target, a data shape that names another as a member type, and a test case's references and factory calls."
   attributes:
     type: object
   source_reference:
@@ -13536,8 +13536,8 @@ data-model.objectschema.link-reader:
         symbol: LinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 2
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
   path: data-model.objectschema.list-options
@@ -24989,7 +24989,7 @@ data-model.objectschema.unnamed-use:
   type: objectschema
   layer_id: data-model
   name: UnnamedUse
-  description: "Where a function uses a data shape, or a function inside a closure, without the code graph seeing it: the line, the expression or name that shows it, and the closure when the use is written only there."
+  description: "Where the code uses a data shape or a function without the code graph seeing it: the line, the expression, name or member that shows it, and the closure when only closures name it."
   attributes:
     type: object
   source_reference:
@@ -24999,8 +24999,8 @@ data-model.objectschema.unnamed-use:
         symbol: UnnamedUse
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element

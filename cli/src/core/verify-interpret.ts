@@ -93,7 +93,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
   if (unverifiable) {
     evidence.push({
       what: "unverifiable",
-      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, a data shape a function holds without naming it, a use written only in a closure), each with its reason: never missing and never drift",
+      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, a data shape a function holds without naming it, a use written only in a closure, a data shape another names as a member type, software the project runs that names no code), each with its reason: never missing and never drift",
       count: unverifiable,
     });
   }
