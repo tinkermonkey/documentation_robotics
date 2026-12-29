@@ -140,7 +140,8 @@ what the change touches.
 Run `codebase_extract` again: it suggests relationships (calls and the other graph edges, and `tests`
 links inferred from a test file's name) with their evidence in `suggested.links`, and candidate deletes
 in `candidateDeletes`. A `CALL_VIA_HELPER` link is a call made through a private helper you
-rejected (`via` names it). Accept the links you judge right with `acceptLinks` and the deletes with
+rejected (`via` names it); `helperCallsLeftOut` lists the helpers too shared or too deep to link, for
+you to read. Accept the links you judge right with `acceptLinks` and the deletes with
 `acceptDeletes`; reject a wrong one with `reject` and `relationship: {source, predicate, target}`. Wire
 the remaining orphans with `model_add` `relationships` or `relationship_add`, and accept a link that
 truly does not apply with `gap_accept` and the reason.

@@ -52,7 +52,7 @@ const acceptLinkItem = strictItem("An acceptLinks[] item", {
 const acceptClusterItem = strictItem("An acceptClusters[] item", {
   keys: z.array(z.string().min(1)).optional().describe("Specific clusters, by key (covers:<element id>, suite:<file>#<describe>, file:<file>)."),
   covers: z.literal(true).optional().describe("Every cluster whose tests exercise an element (key covers:...): the ones with a subject."),
-  minMembers: z.number().int().positive().optional().describe("With covers or all: only clusters of at least this many sketches."),
+  minMembers: z.number().int().positive().optional().describe("Only clusters of at least this many sketches."),
   all: z.literal(true).optional().describe("Every cluster; beside keys or covers it adds nothing to what they select. A decision to take all of them: read them first."),
 });
 
@@ -240,7 +240,7 @@ export function selectClusters(items: NonNullable<CodebaseTestsArgs["acceptClust
     if (!conditions) throw new CLIError("An acceptClusters item names no cluster", ErrorCategory.USER, ["Give keys, covers: true or all: true"]);
     for (const c of all) {
       const hit = (item.all === true && !item.covers && !item.keys) || (item.covers === true && c.key.startsWith("covers:")) || (item.keys?.includes(c.key) ?? false);
-      if (hit && (item.keys && !item.covers ? true : c.members.length >= (item.minMembers ?? 1))) picked.set(c.key, c);
+      if (hit && (item.minMembers === undefined || c.members.length >= item.minMembers)) picked.set(c.key, c);
     }
   }
   return [...picked.values()];

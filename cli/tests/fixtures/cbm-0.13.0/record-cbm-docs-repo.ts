@@ -47,6 +47,11 @@ const nodeMappings = mapping.getNodeLabels().map((l) => mapping.getNodeMapping(l
 const edgeMappings = mapping.getEdgeTypes().map((t) => mapping.getEdgeMapping(t)).filter((m): m is NonNullable<typeof m> => !!m);
 const config = extractionConfigFrom(tier0RulesFrom(mapping.getHeuristics()), edgeMappings, nodeMappings);
 await collectExtraction(cbmCardGraph(new CbmTools(invoker), PROJECT), config, "cbm", { sourceRoot: ROOT });
+// A scoped run also reads the files that call into its scope.
+const whole = new Set(recorded.map((c) => JSON.stringify([c.tool, c.args])));
+const wholeCalls = recorded.length;
+await collectExtraction(cbmCardGraph(new CbmTools(invoker), PROJECT), config, "cbm", { sourceRoot: ROOT, files: new Set(["src/store.ts"]) });
+recorded.push(...recorded.splice(wholeCalls).filter((c) => !whole.has(JSON.stringify([c.tool, c.args]))));
 const out = join(import.meta.dir, "cbm-docs-repo.responses.json");
 writeFileSync(out, JSON.stringify({ cbm: "0.13.0", project: ALIAS, calls: recorded }, null, 1) + "\n");
 console.log(`recorded ${recorded.length} calls to ${out}`);

@@ -657,7 +657,7 @@ So, since this date:
 - **Edges between files** (`IMPORTS`, `TESTS_FILE`) attach to the one element each file declares
   (this run's top-level declarations, else the one element the model already sources there), and
   are dropped when a file declares none or several. A member with no element of its own rolls up
-  to its class only (for a call, a closure also counts as the function it is written in).
+  to its class only (a call also counts for the function or method its line is in, as for a closure).
 - **An element an existing model sourced at a whole file stays valid.** With no symbol it counts
   as present while the file exists; with the file's module name as its symbol, the graph still
   lists that name among the file's symbols.

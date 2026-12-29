@@ -243,6 +243,8 @@ describe("accepting with all: true beside other conditions (#2768)", () => {
     expect(selectClusters([{ all: true, minMembers: 3 }], clusters)).toEqual([]);
     expect(selectClusters([{ all: true, covers: true }], clusters).map((c) => c.key)).toEqual(["covers:e.a"]);
     expect(selectClusters([{ all: true, keys: ["file:tests/b.test.ts"] }], clusters).map((c) => c.key)).toEqual(["file:tests/b.test.ts"]);
+    expect(selectClusters([{ all: true, keys: ["covers:e.a"], minMembers: 3 }], clusters)).toEqual([]);
+    expect(selectClusters([{ keys: ["covers:e.a"], minMembers: 2 }], clusters).map((c) => c.key)).toEqual(["covers:e.a"]);
   });
 });
 

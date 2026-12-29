@@ -281,6 +281,17 @@ export interface ExtractedEdge {
   evidence?: CallEvidence;
   /** The graph's imports tie the two files ({@link fileReach}): the caller's file imports the callee's, or they are one package. */
   imported?: true;
+  /** The line of the caller's file the call is on, for an edge type the call gate covers (one of them, when it makes several). */
+  line?: number;
+}
+
+/**
+ * In a scoped run, the files outside the scope that call into it: their symbols, as far as the graph and the source say them, and
+ * the calls inside each. Read only to say whose a call is; no card or link is made for them.
+ */
+export interface CallerFiles {
+  symbols: ExtractedSymbol[];
+  calls: ExtractedEdge[];
 }
 
 export interface ExtractionGraph {
@@ -290,6 +301,7 @@ export interface ExtractionGraph {
   symbols: ExtractedSymbol[];
   /** Mapped CBM edges with at least one end in scope. */
   edges: ExtractedEdge[];
+  callerFiles?: CallerFiles;
   /**
    * For each requested file the graph has nodes in: every spelling of their symbols (name,
    * `Parent.name`, qualified name without the project). A file the graph has no nodes in is absent.
@@ -505,6 +517,56 @@ export async function searchLabel(graph: CardGraph, label: string, files: Readon
     for (const node of await graph.search(label, file, fields)) if (node.file_path === file) nodes.push(node);
   }
   return nodes;
+}
+
+/** What a caller file's symbol has of a card: only its place and declaration are read. */
+const UNREAD_CARD = {
+  signature: null, docstring: null, is_exported: null, is_entry_point: null, complexity: null, base_classes: [], return_type: null,
+  callers: [], callees: [], callers_total: 0, callees_total: 0, imports: [], env_vars: [], routes_handled: [], http_calls: [], inherits: [], implements: [],
+  route_method: null, source_lines_total: null, source_truncated: true,
+} satisfies Partial<SymbolCard>;
+const UNREAD_FACTS: CardFacts = { decorators: [], decorator_names: [], file_importers: 0, methods: 0, usage_files: 0 };
+
+/** {@link CallerFiles}: the files outside the scope whose symbols call into it. */
+async function readCallerFiles(
+  graph: CardGraph,
+  edges: readonly ExtractedEdge[],
+  outOfScope: readonly ExtractedEdge[],
+  scope: ReadonlySet<string>,
+  textOf: ((file: string) => string | null) | undefined
+): Promise<CallerFiles> {
+  const files = [...new Set(edges.flatMap((e) => (e.type === "CALLS" && e.from.file && !scope.has(e.from.file) ? [e.from.file] : [])))];
+  const cards = new Map<string, SymbolCard>();
+  for (let i = 0; i < files.length; i += CHECK_FILES_PER_QUERY) {
+    const batch = files.slice(i, i + CHECK_FILES_PER_QUERY);
+    const rows = await graph.rows(
+      `MATCH (n) WHERE n.file_path IN [${batch.map(cypherString).join(", ")}] RETURN n.file_path, n.qualified_name, n.name, n.label, n.start_line, n.end_line`
+    );
+    for (const [file, qn, name, label, first, last] of rows) {
+      if (typeof file !== "string" || typeof qn !== "string" || (label !== "Function" && label !== "Method")) continue;
+      const start = cellNumber(first) ?? null;
+      const parent = qn.slice(0, qn.lastIndexOf("."));
+      cards.set(qn, {
+        ...UNREAD_CARD,
+        id: cardId(graph.project, qn),
+        label,
+        name: str(name) ?? qn,
+        qualified_name: qn,
+        file_path: file,
+        start_line: start,
+        end_line: cellNumber(last) ?? null,
+        parent_class: label === "Method" ? (parent.startsWith(`${graph.project}.`) ? parent.slice(graph.project.length + 1) : parent) : null,
+        // Enough of it to read the declaration's visibility.
+        source: start ? ((textOf?.(file) ?? "").split("\n").slice(start - 1, start + 2).join("\n") || null) : null,
+      });
+    }
+  }
+  const facts = cardFacts([...cards.values()], textOf);
+  const within = new Set(files);
+  return {
+    symbols: [...cards].map(([qualifiedName, card]) => ({ qualifiedName, card, facts: UNREAD_FACTS, tier0: null, ...(facts.get(card) ? { triage: facts.get(card)! } : {}) })),
+    calls: outOfScope.filter((e) => within.has(e.from.file!)),
+  };
 }
 
 export async function collectExtraction(
@@ -810,6 +872,8 @@ export async function collectExtraction(
   const scopeFiles = new Set(symbols.map((s) => s.card.file_path).filter((f): f is string => !!f));
   const edges: ExtractedEdge[] = [];
   const edgeSeen = new Set<string>();
+  // Calls inside one file that no scoped symbol makes or takes: a scoped run's caller files may need them.
+  const outOfScope: ExtractedEdge[] = [];
   const gated = new Set(config.callGate?.edges ?? []);
   // For the call gate: the files each file imports each name from (one query for the project).
   const importsOf = new Map<string, string[]>();
@@ -833,10 +897,10 @@ export async function collectExtraction(
     const withEvidence = gated.has(type);
     const rows = await graph.rows(
       `MATCH (a)-[r:${type}]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name` +
-        (withEvidence ? ", r.strategy, r.confidence, r.candidates, r.callee, b.importance" : "")
+        (withEvidence ? ", r.strategy, r.confidence, r.candidates, r.callee, b.importance, r.line" : "")
     );
     const fileJoined = FILE_JOINED_EDGES.has(type);
-    for (const [aq, af, an, bq, bf, bn, strategy, confidence, candidates, callee, importance] of rows) {
+    for (const [aq, af, an, bq, bf, bn, strategy, confidence, candidates, callee, importance, at] of rows) {
       if (typeof aq !== "string" || typeof bq !== "string" || aq === bq) continue;
       const from = { qualifiedName: aq, name: str(an) ?? aq, file: str(af) };
       const to = { qualifiedName: bq, name: str(bn) ?? bq, file: str(bf) };
@@ -845,14 +909,18 @@ export async function collectExtraction(
         inScope.has(aq) ||
         inScope.has(bq) ||
         (fileJoined && ((from.file !== null && scopeFiles.has(from.file)) || (to.file !== null && scopeFiles.has(to.file))));
-      if (!touches) continue;
+      const line = withEvidence ? { line: cellNumber(at) } : {};
+      if (!touches) {
+        if (type === "CALLS" && from.file && from.file === to.file) outOfScope.push({ type, from, to, imported: true, ...(line.line ? { line: line.line } : {}) });
+        continue;
+      }
       const key = `${type}|${aq}|${bq}`;
       if (edgeSeen.has(key)) continue;
       edgeSeen.add(key);
       const tie = from.file && to.file && reaches(from.file, to.file) ? { imported: true as const } : {};
       const conf = withEvidence ? cellNumber(confidence) : undefined;
       if (conf === undefined) {
-        edges.push({ type, from, to, ...tie });
+        edges.push({ type, from, to, ...tie, ...(line.line ? { line: line.line } : {}) });
         continue;
       }
       const name = bareCallee(str(callee) ?? undefined);
@@ -866,9 +934,11 @@ export async function collectExtraction(
         calleeFile: to.file,
         importedFrom: name && from.file ? importsOf.get(importKey(from.file, name)) ?? [] : [],
       };
-      edges.push({ type, from, to, evidence, ...tie });
+      edges.push({ type, from, to, evidence, ...tie, ...(line.line ? { line: line.line } : {}) });
     }
   }
+
+  const callerFiles = scope ? await readCallerFiles(graph, edges, outOfScope, scope, sourceText) : undefined;
 
   // JavaScript and TypeScript test cases: anonymous it() / test() callbacks have no node, so they
   // are read from the test files' text, with the calls each one makes (cards/test-cases.ts).
@@ -979,6 +1049,7 @@ export async function collectExtraction(
     config,
     symbols,
     edges,
+    ...(callerFiles?.symbols.length ? { callerFiles } : {}),
     fileSymbols,
     routes: [...routes],
     ...(decisions.length ? { decisions } : {}),

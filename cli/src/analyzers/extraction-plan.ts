@@ -26,7 +26,7 @@ import type { CodeHashes } from "./cards/code-hash.js";
 import type { DocEvidence } from "./cards/docs.js";
 import { NOT_PROJECT_RECORD, planDecisionRecords, type RetiredDecision } from "./decision-records.js";
 import type { ImpactedSymbol } from "./types.js";
-import { callsThroughHelpers, elementsNaming, enclosingSymbols, type HelperCall } from "./link-ends.js";
+import { ABOUT_LAYERS, callersByLine, callsThroughHelpers, elementsNaming, standing, type HelperCall } from "./link-ends.js";
 import { dedupeRelationships, relationshipFor, type EdgeRelationship } from "./edge-relationships.js";
 import {
   FILE_JOINED_EDGES,
@@ -162,6 +162,8 @@ export interface PlannedRelationship {
 export interface LinkSite {
   from: string;
   fromFile: string | null;
+  /** The function the call's line is in, when it is not in `from`: the index gave the call to the file, or to another closure of that name. */
+  writtenIn?: string;
   to: string;
   toFile: string | null;
   /** The call expression's callee as written (`owner.getPet`), when the index recorded it. */
@@ -2633,6 +2635,8 @@ export interface RelationshipPlan {
   unmodelledCalls: UnmodelledCall[];
   /** Uses left out of `unmodelledCalls`: only a variable's name, or a name of one or two letters, matched them. */
   unmodelledNameMatches: number;
+  /** Rejected private helpers whose calls into elements are nobody's link, and why ({@link callsThroughHelpers}). */
+  helperCallsLeftOut: Array<{ helper: string; why: "shared" | "deep"; callers: string[]; reaches: string[] }>;
 }
 
 /** A callee no element names, with the elements whose code calls it. */
@@ -2736,7 +2740,7 @@ export function linkTouchesRange(r: Pick<PlannedRelationship, "evidence">, chang
   const fileLevel = ev.kind === "edge:IMPORTS";
   return ev.sites.some(
     (site) =>
-      seeds.has(site.from) ||
+      seeds.has(site.writtenIn ?? site.from) ||
       seeds.has(site.to) ||
       (fileLevel && !!site.fromFile && !!site.toFile && changes.changed.has(site.fromFile) && changes.changed.has(site.toFile))
   );
@@ -2825,7 +2829,10 @@ export function planRelationships(
   options: PlanRelationshipsOptions = {}
 ): RelationshipPlan {
   const { project } = extraction;
-  const index = indexExisting(existing);
+  const renamed = options.renames ? { renames: options.renames } : {};
+  const index = indexExisting(existing, renamed);
+  // Where the model has an element's code, a file the range renamed at its new path.
+  const locationsOf = (e: GraphElement) => elementLocations(e, renamed);
   const inScope = new Set(extraction.symbols.map((s) => s.qualifiedName));
   // The elements each file holds. A file is where an element was found, not an element, so an
   // edge whose end is a file (an import, a test-file link) attaches to the one element declared
@@ -2834,7 +2841,7 @@ export function planRelationships(
   const add = (m: Map<string, Set<string>>, file: string, id: string) => (m.get(file) ?? m.set(file, new Set()).get(file)!).add(id);
   // An element whose code the model has in other files only is no element of this one (#2367).
   const elsewhere = (id: string, file: string): boolean => {
-    const locations = index.byId.has(id) ? elementLocations(index.byId.get(id)!, options.renames ? { renames: options.renames } : {}) : [];
+    const locations = index.byId.has(id) ? locationsOf(index.byId.get(id)!) : [];
     return locations.length > 0 && !locations.some((l) => l.file === file);
   };
   const declaredIn = new Map<string, Set<string>>();
@@ -2845,7 +2852,7 @@ export function planRelationships(
     add(declaredIn, file, id);
   }
   const sourcedIn = new Map<string, Set<string>>();
-  for (const e of index.live) for (const loc of codeLocations(e)) add(sourcedIn, loc.file, e.id);
+  for (const e of index.live) for (const loc of locationsOf(e)) add(sourcedIn, loc.file, e.id);
   const soleElementOf = (file: string | null): string | undefined => {
     const here = file ? (declaredIn.get(file) ?? sourcedIn.get(file)) : undefined;
     return here?.size === 1 ? [...here][0] : undefined;
@@ -2883,7 +2890,7 @@ export function planRelationships(
   // symbol with no element of its own counts as this element and as no other element of its file: a
   // function or class that shares the file contains nothing of it (#2019).
   const wholeFile = new Map<string, Set<string>>();
-  for (const e of index.live) for (const loc of codeLocations(e)) if (!loc.symbol) add(wholeFile, loc.file, e.id);
+  for (const e of index.live) for (const loc of locationsOf(e)) if (!loc.symbol) add(wholeFile, loc.file, e.id);
   const moduleOwner = (file: string | null): string | undefined => {
     const here = file ? [...(wholeFile.get(file) ?? [])].filter((id) => elements.has(id)) : [];
     return file && here.length ? pickOwner(file, here) : undefined;
@@ -2940,14 +2947,17 @@ export function planRelationships(
     }
     return elementsNaming(allBySymbol(index, file, symbolSpellings(qualifiedName, name, project)).map((e) => e.id), elements);
   };
-  // What a closure calls, the function it is written in calls.
-  const enclosing = enclosingSymbols(extraction.symbols);
+  // What a closure calls, the function it is written in calls. In a scoped run the caller can be in a file outside the scope.
+  const callerFiles = extraction.callerFiles ?? { symbols: [], calls: [] };
+  const outsideAt = new Map(callerFiles.symbols.map((s) => [s.qualifiedName, s] as const));
+  const symbolOf = (qualifiedName: string) => symbolAt.get(qualifiedName) ?? outsideAt.get(qualifiedName);
+  const writtenIn = callersByLine([...extraction.symbols, ...callerFiles.symbols], symbolOf, [...extraction.edges, ...callerFiles.calls]);
   // The symbols a test sketch stands for: a sketch is one case (#1642), so the calls of another case in
   // its file, a case no element stands for, are not its own and it is no owner of them.
   const symbolsOf = new Map<string, Set<string>>();
   for (const [qn, id] of elementOf) (symbolsOf.get(id) ?? symbolsOf.set(id, new Set()).get(id)!).add(qn);
   for (const e of index.live) {
-    for (const loc of codeLocations(e)) if (loc.symbol) (symbolsOf.get(e.id) ?? symbolsOf.set(e.id, new Set()).get(e.id)!).add(loc.symbol);
+    for (const loc of locationsOf(e)) if (loc.symbol) (symbolsOf.get(e.id) ?? symbolsOf.set(e.id, new Set()).get(e.id)!).add(loc.symbol);
   }
   const standsForOther = (owner: string, end: EdgeEnd): boolean => {
     if (elements.get(owner)?.layer !== "testing") return false;
@@ -2961,28 +2971,30 @@ export function planRelationships(
   // element sourced at its whole file. A symbol nothing contains has no element here (an unmodelled call, when it is called).
   // Several elements naming the symbol are all given, the implementing one first.
   type Resolved = { id: string; rolledUp?: string; viaFile?: "module" | "owner" };
-  const resolve = (end: EdgeEnd, fileJoined: boolean, as: "caller" | "callee" | "tested" = "callee"): Resolved[] => {
-    const own = direct(end.qualifiedName, end.name, end.file);
+  // The elements what contains a symbol is (its class): a file's qualified name can be another file's symbol's, and what contains a
+  // symbol is in the symbol's file (#2367).
+  const containerOf = (qualifiedName: string, file: string | null): Resolved[] => {
+    const parent = qualifiedName.slice(0, Math.max(0, qualifiedName.lastIndexOf(".")));
+    const parentFile = symbolOf(parent)?.card.file_path;
+    if (!parent || parent === project || (parentFile && file && parentFile !== file)) return [];
+    return direct(parent, parent.slice(parent.lastIndexOf(".") + 1), file).map((id) => ({ id, rolledUp: parent }));
+  };
+  const resolve = (end: EdgeEnd, fileJoined: boolean, as: "callee" | "tested" = "callee", caller: { own: boolean; around: ExtractedSymbol[] } = { own: true, around: [] }): Resolved[] => {
+    const own = caller.own ? direct(end.qualifiedName, end.name, end.file) : [];
     if (own.length) return own.map((id) => ({ id }));
     if (fileJoined) {
       const id = soleElementOf(end.file);
       return id ? [{ id }] : [];
     }
     if (parseRouteName(end.name)) return [];
-    if (as === "caller") {
-      for (let around = enclosing.get(end.qualifiedName); around; around = enclosing.get(around.qualifiedName)) {
-        const ids = direct(around.qualifiedName, around.card.name, around.card.file_path);
-        if (ids.length) return ids.map((id) => ({ id, rolledUp: around!.qualifiedName }));
-      }
+    for (const { qualifiedName, card } of caller.around) {
+      const ids = direct(qualifiedName, card.name, card.file_path);
+      if (ids.length) return ids.map((id) => ({ id, rolledUp: qualifiedName }));
+      const holder = card.label === "Method" ? containerOf(qualifiedName, card.file_path) : [];
+      if (holder.length) return holder;
     }
-    const cut = end.qualifiedName.lastIndexOf(".");
-    const parent = cut > 0 ? end.qualifiedName.slice(0, cut) : "";
-    // A file's qualified name can be another file's symbol's: what contains a symbol is in the symbol's file (#2367).
-    const parentFile = symbolAt.get(parent)?.card.file_path;
-    if (parent && parent !== project && (!parentFile || !end.file || parentFile === end.file)) {
-      const ids = direct(parent, parent.slice(parent.lastIndexOf(".") + 1), end.file);
-      if (ids.length) return ids.map((id) => ({ id, rolledUp: parent }));
-    }
+    const container = containerOf(end.qualifiedName, end.file);
+    if (container.length) return container;
     // Else the element that stands for its whole file. Another symbol's element that shares the file
     // is not it: a call to a helper no element names is not a call to the function next to it (#2019).
     const module = moduleOwner(end.file);
@@ -2992,8 +3004,8 @@ export function planRelationships(
     const owner = as === "tested" ? fileOwner(end.file) : undefined;
     return owner && !standsForOther(owner, end) ? [{ id: owner, viaFile: "owner" }] : [];
   };
-  /** Layers whose elements cite code they are about rather than implement: a test of that code tests its implementation. */
-  const CROSS_CUTTING: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
+  // The elements a call's caller is: a call that is not on the named symbol's lines is another function's.
+  const callerElements = (edge: ExtractedEdge, fileJoined = false) => resolve(edge.from, fileJoined, "callee", CALL_LIKE_EDGES.has(edge.type) ? writtenIn(edge) : undefined);
 
   type Found = { sourceId: string; destinationId: string; relationship: EdgeRelationship; edge: string; reason?: WeakCallReason; via?: ExtractedEdge; rolledUp?: boolean; rolledEnds?: RolledUpEnd[]; inferredFrom?: string; site?: LinkSite; helper?: HelperCall<ExtractedEdge, Resolved> };
   const found: Found[] = [];
@@ -3048,7 +3060,7 @@ export function planRelationships(
     if (!ea || !eb) return false;
     // A test's call into code that a cross-cutting element (security, technology, APM) cites is a
     // test of the element that implements that code, when the file has one (#1181).
-    if (ea.layer === "testing" && CROSS_CUTTING.has(eb.layer)) {
+    if (ea.layer === "testing" && ABOUT_LAYERS.has(eb.layer)) {
       const owner = fileOwner(edge.to.file);
       const implementation = owner ? elements.get(owner) : undefined;
       if (owner && implementation && implementation.layer === "application" && owner !== a) {
@@ -3089,11 +3101,15 @@ export function planRelationships(
     found.push({ sourceId, destinationId, relationship: rel, edge: label, via: edge, ...(rolledEnds.length ? { rolledUp: true, rolledEnds } : {}), ...(helper ? { helper } : {}) });
     return true;
   };
-  // The first pair of the two ends' elements the catalog links, the implementing elements first: one call is one link.
+  // The first pair of the two ends' elements the catalog links, the implementing elements first: one call is one link. A call
+  // from an element's code into its own says nothing of the elements that stand for either end less directly.
   const considerFirst = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], as: Resolved[], bs: Resolved[], inferred: boolean, helper?: HelperCall<ExtractedEdge, Resolved>) => {
-    for (const ra of as) for (const rb of bs) if (consider(edge, m, ra, rb, inferred, helper)) return;
+    const rank = (r: Resolved) => (elements.has(r.id) ? standing(elements.get(r.id)!) : Infinity);
+    let within: [number, number] = [Infinity, Infinity];
+    for (const ra of as) for (const rb of bs) if (ra.id === rb.id) within = [Math.min(within[0], rank(ra)), Math.min(within[1], rank(rb))];
+    for (const ra of as) for (const rb of bs) if (ra.id !== rb.id && rank(ra) <= within[0] && rank(rb) <= within[1] && consider(edge, m, ra, rb, inferred, helper)) return;
   };
-  const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean) => {
+  const noteUnmodelled = (edge: ExtractedEdge, ra: Resolved, fileJoined: boolean, counted = false) => {
     const caller = elements.get(ra.id);
     const file = edge.to.file;
     if (fileJoined || !caller || !file || !CALL_LIKE_EDGES.has(edge.type) || parseRouteName(edge.to.name)) return;
@@ -3108,19 +3124,19 @@ export function planRelationships(
     const nameOnly = nameResolved(edge) && !edge.imported && !resolvedToDefinition(edge.evidence?.strategy ?? "");
     // A read or write so matched is a variable that shares the name, and one or two letters match anything: no call (#2387).
     if (nameOnly && (edge.type !== "CALLS" || edge.to.name.length <= 2)) {
-      unmodelledNameMatches++;
+      if (!counted) unmodelledNameMatches++;
       return;
     }
     const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
-    seen.calls++;
-    if (nameOnly) seen.nameOnlyCalls++;
+    if (!counted) seen.calls++;
+    if (nameOnly && !counted) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
   };
   for (const edge of extraction.edges) {
     const m = mappings.get(edge.type);
     if (!m) continue;
     const fileJoined = FILE_JOINED_EDGES.has(edge.type);
-    const as = resolve(edge.from, fileJoined, "caller");
+    const as = callerElements(edge, fileJoined);
     if (!as.length) continue;
     const testing = elements.get(as[0].id)?.layer === "testing";
     const bs = resolve(edge.to, fileJoined, testing ? "tested" : "callee");
@@ -3144,21 +3160,34 @@ export function planRelationships(
   // What a private helper rejected as not an element calls, its modelled caller calls (#2387): after the calls themselves, and
   // only for a pair none of them links.
   const rejectedHelper = (qualifiedName: string): boolean => {
-    const s = symbolAt.get(qualifiedName);
+    const s = symbolOf(qualifiedName);
     if (!s || !["Function", "Method"].includes(s.card.label) || !["local", "private"].includes(s.triage?.visibility ?? "")) return false;
     const rejected = options.notElements?.has(decisionKey(s.card.file_path, sourceSymbolOf(s))) || (isAgentDecision(s.tier0) && s.tier0?.kind === "reject");
     return !!rejected && !resolve({ qualifiedName, name: s.card.name, file: s.card.file_path }, false).length;
   };
   const callerOf = (edge: ExtractedEdge) => {
-    let qualifiedName = edge.from.qualifiedName;
-    while (!elementOf.has(qualifiedName) && enclosing.has(qualifiedName)) qualifiedName = enclosing.get(qualifiedName)!.qualifiedName;
-    return qualifiedName;
+    const { own, around } = writtenIn(edge);
+    const chain = [...(own || !around.length ? [edge.from.qualifiedName] : []), ...around.map((s) => s.qualifiedName)];
+    return chain.find((qn) => elementOf.has(qn)) ?? chain[chain.length - 1];
   };
-  const ownerOf = (edge: ExtractedEdge) => resolve(edge.from, false, "caller").find((r) => !r.viaFile && elements.get(r.id)?.layer !== "testing");
+  const ownerOf = (edge: ExtractedEdge) => callerElements(edge).find((r) => !r.viaFile && elements.get(r.id)?.layer !== "testing");
   const linked = new Set(found.map((r) => `${r.sourceId}|${r.destinationId}`));
-  const strongCalls = extraction.edges.filter((e) => e.type === "CALLS" && mappings.has(e.type) && !weak(e));
-  for (const through of callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf)) {
+  const strongCalls = [...extraction.edges, ...callerFiles.calls].filter((e) => e.type === "CALLS" && mappings.has(e.type) && !weak(e));
+  const helpers = callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf);
+  const outsideCalls = new Set(callerFiles.calls);
+  const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers, calls }) => {
+    const reaches = [...new Set(calls.flatMap((c) => (outsideCalls.has(c) ? [] : resolve(c.to, false).slice(0, 1).map((r) => r.id))))].filter((id) => !callers.includes(id));
+    return reaches.length ? [{ helper: shortQualifiedName(helper, project), why, callers, reaches }] : [];
+  });
+  const unmodelledThrough = new Set<ExtractedEdge>();
+  for (const through of helpers.calls) {
+    if (outsideCalls.has(through.call)) continue;
     const bs = resolve(through.call.to, false);
+    if (!bs.length) {
+      noteUnmodelled(through.call, through.owner, false, unmodelledThrough.has(through.call));
+      unmodelledThrough.add(through.call);
+      continue;
+    }
     if (bs.some((b) => linked.has(`${through.owner.id}|${b.id}`) || linked.has(`${b.id}|${through.owner.id}`))) continue;
     considerFirst(through.call, mappings.get(through.call.type)!, [through.owner], bs, false, through);
   }
@@ -3286,7 +3315,7 @@ export function planRelationships(
     .sort((x, y) => y.cases - x.cases || x.file.localeCompare(y.file));
 
   // The sites kept are the range's own first, so a call the range changed is not lost behind older ones (#2387).
-  const inRange = (site: LinkSite) => !!options.seeds && (options.seeds.has(site.from) || options.seeds.has(site.to));
+  const inRange = (site: LinkSite) => !!options.seeds && (options.seeds.has(site.writtenIn ?? site.from) || options.seeds.has(site.to));
   const keepSite = (sites: LinkSite[], site: LinkSite) => {
     if (sites.length < MAX_LINK_SITES) sites.push(site);
     else if (inRange(site)) {
@@ -3294,9 +3323,14 @@ export function planRelationships(
       if (older >= 0) sites.splice(older, 1, site);
     }
   };
+  const misplacedIn = (e: ExtractedEdge) => {
+    const caller = CALL_LIKE_EDGES.has(e.type) ? writtenIn(e) : undefined;
+    return caller && !caller.own ? caller.around[0]?.qualifiedName : undefined;
+  };
   const siteOf = (e: ExtractedEdge): LinkSite => ({
     from: e.from.qualifiedName,
     fromFile: e.from.file,
+    ...(misplacedIn(e) ? { writtenIn: misplacedIn(e) } : {}),
     to: e.to.qualifiedName,
     toFile: e.to.file,
     ...(e.evidence?.callee ? { callee: e.evidence.callee } : {}),
@@ -3395,7 +3429,7 @@ export function planRelationships(
     }))
     // Callees only a name matches come last: the graph can't tell that they are called at all.
     .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledNameMatches, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 
 // ---------------------------------------------------------------------------

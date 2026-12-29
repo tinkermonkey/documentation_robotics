@@ -7,10 +7,10 @@
 /** Elements that say why or what for, and cite the code that answers them. */
 const INTENT_LAYERS: ReadonlySet<string> = new Set(["motivation", "business", "product"]);
 /** Elements that cite code they are about rather than implement. */
-const ABOUT_LAYERS: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
+export const ABOUT_LAYERS: ReadonlySet<string> = new Set(["security", "technology", "apm"]);
 
 /** How directly an element of a type stands for the code its source names: 0 is the function itself. */
-function standing({ layer, type }: { layer: string; type: string }): number {
+export function standing({ layer, type }: { layer: string; type: string }): number {
   if (INTENT_LAYERS.has(layer)) return 4;
   if (ABOUT_LAYERS.has(layer) || (layer === "testing" && type !== "testcasesketch")) return 3;
   if (type === "applicationfunction" || type === "testcasesketch") return 0;
@@ -39,33 +39,64 @@ export interface DeclaredSymbol {
 
 const HOLDS_CODE: ReadonlySet<string> = new Set(["Function", "Method"]);
 
-const linesOf = (s: DeclaredSymbol): [number, number] | undefined => (s.card.start_line && s.card.end_line ? [s.card.start_line, s.card.end_line] : undefined);
+/** The first and last line a symbol covers, when the index has them. */
+export const linesOf = (s: DeclaredSymbol): [number, number] | undefined => (s.card.start_line && s.card.end_line ? [s.card.start_line, s.card.end_line] : undefined);
 
 /**
- * For each function declared inside another, the innermost function or method around it (by the lines each covers): what a closure
- * calls, the function it is written in calls. The analyzer names both under their file, so only the lines say it.
+ * The functions and methods written around some lines of a file, innermost first: what a closure calls, the function it is
+ * written in calls. Only the lines say it, as the analyzer can name a closure under its file.
  */
-export function enclosingSymbols<S extends DeclaredSymbol>(symbols: readonly S[]): Map<string, S> {
+export function enclosingSymbols<S extends DeclaredSymbol>(symbols: readonly S[]): (file: string, lines: readonly [number, number], except?: S) => S[] {
   const byFile = new Map<string, S[]>();
   for (const s of symbols) {
-    if (!s.card.file_path || !HOLDS_CODE.has(s.card.label)) continue;
+    if (!s.card.file_path || !HOLDS_CODE.has(s.card.label) || !linesOf(s)) continue;
     (byFile.get(s.card.file_path) ?? byFile.set(s.card.file_path, []).get(s.card.file_path)!).push(s);
   }
-  const out = new Map<string, S>();
-  for (const s of symbols) {
-    if (!s.triage?.nested || !s.card.file_path) continue;
-    const own = linesOf(s);
-    let inner: S | undefined;
-    let innerSize = Infinity;
-    for (const o of own ? (byFile.get(s.card.file_path) ?? []) : []) {
-      const around = linesOf(o);
-      if (!around || around[0] > own![0] || around[1] < own![1]) continue;
-      const size = around[1] - around[0];
-      if (size > own![1] - own![0] && size < innerSize) [inner, innerSize] = [o, size];
+  const size = (s: S) => linesOf(s)![1] - linesOf(s)![0];
+  return (file, [first, last], except) =>
+    (byFile.get(file) ?? [])
+      .filter((s) => s !== except && linesOf(s)![0] <= first && linesOf(s)![1] >= last && (!except || size(s) > last - first))
+      .sort((a, b) => size(a) - size(b));
+}
+
+/** A call's caller, as the lines say it: whether the symbol the analyzer names is it, and the functions around the call. */
+export interface WrittenIn<S> {
+  /** False when the call is outside the named symbol's lines: another function of that name in the file makes it. */
+  own: boolean;
+  around: S[];
+}
+
+/**
+ * Who makes each call. The analyzer keeps one symbol for all the closures of one name in a file, with the last one's lines and
+ * the calls of all; a call's own line says which function it is written in. A call with no line (a usage) from such a symbol is
+ * nobody's.
+ */
+export function callersByLine<S extends DeclaredSymbol>(
+  symbols: readonly S[],
+  symbolOf: (qualifiedName: string) => S | undefined,
+  edges: ReadonlyArray<CallEdge & { line?: number }>
+): (edge: CallEdge & { line?: number }) => WrittenIn<S> {
+  const around = enclosingSymbols(symbols);
+  const outside = (s: S | undefined, line: number | undefined): boolean => {
+    // Only a function's: a variable can hold a function written elsewhere in the file (`const handler = createHandler()`).
+    const own = s && HOLDS_CODE.has(s.card.label) ? linesOf(s) : undefined;
+    return line !== undefined && !!own && (line < own[0] || line > own[1]);
+  };
+  const shared = new Set<string>();
+  for (const e of edges) if (outside(symbolOf(e.from.qualifiedName), e.line)) shared.add(e.from.qualifiedName);
+  return (e) => {
+    const s = symbolOf(e.from.qualifiedName);
+    const nested = !!s?.triage?.nested;
+    if (!e.from.file) return { own: true, around: [] };
+    // A closure in a method can have no symbol: the file is the caller the analyzer gives.
+    if (e.line !== undefined && (!s || !HOLDS_CODE.has(s.card.label) || outside(s, e.line))) {
+      const at = around(e.from.file, [e.line, e.line]).filter((o) => o !== s);
+      return { own: (!!s && !outside(s, e.line)) || (!at.length && !nested), around: at };
     }
-    if (inner) out.set(s.qualifiedName, inner);
-  }
-  return out;
+    if (e.line === undefined && shared.has(e.from.qualifiedName)) return { own: !nested, around: [] };
+    const own = nested ? linesOf(s!) : undefined;
+    return { own: true, around: own ? around(e.from.file, own, s) : [] };
+  };
 }
 
 /** How many helpers in a row a call is followed through. */
@@ -90,16 +121,24 @@ export interface HelperCall<E, R> {
   through: string[];
 }
 
+/** A helper whose calls are left out: more than {@link MAX_HELPER_CALLERS} elements reach it, or only through more than {@link MAX_HELPER_STEPS} helpers. */
+export interface HelperLeftOut<E> {
+  helper: string;
+  why: "shared" | "deep";
+  callers: string[];
+  calls: E[];
+}
+
 /**
- * The calls modelled functions make through helpers of their own file that are no elements (#2387). `isHelper` says which symbols
- * are; `ownerOf` gives the element a caller is, or undefined. A helper more than {@link MAX_HELPER_CALLERS} elements reach is left out.
+ * The calls modelled functions make through helpers of their own file that are no elements (#2387), and the helpers left out.
+ * `isHelper` says which symbols are; `ownerOf` gives the element a caller is, or undefined.
  */
 export function callsThroughHelpers<E extends CallEdge, R extends { id: string }>(
   edges: readonly E[],
   isHelper: (qualifiedName: string) => boolean,
   callerOf: (edge: E) => string,
   ownerOf: (edge: E) => R | undefined
-): HelperCall<E, R>[] {
+): { calls: HelperCall<E, R>[]; leftOut: HelperLeftOut<E>[] } {
   const into = new Map<string, E[]>();
   const outOf = new Map<string, E[]>();
   for (const e of edges) {
@@ -109,6 +148,7 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
     if (isHelper(caller)) (outOf.get(caller) ?? outOf.set(caller, []).get(caller)!).push(e);
   }
   const out: HelperCall<E, R>[] = [];
+  const leftOut: HelperLeftOut<E>[] = [];
   for (const [helper, calls] of outOf) {
     const owners = new Map<string, { owner: R; into: E; through: string[] }>();
     const seen = new Set([helper]);
@@ -129,8 +169,10 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
       }
       step = next;
     }
-    if (owners.size > MAX_HELPER_CALLERS) continue;
-    for (const o of owners.values()) for (const call of calls) if (!isHelper(call.to.qualifiedName)) out.push({ ...o, call });
+    const onward = calls.filter((c) => !isHelper(c.to.qualifiedName));
+    if (owners.size > MAX_HELPER_CALLERS) leftOut.push({ helper, why: "shared", callers: [...owners.keys()], calls: onward });
+    else if (!owners.size && step.length) leftOut.push({ helper, why: "deep", callers: [], calls: onward });
+    else for (const o of owners.values()) for (const call of onward) out.push({ ...o, call });
   }
-  return out;
+  return { calls: out, leftOut };
 }
