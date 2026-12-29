@@ -7,7 +7,7 @@
 import { afterEach, beforeEach, describe, expect, it as bunIt, mock, spyOn } from "bun:test";
 import * as childProcess from "child_process";
 import * as fsp from "fs/promises";
-import { writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { landedByBranches } from "../../../src/core/sibling-plans.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
@@ -114,6 +114,21 @@ describe("#2549: what listing the sibling plans costs", () => {
     const landed = landedByBranches([inside, outside], farm.project, "main");
 
     expect([landed.has(inside), landed.has(outside)]).toEqual([true, true]);
+  });
+
+  it("finds a plan folder the base has under a name git would quote", async () => {
+    const planFolder = 'model "a"/documentation-robotics/changesets/changeset-quoted';
+    await mkdir(path.join(farm.project, planFolder), { recursive: true });
+    await writeFile(path.join(farm.project, planFolder, "metadata.yaml"), "id: changeset-quoted\n");
+    git(farm.project, "add", "-A");
+    git(farm.project, "commit", "-q", "-m", "a plan committed to main");
+    buildAndMerge(await worktreeWithPlan("quoted"), "quoted");
+    const candidate = {
+      plan: { id: "changeset-quoted", name: "quoted", checkout: "quoted", path: farm.project, branch: "branch-quoted", created: new Date(0).toISOString(), active: false },
+      planFolder,
+    };
+
+    expect(landedByBranches([candidate], farm.project, "main").size).toBe(0);
   });
 
   it("keeps the other branches' landings when one branch is deleted while they are read", async () => {

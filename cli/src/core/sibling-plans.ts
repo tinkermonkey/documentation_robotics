@@ -198,10 +198,10 @@ export interface BranchFacts {
 /** Large enough that no listing is cut: a reflog or a changesets folder listing past Node's 1 MB default would read as an empty one. */
 const GIT_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
-/** Git's lines, or null when the call failed. `input` is passed on stdin. */
+/** Git's output split into lines (on NUL for a `-z` listing), or null when the call failed. `input` is passed on stdin. */
 function gitLines(repository: string, args: string[], input?: string): string[] | null {
   const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: repository, encoding: "utf-8", timeout: 30_000, maxBuffer: GIT_OUTPUT_LIMIT, ...(input === undefined ? {} : { input }) });
-  return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
+  return r.status === 0 ? r.stdout.split(args.includes("-z") ? "\0" : "\n").filter(Boolean) : null;
 }
 
 /** The facts of those `branches` that are merged into `base`: two git calls, however many branches. */
@@ -226,14 +226,18 @@ function mergedBranchFacts(repository: string, base: string, branches: Set<strin
 
 /**
  * Those of `folders` (relative to the repository root) the base has, in one git call. Null when git
- * can't say. A folder outside the repository (a model kept elsewhere) is in no base, and is not asked
- * about: git refuses the whole call for one such path.
+ * can't say. A folder outside the repository (a model kept elsewhere, on another drive included) is
+ * in no base, and is not asked about: git refuses the whole call for one such path. `-z` leaves a name
+ * unquoted, and both sides are compared in NFC, as git stores a macOS name.
  */
 function foldersInBase(repository: string, base: string, folders: string[]): Set<string> | null {
-  const parents = new Set(folders.filter((f) => !f.startsWith("../")).map((f) => `${path.posix.dirname(f)}/`));
-  if (parents.size === 0) return new Set();
-  const listed = gitLines(repository, ["ls-tree", "--name-only", base, "--", ...parents]);
-  return listed ? new Set(listed) : null;
+  const inside = folders.filter((f) => !f.startsWith("../") && !path.isAbsolute(f));
+  if (inside.length === 0) return new Set();
+  const parents = new Set(inside.map((f) => `${path.posix.dirname(f)}/`));
+  const listed = gitLines(repository, ["ls-tree", "-z", "--name-only", base, "--", ...parents]);
+  if (!listed) return null;
+  const held = new Set(listed.map((f) => f.normalize("NFC")));
+  return new Set(inside.filter((f) => held.has(f.normalize("NFC"))));
 }
 
 /**

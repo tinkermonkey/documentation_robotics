@@ -79,4 +79,15 @@ describe("#2773: a changeset folder left behind", () => {
     expect(absent).toEqual([]);
     expect(await readdir(folderOf(id))).toContain("changes.yaml");
   });
+
+  it("is refused when the only work it holds is in a subfolder", async () => {
+    const { id } = await committedChangesetWithRecord();
+    for (const file of ["metadata.yaml", "changes.yaml"]) await rm(path.join(folderOf(id), file), { force: true });
+    await mkdir(path.join(folderOf(id), "annotations"));
+    await writeFile(path.join(folderOf(id), "annotations", "note.yaml"), "content: kept\n");
+
+    const storage = new StagedChangesetStorage(farm.project);
+    await expect(storage.load(id)).rejects.toThrow("is corrupted (missing metadata.yaml)");
+    expect((await storage.listStagedSummaries()).absent).toEqual([]);
+  });
 });
