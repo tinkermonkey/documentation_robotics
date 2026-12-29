@@ -169,6 +169,7 @@ import type { Model } from "../../core/model.js";
 import { setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { PLANNED_DELETES_NOTE, linksStep, linksToCheck, linksToCheckNote, markPlanned, plannedDeletesNotSuggested, plannedSide, whyNotSuggested, type SuggestionContext } from "./codebase-extract-deletes.js";
+import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
@@ -2071,6 +2072,9 @@ async function validateAdds(
 /** The element as the changeset currently has it, in the on-disk shape. */
 async function currentSnapshot(model: Model, graph: ChangesetGraph, changeset: Changeset, id: string, layer: string) {
   const element = graph.getElement(id);
+  const record = element?.status === "updated" ? graph.getRecord(id) : undefined;
+  // What the plan's cards were compared with: the base's newer value for a field the changeset never changed (#2732).
+  if (record) return { snapshot: structuredClone(record), stagedAdd: undefined };
   if (element && element.status !== "unchanged") {
     const changes = (changeset.changes as StagedChange[]).filter(
       (c) => (c.type === "add" || c.type === "update") && c.after && graph.resolve(c.elementId) === id
@@ -6800,6 +6804,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const stages = batch.length > 0 || rewrites.length > 0 || edits.any;
         const hasWork = stages || undecided.length > 0 || plan.candidateDeletes.length > 0 || suggestedLinks.length > 0;
         let created = false;
+        // Updates whose value lands over a newer one of the base's (#2732).
+        let resolvedConflicts: ElementRebase[] = [];
         let active = !!changeset && activeId === changeset.id;
         // With intent the caller has a confirmed purpose for the changeset: a bootstrap or a reconcile is created for the
         // cards too, so their elements are staged into one of the right purpose, with no changeset_create detour.
@@ -6832,7 +6838,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               await writeCardsRecord(projectRoot, changeset.id!, { ...asRead, staged: [...(asRead.staged ?? []), ...stillStaged.filter((st) => followed.has(st.id))], leaving: write.removals });
             }
             try {
-              await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
+              resolvedConflicts = await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
             } catch (error) {
               // Put back only when nothing was written: an error can also come after the changeset was saved.
               const held = asRead ? await manager.load(changeset.id!).catch(() => null) : null;
@@ -7376,6 +7382,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               relationships: relationships.length,
               byLayer: byLayer(adds, stagedUpdates, relationships),
               ...(stagedUpdates.length ? { updated: capped(updatedList, bulk, "updated") } : {}),
+              ...(resolvedConflicts.length ? { resolvedConflicts } : {}),
               ...(stagedDeletes.length
                 ? {
                     deleted: capped(stagedDeletes, bulk, "deleted"),

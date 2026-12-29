@@ -505,7 +505,14 @@ describe("changeset_commit drift and edge cases", () => {
     expect(landed.drift.kinds).toHaveLength(1);
     expect(landed.drift.kinds[0]).toMatchObject({ reason: "changed-in-base", of: "element", count: 1, items: [GOAL] });
     expect(landed.drift.kinds[0].consequence).toContain("landing merges them");
-    expect(landed.merged.elements).toEqual([{ element: GOAL, landedFromPlan: ["description"], keptFromBase: ["attributes.priority"] }]);
+    expect(landed.merged.elements).toEqual([
+      {
+        element: GOAL,
+        landedFromPlan: ["description"],
+        keptFromBase: ["attributes.priority"],
+        kept: [{ field: "attributes.priority", base: "low", plan: "high" }],
+      },
+    ]);
     // Nothing else to warn of: this plan has no verify on record (#2432).
     expect(landed.warnings).toEqual([expect.stringContaining("has no verify on record")]);
 

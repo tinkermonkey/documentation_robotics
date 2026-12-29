@@ -33,8 +33,8 @@ import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changes
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
-import { foldIntoSnapshot } from "./staged-snapshot-fold.js";
-import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
+import { foldStacked, foldUpdate } from "./staged-snapshot-fold.js";
+import type { RebasedField } from "./landing-merge.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
@@ -136,10 +136,21 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
   }
 }
 
+/** The base a landing will meet, for a write to fold repeat updates by (#2732). */
+export interface LandingBase {
+  /** The element a staged change is of (its `toJSON`); undefined when the base has none. */
+  element(change: Pick<StagedChange, "elementId" | "layerName">): Record<string, unknown> | undefined;
+  /** Filled by the write: the fields whose value now lands over a newer one of the base's. */
+  rebased: ElementRebase[];
+}
+
+/** A field of an element whose staged value lands over a newer one of the base's. */
+export type ElementRebase = RebasedField & { id: string };
+
 /**
  * When `change` is an update of an element the changeset already updates (and does nothing else to),
  * rewrites that update in place instead of letting a second one stack: its `before` stays the first
- * one's (the base element's), its `after` takes the fields this update changed, and the version it had
+ * one's (the base element's; {@link foldUpdate} has the one exception, #2732), its `after` takes the fields this update changed, and the version it had
  * is kept as a tombstone, as {@link StagedChangesetStorage.updateChange} does. One element is one
  * staged update whichever caller staged it (#2053, #2238); several an older version stacked are folded
  * into one first ({@link collapseStackedUpdates}, #2319).
@@ -154,6 +165,7 @@ function addTombstones(changeset: Changeset, tombstones: UnstagedChange[]): void
 function foldIntoStagedUpdate(
   changeset: Changeset,
   change: Omit<StagedChange, "sequenceNumber">,
+  base: LandingBase | undefined,
   unsaved: ReadonlySet<number> = new Set()
 ): number | null {
   if (change.type !== "update" || !change.before || !change.after) return null;
@@ -169,11 +181,13 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
+  const { before, after, rebased } = foldUpdate({ before: existing.before!, after: existing.after! }, { before: change.before, after: change.after }, base?.element(change));
+  base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
-    before: existing.before,
-    after: foldIntoSnapshot(existing.after!, change.before, change.after),
+    before,
+    after,
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;
@@ -181,19 +195,13 @@ function foldIntoStagedUpdate(
 
 /**
  * Makes the several updates of one element an older version stacked into one, the plan reading as it
- * did: the first one's `before` and place, the last one's `after`. A snapshot that says nothing about
- * the source reference keeps what an earlier one said (#2335). The others are removed in one revision,
- * each kept as a tombstone.
+ * did ({@link foldStacked}), in the first one's place. The others are removed in one revision, each kept
+ * as a tombstone.
  */
 function collapseStackedUpdates(changeset: Changeset, own: StagedChange[]): StagedChange {
   const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  let after = first.after!;
-  for (const update of rest) {
-    const reference = readStagedSourceReference(after);
-    after = { ...update.after! };
-    if (reference.present && !readStagedSourceReference(after).present) setStagedSourceReference(after, reference.value);
-  }
-  const collapsed = { ...first, after, timestamp: rest[rest.length - 1].timestamp };
+  const { before, after } = foldStacked([first, ...rest].map((c) => ({ before: c.before!, after: c.after! })));
+  const collapsed = { ...first, before, after, timestamp: rest[rest.length - 1].timestamp };
   const removedAt = nextSequenceNumber(changeset);
   changeset.lastSequence = removedAt;
   addTombstones(changeset, [
@@ -834,7 +842,7 @@ export class StagedChangesetStorage {
    * @returns The assigned sequence number for the change
    * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
    */
-  async addChange(id: string, change: Omit<StagedChange, "sequenceNumber">): Promise<number> {
+  async addChange(id: string, change: Omit<StagedChange, "sequenceNumber">, base?: LandingBase): Promise<number> {
     const changesetPath = this.getChangesetPath(id);
     const lock = new FileLock(changesetPath);
 
@@ -855,7 +863,7 @@ export class StagedChangesetStorage {
 
         changeset.changes = withSequenceNumbers(changeset.changes);
         // A repeat update of one element rewrites its staged update instead of stacking (#2238)
-        const folded = foldIntoStagedUpdate(changeset, change);
+        const folded = foldIntoStagedUpdate(changeset, change, base);
         if (folded !== null) {
           changeset.updateModified();
           await this.save(changeset);
@@ -914,7 +922,8 @@ export class StagedChangesetStorage {
     id: string,
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
-    removals: string[] = []
+    removals: string[] = [],
+    base?: LandingBase
   ): Promise<number[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     const changesetPath = this.getChangesetPath(id);
@@ -953,7 +962,7 @@ export class StagedChangesetStorage {
         for (const change of changes) {
           // A repeat update of one element (staged earlier, or earlier in this batch) rewrites its
           // staged update instead of stacking (#2238)
-          const folded = foldIntoStagedUpdate(changeset, change, new Set(numbers));
+          const folded = foldIntoStagedUpdate(changeset, change, base, new Set(numbers));
           if (folded !== null) continue;
           const sequenceNumber = nextSequenceNumber(changeset);
           const staged: StagedChange = { ...change, sequenceNumber };

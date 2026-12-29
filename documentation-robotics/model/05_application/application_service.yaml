@@ -1028,7 +1028,7 @@ application.applicationservice.create-codebase-extract-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseExtractHandler
-  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls."
+  description: "codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run's cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope's true totals and the exact narrower calls. A staged update whose value lands over a newer one of the base's is named in resolvedConflicts (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1038,8 +1038,8 @@ application.applicationservice.create-codebase-extract-handler:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T00:10:54.556Z
-    version: 3
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 4
 application.applicationservice.create-codebase-index-handler:
   id: d02bdb3a-d137-446e-ab03-46cde916335d
   path: application.applicationservice.create-codebase-index-handler
@@ -1539,6 +1539,7 @@ application.applicationservice.gap-accept-handler:
   type: applicationservice
   layer_id: application
   name: gapAcceptHandler
+  description: "gap_accept: stages an accepted gap with its reason on an element. When the base's gaps changed since the plan first updated the element, the plan's entries go on the base's present list, and resolvedConflicts names what lands over the base's (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1548,8 +1549,8 @@ application.applicationservice.gap-accept-handler:
         symbol: gapAcceptHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationservice.gap-reopen-handler:
   id: 2e4668b1-397f-450d-a29c-ceae15824b7f
   path: application.applicationservice.gap-reopen-handler
@@ -1557,6 +1558,7 @@ application.applicationservice.gap-reopen-handler:
   type: applicationservice
   layer_id: application
   name: gapReopenHandler
+  description: "gap_reopen: takes an accepted gap back. Gaps the base accepted meanwhile stay and are counted in remaining, and resolvedConflicts names what lands over the base's (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1566,8 +1568,8 @@ application.applicationservice.gap-reopen-handler:
         symbol: gapReopenHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationservice.import-command:
   id: 7eea89d0-b5d8-40f6-a1c4-61db9f43b9ab
   path: application.applicationservice.import-command
@@ -1924,7 +1926,7 @@ application.applicationservice.model-update-handler:
   type: applicationservice
   layer_id: application
   name: modelUpdateHandler
-  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes. A field sent again whole that a staged update and the base both changed settles that landing conflict, also when the value is the one the plan already has, and is named in resolvedConflicts (#2711)."
+  description: "model_update: updates one element or a list; source fields settle against the element's reference, sourceFile/sourceSymbol (the primary reference) together with addSourceLocation or removeSourceLocation (another); descriptionPatch edits part of a description, and cannot be sent with description; a refusal says where a misplaced field belongs (description and sourceFile are top-level, not under properties) and, for an element a refused add never staged, that it was never staged and to model_add it with its attributes. A field sent again whole that a staged update and the base both changed settles that landing conflict, also when the value is the one the plan already has, and is named in resolvedConflicts (#2711); so does a field set back to the value the plan first found over a newer base value, by a patch too (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1934,8 +1936,8 @@ application.applicationservice.model-update-handler:
         symbol: modelUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-28T21:56:18.909Z
-    version: 3
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 4
 application.applicationservice.model-validate-handler:
   id: 7c10c265-c707-4edc-8243-793f3aa6ed24
   path: application.applicationservice.model-validate-handler

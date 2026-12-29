@@ -5651,6 +5651,23 @@ application.applicationfunction.changeset-graph-changed-relationships:
     created_at: 2026-11-20T15:07:07.582Z
     updated_at: 2026-11-20T15:07:07.582Z
     version: 1
+application.applicationfunction.changeset-graph-get-record:
+  id: c2e99d76-4fa0-4f06-b55b-499f38969cfa
+  path: application.applicationfunction.changeset-graph-get-record
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: ChangesetGraph.getRecord
+  description: An element's stored record as the changeset leaves it (the shape of its `toJSON`).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-graph.ts
+        symbol: ChangesetGraph.getRecord
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 application.applicationfunction.changeset-graph-get-relationship:
   id: 42de2723-e993-46f5-9499-7db5c1bfb50d
   path: application.applicationfunction.changeset-graph-get-relationship
@@ -7904,7 +7921,7 @@ application.applicationfunction.collapse-stacked-updates:
   type: applicationfunction
   layer_id: application
   name: collapseStackedUpdates
-  description: "Before a new update is folded in, makes the several staged updates an older version stacked on one element into one: the first one's before, the last one's after."
+  description: "Before a new update is folded in, makes the several staged updates an older version stacked on one element into one, in the first one's place: each folded into the ones before it (foldStacked), so a base value a later one only saw is not taken for the plan's (#2732). The others are kept as tombstones."
   source_reference:
     provenance: manual
     locations:
@@ -7912,8 +7929,8 @@ application.applicationfunction.collapse-stacked-updates:
         symbol: collapseStackedUpdates
   metadata:
     created_at: 2026-12-28T17:34:09.122Z
-    updated_at: 2026-12-28T17:34:09.122Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.collect-bridge:
   id: 3126f123-1479-4e0c-8446-f2e457cd32d0
   path: application.applicationfunction.collect-bridge
@@ -9000,7 +9017,7 @@ application.applicationfunction.conflict-message:
   type: applicationfunction
   layer_id: application
   name: conflictMessage
-  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711)."
+  description: "What a refused landing says: each element and the fields both sides changed, and how to settle it, which is to send each named field again whole with the value that should stand; a patched description or an added source location does not settle one (#2711). For accepted gaps it names gap_accept and gap_reopen, and for references unstaging the change and making it again (#2732)."
   source_reference:
     provenance: extracted
     locations:
@@ -9008,8 +9025,8 @@ application.applicationfunction.conflict-message:
         symbol: conflictMessage
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-28T21:56:18.896Z
-    version: 2
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 3
 application.applicationfunction.conflicts-of-overlaps:
   id: cc660705-074a-44c6-8ee0-21b1997a91b1
   path: application.applicationfunction.conflicts-of-overlaps
@@ -13072,7 +13089,7 @@ application.applicationfunction.drift-status:
   type: applicationfunction
   layer_id: application
   name: driftStatus
-  description: A changeset's base-drift state and a sentence saying what it means for a landing; blocksCommit is always false, since drift warns and never refuses
+  description: "A changeset's base-drift state and a sentence saying what it means for a landing. blocksCommit is true only when the plan and the base changed the same field: the message then names the elements and fields and how to settle them, accepted gaps and references included (#2732). Any other drift warns and never refuses."
   source_reference:
     provenance: extracted
     locations:
@@ -13080,8 +13097,8 @@ application.applicationfunction.drift-status:
         symbol: driftStatus
   metadata:
     created_at: 2026-11-20T15:08:59.540Z
-    updated_at: 2026-11-20T15:08:59.540Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.drop-landed-changes:
   id: d82a488d-2e39-4553-ac96-f6ef0f5964f5
   path: application.applicationfunction.drop-landed-changes
@@ -16361,7 +16378,7 @@ application.applicationfunction.fold-into-snapshot:
   type: applicationfunction
   layer_id: application
   name: foldIntoSnapshot
-  description: "An element snapshot staged earlier (an add, or an update) with a later update applied: the keys the update changed take their new value, a cleared key is removed, untouched keys keep the earlier snapshot's value. Shared by MutationHandler and foldIntoStagedUpdate (#2053, #2238)."
+  description: "An element snapshot staged earlier (an add, or an update) with a later update applied: only the fields the update changed take their new value, each attribute on its own, a cleared one is removed, and untouched ones keep the earlier snapshot's value, so the plan does not take a base value it only saw for a change of its own (#2732). Shared by MutationHandler and foldUpdate (#2053, #2238)."
   source_reference:
     provenance: extracted
     locations:
@@ -16369,8 +16386,8 @@ application.applicationfunction.fold-into-snapshot:
         symbol: foldIntoSnapshot
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-11-20T15:04:10.839Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.324Z
+    version: 2
 application.applicationfunction.fold-into-staged-update:
   id: 4df4adcc-7ea2-4de4-8606-d11777db5f6f
   path: application.applicationfunction.fold-into-staged-update
@@ -16378,7 +16395,7 @@ application.applicationfunction.fold-into-staged-update:
   type: applicationfunction
   layer_id: application
   name: foldIntoStagedUpdate
-  description: Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (its before kept, the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238); several updates an older version stacked on the element are folded into one first (#2319).
+  description: "Inside the changeset's write lock, rewrite the element's one staged update when another update of it arrives (the new update's changed fields folded into its after), so one element is one staged update whichever caller staged it (#2238); several updates an older version stacked on the element are folded into one first (#2319). Its before is kept, except for what foldUpdate settles against the element as the landing will meet it: a field set back to the value the plan first found over a newer one, and accepted gaps the call changed. The fields that now land over the base's go into the write's LandingBase, for the caller to report (#2732)."
   source_reference:
     provenance: manual
     locations:
@@ -16386,8 +16403,25 @@ application.applicationfunction.fold-into-staged-update:
         symbol: foldIntoStagedUpdate
   metadata:
     created_at: 2026-12-15T12:39:30.545Z
-    updated_at: 2026-12-28T19:39:21.218Z
-    version: 2
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 3
+application.applicationfunction.fold-stacked:
+  id: e8072093-4fa9-4944-b281-284aa21274d8
+  path: application.applicationfunction.fold-stacked
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldStacked
+  description: "Several updates of one element, as an older version stacked them, as the one update they amount to: each folded into the ones before it, so a value a later one only saw in the base is not taken for the plan's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-snapshot-fold.ts
+        symbol: foldStacked
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 application.applicationfunction.fold-stream-line:
   id: cac0627f-abc0-4583-8f97-b9eee2b1becc
   path: application.applicationfunction.fold-stream-line
@@ -16404,6 +16438,23 @@ application.applicationfunction.fold-stream-line:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.fold-update:
+  id: 2e69eef1-2ca7-4d70-85a1-7089e5c3c388
+  path: application.applicationfunction.fold-update
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: foldUpdate
+  description: "Folds a later update of an element into the staged one: the after by foldIntoSnapshot, and the before kept, except for a field set back to the value the plan first found while the base has a newer one, and for a list of accepted gaps the update changed on a base that moved: those take the base's present value as their before, so the update's value lands. Returns the fields that land over the base's (#2732)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-snapshot-fold.ts
+        symbol: foldUpdate
+  metadata:
+    created_at: 2026-12-28T23:16:34.193Z
+    updated_at: 2026-12-28T23:16:34.193Z
     version: 1
 application.applicationfunction.folded-compact:
   id: c14f19af-a16e-4561-9add-4af9c27c76a6
@@ -19174,7 +19225,7 @@ application.applicationfunction.insert-workflow-step:
   type: applicationfunction
   layer_id: application
   name: insertWorkflowStep
-  description: "model_add's after/before for a product.workflowstep: checks the step and every link it needs first (planRelationshipBatch), then in a changeset stages the step, the renumbered sequences, the replaced hand-offs and the new links in one write; in the model writes them in turn (#1396). A hand-off that would contradict a neighbouring step's accepted gap is left out, with the calls that would add it (#2343)."
+  description: "model_add's after/before for a product.workflowstep: checks the step and every link it needs first (planRelationshipBatch), then in a changeset stages the step, the renumbered sequences, the replaced hand-offs and the new links in one write; in the model writes them in turn (#1396). A hand-off that would contradict a neighbouring step's accepted gap is left out, with the calls that would add it (#2343). A later step whose new sequence lands over a newer one of the base's is named in resolvedConflicts (#2732)."
   source_reference:
     provenance: extracted
     locations:
@@ -19182,8 +19233,8 @@ application.applicationfunction.insert-workflow-step:
         symbol: insertWorkflowStep
   metadata:
     created_at: 2026-11-25T16:10:59.333Z
-    updated_at: 2026-12-28T19:39:21.218Z
-    version: 2
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 3
 application.applicationfunction.inspect-clone:
   id: b330787d-952b-4653-94a1-9012e75a159a
   path: application.applicationfunction.inspect-clone
@@ -19752,12 +19803,12 @@ application.applicationfunction.is-element-record:
   source_reference:
     provenance: extracted
     locations:
-      - file: cli/src/core/changeset-base-index.ts
+      - file: cli/src/core/landing-merge.ts
         symbol: isElementRecord
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.is-expected-link:
   id: 4bd18094-78bd-48a6-976a-2308f677c8a5
   path: application.applicationfunction.is-expected-link
@@ -20737,6 +20788,23 @@ application.applicationfunction.keep-requested-layers:
     created_at: 2026-11-20T15:06:32.643Z
     updated_at: 2026-11-20T15:06:32.643Z
     version: 1
+application.applicationfunction.kept-hint:
+  id: 82d15f55-7599-458c-aed1-274a5f234412
+  path: application.applicationfunction.kept-hint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: keptHint
+  description: "How to land the value the plan holds for a field that stays the base's (#2732): said with the fields a landing keeps, since a value the plan set back to the one it first found can't be told from one it never touched. Null when it keeps none."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: keptHint
+  metadata:
+    created_at: 2026-12-28T23:32:52.907Z
+    updated_at: 2026-12-28T23:32:52.907Z
+    version: 1
 application.applicationfunction.kept-rule-conflicts:
   id: d6a0a753-f06c-483a-9672-13d2d3a4b52a
   path: application.applicationfunction.kept-rule-conflicts
@@ -21018,7 +21086,7 @@ application.applicationfunction.landing-merges:
   type: applicationfunction
   layer_id: application
   name: landingMerges
-  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's, and the fields both changed. Several updates to one element are read in order."
+  description: "Reads, before anything is written, what landing the plan's updates does to the elements the base edited since: the fields that land from the plan, the fields that stay the base's with the value kept and the value the plan holds (kept, #2732), and the fields both changed. Several updates to one element are read in order, each against what the one before leaves; a field an earlier one left as the base's and a later one changes counts as landing from the plan."
   source_reference:
     provenance: extracted
     locations:
@@ -21026,7 +21094,24 @@ application.applicationfunction.landing-merges:
         symbol: landingMerges
   metadata:
     created_at: 2026-12-14T23:02:41.074Z
-    updated_at: 2026-12-14T23:02:41.074Z
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 2
+application.applicationfunction.landing-over:
+  id: c997528d-88fc-4c38-baae-f51badd9c1bb
+  path: application.applicationfunction.landing-over
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingOver
+  description: Of the fields that were set, those whose value lands over the base's (for a list, over an entry the base has added or changed, or over its having taken out one the plan first found), with what the base has.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: landingOver
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
     version: 1
 application.applicationfunction.landing-summary-text:
   id: 13bb1285-4989-4c54-ba04-a4ad651dd06f
@@ -23371,7 +23456,7 @@ application.applicationfunction.merge-staged-update:
   type: applicationfunction
   layer_id: application
   name: mergeStagedUpdate
-  description: "Lands a staged update on an element the base edited after the plan was staged: three-way, field by field (before is the common ancestor, after the plan's, the base element now the other side). A field only the plan changed takes the plan's value; a field only the base changed keeps the base's; both sides changing one field to different values is a conflict that refuses the landing and names the field. Fields: each top-level key of the element (name, description, type, source reference, accepted gaps, references, relationships), and each key of attributes on its own; a nested value is one field. A staged update with no before records nothing to merge against and lands whole, as before."
+  description: "Merges a staged update onto the element as the base has it now, and gives the element the landing leaves (record): the landing writes it, and the projection and the changeset graph show it, so what the view shows is what lands (#2732). Three-way, field by field (before is the common ancestor, after the plan's, the base element now the other side). A field only the plan changed takes the plan's value; a field only the base changed keeps the base's; both sides changing one field to different values is a conflict that refuses the landing and names the field (the view shows the plan's value). Fields: each top-level key of the element (name, description, type, source reference, accepted gaps, references, relationships), and each key of attributes on its own; a nested value is one field. A description, attribute or accepted gap that before had and the snapshot leaves out is removed; any other field it leaves out, the source reference included, stays the element's. A staged update whose before is missing or is not an element has nothing to merge against: every field its snapshot holds lands."
   source_reference:
     provenance: manual
     locations:
@@ -23379,8 +23464,8 @@ application.applicationfunction.merge-staged-update:
         symbol: mergeStagedUpdate
   metadata:
     created_at: 2026-12-14T22:24:39.711Z
-    updated_at: 2026-12-14T22:24:39.711Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.324Z
+    version: 2
 application.applicationfunction.merge-summary:
   id: bdd0f0b6-a9a3-4bac-8914-94d50c175dd2
   path: application.applicationfunction.merge-summary
@@ -23388,7 +23473,7 @@ application.applicationfunction.merge-summary:
   type: applicationfunction
   layer_id: application
   name: mergeSummary
-  description: "What a landing keeps from the base when it merges: one line per element, for the summaries."
+  description: "What a landing does with an element the base edited, one line per element, for the summaries: the plan's fields that land, and the base's fields that stay, each with the value kept and the value the plan still holds (#2732)."
   source_reference:
     provenance: extracted
     locations:
@@ -23396,7 +23481,24 @@ application.applicationfunction.merge-summary:
         symbol: mergeSummary
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 2
+application.applicationfunction.merged-fields:
+  id: 4ceb3e13-3b22-4491-ac61-deafe21d841c
+  path: application.applicationfunction.merged-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: mergedFields
+  description: "A landed merge as the results report it: the fields that landed from the plan, the fields that stayed the base's, and for each of those the value kept and the plan's."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: mergedFields
+  metadata:
+    created_at: 2026-12-28T23:32:52.907Z
+    updated_at: 2026-12-28T23:32:52.907Z
     version: 1
 application.applicationfunction.mermaid-markdown-exporter-export:
   id: 959647e6-4d4b-4cc3-91f6-e317f57efb0f
@@ -24901,7 +25003,7 @@ application.applicationfunction.mutation-handler-execute-update:
   type: applicationfunction
   layer_id: application
   name: MutationHandler executeUpdate
-  description: "Execute mutation for update operation: stage it (folding a repeat into the changeset's add or update of the element, and several updates of it an older version stacked into one, #2319), reading a field sent again after a base edit as changed from the base's value (#2711), or with no changeset active write the base and stamp metadata.updated_at and version (#2238)."
+  description: "Execute mutation for update operation: stage it (folding the fields it changed into the changeset's add or update of the element, and several updates of it an older version stacked into one, #2319), reading a field sent again after a base edit, set back to the value the plan first found over a newer base value, or a list of accepted gaps the call changed, as changed from the base's value (#2711, #2732), or with no changeset active write the base and stamp metadata.updated_at and version (#2238). The base it reads is the one the landing will meet: with the staged changesets this one depends on applied."
   source_reference:
     provenance: extracted
     locations:
@@ -24909,8 +25011,8 @@ application.applicationfunction.mutation-handler-execute-update:
         symbol: MutationHandler.executeUpdate
   metadata:
     created_at: 2026-11-20T15:04:10.839Z
-    updated_at: 2026-12-28T21:56:18.859Z
-    version: 3
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 4
 application.applicationfunction.mutation-handler-set-element:
   id: f3a0d450-9d69-46cd-a8ec-28ce8f918684
   path: application.applicationfunction.mutation-handler-set-element
@@ -31096,7 +31198,7 @@ application.applicationfunction.rebase-restated:
   type: applicationfunction
   layer_id: application
   name: rebaseRestated
-  description: A field a call sends again, that already stood in conflict before the call (the plan changed it and the base changed it differently), takes the base's present value as what the plan changed it from, so the value sent is the agent's decision against the base as it is now and the landing no longer refuses it, also when it is the value the plan first found (#2711). Fields the call does not send, fields only one side changed, and a field sent for the first time after the base changed it are left as they are, for the landing to refuse where they conflict.
+  description: "Moves what a staged update says it changed a field from (its before) to the base's present value, for the fields a call decided against the base. Three cases: a field sent again that already stood in conflict before the call (the plan changed it and the base changed it differently), so the value sent is the agent's decision and the landing no longer refuses it (#2711); a field the call changed to the value the plan first found while the base holds another, which would otherwise read as untouched by the plan and be dropped at the landing (#2732); and a list of accepted gaps the call changed, whose entries are put on the base's list. It returns the values the update should leave for them, and each field whose value lands over the base's, with the base's value. Fields the call does not send, fields only one side changed, and a different value sent for the first time after the base changed the field are left as they are, for the landing to refuse where they conflict."
   source_reference:
     provenance: manual
     locations:
@@ -31104,8 +31206,8 @@ application.applicationfunction.rebase-restated:
         symbol: rebaseRestated
   metadata:
     created_at: 2026-12-28T20:33:49.018Z
-    updated_at: 2026-12-28T20:33:49.018Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.324Z
+    version: 2
 application.applicationfunction.rebaseline-changesets:
   id: 54e8fbcf-9286-409b-bf8e-7fb63481a8e2
   path: application.applicationfunction.rebaseline-changesets
@@ -32890,7 +32992,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. Renaming to an id the changeset deletes (undoing a rename, or taking a deleted element's id) restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update, with nothing of the deleted element's content. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes (undoing a rename, or taking a deleted element's id) restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update from the element as it was deleted, so what the base changed since stays. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -32898,8 +33000,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 3
+    updated_at: 2026-12-29T02:37:59.471Z
+    version: 4
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -36327,6 +36429,23 @@ application.applicationfunction.set-auto-index-defaults:
     created_at: 2026-12-14T15:35:40.405Z
     updated_at: 2026-12-14T15:35:40.405Z
     version: 1
+application.applicationfunction.set-back-fields:
+  id: 96965687-85cc-40b0-9cd5-5aff296ee962
+  path: application.applicationfunction.set-back-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: setBackFields
+  description: "The fields one update decides against the base, with the value each should leave: a field set to the value the plan first found while the base has another, and a list of entries (accepted gaps, references) the update changed on a base that moved, for which the plan's and the update's own entries are put on the base's list, so an entry of the base's the plan only saw is never taken for the plan's (#2732). Used by foldUpdate and rebaseRestated."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: setBackFields
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
+    version: 1
 application.applicationfunction.set-back-to-staged:
   id: 6fd48669-6059-4fcb-a781-5425be38dc00
   path: application.applicationfunction.set-back-to-staged
@@ -39376,7 +39495,7 @@ application.applicationfunction.staging-area-manager-detect-drift:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager detectDrift
-  description: "Whether the base model overlaps what a changeset stages: compares the base hash recorded for the changeset with the current one, in the recorded hash's format, and when they differ reads the overlaps from the base index. The answer is a warning for the landing, never a refusal."
+  description: "Whether the base model overlaps what a changeset stages: compares the base hash recorded for the changeset with the current one, in the recorded hash's format, and reads the overlaps when they differ, when the changeset was re-baselined, or when the base edited accepted gaps or references of an element the plan updates, which the hash does not see (#2732). The answer is a warning for the landing, never a refusal."
   source_reference:
     provenance: extracted
     locations:
@@ -39384,8 +39503,8 @@ application.applicationfunction.staging-area-manager-detect-drift:
         symbol: StagingAreaManager.detectDrift
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.staging-area-manager-discard:
   id: b0014467-7f0d-4634-a057-941d1ac05a95
   path: application.applicationfunction.staging-area-manager-discard
@@ -39453,6 +39572,23 @@ application.applicationfunction.staging-area-manager-is-active:
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
+    version: 1
+application.applicationfunction.staging-area-manager-landing-base:
+  id: bcd0385f-a12e-4c25-b886-9de0acf83812
+  path: application.applicationfunction.staging-area-manager-landing-base
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager.landingBase
+  description: The elements a write's updates are of, as the landing will meet them (the base, with the changesets this one depends on landed), for the storage to fold a repeat update by; undefined when the write holds no update or there is no model to read the base from (#2732).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.landingBase
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
     version: 1
 application.applicationfunction.staging-area-manager-landing-refusal:
   id: bf2d252c-7945-4683-a011-1f5970e4048a
@@ -39682,7 +39818,7 @@ application.applicationfunction.staging-area-manager-stage-many:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager stageMany
-  description: Stage several changes in one write, in order (see {@link stage}), and rewrite staged ones in place (see {@link restage}) in the same write.
+  description: Stage several changes in one write, in order (see {@link stage}), and rewrite staged ones in place (see {@link restage}) in the same write. Returns the fields whose value lands over a newer one of the base's (#2732).
   source_reference:
     provenance: extracted
     locations:
@@ -39690,8 +39826,8 @@ application.applicationfunction.staging-area-manager-stage-many:
         symbol: StagingAreaManager.stageMany
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.staging-area-manager-stale-active-marker:
   id: b349d495-41e9-4ab2-97d1-4b8685a49c63
   path: application.applicationfunction.staging-area-manager-stale-active-marker
@@ -41321,6 +41457,23 @@ application.applicationfunction.take-built-for-relationship:
     created_at: 2026-11-28T14:26:59.629Z
     updated_at: 2026-11-28T14:26:59.629Z
     version: 1
+application.applicationfunction.take-fields:
+  id: 53e91cd4-762a-4588-9ce0-ce0c059361c1
+  path: application.applicationfunction.take-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: takeFields
+  description: "A copy of an element snapshot (a staged before or after) with the named fields as another element has them: a field that one lacks is taken out, and a source reference it lacks is written as null."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: takeFields
+  metadata:
+    created_at: 2026-12-28T23:32:52.907Z
+    updated_at: 2026-12-28T23:32:52.907Z
+    version: 1
 application.applicationfunction.take-worktree-snapshot:
   id: c23fefab-8765-48ed-b037-416d04c7afa4
   path: application.applicationfunction.take-worktree-snapshot
@@ -42510,6 +42663,23 @@ application.applicationfunction.unhandled-route-cause:
     created_at: 2026-12-14T15:35:40.405Z
     updated_at: 2026-12-14T15:35:40.405Z
     version: 1
+application.applicationfunction.unhashed-merges:
+  id: d329aed6-be8c-435a-b8dc-239eb7db1bdb
+  path: application.applicationfunction.unhashed-merges
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unhashedMerges
+  description: "The merges that keep, or conflict on, a base edit to accepted gaps or references, which the content hash of the drift check leaves out: they count as overlaps too, so the drift and the landing summary agree (#2732)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-base-index.ts
+        symbol: unhashedMerges
+  metadata:
+    created_at: 2026-12-29T01:23:16.990Z
+    updated_at: 2026-12-29T01:23:16.990Z
+    version: 1
 application.applicationfunction.uninstall-console-interceptor:
   id: a6333bf4-7532-40cd-96ce-5e3e6d495065
   path: application.applicationfunction.uninstall-console-interceptor
@@ -42611,6 +42781,23 @@ application.applicationfunction.unreferenced-planned-adds:
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
     updated_at: 2026-11-20T15:07:43.623Z
+    version: 1
+application.applicationfunction.unsent-fields:
+  id: fc03f166-351d-4b33-a94e-6c718c113c8b
+  path: application.applicationfunction.unsent-fields
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: unsentFields
+  description: "How a conflict on accepted gaps or references, which no model_update sets, is settled: added to the landing's refusal, the drift's advice and the drift status where they say to send a field again (#2732)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: unsentFields
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
     version: 1
 application.applicationfunction.unsorted-layer-files:
   id: e6139dc6-6b17-47eb-994d-c285f5ca6001
@@ -43853,6 +44040,23 @@ application.applicationfunction.virtual-projection-engine-invalidate-on-unstage:
     created_at: 2026-11-20T15:05:20.101Z
     updated_at: 2026-11-20T15:05:20.101Z
     version: 1
+application.applicationfunction.virtual-projection-engine-project-dependencies:
+  id: 54652045-8103-45f3-bce1-09effc3f6505
+  path: application.applicationfunction.virtual-projection-engine-project-dependencies
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: VirtualProjectionEngine projectDependencies
+  description: "A layer as the changesets a changeset depends on leave it, without the changeset's own changes: the base its landing will meet. The base layer itself when it depends on none that is staged."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/virtual-projection.ts
+        symbol: VirtualProjectionEngine.projectDependencies
+  metadata:
+    created_at: 2026-12-28T23:16:34.193Z
+    updated_at: 2026-12-28T23:16:34.193Z
+    version: 1
 application.applicationfunction.virtual-projection-engine-project-element:
   id: eb1f820e-5345-4120-b0e5-dfcfe1f1f1b9
   path: application.applicationfunction.virtual-projection-engine-project-element
@@ -43860,7 +44064,7 @@ application.applicationfunction.virtual-projection-engine-project-element:
   type: applicationfunction
   layer_id: application
   name: VirtualProjectionEngine projectElement
-  description: Project a single element by applying staged changes to it.
+  description: "One element as the changeset leaves it, read from its layer's projection so both agree (#2732): the base element when the changeset does not change it, null when the changeset deletes it or nothing has it."
   source_reference:
     provenance: extracted
     locations:
@@ -43868,8 +44072,8 @@ application.applicationfunction.virtual-projection-engine-project-element:
         symbol: VirtualProjectionEngine.projectElement
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 application.applicationfunction.virtual-projection-engine-project-layer:
   id: 8fa71cf4-a3c5-44b0-bd1c-3bd0050efe0f
   path: application.applicationfunction.virtual-projection-engine-project-layer
@@ -43877,7 +44081,7 @@ application.applicationfunction.virtual-projection-engine-project-layer:
   type: applicationfunction
   layer_id: application
   name: VirtualProjectionEngine projectLayer
-  description: "Project a layer by applying staged changes to a clone of the base layer. An update's snapshot is the whole element: a description, attribute or accepted gap it leaves out is removed (#2442)."
+  description: "Project a layer by applying staged changes to a clone of the base layer. An update shows the element its landing would leave (mergeStagedUpdate): the plan's value for a field the plan changed, the base's present value for one it did not (#2732). A description, attribute or accepted gap that the update's before had and its snapshot leaves out is removed (#2442). An add of an element already there is skipped, as the landing skips it. The staged changesets this one depends on are applied first."
   source_reference:
     provenance: extracted
     locations:
@@ -43885,8 +44089,8 @@ application.applicationfunction.virtual-projection-engine-project-layer:
         symbol: VirtualProjectionEngine.projectLayer
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-12-28T17:25:52.365Z
-    version: 2
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 3
 application.applicationfunction.virtual-projection-engine-project-model:
   id: e1d2a52a-9a99-46b3-a0d2-13251e6ab22d
   path: application.applicationfunction.virtual-projection-engine-project-model
