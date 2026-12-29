@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798502929125-qjvvov33x",
   "changesetName": "shared-changeset-name-refused-as-built",
-  "gitHead": "de776bbfcbe4bfdd4d3960ebf23c7b94f3c71344",
+  "gitHead": "13309ed66543fae7d7d6029d635f1295acc30bb3",
   "since": "origin/main",
   "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
   "layers": null,
-  "writtenAt": "2026-12-29T00:25:59.042Z",
+  "writtenAt": "2026-12-29T00:56:00.698Z",
   "staged": [
     {
       "id": "application.applicationfunction.changesets-named",
@@ -106,11 +106,53 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan",
+      "name": "a changeset name two changesets share > is refused by codebase_extract, as the changeset to read into and as the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-is-suggested-by-id-where-a-changeset-that-depends-on-one-is-94721e42",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused",
+      "name": "a changeset name two changesets share > is suggested by id where a changeset that depends on one is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-both-landing-records-when-the-two-land",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > keeps both landing records when the two land",
+      "name": "a changeset name two changesets share > keeps both landing records when the two land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4",
+      "file": "cli/tests/unit/mcp/shared-changeset-name.test.ts",
+      "symbol": "a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed",
+      "name": "a changeset name two changesets share > keeps the landing record of an earlier changeset of the name, since removed",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
+    "application.applicationfunction.land-one::depends-on::application.applicationfunction.changesets-named",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-codebase-extract-as-the-changeset-to-read-into-12899102::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.a-changeset-name-two-changesets-share-keeps-the-landing-record-of-an-earlier-changeset-of-the-name-03820fc4::tests::application.applicationcomponent.staging-area-manager",
     "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
     "application.applicationcomponent.staging-area-manager::assigned-to::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
@@ -142,7 +184,6 @@
     "application.applicationfunction.staging-area-manager-delete::depends-on::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationfunction.staging-area-manager-detect-drift::depends-on::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationfunction.staging-area-manager-discard::depends-on::application.applicationfunction.staging-area-manager-resolve",
-    "application.applicationfunction.staging-area-manager-load::realizes::application.applicationservice.changeset-import-command",
     "application.applicationfunction.staging-area-manager-rebaseline::depends-on::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationfunction.staging-area-manager-resolve::depends-on::application.applicationfunction.changesets-named",
     "application.applicationfunction.staging-area-manager-resolve::depends-on::application.applicationfunction.staged-changeset-storage-list-metadata",
@@ -162,10 +203,7 @@
     "application.applicationfunction.staging-area-manager-unstage-sequences::depends-on::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationfunction.staging-area-manager-update::depends-on::application.applicationfunction.staging-area-manager-resolve",
     "application.applicationfunction.with-distinct-names::realizes::application.applicationservice.changeset-overlaps-handler",
-    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
-    "testing.testcasesketch.a-changeset-name-two-changesets-share-finds-the-active-changeset-by-id-and-takes-the-id-of-either-6eed9f10::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-every-tool-that-acts-on-a-changeset-by-name-165954c7::tests::application.applicationcomponent.staging-area-manager",
-    "testing.testcasesketch.a-changeset-name-two-changesets-share-is-refused-by-the-managers-own-operations-and-load-still-2c207057::tests::application.applicationcomponent.staging-area-manager"
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
   ],
   "suggestedDeletes": []
 }
