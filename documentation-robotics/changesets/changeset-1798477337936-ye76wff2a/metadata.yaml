@@ -2,7 +2,8 @@ id: changeset-1798477337936-ye76wff2a
 name: as-built-2670-saved-run
 description: "As built: codebase_extract saves what a run read and plans decisions from it (#2670)"
 created: 2026-12-28T17:02:18.011Z
-status: staged
+modified: 2026-12-29T00:11:04.319Z
+status: recorded
 baseSnapshot: v2:sha256:afc1717c7901d5b8be94cb6d150803cb6f69cbec34a1c96babd7c343f1f10308
 origin:
   kind: extract

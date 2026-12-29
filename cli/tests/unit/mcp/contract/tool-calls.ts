@@ -427,6 +427,13 @@ export const CONTRACT_CALLS: ContractCall[] = [
           where: { files: "src/functions/" },
           as: "none",
           reason: "The contract fixture's helpers are not modelled."
+        },
+        // One element, so the as-built changeset the calls below name exists: a since run that stages
+        // nothing makes none (#2284). From a file with no uncommitted edits, whose decisions wait.
+        {
+          card: "src/functions/module-010.ts#newHelper0Inmodule010",
+          as: "application.applicationfunction",
+          reason: "The one helper the contract fixture models."
         }
       ]
     })

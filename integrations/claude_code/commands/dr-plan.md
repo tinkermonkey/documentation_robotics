@@ -68,14 +68,16 @@ A changeset is for a change to the model; a change to behavior only, which leave
    `codebase_extract` with `since` (the branch the work started from) and `changeset: "<name>-as-built"`.
    It returns a card for each changed declaration with its evidence and, where a rule has one, a
    suggestion; it stages nothing for you. Read the diff and the code, then decide: accept the suggestions
-   you agree with in bulk (`decide` with `as: "suggestion"`), `model_add` the other cards that are
-   elements (`sourceProvenance: "extracted"`), and stage from the code what no card shows (an entry
-   point, a file-based route, a configuration file; `sourceProvenance: "manual"`). Call it again for
+   you agree with in bulk (`decide` with `as: "suggestion"`), and place the other cards that are elements
+   with `decide` too (`as`, `name`, `attributes`). Stage from the code what no card shows (an entry point,
+   a file-based route, a configuration file) with `model_add` (`sourceProvenance: "manual"`): the plan
+   stays the active changeset, so name the as-built one as `changeset` on the write. Decisions stand when you extract again after a later commit: only cards whose code changed
+   come back, with `checkAgain`. Call it again for
    relationships: it suggests them with their evidence, and you accept the ones you judge right with
    `acceptLinks`. Then `changeset_verify` the plan against `<name>-as-built`. The as-built comes from the
    cards and the code, never copied from the plan: name each element after its card, not the plan. Ask
    the developer about the cards you can't place with confidence, batched in one short list, instead of
-   guessing. Fix what diverges, in the code or in the plan (name the plan as `changeset` on the write: the as-built is the active one).
+   guessing. Fix what diverges, in the code or in the plan.
    `unverifiable` items (what the tools can't see) are yours to check by reading the code; they are
    never counted as missing or drifted, and never accepted away. Each `unverifiable` reason says what the tools couldn't see; check it like this: for an update of fields extraction doesn't write (an api attribute, a description), open the element's source and confirm the code says what the plan now says; for a link into a plan this one `dependsOn`, confirm in the code that the two ends are joined (a call, an import, a handler); for a link to an intent element (motivation, business), confirm the code realizes it; for an add the base model can't hold, confirm the named symbol exists and does what the element says; for an `accesses` or `depends-on` link whose reason says the function holds the shape without naming it, or names the target only in a closure, read the line it gives and confirm the function uses it. A `testsToCheck` link says what the test's text shows, with the files: read the test for the call, including one through what a factory returns. A planned relationship delete whose element is deleted too is done once the element is. Any other planned relationship delete the built side still has is in `deletionsToCheck`, not "not done": extraction stages no relationship deletes, so read the files it names. If the link is gone from the code, the delete is built and the plan's own delete lands it (stage nothing in the as-built record). When an `unverifiable` item lists `candidates` (built elements in the same file, or several that could be it), read that file: a module the plan models as one element is backed by the per-symbol elements in it, a test sketch the plan named for the behaviour may be the extracted one under its suite name; confirm which, then update the plan's element (name, sourceFile, sourceSymbol) so the two pair, or stage what is missing. An as-built element you staged by hand for code no card shows is your reading of the code: confirm it, then `changeset_adopt_source_references` with its planned id in `ids`. Say in the report what you checked and how, never just that it is unverifiable. `notes` (description-only
    differences) need no plan edit; never edit the plan to match extracted placeholder text. End with
