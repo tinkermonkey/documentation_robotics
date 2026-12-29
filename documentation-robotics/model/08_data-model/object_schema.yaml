@@ -5681,7 +5681,7 @@ data-model.objectschema.commit-options:
   type: objectschema
   layer_id: data-model
   name: CommitOptions
-  description: "StagingAreaManager.commit's options: validate, dryRun, the deprecated force, and onProgress (#1361), called with each CommitProgress report (validating, applying with the layer of each change, saving) while a real commit runs."
+  description: "StagingAreaManager.commit's options: validate, dryRun, the deprecated force, and onProgress (#1361), called with each CommitProgress report (validating, applying with the layer of each change, saving) while a real commit runs. onConflict says what to do with a field both the plan and the base changed (#2337)."
   attributes:
     type: object
   source_reference:
@@ -5691,8 +5691,8 @@ data-model.objectschema.commit-options:
         symbol: CommitOptions
   metadata:
     created_at: 2026-11-20T15:04:41.103Z
-    updated_at: 2026-11-20T15:04:41.103Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 data-model.objectschema.commit-phase:
   id: fd27b32a-db52-4210-b3f5-0eca25ef45f2
   path: data-model.objectschema.commit-phase
@@ -10517,7 +10517,7 @@ data-model.objectschema.field-merge:
   type: objectschema
   layer_id: data-model
   name: FieldMerge
-  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept)."
+  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337)."
   attributes:
     type: object
   source_reference:
@@ -10527,8 +10527,8 @@ data-model.objectschema.field-merge:
         symbol: FieldMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 data-model.objectschema.fields:
   id: 5978536c-1c06-46d7-804a-0f0a567f7a27
   path: data-model.objectschema.fields
@@ -12627,7 +12627,7 @@ data-model.objectschema.kept-field:
   type: objectschema
   layer_id: data-model
   name: KeptField
-  description: "A field a landing leaves as the base has it: its name, the base's value kept and the value the plan's staged update holds, each shortened for display."
+  description: "A field a landing leaves as the base has it: its name, the base's value kept and the value the plan's staged update holds, each shortened for display. bothChanged marks a value kept over one the plan also changed (#2337)."
   attributes:
     type: object
   source_reference:
@@ -12637,8 +12637,8 @@ data-model.objectschema.kept-field:
         symbol: KeptField
   metadata:
     created_at: 2026-12-28T23:16:34.193Z
-    updated_at: 2026-12-28T23:16:34.193Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 data-model.objectschema.kept-identifiers:
   id: f62a9596-4179-4bd2-b056-a79763079d2c
   path: data-model.objectschema.kept-identifiers
@@ -13006,7 +13006,7 @@ data-model.objectschema.landing-target:
   type: objectschema
   layer_id: data-model
   name: LandingTarget
-  description: A staged changeset with something to land, and whether its base drifted.
+  description: A staged changeset with something to land, and whether its base drifted. It carries onConflict for the landing (#2337).
   attributes:
     type: object
   source_reference:
@@ -13016,8 +13016,8 @@ data-model.objectschema.landing-target:
         symbol: LandingTarget
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
-    updated_at: 2026-11-20T15:05:14.135Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 data-model.objectschema.large-file-hook:
   id: 0f8b7a18-049e-4415-8810-6d43bd66c05b
   path: data-model.objectschema.large-file-hook
@@ -22795,7 +22795,7 @@ data-model.objectschema.staged-update-merge:
   type: objectschema
   layer_id: data-model
   name: StagedUpdateMerge
-  description: What mergeStagedUpdate decided for one staged update, whether the base edited the element since, and the element the update leaves (record), which the landing writes and the changeset's view shows (#2732).
+  description: What mergeStagedUpdate decided for one staged update, whether the base edited the element since, and the element the update leaves (record), which the landing writes and the changeset's view shows (#2732). settled names the fields keep-base left as the base's (#2337).
   attributes:
     type: object
   source_reference:
@@ -22805,8 +22805,8 @@ data-model.objectschema.staged-update-merge:
         symbol: StagedUpdateMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 data-model.objectschema.staging-area-drift-report:
   id: de70d53f-e668-4d5e-838c-a114d2e7ba91
   path: data-model.objectschema.staging-area-drift-report

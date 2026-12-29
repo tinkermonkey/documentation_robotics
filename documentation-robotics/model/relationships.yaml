@@ -12170,6 +12170,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.capture-base-index
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.capture-changeset-baselines
   target: data-model.objectschema.changeset-baselines
   predicate: accesses
@@ -13947,6 +13952,28 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: data-model.objectschema.landing-merge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.changes-missing-from-base
   target: application.applicationfunction.compare-with-base
@@ -18356,6 +18383,12 @@
   target: application.applicationservice.changeset-overlaps-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.compute-changeset-overlaps
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.compute-impact
   target: data-model.objectschema.impact-hub
@@ -34235,6 +34268,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.overlaps-for-landing
+  target: application.applicationfunction.capture-base-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.overlaps-for-landing
   target: application.applicationfunction.compute-changeset-overlaps
   predicate: depends-on
   layer: application
@@ -46573,6 +46611,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.changes-keeping-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.file-lock-with-lock
   predicate: depends-on
   layer: application
@@ -57180,6 +57223,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  target: motivation.principle.base-model-is-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-refused-landing-says-why
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -57515,6 +57568,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.verification-says-what-it-could-not-check
   target: motivation.outcome.verified-plan-to-build-difference-is-small
   predicate: realizes
@@ -57755,6 +57813,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-commit
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
   target: motivation.requirement.a-refused-landing-says-why
   predicate: satisfies
   layer: product
@@ -57792,6 +57856,12 @@
   category: structural
 - source: product.feature.changeset-commit
   target: motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -58010,6 +58080,12 @@
   target: product.softwarecapability.change-verification
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.commit-preview
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -63006,6 +63082,78 @@
   category: structural
 - source: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
   target: application.applicationfunction.relayout-model-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  target: application.applicationfunction.changes-keeping-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7
+  target: application.applicationfunction.changes-keeping-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  target: application.applicationfunction.staging-area-manager-commit
   predicate: tests
   layer: testing
   targetLayer: application
@@ -72372,6 +72520,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-merge-carries-the-other-branchs-model-changes-as-a-changeset-and-lists-what-needs-a-a0d822b7
   target: application.applicationfunction.changeset-merge-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f
+  target: application.applicationfunction.compute-changeset-overlaps
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88192,6 +88346,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e
   target: application.applicationservice.changeset-commit-command
   predicate: tests
@@ -96618,6 +96808,12 @@
   category: structural
 - source: testing.testcasesketch.judge-the-sealed-session-loads-no-settings-adds-the-model-folder-and-refuses-what-isnt-allowed
   target: application.applicationfunction.judge-corpus
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9
+  target: application.applicationfunction.changes-keeping-base
   predicate: tests
   layer: testing
   targetLayer: application
@@ -116104,6 +116300,102 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-counts-each-files-tied-sketches-and-what-is-left-to-f5b40635
   target: application.applicationfunction.test-file-summary
   predicate: tests
@@ -123034,6 +123326,143 @@
   predicate: supports
   layer: testing
   targetLayer: motivation
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: application.applicationfunction.changes-keeping-base
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: covers
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcoveragetarget.central-process-lifecycle
   target: testing.testcasesketch.viewer-lifetime
