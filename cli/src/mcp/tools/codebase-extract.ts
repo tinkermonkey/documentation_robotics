@@ -4904,32 +4904,19 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           let stale: Record<string, unknown> | undefined;
           // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
-          // For a preview read it is the preview again: a read-only reader is never sent to a run that stages (#2833).
-          // A preview names its changeset again only while that name can still take a run (it may have landed since, or a merge brought a
-          // second of the name). Without it, the layers and files the changeset gave the preview are named from its record.
-          const usable =
-            previewRead && stored.previewOf?.changeset
-              ? await manager.resolve(stored.previewOf.changeset).then(
-                  (into) => !into || into.status === "staged",
-                  () => false
-                )
-              : true;
-          const previewArgs = !previewRead
-            ? ""
-            : runCallArgs(
-                usable
-                  ? { ...stored.previewOf, since: stored.since }
-                  : {
-                      since: stored.since,
-                      layers: stored.previewOf?.layers ?? stored.layers,
-                      // Files limit a run of a range or a changeset: with neither left they are not named.
-                      files: stored.since ? (stored.previewOf?.files ?? stored.limitedTo?.asked) : undefined,
-                    }
-              );
-          const runCall = previewRead ? ["preview: true", previewArgs].filter(Boolean).join(", ") : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
+          const runCall = runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
           const refresh = `${runCall}, view: {}`;
-          // A preview naming no run arguments is made again first: the same words with view: {} would read the saved one.
-          const previewRefresh = `call codebase_extract with ${previewArgs ? refresh : "preview: true, and read it with preview: true, view: {}"}`;
+          // A preview read is sent to a preview again, never to a run that stages (#2833). It says what the preview had and leaves the
+          // call to the agent: a changeset may have landed or gone since, so no copy of that call is sure to run.
+          const had = previewRead
+            ? runCallArgs({
+                ...stored.previewOf,
+                since: stored.since,
+                layers: stored.previewOf?.layers ?? stored.layers,
+                files: stored.previewOf?.files ?? stored.limitedTo?.asked,
+              })
+            : "";
+          const previewAgain = `call codebase_extract with preview: true${had ? ` and that preview's arguments (it had ${had})` : ""}, then read it with preview: true, view: {}`;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
@@ -4948,7 +4935,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     : changed
                       ? ""
                       : " (the files they changed could not be read)") +
-                  `. The record is read as it was: check it against the code, and call codebase_extract with ${runCall} to read the code as it is now${previewRead ? "" : " (it indexes first when the index is stale)"}.`,
+                  `. The record is read as it was: check it against the code. To read the code as it is now, ${previewRead ? `${previewAgain}.` : `call codebase_extract with ${runCall} (it indexes first when the index is stale).`}`,
               };
             }
           }
@@ -4961,7 +4948,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 // A preview never indexes.
                 (!previewRead
                   ? `Call codebase_extract with ${refresh} to index and read the code as it is now.`
-                  : `Run codebase_index, then ${previewRefresh}.`),
+                  : `Run codebase_index, then ${previewAgain}.`),
             };
           }
           const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
@@ -5009,7 +4996,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               ? {
                   warning:
                     "The base model changed since these cards were read; " +
-                    (previewRead ? `${previewRefresh} to refresh them.` : "call codebase_extract without page, view or list to refresh them."),
+                    (previewRead ? `to refresh them, ${previewAgain}.` : "call codebase_extract without page, view or list to refresh them."),
                 }
               : {}),
           };

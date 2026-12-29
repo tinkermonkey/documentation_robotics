@@ -288,7 +288,7 @@ describe("a preview read follows the since it is given (#2826)", () => {
     await commit();
     const bare = await extract({ preview: true, view: {} });
     expect(bare.undecided.total).toBe(3);
-    expect(bare.stale.note).toContain('preview: true, since: "main"');
+    expect(bare.stale.note).toContain('it had since: "main"');
     const named = await extract({ since: "main", preview: true, view: {} });
     expect(named.undecided.total).toBe(5);
   });
@@ -410,11 +410,11 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     clearModelCache();
     const read = await extract(argsOf(preview.next[0]));
     expect(read.warning).toContain(
-      'call codebase_extract with preview: true, since: "main", view: {} to refresh them'
+      'it had since: "main"), then read it with preview: true, view: {}'
     );
   });
 
-  it("after the previewed changeset landed, names a preview without it, with its layers", async () => {
+  it("after the previewed changeset landed, says what the preview had, not a call that is refused", async () => {
     const extract = extractor(project(3));
     await extract({
       since: "main",
@@ -439,7 +439,7 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     clearModelCache();
     const read = await extract({ preview: true, view: {} });
     expect(read.warning).toContain(
-      'call codebase_extract with preview: true, since: "main", layers: ["application"], view: {} to refresh them'
+      'it had changeset: "boot", since: "main", layers: ["application"]'
     );
     const again = await extract({
       since: "main",
@@ -457,7 +457,7 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     committed = [fileOf(0)];
     const read = await extract({ since: "main", preview: true, view: {} });
     expect(read.stale.note).toContain(
-      'Run codebase_index, then call codebase_extract with preview: true, since: "main", view: {}'
+      'Run codebase_index, then call codebase_extract with preview: true and that preview\'s arguments (it had since: "main")'
     );
   });
 
