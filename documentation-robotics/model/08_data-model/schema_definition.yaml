@@ -46,6 +46,31 @@ data-model.schemadefinition.analyzer-source:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
     version: 1
+data-model.schemadefinition.api-client-basis:
+  id: 31377783-c489-46d1-b7a1-6abad0948dbe
+  path: data-model.schemadefinition.api-client-basis
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: ApiClientBasis
+  description: "What shows that a file calls an outside API: a generated client, an API description, a URL literal or a base-URL variable."
+  attributes:
+    title: ApiClientBasis
+    type: string
+    enum:
+      - generated-client
+      - api-description
+      - url-literal
+      - base-url-variable
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/api-client-candidates.ts
+        symbol: ApiClientBasis
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.area:
   id: ea832eb1-c90a-4f50-b49c-acfe5a88fb04
   path: data-model.schemadefinition.area
@@ -65,6 +90,30 @@ data-model.schemadefinition.area:
   metadata:
     created_at: 2026-12-13T14:20:38.632Z
     updated_at: 2026-12-13T14:20:38.632Z
+    version: 1
+data-model.schemadefinition.at-base:
+  id: 2bc993ea-9913-49bd-be91-a6e26b225daf
+  path: data-model.schemadefinition.at-base
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: AtBase
+  description: "Whether a difference between model and code was already there at the merge base: absent (the branch made it), present (it was there) or unknown (it can't be told)."
+  attributes:
+    title: AtBase
+    type: string
+    enum:
+      - absent
+      - present
+      - unknown
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/difference-at-base.ts
+        symbol: AtBase
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.schemadefinition.audit-report-format:
   id: e42371a2-0078-43a2-b5e3-9cd261977738
@@ -535,6 +584,30 @@ data-model.schemadefinition.confidence-level:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
     version: 1
+data-model.schemadefinition.consumed-api-finding-kind:
+  id: 9f8f2565-7729-41cf-9bc7-4136ecdcc131
+  path: data-model.schemadefinition.consumed-api-finding-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: ConsumedApiFindingKind
+  description: "What the consumed-API check found: a client the model lacks, one linked to no operation, or an operation no client reaches."
+  attributes:
+    title: ConsumedApiFindingKind
+    type: string
+    enum:
+      - unmodelled-client
+      - unlinked-client
+      - unreached-operation
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: ConsumedApiFindingKind
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.criteria-mode:
   id: f6f8c739-b82e-409b-bfd0-03ca00db07f4
   path: data-model.schemadefinition.criteria-mode
@@ -588,6 +661,53 @@ data-model.schemadefinition.decision-model-error-kind:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.schemadefinition.declaration-scope:
+  id: 5ef971e5-e2b9-4f85-aded-7837eba00297
+  path: data-model.schemadefinition.declaration-scope
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: DeclarationScope
+  description: "How far into a file a declaration counts: its own declarations and their members (top), or any depth (any)."
+  attributes:
+    title: DeclarationScope
+    type: string
+    enum:
+      - top
+      - any
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/moved-symbols.ts
+        symbol: DeclarationScope
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
+data-model.schemadefinition.diagram-level:
+  id: ea463093-8789-4578-8709-ac7004c0e430
+  path: data-model.schemadefinition.diagram-level
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: DiagramLevel
+  description: The C4 levels of the architecture diagram a viewer link can open.
+  attributes:
+    title: DiagramLevel
+    type: string
+    enum:
+      - context
+      - container
+      - component
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/viewer-link.ts
+        symbol: DiagramLevel
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
     version: 1
 data-model.schemadefinition.directionality:
   id: 50cb5d10-28d0-4d87-bf9a-4b4818999996
@@ -718,6 +838,29 @@ data-model.schemadefinition.element-not-checked-kind:
     created_at: 2026-12-23T03:08:26.483Z
     updated_at: 2026-12-28T20:43:55.682Z
     version: 3
+data-model.schemadefinition.element-view:
+  id: f0da0d11-bb04-4a0b-b445-95751f4d0b2c
+  path: data-model.schemadefinition.element-view
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: ElementView
+  description: "What a viewer link shows of an element beyond the element itself: its neighbourhood or its trace."
+  attributes:
+    title: ElementView
+    type: string
+    enum:
+      - neighbourhood
+      - trace
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/server/viewer-link.ts
+        symbol: ElementView
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.error-category:
   id: 81f1746a-4fd9-4c65-8473-4b0f9e117966
   path: data-model.schemadefinition.error-category
@@ -800,6 +943,61 @@ data-model.schemadefinition.export-format:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
     version: 1
+data-model.schemadefinition.file-state:
+  id: e4ea8987-cdb6-4fc8-ad93-3eba65c58008
+  path: data-model.schemadefinition.file-state
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: FileState
+  description: "What a run knows of a file: read, read with no symbol in it (empty), missing from disk, outside the run's range, or unread because the index is behind on it."
+  attributes:
+    title: FileState
+    type: string
+    enum:
+      - read
+      - empty
+      - missing
+      - outside
+      - unread
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: FileState
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
+data-model.schemadefinition.files-skip:
+  id: db437d36-606a-4754-83c5-ee562a7c24b4
+  path: data-model.schemadefinition.files-skip
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: FilesSkip
+  description: "Why a files reject leaves a card out: an element names it, the plan names it, this call's decide items decided it, except names it, or its file changed since the run (#2670)."
+  attributes:
+    title: FilesSkip
+    type: string
+    enum:
+      - modelled
+      - planned
+      - decided
+      - staged
+      - excepted
+      - untouched
+      - waiting
+      - held
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: FilesSkip
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.schemadefinition.gap-direction:
   id: 43ceec7d-f407-46a4-bdfe-9ff1f1e2f320
   path: data-model.schemadefinition.gap-direction
@@ -821,6 +1019,29 @@ data-model.schemadefinition.gap-direction:
   metadata:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
+    version: 1
+data-model.schemadefinition.gap-disposition:
+  id: b9775c27-9510-4420-918d-49969613cc40
+  path: data-model.schemadefinition.gap-disposition
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: GapDisposition
+  description: "What an accepted gap says (#1713): the connection doesn't apply (not-applicable), or it applies and is missing, a known open gap (flagged)."
+  attributes:
+    title: GapDisposition
+    type: string
+    enum:
+      - not-applicable
+      - flagged
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/accepted-gaps.ts
+        symbol: GapDisposition
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
     version: 1
 data-model.schemadefinition.held-out-band:
   id: 0bd96e1d-b5e1-4677-8a53-b815a8fb45fb
@@ -961,6 +1182,31 @@ data-model.schemadefinition.http-method:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.schemadefinition.id-note-kind:
+  id: c2bc6c1d-98b4-4fb5-b213-fae3ece21481
+  path: data-model.schemadefinition.id-note-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: IdNoteKind
+  description: "Which rule of deriveElementId an id note describes: a root route, word breaks, a leading digit or a shortened name."
+  attributes:
+    title: IdNoteKind
+    type: string
+    enum:
+      - root-route
+      - word-breaks
+      - digit-prefix
+      - shortened
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: IdNoteKind
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
     version: 1
 data-model.schemadefinition.index-job-state:
   id: 8bd00e36-3ea3-4de2-9558-adb7b37fe168
@@ -1162,6 +1408,29 @@ data-model.schemadefinition.meaning:
     created_at: 2026-12-29T06:40:32.489Z
     updated_at: 2026-12-29T06:40:32.489Z
     version: 1
+data-model.schemadefinition.migration-kind:
+  id: 5aa69299-a8ad-4331-9ae1-99f8029af376
+  path: data-model.schemadefinition.migration-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: MigrationKind
+  description: "What a migration changes in a model: only the spec version in manifest.yaml, or model files too."
+  attributes:
+    title: MigrationKind
+    type: string
+    enum:
+      - manifest-only
+      - model
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/migration-registry.ts
+        symbol: MigrationKind
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.model-layout:
   id: 77256be4-3421-4039-abb0-87d78a9ea84c
   path: data-model.schemadefinition.model-layout
@@ -1249,6 +1518,56 @@ data-model.schemadefinition.narrowing:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
     version: 1
+data-model.schemadefinition.on-conflict:
+  id: e0249d0c-63f5-4aa9-8b11-f70f70e23ad1
+  path: data-model.schemadefinition.on-conflict
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: OnConflict
+  description: "What a landing does about a field both the plan and the base changed: refuse, the default, or keep the base's value."
+  attributes:
+    title: OnConflict
+    type: string
+    enum:
+      - refuse
+      - keep-base
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: OnConflict
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.schemadefinition.overlap-kind:
+  id: b508a5d6-3e9b-4ec6-bb68-e51fa7fe9f9c
+  path: data-model.schemadefinition.overlap-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: OverlapKind
+  description: "How a model merge and the changes already here touch the same thing: added or changed on both sides, removed on one and changed on the other, an endpoint missing here, or waiting on a pairing."
+  attributes:
+    title: OverlapKind
+    type: string
+    enum:
+      - added-on-both-sides
+      - changed-on-both-sides
+      - removed-there-changed-here
+      - changed-there-removed-here
+      - endpoint-missing-here
+      - waits-on-pairing
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/model-merge.ts
+        symbol: OverlapKind
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.paged-list:
   id: ae3ff64d-5252-4a82-b314-af2a518915b9
   path: data-model.schemadefinition.paged-list
@@ -1256,7 +1575,7 @@ data-model.schemadefinition.paged-list:
   type: schemadefinition
   layer_id: data-model
   name: PagedList
-  description: "The values project_status's list takes: the status's shortened lists, and checkouts."
+  description: "The values project_status's list takes: the status's shortened lists (recordedNotInModel, the elements landed plans' as-built records add that are not in the model, among them), and checkouts."
   attributes:
     title: PagedList
     type: string
@@ -1267,8 +1586,8 @@ data-model.schemadefinition.paged-list:
         symbol: PagedList
   metadata:
     created_at: 2026-12-13T21:01:11.993Z
-    updated_at: 2026-12-13T21:01:11.993Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 data-model.schemadefinition.path-access:
   id: 5fc5fb9d-b161-4feb-81ec-3bd35c4ffb15
   path: data-model.schemadefinition.path-access
@@ -1379,6 +1698,36 @@ data-model.schemadefinition.question-type:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.schemadefinition.range-file-status:
+  id: 8cc3fa23-4c20-4532-a33e-daf509f45c4d
+  path: data-model.schemadefinition.range-file-status
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: RangeFileStatus
+  description: "What became of a file of the range: carded (a card of it is open), read (its symbols were read, none is an open card), or why it was not read: no card kinds or no graph nodes in it, outside the pass, vendored, not code, deleted, or changed since the index was taken (staleIndex)."
+  attributes:
+    title: RangeFileStatus
+    type: string
+    enum:
+      - staleIndex
+      - noCardKinds
+      - noGraphNodes
+      - outsidePass
+      - vendored
+      - notCode
+      - carded
+      - read
+      - deleted
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/range-coverage.ts
+        symbol: RangeFileStatus
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.schemadefinition.relationship-batch-status:
   id: 839285d8-efa6-4061-8f06-c59167bb84f8
@@ -1578,6 +1927,43 @@ data-model.schemadefinition.short-direction:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
     version: 1
+data-model.schemadefinition.skip-reason:
+  id: 2ec9d950-d8b9-4100-aaf6-25be68ceb36a
+  path: data-model.schemadefinition.skip-reason
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: SkipReason
+  description: Why a decision matched a card and did not decide it.
+  attributes:
+    title: SkipReason
+    type: string
+    enum:
+      - decided-by-name
+      - narrower-group
+      - shared
+      - same-decision
+      - held
+      - waiting
+      - untouched
+      - label-default
+      - nothing-to-take
+      - not-typable
+      - needs-attributes
+      - invalid-attributes
+      - modelled
+      - recorded
+      - outside-layers
+      - not-staged
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: SkipReason
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.schemadefinition.source-kind:
   id: 770e3b1d-a2ad-4dd0-9a78-e96d9024b102
   path: data-model.schemadefinition.source-kind
@@ -1620,6 +2006,31 @@ data-model.schemadefinition.spend-source:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.schemadefinition.stale-reason:
+  id: d51e83f0-89a3-4a93-80ae-6cd9aa512114
+  path: data-model.schemadefinition.stale-reason
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: StaleReason
+  description: Why the current code does not confirm a source location.
+  attributes:
+    title: StaleReason
+    type: string
+    enum:
+      - the file is gone
+      - the file does not hold the symbol
+      - "not checked: the path is outside the codebase root"
+      - "not checked: not found here, and the reference names a repository"
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: StaleReason
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.schemadefinition.stats-format:
   id: 4d9b7161-3ad1-4a23-8c1c-104137d35ff5
@@ -1677,6 +2088,30 @@ data-model.schemadefinition.status-list:
     created_at: 2026-11-20T16:49:54.902Z
     updated_at: 2026-12-28T18:43:04.579Z
     version: 2
+data-model.schemadefinition.status-task:
+  id: a515932d-ffd5-487b-baec-4b665fc75b91
+  path: data-model.schemadefinition.status-task
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: StatusTask
+  description: "What a session is for, as project_status's task takes it (#1301): plan, review or reconcile."
+  attributes:
+    title: StatusTask
+    type: string
+    enum:
+      - plan
+      - review
+      - reconcile
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status.ts
+        symbol: StatusTask
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
+    version: 1
 data-model.schemadefinition.stop-outcome:
   id: 7b41bba2-b9a8-44e7-855d-541c159ef1da
   path: data-model.schemadefinition.stop-outcome
@@ -1700,6 +2135,30 @@ data-model.schemadefinition.stop-outcome:
   metadata:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
+    version: 1
+data-model.schemadefinition.suggestion-confidence:
+  id: 31d23c75-414e-4fba-ac09-9d3c978ef753
+  path: data-model.schemadefinition.suggestion-confidence
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: SuggestionConfidence
+  description: "How sure a suggestion's evidence makes it: high, medium or low."
+  attributes:
+    title: SuggestionConfidence
+    type: string
+    enum:
+      - high
+      - medium
+      - low
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestion.ts
+        symbol: SuggestionConfidence
+  metadata:
+    created_at: 2026-12-29T11:36:15.062Z
+    updated_at: 2026-12-29T11:36:15.062Z
     version: 1
 data-model.schemadefinition.suggestion-source:
   id: b7d27343-6603-42c7-8a5d-862341000fb3
@@ -1749,6 +2208,31 @@ data-model.schemadefinition.symbol-in-file:
   metadata:
     created_at: 2026-12-28T18:11:10.419Z
     updated_at: 2026-12-28T18:11:10.419Z
+    version: 1
+data-model.schemadefinition.tests-link-reading:
+  id: 5389ad1a-b145-4aca-b3de-c94c27304165
+  path: data-model.schemadefinition.tests-link-reading
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: TestsLinkReading
+  description: "What the code shows of a test case's link to what it tests: the case refers to it, a path of helpers or calls leads there, no path, or the way can't be followed."
+  attributes:
+    title: TestsLinkReading
+    type: string
+    enum:
+      - refers
+      - path
+      - no-path
+      - not-followed
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/tests-link-evidence.ts
+        symbol: TestsLinkReading
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.schemadefinition.tier0confidence:
   id: 88fd011b-086a-4cf4-ac9d-72d6142d93b5
@@ -1940,6 +2424,33 @@ data-model.schemadefinition.unresolved-side:
   metadata:
     created_at: 2026-11-20T15:07:42.636Z
     updated_at: 2026-11-20T15:07:42.636Z
+    version: 1
+data-model.schemadefinition.unseen-kind:
+  id: fda4396c-a85f-4a4a-8bb0-554f124206be
+  path: data-model.schemadefinition.unseen-kind
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: UnseenKind
+  description: "Why a planned element or link is unverifiable rather than missing: its card was rejected, it exists or existed unchanged, it names no source, or its language or files are not indexed."
+  attributes:
+    title: UnseenKind
+    type: string
+    enum:
+      - rejected-card
+      - exists-unchanged
+      - existed-before
+      - no-source-reference
+      - file-collection
+      - unindexed-language
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/unverifiable-classification.ts
+        symbol: UnseenKind
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.schemadefinition.unwired-mode:
   id: 42095d6e-f01b-4fb2-9d2e-b5a1b108531d

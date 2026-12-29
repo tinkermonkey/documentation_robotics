@@ -42,10 +42,15 @@ data-store.collection.changesets:
   layer_id: data-store
   name: Changesets
   description: "documentation-robotics/changesets/ in a checkout: travels with the branch, per checkout."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StagedChangesetStorage.getChangesetsDir
   metadata:
     created_at: 2026-11-21T17:14:10.902Z
-    updated_at: 2026-11-21T17:14:10.902Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.383Z
+    version: 2
 data-store.collection.farm-sync-state:
   id: c97f9e40-f7ed-4445-a782-42f605a6a7cd
   path: data-store.collection.farm-sync-state

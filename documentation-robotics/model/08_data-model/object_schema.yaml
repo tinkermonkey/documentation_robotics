@@ -1,3 +1,41 @@
+data-model.objectschema.accept-delete-item:
+  id: 8186526c-bcec-4601-b1ad-8ad59076b282
+  path: data-model.objectschema.accept-delete-item
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AcceptDeleteItem
+  description: "One item of codebase_extract's acceptDeletes: the suggested deletes to take, by evidence, files or element ids, or all of them."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: AcceptDeleteItem
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.accept-link-item:
+  id: 34ab2081-36b6-4614-8416-17ecddb831f5
+  path: data-model.objectschema.accept-link-item
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AcceptLinkItem
+  description: What the agent accepts, as the `acceptLinks` items say it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/suggestions.ts
+        symbol: AcceptLinkItem
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.accepted-gap:
   id: 6d1db109-4520-4f51-b788-2378e93a9be2
   path: data-model.objectschema.accepted-gap
@@ -369,6 +407,25 @@ data-model.objectschema.aievaluation-config:
   metadata:
     created_at: 2026-11-20T15:06:29.380Z
     updated_at: 2026-11-20T15:06:29.380Z
+    version: 1
+data-model.objectschema.already-landed:
+  id: b4d4142f-535a-4489-967f-7650fe8b43ad
+  path: data-model.objectschema.already-landed
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: AlreadyLanded
+  description: "The answer for a changeset that is already landed: its id and name, when it landed, and that nothing is left to do."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-landed.ts
+        symbol: AlreadyLanded
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.analyzer-backend:
   id: c90429a2-9861-4b6b-a69d-9ffcda721feb
@@ -1661,6 +1718,25 @@ data-model.objectschema.base-chat-client-chat-session:
   metadata:
     created_at: 2026-11-20T15:07:03.797Z
     updated_at: 2026-11-20T15:07:03.797Z
+    version: 1
+data-model.objectschema.base-conflicts:
+  id: 1d38a814-bf5f-4a27-8aba-a8c275fef4e7
+  path: data-model.objectschema.base-conflicts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: BaseConflicts
+  description: "What a plan and its base branch both changed: the base's name, each element or link with what happened to it, and whether git found no common commit to compare from."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/branch-model-changes.ts
+        symbol: BaseConflicts
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.base-index:
   id: e4ac89e0-262f-4c95-928c-5c6820ec3849
@@ -3000,6 +3076,25 @@ data-model.objectschema.carried-edits:
     created_at: 2026-12-28T23:24:49.657Z
     updated_at: 2026-12-28T23:24:49.657Z
     version: 1
+data-model.objectschema.carry-input:
+  id: 83e47fe8-e860-442a-974c-bbb41bc5b55a
+  path: data-model.objectschema.carry-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CarryInput
+  description: "What settling a run's earlier decisions reads: what is still staged and rejected, the model with the changeset's changes, the run's symbols, and what is known of each file."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: CarryInput
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.catalog-migration-result:
   id: 3057cb92-48a0-4f15-b0dd-485c2c1a79ee
   path: data-model.objectschema.catalog-migration-result
@@ -4126,6 +4221,25 @@ data-model.objectschema.changeset-show-view-args:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-03T19:20:54.682Z
     version: 1
+data-model.objectschema.changeset-status-entry:
+  id: 1006b0e1-4d12-4bff-8473-3a057ca4f256
+  path: data-model.objectschema.changeset-status-entry
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangesetStatusEntry
+  description: A changeset folder's id and the status its metadata.yaml gives (null when it can't be read).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: ChangesetStatusEntry
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.changeset-summary:
   id: 0f50803f-03cb-4104-9e49-43ff19b80858
   path: data-model.objectschema.changeset-summary
@@ -5242,6 +5356,44 @@ data-model.objectschema.code-changes-result:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.code-element-evidence:
+  id: 83a0e473-9fa4-474d-8c81-e6cf74ef4dc5
+  path: data-model.objectschema.code-element-evidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeElementEvidence
+  description: "What the code shows for one planned element: the location looked for, whether it was found there, elsewhere or not at all, and where."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeElementEvidence
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.code-evidence-code-site:
+  id: 2e7e0494-a756-4109-8407-cc7e818aadf5
+  path: data-model.objectschema.code-evidence-code-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: code-evidence CodeSite
+  description: "A code location a plan names: the file and the symbol in it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeSite
+  metadata:
+    created_at: 2026-12-29T11:28:05.666Z
+    updated_at: 2026-12-29T11:28:05.666Z
+    version: 1
 data-model.objectschema.code-evidence-interpret-input:
   id: b48fdfe1-5fc9-42ba-94f3-e06cd7534a8b
   path: data-model.objectschema.code-evidence-interpret-input
@@ -5436,6 +5588,25 @@ data-model.objectschema.code-probe:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-28T20:43:55.682Z
     version: 2
+data-model.objectschema.code-ref:
+  id: 189341ae-17f1-4632-b352-28c471fd720b
+  path: data-model.objectschema.code-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeRef
+  description: "A code location: the file, relative to the root, and the symbol in it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: CodeRef
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.code-site:
   id: 8b86509e-fb64-4138-8c01-aba8a79d2005
   path: data-model.objectschema.code-site
@@ -5454,6 +5625,44 @@ data-model.objectschema.code-site:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.code-symbol:
+  id: bf506bc5-edd3-41d4-b5a7-3db3d29dbf34
+  path: data-model.objectschema.code-symbol
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeSymbol
+  description: "A code location: the file and the symbol (the function, method or class name) in it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: CodeSymbol
+  metadata:
+    created_at: 2026-12-29T11:27:53.674Z
+    updated_at: 2026-12-29T11:27:53.674Z
+    version: 1
+data-model.objectschema.code-symbol-hit:
+  id: cce43aca-c668-4976-9735-a93239997b0c
+  path: data-model.objectschema.code-symbol-hit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: CodeSymbolHit
+  description: Where the code graph holds a symbol; the analyzer's answer, see SymbolHit.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/code-evidence.ts
+        symbol: CodeSymbolHit
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.codebase-extract-args:
   id: d6ebf990-090c-47c1-9174-5b6309e2c283
@@ -6137,6 +6346,25 @@ data-model.objectschema.compact-verify-report:
   metadata:
     created_at: 2026-11-20T15:08:11.171Z
     updated_at: 2026-11-20T15:08:11.171Z
+    version: 1
+data-model.objectschema.compared-with-base:
+  id: 421d57a7-ea33-4be3-9c35-4386b87ef62e
+  path: data-model.objectschema.compared-with-base
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ComparedWithBase
+  description: What `compareWithBase` checked, for the answer that says a landing is all in the base.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-landed.ts
+        symbol: ComparedWithBase
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.comparison-summary:
   id: 40136609-55aa-4045-a271-e621220fac38
@@ -7271,6 +7499,25 @@ data-model.objectschema.decide-item:
     created_at: 2026-11-20T16:56:25.767Z
     updated_at: 2026-12-29T03:25:01.533Z
     version: 3
+data-model.objectschema.decide-outcome:
+  id: 78f1bb11-88d3-46e9-a289-56d2e7128500
+  path: data-model.objectschema.decide-outcome
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DecideOutcome
+  description: "What decideResultsOf reads: the call's compiled items, the plan they made, and what the rules did in it."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: DecideOutcome
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.decide-result:
   id: 81189c38-8908-4ffd-98d1-781cc1331c78
   path: data-model.objectschema.decide-result
@@ -7326,6 +7573,25 @@ data-model.objectschema.decision-backend-ref:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+data-model.objectschema.decision-candidate:
+  id: f854377e-753b-458b-a1ef-3aa1dde45530
+  path: data-model.objectschema.decision-candidate
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DecisionCandidate
+  description: A markdown file that reads like a decision record but that CBM made no `ADR` node of.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/docs.ts
+        symbol: DecisionCandidate
+  metadata:
+    created_at: 2026-12-29T11:27:53.674Z
+    updated_at: 2026-12-29T11:27:53.674Z
     version: 1
 data-model.objectschema.decision-card:
   id: 06bf6332-6b90-4e0f-a4bf-17360aae30f6
@@ -7493,6 +7759,25 @@ data-model.objectschema.decisions-file:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.declaration-options:
+  id: 3cb3a2be-72cb-4296-b77e-4262fce93c67
+  path: data-model.objectschema.declaration-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DeclarationOptions
+  description: "Which extra forms count as a declaration of a name: assignments and members, and the C family's type-first forms."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/symbol-declaration.ts
+        symbol: DeclarationOptions
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.declared-now-input:
   id: 1224ebe1-5b0a-494a-97ed-9313f3e6b0a3
   path: data-model.objectschema.declared-now-input
@@ -7530,6 +7815,25 @@ data-model.objectschema.declared-spec-gap:
   metadata:
     created_at: 2026-11-25T16:42:35.476Z
     updated_at: 2026-11-25T16:42:35.476Z
+    version: 1
+data-model.objectschema.declared-symbol:
+  id: b9880e54-353e-4388-a0db-5d0936f939b6
+  path: data-model.objectschema.declared-symbol
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DeclaredSymbol
+  description: "A symbol as this module reads it: extraction's symbols have all of these."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: DeclaredSymbol
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.definition-issue:
   id: 85a3bd54-a114-41dc-a592-f590060c8917
@@ -7605,6 +7909,25 @@ data-model.objectschema.delete-pre-resolved:
   metadata:
     created_at: 2026-11-20T15:07:03.798Z
     updated_at: 2026-11-20T15:07:03.798Z
+    version: 1
+data-model.objectschema.deleted-mention:
+  id: bf198db2-899e-4847-9a76-1e2ae2d69f80
+  path: data-model.objectschema.deleted-mention
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DeletedMention
+  description: "A text a merge brought into the model that names an element a landed plan deleted: the element and field it is in, and the deleted element."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/branch-model-changes.ts
+        symbol: DeletedMention
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.deletion-not-done:
   id: a5c5c502-78c4-4085-9208-46eca4033514
@@ -7811,6 +8134,25 @@ data-model.objectschema.description-only-check:
   metadata:
     created_at: 2026-11-27T17:03:29.444Z
     updated_at: 2026-11-27T17:03:29.444Z
+    version: 1
+data-model.objectschema.description-only-element:
+  id: 05348956-bc9c-406d-aeb3-e579a3c37ace
+  path: data-model.objectschema.description-only-element
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DescriptionOnlyElement
+  description: Where an element's source reference stands for a plan that changes only descriptions.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: DescriptionOnlyElement
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.detect-changes-page:
   id: 6ead5aca-5927-4307-9ada-5cf850a75cab
@@ -10686,6 +11028,25 @@ data-model.objectschema.files-changed:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.files-ref:
+  id: 17c59557-c6e6-4f5d-99f6-37a2ab94541f
+  path: data-model.objectschema.files-ref
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FilesRef
+  description: "A `files` reject item: the pattern, and the cards it must leave out (`except`)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: FilesRef
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.filtering-rule:
   id: ad753bf8-46e3-4afc-a535-ff79306e559f
   path: data-model.objectschema.filtering-rule
@@ -10886,6 +11247,25 @@ data-model.objectschema.found:
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
+    version: 1
+data-model.objectschema.found-reject:
+  id: d786d301-33f2-493b-a3bc-237ea748b989
+  path: data-model.objectschema.found-reject
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FoundReject
+  description: One symbol a `reject` names.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: FoundReject
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.gap-accept-args:
   id: 779a9ee1-b2c6-46f5-9417-221e5e63f643
@@ -11599,6 +11979,25 @@ data-model.objectschema.id-collision:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.id-note-summary:
+  id: 6855c86e-a8a2-479d-99b5-7deeefda6cbb
+  path: data-model.objectschema.id-note-summary
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: IdNoteSummary
+  description: "The id notes of a batch, each rule once (#1302, #1415): how many elements it applied to, and a few of their ids."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-add.ts
+        symbol: IdNoteSummary
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.identity-rule:
   id: dfee909d-cadc-4545-b5d2-3ed306dc81f5
@@ -13094,6 +13493,25 @@ data-model.objectschema.landing-test-range:
     created_at: 2026-12-29T03:52:09.275Z
     updated_at: 2026-12-29T03:52:09.275Z
     version: 1
+data-model.objectschema.landing-tests-args:
+  id: fdfaeb7e-9ec9-43c0-802c-c9b7b59db8e6
+  path: data-model.objectschema.landing-tests-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandingTestsArgs
+  description: "What a landing's check for test cases without a sketch reads: the staging area, the model, the changeset and the plan it is a part of."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-tests-without-sketch.ts
+        symbol: LandingTestsArgs
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.large-file-hook:
   id: 0f8b7a18-049e-4415-8810-6d43bd66c05b
   path: data-model.objectschema.large-file-hook
@@ -13578,6 +13996,25 @@ data-model.objectschema.left-out-by-layers:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-01T21:03:01.111Z
     version: 1
+data-model.objectschema.left-out-of-range:
+  id: 548ae72b-a2f1-4917-be97-dda0f7ebad7c
+  path: data-model.objectschema.left-out-of-range
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LeftOutOfRange
+  description: The symbols a range changed that decisions recorded before this call left out of its cards (#2378).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: LeftOutOfRange
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.legacy-farm-entry:
   id: 2ceb9abe-43f1-4bbd-a6fd-9c15894bc3e9
   path: data-model.objectschema.legacy-farm-entry
@@ -13729,6 +14166,25 @@ data-model.objectschema.link-filter:
     created_at: 2026-12-23T02:24:06.401Z
     updated_at: 2026-12-23T02:24:06.401Z
     version: 1
+data-model.objectschema.link-name:
+  id: 743d758e-9867-40e0-8411-81060db27f4f
+  path: data-model.objectschema.link-name
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkName
+  description: "A staged link as `leaveStaged` names it: without `predicate` every one between the two ends, without `op` adds and removals both."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: LinkName
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.link-open-args:
   id: 1d8bf22d-b358-47e6-a5ab-31275236996b
   path: data-model.objectschema.link-open-args
@@ -13767,6 +14223,25 @@ data-model.objectschema.link-reader:
     created_at: 2026-12-28T21:20:39.467Z
     updated_at: 2026-12-29T02:16:45.880Z
     version: 2
+data-model.objectschema.link-site:
+  id: 37e5f92d-4c6d-4c3e-a98b-e2d39a81c50c
+  path: data-model.objectschema.link-site
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkSite
+  description: "One place a suggested link comes from: a CBM edge between two symbols."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: LinkSite
+  metadata:
+    created_at: 2026-12-29T11:27:53.674Z
+    updated_at: 2026-12-29T11:27:53.674Z
+    version: 1
 data-model.objectschema.link-without-call:
   id: afc9ee0b-02dc-424a-b6a4-2e1611ed3065
   path: data-model.objectschema.link-without-call
@@ -14949,6 +15424,25 @@ data-model.objectschema.merge-rule-result:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merged-after-landing:
+  id: df441e3e-768f-48ef-977e-58538932ea2f
+  path: data-model.objectschema.merged-after-landing
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergedAfterLanding
+  description: "What came into the model behind a landing: the plans and merges concerned, whether a merge is now the last model change, and the texts that name an element the plans deleted."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/branch-model-changes.ts
+        symbol: MergedAfterLanding
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.merged-fields:
   id: aa4ac19e-54b7-479a-90a0-cc864ea393e9
@@ -16378,6 +16872,63 @@ data-model.objectschema.not-relationship-decision:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.not-replaced:
+  id: 2fbcae25-4094-445f-9b85-acfd10263494
+  path: data-model.objectschema.not-replaced
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NotReplaced
+  description: A new decision on a check-again card that stages nothing, so the element it would replace stays.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-carry.ts
+        symbol: NotReplaced
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.objectschema.not-taken:
+  id: 9ba5ab6c-4b0d-45f7-924d-a5b8175a6df9
+  path: data-model.objectschema.not-taken
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NotTaken
+  description: Something of the as-built record changeset_adopt_unplanned did not take, why, and the calls that take it anyway.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/record-updates.ts
+        symbol: NotTaken
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.objectschema.observability-check:
+  id: 93eaf319-56aa-4f60-99c4-8a19e1ea6089
+  path: data-model.objectschema.observability-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ObservabilityCheck
+  description: What extraction can see; given when the built side came from extraction.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: ObservabilityCheck
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.observability-verdict:
   id: beaea83b-1b99-492e-b91d-73455663919b
   path: data-model.objectschema.observability-verdict
@@ -16753,6 +17304,25 @@ data-model.objectschema.overlap-kind:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.overlap-options:
+  id: bc5f65ca-e442-4eec-b70c-fb77138eeaa0
+  path: data-model.objectschema.overlap-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: OverlapOptions
+  description: "How changeset overlaps are read: the page of overlaps listed, the landing order to read them in, and what the base already holds."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-overlaps.ts
+        symbol: OverlapOptions
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.packed-artifact:
   id: cb02d83d-6521-4401-99a6-9b99b178ca88
   path: data-model.objectschema.packed-artifact
@@ -16994,6 +17564,82 @@ data-model.objectschema.parsed-reference-path:
   metadata:
     created_at: 2026-11-20T15:07:04.582Z
     updated_at: 2026-11-20T15:07:04.582Z
+    version: 1
+data-model.objectschema.part-args:
+  id: 4ff22c81-3a8b-4f35-aacc-30a00ae8c723
+  path: data-model.objectschema.part-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PartArgs
+  description: "The arguments that choose the part of a plan a landing takes: element ids, milestone or source reference, what to do with links that cross its boundary, and the links left staged."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-commit-part.ts
+        symbol: PartArgs
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.part-link:
+  id: c90abba5-80ee-48a3-bfa8-6c1e505e371a
+  path: data-model.objectschema.part-link
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PartLink
+  description: "A staged link, as the part reports it: the form `leaveStaged` takes back."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: PartLink
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.objectschema.part-plan:
+  id: 9fd9becd-fe06-4f03-bbf1-8fc7c3268293
+  path: data-model.objectschema.part-plan
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PartPlan
+  description: "The part of a plan a partial landing takes: its elements and links, what came along, what crosses the boundary, what stays staged, and the ids the plan has nothing for."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: PartPlan
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.objectschema.part-selection:
+  id: e6d6fe58-6724-436f-bfb2-47c737576ec9
+  path: data-model.objectschema.part-selection
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PartSelection
+  description: "Which part of a plan lands: by element ids, milestone or source reference, what to do with links that cross its boundary, and the staged links left in the plan."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: PartSelection
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.pending:
   id: 41f1133d-43bd-4193-8c7c-232a45338bb5
@@ -18801,6 +19447,25 @@ data-model.objectschema.ready-tier1:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.rebased-field:
+  id: 5856f9f1-1b52-4c03-b48e-8bb7f35e7bd9
+  path: data-model.objectschema.rebased-field
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RebasedField
+  description: "A field whose staged value now lands over the base's: sent again on a conflict, set back, or a list of gaps changed."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: RebasedField
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.rebaseline-result:
   id: d8f1b4ec-aeea-423d-88d3-1b8f8a65bb7f
   path: data-model.objectschema.rebaseline-result
@@ -18876,6 +19541,44 @@ data-model.objectschema.record-read:
   metadata:
     created_at: 2026-12-14T23:37:28.043Z
     updated_at: 2026-12-14T23:37:28.043Z
+    version: 1
+data-model.objectschema.record-update:
+  id: a08020d3-71ae-4c01-81a7-4506147ef22d
+  path: data-model.objectschema.record-update
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordUpdate
+  description: "One element's update to take: the model_update items that do it, in order."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/record-updates.ts
+        symbol: RecordUpdate
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
+data-model.objectschema.record-updates:
+  id: 8d0d3145-7aec-494d-bab0-953dfa75d675
+  path: data-model.objectschema.record-updates
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RecordUpdates
+  description: "What the as-built record's updates give the plan: the model_update items per element, and what is not taken with the calls that would."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/record-updates.ts
+        symbol: RecordUpdates
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.recorded-checkout:
   id: 7e08e2b6-55e4-4d75-9b5a-32e24f362130
@@ -19252,6 +19955,25 @@ data-model.objectschema.registry-manifest:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
     version: 1
+data-model.objectschema.reject-evidence:
+  id: b94d91ee-6ec4-4a34-9a44-5adda9f69969
+  path: data-model.objectschema.reject-evidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RejectEvidence
+  description: What tells whether code no run showed is there, and whose it is (#2378).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: RejectEvidence
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.reject-item:
   id: c526b525-90a3-48a5-a4a6-d4ff59325991
   path: data-model.objectschema.reject-item
@@ -19270,6 +19992,25 @@ data-model.objectschema.reject-item:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.reject-problem:
+  id: eddf02e2-4804-4b37-808e-46d28c3be5e1
+  path: data-model.objectschema.reject-problem
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RejectProblem
+  description: "A `reject` item that was not applied: it is malformed, or names nothing this extraction has. The other items of the call are still recorded (#1213)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-reject.ts
+        symbol: RejectProblem
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.rejectable:
   id: ab3b6edf-27f0-4844-8de8-82d1b04a4744
   path: data-model.objectschema.rejectable
@@ -19989,6 +20730,25 @@ data-model.objectschema.reliability-bin:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
     version: 1
+data-model.objectschema.remedy-call:
+  id: 4e558f08-3e83-4915-88ea-c9908d8bcf95
+  path: data-model.objectschema.remedy-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RemedyCall
+  description: A tool call that settles something the adoption did not take.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/record-updates.ts
+        symbol: RemedyCall
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.remove-server-record-options:
   id: 55ff228c-8548-4393-81b0-ae92d682026d
   path: data-model.objectschema.remove-server-record-options
@@ -20024,6 +20784,25 @@ data-model.objectschema.remove-viewer-record-options:
   metadata:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
+    version: 1
+data-model.objectschema.removed-links-input:
+  id: b0e30886-ba73-456e-be20-63f6c250ff16
+  path: data-model.objectschema.removed-links-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RemovedLinksInput
+  description: "What checking a plan's link deletes reads: the verify report, the plan and the build, the range's changes, and the code graph's answers when there is one."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/removed-links.ts
+        symbol: RemovedLinksInput
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.rename-map:
   id: 1579d4d2-51d9-4ace-aa25-cfd5b66d359a
@@ -20283,6 +21062,25 @@ data-model.objectschema.repository-context:
   metadata:
     created_at: 2026-11-20T15:06:23.133Z
     updated_at: 2026-11-20T15:06:23.133Z
+    version: 1
+data-model.objectschema.resolve-context:
+  id: cd8a69c1-32c3-4346-9f72-21e1d61cc3c5
+  path: data-model.objectschema.resolve-context
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ResolveContext
+  description: "What decision rules are resolved with: which rules are the call's own, and which are held for confirm."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/decision-rules.ts
+        symbol: ResolveContext
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.resolve-farm-options:
   id: 32ca06c6-3d24-4da5-954d-7b8ed08843b7
@@ -20945,6 +21743,63 @@ data-model.objectschema.running-central-viewer:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.running-code-installed-cli:
+  id: 1a577a53-cf14-4ac6-995c-e2f5d3de14b2
+  path: data-model.objectschema.running-code-installed-cli
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: running-code InstalledCli
+  description: The CLI found on disk where this process was loaded from.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: InstalledCli
+  metadata:
+    created_at: 2026-12-29T11:28:05.667Z
+    updated_at: 2026-12-29T11:28:05.667Z
+    version: 1
+data-model.objectschema.running-code-options:
+  id: 17abfcad-947d-4d3e-9b33-e1945e3efd86
+  path: data-model.objectschema.running-code-options
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RunningCodeOptions
+  description: "What the running-code check compares: the installed CLI, the version this process runs and when the process started."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: RunningCodeOptions
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.running-code-watch:
+  id: 1fdf2895-6faa-4450-ae86-9acd68a19a3b
+  path: data-model.objectschema.running-code-watch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RunningCodeWatch
+  description: What a long-lived process records about its code when it starts (`watchRunningCode`).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/running-code.ts
+        symbol: RunningCodeWatch
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.running-server:
   id: f7e4413d-cc2a-4705-8dea-92ae0f6c1f87
@@ -21674,6 +22529,25 @@ data-model.objectschema.set-up-options:
     created_at: 2026-12-13T14:02:34.389Z
     updated_at: 2026-12-13T14:02:34.389Z
     version: 1
+data-model.objectschema.settled-location-change:
+  id: b05ba6fa-d349-4b49-aa18-93c800492e12
+  path: data-model.objectschema.settled-location-change
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SettledLocationChange
+  description: "What settleSourceLocationChange settles: the new reference, or undefined when none is left."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: SettledLocationChange
+  metadata:
+    created_at: 2026-12-29T11:27:53.676Z
+    updated_at: 2026-12-29T11:27:53.676Z
+    version: 1
 data-model.objectschema.shared-card-fields:
   id: e8136b2c-aeb1-4748-8e16-cc301878a6ea
   path: data-model.objectschema.shared-card-fields
@@ -21975,6 +22849,25 @@ data-model.objectschema.simple-wsmessage:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
     version: 1
+data-model.objectschema.single-add-outcome:
+  id: cb3b2e38-4cc7-4f9b-b8ef-1a9c3095b268
+  path: data-model.objectschema.single-add-outcome
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SingleAddOutcome
+  description: What the single form of model_add did.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-add.ts
+        symbol: SingleAddOutcome
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.sketch-ref:
   id: 43cc8270-62a3-4126-a446-76ca37437309
   path: data-model.objectschema.sketch-ref
@@ -22084,6 +22977,25 @@ data-model.objectschema.skipped-cards:
   metadata:
     created_at: 2026-12-28T14:52:58.077Z
     updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
+data-model.objectschema.skipped-hand-off:
+  id: 1eb15387-3ec2-43e5-8470-44730ee5d3a7
+  path: data-model.objectschema.skipped-hand-off
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SkippedHandOff
+  description: A hand-off the placement would add, left out because a neighbour's accepted gap says it has none.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/workflow-step-insert.ts
+        symbol: SkippedHandOff
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.skipped-layer:
   id: dc493faa-e153-4de7-b7a5-2bbe633c187a
@@ -22289,6 +23201,25 @@ data-model.objectschema.source-location:
   metadata:
     created_at: 2026-11-20T15:06:23.133Z
     updated_at: 2026-11-20T15:06:23.133Z
+    version: 1
+data-model.objectschema.source-location-spec:
+  id: e3123a53-a133-4dae-8705-6b5435cea6de
+  path: data-model.objectschema.source-location-spec
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SourceLocationSpec
+  description: One source location, as model_update's addSourceLocation and removeSourceLocation name it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: SourceLocationSpec
+  metadata:
+    created_at: 2026-12-29T11:27:53.676Z
+    updated_at: 2026-12-29T11:27:53.676Z
     version: 1
 data-model.objectschema.source-reference:
   id: b9897882-f89b-40da-96f4-573cb25d7c0b
@@ -23370,6 +24301,25 @@ data-model.objectschema.status-context:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
     version: 1
+data-model.objectschema.status-counts:
+  id: ce9dfc7e-73e2-4623-89b3-bdbd729031dc
+  path: data-model.objectschema.status-counts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: StatusCounts
+  description: Counts of status lookups answered from the cache and of metadata.yaml files read, for one caller's scan (#1436).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: StatusCounts
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.status-list-page:
   id: 10e051d3-21db-446b-a094-61ddf00dbdc4
   path: data-model.objectschema.status-list-page
@@ -23706,6 +24656,25 @@ data-model.objectschema.subject-ref:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.subset-scope:
+  id: 227c47c2-425d-49ad-8a2b-78347b326bc4
+  path: data-model.objectschema.subset-scope
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SubsetScope
+  description: What a narrowed report covers.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: SubsetScope
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.suggest-options:
   id: c3fe7399-3774-490f-bc5d-d3d9004125a9
   path: data-model.objectschema.suggest-options
@@ -24000,6 +24969,25 @@ data-model.objectschema.symbol-card:
   metadata:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
+    version: 1
+data-model.objectschema.symbol-hit:
+  id: beaad8b6-1e37-4124-a63d-7d23b3ae9aab
+  path: data-model.objectschema.symbol-hit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SymbolHit
+  description: Where the code graph holds a symbol (#1465).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/call-path.ts
+        symbol: SymbolHit
+  metadata:
+    created_at: 2026-12-29T11:27:53.674Z
+    updated_at: 2026-12-29T11:27:53.674Z
     version: 1
 data-model.objectschema.symbol-lines:
   id: c03a805d-8fc5-4a16-9ed8-b547f9843139
@@ -24446,6 +25434,25 @@ data-model.objectschema.test-suggestions:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.tests-link:
+  id: ad6b4110-049d-4d11-9e41-a164bf7e617e
+  path: data-model.objectschema.tests-link
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsLink
+  description: "A tests link to look for evidence of: the test case's code, the target's code and the target's id."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/tests-link-evidence.ts
+        symbol: TestsLink
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.tests-link-evidence:
   id: 919a7ea0-bce6-4277-817f-17c5c670dba3
   path: data-model.objectschema.tests-link-evidence
@@ -24521,6 +25528,25 @@ data-model.objectschema.tests-without-sketch-header:
   metadata:
     created_at: 2026-12-29T03:52:09.275Z
     updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+data-model.objectschema.tests-without-sketch-input:
+  id: f2443458-14aa-4b2c-aa26-6c6767bb4f79
+  path: data-model.objectschema.tests-without-sketch-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsWithoutSketchInput
+  description: "What finding test cases without a sketch reads: the range's changes, the sketches the model, plan and record hold, and the kept rule that leaves a file's tests out."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/tests-without-sketch.ts
+        symbol: TestsWithoutSketchInput
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.threshold-defaults:
   id: fd74af52-e9b9-45ad-aa48-16e436fc0bb6
@@ -25906,6 +26932,44 @@ data-model.objectschema.unstaged-change:
     created_at: 2026-11-20T15:04:08.350Z
     updated_at: 2026-11-20T15:04:08.350Z
     version: 1
+data-model.objectschema.unstaged-report:
+  id: d1a5a3ef-9de0-4900-910d-3ee757d76baa
+  path: data-model.objectschema.unstaged-report
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnstagedReport
+  description: "What an unstage removed: the changes, how many, and how many of each operation."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/unstage-report.ts
+        symbol: UnstagedReport
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.untracked-changesets:
+  id: 5192ae48-fce6-4ca9-8a54-04289986ebf1
+  path: data-model.objectschema.untracked-changesets
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UntrackedChangesets
+  description: "What landings wrote that git would leave out of the commit (#1367, #2324)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/project-status-collectors.ts
+        symbol: UntrackedChangesets
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.unverifiable-element:
   id: 1985393e-8d75-46e0-8f50-b67af4e5487c
   path: data-model.objectschema.unverifiable-element
@@ -25962,6 +27026,25 @@ data-model.objectschema.unwired-by-type:
   metadata:
     created_at: 2026-11-20T16:47:09.780Z
     updated_at: 2026-11-20T16:47:09.780Z
+    version: 1
+data-model.objectschema.unwired-counts:
+  id: 4c891a2d-fbdd-4e3d-a296-cd9086511b5e
+  path: data-model.objectschema.unwired-counts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: UnwiredCounts
+  description: Unwired connections of added and updated elements. `total` and `byLayer` count the expected links (required or rule-backed) of elements the change touches; `optional` counts the other catalog triples, never listed by default; `preexisting` counts the expected links of updated elements whose type and relationships the change leaves alone, which are not part of `total`.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-brief-compact.ts
+        symbol: UnwiredCounts
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
     version: 1
 data-model.objectschema.unwired-entry:
   id: e6e53472-2bf4-46ac-a6c8-660fea2f2831
@@ -26352,6 +27435,25 @@ data-model.objectschema.verified-adoption-report:
     created_at: 2026-11-20T15:04:41.103Z
     updated_at: 2026-12-28T17:15:35.276Z
     version: 3
+data-model.objectschema.verified-against:
+  id: 7468d801-0b15-4ff6-963e-64415355774b
+  path: data-model.objectschema.verified-against
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifiedAgainst
+  description: "What a plan was verified against: an as-built changeset, the code or the base, and whether the record was limited to some of its range's files."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: VerifiedAgainst
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
+    version: 1
 data-model.objectschema.verify-buckets:
   id: 98d1bd2b-cb9b-4da6-8d1f-79470f4c6377
   path: data-model.objectschema.verify-buckets
@@ -26388,6 +27490,44 @@ data-model.objectschema.verify-comparison-args:
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
     updated_at: 2026-11-20T15:05:14.135Z
+    version: 1
+data-model.objectschema.verify-confidence:
+  id: bfb7c721-e020-4d0f-95aa-e37ace6c72ca
+  path: data-model.objectschema.verify-confidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyConfidence
+  description: "How much weight the evidence in a verify report can bear, and why (the founding rule: the agent judges, the report gives it evidence and says how far the evidence goes). Never a pass or a fail: `high` means nothing in the report limits what it shows, not that the build is right."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: VerifyConfidence
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
+data-model.objectschema.verify-counts:
+  id: 5a20d051-c928-4505-96b5-60f9c7c83c28
+  path: data-model.objectschema.verify-counts
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyCounts
+  description: How much of what a plan stages (elements and links) a verify found in the build.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/verify-note.ts
+        symbol: VerifyCounts
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.verify-element:
   id: bf497b84-1d06-47e9-a951-57904dddea7d
@@ -26556,6 +27696,25 @@ data-model.objectschema.verify-relationship:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.verify-rules:
+  id: fd02b95d-7c11-4f38-8a22-b778ef52106d
+  path: data-model.objectschema.verify-rules
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: VerifyRules
+  description: "The project's kept extraction rules, as a verification applied them (#1414): committed with the model, so every checkout applies the same ones, as codebase_extract does."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/types.ts
+        symbol: VerifyRules
+  metadata:
+    created_at: 2026-12-29T11:27:53.675Z
+    updated_at: 2026-12-29T11:27:53.675Z
+    version: 1
 data-model.objectschema.verify-scope:
   id: 8e0149b2-d87f-4be8-9bdc-4fc7bec91df1
   path: data-model.objectschema.verify-scope
@@ -26563,7 +27722,7 @@ data-model.objectschema.verify-scope:
   type: objectschema
   layer_id: data-model
   name: VerifyScope
-  description: "What codebase_verify's `since`, `files` and `detail` ask: the changed and deleted files of the range, the file matchers, whether compact, and the element-id to file map links and not-checked ids are read through."
+  description: "What codebase_verify's `since`, `files` and `detail` ask: the changed and deleted files of the range, the file matchers, whether compact, the element-id to file map links and not-checked ids are read through, and what says whether a difference was already there at the base. It orders each list by that: the branch's own differences first."
   attributes:
     type: object
   source_reference:
@@ -26573,8 +27732,8 @@ data-model.objectschema.verify-scope:
         symbol: VerifyScope
   metadata:
     created_at: 2026-12-23T16:59:07.716Z
-    updated_at: 2026-12-23T16:59:07.716Z
-    version: 1
+    updated_at: 2026-12-29T11:46:54.391Z
+    version: 2
 data-model.objectschema.verify-scope-options:
   id: 94ded276-c117-4eba-82b9-ea1c0fb94ca9
   path: data-model.objectschema.verify-scope-options
@@ -27133,6 +28292,25 @@ data-model.objectschema.workers-ai-response:
   metadata:
     created_at: 2026-11-20T15:04:42.137Z
     updated_at: 2026-11-20T15:04:42.137Z
+    version: 1
+data-model.objectschema.workflow-step-insert-outcome:
+  id: 399f99ef-2d26-4090-b92e-f3c911d94545
+  path: data-model.objectschema.workflow-step-insert-outcome
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WorkflowStepInsertOutcome
+  description: "What placing a workflow step did: the step, the later steps renumbered, the hand-offs removed, added or skipped, and any conflicts with the base it settled."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/workflow-step-insert.ts
+        symbol: WorkflowStepInsertOutcome
+  metadata:
+    created_at: 2026-12-29T10:38:56.543Z
+    updated_at: 2026-12-29T10:38:56.543Z
     version: 1
 data-model.objectschema.working-change:
   id: 542ca955-1fd3-48a3-941f-c4bf9766f165

@@ -1,0 +1,10 @@
+id: changeset-1798540336263-o495wa0y4
+name: extract-3fe0850..026f04b
+description: Reconcile the model of Documentation Robotics with the code on main since the last reconcile, so it describes what CLI 0.25.0 ships (#2643).
+created: 2026-12-29T10:32:16.330Z
+modified: 2026-12-29T11:47:02.982Z
+status: committed
+baseSnapshot: v2:sha256:762cc5ea1a002390d7c1892e0fbca988397e70afba110459f7489ad26ff52cc7
+origin:
+  kind: extract
+purpose: reconcile
