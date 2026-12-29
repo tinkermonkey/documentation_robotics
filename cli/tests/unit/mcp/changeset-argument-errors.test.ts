@@ -16,6 +16,7 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { changesetCreateHandler, changesetCreateTool, changesetActivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler, changesetVerifyTool } from "../../../src/mcp/tools/changeset-verify.js";
 import { changesetAdoptSourceReferencesHandler, changesetAdoptSourceReferencesTool } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
+import { changesetAdoptUnplannedHandler } from "../../../src/mcp/tools/changeset-adopt-unplanned.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { changesetShowHandler } from "../../../src/mcp/tools/changeset-show.js";
 import { changesetUpdateHandler } from "../../../src/mcp/tools/changeset-editing.js";
@@ -206,5 +207,53 @@ describe("a form of against sent at the top level names against (#1965)", () => 
   it("changeset_adopt_source_references says it for base, and takes no code form", () => {
     expect(refusal(changesetAdoptSourceReferencesTool, { base: true })).toContain('against: {"base": true}');
     expect(refusal(changesetAdoptSourceReferencesTool, { code: true })).not.toContain('{"code": true}');
+  });
+});
+
+describe("a form of against sent as its string (#2474)", () => {
+  let rootPath: string;
+
+  beforeEach(async () => {
+    rootPath = join(tmpdir(), `dr-mcp-against-form-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+    await mkdir(rootPath, { recursive: true });
+    await Model.init(rootPath, { name: "Against Forms", version: "0.1.0" });
+    await changesetCreateHandler({ name: "plan", rootPath });
+  });
+
+  afterEach(async () => {
+    clearModelCache();
+    await rm(rootPath, { recursive: true, force: true });
+  });
+
+  const error = (result: any): string => {
+    expect(result.isError).toBe(true);
+    return JSON.parse(result.content[0].text).error;
+  };
+
+  it("code and base name the object form, in any case of letters", async () => {
+    for (const [against, form] of [["code", '{"code": true}'], ["Base", '{"base": true}']]) {
+      const message = error(await changesetVerifyHandler({ against, rootPath }));
+      expect(message).toContain(`No changeset is named '${against}'`);
+      expect(message).toContain(`pass "against": ${form}`);
+    }
+  });
+
+  it("the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks", async () => {
+    for (const adopt of [changesetAdoptSourceReferencesHandler, changesetAdoptUnplannedHandler]) {
+      const message = error(await adopt({ against: "code", rootPath }));
+      expect(message).toContain("is for changeset_verify only");
+      expect(message).not.toContain("references");
+    }
+    expect(error(await changesetAdoptSourceReferencesHandler({ against: "base", rootPath }))).toContain('pass "against": {"base": true}');
+  });
+
+  it("a changeset of that name is compared with, as any other", async () => {
+    await changesetCreateHandler({ name: "code", activate: false, rootPath });
+    const result = await changesetVerifyHandler({ against: "code", rootPath });
+    expect(result.isError).toBeFalsy();
+  });
+
+  it("another name that matches no changeset is still just not found", async () => {
+    expect(error(await changesetVerifyHandler({ against: "built", rootPath }))).toBe("Changeset built not found");
   });
 });

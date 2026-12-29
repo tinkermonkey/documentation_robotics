@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
+
 ### Fixed
 
 - **A `codebase_extract` answer names the call that reads what it only counted.** A run whose cards are more than a page puts the `view` call first in `next`, with the run's changeset and `since` (#2757). A preview that would leave cards names the preview read before the real run (#2833). A `page` hint keeps the `pageSize` the call named, so following it skips no cards.
@@ -14,6 +18,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`detail: "full"` no longer empties its lists and cuts to one card because a range has many files.** The lists of files read and not read are shortened last, with the `list` call for the rest. A page that still doesn't fit is cut and names the offset for the rest (#2809).
 - **`list: "suggestedLinks"` holds more links a page.** Call sites name their symbols without the code graph's project prefix. After a `decide` the list takes what the run's answer leaves of the budget, at least half of it, and keeps the `limit` asked for on its next page (#2677).
 - **`list: "notElements"` takes `files`**: a file, folder, glob or `file#symbol`, with how many decisions are recorded in all (#2473).
+
+- **`changeset_verify`: a shared file alone no longer pairs two elements that name different symbols in it.** `Order.cancel` and `Invoice.cancel` are different symbols, and so are two paths that only end alike. Such a pair is made only when the descriptions and names also read alike and the planned element's own symbol isn't found declared, so a rename within a file still pairs. Otherwise the planned element is unverifiable, with the declaration found or the built elements in the file as candidates. `codebase_extract`'s plan coverage follows the same rule (#2693).
+- **`changeset_adopt_unplanned` doesn't take a built element that may be a planned one under another name.** It is listed in `notTaken` with the planned element it may be and the call that takes it by id, so a bulk call doesn't land both (#2693).
+- **`changeset_verify`: one planned link already in the base is no longer reported as the plan having been applied before it was built.** `confidence` and the reasons say what the base already holds; only a committed plan's matches are called possibly the plan matching itself (#2693).
+- **`changeset_verify` no longer says to extract again for a hand-added element of a type extraction can't produce.** The note on as-built elements that share an id with the plan's adds says to confirm those in the code, as it does for one whose files extraction makes no cards from (#2727).
+
+- **Your git display settings no longer change what `dr` reads (#2777):** with `log.showSignature` on and signed commits, `project_status` reported the code drift as `unknown`, and settings such as `diff.noprefix`, `diff.renames`, `log.follow`, `log.showRoot`, `status.showUntrackedFiles` and a textconv driver changed what extraction, the drift count and stale changesets read. Every git call that reads now sets them for that call, the CI model check's included. Your git config is not changed, and settings that say what a repository holds (`core.excludesFile`, `core.autocrlf`) still apply.
+
+- **The test suite leaves your machine as it found it (#2778, #2513), for contributors:** tests now run git without your global and system config, under `npm test` and a bare `bun test` from `cli/`, and a temporary project's code index is deleted with the project. Indexes left by earlier runs are not removed.
+
+- **A refused write says which shapes it accepts (#2474).** The tools that take one thing or a list (`model_add`, `model_update`, `model_delete`, `relationship_add`, `relationship_delete`, `changeset_unstage`) name both forms when a call sends a list under a name the tool doesn't take (`changes` was answered "did you mean `changeset`"), or sends the list argument as something else. `model_update` reads `changes` as `updates` when it is a list of updates, or one update with its `id`, and the call has no `id` of its own; a description string or a single update's fields wrapped in `changes` is refused with both forms, not under the name `updates`.
+- **`changeset_verify` with `against: "code"` or `"base"` names the object form (#2474)**, when no changeset has that name. The adoption tools do the same.
+- **`model_list`, `model_info`, `dr list` and `dr info --layer` answer a layer with no elements as empty (#2728)**, not as "Layer not found". Inside a changeset they also refuse a name that is no layer, which they answered as empty.
 
 ## [0.25.0] - 2026-12-29
 

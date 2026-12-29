@@ -174,6 +174,7 @@ import { PLANNED_DELETES_NOTE, linksStep, linksToCheck, linksToCheckNote, markPl
 import type { ElementRebase } from "../../core/staged-changeset-storage.js";
 import { builtFromGraph, fileHoldsSymbol, planFromModel, type BuiltElement, type Plan } from "../../core/changeset-verify.js";
 import { matchPlannedElements } from "../../core/changeset-matching.js";
+import { declaredSymbol, readBuildFiles } from "../../core/build-evidence.js";
 import { tryReadBaseIndex } from "../../core/changeset-base-index.js";
 import { TraceDirection } from "../../core/dependency-tracker.js";
 import { elementIdentifiers } from "../../core/relationships.js";
@@ -388,6 +389,7 @@ import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttentio
 export { besideWarning } from "./codebase-extract-decide-results.js";
 import { decisionTarget, separateTests } from "./codebase-extract-target.js";
 import { applyDecisions, type AppliedDecisions } from "./codebase-extract-apply.js";
+import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
 export { relationshipRefOf } from "./codebase-extract-reject.js";
 
 const DEFAULT_PAGE_SIZE = 25;
@@ -2617,7 +2619,7 @@ function helpersStep(h: SharedHelpers): string {
 /** The files that differ between two commits of `dir`, as paths from `dir` (it may be a folder of the repository), or undefined when git can't say. */
 export function filesChangedBetween(dir: string, from: string, to: string): string[] | undefined {
   try {
-    const r = spawnSync("git", ["-c", "core.quotepath=false", "diff", "--name-only", "-z", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+    const r = spawnSync("git", [...GIT_READ_CONFIG, "diff", "--name-only", "-z", "--relative", "--no-renames", from, to], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
     return r.status === 0 ? r.stdout.split("\0").filter(Boolean) : undefined;
   } catch {
     return undefined;
@@ -2645,7 +2647,7 @@ function extendedAnswer(extension: { since: string; from: string; to: string }):
  */
 export function extendsReconcileRun(dir: string, run: { purpose?: string; base?: string; gitHead: string }, since: string): string | undefined {
   if (run.purpose !== "reconcile" || !run.base) return undefined;
-  const git = (args: string[]) => spawnSync("git", args, { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
+  const git = (args: string[]) => spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: dir, stdio: "pipe", encoding: "utf-8", timeout: 10_000 });
   const resolved = git(["rev-parse", "--verify", "--quiet", "--end-of-options", `${since}^{commit}`]);
   const commit = resolved.status === 0 ? resolved.stdout.trim() : "";
   if (!commit) return undefined;
@@ -7190,7 +7192,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const matchPlan: Plan = { label: recordedPrevious.name, elements: plannedAdds, relationships: fullPlan?.relationships ?? [], notes: [] };
           const baseIndex = planChangeset ? await tryReadBaseIndex(model.rootPath, planChangeset.id) : undefined;
           if (baseIndex?.index) matchPlan.baseElementIds = Object.keys(baseIndex.index.elements);
-          const matching = matchPlannedElements(matchPlan, built);
+          // As changeset_verify asks it: a symbol still declared was not renamed, so another one is not its build (#2693).
+          const { files: planFiles } = await readBuildFiles(model.codebaseRoot, undefined, plannedRefs.flatMap((p) => p.locations.map((l) => l.file)));
+          const matching = matchPlannedElements(matchPlan, built, { stillDeclared: (p) => !!declaredSymbol(p, planFiles) });
           const rank = { candidates: 0, none: 1, staged: 2 } as const;
           // A planned symbol with no card may be one a recorded rejection stopped, which the answer says (#2684).
           const { rejectionOf, errors } = await recordedRejections(projectRoot, await manager.listMetadata(), decisions.notElements);

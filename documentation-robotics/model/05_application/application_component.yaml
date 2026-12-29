@@ -1131,6 +1131,25 @@ application.applicationcomponent.gap-analyzer:
     created_at: 2026-11-20T15:04:11.737Z
     updated_at: 2026-11-20T15:04:11.737Z
     version: 1
+application.applicationcomponent.git-read-settings:
+  id: 71c8ad58-9622-41a8-baa8-01eac19e77cf
+  path: application.applicationcomponent.git-read-settings
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Git read settings
+  description: The git settings pinned with -c on every call whose output DR parses (core/git-read-config.ts). It imports nothing, so the CI model check loads it as it is, beside the drift rule, whose readers pass it.
+  attributes:
+    type: internal
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/git-read-config.ts
+        symbol: GIT_READ_CONFIG
+  metadata:
+    created_at: 2026-12-29T21:02:37.249Z
+    updated_at: 2026-12-29T21:02:37.249Z
+    version: 1
 application.applicationcomponent.golden-copy-cache-manager:
   id: 662ba3ed-9af1-46de-b48b-fffabc4a4692
   path: application.applicationcomponent.golden-copy-cache-manager

@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798579794353-8ecz665fl",
+  "changesetName": "as-built-refused-calls-2847",
+  "gitHead": "52f3b028919dff937983611bb2a3465bd4f8e50c",
+  "since": "origin/main",
+  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "layers": null,
+  "writtenAt": "2026-12-29T21:56:35.126Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.forms-hint",
+      "file": "cli/src/mcp/strict-schema.ts",
+      "symbol": "formsHint",
+      "name": "formsHint",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.assert-not-a-form-name",
+      "file": "cli/src/mcp/tools/changeset-verify.ts",
+      "symbol": "assertNotAFormName",
+      "name": "assertNotAFormName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.layer-elements",
+      "file": "cli/src/mcp/tools/shared.ts",
+      "symbol": "layerElements",
+      "name": "layerElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other",
+      "name": "a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent as its string (#2474) > another name that matches no changeset is still just not found",
+      "name": "a form of against sent as its string (#2474) > another name that matches no changeset is still just not found",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent as its string (#2474) > code and base name the object form, in any case of letters",
+      "name": "a form of against sent as its string (#2474) > code and base name the object form, in any case of letters",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one",
+      "name": "MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty",
+      "file": "cli/tests/unit/mcp/model-tools.test.ts",
+      "symbol": "MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty",
+      "name": "MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-layer-name",
+      "file": "cli/src/core/layers.ts",
+      "symbol": "isLayerName",
+      "name": "isLayerName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.layer-suggestions",
+      "file": "cli/src/core/layers.ts",
+      "symbol": "layerSuggestions",
+      "name": "layerSuggestions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty",
+      "file": "cli/tests/integration/empty-layer-cli.test.ts",
+      "symbol": "dr list and dr info on a layer with no elements (#2728) > lists it as empty",
+      "name": "dr list and dr info on a layer with no elements (#2728) > lists it as empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer",
+      "file": "cli/tests/integration/empty-layer-cli.test.ts",
+      "symbol": "dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer",
+      "name": "dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)",
+      "name": "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe",
+      "file": "cli/tests/unit/mcp/argument-synonyms.test.ts",
+      "symbol": "normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)",
+      "name": "normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96",
+      "file": "cli/tests/unit/mcp/changeset-argument-errors.test.ts",
+      "symbol": "a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks",
+      "name": "a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54",
+      "file": "cli/tests/unit/mcp/input-refusal.test.ts",
+      "symbol": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema",
+      "name": "a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tool-does-not-offer-the-code-graph-which-it-3eb096ea",
+    "testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-a-list-of-updates-a-string-fields-without-an-1be19747",
+    "testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-each-form-c7d0549b"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.get-active-span::realizes::application.applicationservice.info-command",
+    "application.applicationfunction.get-active-span::realizes::application.applicationservice.list-command"
+  ],
+  "suggestedDeletes": []
+}

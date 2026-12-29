@@ -8,6 +8,11 @@ import path from "node:path";
 import { CONFIG, FIX, runCheck, measureDrift, notInModelText, planCoveredFiles, recordedChanges, recordedExtract, stampCommit } from "./dr-model-check.mjs";
 import { versionOnlyChange } from "../cli/src/core/drift-rule.ts";
 
+// The repositories these tests make are read without the developer's git config (#2778). Children get what is set here.
+process.env.GIT_CONFIG_GLOBAL ||= "/dev/null";
+process.env.GIT_CONFIG_NOSYSTEM ||= "1";
+process.env.XDG_CONFIG_HOME = "/dev/null"; // ~/.config/git/ignore and attributes apply otherwise
+
 const gitIn = (cwd) => async (args) => {
   const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
   return r.status === 0 ? r.stdout : undefined;

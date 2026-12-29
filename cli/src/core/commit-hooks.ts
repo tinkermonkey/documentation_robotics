@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import yaml from "yaml";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /** How many over-limit files the note names by default; `overLimit` holds them all */
 const OVER_LIMIT_NAMED = 3;
@@ -104,7 +105,7 @@ function limitFrom(args: unknown): number {
  */
 async function fileSizes(root: string, folder: string): Promise<Array<{ path: string; bytes: number }>> {
   let files: string[];
-  const listed = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", folder], {
+  const listed = spawnSync("git", [...GIT_READ_CONFIG, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", folder], {
     cwd: root,
     encoding: "utf-8",
     timeout: 10_000,

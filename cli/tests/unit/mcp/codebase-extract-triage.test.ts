@@ -845,6 +845,20 @@ describe("codebase_extract intent and plan coverage", () => {
     expect(staged.planCoverage).toMatchObject({ total: 3, staged: 1, candidates: 2, none: 0 });
   }, SLOW);
 
+  it("plan coverage does not take another function of the file for a symbol still declared (#2693)", async () => {
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };
+    ok(await changesetCreateHandler({ name: "plan-the-planner", description: "Add the planner.", rootPath }));
+    ok(await modelAddHandler({ elements: [{ layer: "application", type: "applicationfunction", name: "buildPlan", sourceFile: "src/app/plan.ts", sourceSymbol: "buildPlan", sourceProvenance: "extracted" }], rootPath }));
+    clearModelCache();
+    const handler = createCodebaseExtractHandler(h.deps);
+    // Only applyPlan is staged: buildPlan is still declared beside it, so applyPlan is not its build.
+    await mkdir(join(rootPath, "src", "app"), { recursive: true });
+    await writeFile(join(rootPath, "src", "app", "plan.ts"), "export function buildPlan() {}\nexport function applyPlan() {}\n");
+    const run = ok(await handler({ since: "main", changeset: "plan-the-planner-as-built", confirm: true, decide: [{ card: "applyPlan", as: "application.applicationfunction", reason: "a step" }], rootPath }));
+    expect(run.planCoverage).toMatchObject({ total: 1, staged: 0, candidates: 1 });
+  }, SLOW);
+
   it("plan: compares with the named plan and leaves the active changeset alone (#1352)", async () => {
     const h = harness();
     h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };

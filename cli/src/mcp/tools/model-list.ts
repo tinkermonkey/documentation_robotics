@@ -18,9 +18,8 @@ import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Element } from "../../core/element.js";
 import { CANONICAL_LAYER_NAMES } from "../../core/layers.js";
-import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { baseArgument } from "../argument-vocabulary.js";
-import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { detailField, jsonResult, layerElements, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { baseRead, modelView, orphanIds } from "./model-view.js";
 import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageHint, pageOf, pageWithinBytes, pagingFields } from "../../core/paging.js";
 
@@ -174,14 +173,12 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
       elements.filter((e) => (!args.type || e.type === args.type) && (!orphaned || orphaned.has(e.path || e.id)));
 
     const groups: Array<{ layer: string; elements: Element[] }> = [];
+    // Said instead of how to read the listing when the layer named has no element at all (#2728).
+    let emptyLayer: string | undefined;
     if (args.layer) {
-      const layer = await model.getLayer(args.layer);
-      if (!layer) {
-        throw new CLIError(`Layer ${args.layer} not found`, ErrorCategory.NOT_FOUND, [
-          'Use "model_info" to see all available layers',
-        ]);
-      }
-      groups.push({ layer: args.layer, elements: matching(layer.listElements()) });
+      const elements = await layerElements(model, args.layer);
+      if (elements.length === 0) emptyLayer = `The model has no elements in the ${args.layer} layer.`;
+      groups.push({ layer: args.layer, elements: matching(elements) });
     } else {
       for (const layerName of CANONICAL_LAYER_NAMES) {
         const layer = await model.getLayer(layerName);
@@ -196,7 +193,7 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     const only = orphaned ? { orphans: true } : {};
     if (detail === "summary") {
       const layers = groups.map((g) => ({ layer: g.layer, count: g.elements.length, types: countByType(g.elements) }));
-      const more = summaryMore(total, args.detail === undefined, orphaned !== null);
+      const more = emptyLayer ?? summaryMore(total, args.detail === undefined, orphaned !== null);
       return jsonResult(args.layer ? { detail, ...only, ...viewed, ...layers[0], more } : { detail, ...only, ...viewed, totalElements: total, layers, more }, {
         compact: true,
         lineWidth: LISTING_LINE_WIDTH,
@@ -225,13 +222,13 @@ export async function modelListHandler(args: ModelListArgs): Promise<CallToolRes
     // The full form is the tool's shape from before the compact default (no detail field), plus the page.
     if (detail === "full") {
       const layers = listed.map((g) => ({ ...g, elements: g.elements.map((e) => e.toJSON()) }));
-      const more = next ? { more: `${next} Each layer's count is its total.` } : {};
+      const more = emptyLayer ? { more: emptyLayer } : next ? { more: `${next} Each layer's count is its total.` } : {};
       return jsonResult(args.layer ? { ...viewed, ...layers[0], page, ...more } : { ...viewed, layers, totalElements: total, page, ...more });
     }
 
     const layers = listed.map((g) => ({ ...g, elements: g.elements.map(compactElement) }));
     const sized = next ? `${next} A page holds as many entries as keep the answer within ${compactPageBudget(args.detail) / 1024} KB (limit takes any number).` : "";
-    const more = next ? `${sized} Each layer's count is its total. ${COMPACT_MORE}` : COMPACT_MORE;
+    const more = emptyLayer ?? (next ? `${sized} Each layer's count is its total. ${COMPACT_MORE}` : COMPACT_MORE);
     return jsonResult(
       args.layer ? { detail, ...only, ...viewed, ...layers[0], page, more } : { detail, ...only, ...viewed, totalElements: total, layers, page, more },
       { compact: true, lineWidth: LISTING_LINE_WIDTH }
@@ -243,7 +240,7 @@ export const modelListTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_list",
   description:
     "List the elements in the architecture model, grouped by layer, optionally scoped to a layer and/or element " +
-    "type. The default fits one result: a compact listing (one line per element with its id, name and the first " +
+    "type; a layer with no elements is an empty list. The default fits one result: a compact listing (one line per element with its id, name and the first " +
     "sentence of its description) when 150 elements or fewer match, and counts by layer and type when more do; " +
     'narrow with layer or type, or pass detail: "compact" to list them, as many a page as fit 15 KB. orphans: true lists only the ' +
     'elements with no relationship at all, in the same forms. detail: "full" returns elements whole (description, ' +

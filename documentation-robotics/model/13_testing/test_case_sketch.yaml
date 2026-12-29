@@ -574,6 +574,25 @@ testing.testcasesketch.a-bootstrap-codebase-extract-staged-is-stamped-on-every-l
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.a-bulk-adopt-leaves-a-possible-rename-to-be-taken-by-id:
+  id: 6545f8cc-40bc-4022-a2ae-aef064eb6184
+  path: testing.testcasesketch.a-bulk-adopt-leaves-a-possible-rename-to-be-taken-by-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A bulk adopt leaves a possible rename to be taken by id
+  description: A built element that may be a planned one under another name is listed in notTaken with the call that takes it, and is not staged by the bulk call.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: changeset_adopt_unplanned (#2064) > leaves a built element that may be a planned one under another name for the agent to take by id (#2693)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e:
   id: 7864457b-0af1-409b-a09a-4c67ec7fb110
   path: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
@@ -2330,6 +2349,25 @@ testing.testcasesketch.a-decision-stays-in-the-range-of-its-as-built-record:
     created_at: 2026-12-28T19:24:42.463Z
     updated_at: 2026-12-28T19:24:42.463Z
     version: 1
+testing.testcasesketch.a-declared-companion-does-not-release-a-possible-rename:
+  id: c90f5095-bb84-42a6-b97c-08560febd5e9
+  path: testing.testcasesketch.a-declared-companion-does-not-release-a-possible-rename
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: A declared companion does not release a possible rename
+  description: When verify finds only a companion symbol of the planned element declared, the built element is still held; with its own symbol declared it is not.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts
+        symbol: renameCandidates, when verify finds a symbol of the planned element declared (#2693) > holds a built element unless the declared symbol is the planned one's own in that file
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first:
   id: 06aab9d2-43f9-4a5b-853d-166d72a9868e
   path: testing.testcasesketch.a-description-only-plan-is-not-a-build-to-compare-2228-the-interpret-block-says-so-first
@@ -2365,6 +2403,24 @@ testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-n
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627:
+  id: e64cfc1e-88c7-4cb4-8236-da480c950ff4
+  path: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
     version: 1
 testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-leaves-the-metadata-alone-when-the-update-145bf5ad:
   id: b8e194c2-bcd3-429d-97c1-17eb458f3ff9
@@ -2527,6 +2583,78 @@ testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-b
   metadata:
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other:
+  id: 07a1261b-597d-468f-82d3-d09263e8d232
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea:
+  id: 9a7a95ff-efbb-4c97-a659-af7d6585724b
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > another name that matches no changeset is still just not found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > another name that matches no changeset is still just not found
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters:
+  id: 91547663-d1c4-4038-ac2f-d668192f3fac
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > code and base name the object form, in any case of letters
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > code and base name the object form, in any case of letters
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96:
+  id: a0b9a5b5-5f26-4c53-9093-a1bf29cf5148
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
     version: 1
 testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd:
   id: 20b58027-c36b-4659-b6cf-eeacfe8ebcc1
@@ -5342,6 +5470,24 @@ testing.testcasesketch.a-plan-applied-before-its-build-1307-matches-it-against-t
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf:
+  id: 511fd036-509b-4847-bb0a-71cd71f8f285
+  path: testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a plan applied before its build (#1307) > says a link already in the base as that, not as the plan having been applied
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.a-plan-applied-before-its-build-1307-still-matches-by-id-when-the-as-built-changeset-itself-adds-1b531405:
   id: 1f3b1cbe-2509-43bc-b894-56f4b3586611
@@ -9765,6 +9911,24 @@ testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
     version: 1
+testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-memory-mcp-deletes-the-index-of-a-temporary-5d9d4eb7:
+  id: 2f49ba2c-c680-4151-8208-7802257cd79a
+  path: testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-memory-mcp-deletes-the-index-of-a-temporary-5d9d4eb7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/test-index-cleanup.test.ts
+        symbol: a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
 testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391:
   id: 65be1a08-480f-4520-bd72-997165c34ffb
   path: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
@@ -10592,6 +10756,168 @@ testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-f
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99:
+  id: 4f0fd109-9216-42d3-b125-6c011f9237b0
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2:
+  id: 8be5dd6c-3a58-4463-901a-ea5db716a3dd
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b:
+  id: a480ddfa-6577-487f-9c21-3b95672482e1
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430:
+  id: a287684a-4885-4905-a6e8-ffd9c0418e58
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624:
+  id: e7c8aeb9-0766-4dda-9cac-01a530b9fd4f
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808:
+  id: 5d107121-b048-418b-8630-373fc3581b35
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f:
+  id: 7b2dd753-836a-46ba-ba9e-abe938bc055d
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d:
+  id: 94779a33-7706-459c-9423-7447dbaceec2
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms
+  metadata:
+    created_at: 2026-12-29T21:52:35.733Z
+    updated_at: 2026-12-29T21:52:35.733Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54:
+  id: d2e49f5f-2a4c-44f8-abaf-964d13e82765
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema
+  metadata:
+    created_at: 2026-12-29T21:52:35.734Z
+    updated_at: 2026-12-29T21:52:35.734Z
     version: 1
 testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted:
   id: 327e17cb-1373-4cb6-ba9c-5f28ab85c8de
@@ -13852,6 +14178,26 @@ testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-wer
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.asks-for-no-re-extract-of-a-copied-element-whose-type-extraction-cant-produce-2727:
+  id: 061ecd7b-7d6a-4aef-b936-2fdcdbf2336e
+  path: testing.testcasesketch.asks-for-no-re-extract-of-a-copied-element-whose-type-extraction-cant-produce-2727
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose type extraction can't produce (#2727)
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.audit-command-with-populated-model-comprehensive-integration-tests-should-have-non-zero-metrics-f6172717:
   id: d7eb44f3-0973-4872-b088-cd9929b01806
@@ -45331,6 +45677,42 @@ testing.testcasesketch.dr-in-a-chat-process-stages-in-staging-mode-a-changeset-c
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty:
+  id: 21774aa3-9b99-48a3-8b34-58fed1885154
+  path: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr list and dr info on a layer with no elements (#2728) > lists it as empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/empty-layer-cli.test.ts
+        symbol: dr list and dr info on a layer with no elements (#2728) > lists it as empty
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer:
+  id: 5a50918d-f43f-4a77-9942-a2519f575a48
+  path: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/empty-layer-cli.test.ts
+        symbol: dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata:
   id: d0b059dd-4a46-4906-bc56-8e695d59ac1d
   path: testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata
@@ -51544,6 +51926,60 @@ testing.testcasesketch.every-dr-mcp-tool-keeps-the-tool-contract-2460-takes-the-
   metadata:
     created_at: 2026-12-26T23:20:53.326Z
     updated_at: 2026-12-26T23:20:53.326Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt:
+  id: ccbfc472-6c58-435d-b3c7-94bdab4c229a
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > finds a call that doesn't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > finds a call that doesn't
+  metadata:
+    created_at: 2026-12-29T21:43:26.631Z
+    updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f:
+  id: 50563ce0-a95a-4600-9456-15b247102387
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > leaves no patch read that a textconv driver could rewrite
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > leaves no patch read that a textconv driver could rewrite
+  metadata:
+    created_at: 2026-12-29T22:20:34.995Z
+    updated_at: 2026-12-29T22:20:34.995Z
+    version: 1
+testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf:
+  id: 25990ac9-8344-4ccd-ac7e-ebbddc103b09
+  path: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-read-config.test.ts
+        symbol: every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check
+  metadata:
+    created_at: 2026-12-29T21:43:26.632Z
+    updated_at: 2026-12-29T21:43:26.632Z
     version: 1
 testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058:
   id: 52b99f8a-28e4-4b25-b19c-ac57f442666f
@@ -63477,6 +63913,78 @@ testing.testcasesketch.mask-comments-and-strings-reads-as-a-comment-in-python-ru
     created_at: 2026-12-23T14:06:05.687Z
     updated_at: 2026-12-23T14:06:05.687Z
     version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9:
+  id: 1d2e7c4c-63a6-4057-8b02-87d23efb5202
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not pair by file while the planned symbol is still declared
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc:
+  id: 14390c4e-c3c3-413c-aaa5-ebdde7813171
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not pair two functions that share a file and nothing else
+  metadata:
+    created_at: 2026-12-29T21:04:25.637Z
+    updated_at: 2026-12-29T21:04:25.637Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847:
+  id: 55d313ec-b059-45ad-ae13-d5715ed9a558
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > pairs a rename within a file that reads alike
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
+    version: 1
+testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11:
+  id: 5d857955-8c6d-4f3d-96c6-badba2ac2d53
+  path: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > pairs as before when a side names no symbol, or both name one method
+  metadata:
+    created_at: 2026-12-29T21:23:53.539Z
+    updated_at: 2026-12-29T21:23:53.539Z
+    version: 1
 testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a:
   id: e589b2af-ea6c-409d-9a12-8003cf766b18
   path: testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a
@@ -63782,6 +64290,42 @@ testing.testcasesketch.mcp-error-hints-relationship-delete-with-no-match-no-chan
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2:
+  id: bf0d41c9-0691-4e1a-ae93-a92e35e4b745
+  path: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-tools.test.ts
+        symbol: MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty:
+  id: b772c0e5-b8d5-4c72-9842-c6c78a97ce76
+  path: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-tools.test.ts
+        symbol: MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
     version: 1
 testing.testcasesketch.mcp-model-tools-model-add-adds-a-new-element-through-mutation-handler:
   id: f16f3354-5bf6-461d-a5e5-28fdf6b05126
@@ -70658,6 +71202,27 @@ testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant
     created_at: 2026-12-29T03:20:57.547Z
     updated_at: 2026-12-29T03:20:57.547Z
     version: 1
+testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards:
+  id: 79648ec1-f9ef-4a7c-a075-c7a2a4fd9438
+  path: testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: No re-extract is asked for an element in a file with no cards
+  description: A hand-added element of a producible type, sourced to a workflow file, is to be confirmed in the code, not extracted again.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197:
   id: 11326ecd-b4b7-40fb-b24e-14f8a9af4ff4
   path: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197
@@ -70856,6 +71421,24 @@ testing.testcasesketch.normalize-tool-arguments-leaves-a-call-that-sent-the-cano
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7:
+  id: 2679f589-6135-4538-88df-0f2b6394dc65
+  path: testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)"
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through:
   id: 47dee591-f551-440b-868f-87c975ec0728
   path: testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through
@@ -70873,6 +71456,24 @@ testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-thr
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe:
+  id: 7ba114e8-6b0a-40b6-8d66-9ac1dba87396
+  path: testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
     version: 1
 testing.testcasesketch.normalize-tool-arguments-reads-a-synonym-only-for-a-tool-that-doesnt-take-the-name-itself:
   id: 520f4750-f116-422d-a76e-122b2665e61b
@@ -70945,6 +71546,26 @@ testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-nam
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831:
+  id: 04179ea4-146b-4349-9b5a-c423e1c2593c
+  path: testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: offers the built status of a lifecycle move as a takeBuilt call (#2831)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: offers the built status of a lifecycle move as a takeBuilt call (#2831)
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a lifecycle move (#2831) > offers the built status of a lifecycle move as a takeBuilt call (#2831)
+  metadata:
+    created_at: 2026-12-29T21:04:25.642Z
+    updated_at: 2026-12-29T21:04:25.642Z
     version: 1
 testing.testcasesketch.one-drift-rule-for-project-status-and-the-ci-check-2352-doesnt-credit-a-file-with-a-recorded-666336cf:
   id: 1c4eea8d-ba00-4868-9de2-803b980352f2
@@ -71323,6 +71944,25 @@ testing.testcasesketch.one-entry-per-line-writes-each-entry-as-a-single-line-and
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol:
+  id: 47fb1681-48bd-4974-90a6-2643b087099e
+  path: testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: One method name on two types, or two paths, is not one symbol
+  description: Order.cancel and Invoice.cancel, or two paths that only end alike, do not pair by shared file; a path with the same shape does.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > does not read one method name on two types, or two paths' last segments, as one symbol
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.one-read-of-the-base-serves-the-drift-checks-of-several-changesets-also-compares-a-hash-in-the-4f20fb33:
   id: dae20664-389e-4f32-a5e9-763a4330ab89
@@ -73481,6 +74121,25 @@ testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.plan-coverage-does-not-read-another-function-as-a-declared-one:
+  id: a196ce3e-d491-4753-8fb5-4444601ddfa2
+  path: testing.testcasesketch.plan-coverage-does-not-read-another-function-as-a-declared-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: Plan coverage does not read another function as a declared one
+  description: codebase_extract's plan coverage offers cards, not a pairing, while the planned symbol is still declared beside the staged one.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-triage.test.ts
+        symbol: codebase_extract intent and plan coverage > plan coverage does not take another function of the file for a symbol still declared (#2693)
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
     version: 1
 testing.testcasesketch.plan-coverage-when-the-plans-symbol-is-not-the-codes-2393-offers-the-files-cards-that-could-be-the-fe7b7bf4:
   id: 669a58bd-397a-4c87-a278-7fb5181821dc
@@ -90481,6 +91140,42 @@ testing.testcasesketch.symbols-named-matches-the-last-word-of-the-symbol-and-nar
     created_at: 2026-12-25T10:17:34.377Z
     updated_at: 2026-12-25T10:17:34.377Z
     version: 1
+testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5:
+  id: e854841f-9d6b-47a0-892a-cd939d8f00c4
+  path: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a sketch's status (#2831) > offers a file's sketch the status every case built in it has, and none when they differ
+  metadata:
+    created_at: 2026-12-29T21:23:53.540Z
+    updated_at: 2026-12-29T21:23:53.540Z
+    version: 1
+testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone:
+  id: 847a73e4-1583-4455-b986-d1e5cddecd54
+  path: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-take-built.test.ts
+        symbol: takeBuilt on a sketch's status (#2831) > offers none for a sketch paired on a shared test file alone
+  metadata:
+    created_at: 2026-12-29T21:23:53.540Z
+    updated_at: 2026-12-29T21:23:53.540Z
+    version: 1
 testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34:
   id: fb8d70f5-0ebc-4c19-8772-e9f6684406c0
   path: testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34
@@ -93851,6 +94546,25 @@ testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-f
     created_at: 2026-12-29T05:18:24.525Z
     updated_at: 2026-12-29T05:18:24.525Z
     version: 1
+testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions:
+  id: 5faf18f4-2160-4286-83f4-f1a71644a6dc
+  path: testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: The element's own symbol is asked about, not a companion's
+  description: A type kept beside a function does not stop the function pairing with its renamed build.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/changeset-matching.test.ts
+        symbol: matchPlannedElements, a shared file and different symbols (#2693) > asks whether the element's own symbol is declared, not a companion's
+  metadata:
+    created_at: 2026-12-29T22:08:26.446Z
+    updated_at: 2026-12-29T22:08:26.446Z
+    version: 1
 testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
   id: ec73220b-af40-4956-928e-af6338193d9e
   path: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
@@ -96046,6 +96760,24 @@ testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test
   metadata:
     created_at: 2026-12-23T15:53:50.583Z
     updated_at: 2026-12-23T15:53:50.583Z
+    version: 1
+testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-settings-through-any-way-of-starting-git:
+  id: fbc050ce-426e-4900-b420-ae0c3307e517
+  path: testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-settings-through-any-way-of-starting-git
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the tests' git config (#2778) > has no global or system settings, through any way of starting git
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/test-git-config.test.ts
+        symbol: the tests' git config (#2778) > has no global or system settings, through any way of starting git
+  metadata:
+    created_at: 2026-12-29T21:43:26.632Z
+    updated_at: 2026-12-29T21:43:26.632Z
     version: 1
 testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5:
   id: c6d8e659-fdc1-41ad-9af9-d5b72610ffeb

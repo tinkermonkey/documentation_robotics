@@ -94,12 +94,11 @@ process.env.DR_STATE_DIR = join(tmpdir(), `dr-test-state-${globalThis.__TEST_ID_
   delete process.env.DR_FARM_PATH;
 }
 
-// Work around broken .gitconfig directory at system level by pointing git to /dev/null
-// This prevents "unable to read configuration files (.gitconfig is a directory)" errors
-// See: https://github.com/anthropics/claude-code/issues/425
-if (!process.env.GIT_CONFIG_GLOBAL) {
-  process.env.GIT_CONFIG_GLOBAL = "/dev/null";
-}
+// Tests run git without the developer's config, which also avoids "unable to read configuration files
+// (.gitconfig is a directory)" errors (https://github.com/anthropics/claude-code/issues/425). cli/.env.test sets
+// it before Bun starts, so that every child process gets it (#2778); this covers a run that didn't load it.
+process.env.GIT_CONFIG_GLOBAL ||= "/dev/null";
+process.env.GIT_CONFIG_NOSYSTEM ||= "1";
 
 // The cache layout this file expects of the GoldenCopyCacheManager it loads from cli/dist.
 // Keep it equal to CACHE_LAYOUT in src/core/golden-copy-cache.ts.
