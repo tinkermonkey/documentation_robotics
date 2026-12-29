@@ -734,6 +734,10 @@ describe("what keeps a link from being read as missing (#2803)", () => {
     ["an untyped parameter", { "src/a.js": "export function run(user) { return user.name; }" }, ACCOUNT, "holds user, which has no type"],
     ["an untyped member taken apart", { "src/a.js": "export function run({ user }) { return user; }" }, ACCOUNT, "which has no type"],
     ["a value read from text", { "src/a.ts": "export function run(t: string) { const u = JSON.parse(t); return u.name; }" }, USER, "holds u, which has no type"],
+    ["a value read from text and passed on", { "src/a.ts": "export function run(t: string) { return JSON.parse(t); }" }, USER, "holds JSON.parse(t), which has no type"],
+    ["a list of untyped values", { "src/a.ts": "export function run(rows: any[]) { return rows.length; }" }, USER, "holds rows, which has no type"],
+    ["an overload's signature that may name it", { "src/a.ts": 'import type { save } from "./s.js";\nexport function run(f: typeof save): void;\nexport function run(f: unknown): void { void f; }' }, SAVE, "only as a type"],
+    ["a table filled call by call", { "src/a.ts": 'import { save } from "./s.js";\nconst table = new Map<string, () => number>();\ntable.set("a", save);\nexport function run(k: string) { return table.get(k)!(); }' }, SAVE, "through table"],
     ["a kind of the shape", { "src/a.ts": 'import { admin } from "./b.js";\nexport function run() { return admin().name; }', "src/b.ts": 'import type { User } from "./s.js";\ninterface Admin extends User { level: number }\nexport function admin(): Admin { return { name: "", level: 1 }; }' }, USER, "a kind of User"],
     ["a member assigned later", { "src/a.ts": 'import { save } from "./s.js";\nexport class Store { h: () => number;\n constructor() { this.h = save; }\n run() { return this.h(); } }' }, SAVE, "through h"],
     ["a table of another file's own functions", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: "a") { return table[k](); }', "src/h.ts": 'import { save } from "./s.js";\nfunction onA() { return save(); }\nexport const table = { a: onA };' }, SAVE, "through onA"],
@@ -808,10 +812,15 @@ describe("what keeps a link from being read as missing (#2803)", () => {
     expect((await read(files, SAVE)).missing).toHaveLength(1);
   });
 
+  it("reads a function whose only untyped values are a caught error or a library's as any other", async () => {
+    const files = { "src/a.ts": 'import { list } from "not-installed";\nexport function run(p: Promise<number>) { list().map((f) => f.name); return p.catch((e) => (e ? 1 : 0)); }', "src/s.ts": S };
+    expect((await read(files, USER)).missing).toHaveLength(1);
+  });
+
   it("lists it when the plan names code of an end that can't be read", async () => {
-    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.py": "def more(): pass", "src/d.ts": "export const d = 1;" });
+    const root = await project({ "tsconfig.json": TSCONFIG, ...APART, "src/c.py": "def more(): pass", "src/d.ts": "export const d = 1;", "src/e.ts": "export interface Keeper { keep(): void }" });
     const RUN: Sourced = ["application.applicationfunction.run", "src/a.ts", "run"];
-    for (const [location, why] of [[{ file: "src/c.py", symbol: "more" }, "src/c.py is not TypeScript"], [{ file: "src/d.ts" }, "a file with no symbol"]] as const) {
+    for (const [location, why] of [[{ file: "src/c.py", symbol: "more" }, "src/c.py is not TypeScript"], [{ file: "src/e.ts", symbol: "Keeper.keep" }, "declares no Keeper.keep that can be read"], [{ file: "src/d.ts" }, "a file with no symbol"]] as const) {
       const planned = element("add", RUN);
       (planned.after as any).source_reference.locations.push(location);
       const report = await run(root, [planned, element("add", SAVE), rel("relationship-add", RUN[0], "accesses", SAVE[0])], builtOf([RUN, SAVE]));

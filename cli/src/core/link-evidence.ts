@@ -265,7 +265,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
 
   const isReadable = (node: TS.Node): node is TS.Declaration => isCode(node) || isShape(node);
   const isExported = (node: TS.Declaration): boolean => (ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Export) !== 0;
-  /** What a file assigns each variable or member after its declaration (`run = save`, `this.run ??= save`). */
+  /** What a file puts in each variable or member after its declaration (`run = save`, `this.run ??= save`, `table.set("run", save)`). */
   const ASSIGNS = new Set<TS.SyntaxKind>([ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken, ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken]);
   const assignments = new Map<TS.SourceFile, Map<TS.Symbol, TS.Expression[]>>();
   const assignedTo = (file: TS.SourceFile, symbol: TS.Symbol, checker: TS.TypeChecker): TS.Expression[] => {
@@ -273,10 +273,13 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     if (!bySymbol) {
       const found = (bySymbol = new Map<TS.Symbol, TS.Expression[]>());
       const visit = (node: TS.Node): void => {
-        if (ts.isBinaryExpression(node) && ASSIGNS.has(node.operatorToken.kind)) {
-          const left = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(node.left) ? node.left.name : node.left);
-          if (left) found.set(left, [...(found.get(left) ?? []), node.right]);
-        }
+        const put = (into: TS.Expression, values: readonly TS.Expression[]) => {
+          const held = ts.isElementAccessExpression(into) ? into.expression : into;
+          const symbol = symbolAt(checker, ts.isPropertyAccessExpression(held) ? held.name : held);
+          if (symbol && values.length) found.set(symbol, [...(found.get(symbol) ?? []), ...values]);
+        };
+        if (ts.isBinaryExpression(node) && ASSIGNS.has(node.operatorToken.kind)) put(node.left, [node.right]);
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) put(node.expression.expression, node.arguments);
         ts.forEachChild(node, visit);
       };
       visit(file);
@@ -306,7 +309,8 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const visit = (node: TS.Node): void => {
       if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
         const symbol = symbolAt(checker, node);
-        for (const value of (symbol && assignedTo(file, symbol, checker)) ?? []) if (!within(value, code)) found.set(value, node.text);
+        const files = new Set([file, ...(symbol?.declarations ?? []).map((d) => d.getSourceFile()).filter(isProject)]);
+        for (const from of symbol ? files : []) for (const value of assignedTo(from, symbol!, checker)) if (!within(value, code)) found.set(value, node.text);
         for (const declaration of symbol?.declarations ?? []) {
           const d = boundIn(declaration);
           if (d === code || within(d, code) || within(code, d)) continue;
@@ -340,14 +344,15 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const readings = code.map((node) => useIn(node, user.symbol, target, reached));
     const first = (use: UseReading["use"]) => readings.find((r) => r.use === use);
     // An overload's signatures have no body: they are read when the code that has one doesn't show the use.
-    const signed = () => code.flatMap((node) => signaturesOf(node, reached.checker)).map((node) => useIn(node, user.symbol, target, reached)).find((r) => r.use === "named" || r.use === "unnamed");
-    const own = first("named") ?? first("unnamed") ?? signed() ?? first("unsure");
+    const signed = first("named") || first("unnamed") ? [] : code.flatMap((node) => signaturesOf(node, reached.checker)).map((node) => useIn(node, user.symbol, target, reached));
+    const own = first("named") ?? first("unnamed") ?? signed.find((r) => r.use === "named" || r.use === "unnamed") ?? first("unsure") ?? signed.find((r) => r.use === "unsure");
     if (own) return own;
     // A function or a private type of the file is how the code does its work, and the code graph loses some uses of one.
     const read = new Map<TS.Node, string | null>(code.map((node) => [node, null]));
     for (const [node, name] of read) {
       if (name !== null) {
-        const through = useIn(node, name, target, reached);
+        // An untyped value of a helper counts where it reaches this code, which holds it untyped too.
+        const through = useIn(node, name, target, reached, false);
         if (through.use !== "none" && through.use !== "unread") {
           return { use: "unsure", line: through.line, expression: through.expression, why: `may use ${target.symbol} through ${name}, which it names` };
         }
@@ -402,7 +407,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
   };
 
   /** How the code at one node, a declaration or a value assigned later, uses the target. */
-  const useIn = (code: TS.Node, userSymbol: string, { file: targetFile, symbol: targetSymbol }: CodeRef, reached: NonNullable<ReturnType<typeof reach>>): UseReading => {
+  const useIn = (code: TS.Node, userSymbol: string, { file: targetFile, symbol: targetSymbol }: CodeRef, reached: NonNullable<ReturnType<typeof reach>>, untyped = true): UseReading => {
     const { checker, shape, declared, declaredName, wanted } = reached;
     const targetName = targetSymbol.split(/[.#]/).filter(Boolean).pop()!;
     if (declared && within(declared, code)) return { use: "named", line: lineOf(declaredName!), expression: `${userSymbol} declares ${targetSymbol}` };
@@ -466,6 +471,26 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     };
     /** `any` as written or inferred, not the type of a name that doesn't resolve (a library that isn't installed). */
     const isUntyped = (type: TS.Type) => !!(type.flags & ts.TypeFlags.Any) && (type as { intrinsicName?: string }).intrinsicName === "any";
+    /** A value with no type, or a list, a map or a promise of one. */
+    const holdsUntyped = (type: TS.Type, depth = 0): boolean => {
+      if (isUntyped(type)) return true;
+      if (depth > TYPE_DEPTH) return false;
+      if (type.isUnionOrIntersection()) return type.types.some((t) => holdsUntyped(t, depth + 1));
+      const args = type.flags & ts.TypeFlags.Object && (type as TS.ObjectType).objectFlags & ts.ObjectFlags.Reference ? checker.getTypeArguments(type as TS.TypeReference) : [];
+      const index = type.aliasSymbol || type.symbol?.flags & ts.SymbolFlags.TypeLiteral ? checker.getIndexTypeOfType(type, ts.IndexKind.String) : undefined;
+      return [...args, ...(index ? [index] : [])].some((t) => holdsUntyped(t, depth + 1));
+    };
+    /** The parameter of a callback that a library, not the project, gives its value: `catch`'s reason, one of a library that isn't installed. */
+    const isGivenByCall = (node: TS.Node): boolean => {
+      // What is read from such a value (`f.name`) is as little the project's.
+      if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) || ts.isCallExpression(node)) return isGivenByCall(node.expression);
+      const declaration = ts.isIdentifier(node) ? checker.getSymbolAtLocation(node)?.valueDeclaration : undefined;
+      const callback = declaration && ts.isParameter(declaration) && !declaration.type ? declaration.parent : undefined;
+      const call = callback && (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) ? callback.parent : undefined;
+      if (!call || !ts.isCallExpression(call) || (holdsItsValue(code) && call === code.initializer)) return false;
+      const called = checker.getTypeAtLocation(call.expression);
+      return (ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === "catch") || (!!(called.flags & ts.TypeFlags.Any) && !isUntyped(called));
+    };
     /** Why a value of this type may be of the target's, though it is not the target's own: a kind of it, or another build's type of its name. */
     const nearShape = (type: TS.Type): string | null => {
       const own = checker.getBaseTypeOfLiteralType(checker.getNonNullableType(type));
@@ -543,8 +568,9 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         unsure ??= { line: lineOf(node), expression: shown(node.parent), why: `loads ${targetFile}` };
       }
       // A value with no type (plain JavaScript, what JSON.parse gives) may be the shape, and nothing says it isn't.
-      if (shape && !unsure && ((ts.isParameter(node) && !ts.isIdentifier(node.name)) || ts.isBindingElement(node) || (ts.isIdentifier(node) && !ts.isPropertyAssignment(node.parent)))) {
-        if (isUntyped(checker.getTypeAtLocation(node))) unsure = { line: lineOf(node), expression: shown(node.parent), why: `holds ${shown(ts.isIdentifier(node) ? node : node.name)}, which has no type, so nothing says whether it is a ${targetSymbol}` };
+      const isValue = (ts.isParameter(node) && !ts.isIdentifier(node.name)) || ts.isBindingElement(node) || (ts.isExpression(node) && !ts.isPropertyAssignment(node.parent));
+      if (shape && untyped && !unsure && isValue && !isGivenByCall(node) && holdsUntyped(checker.getTypeAtLocation(node))) {
+        unsure = { line: lineOf(node), expression: shown(node.parent), why: `holds ${shown(ts.isBindingElement(node) || ts.isParameter(node) ? node.name : node)}, which has no type, so nothing says whether it is a ${targetSymbol}` };
       }
       // A pattern reads the members of what it takes apart: `const { user: { name } } = context`.
       if (shape && !use && (ts.isObjectBindingPattern(node) || ts.isArrayBindingPattern(node)) && holds(checker.getTypeAtLocation(node))) {
@@ -569,8 +595,12 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return unsure ? { use: "unsure", ...(unsure as UnnamedUse & { why: string }) } : { use: "none" };
   };
 
-  const isGone = (ref: CodeRef): boolean =>
-    !existsSync(absolute(ref.file)) || (!!ref.symbol && SCRIPT.test(ref.file) && !!unreadable(ref)?.includes(` declares no ${ref.symbol} `));
+  const isGone = ({ file, symbol }: CodeRef): boolean => {
+    const text = ts.sys.readFile(absolute(file));
+    const name = symbol.split(/[.#]/).filter(Boolean).pop();
+    // Its text, not its declarations: a re-export or an interface's member is there, though no code can be read for it.
+    return text === undefined || (!!name && name !== "default" && name !== "constructor" && !text.includes(name));
+  };
 
   const memberType = (shape: CodeRef, target: CodeRef): UnnamedUse | null => {
     const reached = reach(shape, target);
