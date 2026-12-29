@@ -532,4 +532,51 @@ describe("renaming an element the base edited (#2732)", () => {
     expect(after.description).toBe("the base's");
     expect(after.attributes.status).toBe("developing");
   });
+
+  it("compares with what the changeset it depends on stages", async () => {
+    await start({ description: "original" });
+    await ok("model_update", { id: THING, description: "the first plan's" });
+    await ok("changeset_create", { name: "second", description: "Builds on it", dependsOn: ["plan"] });
+    await ok("model_update", { id: THING, description: "the second's" });
+    await ok("model_update", { id: THING, newId: WIDGET });
+    await ok("changeset_commit", { changesets: ["plan", "second"] });
+    const landed = await Model.load(rootPath);
+    expect(landed.getElementById(WIDGET)?.description).toBe("the second's");
+    expect(landed.getElementById(THING)).toBeUndefined();
+  });
+
+  it("is refused when the changeset it depends on changed the same field since", async () => {
+    await start({ description: "original" });
+    await ok("changeset_create", { name: "second", description: "Builds on it", dependsOn: ["plan"] });
+    await ok("model_update", { id: THING, description: "the second's" });
+    await ok("changeset_activate", { changeset: "plan" });
+    await ok("model_update", { id: THING, description: "the first plan's" });
+    await ok("changeset_activate", { changeset: "second" });
+    expect((await call("model_update", { id: THING, newId: WIDGET })).isError).toBe(true);
+  });
+
+  it("of an element the changeset it depends on adds moves that element", async () => {
+    await start({ description: "original" });
+    await ok("model_add", { layer: "product", type: "feature", name: "other", attributes: { priority: "high", status: "planned" } });
+    await ok("changeset_create", { name: "second", description: "Builds on it", dependsOn: ["plan"] });
+    await ok("model_update", { id: "product.feature.other", newId: WIDGET });
+    await ok("changeset_commit", { changesets: ["plan", "second"] });
+    const landed = await Model.load(rootPath);
+    expect(landed.getElementById(WIDGET)).toBeDefined();
+    expect(landed.getElementById("product.feature.other")).toBeUndefined();
+  });
+
+  it("onto a deleted id and back keeps what the base changed in between", async () => {
+    await start({ description: "original" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "more", description: "Another element" });
+    await ok("model_add", { layer: "product", type: "feature", name: "other", attributes: { priority: "high", status: "planned" } });
+    await ok("changeset_commit", { changeset: "more" });
+    await ok("changeset_activate", { changeset: "plan" });
+    await ok("model_delete", { id: "product.feature.other" });
+    await ok("model_update", { id: THING, newId: "product.feature.other" });
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: "product.feature.other", newId: THING });
+    expect((await landsAsShown()).description).toBe("the base's");
+  });
 });

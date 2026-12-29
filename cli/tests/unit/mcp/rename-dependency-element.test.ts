@@ -230,6 +230,30 @@ describe("renaming a dependency's element (#2750)", () => {
     expect(model.getElementById(fn("bb"))!.description).toBe("Edited by one");
   });
 
+  it("a name both changesets change is no conflict when this one renames after the dependency", async () => {
+    await call("changeset_create", { name: "one" });
+    await call("model_update", { id: HELPER, name: "assistant" });
+    await call("changeset_create", { name: "two", dependsOn: ["one"] });
+    await rename("helper", "bb");
+    await land("one", "two");
+    const { ids, model } = await landed();
+    expect(ids).toEqual([fn("bb"), CALLER]);
+    expect(model.getElementById(fn("bb"))!.name).toBe("bb");
+  });
+
+  it("moves the links this changeset staged itself, and leaves out the ones it removed", async () => {
+    await planTwoOnOne();
+    await add("extra");
+    await link(fn("aa"), fn("extra"));
+    await call("relationship_delete", { source: CALLER, predicate: "depends-on", target: fn("aa") });
+    await rename("aa", "bb");
+    const expected = [`${fn("bb")} > ${fn("extra")}`, `${fn("bb")} > ${HELPER}`];
+    await land("one", "two");
+    const { ids, links } = await landed();
+    expect(ids).toEqual([fn("bb"), CALLER, fn("extra"), HELPER]);
+    expect(links).toEqual(expected);
+  });
+
   it("an element the changeset adds under an id its dependency deletes is only re-staged", async () => {
     await call("changeset_create", { name: "one" });
     await call("model_delete", { id: HELPER });
