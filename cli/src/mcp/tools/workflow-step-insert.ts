@@ -29,6 +29,7 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { deleteRelationshipHandler } from "../../commands/relationship.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
+import { loadModelFor, type WriteTarget } from "./changeset-shared.js";
 import { loadModel, reloadModel } from "./shared.js";
 import { addOneElement, prepareElement, type ElementSpec, type SingleAddOutcome } from "./model-add.js";
 import { updateElement } from "./model-update.js";
@@ -80,10 +81,13 @@ function linksAgainstAcceptedGaps(
   links: HandOff[],
   flows: GraphRelationship[],
   newId: string,
-  staging: boolean
+  staging: boolean,
+  /** The changeset the call named, for the calls offered to name too. */
+  changeset: string | undefined
 ): { kept: HandOff[]; skipped: SkippedHandOff[] } {
   const kept: HandOff[] = [];
   const skipped: SkippedHandOff[] = [];
+  const into: Record<string, string> = changeset === undefined ? {} : { changeset };
   for (const link of links) {
     const direction: GapDirection = link.target === newId ? "outgoing" : "incoming";
     const neighbour = direction === "outgoing" ? link.source : link.target;
@@ -97,8 +101,8 @@ function linksAgainstAcceptedGaps(
       link: `${link.source} -> ${link.target}`,
       reason: gap.reason,
       toAdd: [
-        { tool: "gap_reopen", arguments: { element: neighbour, direction, predicate: "flows-to", otherType: `product.${STEP}` } },
-        { tool: "relationship_add", arguments: { source: link.source, predicate: "flows-to", target: link.target } },
+        { tool: "gap_reopen", arguments: { element: neighbour, direction, predicate: "flows-to", otherType: `product.${STEP}`, ...into } },
+        { tool: "relationship_add", arguments: { source: link.source, predicate: "flows-to", target: link.target, ...into } },
       ],
       ...(staging ? {} : { note: "gap_reopen stages into a changeset: changeset_create one before these calls" }),
     });
@@ -130,7 +134,7 @@ function stepOf(graph: ChangesetGraph, ref: string, role: "after" | "before"): s
   const id = graph.resolve(ref);
   const element = live(graph, id);
   if (!element) {
-    throw new CLIError(`${role}: ${ref} is not in the model or the active changeset`, ErrorCategory.USER, [
+    throw new CLIError(`${role}: ${ref} is not in the model or the changeset`, ErrorCategory.USER, [
       'Name an existing product.workflowstep by its id; "model_search" with type "workflowstep" finds them',
     ]);
   }
@@ -164,8 +168,9 @@ export function renumberings(
 export async function insertWorkflowStep(
   spec: ElementSpec,
   placement: WorkflowStepPlacement,
-  rootPath: string | undefined
+  where: WriteTarget
 ): Promise<WorkflowStepInsertOutcome> {
+  const { rootPath } = where;
   if (spec.layer !== "product" || spec.type !== STEP) {
     throw new CLIError("after and before place a product workflow step", ErrorCategory.USER, [
       'Send layer "product" and type "workflowstep" with them, or leave them out',
@@ -177,7 +182,7 @@ export async function insertWorkflowStep(
     ]);
   }
 
-  const model = await loadModel(rootPath);
+  const model = await loadModelFor(where);
   const manager = new StagingAreaManager(model.rootPath, model);
   const active = await manager.getWriteTarget();
   const graph = await Graph.build(model, active ?? previewChangeset());
@@ -212,7 +217,7 @@ export async function insertWorkflowStep(
     : after
       ? [{ source: after, target: newId }, ...replaced.map((rel) => ({ source: newId, target: rel.target }))]
       : [...replaced.map((rel) => ({ source: rel.source, target: newId })), { source: newId, target: before! }];
-  const { kept: added, skipped } = linksAgainstAcceptedGaps(graph, wanted, flows, newId, Boolean(active));
+  const { kept: added, skipped } = linksAgainstAcceptedGaps(graph, wanted, flows, newId, Boolean(active), where.changeset);
 
   // The workflow its neighbour belongs to, and the steps that may need renumbering.
   const anchor = (after ?? before)!;
@@ -310,7 +315,7 @@ export async function insertWorkflowStep(
     outcome = { status: "staged", changeset: active.name, id: newId, layer: "product", type: STEP, name: spec.name };
   } else {
     // In the model: everything was checked above, so these writes fail only on I/O.
-    outcome = await addOneElement(step, rootPath);
+    outcome = await addOneElement(step, where);
     await reloadModel(rootPath);
     for (const move of [...renumbered].reverse()) {
       await updateElement(await loadModel(rootPath), { id: move.id, attributePatch: { sequence: move.to } });
@@ -319,7 +324,7 @@ export async function insertWorkflowStep(
       await deleteRelationshipHandler(await loadModel(rootPath), rel.source, rel.target, rel.predicate, undefined, "mcp");
     }
     await reloadModel(rootPath);
-    await addRelationshipBatch(links, rootPath);
+    await addRelationshipBatch(links, where);
   }
   if (prepared.notes.length > 0) outcome = { ...outcome, notes: prepared.notes };
   if (prepared.warnings.length > 0) outcome = { ...outcome, warnings: prepared.warnings };

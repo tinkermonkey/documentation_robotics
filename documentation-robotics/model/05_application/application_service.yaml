@@ -244,7 +244,7 @@ application.applicationservice.changeset-adopt-unplanned-handler:
   type: applicationservice
   layer_id: application
   name: changesetAdoptUnplannedHandler
-  description: "changeset_adopt_unplanned: previews, then with confirm stages what the as-built changeset holds and the plan lacks in one call: the added elements and links, the updates to elements, and on request (deletes) the deleted elements and links. What it leaves is named, each with the call that takes it (#2704). The preview comes a page at a time, sized to the 15 KB compact budget, with offset and the exact next-page call (#2589); counts cover all of them."
+  description: "changeset_adopt_unplanned: previews, then with confirm stages what the as-built changeset holds and the plan lacks in one call: the added elements and links, the updates to elements, and on request (deletes) the deleted elements and links. What it leaves is named, each with the call that takes it (#2704), which names the plan as its changeset (#2249); for a plan that takes no more writes the answer says to make a new one. The plan is told from the active changeset by id, so one of the same name never takes its writes. The preview comes a page at a time, sized to the 15 KB compact budget, with offset and the exact next-page call (#2589); counts cover all of them."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -254,8 +254,8 @@ application.applicationservice.changeset-adopt-unplanned-handler:
         symbol: changesetAdoptUnplannedHandler
   metadata:
     created_at: 2026-12-21T18:31:50.806Z
-    updated_at: 2026-12-28T21:56:18.859Z
-    version: 3
+    updated_at: 2026-12-28T23:36:38.638Z
+    version: 4
 application.applicationservice.changeset-apply-command:
   id: 7ee86eed-0727-4909-81e8-ed617aa36c6c
   path: application.applicationservice.changeset-apply-command
@@ -841,7 +841,7 @@ application.applicationservice.changeset-update-handler:
   type: applicationservice
   layer_id: application
   name: changesetUpdateHandler
-  description: "changeset_update: edits the changeset itself (name, intent, dependsOn, rebaseline). A call with an element's fields is refused, pointing at changeset_activate on the changeset and model_update on the element."
+  description: "changeset_update: edits the changeset itself (name, intent, dependsOn, rebaseline). A call with an element's fields is refused, pointing at model_update on the element, with this changeset named in the call."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -851,8 +851,8 @@ application.applicationservice.changeset-update-handler:
         symbol: changesetUpdateHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-22T22:03:53.020Z
-    version: 2
+    updated_at: 2026-12-28T23:36:38.629Z
+    version: 3
 application.applicationservice.changeset-verify-command:
   id: cbe1afa9-b405-4944-ad0c-2712fc013bc3
   path: application.applicationservice.changeset-verify-command
@@ -879,7 +879,7 @@ application.applicationservice.changeset-verify-handler:
   type: applicationservice
   layer_id: application
   name: changesetVerifyHandler
-  description: "changeset_verify: compares a plan with what was built. With no against it uses the plan's only staged as-built record (codebase_extract's verification record) and says so in its notes; with several it refuses naming them, and with none it names the forms against takes. It notes the verify on the plan for its landing, and ties an as-built record that names no plan."
+  description: "changeset_verify: compares a plan with what was built. With no against it uses the plan's only staged as-built record (codebase_extract's verification record) and says so in its notes; with several it refuses naming them, and with none it names the forms against takes. The ready calls it offers (takeBuilt) name the plan as their changeset while it is staged, since the as-built record is usually the active one (#2249); for a plan that takes no more writes a note says to make a new one for them. It notes the verify on the plan for its landing, and ties an as-built record that names no plan."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -889,8 +889,8 @@ application.applicationservice.changeset-verify-handler:
         symbol: changesetVerifyHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-28T16:59:34.975Z
-    version: 3
+    updated_at: 2026-12-28T23:36:38.638Z
+    version: 4
 application.applicationservice.chat-command:
   id: d58924f4-eb07-4679-9687-7b127f751b42
   path: application.applicationservice.chat-command
@@ -953,7 +953,7 @@ application.applicationservice.codebase-tests-handler:
   type: applicationservice
   layer_id: application
   name: codebaseTestsHandler
-  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add. A cut list says how to read on: a `more` line names the codebase_tests call for the next page."
+  description: "The codebase_tests tool: reads the sketches' test files, returns clusters and links as paged suggestions, and stages the ones the agent accepts through model_add and relationship_add, read from and staged into the active changeset or the one the call names, which every answer then says. A cut list says how to read on: a `more` line names the codebase_tests call for the next page."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -963,8 +963,8 @@ application.applicationservice.codebase-tests-handler:
         symbol: codebaseTestsHandler
   metadata:
     created_at: 2026-12-03T19:45:48.472Z
-    updated_at: 2026-12-23T17:48:36.762Z
-    version: 2
+    updated_at: 2026-12-28T23:36:38.596Z
+    version: 3
 application.applicationservice.completeness-judge-run:
   id: f6beee41-6523-48a5-bbb6-2eb620bdb9f3
   path: application.applicationservice.completeness-judge-run
@@ -1742,7 +1742,7 @@ application.applicationservice.model-add-handler:
   type: applicationservice
   layer_id: application
   name: modelAddHandler
-  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; a refusal for a missing required attribute names what the type requires and the values it takes; a refusal for an element the active plan already holds says so and gives the two calls, model_update it or changeset_unstage it and add it again (#2076)."
+  description: "model_add: adds one element or a list with relationships, answering summary first with failures grouped by cause; a refusal for a missing required attribute names what the type requires and the values it takes; a refusal for an element the plan it writes to already holds says so and gives the two calls, model_update it or changeset_unstage it and add it again (#2076)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1752,8 +1752,8 @@ application.applicationservice.model-add-handler:
         symbol: modelAddHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.629Z
+    version: 2
 application.applicationservice.model-delete-handler:
   id: d2ff97c3-d753-4050-8336-dd47a63f60ea
   path: application.applicationservice.model-delete-handler
@@ -1761,7 +1761,7 @@ application.applicationservice.model-delete-handler:
   type: applicationservice
   layer_id: application
   name: modelDeleteHandler
-  description: "model_delete: deletes one element (id) or a list (ids, or a file), staged or written, with cascade, force and dryRun; a list answers with counts and failures grouped by cause. An element the active changeset itself adds is unstaged (its add and the relationship adds naming it), not deleted; the result says unstagedAdd (#2046)"
+  description: "model_delete: deletes one element (id) or a list (ids, or a file), staged or written, with cascade, force and dryRun; a list answers with counts and failures grouped by cause. An element the changeset it stages into itself adds is unstaged (its add and the relationship adds naming it), not deleted; the result says unstagedAdd (#2046)"
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1771,8 +1771,8 @@ application.applicationservice.model-delete-handler:
         symbol: modelDeleteHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-11-20T15:05:59.974Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.629Z
+    version: 2
 application.applicationservice.model-export-handler:
   id: 868eed30-aafc-47d3-ad5f-ae4964d883c3
   path: application.applicationservice.model-export-handler

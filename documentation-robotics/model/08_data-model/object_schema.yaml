@@ -19457,7 +19457,7 @@ data-model.objectschema.rename-outcome:
   type: objectschema
   layer_id: data-model
   name: RenameOutcome
-  description: What a rename did.
+  description: "What a rename did: the old and new id, the changeset it was staged into (null when it was written to the model), how many relationships moved, whether it restored an element the changeset deleted, and the elements whose attributes still mention the old id."
   attributes:
     type: object
   source_reference:
@@ -19467,8 +19467,8 @@ data-model.objectschema.rename-outcome:
         symbol: RenameOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-03T19:20:54.682Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.630Z
+    version: 2
 data-model.objectschema.renamed-title:
   id: 539c4c9e-a067-4a3d-b40c-42e8a1fa8fed
   path: data-model.objectschema.renamed-title
@@ -22486,7 +22486,7 @@ data-model.objectschema.stale-location:
   type: objectschema
   layer_id: data-model
   name: StaleLocation
-  description: A planned element's source location the current code does not hold, with why and a ready call that removes it.
+  description: A planned element's source location the current code does not hold, with why and a ready model_update call that removes it, naming the plan as its changeset so it stages there whichever changeset is active (#2249).
   attributes:
     type: object
   source_reference:
@@ -22496,8 +22496,8 @@ data-model.objectschema.stale-location:
         symbol: StaleLocation
   metadata:
     created_at: 2026-12-28T15:03:03.725Z
-    updated_at: 2026-12-28T15:03:03.725Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.630Z
+    version: 2
 data-model.objectschema.start-central-server:
   id: ea92f709-ca7a-4f15-8d00-0efc1a240440
   path: data-model.objectschema.start-central-server
@@ -23451,7 +23451,7 @@ data-model.objectschema.take-built-call:
   type: objectschema
   layer_id: data-model
   name: TakeBuiltCall
-  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. The calls stage into the active changeset, so activate the plan first."
+  description: "A ready call that takes the built value for one divergence, or takes an unplanned item (a model_add or relationship_add for what the build added, a model_delete for an element the build deleted that the plan keeps), for the agent to make once it has judged that the build is right (#1325, #1979). Offered, never applied: verify stays read-only. changeset_verify's answer names the plan as each call's changeset while the plan is staged, so it writes there whichever changeset is active (#2249)."
   attributes:
     type: object
   source_reference:
@@ -23461,8 +23461,8 @@ data-model.objectschema.take-built-call:
         symbol: TakeBuiltCall
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-28T23:36:38.629Z
+    version: 2
 data-model.objectschema.tally-bucket:
   id: e7a6701c-8b65-4ebc-a6e3-84c8f6998182
   path: data-model.objectschema.tally-bucket
@@ -26407,6 +26407,25 @@ data-model.objectschema.worktree-snapshot:
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
+    version: 1
+data-model.objectschema.write-target:
+  id: 9ec61dc5-16ce-4104-b052-915cbcfadeef
+  path: data-model.objectschema.write-target
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: WriteTarget
+  description: "Where a write goes: the project, and the changeset the call names (the active one, else the base model, when it names none)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: WriteTarget
+  metadata:
+    created_at: 2026-12-28T22:47:30.504Z
+    updated_at: 2026-12-28T22:47:30.504Z
     version: 1
 data-model.objectschema.written-directory-candidate:
   id: 2d94dfec-75c7-491e-affb-7c4b2a6a2aaf

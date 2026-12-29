@@ -204,7 +204,7 @@ describe("model_add after / before for a workflow step (#1396)", () => {
     const cases: Array<[Record<string, unknown>, string]> = [
       [{ ...step("x", 5), after: S("cart") }, "Send no sequence with after or before"],
       [{ ...step("x"), after: W }, "is a product.userworkflow, not a product.workflowstep"],
-      [{ ...step("x"), after: S("nope") }, "is not in the model or the active changeset"],
+      [{ ...step("x"), after: S("nope") }, "is not in the model or the changeset"],
       [{ ...step("x"), after: S("cart"), before: S("receipt") }, "does not flow to"],
       [{ layer: "product", type: "feature", name: "x", after: S("cart") }, "after and before place a product workflow step"],
     ];

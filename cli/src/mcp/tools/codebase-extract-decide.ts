@@ -361,7 +361,7 @@ export function compileDecide(
           const owners = targets.owners(matches[0]).filter((id) => id !== target!.id);
           if (owners.length) {
             problem("invalid", `card ${ref}: ${owners.join(", ")} already names ${matches[0].symbol}, so it is not staged as ${target!.id}`, [
-              `If it is ${target!.id}, take the location off ${owners[0]} with model_update (removeSourceLocation; activate its changeset first when one staged it) and send the item again`,
+              `If it is ${target!.id}, take the location off ${owners[0]} with model_update (removeSourceLocation; when a changeset staged it, name that one as changeset) and send the item again`,
             ]);
             return;
           }

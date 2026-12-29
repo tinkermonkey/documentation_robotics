@@ -643,7 +643,7 @@ function fillsReport(fills: UpgradeFills | undefined, written: boolean) {
       // A preview's id is the rehearsal copy's: only a written changeset has one to give
       ...(written && fills.id ? { id: fills.id } : {}),
       note: written
-        ? "Values derived from each element's own name or description for required attributes it left empty, staged in this changeset (changeset_show). Nothing was written to the base model. Show them to the user; fix or unstage what is wrong (changeset_activate, then model_update or changeset_unstage); land it with changeset_commit only when the user asks."
+        ? "Values derived from each element's own name or description for required attributes it left empty, staged in this changeset (changeset_show). Nothing was written to the base model. Show them to the user; fix or unstage what is wrong (model_update or changeset_unstage, naming this changeset); land it with changeset_commit only when the user asks."
         : "Applying stages these derived values in this changeset for review. Nothing is written to the base model until the user lands it.",
     },
   };
