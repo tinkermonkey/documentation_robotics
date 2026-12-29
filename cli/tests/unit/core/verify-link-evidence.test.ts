@@ -696,6 +696,32 @@ describe("a planned link the build doesn't show, and what the code says of it (#
     expect(report.relationships.missing[0].reason).toContain(`endpoint ${at("codeOf")[0]} not found in the build`);
   });
 
+  it("reads the code of a link whose end the build has without the plan's update to it", async () => {
+    const [CODE_OF, THROUGH, ALONE] = [at("codeOf"), at("through"), at("alone")];
+    const before = snapshot(CODE_OF);
+    const update: Change = { type: "update", elementId: CODE_OF[0], layerName: "application", before, after: { ...before, attributes: { kind: "async" } } };
+    const links = [THROUGH, ALONE].map((source) => rel("relationship-add", source[0], "depends-on", CODE_OF[0]));
+    const report = await run(await project(FILES), [element("add", THROUGH), element("add", ALONE), update, ...links], builtOf([CODE_OF, THROUGH, ALONE]));
+    expect(report.elements.missing.map((m) => m.reason)).toEqual(["the element exists but the build does not carry the planned update"]);
+    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([THROUGH[0]]);
+    expect(report.relationships.missing.map((m) => m.reason)).toEqual([expect.stringContaining("alone (src/code.ts) was read, and doesn't use codeOf")]);
+  });
+
+  it("reads that end's code where the build has it, not where the plan's update left it", async () => {
+    const moved = at("through");
+    const stale: Sourced = [moved[0], "src/old.ts", "through"];
+    const before = snapshot(stale);
+    const update: Change = { type: "update", elementId: stale[0], layerName: "application", before, after: { ...before, attributes: { kind: "async" } } };
+    const renamed: Sourced = [`${moved[0]}x`, "src/code.ts", "through"];
+    const built = builtOf([renamed, at("codeOf")]);
+    built.elements[0].name = before.name;
+    const root = await project({ ...FILES, "src/old.ts": "export function through() { return 1; }" });
+    const report = await run(root, [element("add", at("codeOf")), update, rel("relationship-add", stale[0], "depends-on", at("codeOf")[0])], built);
+    expect(report.elements.missing.map((m) => m.built)).toEqual([renamed[0]]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("may use codeOf through helper");
+  });
+
   it("reads a link as missing when the code that would show it was read and doesn't use the other end", async () => {
     const report = await verify([[at("alone"), "depends-on", at("codeOf")]]);
     expect(report.relationships.unverifiable).toEqual([]);

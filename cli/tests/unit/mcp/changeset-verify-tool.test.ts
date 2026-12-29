@@ -590,6 +590,18 @@ describe("changeset_verify, a plan with no source references (#1647, #1759)", ()
     expect(report.confidence.because.join(" ")).toContain("2 planned link");
   });
 
+  it("says the same of a link to an element the build has without its planned update (#2803)", async () => {
+    await stagePlan("plan");
+    const { changesetActivateHandler } = await import("../../../src/mcp/tools/changeset-lifecycle.js");
+    await ok(await changesetActivateHandler({ changesetId: "plan", rootPath }));
+    await ok(await modelUpdateHandler({ id: SERVICE, attributePatch: { serviceType: "asynchronous" }, rootPath } as any));
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    await stageAsBuiltWithoutLinks();
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath }));
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.noBuiltRelationships).toBe(2);
+  });
+
   it("reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)", async () => {
     await stagePlan("plan");
     await stageAsBuiltWithoutLinks();

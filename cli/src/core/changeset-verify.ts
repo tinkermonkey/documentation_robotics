@@ -279,6 +279,8 @@ export interface MissingElement {
   movedCandidates?: MovedCandidate[];
   /** For a planned update that the build does not carry: the fields it would have changed. */
   fields?: FieldDifference[];
+  /** With `fields`: the built element it was paired with. The build has the element, and not the update. */
+  built?: string;
 }
 
 /** A built element that names the same symbol, of the same type, in another file than a missing planned element. */
@@ -313,6 +315,8 @@ export interface UnverifiableElement {
   reason: string;
   /** For a planned update of a found element: the fields extraction doesn't write. */
   fields?: FieldDifference[];
+  /** With `fields`: the built element it was paired with. */
+  built?: string;
   /**
    * Set when it is unverifiable only because a code file's text may register it by name: where,
    * and by which string. Evidence from text, not from the code graph: a note names the
@@ -486,12 +490,16 @@ export interface VerifyConfidence {
 
 const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
 
+/** Each planned element the build has, with the built element it was paired with: one whose update the build lacks, or can't show, is among them (#2803). */
+const pairedElements = ({ matched, divergent, missing, unverifiable }: VerifyReport["elements"]) =>
+  new Map([...matched, ...divergent, ...missing, ...unverifiable].flatMap((m) => (m.built === undefined ? [] : [[m.planned, m.built] as const])));
+
 /** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
 function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
   // An end the plan leaves alone is in the build as it was in the model (#2742).
   const inPlan = new Set(plan.elements.map((e) => e.id));
   const present = new Set([
-    ...[...report.elements.matched, ...report.elements.divergent].map((m) => m.planned),
+    ...pairedElements(report.elements).keys(),
     ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id)),
   ]);
   const uncompared = report.relationships.unverifiable.filter((u) => u.notFoundInBuild && present.has(u.planned.source) && present.has(u.planned.target));
@@ -2816,6 +2824,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
           name: planned.name,
           op: planned.op,
           reason,
+          built: mapping.built,
           fields: unverifiableFields,
         });
         continue;
@@ -2833,6 +2842,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
           name: planned.name,
           op: planned.op,
           reason: "the element exists but the build does not carry the planned update",
+          built: mapping.built,
           fields: unmet,
         });
         continue;
@@ -2917,7 +2927,8 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       .filter((id, i, all) => all.indexOf(id) === i)
       .filter((id) => elementMap.get(id)?.match === "probable")
       .map((id) => `${id} → ${elementMap.get(id)!.built}`);
-  const missingEndpoints = new Set(report.elements.missing.map((m) => m.planned));
+  // An element the build has without the update the plan gives it is missing that update, and is still an end the build has (#2803).
+  const missingEndpoints = new Set(report.elements.missing.map((m) => m.planned).filter((id) => !elementMap.has(id)));
 
   // A planned relationship extraction can't produce: an end it can't see, or no mapped code edge.
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
@@ -3339,7 +3350,7 @@ export type CallPathFinder = (
 function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
   const builtById = new Map(built.elements.map((e) => [e.id, e]));
   const plannedById = new Map(plan.elements.map((e) => [e.id, e]));
-  const matchedTo = new Map([...report.elements.matched, ...report.elements.divergent].map((m) => [m.planned, m.built]));
+  const matchedTo = pairedElements(report.elements);
   const asBuilt = (id: string) => builtById.get(matchedTo.get(id) ?? "") ?? builtById.get(id);
   return {
     symbolOf: (id: string) => codeSymbolOf(asBuilt(id)) ?? codeSymbolOf(plannedById.get(id)),
