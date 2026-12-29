@@ -1832,6 +1832,25 @@ data-model.objectschema.billed-usage:
     created_at: 2026-11-20T15:05:16.825Z
     updated_at: 2026-11-20T15:05:16.825Z
     version: 1
+data-model.objectschema.body:
+  id: 1c9cb50e-36a1-491e-b718-bd71934d85cb
+  path: data-model.objectschema.body
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Body
+  description: What the code of one symbol calls and names.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/removed-calls.ts
+        symbol: Body
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
 data-model.objectschema.branch-drift:
   id: 94a96662-f26a-4acb-8ef5-1af82c334fd1
   path: data-model.objectschema.branch-drift
@@ -2764,6 +2783,7 @@ data-model.objectschema.candidate-delete:
   type: objectschema
   layer_id: data-model
   name: CandidateDelete
+  description: "An element whose code codebase_extract finds gone, with its evidence, for the agent to decide: never staged by the run. movedTo names the files that declare its symbol now and otherLocations the locations of it that are still there; either makes it one only its id accepts. alsoGone holds its further gone locations."
   attributes:
     type: object
   source_reference:
@@ -2773,8 +2793,8 @@ data-model.objectschema.candidate-delete:
         symbol: CandidateDelete
   metadata:
     created_at: 2026-11-20T15:05:52.455Z
-    updated_at: 2026-11-20T15:05:52.455Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.478Z
+    version: 2
 data-model.objectschema.card-ask:
   id: bd51d75e-45b8-4bf8-944c-43aed2760531
   path: data-model.objectschema.card-ask
@@ -7220,7 +7240,7 @@ data-model.objectschema.decide-item:
   type: objectschema
   layer_id: data-model
   name: DecideItem
-  description: "One decision sent to codebase_extract: where or card, as, reason, and keep to record it as a project rule. With card: a description, and the element the card is, one of the plan's or the model's (as may then be left out) (#2660)."
+  description: "One decision sent to codebase_extract: where or card, as, reason, and keep to record it as a project rule. With card: a description, and the element the card is, one of the plan's or the model's (as may then be left out) (#2660), or separate: true to stage it as its own element though an element lost the same symbol; the card's code replaces a location of the named element that held that symbol and no longer does (#2381)."
   attributes:
     type: object
   source_reference:
@@ -7230,8 +7250,8 @@ data-model.objectschema.decide-item:
         symbol: DecideItem
   metadata:
     created_at: 2026-11-20T16:56:25.767Z
-    updated_at: 2026-12-28T21:28:18.936Z
-    version: 2
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 3
 data-model.objectschema.decide-result:
   id: 81189c38-8908-4ffd-98d1-781cc1331c78
   path: data-model.objectschema.decide-result
@@ -7239,7 +7259,7 @@ data-model.objectschema.decide-result:
   type: objectschema
   layer_id: data-model
   name: DecideResult
-  description: "How one decide item fared (the batch result shape of batch-result.ts): matched, decided, and skipped with the reasons, or held (#2660), or waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
+  description: "How one decide item fared (the batch result shape of batch-result.ts): matched, decided, and skipped with the reasons, or held (#2660) with which hold it is (beyond the cards shown, or a moved symbol an element lost, #2381), or waiting when its cards are in files changed since the saved run (#2670). saved says where its rule lives: rules-file, this-run, or would-save for a kept item in a preview (#2028)."
   attributes:
     type: object
   source_reference:
@@ -7249,8 +7269,8 @@ data-model.objectschema.decide-result:
         symbol: DecideResult
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-12-28T21:28:18.941Z
-    version: 3
+    updated_at: 2026-12-29T03:25:01.595Z
+    version: 4
 data-model.objectschema.decision:
   id: a53bb7c4-3ef2-48e3-ba60-1e1a8fd11fe6
   path: data-model.objectschema.decision
@@ -7454,6 +7474,25 @@ data-model.objectschema.decisions-file:
     created_at: 2026-11-20T15:05:47.923Z
     updated_at: 2026-12-28T21:28:19.010Z
     version: 2
+data-model.objectschema.declared-now-input:
+  id: 1224ebe1-5b0a-494a-97ed-9313f3e6b0a3
+  path: data-model.objectschema.declared-now-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: DeclaredNowInput
+  description: "What declaredNowIn reads: the range's changed and deleted files, their text now and at the base, and the symbols the graph lists in each file."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/moved-symbols.ts
+        symbol: DeclaredNowInput
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
 data-model.objectschema.declared-spec-gap:
   id: f5a6822e-7e09-4f4e-a2f8-c4d8c55bb5f8
   path: data-model.objectschema.declared-spec-gap
@@ -11036,6 +11075,25 @@ data-model.objectschema.golden-copy-stats:
     created_at: 2026-11-20T15:04:08.351Z
     updated_at: 2026-11-20T15:04:08.351Z
     version: 1
+data-model.objectschema.gone-location:
+  id: 591aa6e8-6d98-4a36-b259-520e8e20ba9e
+  path: data-model.objectschema.gone-location
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: GoneLocation
+  description: "One location of an element whose code is gone: the file, the symbol and the evidence. A candidate delete names the first itself and the rest in alsoGone, so none hides behind another (#2317)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: GoneLocation
+  metadata:
+    created_at: 2026-12-29T03:01:05.408Z
+    updated_at: 2026-12-29T03:01:05.408Z
+    version: 1
 data-model.objectschema.graph-edge:
   id: c39fcf68-014a-433c-84db-26d8ec0c248b
   path: data-model.objectschema.graph-edge
@@ -13500,6 +13558,25 @@ data-model.objectschema.legacy-viewer-sweep-stopped-viewer:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.link-check-input:
+  id: 313be1df-4c5c-4476-8cf4-6aa34bf1e3e3
+  path: data-model.objectschema.link-check-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkCheckInput
+  description: "What linksToCheck reads: the model graph, the range's changes, file text, the run's candidate deletes, the plan's side, the layers asked for and the codebase root."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: LinkCheckInput
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
 data-model.objectschema.link-evidence:
   id: 425c4252-f8a0-4a73-b0f7-2bd98778bf94
   path: data-model.objectschema.link-evidence
@@ -13576,6 +13653,62 @@ data-model.objectschema.link-reader:
     created_at: 2026-12-28T21:20:39.467Z
     updated_at: 2026-12-29T02:16:45.880Z
     version: 2
+data-model.objectschema.link-without-call:
+  id: afc9ee0b-02dc-424a-b6a4-2e1611ed3065
+  path: data-model.objectschema.link-without-call
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinkWithoutCall
+  description: "A model link whose call the range removed: its ends and predicate, the caller and callee the base's text had (callAtBase), whether the plan already deletes it, and what still names the callee that may hold the two together (stillUsed)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/removed-calls.ts
+        symbol: LinkWithoutCall
+  metadata:
+    created_at: 2026-12-29T00:50:55.353Z
+    updated_at: 2026-12-29T00:50:55.353Z
+    version: 1
+data-model.objectschema.links-without-calls-input:
+  id: 8de1c9f7-4e1c-4b64-8e7e-513dea6a1fee
+  path: data-model.objectschema.links-without-calls-input
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinksWithoutCallsInput
+  description: "What linksWithoutCalls reads: the model's links, each element's code locations, the range's changes, file text, the elements to skip and the codebase root."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/removed-calls.ts
+        symbol: LinksWithoutCallsInput
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+data-model.objectschema.links-without-calls-result:
+  id: e2487a69-f152-4595-9aea-912c02e520f0
+  path: data-model.objectschema.links-without-calls-result
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LinksWithoutCallsResult
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/removed-calls.ts
+        symbol: LinksWithoutCallsResult
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
   path: data-model.objectschema.list-options
@@ -15542,7 +15675,7 @@ data-model.objectschema.moved-from:
   type: objectschema
   layer_id: data-model
   name: MovedFrom
-  description: "An existing element that names a card's symbol, with the same type, in a file where the symbol no longer is (a candidate delete): the symbol probably moved. Evidence for the agent, never a match (#2260)."
+  description: "An existing element that names a card's symbol in a file where the symbol no longer is (a candidate delete), of the card's type or, for a card decided without element, of its layer: the symbol probably moved. Evidence for the agent, never a match (#2260, #2381)."
   attributes:
     type: object
   source_reference:
@@ -15552,8 +15685,8 @@ data-model.objectschema.moved-from:
         symbol: MovedFrom
   metadata:
     created_at: 2026-12-15T14:26:24.330Z
-    updated_at: 2026-12-15T14:26:24.330Z
-    version: 1
+    updated_at: 2026-12-29T03:25:01.533Z
+    version: 2
 data-model.objectschema.multi-list-page:
   id: 8b7925ea-5e3d-4fed-8e33-aac8f6e6aaf3
   path: data-model.objectschema.multi-list-page
@@ -17179,6 +17312,25 @@ data-model.objectschema.planned-relationship-change:
   metadata:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
+    version: 1
+data-model.objectschema.planned-side:
+  id: 8036018a-888d-47ba-b8fa-72deb1568d34
+  path: data-model.objectschema.planned-side
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedSide
+  description: What the plan a `since` run is compared with changes, by element id and relationship key.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: PlannedSide
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 data-model.objectschema.planned-update:
   id: 9f07f598-4163-4bee-bdc5-068196fc5eb0
@@ -23324,6 +23476,25 @@ data-model.objectschema.suggestion:
   metadata:
     created_at: 2026-12-14T22:53:04.383Z
     updated_at: 2026-12-14T22:53:04.383Z
+    version: 1
+data-model.objectschema.suggestion-context:
+  id: 599a7d08-0d7e-446e-915d-cf7f1c144109
+  path: data-model.objectschema.suggestion-context
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SuggestionContext
+  description: "What a run knows when it says why it suggests no delete of an element: the graph, the plan's side, the layers, the range's changes, the sketches and unjudged elements, and the deletes held as stale."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+        symbol: SuggestionContext
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 data-model.objectschema.suggestion-drift:
   id: ba05dbec-7adf-4f34-9d2e-c07396cec423

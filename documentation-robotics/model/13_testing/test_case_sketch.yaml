@@ -2895,6 +2895,492 @@ testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-el
     created_at: 2026-12-28T23:45:51.130Z
     updated_at: 2026-12-28T23:45:51.130Z
     version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469:
+  id: df489cbf-4012-4e83-8896-b4d4d40936f0
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not count a call made in a helper the model holds as an element, and says it may be through it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not count a call made in a helper the model holds as an element, and says it may be through it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f:
+  id: 3a35b500-9679-4ec0-b808-b2f5538f1210
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not count a call on a receiver declared as another type, at the base or now
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not count a call on a receiver declared as another type, at the base or now
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561:
+  id: 2552e7b8-c7c1-4f2a-ba87-1e148fe43c89
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > does not list a call these languages may still make: a helper, an implicit receiver, a wrapped chain, a string"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > does not list a call these languages may still make: a helper, an implicit receiver, a wrapped chain, a string"
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707:
+  id: 4a32259c-275e-4052-80e9-269d4020d8b5
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not read a variable whose name starts with new as a construction
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not read a variable whose name starts with new as a construction
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb:
+  id: 3aad9182-455d-4969-95a6-63c79b12e9a7
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a constructor's declaration for a call of its class
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a constructor's declaration for a call of its class
+  metadata:
+    created_at: 2026-12-29T03:24:18.903Z
+    updated_at: 2026-12-29T03:24:18.903Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1:
+  id: 66c944fc-b286-4b43-aa2f-9ece10b9956b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a declaration's header for a call of another symbol of the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a declaration's header for a call of another symbol of the name
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f:
+  id: d2d4968e-6dc6-40f0-ac67-a98f2015de76
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take a line that only looks like an import for one, or a string's call for a comment
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take a line that only looks like an import for one, or a string's call for a comment
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65:
+  id: 45e6d79b-6cfa-4a51-bbc4-7ba72ed9283c
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > does not take the callee's own declaration for a call, nor another class's static
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > does not take the callee's own declaration for a call, nor another class's static
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be:
+  id: 0df8fb78-bd45-4998-96ec-a14afdb02c7b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > follows a method called on a construction of the caller's own class
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > follows a method called on a construction of the caller's own class
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297:
+  id: cc288655-1b5a-43dc-a867-15001e5a58a4
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > follows a method of the caller's own class, called on an instance of it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > follows a method of the caller's own class, called on an instance of it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d:
+  id: 0a70b301-def2-4a7f-ae81-4218d07d614d
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is listed when the call the base made was in the file's own helper
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c:
+  id: a4d72232-be91-4ca7-8abd-326226f73e7e
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is listed with the call the base had, and a link still supported is not
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007:
+  id: 4fd08576-d457-40ab-9ef8-a372c7c3a0f2
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed for an element the run lists as gone, nor for a caller it can't find now
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base:
+  id: 4742d954-4d3b-45aa-8fd4-428de2691efc
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed when no call supported it at the base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed when no call supported it at the base
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb:
+  id: 0342dce5-8877-4a49-bd97-d33ced0c1f45
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > is not listed when the call moved into the file's own helper, or a test's hook
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583:
+  id: 697c57cc-6784-4334-9b9d-c304fb245a89
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: "a link whose call the range removed (#2712) > is not listed while the code still names the callee: passed on, or called under another name"
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9:
+  id: 3a7564d2-9ddc-4313-bbb4-325597c94d80
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > lists a link of a language it can't parse only when the caller's file names the callee no more
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > lists a link of a language it can't parse only when the caller's file names the callee no more
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7:
+  id: 183369b4-69e1-493d-be1b-b1bd75e2f3be
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > lists a link whose only remaining call is on a receiver that can't be told, and says what names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > lists a link whose only remaining call is on a receiver that can't be told, and says what names it
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export:
+  id: a9c4bd31-53dc-4def-936c-e6693d7bb11b
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a CommonJS export
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a CommonJS export
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver:
+  id: c7935424-fc87-49f7-bc4c-01c91037da10
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a Go method by its receiver
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a Go method by its receiver
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14:
+  id: 1eb0fafe-df54-49a2-a267-7c89a658848a
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a moved caller at the base where it was, and now where it went
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a moved caller at the base where it was, and now where it went
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title:
+  id: 6151b865-5c1b-406f-a2e5-db71bd2713cc
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads a test case by its title
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads a test case by its title
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points:
+  id: 84864a70-0c6b-48ab-8d6d-298edf22096c
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > reads the call whichever way the link points
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > reads the call whichever way the link points
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73:
+  id: 5fd4d7ba-c19c-4673-ab08-95e593c2aae3
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > says nothing of a type, or of a name that is no declaration, as unread code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > says nothing of a type, or of a name that is no declaration, as unread code
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44:
+  id: be4f21ef-c7dc-427c-aa18-d2c1d81c17ec
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > says what still holds the two together that the code graph can't show
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f:
+  id: 9666956e-767c-4486-8ee5-c8c002a689fb
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > takes a call after a keyword, a comma or a header without parentheses as a call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > takes a call after a keyword, a comma or a header without parentheses as a call
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e:
+  id: 04b864ac-e3c9-4539-aad2-32f02d3d2830
+  path: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a link whose call the range removed (#2712) > tells a method from another class's method of the same name by its receiver
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/removed-calls.test.ts
+        symbol: a link whose call the range removed (#2712) > tells a method from another class's method of the same name by its receiver
+  metadata:
+    created_at: 2026-12-29T03:06:19.896Z
+    updated_at: 2026-12-29T03:06:19.896Z
+    version: 1
 testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67:
   id: 4202933f-769b-46f5-8ece-7696128a91e8
   path: testing.testcasesketch.a-list-sent-again-writes-nothing-twice-1296-relationship-delete-a-link-whose-add-this-changeset-0f6e9b67
@@ -5119,6 +5605,78 @@ testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding
     created_at: 2026-12-26T16:24:28.484Z
     updated_at: 2026-12-26T16:24:28.484Z
     version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef:
+  id: 8124f949-f661-4ae5-966e-d92f9def7c57
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > holds a card decided as its own element while the model's element lost the symbol, and offers that element
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5:
+  id: fcff0b5e-7426-42b2-9894-78c56eccc376
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > lists the moved function, the element with a deleted location, and the link whose call is gone
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19:
+  id: a8e9be75-2e93-48e8-92b0-edf594d1789f
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: a since run over moved and deleted code > says why an acceptDeletes id matched nothing, and why a planned delete is no longer suggested
+  metadata:
+    created_at: 2026-12-29T01:36:52.012Z
+    updated_at: 2026-12-29T01:36:52.012Z
+    version: 1
+testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d:
+  id: 6e1087d8-8630-4909-bee0-322015dd0bed
+  path: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a since run over moved and deleted code > stages the card as its own element with separate: true, never with confirm"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-moved-deleted.test.ts
+        symbol: "a since run over moved and deleted code > stages the card as its own element with separate: true, never with confirm"
+  metadata:
+    created_at: 2026-12-29T03:06:19.896Z
+    updated_at: 2026-12-29T03:06:19.896Z
+    version: 1
 testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678:
   id: 26ef5716-8ec0-48b2-8417-432d17f13851
   path: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
@@ -6200,6 +6758,78 @@ testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-fi
   metadata:
     created_at: 2026-12-21T16:49:20.527Z
     updated_at: 2026-12-21T16:49:20.527Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7:
+  id: 82ca1064-0096-46ec-b8b2-734b84c03dda
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > does not take a same-named symbol another file already had for where it went
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365:
+  id: e6c1314d-60c9-41fe-aa29-271e907ec78d
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > is listed with the file that declares it when the old file ${how}
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd:
+  id: 44617fd6-1aef-4464-8a42-3834dc0c0eba
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > lists the file though no card asks about the symbol there
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
+    version: 1
+testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2:
+  id: 5124aec0-3583-4f6b-ad9a-af5d250c2f38
+  path: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: a symbol the range moved to another file (#2381) > says nothing of an element whose file still declares it
+  metadata:
+    created_at: 2026-12-29T01:36:52.003Z
+    updated_at: 2026-12-29T01:36:52.003Z
     version: 1
 testing.testcasesketch.a-symbol-with-a-quote-in-its-name-1597-escapes-the-quote-with-a-backslash-the-only-form-cbms-cypher-23d4a738:
   id: ab0cea86-4ca9-41ce-bb00-c57c7409e092
@@ -8364,6 +8994,96 @@ testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjud
   metadata:
     created_at: 2026-12-28T17:24:25.249Z
     updated_at: 2026-12-28T17:24:25.249Z
+    version: 1
+testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005:
+  id: ebb75c69-8aa1-4716-85ad-fea896e95168
+  path: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with a location in a file the range deleted (#2317) > is listed when the location still there is a symbol the run matched to it
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce:
+  id: 22969957-cec5-45dd-be3a-697c4b055bd3
+  path: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with a location in a file the range deleted (#2317) > is listed with the location that is still there, and only its id accepts it
+  metadata:
+    created_at: 2026-12-29T01:36:52.004Z
+    updated_at: 2026-12-29T01:36:52.004Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015:
+  id: 2756c513-d7b0-4d08-a573-c9008d14cf03
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > is listed when one of several locations is in a file the range renamed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > is listed when one of several locations is in a file the range renamed
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89:
+  id: 941c9002-3d6b-4072-9885-eb1160b6cd62
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > is taken by files that name any of its gone locations
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > is taken by files that name any of its gone locations
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
+    version: 1
+testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d:
+  id: 3854168e-39cb-498f-846c-f17d18a3f013
+  path: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element with more than one location the range moved or deleted (#2658) > lists every gone location, and offers the element on the card of the one that moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: an element with more than one location the range moved or deleted (#2658) > lists every gone location, and offers the element on the card of the one that moved
+  metadata:
+    created_at: 2026-12-29T03:06:19.894Z
+    updated_at: 2026-12-29T03:06:19.894Z
     version: 1
 testing.testcasesketch.an-empty-plan-names-the-extract-check-2516-changeset-brief-says-the-plan-stages-no-model-change-in-f450d791:
   id: b9b2bd76-eee6-49b2-9aa9-eab288eb28ab
@@ -101624,6 +102344,60 @@ testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serv
   metadata:
     created_at: 2026-12-15T14:42:33.199Z
     updated_at: 2026-12-15T14:42:33.199Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s:
+  id: e4882bf9-abb3-4edf-9ea2-dcff05a5751b
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "where a moved symbol is said to have gone (#2381) > is listed when the old file only passes it on: %s"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: "where a moved symbol is said to have gone (#2381) > is listed when the old file only passes it on: %s"
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e:
+  id: baf0ec55-2b95-4b2e-9737-bb74aad23aa9
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: where a moved symbol is said to have gone (#2381) > is not a file that already had it in a form the graph lists and a local scan misses
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: where a moved symbol is said to have gone (#2381) > is not a file that already had it in a form the graph lists and a local scan misses
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8:
+  id: 6d2c522a-8754-44cb-bec8-774ead009372
+  path: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: where a moved symbol is said to have gone (#2381) > is not a file that only has a local, a destructured import or an interface member of the name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/moved-and-deleted-code.test.ts
+        symbol: where a moved symbol is said to have gone (#2381) > is not a file that only has a local, a destructured import or an interface member of the name
+  metadata:
+    created_at: 2026-12-29T03:06:19.895Z
+    updated_at: 2026-12-29T03:06:19.895Z
     version: 1
 testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s:
   id: 5d68e9a9-cf16-4611-bfb4-84defa4949b8

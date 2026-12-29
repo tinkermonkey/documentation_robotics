@@ -863,6 +863,26 @@ product.feature.model-validation:
     created_at: 2026-11-09T21:54:57.405Z
     updated_at: 2026-12-29T01:10:01.146Z
     version: 3
+product.feature.moved-and-deleted-code-is-flagged:
+  id: 5155d589-6fc8-41bc-a541-976e73e824d6
+  path: product.feature.moved-and-deleted-code-is-flagged
+  spec_node_id: product.feature
+  type: feature
+  layer_id: product
+  name: Moved and deleted code is flagged
+  description: "MCP: codebase_extract with since (#2658). Lists where a moved symbol is declared now, the locations of an element that are gone while others stay, why a planned delete is not suggested, and the model's links whose calls the range removed."
+  attributes:
+    priority: high
+    status: delivered
+    documentation: "A symbol a file declared at the base and only names now is a candidate delete when another file of the range declares it (movedTo); a card for it is held until the decision names the element or says separate: true. An element with a location in a deleted file is listed with otherLocations. plannedDeletesNotSuggested and the answer to an acceptDeletes id say why a delete is not suggested. linksToCheck lists links a call supported at since and none does now, read from the text of each element's own code. In JavaScript and TypeScript a call made under another name is not seen; elsewhere a link is listed only when the caller's file no longer names the callee."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-deletes.ts
+  metadata:
+    created_at: 2026-12-29T01:39:45.298Z
+    updated_at: 2026-12-29T01:39:45.298Z
+    version: 1
 product.feature.one-set-of-decision-rules:
   id: be3b0e13-04dd-480c-b5c6-210eb6dd449a
   path: product.feature.one-set-of-decision-rules

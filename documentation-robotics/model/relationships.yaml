@@ -19951,6 +19951,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.declared-now-in
+  target: data-model.objectschema.declared-now-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.declared-now-in
+  target: application.applicationfunction.file-declares
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.declared-symbol
   target: data-model.objectschema.build-file
   predicate: accesses
@@ -23408,6 +23419,16 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.file-declares
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.file-declares
+  target: application.applicationfunction.without-comments
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.file-exists
   target: application.applicationservice.farm-add-command
   predicate: realizes
@@ -25413,6 +25434,18 @@
   category: structural
 - source: application.applicationfunction.golden-copy-cache-manager-get-instance
   target: data-model.objectschema.golden-copy-cache-config
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gone-locations
+  target: data-model.objectschema.candidate-delete
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.gone-locations
+  target: data-model.objectschema.gone-location
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -28982,6 +29015,119 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.links-to-check
+  target: data-model.objectschema.link-check-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: data-model.objectschema.link-without-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: data-model.objectschema.links-without-calls-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationfunction.changeset-graph-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationfunction.gone-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationfunction.links-without-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationfunction.relationship-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-to-check-note
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: data-model.objectschema.body
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: data-model.objectschema.link-without-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: data-model.objectschema.links-without-calls-input
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: data-model.objectschema.links-without-calls-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationfunction.find-symbol-declaration
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationfunction.parse-js-test-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationfunction.without-comments
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.links-without-calls
+  target: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.list-all-call
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -29994,6 +30140,23 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-planned
+  target: data-model.objectschema.candidate-delete
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-planned
+  target: data-model.objectschema.planned-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.mark-planned
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.markdown-exporter-export
   target: data-model.objectschema.types-export-options
@@ -32237,6 +32400,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.moved-from-evidence
+  target: application.applicationfunction.gone-locations
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-add-step
   target: data-model.objectschema.mutation-step
@@ -34985,6 +35153,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-elements
+  target: data-model.objectschema.source-reference
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-elements
   target: data-model.objectschema.suggestion
   predicate: accesses
   layer: application
@@ -34998,6 +35172,11 @@
   category: structural
 - source: application.applicationfunction.plan-elements
   target: application.applicationfunction.decision-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.declared-now-in
   predicate: depends-on
   layer: application
   category: structural
@@ -35023,6 +35202,11 @@
   category: structural
 - source: application.applicationfunction.plan-elements
   target: application.applicationfunction.extracted-element-id
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
+  target: application.applicationfunction.file-declares
   predicate: depends-on
   layer: application
   category: structural
@@ -35150,6 +35334,12 @@
   target: application.applicationfunction.unhandled-route-cause
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-elements
+  target: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plan-fetch
   target: data-model.objectschema.clone-state
@@ -35698,6 +35888,28 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.planned-deletes-not-suggested
+  target: data-model.objectschema.suggestion-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-deletes-not-suggested
+  target: application.applicationfunction.why-not-suggested
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-deletes-not-suggested
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-deletes-not-suggested
+  target: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.planned-references
   target: data-model.objectschema.source-reference
   predicate: accesses
@@ -35734,6 +35946,32 @@
 - source: application.applicationfunction.planned-references
   target: application.applicationfunction.read-staged-source-reference
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-side
+  target: data-model.objectschema.planned-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-side
+  target: application.applicationfunction.plan-from-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-side
+  target: application.applicationfunction.relationship-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-side
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.planned-side
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.plans-in-overlaps
@@ -52176,6 +52414,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.why-not-suggested
+  target: data-model.objectschema.suggestion-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.why-not-suggested
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.why-not-suggested
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.with-billed
   target: data-model.objectschema.billed-usage
   predicate: accesses
@@ -54221,6 +54475,12 @@
   category: structural
 - source: application.applicationservice.create-codebase-extract-handler
   target: product.feature.extraction-triage-by-rule
+  predicate: realizes
+  layer: application
+  targetLayer: product
+  category: structural
+- source: application.applicationservice.create-codebase-extract-handler
+  target: product.feature.moved-and-deleted-code-is-flagged
   predicate: realizes
   layer: application
   targetLayer: product
@@ -56980,6 +57240,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.one-central-process-per-user
   target: motivation.goal.one-dr-per-user
   predicate: realizes
@@ -58189,6 +58459,32 @@
   category: structural
 - source: product.feature.model-validation
   target: product.persona.project-maintainer
+  predicate: serves
+  layer: product
+  category: structural
+- source: product.feature.moved-and-deleted-code-is-flagged
+  target: product.feature.extraction-to-a-changeset
+  predicate: depends-on
+  layer: product
+  category: structural
+- source: product.feature.moved-and-deleted-code-is-flagged
+  target: product.softwarecapability.model-extraction
+  predicate: realizes
+  layer: product
+  category: structural
+- source: product.feature.moved-and-deleted-code-is-flagged
+  target: motivation.requirement.moved-and-deleted-code-is-listed-for-a-decision
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.moved-and-deleted-code-is-flagged
+  target: product.milestone.n-0-25-0-every-change-lands-intact
+  predicate: scheduled-for
+  layer: product
+  category: structural
+- source: product.feature.moved-and-deleted-code-is-flagged
+  target: product.persona.developer
   predicate: serves
   layer: product
   category: structural
@@ -59471,6 +59767,11 @@
   layer: product
   category: structural
 - source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: uses
+  layer: product
+  category: structural
+- source: product.workflowstep.keep-the-model-as-built-agent-extracts-the-changes
   target: product.feature.one-set-of-decision-rules
   predicate: uses
   layer: product
@@ -59912,6 +60213,11 @@
   category: structural
 - source: product.workflowstep.verify-a-build-against-its-plan-agent-extracts-what-was-built
   target: product.feature.extraction-triage-by-rule
+  predicate: uses
+  layer: product
+  category: structural
+- source: product.workflowstep.verify-a-build-against-its-plan-agent-extracts-what-was-built
+  target: product.feature.moved-and-deleted-code-is-flagged
   predicate: uses
   layer: product
   category: structural
@@ -61786,6 +62092,168 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e
+  target: application.applicationfunction.links-without-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e
   target: application.applicationservice.changeset-adopt-source-references-handler
   predicate: tests
@@ -62884,6 +63352,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -63461,6 +63977,30 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-symbol-the-model-has-an-element-for-moved-to-another-file-2260-says-the-same-for-a-file-the-range-b098240a
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2
   target: application.applicationfunction.plan-elements
   predicate: tests
   layer: testing
@@ -64757,6 +65297,36 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.an-element-whose-file-the-saved-run-did-not-read-is-unjudged
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d
   target: application.applicationfunction.plan-elements
   predicate: tests
   layer: testing
@@ -121096,6 +121666,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8
+  target: application.applicationfunction.plan-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
   target: application.applicationfunction.read-difference-at-base
   predicate: tests
@@ -121744,6 +122332,245 @@
   predicate: covers
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-made-in-a-helper-the-model-holds-as-49a57469
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-count-a-call-on-a-receiver-declared-as-another-6f82652f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-list-a-call-these-languages-may-still-make-a-65015561
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-read-a-variable-whose-name-starts-with-new-as-a-24959707
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-constructors-declaration-for-a-call-of-its-5f9cf4cb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-declarations-header-for-a-call-of-another-6d5814b1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-a-line-that-only-looks-like-an-import-for-4480cb3f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-does-not-take-the-callees-own-declaration-for-a-call-nor-d935de65
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-called-on-a-construction-of-the-callers-137cc8be
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-follows-a-method-of-the-callers-own-class-called-on-an-17bf9297
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-when-the-call-the-base-made-was-in-the-files-own-c59e620d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-listed-with-the-call-the-base-had-and-a-link-still-4139597c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-for-an-element-the-run-lists-as-gone-nor-for-b54ab007
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-no-call-supported-it-at-the-base
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-when-the-call-moved-into-the-files-own-349106bb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-is-not-listed-while-the-code-still-names-the-callee-passed-f6155583
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-of-a-language-it-cant-parse-only-when-the-994d59c9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-lists-a-link-whose-only-remaining-call-is-on-a-receiver-73a0fcc7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-common-js-export
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-go-method-by-its-receiver
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-moved-caller-at-the-base-where-it-was-and-now-8ed83d14
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-a-test-case-by-its-title
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-reads-the-call-whichever-way-the-link-points
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-nothing-of-a-type-or-of-a-name-that-is-no-declaration-290a0f73
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-says-what-still-holds-the-two-together-that-the-code-graph-5f0dac44
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-takes-a-call-after-a-keyword-a-comma-or-a-header-without-62d6cc7f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-link-whose-call-the-range-removed-2712-tells-a-method-from-another-classs-method-of-the-same-name-41f6560e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-holds-a-card-decided-as-its-own-element-while-the-models-e978c7ef
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-lists-the-moved-function-the-element-with-a-deleted-88846bc5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-says-why-an-accept-deletes-id-matched-nothing-and-why-a-01f20f19
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-as-its-own-element-with-separate-true-never-b73b9d1d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-does-not-take-a-same-named-symbol-another-file-2230cbc7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-is-listed-with-the-file-that-declares-it-when-the-old-70b00365
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-lists-the-file-though-no-card-asks-about-the-symbol-a93734cd
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.a-symbol-the-range-moved-to-another-file-2381-says-nothing-of-an-element-whose-file-still-declares-f6b1f0d2
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-when-the-location-still-there-19d6e005
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.an-element-with-a-location-in-a-file-the-range-deleted-2317-is-listed-with-the-location-that-is-be52e4ce
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-listed-when-one-of-58f1b015
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-is-taken-by-files-that-name-74923f89
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.an-element-with-more-than-one-location-the-range-moved-or-deleted-2658-lists-every-gone-location-294b7c3d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-listed-when-the-old-file-only-passes-it-on-s
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-already-had-it-in-a-form-the-0d8a242e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-file-that-only-has-a-local-a-destructured-6c41ffe8
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: application.applicationfunction.links-without-calls
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: application.applicationfunction.plan-elements
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.moved-and-deleted-code
+  target: product.feature.moved-and-deleted-code-is-flagged
+  predicate: covers
+  layer: testing
+  targetLayer: product
   category: structural
 - source: testing.testcoveragetarget.per-checkout-isolation
   target: testing.testcasesketch.per-checkout-isolation-sketch
