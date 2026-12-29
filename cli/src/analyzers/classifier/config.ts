@@ -32,7 +32,7 @@ import { z } from "zod";
 import { credentialEnv, providerNames, registeredModels, resolveModel, type RegisteredModel } from "./decision-model/registry.js";
 import { isUpstreamSlug, OPENROUTER, openRouterAliasHint } from "./decision-model/adapters/openrouter.js";
 import type { Thresholds } from "./bands.js";
-import { gitAddRisk, isSymbolicLink } from "../../core/dot-dr-ignore.js";
+import { gitAddRisk, holdsKey, isSymbolicLink } from "../../core/dot-dr-ignore.js";
 
 export const TIER1_CONFIG_FILE = "tier1.json";
 export const DEFAULT_MONTHLY_CAP_USD = 20;
@@ -278,13 +278,7 @@ export async function assertNoSymlink(paths: Tier1Paths): Promise<void> {
   if (link) throw new Error(symlinkMessage(link));
 }
 
-/** Whether tier1.json's content holds a key: anything under `credentials` but empty strings. */
-export function holdsKey(content: unknown): boolean {
-  const credentials = (content as { credentials?: unknown } | null)?.credentials;
-  if (credentials === undefined || credentials === null) return false;
-  if (typeof credentials !== "object") return credentials !== "";
-  return Object.values(credentials).some((v) => v !== "" && v !== null);
-}
+export { holdsKey };
 
 /** Why `tier1.json` must hold no key as things stand, and what to do about it. Never quotes the file. */
 export interface KeyRisk {

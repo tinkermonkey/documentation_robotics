@@ -416,7 +416,10 @@ your-project/
 
 - The `.dr/` directory is ephemeral and should be git-ignored. `dr init` and `dr upgrade` add
   `/.dr/` to the project's `.gitignore` when nothing ignores it yet (commit that change), in place
-  of any `.dr` rule or comment already there, and leave a `!/.dr/` line alone
+  of any `.dr` rule or comment already there, and leave a `!/.dr/` line alone. Where the
+  `.gitignore` they (or `dr analyzer tier1 enable`) write would not hide a `tier1.json` that holds a
+  key, because a removed line was all that hid it, say, the file ends with a line naming it, and
+  the plan says so
 - When git already tracks files under `.dr/`, an ignore rule alone would leave them tracked and
   unstageable, so `.gitignore` and the index are left alone until you choose (`dr upgrade` still
   rewrites the spec reference there, and its plan names each file): `dr upgrade` asks in a terminal, and takes

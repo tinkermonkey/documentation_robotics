@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Edits keep what they don't change.
 
+### Fixed
+
+- **An upgrade no longer leaves a keyed `tier1.json` where git would add it (#2782):** `dr init`, `dr upgrade`, `project_upgrade` and `dr analyzer tier1 enable` replace the `.dr` lines of `.gitignore` with `/.dr/`, and a line such as `/.dr/analyzers/` or `/.dr/analyzers/cbm/*.json` may have been all that hid a `tier1.json` holding an API key, where a `!*/` line defeats `/.dr/`. Where the file they write would not hide it, it now ends with `/.dr/analyzers/<analyzer>/tier1.json*`, and the preview says so and why. A `.gitignore` whose `/.dr/` already does the job gets no new line, and a `tier1.json` that holds no key is not newly hidden.
+
 ### Added
 
 - **Links whose calls a range removed are listed to check (#2712):** ten functions stopped calling one loader and eleven links of the model were left untrue, with nothing saying so. A `codebase_extract` run with `since` lists `linksToCheck`: the model's links that a call supported at the base and none does now, each with the call the base had (`callAtBase`) and, where something may still hold the link, `stillUsed`. Both sides are read from each element's own code, so the base needs no index. Outside JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at all. Nothing is staged and none is drift: a call made under another name (an alias, a dispatch table, an injected dependency, an event) is not seen, and the list says so.

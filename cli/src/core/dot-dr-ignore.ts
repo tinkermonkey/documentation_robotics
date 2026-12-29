@@ -9,7 +9,8 @@
  * `dr init`, `dr upgrade` and their MCP tools call {@link ensureDotDrIgnored}: it writes `/.dr/`
  * to the project's `.gitignore` when nothing ignores the folder yet, in place of any `.dr` rule or
  * comment the file already has, and leaves alone a `.gitignore` that negates it (`!/.dr/` is the
- * developer's choice).
+ * developer's choice). Where a `.gitignore` it writes would not hide an analyzer's `tier1.json`
+ * that holds a key, the file ends with a line that names it.
  *
  * When git already tracks files under `.dr/`, an ignore rule alone leaves the repository in a half
  * state: the files stay tracked and modified, and `git add .dr` refuses them (#1185). So that case
@@ -19,7 +20,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { lstatSync, realpathSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -65,6 +66,8 @@ export interface DotDrDecision {
     writes?: string[];
     replaces?: string[];
     untracks?: number;
+    /** Why a line naming a tier1.json is among `writes` */
+    why?: string;
   }>;
 }
 
@@ -77,6 +80,11 @@ export interface DotDrIgnoreResult {
   wouldAdd?: boolean;
   /** With `dryRun`: the rule lines it would write (`/.dr/`, or `/.dr/*` and the re-include lines). */
   wouldWrite?: string[];
+  /**
+   * The lines naming a `tier1.json` that holds a key, written last because nothing else written
+   * would hide it (with `dryRun`: would be). {@link keyLinesReason} says why.
+   */
+  keyLines?: string[];
   /** With `dryRun` and `untrack`: how many files it would remove from git's index. */
   wouldUntrack?: number;
   /** With `dryRun`: the whole `.gitignore` as the call would leave it, when it would write it. */
@@ -528,7 +536,7 @@ function keepLines(tracked: string[]): string[] {
 }
 
 /** What a choice would change, as a decision's option carries it */
-type ChoiceChanges = { writes?: string[]; replaces?: string[]; untracks?: number };
+type ChoiceChanges = { writes?: string[]; replaces?: string[]; untracks?: number; why?: string };
 
 function decisionFor(
   tracked: string[],
@@ -561,11 +569,60 @@ function decisionFor(
   };
 }
 
+/** Whether tier1.json's content holds a key: anything under `credentials` but empty strings. */
+export function holdsKey(content: unknown): boolean {
+  const credentials = (content as { credentials?: unknown } | null)?.credentials;
+  if (credentials === undefined || credentials === null) return false;
+  if (typeof credentials !== "object") return credentials !== "";
+  return Object.values(credentials).some((v) => v !== "" && v !== null);
+}
+
+/** The analyzers' `tier1.json` files that hold a key, or can't be read to tell. Nothing of one is kept. */
+function keyedTier1Files(projectRoot: string): string[] {
+  let analyzers: string[];
+  try {
+    analyzers = readdirSync(path.join(projectRoot, ".dr", "analyzers"));
+  } catch {
+    return [];
+  }
+  return analyzers
+    .map((name) => `.dr/analyzers/${name}/tier1.json`)
+    .filter((file) => {
+      try {
+        return holdsKey(JSON.parse(readFileSync(path.join(projectRoot, file), "utf-8")));
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        return code !== "ENOENT" && code !== "ENOTDIR";
+      }
+    });
+}
+
+/**
+ * The lines a write of `.gitignore` ends with so that no tier1.json holding a key is left where git
+ * would add it: a line DR's block replaces may have been all that hid one (#2782). git is asked
+ * about the text as it will be. Outside a repository only a `!` line can undo DR's rule, so with
+ * one it can't be told, and the file is named.
+ */
+async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: boolean): Promise<string[]> {
+  const keyed = keyedTier1Files(projectRoot);
+  if (keyed.length === 0) return [];
+  const reincludes = gitignore.split(/\r?\n/).some((line) => line.startsWith("!"));
+  const hidden = gitChecked
+    ? await ignoredAfter(projectRoot, keyed, { gitignore })
+    : new Set(reincludes ? [] : keyed);
+  // The `*` covers the temporary file too
+  return keyed.filter((file) => !hidden.has(file)).map((file) => `/${file}*`);
+}
+
+export const keyLinesReason = (lines: string[]): string =>
+  `${lines.join(" and ")} ${lines.length === 1 ? "goes" : "go"} last in .gitignore: without ${lines.length === 1 ? "it" : "them"} git could add a tier1.json that may hold a key.`;
+
 /**
  * Make sure the project's `.dr/` is git-ignored. Writes `/.dr/` to `<projectRoot>/.gitignore`
  * (creating it) unless git (or, outside git, that file) already ignores the folder, or the file
  * negates it. Any `.dr` rule or comment already in the file is replaced, not added to
- * (`replaced` lists them); no other line is touched.
+ * (`replaced` lists them); no other line is touched. A file it writes ends with a line naming each
+ * tier1.json that holds a key and would otherwise not be hidden (`keyLines`).
  *
  * When git tracks files under `.dr/`, nothing is written without `options.tracked`: the result
  * carries the `decision` to put to the user. With it, `untrack` writes the rule and removes the
@@ -639,16 +696,33 @@ export async function ensureDotDrIgnored(
     const lines = rawLines.flatMap((line, index) => (index === indexes[0] ? block : drop.has(index) ? [] : [line]));
     return lines.join(eol) + (text.endsWith(eol) || lines[lines.length - 1] === "" ? "" : eol);
   };
-  const writeBlock = (block: string[]): Promise<void> => writeFile(file, textWith(block), "utf-8");
+  /** The file as a write of the block leaves it, with the lines it needs for keyed tier1.json files */
+  const planned = async (block: string[]): Promise<{ text: string; keyLines: string[] }> => {
+    const written = textWith(block);
+    // git doesn't read through a link, so a line written there would hide nothing
+    const keyLines = linked ? [] : await keyFileLines(projectRoot, written, gitChecked);
+    if (keyLines.length === 0) return { text: written, keyLines };
+    return { text: `${written}${written.endsWith(eol) ? "" : eol}${keyLines.join(eol)}${eol}`, keyLines };
+  };
+  const writeBlock = async (block: string[]): Promise<{ keyLines?: string[] }> => {
+    const { text: after, keyLines } = await planned(block);
+    await writeFile(file, after, "utf-8");
+    return withKeyLines(keyLines);
+  };
+  const withKeyLines = (keyLines: string[]) => (keyLines.length > 0 ? { keyLines } : {});
   const withReplaced = (replaced: string[]) => (replaced.length > 0 ? { replaced } : {});
   /** What a dry run says a block would do: the rule lines written, and the lines they replace */
-  const wouldWrite = (block: string[]) => ({
-    wouldAdd: true,
-    wouldWrite: block.filter((line) => !line.startsWith("#")),
-    wouldBecome: textWith(block),
-    ...unread,
-    ...withReplaced(replacedBy(block)),
-  });
+  const wouldWrite = async (block: string[]) => {
+    const { text: after, keyLines } = await planned(block);
+    return {
+      wouldAdd: true,
+      wouldWrite: [...block.filter((line) => !line.startsWith("#")), ...keyLines],
+      wouldBecome: after,
+      ...withKeyLines(keyLines),
+      ...unread,
+      ...withReplaced(replacedBy(block)),
+    };
+  };
 
   const ignoreBlock = [HEADING, DOT_DR_IGNORE_LINE];
   // Lines here that say something else about .dr than "ignore the folder": a comment that is not
@@ -661,17 +735,21 @@ export async function ensureDotDrIgnored(
   if (tracked.length > 0) {
     const choice = options.tracked;
     if (!choice) {
-      const changesOf = (block: string[] | null, untracks?: number): ChoiceChanges => ({
-        ...(block ? { writes: block.filter((line) => !line.startsWith("#")) } : {}),
-        ...(block && replacedBy(block).length > 0 ? { replaces: replacedBy(block) } : {}),
-        ...(untracks ? { untracks } : {}),
-      });
+      const changesOf = async (block: string[] | null, untracks?: number): Promise<ChoiceChanges> => {
+        const keyLines = block ? (await planned(block)).keyLines : [];
+        return {
+          ...(block ? { writes: [...block.filter((line) => !line.startsWith("#")), ...keyLines] } : {}),
+          ...(block && replacedBy(block).length > 0 ? { replaces: replacedBy(block) } : {}),
+          ...(untracks ? { untracks } : {}),
+          ...(keyLines.length > 0 ? { why: keyLinesReason(keyLines) } : {}),
+        };
+      };
       return {
         ...result,
         ...unread,
         decision: decisionFor(tracked, alreadyIgnored, {
-          untrack: changesOf(!alreadyIgnored || saysOtherwise ? ignoreBlock : null, tracked.length),
-          "keep-tracked": changesOf([KEEP_HEADING, DOT_DR_CONTENTS_LINE, ...keepLines(tracked)]),
+          untrack: await changesOf(!alreadyIgnored || saysOtherwise ? ignoreBlock : null, tracked.length),
+          "keep-tracked": await changesOf([KEEP_HEADING, DOT_DR_CONTENTS_LINE, ...keepLines(tracked)]),
         }),
       };
     }
@@ -683,16 +761,17 @@ export async function ensureDotDrIgnored(
       const block = [KEEP_HEADING, DOT_DR_CONTENTS_LINE, ...keptTracked];
       // Asked before the write: what a rule hides under .dr/ now and will not then
       const unignored = await newlyShown(projectRoot, untracked(projectRoot, "hidden", [".dr"]), {
-        gitignore: textWith(block),
+        gitignore: (await planned(block)).text,
       });
       const showing = unignored.length > 0 ? { unignored } : {};
       // Its re-include lines do nothing through a link, whatever else ignores .dr/
       const unreadBlock = linked ? { linkedRules: true } : {};
-      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...wouldWrite(block), ...unreadBlock };
+      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...(await wouldWrite(block)), ...unreadBlock };
       const replaced = replacedBy(block);
-      await writeBlock(block);
+      const named = await writeBlock(block);
       return {
         ...result,
+        ...named,
         added: true,
         ignored: !unreadLines,
         applied: choice,
@@ -706,11 +785,11 @@ export async function ensureDotDrIgnored(
     // own lines say otherwise, so it does not go on contradicting what was just done.
     const writes = !alreadyIgnored || saysOtherwise;
     if (options.dryRun) {
-      return { ...result, applied: choice, wouldUntrack: tracked.length, ...(writes ? wouldWrite(ignoreBlock) : {}) };
+      return { ...result, applied: choice, wouldUntrack: tracked.length, ...(writes ? await wouldWrite(ignoreBlock) : {}) };
     }
     // The rule first, so a failure to untrack leaves the half state the user already had
     const replaced = writes ? replacedBy(ignoreBlock) : [];
-    if (writes) await writeBlock(ignoreBlock);
+    const named = writes ? await writeBlock(ignoreBlock) : {};
     const removed = git(projectRoot, ["rm", "-r", "--cached", "--quiet", "--", ".dr"]);
     if (!removed || removed.status !== 0) {
       throw new Error(
@@ -719,6 +798,7 @@ export async function ensureDotDrIgnored(
     }
     return {
       ...result,
+      ...named,
       added: writes,
       ...(writes ? unread : {}),
       ignored: gitSaysIgnored(projectRoot) ?? true,
@@ -730,12 +810,12 @@ export async function ensureDotDrIgnored(
   }
 
   if (alreadyIgnored) return result;
-  if (options.dryRun) return { ...result, ...wouldWrite(ignoreBlock) };
+  if (options.dryRun) return { ...result, ...(await wouldWrite(ignoreBlock)) };
 
   const replaced = replacedBy(ignoreBlock);
-  await writeBlock(ignoreBlock);
+  const named = await writeBlock(ignoreBlock);
   const after = gitChecked ? gitSaysIgnored(projectRoot) : null;
-  return { ...result, added: true, ignored: after ?? true, ...unread, ...withReplaced(replaced) };
+  return { ...result, ...named, added: true, ignored: after ?? true, ...unread, ...withReplaced(replaced) };
 }
 
 /**
@@ -754,6 +834,7 @@ export function dotDrDecisionLines(decision: DotDrDecision, options: { full?: bo
     ...decision.options.flatMap((option) => [
       `  ${option.choice}: ${option.effect}`,
       ...(option.writes ? [`      writes to .gitignore: ${option.writes.join("  ")}`] : []),
+      ...(option.why ? [`      ${option.why}`] : []),
       ...(option.replaces ? [`      removes from .gitignore: ${option.replaces.join(" | ")}`] : []),
       ...(option.untracks ? [`      removes from git's index: ${option.untracks} file(s) under .dr/`] : []),
     ]),
@@ -772,11 +853,12 @@ export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
     );
   } else if (result.added) {
     notes.push(
-      result.ignored && result.replaced?.length && result.applied === "untrack"
+      result.ignored && result.replaced?.length && !result.keyLines && result.applied === "untrack"
         ? `${file} now says only ${DOT_DR_IGNORE_LINE} about .dr/ (commit the .gitignore change)`
         : `Added ${DOT_DR_IGNORE_LINE} to ${file} (DR's per-checkout state; commit the .gitignore change)`
     );
   }
+  if (result.added && result.keyLines) notes.push(keyLinesReason(result.keyLines));
   if (result.untracked) {
     notes.push(
       `Removed ${result.untracked} file(s) under .dr/ from git's index (they stay on disk); the removals are staged for the next commit`
@@ -819,7 +901,7 @@ export function dotDrIgnoreWarnings(result: DotDrIgnoreResult): string[] {
     );
   } else if (!result.ignored && result.added && !result.linkedRules) {
     warnings.push(
-      `.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: another ignore file un-ignores it.`
+      `.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: another ignore rule un-ignores it.`
     );
   }
   if (result.linkedRules) {
