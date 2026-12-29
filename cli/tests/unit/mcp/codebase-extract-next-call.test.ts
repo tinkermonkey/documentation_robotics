@@ -4,7 +4,14 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdir, readdir, readFile, realpath, rm } from "node:fs/promises";
+import {
+  appendFile,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rm
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -372,13 +379,38 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     expect(named.undecided.total).toBe(3);
   });
 
-  it("previews again for a read naming since, so it takes in a re-index at the same commit", async () => {
+  it("previews again for a read naming since, never answering it from the saved preview", async () => {
     const graph = project(3);
     const extract = extractor(graph, [fileOf(3)]);
     const call = { since: "main", preview: true, view: {} };
     expect((await extract(call)).undecided.total).toBe(3);
     graph.nodes.push(...project(4).nodes.slice(3));
     expect((await extract(call)).undecided.total).toBe(4);
+  });
+
+  it("answers preview reads sent at once each with its own range", async () => {
+    const extract = extractor(project(3));
+    const reads = await Promise.all(
+      ["main", "other"].map((since) =>
+        extract({ since, preview: true, view: {} })
+      )
+    );
+    expect(reads.map((r) => r.scope.since)).toEqual(["main", "other"]);
+  });
+
+  it("after the base model changed, sends a preview read to a preview of its range", async () => {
+    const extract = extractor(project(3));
+    const preview = await extract({ since: "main", preview: true });
+    // What a landing leaves: the base model is newer than the cards' record.
+    await appendFile(
+      join(rootPath, "documentation-robotics", "model", "manifest.yaml"),
+      "updated: 2030-01-01T00:00:00.000Z\n"
+    );
+    clearModelCache();
+    const read = await extract(argsOf(preview.next[0]));
+    expect(read.warning).toContain(
+      'call codebase_extract with preview: true, since: "main", view: {} to refresh them'
+    );
   });
 
   it("on an index stale in some files, asks for codebase_index before the call", async () => {

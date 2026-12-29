@@ -337,7 +337,7 @@ import {
   type AsBuiltRun,
   type PlanInForce,
 } from "./codebase-extract-changeset.js";
-import { inTurn } from "./codebase-extract-turn.js";
+import { inPreviewTurn, inTurn } from "./codebase-extract-turn.js";
 import { StagedEdits } from "../../core/staged-edits.js";
 import {
   addedForNoCode,
@@ -4908,6 +4908,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           const previewArgs = previewRead ? runCallArgs({ ...stored.previewOf, since: stored.since }) : "";
           const runCall = previewRead ? ["preview: true", previewArgs].filter(Boolean).join(", ") : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
           const refresh = `${runCall}, view: {}`;
+          // A preview naming no run arguments is made again first: the same words with view: {} would read the saved one.
+          const previewRefresh = `call codebase_extract with ${previewArgs ? refresh : "preview: true, and read it with preview: true, view: {}"}`;
           if (stored.gitHead !== head) {
             // A later commit that touches none of the files the cards are in leaves them as read (#1697).
             const changed = filesChangedBetween(codebaseRoot, stored.gitHead, head);
@@ -4936,10 +4938,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               index: "stale",
               note:
                 `The index is stale (${indexJudgement.reason}); this read takes '${runName}' as it was recorded. ` +
-                // A preview never indexes, and one naming no run arguments is made again before it is read.
+                // A preview never indexes.
                 (!previewRead
                   ? `Call codebase_extract with ${refresh} to index and read the code as it is now.`
-                  : `Run codebase_index, then call codebase_extract with ${previewArgs ? refresh : "preview: true, and read it with preview: true, view: {}"}.`),
+                  : `Run codebase_index, then ${previewRefresh}.`),
             };
           }
           const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
@@ -4984,7 +4986,11 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(otherRecords ? { otherRecords } : {}),
             scope: { since: stored.since, layers: stored.layers ?? "all", ...(stored.limitedTo ? { limitedTo: limitBlock(stored.limitedTo) } : {}) },
             ...(stored.baseModified !== baseModified
-              ? { warning: "The base model changed since these cards were read; call codebase_extract without page, view or list to refresh them." }
+              ? {
+                  warning:
+                    "The base model changed since these cards were read; " +
+                    (previewRead ? `${previewRefresh} to refresh them.` : "call codebase_extract without page, view or list to refresh them."),
+                }
               : {}),
           };
           const filtered = args.view && Object.keys(args.view).length ? { view: args.view } : {};
@@ -7971,7 +7977,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       }
     }));
   };
-  return withPreviewBeforeRead(withListAfterDecision(runHandler));
+  return withPreviewTurns(withPreviewBeforeRead(withListAfterDecision(runHandler)));
 }
 
 /**
@@ -8020,10 +8026,25 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
   };
 }
 
+/** Preview calls take turns, so a preview read is answered from the preview it made. */
+function withPreviewTurns(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
+  return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
+    if (rawArgs.preview !== true) return run(rawArgs, context);
+    let root: string;
+    try {
+      root = (await canonicalRoots(await loadModel(rawArgs.rootPath))).projectRoot;
+    } catch {
+      // A model the run refuses: it says why.
+      return run(rawArgs, context);
+    }
+    return inPreviewTurn(root, () => run(rawArgs, context));
+  };
+}
+
 /**
  * A preview read (preview with view, list or page) that names a since, changeset, layers, files or forAdded previews with them first,
  * then reads that preview; one that names none reads the last preview (#2826). Nothing decides whether a saved preview matches the
- * arguments: two runs differ in too many ways for that (a changeset's limit, a reconcile, a re-index). A preview stages and records nothing.
+ * arguments: two runs differ in too many ways for that (a changeset's limit, a reconcile, another ref). A preview stages and records nothing.
  */
 function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
