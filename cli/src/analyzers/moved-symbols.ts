@@ -132,6 +132,21 @@ function scriptDeclarations(file: string, text: string): Declarations {
 
 /** A range's texts are asked for once per symbol that left a file: each is parsed once. */
 const parsed = new Map<string, { text: string; found: Declarations }>();
+/** How many files' declarations are kept: the server lives on, and each entry holds its file's text. */
+const PARSED_KEPT = 64;
+
+/** Visits a node and all under it, parents first, without recursing on the depth of the code. */
+export function walk(ts: typeof TS, root: TS.Node, visit: (node: TS.Node) => void): void {
+  const stack: TS.Node[] = [root];
+  while (stack.length) {
+    const node = stack.pop()!;
+    visit(node);
+    const from = stack.length;
+    ts.forEachChild(node, (child) => void stack.push(child));
+    // Reversed, so they come off the stack in source order.
+    for (let i = from, j = stack.length - 1; i < j; i++, j--) [stack[i], stack[j]] = [stack[j], stack[i]];
+  }
+}
 
 /**
  * Whether a file's text declares a symbol, a dotted one as the member of its owner. Outside JS and TS
@@ -143,9 +158,23 @@ export function fileDeclares(file: string, text: string, symbol: string, scope: 
   if (SCRIPT_FILE.test(file)) {
     const key = `${file}\n${text.length}`;
     let known = parsed.get(key);
-    if (known?.text !== text) parsed.set(key, (known = { text, found: scriptDeclarations(file, text) }));
+    if (known?.text !== text) {
+      try {
+        known = { text, found: scriptDeclarations(file, text) };
+      } catch (error) {
+        // Generated code can nest deeper than the stack: read such a file as text.
+        if (!(error instanceof RangeError)) throw error;
+        return scanned(file, text, parts, scope);
+      }
+      if (parsed.size >= PARSED_KEPT) parsed.delete(parsed.keys().next().value!);
+      parsed.set(key, known);
+    }
     return known.found[scope].has(parts.slice(-2).join("."));
   }
+  return scanned(file, text, parts, scope);
+}
+
+function scanned(file: string, text: string, parts: string[], scope: DeclarationScope): boolean {
   const code = withoutComments(file, text);
   return parts.every((part) => findSymbolDeclaration(code, part, { assignments: scope === "any", cFamily: isCFamily(file) }) !== null);
 }

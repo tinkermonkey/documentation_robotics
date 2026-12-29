@@ -118,11 +118,11 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(found.map((l) => l.callAtBase)).toEqual([{ caller: "tests/run.test.ts#run > loads the model", callee: "loadModel" }]);
   });
 
-  it("reads a language it can't parse by the declaration's indented lines", async () => {
+  it("lists a link of a language it can't parse only when the caller's file names the callee no more", async () => {
     const elements = { caller: ["app/run.py#run"], callee: ["app/model.py#load_model"] };
     const found = await read(
       elements,
-      { "app/run.py": "def run(\n    a,\n):\n    return load_view(a)\n\ndef other():\n    return load_model()\n", "app/model.py": "def load_model():\n    pass\n" },
+      { "app/run.py": "from model import load_model\n\ndef run(\n    a,\n):\n    return load_view(a)\n", "app/model.py": "def load_model():\n    pass\n" },
       { "app/run.py": "def run(\n    a,\n):\n    return load_model(a)\n" },
       [link("caller", "callee")]
     );
@@ -187,19 +187,27 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(found.map((l) => l.callAtBase.caller)).toEqual(["src/run.ts#run"]);
   });
 
-  it("reads a Python method in its own class, past strings and into the helpers beside it", async () => {
-    const elements = { caller: ["app/run.py#B.save"], callee: ["app/model.py#write"] };
-    const python = (body: string) => `class A:\n    def save(self):\n        return 1\n\nclass B:\n    def save(self):\n        text = """\nnot indented write(\n"""\n        ${body}\n\n    def helper(self):\n        return write()\n`;
-    const read_ = (now: string, before: string) => read(elements, { "app/run.py": python(now), "app/model.py": "def write():\n    pass\n" }, { "app/run.py": python(before) }, [link("caller", "callee")]);
-    expect(await read_("return self.helper()", "return write()")).toEqual([]);
-    expect((await read_("return 2", "return write()")).map((l) => l.callAtBase.caller)).toEqual(["app/run.py#B.save"]);
+  it("does not list a call these languages may still make: a helper, an implicit receiver, a wrapped chain, a string", async () => {
+    const elements = { caller: ["app/run.py#B.save"], callee: ["app/model.py#Store.write"] };
+    const python = (body: string) => `class B:\n    def save(self, store):\n        ${body}\n\n    def helper(self, store):\n        if store:\n            return 1\n`;
+    for (const now of ["return self.helper(store)\n\n    def other(self, store):\n        store.write()", "return (store\n            .write())", 'return f"saved: {store.write()}"', "return write()"]) {
+      expect(await read(elements, { "app/run.py": python(now), "app/model.py": "class Store:\n    def write(self):\n        pass\n" }, { "app/run.py": python("store.write()") }, [link("caller", "callee")])).toEqual([]);
+    }
+    expect((await read(elements, { "app/run.py": python("return 2"), "app/model.py": "" }, { "app/run.py": python("store.write()") }, [link("caller", "callee")])).map((l) => l.callAtBase)).toEqual([{ caller: "app/run.py#B.save", callee: "write" }]);
   });
 
-  it("says which symbols' code it could not read, on a link it found no call for", async () => {
-    const elements = { caller: ["app/Run.java#Run.save"], callee: ["app/Model.java#write"] };
-    const java = (body: string) => `public class Run {\n    public void save() {\n        ${body};\n    }\n}\n`;
-    const found = await readAll(elements, { "app/Run.java": java("other()"), "app/Model.java": "class Model { void write() {} }\n" }, { "app/Run.java": java("write()") }, [link("caller", "callee")]);
-    expect(found).toEqual({ links: [], notRead: ["app/Model.java#write", "app/Run.java#Run.save"] });
+  it("does not take the callee's own declaration for a call, nor another class's static", async () => {
+    const elements = { caller: ["app/a.py#run"], callee: ["app/a.py#write"] };
+    const file = (body: string) => `def run():\n    ${body}\n\ndef write():\n    pass\n`;
+    expect((await read(elements, { "app/a.py": file("pass") }, { "app/a.py": file("write()") }, [link("caller", "callee")])).map((l) => l.callAtBase.callee)).toEqual(["write"]);
+    const method = { caller: ["app/a.py#run"], callee: ["app/model.py#Store.write"] };
+    expect(await read(method, { "app/a.py": file("pass"), "app/model.py": "" }, { "app/a.py": file("Other.write()") }, [link("caller", "callee")])).toEqual([]);
+  });
+
+  it("does not read a variable whose name starts with new as a construction", async () => {
+    const run = (body: string) => `export function run(store, copy) {\n  const newStore = copy(store);\n  ${body};\n}\n`;
+    const found = await read(STORE, { "src/run.ts": run("newStore.load('a')"), "src/store.ts": store }, { "src/run.ts": run("Store.load('a')") }, [link("caller", "load")]);
+    expect(found.map((l) => l.stillUsed)).toEqual(["newStore.load at src/run.ts:3 may be Store.load: its receiver can't be told"]);
   });
 
   it("says nothing of a type, or of a name that is no declaration, as unread code", async () => {

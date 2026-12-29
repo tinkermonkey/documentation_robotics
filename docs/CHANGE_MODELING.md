@@ -1046,7 +1046,9 @@ What it stages is only what differs from the model, the base plus the extraction
   now ([#2712](https://github.com/tinkermonkey/documentation_robotics/issues/2712)). Both sides are read
   from the text of each element's own code, with the helpers beside it that the model holds no element
   for and a test file's hooks, so the base needs no index. A method is told from another class's by its
-  receiver as far as the text says, and `stillUsed` says what may still hold the two together. A call
+  receiver as far as the text says, and `stillUsed` says what may still hold the two together. Outside
+  JavaScript and TypeScript a link is listed only when the caller's file no longer names the callee at
+  all. A call
   made under another name (an alias, a dispatch table, an injected dependency, an event) is not seen, a
   link no call ever supported is not read, nor are the links of an element that is gone, and the note
   names the code that could not be read. It is not drift.

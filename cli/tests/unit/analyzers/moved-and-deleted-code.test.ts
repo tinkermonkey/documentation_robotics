@@ -155,6 +155,12 @@ describe("an element with more than one location the range moved or deleted (#26
     expect(plan.undecided.map((c) => c.movedFrom?.map((m) => [m.id, m.file, m.symbol]))).toEqual([[[both.id, OLD, "routeKey"]]]);
   });
 
+  it("is taken by files that name any of its gone locations", () => {
+    const two = element("gone", { file: DEAD, symbol: "a" }, { file: "src/dead-too.ts", symbol: "b" });
+    const plan = planElements(extraction([], {}), model(two), range({}, {}, [[DEAD, null], ["src/dead-too.ts", null]]));
+    expect(acceptedDeletes([{ files: ["src/dead-too.ts"] }], plan.candidateDeletes).accepted.map((d) => d.id)).toEqual([two.id]);
+  });
+
   it("is listed when one of several locations is in a file the range renamed", () => {
     const two = element("two", { file: OLD, symbol: "routeKey" }, { file: "src/kept.ts", symbol: "routeKey" });
     const plan = planElements(extraction([], { "src/kept.ts": ["routeKey"], [NEW]: ["routeKey"] }), model(two), range({ [NEW]: MOVED_TO }, { [OLD]: MOVED_TO, [NEW]: null }, [[OLD, NEW]]));

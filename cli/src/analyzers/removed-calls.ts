@@ -4,9 +4,10 @@
  * read from git, not indexed, so both sides are read the same way: from the text of each element's own
  * code and of the helpers beside it that the model holds no element for.
  *
- * A method is told apart from another class's method of the same name by its receiver (`this`, the
- * class, a declared or constructed type). Where the receiver can't be told and the base didn't use it,
- * the link is listed and says what still names the method.
+ * In JavaScript and TypeScript a method is told apart from another class's method of the same name by
+ * its receiver (`this`, the class, a declared or constructed type). Where the receiver can't be told and
+ * the base didn't use it, the link is listed and says what still names the method. Other languages are
+ * read by their text: a link is listed only when the caller's file no longer names the callee at all.
  *
  * What it can't see is a call made under another name (an alias, a dispatch table, an injected
  * dependency, an event), so a link listed here may hold and one not listed may not. The list is for
@@ -20,7 +21,7 @@ import { findSymbolDeclaration, isCFamily } from "../core/symbol-declaration.js"
 import { testTitleMatches } from "../core/code-matcher.js";
 import { parseJsTestCalls, requireTypeScript, scriptKind } from "./cards/js-tests.js";
 import { TITLE_SEPARATOR } from "./cards/test-cases.js";
-import { DECLARABLE, SCRIPT_FILE, fileDeclares } from "./moved-symbols.js";
+import { DECLARABLE, SCRIPT_FILE, fileDeclares, walk } from "./moved-symbols.js";
 import type { CodeChangesResult } from "./code-changes.js";
 
 export interface LinkWithoutCall {
@@ -44,6 +45,8 @@ interface Use {
   line: number;
   /** The classes the place is inside, and what they extend. */
   classes: string[];
+  /** Read from text that can't tell receivers apart: it counts for any method of the name. */
+  own?: true;
 }
 
 /** What the code of one symbol names, with what its file says about the names it uses. */
@@ -70,11 +73,12 @@ const BUILTIN_TYPES: ReadonlySet<string> = new Set(["Array", "Map", "Set", "Weak
  */
 function classify(use: Use, name: string, owner: string | undefined, body: Body, modelled: (symbol: string) => boolean): "same" | "other" | "elsewhere" | "unknown" {
   const on = use.receiver;
+  if (use.own) return "same";
   if (!owner) return on === null || body.modules.has(on) ? "same" : "unknown";
   if (on === null) return body.destructured.has(name) ? "unknown" : "other";
   if (on === "this" || on === "super") return use.classes.length ? (use.classes.includes(owner) ? "same" : "other") : "unknown";
   if (on === owner) return "same";
-  const made = /^new\s*([A-Za-z_$][\w$]*)/.exec(on)?.[1];
+  const made = /^new ([A-Za-z_$][\w$]*)$/.exec(on)?.[1];
   const type = made ?? body.types.get(on.replace(/^this\./, ""));
   if (type === owner) return "same";
   if (type) return BUILTIN_TYPES.has(type) || modelled(`${type}.${name}`) ? "other" : "elsewhere";
@@ -117,7 +121,7 @@ function readScript(path: string, text: string): ScriptFile {
   const add = (name: TS.Node | undefined, node: TS.Node) => {
     if (name && ts.isIdentifier(name)) file.named.set(name.text, [...(file.named.get(name.text) ?? []), node]);
   };
-  const visit = (node: TS.Node): void => {
+  const read = (node: TS.Node): void => {
     if (ts.isImportSpecifier(node) && node.propertyName) file.aliases.set(node.name.text, node.propertyName.text);
     else if (ts.isNamespaceImport(node)) file.modules.add(node.name.text);
     else if (ts.isBindingElement(node) && ts.isIdentifier(node.name)) {
@@ -134,9 +138,8 @@ function readScript(path: string, text: string): ScriptFile {
     if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) add(node.name, node);
     else if ((ts.isVariableDeclaration(node) || ts.isPropertyDeclaration(node)) && isFunction(node.initializer)) add(node.name, node);
     else if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && /^(before|after)(Each|All)?$/.test(node.expression.text)) file.hooks.push(node);
-    ts.forEachChild(node, visit);
   };
-  visit(source);
+  walk(ts, source, read);
   return file;
 }
 
@@ -180,12 +183,11 @@ function nodesOf(file: ScriptFile, path: string, symbol: string): TS.Node[] {
     : [];
   const declared: TS.Node[] = [];
   const tested: TS.Node[] = [];
-  const visit = (node: TS.Node): void => {
-    if (DECLARABLE.test(symbol) && is(node)) declared.push(node);
+  const declarable = DECLARABLE.test(symbol);
+  walk(ts, source, (node) => {
+    if (declarable && is(node)) declared.push(node);
     else if (ts.isCallExpression(node) && cases.some((c) => c.startLine === lineOf(node.getStart()) && c.endLine === lineOf(node.getEnd()))) tested.push(node);
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
+  });
   return declared.length ? declared : tested;
 }
 
@@ -229,27 +231,34 @@ function scriptBody(file: ScriptFile, path: string, symbol: string, follow: "cal
     const own = receiver === null || receiver === "this" || use.classes.includes(receiver) || use.classes.includes(file.types.get(on!) ?? "");
     if (own && (called || follow === "names")) helpers.push(name);
   };
+  /** What a member is named on, as one string: `new X` for a construction, else the text. */
+  const receiverOf = (expression: TS.Expression): string => {
+    let at = expression;
+    while (ts.isParenthesizedExpression(at) || ts.isNonNullExpression(at) || ts.isAsExpression(at) || ts.isAwaitExpression(at)) at = at.expression;
+    if (ts.isNewExpression(at) && ts.isIdentifier(at.expression)) return `new ${at.expression.text}`;
+    return at.getText(source).replace(/\?\./g, ".").replace(/[\s!]/g, "");
+  };
   /** A name that declares, or keys an object, is not a use of anything. */
   const declares = (node: TS.Node): boolean => {
     const up = node.parent as TS.NamedDeclaration & TS.Node;
     if (!up || up.name !== node) return false;
     return !ts.isPropertyAccessExpression(up) && !ts.isShorthandPropertyAssignment(up) && !ts.isJsxOpeningElement(up) && !ts.isJsxSelfClosingElement(up);
   };
-  const visit = (node: TS.Node): void => {
+  const read = (node: TS.Node): void => {
     if (ts.isIdentifier(node) || ts.isPrivateIdentifier(node)) {
       const up = node.parent;
       if (up && ts.isPropertyAccessExpression(up) && up.name === node) {
-        record(node, node.text, up.expression.getText(source).replace(/\?\./g, ".").replace(/[\s!]/g, "").replace(/^\((.*)\)$/, "$1"), isCalled(up));
+        record(node, node.text, receiverOf(up.expression), isCalled(up));
       } else if (!declares(node)) {
         // `Store.open()` uses `Store` too.
         const receiverOfCall = !!up && ts.isPropertyAccessExpression(up) && up.expression === node && isCalled(up);
         record(node, node.text, null, isCalled(node) || receiverOfCall);
       }
     } else if (ts.isElementAccessExpression(node) && ts.isStringLiteralLike(node.argumentExpression)) {
-      record(node, node.argumentExpression.text, node.expression.getText(source), isCalled(node));
+      record(node, node.argumentExpression.text, receiverOf(node.expression), isCalled(node));
     }
-    ts.forEachChild(node, visit);
   };
+  const visit = (node: TS.Node) => walk(ts, node, read);
   for (const node of nodes) visit(node);
   const seen = new Set<TS.Node>(nodes);
   const into = (node: TS.Node) => {
@@ -310,40 +319,39 @@ function blockOf(path: string, code: string, symbol: string): { text: string; li
   return at === null ? null : block(code, at);
 }
 
-const NAMED = /(?:([A-Za-z_$][\w$]*(?:\(\))?(?:(?:\.|::|->|\?\.)[A-Za-z_$][\w$]*(?:\(\))?)*)(?:\.|::|->|\?\.))?([A-Za-z_$][\w$]*)([ \t]*\()?/g;
+/** A call, with the one name it is made on. */
+const CALL = /(?:([A-Za-z_$][\w$]*)(?:\.|::|->|\?\.))?([A-Za-z_$][\w$]*)[ \t]*\(/g;
+/** A name that is not the one a keyword declares. */
+const NAME = /(?<![\w$])(?<!\b(?:def|func|fn|fun|function|sub|class|struct|trait|interface)[ \t]+)[A-Za-z_$][\w$]*/g;
+const IMPORT_LINE = /^[ \t]*(?:import|from[ \t]+[\w.]+[ \t]+import|use|using|#[ \t]*include|require(?:_relative)?)\b.*$/gm;
 
-function indentedBody(path: string, code: string, symbol: string, follow: "calls" | "names", isElement: (name: string) => boolean): Body | null {
+/** The calls a declaration's own block makes: what a link rested on at the base. */
+function blockCalls(path: string, text: string, symbol: string): Body | null {
   if (!DECLARABLE.test(symbol)) return null;
-  const root = blockOf(path, code, symbol);
+  const root = blockOf(path, codeOnly(path, text), symbol);
   if (!root) return null;
-  const owner = symbol.split(".").slice(-2, -1);
   const uses = new Map<string, Use[]>();
-  const elementHelpers = new Set<string>();
-  const seen = new Set([symbol.split(".").pop()!]);
-  const queue = [{ ...root, own: symbol.split(".").pop()! }];
-  for (let i = 0; i < queue.length; i++) {
-    const { text, line, own } = queue[i];
-    let declared = false;
-    for (const m of text.matchAll(NAMED)) {
-      const [, on, name, paren] = m;
-      // The declaration's own name.
-      if (!declared && name === own) {
-        declared = true;
-        continue;
-      }
-      const receiver = on ? on.replace(/^(self|cls)(?=$|[.:])/, "this") : null;
-      const use: Use = { receiver, called: !!paren, file: path, line: line + text.slice(0, m.index).split("\n").length - 1, classes: owner };
-      uses.set(name, [...(uses.get(name) ?? []), use]);
-      if ((receiver === null || receiver === "this") && (paren || follow === "names") && !seen.has(name)) {
-        seen.add(name);
-        const helper = blockOf(path, code, name);
-        if (!helper) continue;
-        if (isElement(name)) elementHelpers.add(name);
-        else queue.push({ ...helper, own: name });
-      }
-    }
+  for (const m of root.text.matchAll(CALL)) {
+    const [, on, name] = m;
+    // Without a receiver, or on the object itself, it may be any method of the name.
+    const own = !on || /^(self|this|cls)$/.test(on);
+    const use: Use = { receiver: own ? null : on, ...(own ? { own: true as const } : {}), called: true, file: path, line: root.line, classes: [] };
+    uses.set(name, [...(uses.get(name) ?? []), use]);
   }
-  return { uses, types: new Map(), modules: new Set(), destructured: new Set(), elementHelpers };
+  return { uses, types: new Map(), modules: new Set(), destructured: new Set(), elementHelpers: new Set() };
+}
+
+/**
+ * Every name a file still has, while it declares the symbol: what a link is checked against now. These
+ * languages are read by their text alone, so a call moved to a helper, an implicit receiver or a call
+ * inside a string is not told apart: any of them keeps the link off the list.
+ */
+function fileNames(path: string, text: string, symbol: string): Body | null {
+  if (!DECLARABLE.test(symbol) || !blockOf(path, codeOnly(path, text), symbol)) return null;
+  const use: Use = { receiver: null, own: true, called: false, file: path, line: 1, classes: [] };
+  const uses = new Map<string, Use[]>();
+  for (const [name] of withoutComments(path, text).replace(IMPORT_LINE, "").matchAll(NAME)) uses.set(name, [use]);
+  return { uses, types: new Map(), modules: new Set(), destructured: new Set(), elementHelpers: new Set() };
 }
 
 // ── The links ────────────────────────────────────────────────────────────────
@@ -395,7 +403,6 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
     return text;
   };
   const scripts = new Map<string, ScriptFile>();
-  const codes = new Map<string, string>();
   const bodies = new Map<string, Body | null>();
   /** `follow`: at the base only calls lead into a helper; now, anything the code names does. */
   const body = (when: When, file: string, symbol: string): Body | null => {
@@ -412,9 +419,7 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
       if (!script) scripts.set(`${when}|${path}`, (script = readScript(path, text)));
       found = scriptBody(script, path, symbol, follow, isElement);
     } else {
-      let code = codes.get(`${when}|${path}`);
-      if (code === undefined) codes.set(`${when}|${path}`, (code = codeOnly(path, text)));
-      found = indentedBody(path, code, symbol, follow, isElement);
+      found = when === "base" ? blockCalls(path, text, symbol) : fileNames(path, text, symbol);
     }
     bodies.set(key, found);
     return found;

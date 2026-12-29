@@ -207,7 +207,7 @@ function conditionsHold(item: AcceptDeleteItem, d: CandidateDelete): boolean {
   const evidence = list(item.evidence);
   const files = list(item.files);
   const given = !!evidence || !!files || !!item.ids;
-  return given && (!evidence || evidence.includes(d.evidence)) && (!files || fileMatches(d.file, files)) && (!item.ids || item.ids.includes(d.id));
+  return given && (!evidence || evidence.includes(d.evidence)) && (!files || [d, ...(d.alsoGone ?? [])].some((gone) => fileMatches(gone.file, files))) && (!item.ids || item.ids.includes(d.id));
 }
 
 function deleteMatches(item: AcceptDeleteItem, d: CandidateDelete): boolean {
