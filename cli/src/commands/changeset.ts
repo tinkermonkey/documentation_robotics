@@ -5,7 +5,7 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";
+import { conflictMessage, conflictsOfOverlaps, keptHint, mergedFields, mergeSummary } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
@@ -2047,10 +2047,12 @@ export async function changesetCommitCommand(
           // The base had edited these elements since the plan was staged (#2072): the plan's fields
           // landed on its edit, and the rest stayed the base's.
           if (result.merged && result.merged.length > 0) {
-            commitDetails.merged = result.merged.map((m) => ({ element: m.elementId, landedFromPlan: m.plan, keptFromBase: m.base }));
+            commitDetails.merged = result.merged.map(mergedFields);
             if (!isJson()) {
               console.log(ansis.yellow(`⚠ The base edited ${result.merged.length} element(s) after this changeset was staged; the changeset's fields landed on the base's edit:`));
               for (const m of result.merged) console.log(ansis.yellow(`  - ${m.elementId}: ${mergeSummary(m)}`));
+              const hint = keptHint(result.merged, "after");
+              if (hint) console.log(ansis.yellow(`  ${hint}`));
             }
           }
 

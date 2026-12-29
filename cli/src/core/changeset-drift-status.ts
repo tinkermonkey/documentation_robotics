@@ -30,7 +30,7 @@
 import { getErrorMessage } from "../utils/errors.js";
 import { describeDrift, describedAsDrifted, type BaseRead, type ChangesetDrift } from "./changeset-base-index.js";
 import { ChangesetGraph } from "./changeset-graph.js";
-import { conflictsOfOverlaps } from "./landing-merge.js";
+import { conflictsOfOverlaps, unsentFields } from "./landing-merge.js";
 import type { ChangesetPurpose } from "./changeset-purpose.js";
 import type { Changeset } from "./changeset.js";
 import type { Model } from "./model.js";
@@ -175,7 +175,8 @@ function statusOf(hash: Awaited<ReturnType<StagingAreaManager["detectDrift"]>>):
           `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
           `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field (` +
           `${conflicts.map((c) => `${c.elementId}: ${c.conflicts.join(", ")}`).join("; ")}). ` +
-          "A landing is refused until the plan's change to those fields is restaged on the base's: send each again (model_update).",
+          "A landing is refused until the plan's change to those fields is restaged on the base's: send each again (model_update)." +
+          unsentFields(conflicts.flatMap((c) => c.conflicts)),
       };
     }
     return {

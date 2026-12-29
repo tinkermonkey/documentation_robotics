@@ -1,0 +1,27 @@
+id: changeset-1798499677042-77h6e9ysq
+name: landing-keeps-what-the-changeset-shows
+description: |-
+  What a changeset's view shows for an updated element is what its landing writes (#2732).
+
+  An update stages the whole element. When the base changed a field afterwards, the view showed the plan's old copy of it while the landing kept the base's, and a value set back to the one the plan first found, a cleared source reference or a cleared description was dropped without a word.
+
+  **In scope:**
+
+  - `application.applicationfunction.merge-staged-update`: one merge decides what the landing, the projection and the changeset graph hold.
+  - `application.applicationfunction.virtual-projection-engine-project-layer` and the changeset graph: a field the plan never changed shows the base's present value.
+  - `application.applicationfunction.fold-into-snapshot`, `application.applicationfunction.fold-into-staged-update`, `application.applicationfunction.mutation-handler-execute-update`, `application.applicationfunction.rebase-restated`: a later write changes only the fields it sets, and a value written over the base's present one is recorded as a change to that value, also when it is the one the plan first found.
+  - `application.applicationfunction.merge-summary` and `data-model.objectschema.field-merge`: the landing and its preview name the value kept from the base, the plan's staged one, and how to land the other.
+
+  **Not in scope:** the saved format of a staged change, which stays as it is; what counts as a conflict (#2072, #2711).
+
+  **Done when:**
+
+  - A field set back to its earlier value, a cleared source reference and a cleared description land as shown.
+  - A field the plan never touched still takes the base's newer value.
+  - Changesets already staged on disk land as they did, and say what they keep.
+created: 2026-12-28T23:14:37.109Z
+status: staged
+baseSnapshot: v2:sha256:f530811da0429ced89ee1c5b1cb642c121ed16f8402d15e365831ed8a613c3c9
+origin:
+  kind: plan
+purpose: plan
