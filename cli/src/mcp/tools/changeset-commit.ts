@@ -693,21 +693,19 @@ export async function landOne(
     // A record holds a name and no id: while two changesets share the name, whose it is can't be told,
     // and every record stays (#2738).
     let replacedLandings: string[] = [];
+    let keptLandings: string[] = [];
     let replaceError: string | undefined;
-    let keptForSharedName = false;
     if (landed.landingFile) {
       try {
-        keptForSharedName = changesetsNamed(await manager.listMetadata(), changeset.name).length > 1;
-        if (!keptForSharedName) {
-          replacedLandings = await trackedOrRemoved(
-            rootPath,
-            await removeLandingsOf(rootPath, changeset.name, {
-              keep: landed.landingFile,
-              restamped: Boolean(landed.reconciled),
-              since: current.created,
-            })
-          );
-        }
+        const shared = changesetsNamed(await manager.listMetadata(), changeset.name).length > 1;
+        const earlier = await removeLandingsOf(rootPath, changeset.name, {
+          keep: landed.landingFile,
+          restamped: Boolean(landed.reconciled),
+          since: current.created,
+          dryRun: shared,
+        });
+        if (shared) keptLandings = earlier;
+        else replacedLandings = await trackedOrRemoved(rootPath, earlier);
       } catch (error) {
         replaceError = getErrorMessage(error);
       }
@@ -721,15 +719,14 @@ export async function landOne(
     } finally {
       progress.finish();
     }
-    const keptReland = keptForSharedName && options.reland === true;
-    return { result: landed, model, current, reloadError, replacedLandings, replaceError, keptReland };
+    return { result: landed, model, current, reloadError, replacedLandings, replaceError, keptLandings };
   });
   if ("already" in locked) return locked.already as unknown as LandedChangeset;
-  const { result, model, current, reloadError, replacedLandings, replaceError, keptReland } = locked;
-  if (keptReland) {
+  const { result, model, current, reloadError, replacedLandings, replaceError, keptLandings } = locked;
+  if (keptLandings.length > 0) {
     warnings.push(
-      `Another changeset is also named '${current.name}', so no earlier landing record was removed: a record holds a name and no id. ` +
-        "If documentation-robotics/model/landings/ holds an earlier landing of this one, remove it by hand."
+      `Another changeset is also named '${current.name}', so no landing record was removed: a record holds a name and no id. ` +
+        `If one of these is an earlier landing of this changeset, remove it by hand: ${keptLandings.join(", ")}.`
     );
   }
   if (replaceError) {

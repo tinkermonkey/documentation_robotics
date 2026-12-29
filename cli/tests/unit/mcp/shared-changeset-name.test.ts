@@ -201,8 +201,12 @@ describe("a changeset name two changesets share", () => {
   });
 
   it("keeps both landing records when the two land", async () => {
-    await ok("changeset_commit", { changeset: ours });
+    const first = await ok("changeset_commit", { changeset: ours });
+    expect(first.text).not.toContain("no landing record was removed");
     const second = await ok("changeset_commit", { changeset: theirs });
+    // It can't tell whose the other record is: it names it, for the agent to check.
+    expect(second.text).toContain("no landing record was removed");
+    expect(second.text).toContain("-committed-same.yaml");
 
     expect(second.text).not.toContain("removed the plan's earlier landing record");
     expect(await landed()).toHaveLength(2);

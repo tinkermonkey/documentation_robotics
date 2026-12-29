@@ -206,12 +206,13 @@ export async function writeLanding(
  * removed by hand. A record carrying a `reconciled` stamp stays unless the new landing made one:
  * it is the drift baseline. A file this CLI cannot read is left alone.
  *
- * @returns the removed files, relative to the project root
+ * @returns the removed files, relative to the project root; with `dryRun`, the ones it would have
+ * removed, none of them touched
  */
 export async function removeLandingsOf(
   rootPath: string,
   name: string,
-  options: { keep: string; restamped: boolean; since: string }
+  options: { keep: string; restamped: boolean; since: string; dryRun?: boolean }
 ): Promise<string[]> {
   const dir = landingsDir(rootPath);
   let names: string[];
@@ -240,6 +241,6 @@ export async function removeLandingsOf(
       (o.entry.action === "committed" && (!o.stamped || options.restamped)) ||
       (o.entry.action === "discarded" && o.entry.committed_at > firstLanding)
   );
-  for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
+  if (!options.dryRun) for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
   return removed.map((o) => path.relative(rootPath, path.join(dir, o.file)));
 }
