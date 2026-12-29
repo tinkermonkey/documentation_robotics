@@ -1,0 +1,15 @@
+id: changeset-1798501934203-dui9y38uj
+name: upgrade-plan-names-every-file-it-changes
+description: |-
+  An upgrade's plan names every file it changes (#2745, #2746).
+
+  **In scope:** a `.git` that git can't read stops `dr upgrade` and `project_upgrade` before they write; the files an upgrade adds or makes git show are asked of git as the run will leave the ignore rules; an up-to-date model's preview names what `gitignore` removes from git's index, replaces and un-ignores; a linked `.gitignore` is reported where git would need its lines; `dr analyzer tier1 enable` writes no key to a `tier1.json` git doesn't ignore.
+
+  **Done when:** preview, answer after applying and `git status` agree over the combinations of ignore rule, choice and plain or linked `.dr/spec`, an unreadable repository writes no ignore rule, and no key is written to a file git would commit.
+created: 2026-12-28T23:52:14.268Z
+modified: 2026-12-29T02:57:28.148Z
+status: committed
+baseSnapshot: v2:sha256:d28f18016402cf93cb24ff2c528654d19c42693a874d36a52bf14caf7ac594fc
+origin:
+  kind: plan
+purpose: plan

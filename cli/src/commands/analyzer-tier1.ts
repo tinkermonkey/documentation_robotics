@@ -59,7 +59,7 @@ import {
   type ProbeResult,
 } from "../analyzers/classifier/index.js";
 import { readSession } from "../analyzers/session-state.js";
-import { dotDrIgnoreWarnings, ensureDotDrIgnored } from "../core/dot-dr-ignore.js";
+import { dotDrIgnoreWarnings, ensureDotDrIgnored, gitIgnores } from "../core/dot-dr-ignore.js";
 import { Model } from "../core/model.js";
 import { CLIError, ErrorCategory, getErrorMessage, ModelNotFoundError } from "../utils/errors.js";
 import { findProjectRoot } from "../utils/project-paths.js";
@@ -217,8 +217,13 @@ Examples:
           }
           console.log(ansis.yellow(`  Could not check that .dr/ is git-ignored: ${getErrorMessage(error)}`));
         }
-        // Unchecked counts as not ignored: no key is written
-        const notIgnored = ignore ? (ignore.gitChecked ? !ignore.ignored : ignore.negated) : true;
+        // Unchecked counts as not ignored: no key is written. git is asked about the file itself,
+        // which a rule can re-include though .dr/ is ignored
+        const notIgnored = ignore
+          ? ignore.gitChecked
+            ? !gitIgnores(projectRoot, paths.configRelative)
+            : ignore.negated
+          : true;
         const interactive = !options.useEnv && process.stdin.isTTY === true && process.stdout.isTTY === true;
         if (notIgnored && interactive) {
           const rule = deciding(projectRoot, paths.configRelative);

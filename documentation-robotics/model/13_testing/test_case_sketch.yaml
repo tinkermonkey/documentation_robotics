@@ -2080,6 +2080,150 @@ testing.testcasesketch.a-function-nested-in-another-and-an-element-that-only-als
     created_at: 2026-12-28T19:30:13.621Z
     updated_at: 2026-12-28T19:30:13.621Z
     version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt:
+  id: f0c89ad4-6034-407e-8cea-72ea5e49dc62
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-cant-be-opened:
+  id: 9313d387-b265-40b4-8334-29bead96e662
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-cant-be-opened
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not taken for no repository when .git can't be opened
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not taken for no repository when .git can't be opened
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-is-a-link-to-nothing:
+  id: 470579d5-c723-4309-ae1e-ecc236787ab7
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-is-a-link-to-nothing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not taken for no repository when .git is a link to nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not taken for no repository when .git is a link to nothing
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-empty:
+  id: aab23e79-7e79-4d5d-a716-8c7c5b712c84
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not taken for no repository when HEAD is empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not taken for no repository when HEAD is empty
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-missing:
+  id: 037b713a-ae66-4ab1-9eba-d3a69ae9daf5
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-missing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not taken for no repository when HEAD is missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not taken for no repository when HEAD is missing
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-what-a-folder-with-no-git-is-in-older-gits-wording:
+  id: 871b66cd-b943-4ec4-abb0-e541534cf84c
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-what-a-folder-with-no-git-is-in-older-gits-wording
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is not what a folder with no .git is, in older git's wording
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is not what a folder with no .git is, in older git's wording
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-is-refused-in-older-gits-wording-too:
+  id: 4387c5eb-0c49-4492-8510-7acfbb61c06a
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-is-refused-in-older-gits-wording-too
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > is refused in older git's wording too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > is refused in older git's wording too
+  metadata:
+    created_at: 2026-12-29T00:19:02.336Z
+    updated_at: 2026-12-29T00:19:02.336Z
+    version: 1
+testing.testcasesketch.a-git-that-git-cant-read-2745-stops-the-project-below-it-inside-a-repository-git-can-read:
+  id: f76b0748-4827-4f87-9ee9-00d0c74102cc
+  path: testing.testcasesketch.a-git-that-git-cant-read-2745-stops-the-project-below-it-inside-a-repository-git-can-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a .git that git can't read (#2745) > stops the project below it, inside a repository git can read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: a .git that git can't read (#2745) > stops the project below it, inside a repository git can read
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
+    version: 1
 testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946:
   id: c33231a1-d1f3-489a-b489-2ba9b2316947
   path: testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946
@@ -9048,6 +9192,60 @@ testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered
   metadata:
     created_at: 2026-12-23T18:39:38.961Z
     updated_at: 2026-12-23T18:39:38.961Z
+    version: 1
+testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-names-what-untrack-removes-from-gits-e3d67498:
+  id: 67da002e-4c19-4bf2-b500-b17e85f6a03f
+  path: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-names-what-untrack-removes-from-gits-e3d67498
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an up-to-date model's preview says what gitignore changes (#2746) > names what untrack removes from git's index and replaces, and asks for the choice again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts
+        symbol: an up-to-date model's preview says what gitignore changes (#2746) > names what untrack removes from git's index and replaces, and asks for the choice again
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
+    version: 1
+testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-says-what-it-could-not-check:
+  id: ebbf5c98-95d7-406c-96f6-1303eed7159e
+  path: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-says-what-it-could-not-check
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an up-to-date model's preview says what gitignore changes (#2746) > says what it could not check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts
+        symbol: an up-to-date model's preview says what gitignore changes (#2746) > says what it could not check
+  metadata:
+    created_at: 2026-12-29T00:55:13.449Z
+    updated_at: 2026-12-29T00:55:13.449Z
+    version: 1
+testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-shortens-a-long-list-of-un-ignored-264ec509:
+  id: 45343512-282d-442c-8c08-0fdf6d5bad94
+  path: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-shortens-a-long-list-of-un-ignored-264ec509
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "an up-to-date model's preview says what gitignore changes (#2746) > shortens a long list of un-ignored files, and returns it whole with detail: full"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts
+        symbol: "an up-to-date model's preview says what gitignore changes (#2746) > shortens a long list of un-ignored files, and returns it whole with detail: full"
+  metadata:
+    created_at: 2026-12-29T00:55:13.449Z
+    updated_at: 2026-12-29T00:55:13.449Z
     version: 1
 testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5:
   id: 59003766-e4a7-46a7-a0e1-aae5e2a7d0a3
@@ -38363,6 +38561,42 @@ testing.testcasesketch.download-viewer-sh-2537-skips-the-download-when-the-right
     created_at: 2026-12-23T20:10:08.883Z
     updated_at: 2026-12-23T20:10:08.883Z
     version: 1
+testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing:
+  id: 935eb017-e213-4323-a571-1682a58d942a
+  path: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > enable keeps no key in a tier1.json that a rule leaves git seeing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > enable keeps no key in a tier1.json that ${where} leaves git seeing
+  metadata:
+    created_at: 2026-12-29T01:15:26.536Z
+    updated_at: 2026-12-29T01:15:26.536Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a:
+  id: becec973-65fb-4f3a-a95d-676254aa0453
+  path: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > enable refuses where git can't read the repository, and --use-env goes on with a warning (#2745)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > enable refuses where git can't read the repository, and --use-env goes on with a warning (#2745)
+  metadata:
+    created_at: 2026-12-29T00:19:02.335Z
+    updated_at: 2026-12-29T00:19:02.335Z
+    version: 1
 testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f:
   id: d15f8132-2a1f-4685-ac70-6ce6af92f42d
   path: testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f
@@ -42337,6 +42571,24 @@ testing.testcasesketch.dr-upgrade-names-the-tracked-dr-files-before-writing-with
     created_at: 2026-12-28T19:33:32.687Z
     updated_at: 2026-12-28T19:33:32.687Z
     version: 1
+testing.testcasesketch.dr-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice:
+  id: ba590986-97b0-4f0f-bcce-8deda10662a8
+  path: testing.testcasesketch.dr-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade names what git status then shows, per layout, ignore rule and choice
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts
+        symbol: dr upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice}
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
+    version: 1
 testing.testcasesketch.dr-upgrade-relayout-lays-out-an-earlier-drs-files-on-their-own-1439-counts-them-without-the-flag-3009e6af:
   id: 93faa480-0049-4c7b-bce1-e615e2c9d869
   path: testing.testcasesketch.dr-upgrade-relayout-lays-out-an-earlier-drs-files-on-their-own-1439-counts-them-without-the-flag-3009e6af
@@ -42408,6 +42660,24 @@ testing.testcasesketch.dr-upgrade-says-the-reference-is-not-committed-where-git-
   metadata:
     created_at: 2026-12-28T19:33:32.687Z
     updated_at: 2026-12-28T19:33:32.687Z
+    version: 1
+testing.testcasesketch.dr-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository:
+  id: 62c10b73-ee95-4419-9208-453fca2b5282
+  path: testing.testcasesketch.dr-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr upgrade stops and says what to do where git can't read the repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-unreadable-repository.test.ts
+        symbol: an upgrade where git can't read the repository (#2745) > dr upgrade stops and says what to do when ${name}
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
     version: 1
 testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-adds-nothing-under-dr-for-the-changesets-the-upgrade-stages:
   id: 1ba99986-30ba-415b-b9a6-0505b4a19e87
@@ -72197,6 +72467,24 @@ testing.testcasesketch.project-upgrade-names-the-tracked-dr-files-in-the-preview
     created_at: 2026-12-28T19:33:32.687Z
     updated_at: 2026-12-28T19:33:32.687Z
     version: 1
+testing.testcasesketch.project-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice:
+  id: a8c72fab-ac45-4f57-bbf1-5e71c95c5b76
+  path: testing.testcasesketch.project-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_upgrade names what git status then shows, per layout, ignore rule and choice
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts
+        symbol: project_upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice ?? "no choice"}
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
+    version: 1
 testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796:
   id: c0ceb8ad-d5eb-4828-a2b9-8bc2e4491494
   path: testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796
@@ -72610,6 +72898,24 @@ testing.testcasesketch.project-upgrade-review-fixes-wont-call-a-model-up-to-date
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository:
+  id: f18bfee6-1a7e-406e-82c5-22997ad33d2c
+  path: testing.testcasesketch.project-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_upgrade stops and says what to do where git can't read the repository
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/upgrade-unreadable-repository.test.ts
+        symbol: an upgrade where git can't read the repository (#2745) > project_upgrade stops and says what to do when ${name}
+  metadata:
+    created_at: 2026-12-29T00:19:02.337Z
+    updated_at: 2026-12-29T00:19:02.337Z
     version: 1
 testing.testcasesketch.project-upgrade-tells-the-agent-to-update-dr-when-the-model-is-newer-than-the-spec-it-carries-and-c3d468dd:
   id: 412ddf23-bd07-4cb9-b0bd-2f3e57141dca
@@ -87724,6 +88030,204 @@ testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-
   metadata:
     created_at: 2026-12-23T13:29:55.941Z
     updated_at: 2026-12-23T13:29:55.941Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-asks-git-about-a-project-in-a-subfolder-under-the-40a5ede0:
+  id: bcda9f5d-6364-4374-bccb-2c853ef41d8d
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-asks-git-about-a-project-in-a-subfolder-under-the-40a5ede0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > asks git about a project in a subfolder, under the repository's own rules too
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > asks git about a project in a subfolder, under the repository's own rules too
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-file-directly-under-dr-that-a-later-negation-a361662c:
+  id: 35bcfa97-e24e-4c82-9561-3b0d5c14c2e4
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-file-directly-under-dr-that-a-later-negation-a361662c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > names a file directly under .dr/ that a later negation brings back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > names a file directly under .dr/ that a later negation brings back
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-a-rule-about-its-contents-would-c99100d0:
+  id: 2171cb91-cfd0-4d3a-8a7b-b4f0bcd95e28
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-a-rule-about-its-contents-would-c99100d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > names a hidden clone a rule about its contents would not hide
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > names a hidden clone a rule about its contents would not hide
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-under-a-kept-path-and-writes-the-55de966e:
+  id: c5ca8a2a-c14c-4e3c-87cd-c7f5b1c02e40
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-under-a-kept-path-and-writes-the-55de966e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > names a hidden clone under a kept path, and writes the rules
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > names a hidden clone under a kept path, and writes the rules
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-reads-more-untracked-paths-than-node-buffers-by-default:
+  id: a2823e7b-9fa7-4bbb-985c-b4e089127650
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-reads-more-untracked-paths-than-node-buffers-by-default
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > reads more untracked paths than Node buffers by default
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > reads more untracked paths than Node buffers by default
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-a-gitignore-is-a-link-before-the-choice-about-82c60712:
+  id: b5f10a14-8fb9-4434-a314-15e20dbbfec1
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-a-gitignore-is-a-link-before-the-choice-about-82c60712
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > says a .gitignore is a link before the choice about tracked files is made
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > says a .gitignore is a link before the choice about tracked files is made
+  metadata:
+    created_at: 2026-12-29T01:15:26.536Z
+    updated_at: 2026-12-29T01:15:26.536Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7:
+  id: 36d3b972-db21-480e-84e6-3a3fefd77a00
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > says git doesn't read a linked .gitignore, and plans by what git does read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > says git doesn't read a linked .gitignore, and plans by what git does read
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-nothing-of-a-linked-gitignore-where-gits-own-2b23ab9d:
+  id: 2bb12ba3-79ea-4590-9ae4-49167158ea12
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-nothing-of-a-linked-gitignore-where-gits-own-2b23ab9d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > says nothing of a linked .gitignore where git's own exclude file ignores .dr/
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > says nothing of a linked .gitignore where git's own exclude file ignores .dr/
+  metadata:
+    created_at: 2026-12-29T01:15:26.536Z
+    updated_at: 2026-12-29T01:15:26.536Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-so-again-where-the-linked-gitignore-already-holds-47ba9582:
+  id: 2f040d26-7f61-48f1-8eae-098c7c85a5bd
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-so-again-where-the-linked-gitignore-already-holds-47ba9582
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > says so again where the linked .gitignore already holds the lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > says so again where the linked .gitignore already holds the lines
+  metadata:
+    created_at: 2026-12-29T00:55:13.448Z
+    updated_at: 2026-12-29T00:55:13.448Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-what-wasnt-checked-where-git-isnt-installed-and-8478173b:
+  id: be96468b-bec3-4069-aa7f-782c0b148a6a
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-what-wasnt-checked-where-git-isnt-installed-and-8478173b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > says what wasn't checked where git isn't installed and there is a .git
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > says what wasn't checked where git isn't installed and there is a .git
+  metadata:
+    created_at: 2026-12-29T00:55:13.449Z
+    updated_at: 2026-12-29T00:55:13.449Z
+    version: 1
+testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-warns-that-keep-tracked-lines-written-through-a-link-do-83622a47:
+  id: 7337ddab-54bc-4db8-ba60-7f2fcb4ecb3b
+  path: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-warns-that-keep-tracked-lines-written-through-a-link-do-83622a47
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the files a choice un-ignores under .dr/ (#2746) > warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: the files a choice un-ignores under .dr/ (#2746) > warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored
+  metadata:
+    created_at: 2026-12-29T01:15:26.536Z
+    updated_at: 2026-12-29T01:15:26.536Z
     version: 1
 testing.testcasesketch.the-fix-never-sends-anyone-to-a-path-that-only-exists-in-this-repo-or-to-a-hand-edit:
   id: b1bd572f-26b9-442d-9cdd-576b8880417b

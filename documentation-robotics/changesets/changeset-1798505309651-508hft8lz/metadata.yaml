@@ -1,0 +1,14 @@
+id: changeset-1798505309651-508hft8lz
+name: extract-40097c3..84ef9b3
+description: Verification record of the build on the merged main, against the plan "upgrade-plan-names-every-file-it-changes".
+created: 2026-12-29T00:48:29.755Z
+modified: 2026-12-29T02:57:28.258Z
+status: recorded
+baseSnapshot: v2:sha256:f1506f9beac149656d35672c295145401b4bc729afed169fe34203d1f8624190
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798501934203-dui9y38uj
+scope:
+  since: origin/main
+  codeCommit: 84ef9b33fce5ccbb51e7aecad1d51aad6c0a4d57

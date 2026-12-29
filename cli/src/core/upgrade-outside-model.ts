@@ -14,7 +14,7 @@
 
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { ensureDotDrIgnored, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
+import { GIT_MISSING, ensureDotDrIgnored, linkedRulesWarning, type DotDrDecision, type DotDrTrackedChoice } from "./dot-dr-ignore.js";
 import { ensurePrettierIgnoresDrFiles } from "./prettier-ignore.js";
 import { commitHookNotes } from "./commit-hooks.js";
 import type { UpgradeScan } from "./upgrade-plan.js";
@@ -49,9 +49,10 @@ export interface OutsideModel {
   /**
    * `.gitignore` and git's index: the rule lines the upgrade would write (`add`), the lines about
    * `.dr` already there that they replace (`replace`), the files under `.dr/` it would remove from
-   * the index (`untrack`), or the decision it needs before it does any of that.
+   * the index (`untrack`), the untracked files a replaced line hides that git status would show
+   * (`unignore`, besides what the spec reference names), or the decision it needs before any of that.
    */
-  gitignore?: { path: string; add?: string[]; replace?: string[]; untrack?: number; decision?: DotDrDecision };
+  gitignore?: { path: string; add?: string[]; replace?: string[]; untrack?: number; unignore?: string[]; decision?: DotDrDecision };
   /** `.prettierignore`: the entries the upgrade would add, and dr's earlier lines they replace */
   prettierignore?: { path: string; add: string[]; replace?: string[] };
   /** What the project's commit hooks would do to a commit of the files dr writes; dr changes nothing */
@@ -75,8 +76,17 @@ function inProject(projectRoot: string, file: string): string {
 }
 
 /**
- * What the scanned upgrade would touch outside the model, apart from the integrations. Reads
- * only.
+ * The files a new ignore rule un-ignores, less what a spec reference install in the same run accounts
+ * for: the ones it names among its adds, and whatever else is in .dr/spec/, which it replaces.
+ */
+export function unignoredBesidesSpec(files: string[] | undefined, installed: SpecReferenceWrites | null | undefined): string[] {
+  const all = files ?? [];
+  return installed ? all.filter((file) => !file.startsWith(".dr/spec/") && !installed.adds.includes(file)) : all;
+}
+
+/**
+ * What the scanned upgrade would touch outside the model, apart from the integrations. Writes
+ * nothing in the project.
  *
  * @param options.dotDr - the user's choice for files git tracks under `.dr/`, when they gave one
  * @param options.modelOnly - the run writes no ignore rule, so the choice changes nothing it adds
@@ -115,14 +125,18 @@ export async function scanOutsideModel(
   try {
     const ignore = await ensureDotDrIgnored(projectRoot, { dryRun: true, tracked: options.dotDr });
     const file = inProject(projectRoot, ignore.path);
+    if (ignore.gitMissing) outside.errors.push(GIT_MISSING);
+    if (ignore.linkedRules) outside.errors.push(linkedRulesWarning(file));
     if (ignore.decision) {
       outside.gitignore = { path: file, decision: ignore.decision };
     } else if (ignore.wouldWrite || ignore.wouldUntrack) {
+      const unignore = unignoredBesidesSpec(ignore.unignored, outside.specReference?.inGit);
       outside.gitignore = {
         path: file,
         ...(ignore.wouldWrite ? { add: ignore.wouldWrite } : {}),
         ...(ignore.replaced?.length ? { replace: ignore.replaced } : {}),
         ...(ignore.wouldUntrack ? { untrack: ignore.wouldUntrack } : {}),
+        ...(unignore.length > 0 ? { unignore } : {}),
       };
     }
   } catch (error) {
@@ -290,6 +304,14 @@ export function outsideModelLines(
     ignoreFiles.push(
       `${"untrack".padEnd(9)} ${outside.gitignore.untrack} file(s) under .dr/ from git's index (git rm -r --cached .dr: staged removals, the files stay on disk)`
     );
+  }
+  const unignore = outside.gitignore?.unignore ?? [];
+  const listed = options.full ? unignore : unignore.slice(0, INTEGRATION_FILES_SHOWN);
+  for (const file of listed) {
+    ignoreFiles.push(`${"unignore".padEnd(9)} ${file}  (untracked; a replaced line hid it from git status)`);
+  }
+  if (unignore.length > listed.length) {
+    ignoreFiles.push(`...and ${unignore.length - listed.length} more of ${unignore.length} file(s); dr upgrade --dry-run --full lists them all`);
   }
   if (outside.gitignore?.decision) {
     ignoreFiles.push(
