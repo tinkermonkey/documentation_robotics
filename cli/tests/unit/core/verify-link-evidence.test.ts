@@ -367,6 +367,7 @@ describe("a use written in a closure (#2734)", () => {
     "  return {",
     "    symbolOf: (id: string) => codeOf(id),",
     "    fileOf: function (id: string) { return fileOf(id); },",
+    "    named: function going(id: string) { return store(id); },",
     "  };",
     "}",
     "export function createHandler() {",
@@ -390,25 +391,27 @@ describe("a use written in a closure (#2734)", () => {
   it("lists a call a returned object's function makes, with the property, the line and the file", async () => {
     const report = await verify([
       ["reader", "depends-on", "codeOf"],
-      ["reader", "uses", "fileOf"],
+      // A function expression with a name of its own is known by it.
+      ["reader", "uses", "store"],
     ]);
     expect(report.relationships.missing).toEqual([]);
     const reasons = report.relationships.unverifiable.map((u) => u.reason);
     expect(reasons[0]).toContain("reader names codeOf only inside symbolOf (src/code.ts:8)");
-    expect(reasons[1]).toContain("reader names fileOf only inside fileOf (src/code.ts:9)");
+    expect(reasons[1]).toContain("reader names store only inside going (src/code.ts:10)");
     expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts"]);
   });
 
   it("lists a link a nested handler's call shows, whichever way the predicate runs", async () => {
     const report = await verify([
       ["createHandler", "realizes", "store"],
+      ["store", "realizes", "createHandler"],
       ["store", "serves", "createHandler"],
     ]);
     expect(report.relationships.missing).toEqual([]);
     for (const { reason } of report.relationships.unverifiable) {
-      expect(reason).toContain("createHandler names store only inside handler (src/code.ts:13)");
+      expect(reason).toContain("createHandler names store only inside handler (src/code.ts:14)");
     }
-    expect(report.relationships.unverifiable).toHaveLength(2);
+    expect(report.relationships.unverifiable).toHaveLength(3);
   });
 
   it("leaves a link missing when no closure names the target, or the graph could show the call", async () => {
@@ -416,10 +419,14 @@ describe("a use written in a closure (#2734)", () => {
       ["reader", "depends-on", "unused"],
       ["createHandler", "realizes", "unused"],
       ["anonymous", "depends-on", "ignored"],
+      // A function expression with no name of its own: the graph gives its call to the function itself.
+      ["reader", "uses", "fileOf"],
       // Only a predicate the called end is the subject of reads the call the other way round.
       ["store", "depends-on", "createHandler"],
+      // `serves` runs from the called end: this call shows that store serves createHandler, not the reverse.
+      ["createHandler", "serves", "store"],
     ]);
-    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.missing).toHaveLength(6);
     expect(report.relationships.unverifiable).toEqual([]);
   });
 });
@@ -432,6 +439,13 @@ describe("a data shape that names another as a member type (#2734)", () => {
     "export type Reading = { found: false } | { found: true; factories: FactoryCall[] };",
     "export interface Holder extends Base { calls?: Map<string, FactoryCall>; FactoryCall?: string }",
     "export interface Lookalike { Unnamed: string; names: string[] }",
+    // Declared twice: the second declaration's member counts.
+    "export interface Merged { a: string }",
+    "export interface Merged { last: FactoryCall }",
+    // A class's fields and parameter properties are its members; what its methods do is the methods' use.
+    "export class Cart { items: FactoryCall[] = []; }",
+    "export class Line { constructor(public call: FactoryCall) {} }",
+    "export class Plain extends Cart { constructor(call: string) { super(); } unnamed = new Array<string>(); }",
   ].join("\n");
   const shape = (name: string): Sourced => [`data-model.objectschema.${name.toLowerCase()}`, "src/shapes.ts", name];
 
@@ -453,6 +467,19 @@ describe("a data shape that names another as a member type (#2734)", () => {
     expect(report.relationships.unverifiable[0].files).toEqual(["src/shapes.ts"]);
   });
 
+  it("lists a member of a class, a parameter property and a merged interface's second declaration", async () => {
+    const report = await verify([
+      ["Cart", "references", "FactoryCall"],
+      ["Line", "references", "FactoryCall"],
+      ["Merged", "references", "FactoryCall"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons[0]).toContain("Cart names FactoryCall as a member type (src/shapes.ts:9, `items: FactoryCall[] = []`)");
+    expect(reasons[1]).toContain("Line names FactoryCall as a member type (src/shapes.ts:10, `public call: FactoryCall`)");
+    expect(reasons[2]).toContain("Merged names FactoryCall as a member type (src/shapes.ts:8, `last: FactoryCall`)");
+  });
+
   it("leaves a link missing when no member's type names the target", async () => {
     const report = await verify([
       // Named nowhere; only as a property's name; only as what the shape extends.
@@ -460,8 +487,10 @@ describe("a data shape that names another as a member type (#2734)", () => {
       ["Lookalike", "references", "Unnamed"],
       ["Holder", "references", "Base"],
       ["FactoryCall", "references", "Reading"],
+      // A class that names the shape in no field or parameter property of its own.
+      ["Plain", "references", "FactoryCall"],
     ]);
-    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.missing).toHaveLength(5);
     expect(report.relationships.unverifiable).toEqual([]);
   });
 });
@@ -514,6 +543,14 @@ describe("a link to software the project runs (#2722)", () => {
     const unbuilt = await verify([[GIT[0], "serves", RUNNER[0]]], builtWith());
     expect(unbuilt.relationships.missing).toHaveLength(1);
     expect(unbuilt.relationships.missing[0].reason).toContain(`endpoint ${GIT[0]} not found in the build`);
+  });
+
+  it("keeps the near match when the built side holds another link between the two", async () => {
+    const built = { ...builtWith(GIT), relationships: [{ source: GIT[0], predicate: "accesses", target: RUNNER[0] }] };
+    const report = await verify([[GIT[0], "serves", RUNNER[0]]], built);
+    const [entry] = report.relationships.unverifiable;
+    expect(entry.reason).toContain("A relationship between the same elements exists, but it may predate the change");
+    expect(entry.candidates).toEqual([{ source: GIT[0], predicate: "accesses", target: RUNNER[0] }]);
   });
 
   it("applies to software services and external components alike", async () => {

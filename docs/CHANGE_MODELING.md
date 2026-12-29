@@ -1440,14 +1440,16 @@ writes itself proves little: a copy of the plan matches by definition.
   with the files to read:
   - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an
     inferred result), with the line (#2707);
-  - a link whose target is named only inside a closure the graph gives the use to (a nested function with a
-    name, or one an object's property holds), with the line (#2734). For `serves` and `realizes`, where the
-    called end is the subject, the call is looked for in both directions;
-  - a link between two data shapes where one names the other as a member type, with the line: the graph
-    records no edge between types (#2734);
-  - a link to software the project runs (an external program or platform software, a technology service, an
-    external application component) that has no source reference: there is no code of its own to search
-    (#2722). An element of another kind with no source reference is still asked for one.
+  - a link whose target is named only inside a closure the graph gives the use to (a named nested function,
+    or an arrow a variable or an object's property holds), with the line (#2734). `serves` runs from the
+    called end, so the caller is the target; `realizes` is read in both directions;
+  - a link between two data shapes where one names the other as a member type (an interface or type alias
+    member, a class field or constructor parameter property), with the line: the graph records no edge from
+    the shape for it (#2734);
+  - against a built side from extraction, a link between built ends to software the project runs (an
+    external program or platform software, a technology service, an external application component) that
+    has no source reference: there is no code of its own to search (#2722). An element of another kind with
+    no source reference is still asked for one.
 
   A planned `tests` link the build lacks is listed to check (`testsToCheck`, never missing) with the test and
   target files and what the test's text shows: that the case refers to the target, or calls what a factory

@@ -389,6 +389,8 @@ export interface UnverifiableRelationship {
   reason: string;
   /** The files to read, when the reason comes from reading them (#2707). */
   files?: string[];
+  /** Relationships between the same elements that may predate the change (built side without changes). */
+  candidates?: VerifyRelationship[];
 }
 
 export interface UnplannedRelationship extends VerifyRelationship {
@@ -2921,9 +2923,11 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     );
     // An end that names no source file can't be placed by extraction's code, so a link to it can't be
     // found there either (#1253): said, with the fix, when the cause may be that. Software the project runs
-    // has no code to name, so it isn't asked for one.
+    // has no code to name, so against extraction's side it isn't asked for one (#2722).
     const ends = [planned.source, planned.target].filter((id, i, all) => all.indexOf(id) === i);
-    const software = ends.filter((id) => softwareWithoutCode(elementOf(id)) && softwareWithoutCode(plannedById.get(id) ?? elementOf(id)));
+    const software = observability
+      ? ends.filter((id) => softwareWithoutCode(elementOf(id)) && softwareWithoutCode(plannedById.get(id) ?? elementOf(id)))
+      : [];
     const unplaced = ends.filter((id) => {
       const element = builtById.get(elementMap.get(id)?.built ?? "") ?? plannedById.get(id) ?? builtById.get(id);
       return !software.includes(id) && !!element && sourceFiles(element).length === 0;
@@ -2965,7 +2969,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     } else if (planned.predicate === "tests") (report.relationships.testsToCheck ??= []).push(lacking);
     // Software the project runs has no code to search, so nothing shows that extraction could have seen
     // this link, or that the code lacks it (#2722). An end the build didn't get is still missing.
-    else if (observability && absent.length === 0 && software.length > 0) {
+    else if (absent.length === 0 && software.length > 0) {
       const files = [...new Set(ends.flatMap((id) => sourceFiles(elementOf(id))))];
       report.relationships.unverifiable.push({
         planned: plannedRef,
@@ -2973,8 +2977,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         reason:
           `${software.join(" and ")} ${software.length > 1 ? "are" : "is"} software the project runs, with no source reference, ` +
           `so the code can't be searched for this link: ${files.length ? `read ${files.join(", ")}` : "read the code, configuration or deployment"} to confirm it.` +
+          (candidates.length > 0 ? " A relationship between the same elements exists, but it may predate the change." : "") +
           sourceHint,
         ...(files.length ? { files } : {}),
+        ...(candidates.length > 0 ? { candidates } : {}),
       });
     } else report.relationships.missing.push(lacking);
   }
@@ -3210,16 +3216,19 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
 
 /** The relationships a use inside a closure could show: what a call, a reference or a render in code becomes. */
 const CLOSURE_PREDICATES = new Set(["accesses", "composes", "depends-on", "flows-to", "realizes", "serves", "triggers", "uses"]);
-/** Those a call can show the other way round: the called end serves, or is realized by, its caller. */
-const CALLED_END_PREDICATES = new Set(["realizes", "serves"]);
+/**
+ * Which end's code is read for the other's name, where it is not only the source's: the called end serves its
+ * caller, so `serves` is shown by the target's code alone, and `realizes` is written either way.
+ */
+const USERS: Record<string, Array<"source" | "target">> = { serves: ["target"], realizes: ["source", "target"] };
 /** The relationships one data shape can have to another that it names as a member type. */
 const MEMBER_TYPE_PREDICATES = new Set(["accesses", "aggregates", "associated-with", "composes", "depends-on", "references", "uses"]);
 
 /** What the code shows of a link from `from` to `to` that the code graph could not have shown, or null. */
 function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: CodeRef): string | null {
   if (CLOSURE_PREDICATES.has(predicate)) {
-    const ways: Array<[CodeRef, CodeRef]> = CALLED_END_PREDICATES.has(predicate) ? [[from, to], [to, from]] : [[from, to]];
-    for (const [user, used] of ways) {
+    for (const end of USERS[predicate] ?? ["source"]) {
+      const [user, used] = end === "source" ? [from, to] : [to, from];
       const use = reader.unnamedUse(user, used);
       if (use?.closure) {
         return `${user.symbol} names ${used.symbol} only inside ${use.closure} (${user.file}:${use.line}), and the code graph gives that use to ${use.closure}`;
@@ -3231,7 +3240,7 @@ function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: Cod
     }
   }
   const member = MEMBER_TYPE_PREDICATES.has(predicate) ? reader.memberType(from, to) : null;
-  return member ? `${from.symbol} names ${to.symbol} as a member type (${from.file}:${member.line}, \`${member.expression}\`), and the code graph records no edge between types` : null;
+  return member ? `${from.symbol} names ${to.symbol} as a member type (${from.file}:${member.line}, \`${member.expression}\`), and the code graph records no edge from a data shape for a member's type` : null;
 }
 
 /**

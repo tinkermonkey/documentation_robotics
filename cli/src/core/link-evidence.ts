@@ -5,7 +5,7 @@
  * callee. A function that builds a data shape as an object literal, or holds one as an inferred
  * result, names nothing, and a name inside a closure is recorded as the closure's use; a test that
  * calls what a factory returns names no callee either, and a data shape that names another as a
- * member type leaves no edge between types (#2734). The compiler's type checker sees all four.
+ * member type leaves no edge from the shape itself (#2734). The compiler's type checker sees all four.
  * What it finds is evidence for the agent to read, never a match by itself.
  */
 
@@ -63,7 +63,7 @@ export interface LinkReader {
    */
   unnamedUse(fn: CodeRef, target: CodeRef): UnnamedUse | null;
   /**
-   * Where the data shape `shape` (an interface or a type alias) names the target as a member type, its
+   * Where the data shape `shape` (an interface, a type alias or a class) names the target as a member type, its
    * heritage clauses aside. Null when it doesn't, or `shape` is no such declaration.
    */
   memberType(shape: CodeRef, target: CodeRef): UnnamedUse | null;
@@ -173,8 +173,9 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     ts.isAccessor(node);
   const isShape = (node: TS.Node): node is TS.InterfaceDeclaration | TS.TypeAliasDeclaration | TS.EnumDeclaration | TS.ClassDeclaration =>
     ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isEnumDeclaration(node) || ts.isClassDeclaration(node);
-  /** A declaration that only names types: the graph records no edge out of it. */
-  const isTypeOnly = (node: TS.Node): node is TS.InterfaceDeclaration | TS.TypeAliasDeclaration => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node);
+  /** A declaration whose members' types the graph records no edge from: it gives a class field's type to the module or the constructor. */
+  const hasMembers = (node: TS.Node): node is TS.InterfaceDeclaration | TS.TypeAliasDeclaration | TS.ClassDeclaration =>
+    ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node) || ts.isClassDeclaration(node);
   const shown = (node: TS.Node): string => {
     const text = node.getText().replace(/\s+/g, " ").replace(/[;,]$/, "");
     return text.length > EXPRESSION_SHOWN ? `${text.slice(0, EXPRESSION_SHOWN)}…` : text;
@@ -246,12 +247,14 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node);
     /**
      * The name the graph knows a function inside `code` by: it gets the uses written in it. An arrow held by no
-     * variable or property (a callback, `return () => ...`) has no name, and its uses are the enclosing code's.
+     * variable or property (a callback, `return () => ...`) has no name, and nor has a function expression with no
+     * name of its own, held or not: the graph gives their uses to the enclosing code.
      */
     const closureName = (node: TS.Node): string | null => {
       if (node === code || (holdsItsValue(code) && node === code.initializer)) return null;
       if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
-      return (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && holdsItsValue(node.parent) ? nameOf(node.parent) : null;
+      if (ts.isFunctionExpression(node)) return node.name?.text ?? null;
+      return ts.isArrowFunction(node) && holdsItsValue(node.parent) ? nameOf(node.parent) : null;
     };
     const visit = (node: TS.Node, closure: string | null): void => {
       // `typeof target` names a function as a type, and calls nothing.
@@ -276,18 +279,40 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
 
   const memberType = (shape: CodeRef, target: CodeRef): UnnamedUse | null => {
     const reached = reach(shape, target);
-    const declaration = reached && declarationOf(reached.source, shape.symbol, isTypeOnly);
-    if (!reached || !declaration) return null;
+    const declaration = reached && declarationOf(reached.source, shape.symbol, hasMembers);
+    if (!reached || !declaration?.name) return null;
     const find = (node: TS.Node, member: TS.Node): UnnamedUse | null => {
       // `extends` is inheritance, not a member.
       if (ts.isHeritageClause(node)) return null;
-      const within = ts.isTypeElement(node) ? node : member;
-      if (ts.isIdentifier(node) && node !== declaration.name && symbolAt(reached.checker, node) === reached.wanted) {
+      const within = ts.isTypeElement(node) || ts.isClassElement(node) || ts.isParameter(node) ? node : member;
+      if (ts.isIdentifier(node) && symbolAt(reached.checker, node) === reached.wanted) {
         return { line: lineOf(node), expression: shown(within) };
       }
       return ts.forEachChild(node, (child) => find(child, within) ?? undefined) ?? null;
     };
-    return find(declaration, declaration);
+    /** A class's members with a type of their own: its fields and the constructor's parameter properties, never a body. */
+    const fieldsOf = (node: TS.ClassDeclaration) =>
+      node.members.flatMap((m): Array<[TS.TypeNode, TS.Node]> => {
+        if (ts.isPropertyDeclaration(m)) return m.type ? [[m.type, m]] : [];
+        if (!ts.isConstructorDeclaration(m)) return [];
+        return m.parameters.flatMap((p): Array<[TS.TypeNode, TS.Node]> => (p.type && ts.getModifiers(p)?.length ? [[p.type, p]] : []));
+      });
+    // A shape declared more than once (a merged interface) has the members of every declaration.
+    const declarations = reached.checker.getSymbolAtLocation(declaration.name)?.declarations ?? [declaration];
+    for (const node of declarations.filter(hasMembers)) {
+      // Another file's declaration would give a line of that file.
+      if (node.getSourceFile() !== reached.source) continue;
+      const roots: Array<[TS.Node, TS.Node]> = ts.isClassDeclaration(node)
+        ? fieldsOf(node)
+        : ts.isInterfaceDeclaration(node)
+          ? node.members.map((m): [TS.Node, TS.Node] => [m, m])
+          : [[node.type, node]];
+      for (const [root, member] of roots) {
+        const use = find(root, member);
+        if (use) return use;
+      }
+    }
+    return null;
   };
 
   const testCase = (test: CodeRef, target: CodeRef | null): TestCaseReading | null => {
