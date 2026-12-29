@@ -34,6 +34,7 @@ const DISPLAY_SETTINGS: Array<[string, string]> = [
   ["diff.renames", "false"],
   ["diff.interHunkContext", "20"],
   ["diff.algorithm", "histogram"],
+  ["diff.orderFile", "no-such-order-file"],
   ["status.showUntrackedFiles", "no"],
   ["status.renames", "false"],
   ["status.branch", "true"],
@@ -156,7 +157,8 @@ const UNAFFECTED = new Set(["add", "archive", "cat-file", "check-ignore", "clone
 
 /** The git calls in a source text that neither pin the settings nor name an unaffected subcommand. */
 function unpinned(text: string): string[] {
-  const calls = text.matchAll(/\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|execFileAsync|run)\(\s*"git("|\s[^"]*")?,?\s*([^\n]*(?:\n[^\n]*)?)/g);
+  // `Bun.spawnSync(["git", "log"])` is read as `spawnSync("git", ["log"])`
+  const calls = text.replace(/\(\s*\[\s*"git",\s*/g, '("git", [').matchAll(/\b(?:spawn|spawnSync|exec|execSync|execFile|execFileSync|execFileAsync|run)\(\s*"git("|\s[^"]*")?,?\s*([^\n]*(?:\n[^\n]*)?)/g);
   const found: string[] = [];
   for (const [call, inCommand, rest] of calls) {
     if (call.includes("GIT_READ_CONFIG")) continue;
@@ -172,6 +174,8 @@ describe("every git call that reads pins the settings (#2777)", () => {
     expect(unpinned('spawnSync("git", ["log", "-1"], {})')).toHaveLength(1);
     expect(unpinned('spawnSync("git", args, {})')).toHaveLength(1);
     expect(unpinned('execSync("git diff HEAD", {})')).toHaveLength(1);
+    expect(unpinned('Bun.spawnSync(["git", "log", "-1"])')).toHaveLength(1);
+    expect(unpinned('Bun.spawnSync(["git", ...GIT_READ_CONFIG, "log"])')).toEqual([]);
     expect(unpinned('spawnSync("git", [...GIT_READ_CONFIG, "log"], {})')).toEqual([]);
     expect(unpinned('spawnSync("git", ["-C", root, "rev-parse", "HEAD"])')).toEqual([]);
     expect(unpinned('execSync("git rev-parse HEAD", {})')).toEqual([]);

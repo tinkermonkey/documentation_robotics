@@ -4,10 +4,10 @@
  */
 
 import { spawnSync } from "bun";
-import { readdirSync, realpathSync } from "fs";
+import { readdirSync } from "fs";
 import { mkdir, rm } from "fs/promises";
 import { homedir, tmpdir } from "os";
-import { join, sep } from "path";
+import { basename, join } from "path";
 
 /**
  * Result of running a CLI command
@@ -31,29 +31,31 @@ export interface RunDrOptions {
   throwOnError?: boolean;
 }
 
-/**
- * Delete the indexes codebase-memory made of a test's own temporary folder and the folders in it, so a test run
- * leaves none in the developer's cache (#2513). Call it while the folder is still there.
- *
- * The analyzer keeps one index per folder indexed, named for its real path with `-` between the parts. The test's
- * folder name is random, so no other index has it. A folder outside the temporary directory is left alone, and
- * the analyzer is started only when there is an index to delete.
- */
-export function deleteTestIndexes(dir: string): void {
-  const real = realpathSync(dir);
-  if (!real.startsWith(realpathSync(tmpdir()) + sep)) return;
-  const own = real.slice(1).replaceAll(sep, "-");
-  const cache = process.env.CBM_CACHE_DIR || join(homedir(), ".cache", "codebase-memory-mcp");
+/** Where codebase-memory-mcp keeps one database for each folder it indexed. */
+export const analyzerCacheDir = (): string => process.env.CBM_CACHE_DIR || join(homedir(), ".cache", "codebase-memory-mcp");
+
+/** The indexes of a temporary folder named `name` and of the folders in it: the analyzer's names for them. */
+export function indexesOf(name: string): string[] {
   let files: string[];
   try {
-    files = readdirSync(cache);
+    files = readdirSync(analyzerCacheDir());
   } catch {
-    return; // the analyzer has never run here
+    return []; // the analyzer has never run here
   }
-  for (const file of files) {
-    if (!file.endsWith(".db") || file.endsWith(".adr.db")) continue;
-    const project = file.slice(0, -".db".length);
-    if (project !== own && !project.startsWith(`${own}-`)) continue;
+  // The analyzer names a project for its real path, rewriting separators and other characters in ways of its own,
+  // so the match is on the folder's own name: random, and of characters it keeps.
+  return files
+    .filter((file) => file.endsWith(".db") && !file.endsWith(".adr.db"))
+    .map((file) => file.slice(0, -".db".length))
+    .filter((project) => project.endsWith(`-${name}`) || project.includes(`-${name}-`));
+}
+
+/**
+ * Delete the indexes codebase-memory made of a test's own temporary folder, so a test run leaves none in the
+ * developer's cache (#2513). The analyzer is started only when there is an index to delete.
+ */
+function deleteTestIndexes(dir: string): void {
+  for (const project of indexesOf(basename(dir))) {
     const r = spawnSync(["codebase-memory-mcp", "cli", "--quiet", "delete_project", "--project", project], { timeout: 30_000 });
     if (r.exitCode !== 0) console.warn(`[test cleanup] codebase-memory kept the index ${project}: ${r.stderr.toString().trim()}`);
   }
@@ -80,6 +82,10 @@ export async function createTempWorkdir(): Promise<{
     cleanup: async () => {
       try {
         deleteTestIndexes(path);
+      } catch (error) {
+        console.warn(`[test cleanup] the indexes of ${path} were not deleted: ${error}`);
+      }
+      try {
         await rm(path, { recursive: true, force: true });
       } catch (e) {
         // Silently ignore cleanup errors

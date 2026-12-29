@@ -17,6 +17,8 @@ describe("the tests' git config (#2778)", () => {
     // A GIT_CONFIG_GLOBAL the developer exported is their choice for the run: it wins over cli/.env.test.
     const global = process.env.GIT_CONFIG_GLOBAL;
     expect(Bun.spawnSync(["sh", "-c", 'printf %s "$GIT_CONFIG_GLOBAL"']).stdout.toString()).toBe(global!);
+    // Where git looks for its default ignore and attributes files: set before the tests started, not the home folder's.
+    expect(Bun.spawnSync(["sh", "-c", 'printf %s "$XDG_CONFIG_HOME"']).stdout.toString()).not.toBe("");
     for (const output of listed) {
       expect(outside(output).filter((line) => global === "/dev/null" || line.startsWith("system\t"))).toEqual([]);
     }

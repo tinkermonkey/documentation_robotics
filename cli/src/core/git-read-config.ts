@@ -1,7 +1,8 @@
 /**
  * The git settings pinned on every call whose output DR parses, so what a developer set for their own reading of
  * git changes nothing DR reads (#2777): `spawnSync("git", [...GIT_READ_CONFIG, "log", ...])`. Each is git's own
- * default, except `core.quotePath`, which DR reads paths with off.
+ * default, except `core.quotePath`, which DR reads paths with off, and `diff.renameLimit`, raised to the limit
+ * git gives a merge.
  *
  * Only settings that change how git prints an answer belong here. One that changes what git counts as changed or
  * ignored (`core.autocrlf`, `core.fileMode`, `core.excludesFile`) is the developer's, and pinning it would read
@@ -27,10 +28,12 @@ export const GIT_READ_CONFIG: readonly string[] = [
   "diff.dstPrefix=b/",
   "diff.relative=false",
   "diff.renames=true",
-  "diff.renameLimit=1000",
+  "diff.renameLimit=7000",
   "diff.algorithm=myers",
   "diff.indentHeuristic=true",
   "diff.interHunkContext=0",
+  // An order file that isn't there stops every diff; an empty one orders nothing.
+  "diff.orderFile=/dev/null",
   // `status` leaving untracked files out, listing a rename as a delete and an add, or naming the branch first.
   "status.showUntrackedFiles=normal",
   "status.renames=true",
