@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { readLandingMerges, type FieldMerge } from "./landing-merge.js";
+import { isElementRecord, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type LandingMerge } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -197,15 +197,16 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
       resolve:
         `Read the element as the base has it now (model_show with base: true), then send ${list(merge.conflicts)} again (model_update) ` +
         "with the value that should stand, the plan's own included: a field sent again whole (not descriptionPatch or a location added or removed; a source reference as sourceFile or " +
-        "clearSourceReference) is read as changed from the base's present value.",
+        "clearSourceReference) is read as changed from the base's present value." +
+        unsentFields(merge.conflicts),
     };
   }
-  const lands = merge.plan.length > 0 ? `the plan's ${list(merge.plan)} land` : "the plan's change adds nothing the base lacks";
-  const stays = merge.base.length > 0 ? `, and the base's ${list(merge.base)} stay` : "";
   return {
     consequence:
-      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them (${lands}${stays}).`,
-    resolve: "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary.",
+      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them: ${mergeSummary(merge)}.`,
+    resolve:
+      "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary." +
+      (merge.base.length > 0 ? ` ${keptHint([merge], "before")}` : ""),
   };
 }
 
@@ -219,13 +220,16 @@ async function readMerges(
   changeset: Changeset,
   graph: ChangesetGraph,
   elements: ChangesetDrift["overlapping"]["elements"],
+  flag: (id: string) => void,
   warnings: string[]
 ): Promise<void> {
-  const changed = elements.filter((entry) => entry.reason === "changed-in-base");
-  if (changed.length === 0) return;
   try {
     const merges = await readLandingMerges(model, changeset);
-    for (const entry of changed) {
+    for (const merge of unhashedMerges(merges)) {
+      const id = graph.resolve(merge.elementId);
+      if (!graph.dependencyElementIds.has(id)) flag(id);
+    }
+    for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
       if (mine.length === 0) continue;
       // A delete (or an add) of the element beside its updates is not a field merge: the delete
@@ -236,6 +240,8 @@ async function readMerges(
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
         conflicts: [...new Set(mine.flatMap((m) => m.conflicts))].sort(),
+        // One entry a field, the last update's: stacked updates may each have kept it.
+        ...(mine.some((m) => m.kept) ? { kept: [...new Map(mine.flatMap((m) => m.kept ?? []).map((k) => [k.field, k])).values()] } : {}),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
@@ -294,17 +300,6 @@ const NO_BASE_INDEX_WARNING =
   "No base index was recorded for this changeset (it predates them, or was imported), so what changed in the base " +
   "cannot be listed beyond the staged changes it overlaps. changeset_update with rebaseline: \"preview\" shows what " +
   "it can, and rebaseline: true records an index from the base as it is now.";
-
-/**
- * Whether a staged change's `before` is an element as it was (an element's toJSON), which its
- * content can be compared with. Some writers record something else there (farm sync records the
- * source file it read), which would always read as changed.
- */
-export function isElementRecord(before: unknown): before is Record<string, unknown> {
-  if (!before || typeof before !== "object") return false;
-  const record = before as Record<string, unknown>;
-  return typeof record.type === "string" && (typeof record.name === "string" || typeof record.path === "string");
-}
 
 /**
  * The elements a changeset first changes with no element record of what it changed (its first
@@ -473,6 +468,14 @@ function indexPath(rootPath: string, changesetId: string): string {
  */
 export async function ignoreRecordBaseIndex(rootPath: string, changesetId: string): Promise<void> {
   await writeBaseIndexIgnore(rootPath, changesetId, BASE_INDEX_IGNORE);
+}
+
+/** The fields `contentHash` leaves out that a landing merges all the same. */
+const UNHASHED = new Set(["accepted_gaps", "references"]);
+
+/** The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too. */
+export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
+  return merges.filter((merge) => [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {
@@ -850,7 +853,7 @@ export async function describeDrift(
     };
   }
 
-  await readMerges(model, changeset, graph, overlapping.elements, warnings);
+  await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings);
 
   const baseChanged =
     !!baseChanges &&

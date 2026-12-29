@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, LandingConflictError, mergeSummary, type LandingMerge } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, keptHint, LandingConflictError, mergeSummary, mergedFields } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -209,10 +209,12 @@ export function driftLines(
     if (merging.length > 0) {
       lines.push(`  Merged field by field, ${merging.length} element(s):`);
       for (const e of merging.slice(0, namedPerKind)) {
-        lines.push(`      ${e.id}: ${mergeSummary({ elementId: e.id, layer: "", ...e.merge! })}`);
+        lines.push(`      ${e.id}: ${mergeSummary(e.merge!)}`);
       }
       if (merging.length > namedPerKind) lines.push(`      and ${merging.length - namedPerKind} more`);
     }
+    const hint = keptHint(merging.map((e) => e.merge!), "before");
+    if (hint) lines.push(`  ${hint}`);
     if (overlaps.named < overlaps.total) {
       lines.push(
         `  ${overlaps.total - overlaps.named} of the ${overlaps.total} are not named here. ` +
@@ -767,11 +769,8 @@ export async function landOne(
   // Every overlap is named: once it has landed, no other call can list them.
   const landedOver = result.driftDetail ? overlapKinds(result.driftDetail) : [];
   // The updates that met an element the base had edited (#2072): which fields landed, which stayed the base's.
-  const merged = (result.merged ?? []).map((m: LandingMerge) => ({
-    element: m.elementId,
-    landedFromPlan: m.plan,
-    keptFromBase: m.base,
-  }));
+  const merged = (result.merged ?? []).map(mergedFields);
+  const kept = keptHint(result.merged ?? [], "after");
   const overlapTotal = landedOver.reduce((n, kind) => n + kind.items.length, 0);
 
   return {
@@ -811,7 +810,9 @@ export async function landOne(
     ...(merged.length > 0
       ? {
           merged: {
-            note: "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed.",
+            note:
+              "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed." +
+              (kept ? ` ${kept}` : ""),
             elements: merged,
           },
         }
