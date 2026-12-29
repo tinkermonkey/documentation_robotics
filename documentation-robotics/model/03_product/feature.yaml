@@ -1264,15 +1264,15 @@ product.feature.upgrade-plan-outside-the-model:
   type: feature
   layer_id: product
   name: Upgrade plan outside the model
-  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. Where git tracks files under .dr/, the plan (dr upgrade, and project_upgrade's outsideModel.specReferenceInGit) names the tracked files the spec reference install rewrites or removes and the untracked ones it adds. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) writes inside the model and the spec reference only (#2345): it leaves the reports, .gitattributes, the merge driver, .gitignore, git's index and every new changeset alone (the dropped relationships and the values left empty are listed instead of recorded), and the dry run, which runs the same options, lists what it leaves alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
+  description: "The upgrade plan and dry run list every file the run touches outside documentation-robotics/model/, by group: spec reference, each installed integration's files, layer reports, .gitignore and .prettierignore lines, git's index. Where git tracks files under .dr/, the plan (dr upgrade, and project_upgrade's outsideModel.specReferenceInGit) names the tracked files the spec reference install rewrites or removes and the untracked ones git will newly show; gitignore names what the choice removes from git's index, replaces and, under keep-tracked, which files already there it un-ignores that an earlier rule hid (unignore, and unignored once applied), on a model that needs no migration too. A repository git can't read stops the upgrade with what to do, and what couldn't be checked is said (git not installed, a linked .gitignore whose lines would matter), in an up-to-date model's preview too. The dry run rehearses the model step on a copy and names the model files it would write. --model-only (modelOnly) writes inside the model and the spec reference only (#2345): it leaves the reports, .gitattributes, the merge driver, .gitignore, git's index and every new changeset alone (the dropped relationships and the values left empty are listed instead of recorded), and the dry run, which runs the same options, lists what it leaves alone. Leftovers of older integration layouts (names an earlier dr installed) are listed and removed only when chosen. Long lists give their totals; --full (detail: full) lists all."
   attributes:
     priority: high
     status: delivered
     documentation: "cli/src/core/upgrade-outside-model.ts, upgrade-rehearsal.ts, cli/src/integrations/shipped-entries.ts. Issue #1165."
   metadata:
     created_at: 2026-11-20T18:10:01.969Z
-    updated_at: 2026-12-28T21:59:53.096Z
-    version: 3
+    updated_at: 2026-12-29T02:57:19.593Z
+    version: 4
 product.feature.verify-the-model-against-the-code:
   id: 0ad07fb2-890e-4594-83ed-35f12879c35f
   path: product.feature.verify-the-model-against-the-code
