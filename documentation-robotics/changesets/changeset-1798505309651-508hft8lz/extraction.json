@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798505309651-508hft8lz",
+  "changesetName": "extract-125862f..a853089",
+  "gitHead": "442be1c2b220cd904a48610adbda648eb144ab4a",
+  "since": "origin/main",
+  "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
+  "layers": null,
+  "writtenAt": "2026-12-29T00:54:05.479Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.assert-repository-readable",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "assertRepositoryReadable",
+      "name": "assertRepositoryReadable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-newly-shows",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitNewlyShows",
+      "name": "gitNewlyShows",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable refuses where git can't read the repository, and --use-env goes on with a warning (#2745)",
+      "name": "dr analyzer tier1 > enable refuses where git can't read the repository, and --use-env goes on with a warning (#2745)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't",
+      "name": "a .git that git can't read (#2745) > is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-cant-be-opened",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not taken for no repository when .git can't be opened",
+      "name": "a .git that git can't read (#2745) > is not taken for no repository when .git can't be opened",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-is-a-link-to-nothing",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not taken for no repository when .git is a link to nothing",
+      "name": "a .git that git can't read (#2745) > is not taken for no repository when .git is a link to nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-empty",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not taken for no repository when HEAD is empty",
+      "name": "a .git that git can't read (#2745) > is not taken for no repository when HEAD is empty",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-missing",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not taken for no repository when HEAD is missing",
+      "name": "a .git that git can't read (#2745) > is not taken for no repository when HEAD is missing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-what-a-folder-with-no-git-is-in-older-gits-wording",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is not what a folder with no .git is, in older git's wording",
+      "name": "a .git that git can't read (#2745) > is not what a folder with no .git is, in older git's wording",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-is-refused-in-older-gits-wording-too",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > is refused in older git's wording too",
+      "name": "a .git that git can't read (#2745) > is refused in older git's wording too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-git-that-git-cant-read-2745-stops-the-project-below-it-inside-a-repository-git-can-read",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "a .git that git can't read (#2745) > stops the project below it, inside a repository git can read",
+      "name": "a .git that git can't read (#2745) > stops the project below it, inside a repository git can read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-asks-git-about-a-project-in-a-subfolder-under-the-40a5ede0",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > asks git about a project in a subfolder, under the repository's own rules too",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > asks git about a project in a subfolder, under the repository's own rules too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-file-directly-under-dr-that-a-later-negation-a361662c",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > names a file directly under .dr/ that a later negation brings back",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > names a file directly under .dr/ that a later negation brings back",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-a-rule-about-its-contents-would-c99100d0",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > names a hidden clone a rule about its contents would not hide",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > names a hidden clone a rule about its contents would not hide",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-under-a-kept-path-and-writes-the-55de966e",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > names a hidden clone under a kept path, and writes the rules",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > names a hidden clone under a kept path, and writes the rules",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-reads-more-untracked-paths-than-node-buffers-by-default",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > reads more untracked paths than Node buffers by default",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > reads more untracked paths than Node buffers by default",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > says git doesn't read a linked .gitignore, and plans by what git does read",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > says git doesn't read a linked .gitignore, and plans by what git does read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-so-again-where-the-linked-gitignore-already-holds-47ba9582",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > says so again where the linked .gitignore already holds the lines",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > says so again where the linked .gitignore already holds the lines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-what-wasnt-checked-where-git-isnt-installed-and-8478173b",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > says what wasn't checked where git isn't installed and there is a .git",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > says what wasn't checked where git isn't installed and there is a .git",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-names-what-untrack-removes-from-gits-e3d67498",
+      "file": "cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts",
+      "symbol": "an up-to-date model's preview says what gitignore changes (#2746) > names what untrack removes from git's index and replaces, and asks for the choice again",
+      "name": "an up-to-date model's preview says what gitignore changes (#2746) > names what untrack removes from git's index and replaces, and asks for the choice again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-says-what-it-could-not-check",
+      "file": "cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts",
+      "symbol": "an up-to-date model's preview says what gitignore changes (#2746) > says what it could not check",
+      "name": "an up-to-date model's preview says what gitignore changes (#2746) > says what it could not check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-shortens-a-long-list-of-un-ignored-264ec509",
+      "file": "cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts",
+      "symbol": "an up-to-date model's preview says what gitignore changes (#2746) > shortens a long list of un-ignored files, and returns it whole with detail: full",
+      "name": "an up-to-date model's preview says what gitignore changes (#2746) > shortens a long list of un-ignored files, and returns it whole with detail: full",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-upgrade-names-what-git-status-then-shows-2746-layout-rule-name-choice",
+      "file": "cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts",
+      "symbol": "dr upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice}",
+      "name": "dr upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-upgrade-names-what-git-status-then-shows-2746-layout-rule-name-choice-no-choice",
+      "file": "cli/tests/unit/mcp/upgrade-plan-matches-git.test.ts",
+      "symbol": "project_upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice ?? \"no choice\"}",
+      "name": "project_upgrade names what git status then shows (#2746) > ${layout}, ${rule.name}, ${choice ?? \"no choice\"}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-upgrade-where-git-cant-read-the-repository-2745-dr-upgrade-stops-and-says-what-to-do-when-name",
+      "file": "cli/tests/unit/mcp/upgrade-unreadable-repository.test.ts",
+      "symbol": "an upgrade where git can't read the repository (#2745) > dr upgrade stops and says what to do when ${name}",
+      "name": "an upgrade where git can't read the repository (#2745) > dr upgrade stops and says what to do when ${name}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-upgrade-where-git-cant-read-the-repository-2745-project-upgrade-stops-and-says-what-to-do-when-41472854",
+      "file": "cli/tests/unit/mcp/upgrade-unreadable-repository.test.ts",
+      "symbol": "an upgrade where git can't read the repository (#2745) > project_upgrade stops and says what to do when ${name}",
+      "name": "an upgrade where git can't read the repository (#2745) > project_upgrade stops and says what to do when ${name}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.git-newly-shows",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "newlyShown",
+      "name": "gitNewlyShows",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.git-ignored-among"
+  ],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
