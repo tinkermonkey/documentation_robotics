@@ -1,0 +1,18 @@
+id: changeset-1798508704636-giyc3bw3r
+name: renamed-dependency-element-lands-one-id
+description: |-
+  Renaming, in a changeset that depends on another, an element the other one stages lands only the new id (#2750).
+
+  **In scope:**
+  - `application.applicationfunction.rename-element-id`: what a rename deletes, and what undoing one restores, is read from the model as the changesets it depends on leave it, not from the committed base alone.
+  - The test cases that show it, linked to that function.
+
+  **Done when:** `renameId: true` or `newId` on a dependency's element stages the old id's delete and moves its links; renaming back leaves nothing staged; renaming back and then again lands one id; and landing the two one at a time reports no drift. Renaming an element the base holds, or one the changeset added, is unchanged.
+created: 2026-12-29T01:45:04.724Z
+status: staged
+baseSnapshot: v2:sha256:2509ee3de8e0d319fd0bbce26059df971f5b0075a303d0d1d2aa94f8f87a5da8
+origin:
+  kind: plan
+purpose: plan
+dependsOn:
+  - changeset-1798499677042-77h6e9ysq
