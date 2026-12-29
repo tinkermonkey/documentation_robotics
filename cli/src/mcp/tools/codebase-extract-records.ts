@@ -37,7 +37,7 @@ export interface LimitedTo {
  */
 export interface StoredCards {
   /** A preview's record only: what the preview call named, and HEAD then, so a later read knows whether it follows its arguments (#2826). */
-  previewOf?: { changeset?: string; since?: string; layers?: string[]; files?: string[]; forAdded?: true; head: string | null };
+  previewOf?: { changeset?: string; since?: string; layers?: string[]; files?: string[]; forAdded?: true; decided?: true; head: string | null };
   /** The saved run (codebase-extract-run.ts) its cards came from: what a decision is planned from, without reading the code again (#2670). */
   run?: string;
   changesetId: string;

@@ -2061,7 +2061,7 @@ function undecidedSection(
     ...(Object.keys(once.shared).length ? { sharedFieldsNote: SHARED_FIELDS_NOTE } : {}),
     ...(Object.keys(requiredAttributes).length > 0 ? { requiredAttributes } : {}),
     ...extra,
-    ...(requestedPageSize > p.pageSize ? { pageSizeCapped: `pageSize ${requestedPageSize} was capped at ${p.pageSize}; use page: 2 and on for more.` } : {}),
+    ...(requestedPageSize > p.pageSize ? { pageSizeCapped: `pageSize ${requestedPageSize} was capped at ${p.pageSize}; use page: 2 and on, with pageSize: ${p.pageSize}, for more.` } : {}),
     ...(fit.detail ? { detail: fit.detail, detailNote: `${fit.note} A smaller pageSize gives full cards.` } : {}),
     ...(fit.shown !== undefined
       ? { cut: `This page was cut to its first ${fit.shown} of ${p.items.length} cards to keep the response small. For the rest, ${fit.readOn}.` }
@@ -2529,12 +2529,15 @@ function groupedCardsStep(cards: number, pageSize: number | undefined, run: Para
 /** What a preview read says it reads: a preview narrowed to part of the range is not the whole (#2826). */
 function previewReadNote(stored: StoredCards): string {
   const of = stored.previewOf;
+  const files = of?.files ?? stored.limitedTo?.asked;
+  const layers = of?.layers ?? stored.layers;
   const narrowed = [
-    ...(of?.files?.length ? [`files: ${JSON.stringify(of.files)}`] : []),
-    ...(of?.layers?.length ? [`layers: ${JSON.stringify(of.layers)}`] : []),
+    ...(files?.length ? [`files: ${JSON.stringify(files)}`] : []),
+    ...(layers?.length ? [`layers: ${JSON.stringify(layers)}`] : []),
     ...(of?.forAdded ? ["forAdded: true"] : []),
   ];
-  return `The last preview's cards and lists${narrowed.length ? `, made with ${narrowed.join(", ")} only` : ""}: nothing was staged or recorded.`;
+  const decided = of?.decided ? ", with that preview's decisions applied" : "";
+  return `The last preview's cards and lists${narrowed.length ? `, made with ${narrowed.join(", ")} only` : ""}${decided}: nothing was staged or recorded.`;
 }
 
 /** The call that reads the cards a preview would leave (#2833): it stages and records nothing, as the preview did. */
@@ -2662,7 +2665,7 @@ function readFurther(undecidedPages: number, readOn?: string, grouped = false): 
   if (grouped) return `view: {} lists the cards a page at a time (${undecidedPages} pages).`;
   return readOn
     ? `This page was cut to keep the response small: for the cards after it, ${readOn}.`
-    : `Read further pages with page: 2 and on (${undecidedPages} in all).`;
+    : `Read further pages with page: 2 and on (${undecidedPages} in all), keeping pageSize if you passed one.`;
 }
 
 /**
@@ -3384,7 +3387,9 @@ function pastFirst(args: CodebaseExtractArgs): boolean {
 export function whyNotIndexedFirst(args: CodebaseExtractArgs): string {
   if (args.autoIndex === false) return "autoIndex: false was passed, so this call doesn't index first; drop it and a run indexes first.";
   const reads = args.preview === true ? "preview" : args.list !== undefined ? "list" : pastFirst(args) ? "page" : "reject or clearRejected";
-  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers });
+  if (args.preview === true) return "A preview call never indexes first: run codebase_index, then repeat this call.";
+  // Beside list: "notElements", files filters the list and limits no run.
+  const own = runCallArgs({ changeset: args.changeset, since: args.since, layers: args.layers, files: args.list === "notElements" ? undefined : args.files, forAdded: args.forAdded });
   return (
     `A ${reads} call never indexes first (autoIndex applies to runs and to a view on page 1). ` +
     `To index and read the cards in one go: call codebase_extract with ${own ? `${own}, ` : ""}view: {}, which indexes first and re-runs` +
@@ -4924,7 +4929,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     : changed
                       ? ""
                       : " (the files they changed could not be read)") +
-                  `. The record is read as it was: check it against the code, and call codebase_extract with ${runCall} to read the code as it is now (it indexes first when the index is stale).`,
+                  `. The record is read as it was: check it against the code, and call codebase_extract with ${runCall} to read the code as it is now${previewRead ? "" : " (it indexes first when the index is stale)"}.`,
               };
             }
           }
@@ -5115,7 +5120,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     ? { next: `Call codebase_extract with ${viewArg}offset: ${nextOffset} and pageSize: ${p.pageSize} for the next cards.` }
                     : {}
                   : pageNumber < p.pages
-                  ? { next: `Call codebase_extract with ${viewArg}page: ${pageNumber + 1} for the next cards.` }
+                  ? { next: `Call codebase_extract with ${viewArg}page: ${pageNumber + 1}${args.pageSize ? `, pageSize: ${p.pageSize}` : ""} for the next cards.` }
                   : {}),
             }), viewArg, { compact: args.detail === "compact", full: args.detail === "full" })),
             { compact: true }
@@ -6820,6 +6825,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                       ...(args.layers?.length ? { layers: args.layers } : {}),
                       ...(asked ? { files: asked } : {}),
                       ...(args.forAdded ? { forAdded: true as const } : {}),
+                      ...(decideItems.length ? { decided: true as const } : {}),
                       head: (deps.gitHead ?? currentGitHead)(codebaseRoot),
                     },
                   }
@@ -7820,7 +7826,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                           view: args.view,
                           ofAll: shown.length,
                           ...((nextOffset === undefined ? cards.page < cards.pages : nextOffset < cards.total && cards.items.length) && !fit.readOn
-                            ? { more: `Call codebase_extract with ${viewArg}${nextOffset === undefined ? `page: ${cards.page + 1}` : `offset: ${nextOffset} and pageSize: ${cards.pageSize}`} for the next cards (a read: nothing is extracted).` }
+                            ? { more: `Call codebase_extract with ${viewArg}${nextOffset === undefined ? `page: ${cards.page + 1}${args.pageSize ? `, pageSize: ${cards.pageSize}` : ""}` : `offset: ${nextOffset} and pageSize: ${cards.pageSize}`} for the next cards (a read: nothing is extracted).` }
                             : {}),
                         }
                       : {}),
@@ -8034,15 +8040,21 @@ function withPreviewBeforeRead(run: (args: RawCodebaseExtractArgs, context?: Mcp
       previewPath = path.join(extractDir(roots.projectRoot), PREVIEW_FILE);
       const asked = askedEntries(files, roots.codebaseRoot);
       const head = (deps.gitHead ?? currentGitHead)(roots.codebaseRoot);
+      const narrows = !!layers?.length || files !== undefined || forAdded === true;
       // since and changeset left out mean any; what narrows the preview must be the same, so part of a range is never read as the whole.
-      follows = ({ previewOf: of, since: savedSince, changesetName }) =>
+      follows = ({ previewOf: of, since: savedSince, changesetName, layers: savedLayers, limitedTo }) =>
         !!of &&
         of.head === head &&
-        (since === undefined || since === savedSince) &&
+        // of.since too: a preview into a changeset keeps the run's since, whichever name for the range the call used.
+        (since === undefined || since === savedSince || since === of.since) &&
         (changeset === undefined || changeset === of.changeset || changeset === changesetName) &&
         sameLayers(layers ?? null, of.layers ?? null) &&
         sameLimit(asked, of.files) &&
-        !!forAdded === !!of.forAdded;
+        !!forAdded === !!of.forAdded &&
+        // A read that doesn't name the preview's changeset asked for none of the limits that changeset's run gave it.
+        (changeset !== undefined || of.changeset === undefined || (sameLimit(asked, limitedTo?.asked) && sameLayers(layers ?? null, savedLayers))) &&
+        // Layers or files with no since and no changeset are a preview of the whole codebase, not of the saved one's range.
+        !(narrows && since === undefined && changeset === undefined && (of.since !== undefined || of.changeset !== undefined));
     } catch {
       // Arguments or a model the run refuses: it says why.
       return run(rawArgs, context);

@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { EventEmitter } from "node:events";
-import { mkdir, readdir, realpath, rm } from "node:fs/promises";
+import { mkdir, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -34,7 +34,12 @@ const META = {
   edge_count: 340
 };
 /** The merge base each since ref of these tests starts at. */
-const BASES: Record<string, string> = { main: "abc1234", other: "def5678" };
+const BASES: Record<string, string> = {
+  main: "abc1234",
+  other: "def5678",
+  // Another name for main's range.
+  alias: "abc1234"
+};
 
 let rootPath: string;
 /** HEAD as the tool reads it: a test moves it with `commit`. */
@@ -276,6 +281,117 @@ describe("a preview read follows the since it is given (#2826)", () => {
     expect(bare.stale.note).toContain('preview: true, since: "main"');
     const named = await extract({ since: "main", preview: true, view: {} });
     expect(named.undecided.total).toBe(5);
+  });
+});
+
+describe("a preview read is of the range and narrowing the call names (#2826)", () => {
+  /** When the saved preview was made: unchanged means a read didn't preview again. */
+  const previewedAt = async () =>
+    JSON.parse(
+      await readFile(
+        join(rootPath, ".dr", "analyzers", "extract", "preview.json"),
+        "utf-8"
+      )
+    ).createdAt as string;
+
+  it("previews the whole range again when the saved preview took a changeset's file limit", async () => {
+    const extract = extractor(project(20));
+    await extract({
+      since: "main",
+      files: ["src/area1"],
+      changeset: "lim",
+      intent: "a limited run",
+      decide: [
+        {
+          where: { name: "doThing1" },
+          as: "application.applicationfunction",
+          reason: "a function"
+        }
+      ],
+      confirm: true
+    });
+    await extract({ changeset: "lim", preview: true });
+    const limited = await extract({
+      changeset: "lim",
+      preview: true,
+      view: {}
+    });
+    expect(limited.note).toContain('files: ["src/area1"]');
+    const whole = await extract({ since: "main", preview: true, view: {} });
+    expect(whole.note).not.toContain("files:");
+    expect(whole.undecided.total).toBeGreaterThan(limited.undecided.total);
+  });
+
+  it("previews the whole codebase for layers named with no since", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main", layers: ["application"], preview: true });
+    const read = await extract({
+      layers: ["application"],
+      preview: true,
+      view: {}
+    });
+    expect(read.scope.since ?? null).toBeNull();
+  });
+
+  it("reads the saved preview for another name of its range", async () => {
+    const extract = extractor(project(12));
+    await extract({
+      since: "main",
+      changeset: "ran",
+      intent: "a run",
+      decide: [
+        {
+          where: { name: "doThing1" },
+          as: "application.applicationfunction",
+          reason: "a function"
+        }
+      ],
+      confirm: true
+    });
+    const call = {
+      changeset: "ran",
+      since: "alias",
+      preview: true,
+      view: {},
+      pageSize: 5
+    };
+    const first = await extract(call);
+    const at = await previewedAt();
+    await Bun.sleep(5);
+    await extract({ ...call, page: 2 });
+    expect(await previewedAt()).toBe(at);
+    expect(first.next).toContain("page: 2, pageSize: 5");
+  });
+
+  it("says a preview's decisions are applied to what it reads", async () => {
+    const extract = extractor(project(3));
+    await extract({
+      since: "main",
+      preview: true,
+      decide: [{ where: { name: "doThing1" }, as: "none", reason: "a helper" }]
+    });
+    const read = await extract({ since: "main", preview: true, view: {} });
+    expect(read.undecided.total).toBe(2);
+    expect(read.note).toContain("decisions applied");
+  });
+
+  it("on a stale index, asks for codebase_index and the same call, never a run", async () => {
+    const extract = extractor(project(20));
+    const call = {
+      since: "main",
+      preview: true,
+      files: ["src/area1"],
+      view: {}
+    };
+    await extract(call);
+    head = "2222222222222222222222222222222222222222";
+    clearModelCache();
+    const refused = await extract(call).then(
+      () => "",
+      (e: Error) => e.message
+    );
+    expect(refused).toContain("run codebase_index, then repeat this call");
+    expect(refused).not.toContain("indexes first and re-runs");
   });
 });
 
