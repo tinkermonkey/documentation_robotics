@@ -6,7 +6,8 @@
  * result, names nothing, and a name inside a closure is recorded as the closure's use; a test that
  * calls what a factory returns names no callee either, and a data shape that names another as a
  * member type leaves no edge from the shape itself (#2734). The compiler's type checker sees all four.
- * What it finds is evidence for the agent to read, never a match by itself.
+ * What it finds is evidence for the agent to read. The one exception is a direct call (`callOf`): the caller's own code
+ * calling the target matches a planned `depends-on` or `uses` link (#2709).
  */
 
 import { existsSync } from "node:fs";
@@ -52,7 +53,7 @@ export interface DirectCall {
   line: number;
   /** The callee as written (`store.save`). */
   expression: string;
-  /** The functions inside the symbol that the call is written in, outermost first, by the name each is held under. */
+  /** The names the call is held under inside the symbol (a function, a class, a variable or a member), outermost first. */
   within: string[];
 }
 
@@ -100,10 +101,11 @@ export interface LinkReader {
   /** How the code of `user` (a function, a class, a variable or a data shape) uses the target, a shape or a function. */
   useOf(user: CodeRef, target: CodeRef): UseReading;
   /**
-   * The first call of the target that the code of `user` makes itself, where the type checker ties the callee to the
-   * target's own declaration (a class's members and `new` count for the class). Null when it shows none, or can't be read.
+   * The first call of the target written in the code of `user` whose names held pass `counts`, where the type checker ties
+   * the callee to the target's own declaration (a class's members and `new` count for the class). Null when it shows none,
+   * when either end can't be read, when a symbol is declared twice at one depth, and when the two are the same code.
    */
-  callOf(user: CodeRef, target: CodeRef): DirectCall | null;
+  callOf(user: CodeRef, target: CodeRef, counts?: (heldIn: string[]) => boolean): DirectCall | null;
   /** Whether the code has no such file, or the file was read and declares no such symbol. False when it can't be read. */
   isGone(ref: CodeRef): boolean;
   /**
@@ -123,6 +125,8 @@ const PUTS = /^(set|add|push|unshift)$/;
 /** How far into a type's unions and type arguments the shape is looked for: `Promise<Array<Shape | null>>`. */
 const TYPE_DEPTH = 4;
 const EXPRESSION_SHOWN = 60;
+/** The compiler's `CheckFlags.Instantiated`, which its public types leave out: a test fails if it ever means another thing. */
+const INSTANTIATED = 1;
 /** The modules whose functions start another process. */
 const PROCESS_MODULES = /^(node:)?child_process$|^bun$|^(execa|cross-spawn|tinyexec|zx)$/;
 const PROCESS_CALLS = /^(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork|\$|execa\w*|x)$/;
@@ -248,9 +252,15 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         : checker.getSymbolAtLocation(node);
     const own = symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     // A member of an instantiated type (`this`, a generic) is a copy of the declared one, not the same symbol.
-    const roots = own && own.flags & ts.SymbolFlags.Transient ? checker.getRootSymbols(own) : [];
+    const roots = own && isInstantiated(own) ? checker.getRootSymbols(own) : [];
     return roots.length === 1 ? roots[0] : own;
   };
+  /**
+   * The checker's copy of a declared member for one set of type arguments. A mapped type's member is another thing: it can
+   * have a signature of its own, so a call of it is no call of the method it is named for.
+   */
+  const isInstantiated = (symbol: TS.Symbol): boolean =>
+    !!(symbol.flags & ts.SymbolFlags.Transient) && !!((symbol as { links?: { checkFlags?: number } }).links?.checkFlags! & INSTANTIATED);
 
   /** The target as the program of the file that uses it has it (a file it imports, or one read beside it), with that file. */
   const reach = (user: CodeRef, target: CodeRef) => {
@@ -359,37 +369,44 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return false;
   };
 
-  const callOf = (user: CodeRef, target: CodeRef): DirectCall | null => {
+  const callOf = (user: CodeRef, target: CodeRef, counts: (heldIn: string[]) => boolean = () => true): DirectCall | null => {
     if (unreadable(user) ?? unreadable(target)) return null;
     const reached = reach(user, target);
     if (!reached?.declared) return null;
     const { checker, declared, wanted } = reached;
-    const isTarget = (symbol: TS.Symbol) =>
-      symbol === wanted || (ts.isClassDeclaration(declared) && !!symbol.declarations?.length && symbol.declarations.every((d) => d.parent === declared));
-    const heldName = (node: TS.Node): string | null =>
-      nameOf(node) ?? (ts.isArrowFunction(node) || ts.isFunctionExpression(node) ? nameOf(node.parent) : null);
+    // A name the file declares twice at one depth doesn't say which of them an element is.
+    const users = declarationsOf(reached.source, user.symbol, isCode);
+    const targets = declarationsOf(declared.getSourceFile(), target.symbol, isCode);
+    if (users.length !== 1 || targets.length !== 1) return null;
+    const [code, used] = [users[0], targets[0]];
+    // Code that calls itself depends on nothing by it, and neither does a class by what its own members call.
+    if (code === used || (ts.isClassDeclaration(code) && within(used, code)) || (ts.isClassDeclaration(used) && within(code, used))) return null;
+    // A member of the class itself: a copy the checker makes for another type (a mapped type) still points at its declaration.
+    const memberOfTarget = (symbol: TS.Symbol) =>
+      ts.isClassDeclaration(declared) && !(symbol.flags & ts.SymbolFlags.Transient) && !!symbol.declarations?.length && symbol.declarations.every((d) => d.parent === declared);
+    const isTarget = (symbol: TS.Symbol) => symbol === wanted || memberOfTarget(symbol);
+    /** The name a node holds its code under: a function, a class, or the variable or member it is put in. */
+    const holderName = (node: TS.Node): string | null =>
+      ts.isFunctionLike(node) || ts.isClassLike(node) || ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node) ? nameOf(node) : null;
+    const own = ts.isVariableDeclaration(code) || ts.isPropertyAssignment(code) || ts.isPropertyDeclaration(code) ? code.initializer : undefined;
     let found: DirectCall | null = null;
-    for (const code of declarationsOf(reached.source, user.symbol, isReadable)) {
-      const own = ts.isVariableDeclaration(code) || ts.isPropertyAssignment(code) || ts.isPropertyDeclaration(code) ? code.initializer : undefined;
-      const visit = (node: TS.Node, within: string[]): void => {
-        if (found) return;
-        const name = node !== code && node !== own && ts.isFunctionLike(node) ? heldName(node) : null;
-        const inner = name ? [...within, name] : within;
-        if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
-          let callee: TS.Expression = node.expression;
-          while (ts.isParenthesizedExpression(callee) || ts.isNonNullExpression(callee) || ts.isAsExpression(callee)) callee = callee.expression;
-          const at = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) ? callee.name : null;
-          const symbol = at && symbolAt(checker, at);
-          if (symbol && isTarget(symbol)) {
-            found = { file: user.file, line: lineOf(node), expression: shown(callee), within: inner };
-            return;
-          }
+    const visit = (node: TS.Node, heldIn: string[]): void => {
+      if (found) return;
+      const name = node !== code && node !== own ? holderName(node) : null;
+      const inner = name ? [...heldIn, name] : heldIn;
+      if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+        let callee: TS.Expression = node.expression;
+        while (ts.isParenthesizedExpression(callee) || ts.isNonNullExpression(callee) || ts.isAsExpression(callee)) callee = callee.expression;
+        const at = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) ? callee.name : null;
+        const symbol = at && symbolAt(checker, at);
+        if (symbol && isTarget(symbol) && counts(inner)) {
+          found = { file: user.file, line: lineOf(node), expression: shown(callee), within: inner };
+          return;
         }
-        ts.forEachChild(node, (child) => visit(child, inner));
-      };
-      visit(code, []);
-      if (found) break;
-    }
+      }
+      ts.forEachChild(node, (child) => visit(child, inner));
+    };
+    visit(code, []);
     return found;
   };
 

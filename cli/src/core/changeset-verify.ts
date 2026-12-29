@@ -585,7 +585,7 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
   if (r.unbacked) {
     because.push(
-      `${r.unbacked} matched link(s) are held only by your own edit of the as-built changeset, with nothing from extraction or the code read behind them (unbacked): confirm them in the code`
+      `${r.unbacked} matched link(s) are held only by your own edit of the as-built changeset, with nothing from extraction or the code read behind them (unbacked): check each against what it links (its reason says whether the code was read, or couldn't show it)`
     );
   }
   const notFound = r.notFoundInBuild ?? 0;
@@ -3443,20 +3443,20 @@ const lastName = (symbol: string): string => symbol.split(/[.#:/]/).filter(Boole
 
 /**
  * A planned link the built side lacks, whose source's own code calls its target, is in the build: the type checker ties
- * the call to the target's declaration (#2709). Only a call counts, and only in TypeScript and JavaScript. A call written
- * in a closure or a method that another element names is that element's, and the link stays listed as it was.
+ * the call to the target's declaration (#2709). Only a call counts, only in TypeScript and JavaScript, and only in the
+ * code the built side names for each end. A call held under a name that another element names is that element's. A link
+ * the built side holds under another predicate (`candidates`), or one outside a limited record, stays listed as it was.
  */
 export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltSide, root: string): void {
   const r = report.relationships;
   const present = presentEnds(report, plan, built);
-  const { codeOf, alsoPlanned, builtId } = linkEnds(report, plan, built);
-  const refsOf = (id: string): CodeRef[] => [...(codeOf(id)?.refs ?? []), ...alsoPlanned(id).refs];
-  const open = [...r.missing, ...r.unverifiable.filter((u) => u.op === "add" && u.reason !== REL_ALREADY_IN_BASE_REASON), ...(r.suggestedToCheck ?? [])];
-  const candidates = open.flatMap((entry) => {
+  const { codeOf, builtId } = linkEnds(report, plan, built);
+  const unsettled = r.unverifiable.filter((u) => u.op === "add" && u.reason !== REL_ALREADY_IN_BASE_REASON && u.reason !== OUTSIDE_LIMIT_REASON);
+  const candidates = [...r.missing, ...unsettled, ...(r.suggestedToCheck ?? [])].flatMap((entry) => {
     const { source, predicate, target } = entry.planned;
-    if (!SHOWN_BY_A_CALL.has(predicate) || source === target || !present.has(source) || !present.has(target)) return [];
-    const [from, to] = [refsOf(source), refsOf(target)];
-    return from.length && to.length ? [{ entry, from, to }] : [];
+    if (!SHOWN_BY_A_CALL.has(predicate) || entry.candidates?.length || source === target || !present.has(source) || !present.has(target)) return [];
+    const [from, to] = [codeOf(source)?.refs, codeOf(target)?.refs];
+    return from && to ? [{ entry, from, to }] : [];
   });
   if (candidates.length === 0) return;
   const reader = createLinkReader(root, candidates.flatMap(({ from, to }) => [...from, ...to].map((ref) => ref.file)));
@@ -3469,16 +3469,18 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
   const probableEnds = new Map(
     [...report.elements.matched, ...report.elements.divergent].flatMap((m) => (m.match === "probable" ? [[m.planned, m.reason] as const] : []))
   );
+  // Applied together at the end, so a failure on the way leaves every link in one list.
   const done = new Set<object>();
+  const matches: VerifyReport["relationships"]["matched"] = [];
   for (const { entry, from, to } of candidates) {
     const { source, predicate, target } = entry.planned;
-    /** A call written in a function another element names: that element's link, not this one's. */
-    const own = (within: string[], file: string) => within.every((name) => [...(namedBy.get(`${file}#${name}`) ?? [])].every((id) => id === source || id === builtId(source)));
+    /** A call held under a name another element names is that element's link, not this one's. */
+    const own = (file: string) => (heldIn: string[]) => heldIn.every((name) => [...(namedBy.get(`${file}#${name}`) ?? [])].every((id) => id === source || id === builtId(source)));
     let shown: string | undefined;
     for (const user of from) {
       for (const used of to) {
-        const call = reader.callOf(user, used);
-        if (call && own(call.within, call.file)) shown = `${user.symbol} calls ${used.symbol} (${call.file}:${call.line}, \`${call.expression}\`)`;
+        const call = reader.callOf(user, used, own(user.file));
+        if (call) shown = `${user.symbol} calls ${used.symbol} (${call.file}:${call.line}, \`${call.expression}\`)`;
         if (shown) break;
       }
       if (shown) break;
@@ -3486,7 +3488,7 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
     if (!shown) continue;
     done.add(entry);
     const probable = [source, target].find((id) => probableEnds.has(id));
-    r.matched.push({
+    matches.push({
       planned: entry.planned,
       built: { source: builtId(source), predicate, target: builtId(target) },
       op: "add",
@@ -3494,6 +3496,7 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
       reason: `the built side has no such link, and the code calls it: ${shown}` + (probable ? `. ${probable} is a probable match: ${probableEnds.get(probable)}` : ""),
     });
   }
+  r.matched.push(...matches);
   if (done.size === 0) return;
   r.missing = r.missing.filter((m) => !done.has(m));
   r.unverifiable = r.unverifiable.filter((u) => !done.has(u));
@@ -3520,7 +3523,7 @@ export function markUnbackedLinks(
   plan: Plan,
   built: BuiltSide,
   changes: ReadonlyArray<Pick<StagedChange, "type" | "elementId" | "origin">>,
-  suggested: ReadonlySet<string>,
+  suggested: ReadonlySet<string> | undefined,
   root: string
 ): void {
   const byHand = new Set(
@@ -3528,7 +3531,7 @@ export function markUnbackedLinks(
   );
   const candidates = [...report.relationships.matched, ...report.relationships.divergent].filter(
     // A link extraction suggested is in the code index, whoever staged it; a delete of one is no better for it.
-    (m) => byHand.has(`relationship-${m.op} ${relKey(m.built)}`) && !(m.op === "add" && suggested.has(relKey(m.built)))
+    (m) => byHand.has(`relationship-${m.op} ${relKey(m.built)}`) && !(m.op === "add" && suggested?.has(relKey(m.built)))
   );
   if (candidates.length === 0) return;
   const { codeOf } = linkEnds(report, plan, built);
@@ -3537,6 +3540,8 @@ export function markUnbackedLinks(
   for (const { m, from, to } of ends) {
     const predicate = m.built.predicate;
     let backed = false;
+    // Whether there was code to read at all: a link to a goal, or between Python files, is one the read can't show.
+    const readable = !!from && !!to && from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread"));
     if (from && to && m.op === "delete") {
       backed = [from, to].some((end) => end.refs.every((ref) => reader.isGone(ref))) || readLink(reader, predicate, from, to).absent;
     } else if (from && to && predicate === "tests") {
@@ -3552,7 +3557,10 @@ export function markUnbackedLinks(
     }
     if (backed) continue;
     m.unbacked = true;
-    const said = `only your own edit of the as-built changeset ${m.op === "delete" ? "removes" : "holds"} this link: extraction didn't suggest it, and the code read doesn't show ${m.op === "delete" ? "it gone" : "it"}`;
+    const unshown = m.op === "delete" ? "it gone" : "it";
+    const said =
+      `only your own edit of the as-built changeset ${m.op === "delete" ? "removes" : "holds"} this link: ${suggested ? "extraction didn't suggest it" : "it was staged from no suggestion"}, and ` +
+      (readable ? `the code read doesn't show ${unshown}` : `the code read can't show ${unshown} (an end names no code, or code that isn't read here)`);
     m.reason = m.reason ? `${m.reason}. ${said}` : said;
   }
   report.summary.relationships = relationshipCounts(plan.relationships.length, report);
@@ -4266,7 +4274,8 @@ export async function verifyChangesetInModel(
   report.extraction = extraction;
   // Read from the code itself, before the graph's paths: a call the source makes is a match, not a path to check (#2709).
   try {
-    applyDirectCalls(report, plan, built, model.codebaseRoot);
+    // Only of an as-built record: against the base, the question is whether the model holds the link.
+    if ("changeset" in options.against) applyDirectCalls(report, plan, built, model.codebaseRoot);
   } catch (error) {
     notes.push(`The code was not read for calls between the ends of links the built side doesn't hold: ${error instanceof Error ? error.message : String(error)}`);
   }
@@ -4512,14 +4521,14 @@ export async function verifyChangesetInModel(
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
   }
-  // With extraction's record there is something to tell a hand-added link from: without one the warning says the whole side is.
-  if ("changeset" in options.against && suggested) {
+  // Who staged each link is in the changeset itself; which links extraction suggested is in its record, when there is one.
+  if ("changeset" in options.against) {
     try {
-      markUnbackedLinks(report, plan, built, options.against.changeset.changes, suggested.links, model.codebaseRoot);
+      markUnbackedLinks(report, plan, built, options.against.changeset.changes, suggested?.links, model.codebaseRoot);
     } catch (error) {
       report.notes.push(`The code behind links you added by hand was not read: ${error instanceof Error ? error.message : String(error)}`);
     }
-    undecidedSuggestionsNote(report, plan, built, suggested.links);
+    if (suggested) undecidedSuggestionsNote(report, plan, built, suggested.links);
   }
   // Never a headline of "missing: 0" with these behind it: any of them may be a gap.
   const notFound = report.summary.relationships.notFoundInBuild ?? 0;

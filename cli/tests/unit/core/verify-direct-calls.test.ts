@@ -9,6 +9,14 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Changeset, type Change } from "../../../src/core/changeset.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { Model } from "../../../src/core/model.js";
+import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import {
   applyDirectCalls,
   confidenceOf,
@@ -47,10 +55,16 @@ const SESSION = [
   "export function refusal(name: string): string { return name; }",
   "export function note(text: string): string { return text; }",
   "export interface Saver { refusal(name: string): string }",
+  "export type Remote = { [K in keyof Store<string>]: (value: number) => Promise<number> };",
+  "export class Job {",
+  "  run(): void { this.run(); this.step(); }",
+  "  step(): void {}",
+  "}",
+  "export class Other { run(): void { note('b'); } }",
 ].join("\n");
 
 const REGISTRY = [
-  'import { Store, note, refusal, session, type Saver } from "./session.js";',
+  'import { Store, note, refusal, session, type Remote, type Saver } from "./session.js";',
   "declare function span(run: () => Promise<void>): void;",
   "export class Registry {",
   "  registerAll(tools: string[]): void {",
@@ -76,6 +90,19 @@ const REGISTRY = [
   "  const inner = () => refusal('a');",
   "  inner();",
   "}",
+  "declare function memo(run: () => string): () => string;",
+  "export function held(): void {",
+  "  const cached = memo(() => refusal('a'));",
+  "  cached();",
+  "}",
+  "export function both(): void {",
+  "  const inner = () => refusal('a');",
+  "  inner();",
+  "  refusal('b');",
+  "}",
+  "export function remote(client: Remote): void {",
+  "  void client.save(1);",
+  "}",
 ].join("\n");
 
 const FILES = { "src/session.ts": SESSION, "src/registry.ts": REGISTRY };
@@ -96,6 +123,15 @@ const NOTE = fn("note", "src/session.ts", "note");
 const SAVE = fn("save", "src/session.ts", "Store.save");
 const STORE: Sourced = ["application.applicationcomponent.store", "src/session.ts", "Store"];
 const INNER = fn("inner", "src/registry.ts", "inner");
+const CACHED = fn("cached", "src/registry.ts", "cached");
+const HELD = fn("held", "src/registry.ts", "held");
+const BOTH = fn("both", "src/registry.ts", "both");
+const REMOTE = fn("remote", "src/registry.ts", "remote");
+const JOB: Sourced = ["application.applicationcomponent.job", "src/session.ts", "Job"];
+const JOB_SERVICE: Sourced = ["application.applicationservice.job-service", "src/session.ts", "Job"];
+const RUN = fn("run", "src/session.ts", "Job.run");
+const STEP = fn("step", "src/session.ts", "Job.step");
+const ANY_RUN = fn("any-run", "src/session.ts", "run");
 
 const snapshot = ([id, file, symbol]: Sourced) => {
   const [layer, type, ...rest] = id.split(".");
@@ -190,6 +226,57 @@ describe("a planned link the source's code calls (#2709)", () => {
     expect(report.relationships.unverifiable).toHaveLength(4);
   });
 
+  it("leaves a call a hook holds under another element's name, and counts the source's own call beside it", async () => {
+    const hooked = await calls([HELD, CACHED, REFUSAL], [[HELD, "depends-on", REFUSAL]]);
+    expect(hooked.relationships.matched).toEqual([]);
+    const both = await calls([BOTH, INNER, REFUSAL], [[BOTH, "depends-on", REFUSAL]]);
+    expect(both.relationships.matched.map((m) => m.reason)).toEqual([expect.stringContaining("`refusal`")]);
+  });
+
+  it("leaves a link between the same code, or a class and its own member", async () => {
+    const report = await calls(
+      [JOB, JOB_SERVICE, RUN, STEP],
+      [
+        [JOB, "uses", JOB_SERVICE],
+        [RUN, "depends-on", JOB],
+        [JOB, "uses", STEP],
+      ]
+    );
+    expect(report.relationships.matched).toEqual([]);
+    // A member calling another member is a call of it.
+    const sibling = await calls([RUN, STEP], [[RUN, "depends-on", STEP]]);
+    expect(sibling.relationships.matched).toHaveLength(1);
+  });
+
+  it("leaves a link whose symbol two declarations share, and a mapped type's member of the name", async () => {
+    const shared = await calls([ANY_RUN, NOTE, STEP], [[ANY_RUN, "depends-on", NOTE], [ANY_RUN, "depends-on", STEP]]);
+    expect(shared.relationships.matched).toEqual([]);
+    const mapped = await calls([REMOTE, SAVE, STORE], [[REMOTE, "depends-on", SAVE], [REMOTE, "uses", STORE]]);
+    expect(mapped.relationships.matched).toEqual([]);
+  });
+
+  it("reads only the code the build names, never the code the plan names for an element that moved", async () => {
+    const root = await project(FILES);
+    const moved: Sourced = [REFUSAL[0], "src/session.ts", "note"];
+    const plan = planOf([REGISTER, REFUSAL], [[REGISTER, "depends-on", REFUSAL]]);
+    const built = builtOf([REGISTER, moved]);
+    const report = verifyChangeset(plan, built);
+    applyDirectCalls(report, plan, built, root);
+    expect(report.relationships.matched).toEqual([]);
+  });
+
+  it("leaves a pair the build holds under another predicate, and a link outside a limited record", async () => {
+    const root = await project(FILES);
+    const plan = planOf([REGISTER, REFUSAL], [[REGISTER, "uses", REFUSAL]]);
+    const built = builtOf([REGISTER, REFUSAL], [[REGISTER, "depends-on", REFUSAL]]);
+    built.changedRelationships = undefined;
+    const report = verifyChangeset(plan, built);
+    applyDirectCalls(report, plan, built, root);
+    expect(report.relationships.matched).toEqual([]);
+    const limited = await calls([REGISTER, REFUSAL], [[REGISTER, "depends-on", REFUSAL]], { limitedTo: ["src/registry.ts"] });
+    expect(limited.relationships.matched).toEqual([]);
+  });
+
   it("leaves a link whose target the build doesn't have", async () => {
     const report = await calls([REGISTER, REFUSAL], [[REGISTER, "depends-on", REFUSAL]], {}, [REGISTER]);
     expect(report.relationships.matched).toEqual([]);
@@ -236,6 +323,19 @@ describe("a link only the agent's own as-built edit holds (#2806)", () => {
     const confidence = confidenceOf(report);
     expect(confidence.level).toBe("medium");
     expect(confidence.because.join(" ")).toContain("1 matched link(s) are held only by your own edit");
+  });
+
+  it("says the code couldn't show a link to an element that names no code", async () => {
+    const root = await project(FILES);
+    const goal: Sourced = ["motivation.goal.faster", "", ""];
+    const link: Link = [REGISTER, "supports-goals", goal];
+    const plan = planOf([REGISTER, goal], [link]);
+    const built = builtOf([REGISTER, goal], [link]);
+    built.elements[1].sourceReference = undefined;
+    plan.elements[1].sourceReference = undefined;
+    const report = verifyChangeset(plan, built);
+    markUnbackedLinks(report, plan, built, [{ type: "relationship-add", elementId: key(link) }], new Set(), root);
+    expect(report.relationships.matched[0].reason).toContain("the code read can't show it");
   });
 
   it("says nothing of a build with no hand-added link", async () => {
@@ -305,5 +405,87 @@ describe("a suggested link nobody decided (#2813)", () => {
     expect(report.notes.at(-1)).toContain("7 links extraction suggested");
     expect(report.notes.at(-1)).toContain("and 2 more");
     expect(report.notes.at(-1)).not.toContain(".t6");
+  });
+});
+
+describe("through changeset_verify", () => {
+  const CALLER = "application.applicationfunction.caller";
+  const CALLEE = "application.applicationfunction.callee";
+  const OTHERS = "application.applicationfunction.bystander";
+  const parsed = (result: any): any => {
+    if (result.isError) throw new Error(result.content[0].text);
+    return JSON.parse(result.content[0].text);
+  };
+
+  async function seed(): Promise<string> {
+    const root = await project({
+      "src/code.ts": "export function callee(): void {}\nexport function caller(): void { callee(); }\nexport function bystander(): void {}\n",
+    });
+    clearModelCache();
+    await Model.init(root, { name: "Calls", version: "0.1.0" });
+    return root;
+  }
+
+  async function changeset(rootPath: string, name: string, links: Array<[string, string]>): Promise<void> {
+    parsed(await changesetCreateHandler({ name, rootPath } as any));
+    for (const symbol of ["caller", "callee", "bystander"]) {
+      parsed(
+        await modelAddHandler({
+          layer: "application",
+          type: "applicationfunction",
+          name: symbol,
+          description: `The ${symbol}.`,
+          sourceFile: "src/code.ts",
+          sourceSymbol: symbol,
+          sourceProvenance: "extracted",
+          rootPath,
+        } as any)
+      );
+    }
+    for (const [source, target] of links) parsed(await relationshipAddHandler({ source, predicate: "depends-on", target, rootPath } as any));
+  }
+
+  it("matches a call against an as-built changeset and not against the base, and marks a hand-added link", async () => {
+    const rootPath = await seed();
+    await changeset(rootPath, "the-plan", [
+      [CALLER, CALLEE],
+      [OTHERS, CALLEE],
+    ]);
+    parsed(await changesetDeactivateHandler({ rootPath } as any));
+    await changeset(rootPath, "as-built", [[OTHERS, CALLEE]]);
+
+    const report = parsed(await changesetVerifyHandler({ detail: "full", changeset: "the-plan", against: { changeset: "as-built" }, rootPath } as any));
+    expect(report.relationships.matched.map((m: any) => [m.built.source, !!m.unbacked])).toEqual(
+      expect.arrayContaining([
+        [CALLER, false],
+        [OTHERS, true],
+      ])
+    );
+    expect(report.summary.relationships).toMatchObject({ matched: 2, unbacked: 1 });
+
+    const base = parsed(await changesetVerifyHandler({ detail: "full", changeset: "the-plan", against: { base: true }, rootPath } as any));
+    expect(base.relationships.matched).toEqual([]);
+  });
+
+  it("keeps who staged a link when model_rename moves it, so an accepted suggestion doesn't read as a hand edit", async () => {
+    const rootPath = await seed();
+    await changeset(rootPath, "as-built", []);
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const manager = new StagingAreaManager(rootPath, model);
+    const active = (await manager.getActiveId())!;
+    const origin = { by: "agent" as const, suggestedBy: "edge:CALLS" };
+    await manager.stageMany(active, [
+      {
+        type: "relationship-add",
+        elementId: `${CALLER}::depends-on::${CALLEE}`,
+        layerName: "application",
+        after: { source: CALLER, predicate: "depends-on", target: CALLEE, layer: "application" },
+        origin,
+      },
+    ]);
+    clearModelCache();
+    parsed(await modelUpdateHandler({ id: CALLEE, newId: "application.applicationfunction.called", rootPath } as any));
+    const staged = (await manager.load(active))!.changes.filter((c) => c.type === "relationship-add");
+    expect(staged.map((c) => [c.elementId, c.origin])).toEqual([[`${CALLER}::depends-on::application.applicationfunction.called`, origin]]);
   });
 });

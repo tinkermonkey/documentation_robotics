@@ -376,7 +376,7 @@ export function formatVerifyReport(report: VerifyReport): string {
   );
   section(
     "Matched relationships",
-    report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${probable(m)}${m.unbacked ? ansis.yellow(" [unbacked: only your own edit holds it]") : ""}`)
+    report.relationships.matched.map((m) => `${ansis.green("✓")} ${rel(m.built)} (${m.op})${m.unbacked ? ansis.yellow(` [unbacked: ${m.reason}]`) : probable(m) || (m.reason ? ansis.dim(` [${m.reason}]`) : "")}`)
   );
 
   const toRead = (report.onChangedFiles ?? []).filter((l) => l.reading !== "unchanged");

@@ -53,7 +53,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     {
       what: "matched / probable",
       from:
-        "a planned element pairs with a built one by id (exact), then by layer + type + name ignoring case and separators, then by a shared source file, though not on the file alone where the two name different symbols (probable, each with its reason); relationships pair through those element matches. A pairing is a suggestion that the two are the same thing",
+        "a planned element pairs with a built one by id (exact), then by layer + type + name ignoring case and separators, then by a shared source file, though not on the file alone where the two name different symbols (probable, each with its reason); relationships pair through those element matches, and a depends-on or uses link the built side lacks matches when the source's own code calls the target (its reason says so). A pairing is a suggestion that the two are the same thing",
       count: e.matched + r.matched,
     },
     {

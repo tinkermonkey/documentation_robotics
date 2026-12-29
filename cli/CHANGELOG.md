@@ -14,7 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`changeset_verify` matches a planned `depends-on` or `uses` link whose source's code calls the target**, inside the source's closures too, where the as-built record has no such link (TypeScript and JavaScript). It was listed as not found in the build, or as a call path or suggestion to check (#2709).
+- **`changeset_verify` matches a planned `depends-on` or `uses` link whose source's code calls the target**, inside the source's closures too, where the as-built changeset has no link between them (TypeScript and JavaScript). It was listed as not found in the build, or as a call path or suggestion to check (#2709).
+- **A rename keeps who staged a link it moves**, so a suggestion you accepted doesn't read as your own edit afterwards (#2806).
 - **`changeset_verify` says which suggested links nobody decided name an element the build adds** and are neither planned nor built; no list had them (#2813).
 - **`changeset_verify` reads a method called on a generic or returned instance as the declared method**, where it reported it could not tell (#2709).
 - **`changeset_verify`: a shared file alone no longer pairs two elements that name different symbols in it.** `Order.cancel` and `Invoice.cancel` are different symbols, and so are two paths that only end alike. Such a pair is made only when the descriptions and names also read alike and the planned element's own symbol isn't found declared, so a rename within a file still pairs. Otherwise the planned element is unverifiable, with the declaration found or the built elements in the file as candidates. `codebase_extract`'s plan coverage follows the same rule (#2693).
