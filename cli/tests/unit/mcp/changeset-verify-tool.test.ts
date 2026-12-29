@@ -570,23 +570,35 @@ describe("changeset_verify, a plan with no source references (#1647, #1759)", ()
     expect(again.sourceReferences).toBeUndefined();
   });
 
+  it("keeps a planned link missing when an end was not built, though the as-built has no relationships (#2742)", async () => {
+    await stagePlan("plan");
+    await ok(await changesetCreateHandler({ name: "as-built", rootPath }));
+    await ok(
+      await modelAddHandler({ layer: "application", type: "applicationfunction", name: "export-orders", sourceFile: "src/export.ts", sourceSymbol: "exportOrders", sourceProvenance: "extracted", rootPath })
+    );
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath }));
+    expect(report.relationships.missing.map((m: any) => m.planned.source)).toEqual([OPERATION]);
+    expect(report.relationships.unverifiable.map((m: any) => m.planned.source)).toEqual([FUNCTION]);
+  });
+
   it("says in confidence that planned links were never compared when the as-built has no relationships at all (#1759)", async () => {
     await stagePlan("plan");
     await stageAsBuiltWithoutLinks();
     const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));
     expect(report.confidence.because.join(" ")).toContain("no relationships at all");
-    expect(report.confidence.because.join(" ")).toContain("1 planned link");
+    expect(report.confidence.because.join(" ")).toContain("2 planned link");
   });
 
   it("reports planned links as unverifiable, not missing, when the as-built has no relationships (#2276)", async () => {
     await stagePlan("plan");
     await stageAsBuiltWithoutLinks();
     const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, detail: "full", rootPath }));
-    // Only the link between two matched elements moves: the others have an end the build doesn't hold.
-    expect(report.relationships.missing).toHaveLength(1);
-    expect(report.relationships.unverifiable).toHaveLength(1);
+    // The link to a service the plan leaves alone moves too: the build has it, as the model does (#2742).
+    expect(report.relationships.missing).toHaveLength(0);
+    expect(report.relationships.unverifiable).toHaveLength(2);
     expect(report.relationships.unverifiable[0].reason).toContain("the as-built changeset has no relationships");
-    expect(report.noBuiltRelationships).toBe(1);
+    expect(report.noBuiltRelationships).toBe(2);
     expect(report.notes.join(" ")).toContain("The as-built changeset has no relationships");
   });
 });

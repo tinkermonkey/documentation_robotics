@@ -1,0 +1,712 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798516380683-55z78txud",
+  "changesetName": "verify-reads-renames-and-new-tests-as-built",
+  "gitHead": "30bbf1ec9ab5c5059984d78df0efab1e8973694b",
+  "since": "origin/main",
+  "base": "3a6f4644b6679dd57c289abd2751d94922685ca9",
+  "layers": null,
+  "writtenAt": "2026-12-29T04:39:39.601Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.read-composed-sketches",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "readComposedSketches",
+      "name": "readComposedSketches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-test-range",
+      "file": "cli/src/core/landing-tests-without-sketch.ts",
+      "symbol": "landingTestRange",
+      "name": "landingTestRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-tests-without-sketch",
+      "file": "cli/src/core/landing-tests-without-sketch.ts",
+      "symbol": "landingTestsWithoutSketch",
+      "name": "landingTestsWithoutSketch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tests-without-sketch-warnings",
+      "file": "cli/src/core/landing-tests-without-sketch.ts",
+      "symbol": "testsWithoutSketchWarnings",
+      "name": "testsWithoutSketchWarnings",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.planned-renames",
+      "file": "cli/src/core/planned-renames.ts",
+      "symbol": "plannedRenames",
+      "name": "plannedRenames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.settle-removed-links",
+      "file": "cli/src/core/removed-links.ts",
+      "symbol": "settleRemovedLinks",
+      "name": "settleRemovedLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-tests-links",
+      "file": "cli/src/core/tests-link-evidence.ts",
+      "symbol": "readTestsLinks",
+      "name": "readTestsLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tests-without-sketch",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "testsWithoutSketch",
+      "name": "testsWithoutSketch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tests-without-sketch-since",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "testsWithoutSketchSince",
+      "name": "testsWithoutSketchSince",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-link-to-check",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "TestsLinkToCheck",
+      "name": "TestsLinkToCheck",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-without-sketch-header",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "TestsWithoutSketchHeader",
+      "name": "TestsWithoutSketchHeader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landing-test-range",
+      "file": "cli/src/core/landing-tests-without-sketch.ts",
+      "symbol": "LandingTestRange",
+      "name": "LandingTestRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.test-step",
+      "file": "cli/src/core/link-evidence.ts",
+      "symbol": "TestStep",
+      "name": "TestStep",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.planned-rename",
+      "file": "cli/src/core/planned-renames.ts",
+      "symbol": "PlannedRename",
+      "name": "PlannedRename",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.planned-renames",
+      "file": "cli/src/core/planned-renames.ts",
+      "symbol": "PlannedRenames",
+      "name": "PlannedRenames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.renamed-link",
+      "file": "cli/src/core/planned-renames.ts",
+      "symbol": "RenamedLink",
+      "name": "RenamedLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-link-evidence",
+      "file": "cli/src/core/tests-link-evidence.ts",
+      "symbol": "TestsLinkEvidence",
+      "name": "TestsLinkEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.test-file-without-sketch",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "TestFileWithoutSketch",
+      "name": "TestFileWithoutSketch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-without-sketch",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "TestsWithoutSketch",
+      "name": "TestsWithoutSketch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-graph-however-many-searches-start-there-2446",
+      "file": "cli/tests/unit/analyzers/call-path.test.ts",
+      "symbol": "findCallPath (#1464) > reads what a symbol calls once per graph, however many searches start there (#2446)",
+      "name": "findCallPath (#1464) > reads what a symbol calls once per graph, however many searches start there (#2446)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > compares a link the plan adds to the new id with the build's link under the old one",
+      "name": "a planned rename > compares a link the plan adds to the new id with the build's link under the old one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > is a line in the compact report, a section of its own, and kept by a filter on either id",
+      "name": "a planned rename > is a line in the compact report, a section of its own, and kept by a filter on either id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > is one entry with its links, and none of it is missing or not done",
+      "name": "a planned rename > is one entry with its links, and none of it is missing or not done",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > leaves a link the plan drops with the rename a planned delete",
+      "name": "a planned rename > leaves a link the plan drops with the rename a planned delete",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > matches a new id the build has, and still folds the old one",
+      "name": "a planned rename > matches a new id the build has, and still folds the old one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "a planned rename > still compares the tests link of a renamed sketch, whose test can show it",
+      "name": "a planned rename > still compares the tests link of a renamed sketch, whose test can show it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > does not read an unrelated delete and add as a rename",
+      "name": "which delete became which add > does not read an unrelated delete and add as a rename",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > falls back to the code named, then the description",
+      "name": "which delete became which add > falls back to the code named, then the description",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > leaves a tie as the deletes and adds it is staged as, and says so",
+      "name": "which delete became which add > leaves a tie as the deletes and adds it is staged as, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > reads several renames of elements created together by the links each moved",
+      "name": "which delete became which add > reads several renames of elements created together by the links each moved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-delete-is-a-probable-match-when-the-range-removed-the-call-and-no-path-is-left",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned link delete > is a probable match when the range removed the call and no path is left",
+      "name": "a planned link delete > is a probable match when the range removed the call and no path is left",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-delete-stays-to-check-as-it-was-when-the-code-still-has-the-call",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned link delete > stays to check, as it was, when the code still has the call",
+      "name": "a planned link delete > stays to check, as it was, when the code still has the call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned link delete > stays to check, with what was seen, when ${why}",
+      "name": "a planned link delete > stays to check, with what was seen, when ${why}",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned composes link to a test case sketch > is checked by the file and title, and says what can't be checked once",
+      "name": "a planned composes link to a test case sketch > is checked by the file and title, and says what can't be checked once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > asks the code graph for a path from what the case calls",
+      "name": "a planned tests link > asks the code graph for a path from what the case calls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > does not take a regular expression's exec for a process",
+      "name": "a planned tests link > does not take a regular expression's exec for a process",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > reads the hooks around the case, and says so",
+      "name": "a planned tests link > reads the hooks around the case, and says so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > says a path can't be followed into another process, once for the cases that share the helper",
+      "name": "a planned tests link > says a path can't be followed into another process, once for the cases that share the helper",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > says no path only when the graph was asked and has the target",
+      "name": "a planned tests link > says no path only when the graph was asked and has the target",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > says the case refers to what it tests, itself or through a helper kept with the tests, with the way there",
+      "name": "a planned tests link > says the case refers to what it tests, itself or through a helper kept with the tests, with the way there",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > says when the file has no such case, and when the target names no code",
+      "name": "a planned tests link > says when the file has no such case, and when the target names no code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > leaves out a file a kept rule sets aside, whole or for its test cases, and no other",
+      "name": "test cases without a sketch > leaves out a file a kept rule sets aside, whole or for its test cases, and no other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-names-every-case-of-a-changed-file-no-sketch-names-the-ones-the-range-584a81ec",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > names every case of a changed file no sketch names, the ones the range added apart from the older ones",
+      "name": "test cases without a sketch > names every case of a changed file no sketch names, the ones the range added apart from the older ones",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-puts-files-with-new-cases-first-and-leaves-out-files-that-are-not-tests",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > puts files with new cases first, and leaves out files that are not tests",
+      "name": "test cases without a sketch > puts files with new cases first, and leaves out files that are not tests",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-reads-a-file-the-range-added-as-all-new-and-one-it-renamed-against-its-53d29953",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > reads a file the range added as all new, and one it renamed against its old path",
+      "name": "test cases without a sketch > reads a file the range added as all new, and one it renamed against its old path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-the-suite-or-of-the-whole-file-for-the-cases-in-it",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > takes a sketch of the suite or of the whole file for the cases in it",
+      "name": "test cases without a sketch > takes a sketch of the suite or of the whole file for the cases in it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "the range the cases are read from > is the same through a symlink to the project",
+      "name": "the range the cases are read from > is the same through a symlink to the project",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing names the test cases its range added that no sketch names (#2419) > in the verify, the preview and the landing, which still lands",
+      "name": "landing names the test cases its range added that no sketch names (#2419) > in the verify, the preview and the landing, which still lands",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-once-the-plan-or-its-5b82d1f0",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing names the test cases its range added that no sketch names (#2419) > not once the plan or its record sketches them, nor when only older cases lack one",
+      "name": "landing names the test cases its range added that no sketch names (#2419) > not once the plan or its record sketches them, nor when only older cases lack one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-when-the-plan-has-no-65ef97ad",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing names the test cases its range added that no sketch names (#2419) > not when the plan has no verify on record: the landing says to run one",
+      "name": "landing names the test cases its range added that no sketch names (#2419) > not when the plan has no verify on record: the landing says to run one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing names the test cases its range added that no sketch names (#2419) > once for a call that lands several plans, after the last of them",
+      "name": "landing names the test cases its range added that no sketch names (#2419) > once for a call that lands several plans, after the last of them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-keeps-a-planned-link-missing-when-an-1a01ef16",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify, a plan with no source references (#1647, #1759) > keeps a planned link missing when an end was not built, though the as-built has no relationships (#2742)",
+      "name": "changeset_verify, a plan with no source references (#1647, #1759) > keeps a planned link missing when an end was not built, though the as-built has no relationships (#2742)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851",
+      "file": "cli/tests/unit/core/verify-link-evidence.test.ts",
+      "symbol": "a tests link the build doesn't show > says the graph shows no path when the factory has nothing to do with the target",
+      "name": "a tests link the build doesn't show > says the graph shows no path when the factory has nothing to do with the target",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > does not name a test case whose title was only written out",
+      "name": "which delete became which add > does not name a test case whose title was only written out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > names an old helper left in a test folder",
+      "name": "which delete became which add > names an old helper left in a test folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > names the old code a rename left behind",
+      "name": "which delete became which add > names the old code a rename left behind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee",
+      "file": "cli/tests/unit/core/planned-renames.test.ts",
+      "symbol": "which delete became which add > pairs by the code named before the links, which the plan may have moved from an element it deletes",
+      "name": "which delete became which add > pairs by the code named before the links, which the plan may have moved from an element it deletes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-nothing-seen-leads-there-since-a-case-can-get-e71de976",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned delete of a tests link > stays to check when nothing seen leads there, since a case can get there unseen",
+      "name": "a planned delete of a tests link > stays to check when nothing seen leads there, since a case can get there unseen",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-case-reaches-the-target-through-a-helper-e4f1f425",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned delete of a tests link > stays to check when the case reaches the target through a helper now",
+      "name": "a planned delete of a tests link > stays to check when the case reaches the target through a helper now",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes",
+      "file": "cli/tests/unit/core/removed-links.test.ts",
+      "symbol": "a planned link delete > asks the code graph once for all the deletes",
+      "name": "a planned link delete > asks the code graph once for all the deletes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db",
+      "file": "cli/tests/unit/core/tests-link-evidence.test.ts",
+      "symbol": "a planned tests link > asks about every function a case calls, and says so when they are too many to ask",
+      "name": "a planned tests link > asks about every function a case calls, and says so when they are too many to ask",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-titled-at-run-time-and-those-in-a-language-6621229d",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "a landing's warning > names new files whose cases are all titled at run time, and those in a language not read",
+      "name": "a landing's warning > names new files whose cases are all titled at run time, and those in a language not read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > takes a sketch of a plain title with a sign in it for that case alone",
+      "name": "test cases without a sketch > takes a sketch of a plain title with a sign in it for that case alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-repeated-title-for-the-case-of-that-number",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > takes a sketch of a repeated title for the case of that number",
+      "name": "test cases without a sketch > takes a sketch of a repeated title for the case of that number",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-tells-a-title-filled-in-at-run-time-by-how-it-is-written-not-by-its-a8b76d37",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > tells a title filled in at run time by how it is written, not by its signs",
+      "name": "test cases without a sketch > tells a title filled in at run time by how it is written, not by its signs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.holds-test-case",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "holdsTestCase",
+      "name": "holdsTestCase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-code-left-by-renames",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "readCodeLeftByRenames",
+      "name": "readCodeLeftByRenames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cases-titled",
+      "file": "cli/src/core/code-matcher.ts",
+      "symbol": "casesTitled",
+      "name": "casesTitled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-with-the-sketches-890279dc",
+      "file": "cli/tests/unit/core/tests-without-sketch.test.ts",
+      "symbol": "test cases without a sketch > says which test files it can't list the cases of, with the sketches sourced to each",
+      "name": "test cases without a sketch > says which test files it can't list the cases of, with the sketches sourced to each",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9",
+    "testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-unless-a-sketch-is-e0c990d2"
+  ],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationfunction.built-from-base::realizes::application.applicationservice.changeset-commit-handler",
+    "application.applicationfunction.land-one::depends-on::application.applicationfunction.changesets-named",
+    "application.applicationfunction.uncommitted-version-bump::depends-on::application.applicationfunction.read-file",
+    "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-asks-for-the-source-reference-as-before-when-the-built-9d09f8fa::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b::tests::application.applicationfunction.narrow-verify-report",
+    "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b::tests::application.applicationfunction.verify-sections",
+    "testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when-the-built-side-holds-another-link-between-ae13355b::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses::tests::application.applicationfunction.apply-link-evidence",
+    "testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.an-as-built-record-that-names-no-plan-2625-is-left-alone-by-a-verify-of-a-landed-plan-it-has-74694cbb::tests::application.applicationservice.changeset-commit-handler",
+    "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6::tests::application.applicationservice.changeset-commit-handler",
+    "testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398::tests::application.applicationservice.changeset-commit-handler",
+    "testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee::tests::application.applicationfunction.plan-from-changeset",
+    "testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531::tests::application.applicationfunction.plan-from-changeset"
+  ],
+  "suggestedDeletes": []
+}

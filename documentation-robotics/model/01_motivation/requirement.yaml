@@ -550,6 +550,21 @@ motivation.requirement.a-staged-edit-reads-back-as-written:
     created_at: 2026-12-28T17:34:09.122Z
     updated_at: 2026-12-29T02:37:59.325Z
     version: 2
+motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time:
+  id: 9dc5a599-055f-41ab-b661-a320d6aa6c8b
+  path: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A test case without a sketch is named at PR time
+  description: A test file the branch changed whose test cases no sketch names (in the plan, its as-built record or the model) is listed by changeset_verify, by file with counts, the cases the branch added apart from the older ones. A landing with a verify on record, and its preview, warn about the files with new cases. A kept rule that says the file's tests are not modelled silences it. It never blocks a landing (#2419).
+  attributes:
+    requirementType: functional
+    priority: medium
+  metadata:
+    created_at: 2026-12-29T02:43:58.950Z
+    updated_at: 2026-12-29T02:43:58.950Z
+    version: 1
 motivation.requirement.a-write-can-name-its-changeset:
   id: 3dcf797f-f262-48af-8c7f-8d61fadfdaa5
   path: motivation.requirement.a-write-can-name-its-changeset

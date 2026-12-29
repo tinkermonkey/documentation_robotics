@@ -46,6 +46,8 @@ export interface JsTestCall {
   calls: string[];
   /** `.each`: one call that runs once per row of a table. */
   parameterized: boolean;
+  /** The title, or that of a suite around it, is only known at run time: a table's row, a template's substitution, a variable. */
+  titledAtRunTime?: true;
   /** `.skip`, `.fixme`, `xit`, `xdescribe`, `xtest`: present but not run. */
   skipped: boolean;
 }
@@ -179,7 +181,7 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
   const out: JsTestCall[] = [];
   const line = (pos: number) => sf.getLineAndCharacterOfPosition(pos).line + 1;
 
-  const visit = (node: TS.Node, suites: string[]): void => {
+  const visit = (node: TS.Node, suites: string[], suiteAtRunTime = false): void => {
     if (ts.isCallExpression(node)) {
       const chain = calleeChain(ts, node.expression);
       const kind = chain ? kindOf(chain) : null;
@@ -194,6 +196,7 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
         fn ?? (literalTitle ? rest.find((a) => ts.isIdentifier(a) || ts.isPropertyAccessExpression(a) || ts.isCallExpression(a)) : undefined);
       if (chain && kind && titleArg && callback) {
         const title = titleOf(ts, titleArg, sf);
+        const atRunTime = suiteAtRunTime || chain.modifiers.includes("each") || !ts.isStringLiteralLike(titleArg);
         out.push({
           kind,
           callee: [chain.base, ...chain.modifiers].join("."),
@@ -204,15 +207,16 @@ export function parseJsTestCalls(ts: typeof TS, fileName: string, text: string):
           // A wrapping call's own name counts (`wrap`, a helper in the file whose calls are followed), and so does what its function literal calls.
           calls: fn ? callsUnder(ts, fn.body) : callback && ts.isCallExpression(callback) ? callsUnder(ts, callback) : [],
           parameterized: chain.modifiers.includes("each"),
+          ...(atRunTime ? { titledAtRunTime: true as const } : {}),
           skipped: SKIP_FNS.has(chain.base) || chain.modifiers.some((m) => SKIP_MODIFIERS.has(m)),
         });
         // Calls nested in a suite (or, rarely, a case) are read with the path extended; the callee
         // and title are not visited again.
-        for (const a of rest) visit(a, [...suites, title]);
+        for (const a of rest) visit(a, [...suites, title], atRunTime);
         return;
       }
     }
-    ts.forEachChild(node, (child) => visit(child, suites));
+    ts.forEachChild(node, (child) => visit(child, suites, suiteAtRunTime));
   };
   visit(sf, []);
   return out;

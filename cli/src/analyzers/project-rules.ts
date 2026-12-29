@@ -658,3 +658,46 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
 export function relationshipRuleFor(rules: readonly CompiledRule[], r: { source: string; predicate: string; target: string }): CompiledRule | undefined {
   return rules.find((c) => c.rule.relationship && c.matchesRelationship(r));
 }
+
+/**
+ * The kept `as: none` rules that decide a whole file: a rule whose `where` names files and nothing
+ * narrower (no label, name, symbol or other condition), so every symbol in a matching file is decided
+ * `none`. A rule with a narrower condition decides some symbols only: what it leaves is not known here,
+ * so its files stay in the count for the agent to check. Returns the rule for a file named from the
+ * repository top (`prefix` is the codebase root's path from it), or undefined. An unreadable rules file
+ * decides nothing (codebase_extract says why when it fails). With `label`, a rule for the file's cards of
+ * that label counts too: it decides all of them.
+ */
+export async function wholeFileNoneRules(
+  projectRoot: string,
+  prefix: string,
+  label?: string
+): Promise<(file: string) => { rule: string; reason: string } | undefined> {
+  let rules: Awaited<ReturnType<typeof loadProjectRules>>;
+  try {
+    rules = await loadProjectRules(projectRoot);
+  } catch {
+    return () => undefined;
+  }
+  const whole = rules.filter((compiled) => {
+    const where = compiled.rule.where;
+    if (compiled.decision.kind !== "none" || !where) return false;
+    const keys = Object.entries(where).filter(([, value]) => value !== undefined).map(([key]) => key);
+    const ofLabel = label !== undefined && [where.label].flat().includes(label);
+    return keys.some((key) => key === "files" || key === "file") && keys.every((key) => key === "files" || key === "file" || (key === "label" && ofLabel));
+  });
+  const matchers = whole.map((compiled) => {
+    const where = compiled.rule.where!;
+    const exact = new Set(
+      [where.file].flat().filter((p): p is string => typeof p === "string").map((p) => p.replace(/\\/g, "/").replace(/^\.\//, ""))
+    );
+    const globs = [where.files].flat().filter((p): p is string => typeof p === "string").map((p) => filesMatcher(p));
+    return { rule: compiled.rule.name, reason: compiled.rule.reason, test: (file: string) => exact.has(file) || globs.some((g) => g(file)) };
+  });
+  return (file) => {
+    const relative = prefix ? (file.startsWith(`${prefix}/`) ? file.slice(prefix.length + 1) : undefined) : file;
+    if (relative === undefined) return undefined;
+    const hit = matchers.find((m) => m.test(relative));
+    return hit ? { rule: hit.rule, reason: hit.reason } : undefined;
+  };
+}

@@ -1459,7 +1459,7 @@ application.applicationfunction.apply-link-evidence:
     Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729, #2734):
     - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show whose target is named only inside a closure whose uses the graph doesn't give to the function (a named nested function, an arrow a variable or property holds, or a function outside any other, such as a `memo` callback), with the line and the files. `serves` is read from the called end's code, `realizes` from either. A union shows a function holds its members only when every part is the shape;
     - a link between two data shapes where one names the other as a member type (an interface or type alias member, a class field or parameter property) leaves `missing` too, since the graph records no edge from the shape for it;
-    - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the files: what the case refers to, or the factory whose result it calls;
+    - a planned `tests` link the build lacks, listed to check, says how the test reaches its target, read by `readTestsLinks` from the test's text and the code graph (#2446);
     - a link a sketch rename carried over, held under the old id and still referred to by the renamed case, is a probable match, unless the case's title only matches as a pattern.
     A near match the built side holds between the same elements stays listed. The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
   source_reference:
@@ -1469,8 +1469,8 @@ application.applicationfunction.apply-link-evidence:
         symbol: applyLinkEvidence
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-29T02:16:45.380Z
-    version: 2
+    updated_at: 2026-12-29T05:08:28.833Z
+    version: 3
 application.applicationfunction.apply-project-rules:
   id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
   path: application.applicationfunction.apply-project-rules
@@ -4311,6 +4311,23 @@ application.applicationfunction.cascade-drops:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
     version: 1
+application.applicationfunction.cases-titled:
+  id: 0e3a88ed-15ba-4d37-8902-ea48960f795d
+  path: application.applicationfunction.cases-titled
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: casesTitled
+  description: "The cases of a test file a sketch's title names (#2419): the title as written first; then one that names the case under its suites, or the suite it is in; then as a template, filled by the case's title or filling it, leaving out the cases known to be titled as written."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/code-matcher.ts
+        symbol: casesTitled
+  metadata:
+    created_at: 2026-12-29T04:34:29.505Z
+    updated_at: 2026-12-29T04:34:29.505Z
+    version: 1
 application.applicationfunction.catalog-commands:
   id: eb8a8c30-94d7-410b-b8b1-519af5e03e6e
   path: application.applicationfunction.catalog-commands
@@ -6014,7 +6031,7 @@ application.applicationfunction.changeset-verify-format-verify-report:
   type: applicationfunction
   layer_id: application
   name: changeset-verify formatVerifyReport
-  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, and links with a call path between their ends."
+  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, links with a call path between their ends, renames, and test cases without a sketch."
   source_reference:
     provenance: extracted
     locations:
@@ -6022,8 +6039,8 @@ application.applicationfunction.changeset-verify-format-verify-report:
         symbol: formatVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-12-29T02:16:45.880Z
-    version: 2
+    updated_at: 2026-12-29T05:08:28.845Z
+    version: 3
 application.applicationfunction.changeset-verify-interpret:
   id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
   path: application.applicationfunction.changeset-verify-interpret
@@ -18555,7 +18572,7 @@ application.applicationfunction.header-of:
   type: applicationfunction
   layer_id: application
   name: headerOf
-  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed."
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch."
   source_reference:
     provenance: extracted
     locations:
@@ -18563,8 +18580,8 @@ application.applicationfunction.header-of:
         symbol: headerOf
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-29T05:08:28.845Z
+    version: 2
 application.applicationfunction.held-bundle:
   id: a72fa099-954f-4991-ae9c-397b603ff8d1
   path: application.applicationfunction.held-bundle
@@ -18751,6 +18768,23 @@ application.applicationfunction.holds-key:
   metadata:
     created_at: 2026-12-29T03:20:04.942Z
     updated_at: 2026-12-29T03:20:04.942Z
+    version: 1
+application.applicationfunction.holds-test-case:
+  id: dbbc7b09-1abb-4c65-a138-1b884ceb3e5f
+  path: application.applicationfunction.holds-test-case
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: holdsTestCase
+  description: "Whether a test file has the case or suite a sketch names: by its titles where they can be read, else by the text (#2446)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: holdsTestCase
+  metadata:
+    created_at: 2026-12-29T04:15:14.812Z
+    updated_at: 2026-12-29T04:15:14.812Z
     version: 1
 application.applicationfunction.host-of:
   id: 14b1a2b0-a9e7-4e06-b977-3c7902bf8c2d
@@ -21302,6 +21336,40 @@ application.applicationfunction.landing-summary-text:
     created_at: 2026-11-27T17:11:09.892Z
     updated_at: 2026-12-28T16:59:34.974Z
     version: 2
+application.applicationfunction.landing-test-range:
+  id: a363face-d6cf-4fad-af25-9b02e6cb8aa1
+  path: application.applicationfunction.landing-test-range
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingTestRange
+  description: "The range a landing's tests are checked over: the since of the as-built record its verify names, else the branch's base. Null when the changeset is no plan, has no readable verify on record, or the branch changes no code."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-tests-without-sketch.ts
+        symbol: landingTestRange
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+application.applicationfunction.landing-tests-without-sketch:
+  id: d7730d67-0c91-4368-b2db-dc8759a6c00d
+  path: application.applicationfunction.landing-tests-without-sketch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingTestsWithoutSketch
+  description: "The landing's warning for test cases without a sketch, read over the range of the plan's as-built record, or since the branch's base: the first files with their counts and the calls that list, model or silence them."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-tests-without-sketch.ts
+        symbol: landingTestsWithoutSketch
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
 application.applicationfunction.landing-verify-warnings:
   id: 5275d755-45fb-482a-a45c-720b69ac9c55
   path: application.applicationfunction.landing-verify-warnings
@@ -25123,7 +25191,7 @@ application.applicationfunction.move-uncompared-links:
   type: applicationfunction
   layer_id: application
   name: moveUncomparedLinks
-  description: Moves the missing links between two matched elements to unverifiable, for an as-built side that holds no relationship to compare them with.
+  description: Moves the missing links between two elements the build has, planned by the change or left alone by it, to unverifiable, for an as-built side that holds no relationship to compare them with. A link with an end that was not built stays missing (#2742).
   source_reference:
     provenance: extracted
     locations:
@@ -25131,8 +25199,8 @@ application.applicationfunction.move-uncompared-links:
         symbol: moveUncomparedLinks
   metadata:
     created_at: 2026-12-21T19:32:48.571Z
-    updated_at: 2026-12-21T19:32:48.571Z
-    version: 1
+    updated_at: 2026-12-29T05:08:28.833Z
+    version: 2
 application.applicationfunction.moved-candidate-text:
   id: 0be17c27-ab76-4547-a4b8-634671c51017
   path: application.applicationfunction.moved-candidate-text
@@ -28788,6 +28856,23 @@ application.applicationfunction.planned-references:
     created_at: 2026-12-28T16:19:16.512Z
     updated_at: 2026-12-28T16:19:16.512Z
     version: 1
+application.applicationfunction.planned-renames:
+  id: 1edc33f1-b3e4-47f6-87f8-4a92a1463519
+  path: application.applicationfunction.planned-renames
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: plannedRenames
+  description: Pairs the delete and the add that renaming an element's id stages, with the links the rename moves (#2742). An add carries its element's created_at over, so equal times make a candidate; one pair is chosen by the code named, then the links moved (never by links alone when there are more deletes than adds), then an equal description and attributes, and a last delete and add left alone together are paired. A tie is left unpaired.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/planned-renames.ts
+        symbol: plannedRenames
+  metadata:
+    created_at: 2026-12-29T02:43:58.950Z
+    updated_at: 2026-12-29T02:43:58.950Z
+    version: 1
 application.applicationfunction.planned-side:
   id: 2cd39d06-412c-4850-addf-f4e1863c5a1c
   path: application.applicationfunction.planned-side
@@ -30636,6 +30721,23 @@ application.applicationfunction.read-checkout-code:
     created_at: 2026-12-03T15:47:52.296Z
     updated_at: 2026-12-03T15:47:52.296Z
     version: 1
+application.applicationfunction.read-code-left-by-renames:
+  id: 08642e54-1d0a-4bb2-963d-293f42c0bd9e
+  path: application.applicationfunction.read-code-left-by-renames
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readCodeLeftByRenames
+  description: "Notes, on each planned rename, the code the old id named and the new one doesn't that its file still has: perhaps left behind (#2742)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: readCodeLeftByRenames
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
 application.applicationfunction.read-codebase-files:
   id: 9da32c68-7301-4d08-a50d-33d7f582f4b8
   path: application.applicationfunction.read-codebase-files
@@ -30652,6 +30754,23 @@ application.applicationfunction.read-codebase-files:
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
     updated_at: 2026-12-03T17:29:19.819Z
+    version: 1
+application.applicationfunction.read-composed-sketches:
+  id: 1d5452b9-8494-4d04-af7b-c7649d714310
+  path: application.applicationfunction.read-composed-sketches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readComposedSketches
+  description: "Says, for each planned composes link from a coverage target to a test case sketch the build can't show, whether the sketch's file has the test case it names (#2446). It stays unverifiable: which target composes a case is the model's choice."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: readComposedSketches
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
     version: 1
 application.applicationfunction.read-cross-repo-config:
   id: adf05829-268d-4a3f-92a0-562f0f32d43e
@@ -31413,6 +31532,23 @@ application.applicationfunction.read-symbol-in-file:
     created_at: 2026-12-28T18:11:01.216Z
     updated_at: 2026-12-28T23:10:34.066Z
     version: 2
+application.applicationfunction.read-tests-links:
+  id: 41ebec3f-c5f1-4724-bbae-ace48490c6be
+  path: application.applicationfunction.read-tests-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readTestsLinks
+  description: "Says, for each planned tests link the build has no link for, how the test case reaches its target: it refers to it, helpers or calls lead there (with the path), no path was found within the search's limits, or the way can't be followed or was not all asked about (#2446). A delete of a tests link is read the same way (#2742)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/tests-link-evidence.ts
+        symbol: readTestsLinks
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
 application.applicationfunction.read-tier1file:
   id: d0ca7edd-0f90-4a30-9194-0a5cbcc218bd
   path: application.applicationfunction.read-tier1file
@@ -36976,6 +37112,23 @@ application.applicationfunction.settle-index-counts:
     created_at: 2026-11-25T16:08:53.896Z
     updated_at: 2026-11-25T16:08:53.896Z
     version: 1
+application.applicationfunction.settle-removed-links:
+  id: a3f1b15e-7f4d-44dc-94bd-4c9c6dcc7574
+  path: application.applicationfunction.settle-removed-links
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleRemovedLinks
+  description: Reads the planned link deletes the built side still has against the code (#2742). One is a probable match when the range removed a call that shows its predicate, the source's code uses the target in no other way it can see, the code graph has every place its ends name and shows no path of calls between them, and extraction doesn't suggest the link. Any other stays to check, with what was seen, as do the delete of a tests link, since a test can get there unseen, and one whose end names a whole file.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/removed-links.ts
+        symbol: settleRemovedLinks
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
 application.applicationfunction.settle-source-location-adds:
   id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
   path: application.applicationfunction.settle-source-location-adds
@@ -42051,6 +42204,57 @@ application.applicationfunction.tests-link-reason:
     created_at: 2026-11-26T18:43:05.715Z
     updated_at: 2026-11-26T18:43:05.715Z
     version: 1
+application.applicationfunction.tests-without-sketch:
+  id: f9bde14d-aabb-4e10-b53c-cd2d08bb4c0e
+  path: application.applicationfunction.tests-without-sketch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testsWithoutSketch
+  description: The test cases of the test files a range changed that no sketch names, by file, the ones the range added apart from the older ones, naming those titled when they run. Test files in a language the test reader doesn't read are named with how many sketches they have (#2419).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/tests-without-sketch.ts
+        symbol: testsWithoutSketch
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
+application.applicationfunction.tests-without-sketch-since:
+  id: 4e83ce7d-30d8-40ac-baf0-d5bd43a69041
+  path: application.applicationfunction.tests-without-sketch-since
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testsWithoutSketchSince
+  description: "The test cases without a sketch in the files changed since a git ref, with the project's kept rules read: what a landing's warning asks. changeset_verify calls testsWithoutSketch itself, with the range it has already read."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/tests-without-sketch.ts
+        symbol: testsWithoutSketchSince
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+application.applicationfunction.tests-without-sketch-warnings:
+  id: 66c455db-b2c9-4853-a0a1-c2b7525db451
+  path: application.applicationfunction.tests-without-sketch-warnings
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: testsWithoutSketchWarnings
+  description: "Turns the ranges of a call's landings into warnings: the first test files whose new cases no sketch names, and the changed test files in a language not read that have no sketch at all."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-tests-without-sketch.ts
+        symbol: testsWithoutSketchWarnings
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
 application.applicationfunction.thin-as-built-warning:
   id: 87579b2d-c56b-4698-8902-082478456121
   path: application.applicationfunction.thin-as-built-warning
@@ -43895,7 +44099,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742)."
   source_reference:
     provenance: extracted
     locations:
@@ -43903,8 +44107,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-29T02:16:45.880Z
-    version: 5
+    updated_at: 2026-12-29T05:08:28.844Z
+    version: 6
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -44899,16 +45103,16 @@ application.applicationfunction.whole-file-none-rules:
   type: applicationfunction
   layer_id: application
   name: wholeFileNoneRules
-  description: "The kept as: none rules that decide a whole file (a files-only where); files they cover are counted apart from unreferenced files, naming the rule (#2142)."
+  description: "The kept as: none rules that decide a whole file (a files-only where), or, given a label, all of a file's symbols of that label. Files they cover are counted apart from unreferenced files, naming the rule (#2142), and their test cases are not asked for a sketch (#2419)."
   source_reference:
     provenance: manual
     locations:
-      - file: cli/src/mcp/tools/project-status-collectors.ts
+      - file: cli/src/analyzers/project-rules.ts
         symbol: wholeFileNoneRules
   metadata:
     created_at: 2026-12-21T15:04:32.445Z
-    updated_at: 2026-12-21T15:04:32.445Z
-    version: 1
+    updated_at: 2026-12-29T05:08:28.833Z
+    version: 2
 application.applicationfunction.whole-page:
   id: 02b0bcb4-8e48-400b-af64-f80f658b6d26
   path: application.applicationfunction.whole-page

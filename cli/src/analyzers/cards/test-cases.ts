@@ -298,7 +298,7 @@ function callKey(callee: string): string {
  * Test support outside test files: `testing/` and `test-utils/` folders, `testing.ts` and
  * `foo.testing.ts`, mocks and fixtures. Calls into them are not tests of production code.
  */
-const TEST_SUPPORT = /(^|[/.])(testing|test-?utils?|test-?helpers?|__mocks__|mocks?|__fixtures__|fixtures?)(\/|\.[cm]?[jt]sx?$)/;
+export const TEST_SUPPORT = /(^|[/.])(testing|test-?utils?|test-?helpers?|__mocks__|mocks?|__fixtures__|fixtures?)(\/|\.[cm]?[jt]sx?$)/;
 
 /**
  * The lines of each test case in some test files, for placing a `testing.testcasesketch` against the lines a range

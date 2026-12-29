@@ -13,7 +13,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type * as TS from "typescript";
 import { parseJsTestCalls, requireTypeScript } from "../analyzers/cards/js-tests.js";
-import { TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
+import { TEST_SUPPORT, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
+import { TEST_PATH } from "../analyzers/cards/routes.js";
 import { testTitleMatches } from "./code-matcher.js";
 
 /** A code location: the file, relative to the root, and the symbol in it. */
@@ -36,10 +37,20 @@ export interface FactoryCall {
   /** The factory's name and the file that declares it, relative to the root. */
   name: string;
   file: string;
-  /** The line of the call in the test file. */
+  /** The line of the call, and the test file or helper it is in. */
   line: number;
+  at: string;
+  /** The hook and helpers on the way to it (see {@link TestStep}). */
+  via: string[];
   /** Whether the factory's own code refers to the target. */
   refersToTarget: boolean;
+}
+
+/** Where a test case, or a helper it uses, does something: `via` names the hook and helpers on the way (`file#name`), none when the case does it itself. */
+export interface TestStep {
+  file: string;
+  line: number;
+  via: string[];
 }
 
 /** What a test case's text shows of a target. */
@@ -50,9 +61,15 @@ export type TestCaseReading =
       found: true;
       /** False when the title only matches as a pattern (`it.each`, a template): which case is meant is not certain. */
       exact: boolean;
-      /** The first line of the test file where the case, or a helper of it in that file, refers to the target. */
-      refersAt: number | null;
+      /** Where the case, a helper of it in a test file, or a hook of its file first refers to the target. */
+      refers: TestStep | null;
       factories: FactoryCall[];
+      /** The project's own functions it refers to outside its tests, the case's own first: where a walk of the calls behind it starts. */
+      calls: Array<CodeRef & Pick<TestStep, "via">>;
+      /** How many more such functions there are, past the ones `calls` holds. */
+      callsLeft?: number;
+      /** Where it starts another process, by the name of the call: what runs there leaves no call to follow. */
+      runs: (TestStep & { call: string }) | null;
     };
 
 export interface LinkReader {
@@ -75,6 +92,12 @@ const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** How far into a type's unions and type arguments the shape is looked for: `Promise<Array<Shape | null>>`. */
 const TYPE_DEPTH = 4;
 const EXPRESSION_SHOWN = 60;
+/** The modules whose functions start another process. */
+const PROCESS_MODULES = /^(node:)?child_process$|^bun$|^(execa|cross-spawn|tinyexec|zx)$/;
+const PROCESS_CALLS = /^(spawn|spawnSync|exec|execSync|execFile|execFileSync|fork|\$|execa\w*|x)$/;
+const HOOKS = /^(before|after)(Each|All)?$/;
+/** Functions behind a case that a walk of the calls starts from. */
+const CALLS_READ = 40;
 
 /** A reader over `files` (relative to `root`): one type-checked program for each tsconfig among them. */
 export function createLinkReader(root: string, files: string[]): LinkReader {
@@ -342,6 +365,45 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     return null;
   };
 
+  /** A file of this project, not a library's nor a declaration without code. */
+  const isProject = (file: TS.SourceFile) => inside(file.fileName) && !file.fileName.includes("/node_modules/") && !file.isDeclarationFile;
+  /** A test file, or a helper kept with the tests. */
+  const isTests = (file: TS.SourceFile) => isProject(file) && (TEST_PATH.test(relative(file.fileName)) || TEST_SUPPORT.test(relative(file.fileName)));
+
+  /** The names in a file that start another process: imported from a module that does, or made from one (`promisify(exec)`). */
+  const runners = new Map<TS.SourceFile, Set<string>>();
+  const runnersOf = (file: TS.SourceFile): Set<string> => {
+    let names = runners.get(file);
+    if (names) return names;
+    runners.set(file, (names = new Set()));
+    for (const statement of file.statements) {
+      if (ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) && PROCESS_MODULES.test(statement.moduleSpecifier.text)) {
+        const { name, namedBindings } = statement.importClause ?? {};
+        if (name) names.add(name.text);
+        if (namedBindings && ts.isNamespaceImport(namedBindings)) names.add(namedBindings.name.text);
+        if (namedBindings && ts.isNamedImports(namedBindings)) {
+          for (const e of namedBindings.elements) if (PROCESS_CALLS.test((e.propertyName ?? e.name).text)) names.add(e.name.text);
+        }
+      }
+      if (ts.isVariableStatement(statement)) {
+        for (const { name, initializer } of statement.declarationList.declarations) {
+          const made = initializer && ts.isCallExpression(initializer) && initializer.arguments.some((a) => ts.isIdentifier(a) && names!.has(a.text));
+          if (made && ts.isIdentifier(name)) names.add(name.text);
+        }
+      }
+    }
+    return names;
+  };
+  /** The call that starts another process at this name (`spawnSync`, `Bun.spawn`, `childProcess.exec`), or null. */
+  const processCall = (node: TS.Identifier): string | null => {
+    const names = runnersOf(node.getSourceFile());
+    const member = ts.isPropertyAccessExpression(node.parent) && node.parent.expression === node ? node.parent.name.text : null;
+    if (member !== null) return (node.text === "Bun" || names.has(node.text)) && PROCESS_CALLS.test(member) ? `${node.text}.${member}` : null;
+    const called =
+      (ts.isCallExpression(node.parent) && node.parent.expression === node) || (ts.isTaggedTemplateExpression(node.parent) && node.parent.tag === node);
+    return called && names.has(node.text) ? node.text : null;
+  };
+
   const testCase = (test: CodeRef, target: CodeRef | null): TestCaseReading | null => {
     const opened = open(test.file);
     if (!opened) return null;
@@ -352,12 +414,14 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const cases = written.length ? written : all.filter((c) => titles(c).some((title) => testTitleMatches(test.symbol, title) !== null));
     if (cases.length === 0) return { found: false };
 
-    const nodes: TS.Node[] = [];
+    const nodes: Array<{ node: TS.Node; via: string[] }> = [];
+    const hooks: TS.CallExpression[] = [];
     /** What each variable of the test file is assigned after its declaration (`handler = createX()` in a hook). */
     const assigned = new Map<TS.Symbol, TS.Expression>();
     const endLine = (node: TS.Node) => source.getLineAndCharacterOfPosition(node.getEnd()).line + 1;
     const find = (node: TS.Node): void => {
-      if (ts.isCallExpression(node) && cases.some((c) => c.startLine === lineOf(node) && c.endLine === endLine(node))) nodes.push(node);
+      if (ts.isCallExpression(node) && cases.some((c) => c.startLine === lineOf(node) && c.endLine === endLine(node))) nodes.push({ node, via: [] });
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && HOOKS.test(node.expression.text)) hooks.push(node);
       if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(node.left)) {
         const symbol = checker.getSymbolAtLocation(node.left);
         if (symbol) assigned.set(symbol, node.right);
@@ -365,6 +429,13 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       ts.forEachChild(node, find);
     };
     find(source);
+    /** A hook runs around the case when the suite that holds it holds the case. */
+    const around = (hook: TS.Node) => {
+      let block: TS.Node = hook.parent;
+      while (!ts.isBlock(block) && !ts.isSourceFile(block)) block = block.parent;
+      return nodes.some(({ node }) => node.getStart() >= block.getStart() && node.getEnd() <= block.getEnd());
+    };
+    const setUp = hooks.filter(around).map((node) => ({ node, via: [`${relative(source.fileName)}#${(node.expression as TS.Identifier).text}`] }));
 
     const inTarget = (declaration: TS.Declaration) =>
       !!target && path.resolve(declaration.getSourceFile().fileName) === absolute(target.file) && isDeclarationOf(declaration, target.symbol);
@@ -382,29 +453,45 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       if (!ts.isIdentifier(inner)) return null;
       const symbol = checker.getSymbolAtLocation(inner);
       let declaration: TS.Node | undefined = symbol?.declarations?.[0];
-      if (declaration?.getSourceFile() !== source) return null;
+      if (!declaration || !isTests(declaration.getSourceFile())) return null;
       while (declaration && ts.isBindingElement(declaration)) declaration = declaration.parent.parent;
       const value = (declaration && ts.isVariableDeclaration(declaration) ? declaration.initializer : undefined) ?? (symbol && assigned.get(symbol));
       const call = value && bare(value);
       return call && ts.isCallExpression(call) ? call : null;
     };
 
-    let refersAt: number | null = null;
+    let refers: TestStep | null = null;
+    let runs: (TestStep & { call: string }) | null = null;
     const factories: FactoryCall[] = [];
-    const visited = new Set<TS.Node>(nodes);
-    const follow = (node: TS.Node): void => {
-      if (ts.isTypeQueryNode(node)) return;
+    const calls: Array<CodeRef & Pick<TestStep, "via">> = [];
+    let callsLeft = 0;
+    const visited = new Set<TS.Node>([...nodes, ...setUp].map(({ node }) => node));
+    const follow = (node: TS.Node, via: string[]): void => {
+      // A type names code, and calls none of it.
+      if (ts.isTypeNode(node) && !ts.isExpressionWithTypeArguments(node)) return;
+      const step = (): TestStep => ({ file: relative(node.getSourceFile().fileName), line: lineOf(node), via });
+      if (!runs && ts.isIdentifier(node)) {
+        const call = processCall(node);
+        if (call) runs = { ...step(), call };
+      }
       if (ts.isIdentifier(node)) {
         for (const declaration of symbolAt(checker, node)?.declarations ?? []) {
-          if (inTarget(declaration)) refersAt ??= lineOf(node);
-          // A helper of the test file: what it does, the case does.
-          const helper =
-            declaration.getSourceFile() === source &&
-            (ts.isFunctionDeclaration(declaration) ||
-              (ts.isVariableDeclaration(declaration) && !!declaration.initializer && ts.isFunctionLike(declaration.initializer)));
-          if (helper && !visited.has(declaration)) {
+          if (inTarget(declaration)) refers ??= step();
+          const file = declaration.getSourceFile();
+          const isFunction =
+            ((ts.isFunctionDeclaration(declaration) || ts.isMethodDeclaration(declaration)) && !!declaration.body) ||
+            (ts.isVariableDeclaration(declaration) && !!declaration.initializer && ts.isFunctionLike(declaration.initializer));
+          if (visited.has(declaration)) continue;
+          const name = nameOf(declaration);
+          if (isTests(file)) {
+            // A helper of the tests, in this file or beside it: what it does, the case does.
+            if (!isFunction) continue;
             visited.add(declaration);
-            nodes.push(declaration);
+            (via.length && HOOKS.test(via[0].split("#").pop()!) ? setUp : nodes).push({ node: declaration, via: [...via, `${relative(file.fileName)}#${name}`] });
+          } else if (name && isProject(file) && (isFunction || ts.isClassDeclaration(declaration))) {
+            visited.add(declaration);
+            if (calls.length < CALLS_READ) calls.push({ file: relative(file.fileName), symbol: name, via });
+            else callsLeft++;
           }
         }
       }
@@ -415,18 +502,20 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         const id = factory && (ts.isPropertyAccessExpression(factory) ? factory.name : factory);
         const declaration = id && ts.isIdentifier(id) ? symbolAt(checker, id)?.declarations?.[0] : undefined;
         const file = declaration?.getSourceFile().fileName;
-        // A factory of the project: not the test file's own helpers (followed above), nor a library's.
-        if (declaration && file && file !== source.fileName && inside(file) && !file.includes("/node_modules/")) {
+        // A factory of the project: not the tests' own helpers (followed above), nor a library's.
+        if (declaration && file && isProject(declaration.getSourceFile()) && !isTests(declaration.getSourceFile())) {
           const name = (id as TS.Identifier).text;
           if (!factories.some((f) => f.name === name && f.file === relative(file))) {
-            factories.push({ name, file: relative(file), line: lineOf(node), refersToTarget: refersTo(declaration) });
+            factories.push({ name, file: relative(file), line: lineOf(node), at: relative(node.getSourceFile().fileName), via, refersToTarget: refersTo(declaration) });
           }
         }
       }
-      ts.forEachChild(node, follow);
+      ts.forEachChild(node, (child) => follow(child, via));
     };
-    for (let i = 0; i < nodes.length; i++) follow(nodes[i]);
-    return { found: true, exact: written.length > 0, refersAt, factories };
+    // The lists grow while they are read: a helper's helper is followed too, and the hooks last.
+    for (let i = 0; i < nodes.length; i++) follow(nodes[i].node, nodes[i].via);
+    for (let i = 0; i < setUp.length; i++) follow(setUp[i].node, setUp[i].via);
+    return { found: true, exact: written.length > 0, refers, factories, calls, ...(callsLeft ? { callsLeft } : {}), runs };
   };
 
   return { unnamedUse, memberType, testCase };

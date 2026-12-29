@@ -26,7 +26,7 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type * as TS from "typescript";
 import { requireTypeScript, scriptKind } from "../analyzers/cards/js-tests.js";
-import { codeChangesSince, type LineRanges } from "../analyzers/code-changes.js";
+import { codeChangesSince, type CodeChangesResult, type LineRanges } from "../analyzers/code-changes.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { findSymbolDeclaration, isCFamily } from "./symbol-declaration.js";
 
@@ -475,6 +475,8 @@ export interface BuildFiles {
    * undefined when git can't say. Read from git's own record of the base, so a file the line ranges leave out (a document, a data file) is placed too.
    */
   addedInRange?: (file: string) => boolean | undefined;
+  /** What the range changed, with each file's text at its base, when git could list it. */
+  changes?: CodeChangesResult;
   /** Set when the range's files could not be listed, or more changed than are read. */
   note?: string;
 }
@@ -497,20 +499,22 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
   const changed = new Set<string>();
   let hunks: Map<string, LineRanges> | undefined;
   let addedInRange: BuildFiles["addedInRange"];
+  let changes: CodeChangesResult | undefined;
   let note: string | undefined;
   if (since) {
     try {
-      const changes = await codeChangesSince(codebaseRoot, since);
-      if (changes.hunks && !changes.hunksError) hunks = changes.hunks;
-      const renamedTo = new Set([...changes.deleted.values()].filter((to): to is string => !!to));
-      const { fileAtBase } = changes;
+      const listed = await codeChangesSince(codebaseRoot, since);
+      changes = listed;
+      if (listed.hunks && !listed.hunksError) hunks = listed.hunks;
+      const renamedTo = new Set([...listed.deleted.values()].filter((to): to is string => !!to));
+      const { fileAtBase } = listed;
       addedInRange = (file) => {
-        if (changes.hunks?.get(file) === "all") return true;
+        if (listed.hunks?.get(file) === "all") return true;
         if (renamedTo.has(file)) return false;
         const atBase = fileAtBase?.(file);
         return atBase === undefined ? undefined : atBase === null;
       };
-      for (const f of [...changes.changed].sort()) {
+      for (const f of [...listed.changed].sort()) {
         want(f);
         changed.add(f.replace(/\\/g, "/").replace(/^\.\//, ""));
       }
@@ -546,5 +550,5 @@ export async function readBuildFiles(codebaseRoot: string, since: string | undef
     const large = `${tooLarge.length} file(s) over ${BUILD_FILE_MAX_BYTES / 1024} KB were not searched for planned elements extraction can't see: ${tooLarge.join(", ")}.`;
     note = note ? `${note} ${large}` : large;
   }
-  return { files, changed, ...(hunks ? { hunks } : {}), ...(addedInRange ? { addedInRange } : {}), ...(note ? { note } : {}) };
+  return { files, changed, ...(hunks ? { hunks } : {}), ...(addedInRange ? { addedInRange } : {}), ...(changes ? { changes } : {}), ...(note ? { note } : {}) };
 }
