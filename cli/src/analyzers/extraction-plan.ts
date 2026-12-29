@@ -2635,8 +2635,11 @@ export interface RelationshipPlan {
   unmodelledCalls: UnmodelledCall[];
   /** Uses left out of `unmodelledCalls`: only a variable's name, or a name of one or two letters, matched them. */
   unmodelledNameMatches: number;
-  /** Rejected private helpers whose calls into elements are nobody's link, and why ({@link callsThroughHelpers}). */
-  helperCallsLeftOut: Array<{ helper: string; why: "shared" | "deep"; callers: string[]; reaches: string[] }>;
+  /**
+   * Rejected private helpers whose calls are no link for these callers, and why ({@link callsThroughHelpers}): the elements the
+   * calls reach, and the callees in other files no element names.
+   */
+  helperCallsLeftOut: Array<{ helper: string; why: "shared" | "deep"; callers: string[]; callerCount: number; reaches: string[]; unmodelled?: string[] }>;
 }
 
 /** A callee no element names, with the elements whose code calls it. */
@@ -3176,8 +3179,16 @@ export function planRelationships(
   const helpers = callsThroughHelpers(strongCalls, rejectedHelper, callerOf, ownerOf);
   const outsideCalls = new Set(callerFiles.calls);
   const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers, calls }) => {
-    const reaches = [...new Set(calls.flatMap((c) => (outsideCalls.has(c) ? [] : resolve(c.to, false).slice(0, 1).map((r) => r.id))))].filter((id) => !callers.includes(id));
-    return reaches.length ? [{ helper: shortQualifiedName(helper, project), why, callers, reaches }] : [];
+    const reaches = new Set<string>();
+    const unmodelled = new Set<string>();
+    for (const c of calls) {
+      if (outsideCalls.has(c)) continue;
+      const [to] = resolve(c.to, false);
+      if (to && !callers.includes(to.id)) reaches.add(to.id);
+      if (!to && c.to.file && c.to.file !== c.from.file && !c.to.file.startsWith("<")) unmodelled.add(shortQualifiedName(c.to.qualifiedName, project));
+    }
+    if (!reaches.size && !unmodelled.size) return [];
+    return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches: [...reaches], ...(unmodelled.size ? { unmodelled: [...unmodelled] } : {}) }];
   });
   const unmodelledThrough = new Set<ExtractedEdge>();
   for (const through of helpers.calls) {

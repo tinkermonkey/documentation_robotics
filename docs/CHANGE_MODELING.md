@@ -1136,8 +1136,9 @@ one around it (its class, or for a call the function or method its line is in, a
 when that caller's file is outside the range), then to an element sourced at its whole file, which
 `rolledUpEnds` says; never to an element whose code is in another file. When the analyzer gives a call to
 the file or to another closure of that name, the call site's `writtenIn` names the function its line is in. The analyzer keeps one entry for
-all the closures of one name in a file, so when two of them call the same function it has the line of
-one call only, and the other's link is not suggested. A call made
+all the closures of one name in a file, and gives a closure in a class method to the file: when two
+functions reach the same callee through such closures, it has the line of one call only, and the other's
+link is not suggested. A call made
 through a private helper you rejected is its modelled caller's, as `CALL_VIA_HELPER` with the helper in
 `via`; a helper more than three elements call, or one reached only through more than three helpers, is
 listed in `helperCallsLeftOut` for you to read instead ([#2367](https://github.com/tinkermonkey/documentation_robotics/issues/2367),

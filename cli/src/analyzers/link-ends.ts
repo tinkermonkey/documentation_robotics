@@ -20,12 +20,12 @@ export function standing({ layer, type }: { layer: string; type: string }): numb
 /**
  * The elements naming one symbol, the implementing one first: one function can be named by a feature, a service and the function
  * element itself, and a call to it is a call to the function. An element that only cites the code is left out when another
- * implements it. Ties keep the order given.
+ * implements it. Elements that stand for it alike come by id, so the order of the model never matters.
  */
 export function elementsNaming(ids: Iterable<string>, elements: ReadonlyMap<string, { layer: string; type: string }>): string[] {
   const ranked = [...new Set(ids)]
     .flatMap((id) => (elements.has(id) ? [{ id, rank: standing(elements.get(id)!) }] : []))
-    .sort((a, b) => a.rank - b.rank);
+    .sort((a, b) => a.rank - b.rank || (a.id < b.id ? -1 : 1));
   const implemented = ranked.length > 0 && ranked[0].rank < 3;
   return ranked.filter((r) => !implemented || r.rank < 3).map((r) => r.id);
 }
@@ -68,8 +68,8 @@ export interface WrittenIn<S> {
 
 /**
  * Who makes each call. The analyzer keeps one symbol for all the closures of one name in a file, with the last one's lines and
- * the calls of all; a call's own line says which function it is written in. A call with no line (a usage) from such a symbol is
- * nobody's.
+ * the calls of all; a call's own line says which function it is written in. A top-level function of that name shares the symbol
+ * too: a call outside every function is that function's. A call with no line (a usage) from such a symbol is nobody's.
  */
 export function callersByLine<S extends DeclaredSymbol>(
   symbols: readonly S[],
@@ -82,20 +82,31 @@ export function callersByLine<S extends DeclaredSymbol>(
     const own = s && HOLDS_CODE.has(s.card.label) ? linesOf(s) : undefined;
     return line !== undefined && !!own && (line < own[0] || line > own[1]);
   };
+  const at = new Map<string, S[]>();
+  const aroundLine = (file: string, line: number): S[] => {
+    const key = `${file}:${line}`;
+    return at.get(key) ?? at.set(key, around(file, [line, line])).get(key)!;
+  };
   const shared = new Set<string>();
-  for (const e of edges) if (outside(symbolOf(e.from.qualifiedName), e.line)) shared.add(e.from.qualifiedName);
+  const topLevel = new Set<string>();
+  for (const e of edges) {
+    const s = symbolOf(e.from.qualifiedName);
+    if (!s || !e.from.file || !outside(s, e.line)) continue;
+    shared.add(e.from.qualifiedName);
+    if (!aroundLine(e.from.file, e.line!).length) topLevel.add(e.from.qualifiedName);
+  }
   return (e) => {
     const s = symbolOf(e.from.qualifiedName);
     const nested = !!s?.triage?.nested;
     if (!e.from.file) return { own: true, around: [] };
     // A closure in a method can have no symbol: the file is the caller the analyzer gives.
     if (e.line !== undefined && (!s || !HOLDS_CODE.has(s.card.label) || outside(s, e.line))) {
-      const at = around(e.from.file, [e.line, e.line]).filter((o) => o !== s);
-      return { own: (!!s && !outside(s, e.line)) || (!at.length && !nested), around: at };
+      const others = aroundLine(e.from.file, e.line).filter((o) => o !== s);
+      return { own: (!!s && !outside(s, e.line)) || !others.length, around: others };
     }
     if (e.line === undefined && shared.has(e.from.qualifiedName)) return { own: !nested, around: [] };
     const own = nested ? linesOf(s!) : undefined;
-    return { own: true, around: own ? around(e.from.file, own, s) : [] };
+    return { own: !nested || !topLevel.has(e.from.qualifiedName), around: own ? around(e.from.file, own, s) : [] };
   };
 }
 
@@ -121,7 +132,7 @@ export interface HelperCall<E, R> {
   through: string[];
 }
 
-/** A helper whose calls are left out: more than {@link MAX_HELPER_CALLERS} elements reach it, or only through more than {@link MAX_HELPER_STEPS} helpers. */
+/** The callers of a helper no link is suggested for: more than {@link MAX_HELPER_CALLERS} elements reach it, or these reach it only through more than {@link MAX_HELPER_STEPS} helpers. */
 export interface HelperLeftOut<E> {
   helper: string;
   why: "shared" | "deep";
@@ -151,9 +162,9 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
   const leftOut: HelperLeftOut<E>[] = [];
   for (const [helper, calls] of outOf) {
     const owners = new Map<string, { owner: R; into: E; through: string[] }>();
+    const far = new Set<string>();
     const seen = new Set([helper]);
-    let step: string[][] = [[helper]];
-    for (let i = 0; i < MAX_HELPER_STEPS && step.length; i++) {
+    for (let step: string[][] = [[helper]]; step.length; ) {
       const next: string[][] = [];
       for (const through of step) {
         for (const e of into.get(through[0]) ?? []) {
@@ -164,15 +175,19 @@ export function callsThroughHelpers<E extends CallEdge, R extends { id: string }
             continue;
           }
           const owner = ownerOf(e);
-          if (owner && !owners.has(owner.id)) owners.set(owner.id, { owner, into: e, through });
+          if (!owner || owners.has(owner.id)) continue;
+          if (through.length > MAX_HELPER_STEPS) far.add(owner.id);
+          else owners.set(owner.id, { owner, into: e, through });
         }
       }
       step = next;
     }
     const onward = calls.filter((c) => !isHelper(c.to.qualifiedName));
-    if (owners.size > MAX_HELPER_CALLERS) leftOut.push({ helper, why: "shared", callers: [...owners.keys()], calls: onward });
-    else if (!owners.size && step.length) leftOut.push({ helper, why: "deep", callers: [], calls: onward });
-    else for (const o of owners.values()) for (const call of onward) out.push({ ...o, call });
+    if (owners.size > MAX_HELPER_CALLERS) leftOut.push({ helper, why: "shared", callers: [...owners.keys(), ...far], calls: onward });
+    else {
+      for (const o of owners.values()) for (const call of onward) out.push({ ...o, call });
+      if (far.size) leftOut.push({ helper, why: "deep", callers: [...far], calls: onward });
+    }
   }
   return { calls: out, leftOut };
 }

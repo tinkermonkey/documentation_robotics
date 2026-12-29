@@ -141,6 +141,13 @@ describe("who makes a call, by the line it is on (#2387)", () => {
     expect(pairs(plan([first, check, save], [call(check, save, strong, "CALLS", 5)], els, own))).toEqual([`${FIRST} > ${SAVE}`]);
   });
 
+  it("keeps the calls of a top-level function whose name a later closure has", () => {
+    // `step` is a top-level function and a closure of `second`: the index has the closure's lines.
+    const STEP = "application.applicationfunction.step";
+    const r = plan([second, step, save, parse], [call(step, save, strong, "CALLS", 3), call(step, parse, strong, "CALLS", 13)], [...els, { id: STEP, file: A, symbol: "step" }], { ...own, step: STEP });
+    expect(pairs(r).sort()).toEqual([`${SECOND} > ${PARSE}`, `${STEP} > ${SAVE}`]);
+  });
+
   it("gives a call the index leaves on the file to the function around its line", () => {
     const file = { name: "a.ts", file: A };
     expect(pairs(plan([first, save], [call(file, save, strong, "CALLS", 5)], els, own))).toEqual([`${FIRST} > ${SAVE}`]);
@@ -183,6 +190,15 @@ describe("who makes a call, by the line it is on (#2387)", () => {
     };
     expect(of([ONE, TWO])).toEqual([`${ONE} > ${TWO}`]);
     expect(of([TWO, ONE])).toEqual(of([ONE, TWO]));
+  });
+});
+
+describe("elements that stand for one function alike (#2387)", () => {
+  it("take its calls in the same way whatever the order of the model", () => {
+    const [ONE, TWO] = ["application.applicationservice.one", "application.applicationservice.two"];
+    const of = (...ids: string[]) => pairs(plan([run, save], [call(run, save)], [...ids.map((id) => ({ id, file: A, symbol: "run" })), { id: SAVE, file: B, symbol: "save" }], { run: ids[0], save: SAVE }));
+    expect(of(ONE, TWO)).toEqual([`${SAVE} > ${ONE}`]);
+    expect(of(TWO, ONE)).toEqual(of(ONE, TWO));
   });
 });
 
@@ -250,7 +266,7 @@ describe("a call made through a private helper that is no element (#2387)", () =
     expect(of(3).relationships).toHaveLength(3);
     expect(of(4).relationships).toEqual([]);
     expect(of(3).helperCallsLeftOut).toEqual([]);
-    expect(of(4).helperCallsLeftOut).toEqual([{ helper: "src.a.changedFields", why: "shared", callers: callers.map(id), reaches: [SAVE] }]);
+    expect(of(4).helperCallsLeftOut).toEqual([{ helper: "src.a.changedFields", why: "shared", callers: callers.map(id), callerCount: 4, reaches: [SAVE] }]);
   });
 });
 
@@ -266,7 +282,30 @@ describe("a helper's calls beyond the ones that link (#2387)", () => {
   it("are followed through three helpers, and said to be left out past them", () => {
     expect(pairs(chain(3))).toEqual([`${RUN} > ${SAVE}`]);
     expect(pairs(chain(4))).toEqual([]);
-    expect(chain(4).helperCallsLeftOut).toEqual([{ helper: "src.a.h4", why: "deep", callers: [], reaches: [SAVE] }]);
+    expect(chain(4).helperCallsLeftOut).toEqual([{ helper: "src.a.h4", why: "deep", callers: [RUN], callerCount: 1, reaches: [SAVE] }]);
+  });
+
+  it("are not listed for a chain of helpers no element calls", () => {
+    const hs = [h(1), h(2), h(3), h(4)];
+    const r = plan([...hs, save], [...hs.slice(1).map((x, i) => call(hs[i], x)), call(hs[3], save)], els, { save: SAVE }, { notElements: new Set(hs.map((x) => `${A}#${x.name}`)) });
+    expect(r.helperCallsLeftOut).toEqual([]);
+  });
+
+  it("name the far caller when a near one is linked", () => {
+    const FAR = "application.applicationfunction.far";
+    const far: Fn = { name: "far", file: A, lines: [42, 45] };
+    const hs = [h(1), h(2), h(3), h(4)];
+    const edges = [call(far, hs[0]), ...hs.slice(1).map((x, i) => call(hs[i], x)), call(run, hs[3]), call(hs[3], save)];
+    const r = plan([run, far, ...hs, save], edges, [...els, { id: FAR, file: A, symbol: "far" }], { run: RUN, far: FAR, save: SAVE }, { notElements: new Set(hs.map((x) => `${A}#${x.name}`)) });
+    expect(pairs(r)).toEqual([`${RUN} > ${SAVE}`]);
+    expect(r.helperCallsLeftOut).toEqual([{ helper: "src.a.h4", why: "deep", callers: [FAR], callerCount: 1, reaches: [SAVE] }]);
+  });
+
+  it("name what a shared helper calls that no element names", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const r = plan([...fns, h(1), parse], [...fns.map((f) => call(f, h(1))), call(h(1), parse)], fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), Object.fromEntries(fns.map((f) => [f.name, id(f)])), { notElements: new Set([`${A}#h1`]) });
+    expect(r.helperCallsLeftOut).toEqual([{ helper: "src.a.h1", why: "shared", callers: fns.map(id), callerCount: 4, reaches: [], unmodelled: ["src.b.parse"] }]);
   });
 
   it("end in a cycle of helpers, with the link", () => {
