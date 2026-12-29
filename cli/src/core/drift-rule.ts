@@ -198,6 +198,8 @@ export interface PlanRecord {
   landing?: string;
   /** Every file the record names in a source reference. */
   named: ReadonlySet<string>;
+  /** The files of its range the record read, when it was limited to some (`scope.limitedTo`, #2444): it covers no other. */
+  limitedTo?: ReadonlySet<string>;
   /** The elements it adds. */
   adds: RecordedElement[];
   /** The elements it deletes. */
@@ -450,8 +452,11 @@ export async function coveredByRecords(
   const ordered = [...records].sort((a, b) => (`${a.plan}\0${a.name}\0${a.codeCommit}` < `${b.plan}\0${b.name}\0${b.codeCommit}` ? -1 : 1));
   const toCheck = (c: PlanCoverage) => Number(c.rangeOnly) * 2 + Number(c.changedAfterRead);
   for (const record of ordered) {
-    const { named, landing } = record;
-    const range = landing ? await diff(`${landing}^`, landing) : undefined;
+    const { landing, limitedTo } = record;
+    const within = (set: ReadonlySet<string>) => (limitedTo ? new Set([...set].filter((f) => limitedTo.has(f))) : set);
+    const named = within(record.named);
+    const landed = landing ? await diff(`${landing}^`, landing) : undefined;
+    const range = landed && within(landed);
     const candidates = wanted.filter((file) => named.has(file) || range?.has(file));
     if (candidates.length === 0) continue;
     const sinceRead = await diff(record.codeCommit, options.head, candidates);

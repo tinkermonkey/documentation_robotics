@@ -21,6 +21,16 @@ import { atomicWrite } from "../../utils/file-io.js";
 
 export const MAX_LISTED = 100;
 
+/** What a run was limited to (codebase-extract-limit.ts). */
+export interface LimitedTo {
+  /** The `files` entries asked for, normalized and sorted: what another call names to go on with the run. */
+  asked: string[];
+  /** The changed and deleted files of the range they name (a rename with both its paths), sorted. */
+  files: string[];
+  /** How many changed and deleted files of the range they leave out. */
+  leftOut: number;
+}
+
 /**
  * The last run on a changeset: its undecided cards, for paging, the arguments and model they came
  * from, and the changeset that was active before the first run.
@@ -35,6 +45,8 @@ export interface StoredCards {
   /** With `since`: the merge base of `since` and HEAD the run read from, so a later verify can say the record's base moved (#2090). */
   base?: string;
   layers: string[] | null;
+  /** A run limited to some of its range's files (`files` with `since`, #2444): absent for a run of the whole range. */
+  limitedTo?: LimitedTo;
   /** The base model's manifest timestamp when the cards were read. */
   baseModified?: string;
   /** A since run: what its cards were read with, so a later run of the range can carry them for files the commits since left alone (#2565). */

@@ -9,7 +9,8 @@ import { extractionOrigin, purposeOf, type ChangesetPurpose } from "../../core/c
 import type { Changeset } from "../../core/changeset.js";
 import type { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { LAST_RUN_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
+import { LAST_RUN_FILE, PENDING_FILE, cardsPath, extractDir, readJson, runCallArgs, type StoredCards } from "./codebase-extract-records.js";
+import { sameLimit } from "./codebase-extract-limit.js";
 
 /** The purposes of the changesets codebase_extract stages. */
 export const EXTRACTION_PURPOSES = new Set<ChangesetPurpose>(["bootstrap", "reconcile", "verification"]);
@@ -84,6 +85,8 @@ export async function changesetForRun(call: {
   since?: string;
   layers?: readonly string[];
   purpose?: string;
+  /** The `files` entries of a since run limited to them (#2444): it goes on only with a record limited to the same. */
+  limitedTo?: readonly string[];
   /** The call decides or accepts. */
   decides: boolean;
   isAncestor: (commit: string, of: string) => boolean;
@@ -94,6 +97,7 @@ export async function changesetForRun(call: {
   if (since === undefined && call.decides && runs[0]?.record.since) return null;
   const fits = runs.filter(({ record, purpose, plan: of }) => {
     if ((record.since ?? undefined) !== since) return false;
+    if (!sameLimit(record.limitedTo?.asked, call.limitedTo)) return false;
     if (call.purpose && purpose !== call.purpose) return false;
     if (record.layers && !(layers?.length && layers.every((l) => record.layers!.includes(l)))) return false;
     if (since && MOVES_WITH_HEAD.test(since) && record.gitHead !== head) return false;
@@ -179,6 +183,44 @@ export async function rangeLeftOut(call: {
     [
       `To decide in that run, repeat the call with ${runCallArgs({ changeset: last.changesetName, since: last.since })}`,
       "For the whole repository, run codebase_extract with no since and no decisions first, then decide on its cards",
+    ]
+  );
+}
+
+/**
+ * The twin of rangeLeftOut for a run limited by files (#2444), for a decision with since that names neither files nor a changeset.
+ * When the latest run of that range, at this commit or one before it, was limited: the active changeset when that run is its own
+ * (the decision goes on in it), else a refusal, since without them the decision would cover the whole range. Null when that run was
+ * of the whole range, which the decision then goes on as before.
+ */
+export async function limitLeftOut(call: {
+  projectRoot: string;
+  manager: StagingAreaManager;
+  head: string;
+  since: string;
+  isAncestor: (commit: string, of: string) => boolean;
+}): Promise<{ changeset: string } | null> {
+  const { projectRoot, manager, head, since } = call;
+  const records = (await asBuiltRuns(projectRoot, manager)).map((run) => run.record);
+  for (const file of [PENDING_FILE, LAST_RUN_FILE]) {
+    const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
+    if (record) records.push(record);
+  }
+  const ofRange = records
+    .filter((r) => r.since === since && (r.gitHead === head || (!MOVES_WITH_HEAD.test(since) && call.isAncestor(r.gitHead, head))))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const [last] = ofRange;
+  if (!last?.limitedTo) return null;
+  if (last.changesetId && last.changesetId === (await manager.getActiveId())) return { changeset: last.changesetName };
+  const whole = ofRange.find((r) => !r.limitedTo && r.changesetId);
+  throw new CLIError(
+    `The last run of this range was limited by files ('${last.changesetName}', limited to ${last.limitedTo.files.length} file(s) of it): a decision that names neither files nor changeset would cover the whole range instead. Nothing was read, staged or recorded`,
+    ErrorCategory.USER,
+    [
+      `To decide in that run, repeat the call with ${runCallArgs({ changeset: last.changesetName, since: last.since })}`,
+      whole
+        ? `For the whole range, repeat the call with ${runCallArgs({ changeset: whole.changesetName, since })}`
+        : "For the whole range, run codebase_extract with since and no files or decisions first, then decide on its cards",
     ]
   );
 }

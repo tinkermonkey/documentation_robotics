@@ -56,6 +56,8 @@ export const RECONCILING_PURPOSES: readonly ChangesetPurpose[] = ["bootstrap", "
 export interface VerificationScope {
   since: string;
   codeCommit?: string;
+  /** The files of the range the extraction read, when the run was limited to some (`files` with `since`, #2444); absent for the whole range. */
+  limitedTo?: string[];
 }
 
 /** A purpose as declared in metadata.yaml. */
@@ -91,12 +93,13 @@ export function readPurpose(metadata: unknown): PurposeDeclaration | undefined {
   if (!metadata || typeof metadata !== "object") return undefined;
   const { purpose, verifies, scope } = metadata as { purpose?: unknown; verifies?: unknown; scope?: unknown };
   if (typeof purpose !== "string" || !(CHANGESET_PURPOSES as readonly string[]).includes(purpose)) return undefined;
-  const s = scope && typeof scope === "object" ? (scope as { since?: unknown; codeCommit?: unknown }) : undefined;
+  const s = scope && typeof scope === "object" ? (scope as { since?: unknown; codeCommit?: unknown; limitedTo?: unknown }) : undefined;
+  const limitedTo = Array.isArray(s?.limitedTo) ? s.limitedTo.filter((f): f is string => typeof f === "string" && !!f) : [];
   return {
     purpose: purpose as ChangesetPurpose,
     ...(typeof verifies === "string" && verifies ? { verifies } : {}),
     ...(s && typeof s.since === "string" && s.since
-      ? { scope: { since: s.since, ...(typeof s.codeCommit === "string" && s.codeCommit ? { codeCommit: s.codeCommit } : {}) } }
+      ? { scope: { since: s.since, ...(typeof s.codeCommit === "string" && s.codeCommit ? { codeCommit: s.codeCommit } : {}), ...(limitedTo.length ? { limitedTo } : {}) } }
       : {}),
   };
 }
@@ -135,6 +138,7 @@ interface ExtractionRecordFile {
   purpose?: unknown;
   verifies?: unknown;
   uncommitted?: unknown;
+  limitedTo?: unknown;
   cards?: unknown;
   candidateDeletes?: unknown;
   suggestedLinks?: unknown;
@@ -163,11 +167,12 @@ export interface ExtractionOrigin {
 /** The record's fields, read leniently. */
 function originOf(record: ExtractionRecordFile): Omit<ExtractionOrigin, "asBuilt"> {
   const previous = record.previousActive as { id?: unknown; name?: unknown } | null | undefined;
+  const limitedTo = (record.limitedTo as { files?: unknown } | undefined)?.files;
   const declared = readPurpose({
     purpose: record.purpose,
     verifies: record.verifies,
     ...(typeof record.since === "string" && record.since
-      ? { scope: { since: record.since, ...(typeof record.gitHead === "string" ? { codeCommit: record.gitHead } : {}) } }
+      ? { scope: { since: record.since, ...(typeof record.gitHead === "string" ? { codeCommit: record.gitHead } : {}), limitedTo } }
       : {}),
   });
   return {
@@ -309,12 +314,14 @@ export function decideExtractionPurpose(run: {
    * and a verification record names this plan.
    */
   plan?: { id: string; name: string } | null;
+  /** The range files a run limited by `files` read (#2444): such a run is only ever a verification record. */
+  limitedTo?: string[];
   sinceCommit?: string;
   reconciledCommit?: string;
   stagedPlans: Array<{ id: string; name: string }>;
 }): ExtractionPurposeDecision {
   if (!run.since) return { declaration: { purpose: "bootstrap" }, note: "A bootstrap: it reads the whole code and reconciles the model with it when landed." };
-  const scope = { since: run.since, ...(run.gitHead ? { codeCommit: run.gitHead } : {}) };
+  const scope = { since: run.since, ...(run.gitHead ? { codeCommit: run.gitHead } : {}), ...(run.limitedTo ? { limitedTo: run.limitedTo } : {}) };
   const verification = (why: string): ExtractionPurposeDecision => {
     const named = run.plan ?? run.previousActive;
     const plan = named ?? (run.stagedPlans.length === 1 ? run.stagedPlans[0] : undefined);
@@ -328,6 +335,8 @@ export function decideExtractionPurpose(run: {
       note: `A verification record (${why}), never landed. ${planNote}`,
     };
   };
+  // A run that read only some of the range's files can never say the model matches the code: landing it would stamp that it does.
+  if (run.limitedTo) return verification("files limits it to part of the range, so it never reconciles the model");
   if (run.explicit === "verification") return verification("purpose: verification was asked for");
   if (run.explicit === "reconcile") return { declaration: { purpose: "reconcile" }, note: "A reconcile (purpose: reconcile was asked for): landing it reconciles the model with the code it read." };
   if (run.previousActive) return verification(`a plan is active and since: ${run.since} scopes the run`);

@@ -308,3 +308,19 @@ test("a release's version bump adds no drift: not the file, and not a commit of 
   const changed = await measureDrift(cwd, "HEAD");
   assert.deepEqual([changed.commits, changed.files, changed.versionOnly], [1, 1, undefined]);
 });
+
+test("a verification record limited by files to part of its range covers only those files (#2444)", async () => {
+  const { cwd } = fixture(0);
+  for (let i = 0; i < 3; i++) commit(cwd, `cli/src/p${i}.ts`, String(i));
+  const built = sh(cwd, "rev-parse", "HEAD");
+  const dir = `${CONFIG.MODEL_DIR}/changesets/changeset-record`;
+  // the record names a file outside its limit too: it did not read that one
+  commit(cwd, `${dir}/changes.yaml`, '- {"type":"update","elementId":"a.b.c","after":{"source_reference":{"locations":[{"file":"cli/src/p0.ts"},{"file":"cli/src/p2.ts"}]}}}\n');
+  commit(cwd, `${dir}/metadata.yaml`, `id: changeset-record\nstatus: recorded\npurpose: verification\nscope:\n  since: origin/main\n  codeCommit: ${built}\n  limitedTo:\n    - cli/src/p0.ts\n    - "cli/src/p1.ts"\n`);
+  sh(cwd, "checkout", "-q", "main");
+  const before = sh(cwd, "rev-parse", "HEAD");
+  sh(cwd, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff", "-m", "Merge pull request", "pr");
+
+  const { covered } = await planCoveredFiles(cwd, "HEAD", "HEAD", before, ["cli/src/p0.ts", "cli/src/p1.ts", "cli/src/p2.ts"]);
+  assert.deepEqual([...covered.keys()].sort(), ["cli/src/p0.ts", "cli/src/p1.ts"]);
+});

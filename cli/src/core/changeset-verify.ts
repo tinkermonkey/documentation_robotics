@@ -33,6 +33,7 @@
 import { readDecisionsText } from "./extraction-decisions.js";
 import { readExtractionSummary } from "./extraction-summary.js";
 import { plannedRenames, type PlannedRename } from "./planned-renames.js";
+import { applyRecordLimit, limitedRecordNote } from "./limited-record.js";
 import { matchPlannedElements, normalizeName, nameKeys, sameType, sourceFiles, sharedSourceFiles, idNameSegment, type ElementPairing } from "./changeset-matching.js";
 export { normalizeName };
 import { Changeset, type StagedChange } from "./changeset.js";
@@ -69,7 +70,7 @@ import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode } from "./unverifiable-classification.js";
 import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
-import { codeChangesSince } from "../analyzers/code-changes.js";
+import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { settleRemovedLinks } from "./removed-links.js";
 import { caseCount, SKETCH_OR_SILENCE, testFileText, testsNotModelled, testsWithoutSketch, type TestFileWithoutSketch } from "./tests-without-sketch.js";
 import { readTestsLinks, type TestsLinkReading } from "./tests-link-evidence.js";
@@ -513,7 +514,7 @@ const HAND_STAGED_ENDS_REASON =
 /** Why a planned link is unverifiable when the as-built changeset holds no relationship to compare it with. */
 const NO_BUILT_RELATIONSHIPS_REASON = "the as-built changeset has no relationships, so there was nothing to compare this link with: read it in the code";
 
-export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase" | "noBuiltRelationships"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
+export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | "extraction" | "alreadyInBase" | "noBuiltRelationships" | "limitedRecord"> & { elements?: Pick<VerifyReport["elements"], "matched" | "divergent"> }): VerifyConfidence {
   const { elements: e, relationships: r } = report.summary;
   const because: string[] = [];
   let low = false;
@@ -525,6 +526,10 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (report.alreadyInBase?.selfComparison) {
     low = true;
     because.push("compared with the base model, which holds the plan itself: every match is the plan matching itself and says nothing about the build (verify against the as-built changeset, or against: {code: true})");
+  }
+  if (report.limitedRecord) {
+    low = true;
+    because.push(`the as-built record was limited by files to ${report.limitedRecord.files} file(s) of its range: this is not a check of the whole plan's build`);
   }
   if (report.alreadyInBase?.emptyRecord) {
     low = true;
@@ -945,6 +950,8 @@ export interface VerifyReport {
    * never compared with the code, whatever the build holds. The count of such missing links.
    */
   noBuiltRelationships?: number;
+  /** Set when the as-built record was limited by files to part of its range (#2444): how many, and how many planned items it can't judge. */
+  limitedRecord?: { files: number; unverifiable: number };
   notes: string[];
   /**
    * The plan's accepted gaps (`accepted_gaps` on its added and updated elements) and those the build
@@ -3815,11 +3822,22 @@ export async function verifyChangesetInModel(
     }
   }
 
+  // A record limited by files speaks only for those (#2444): what the range changed elsewhere is not read through it.
+  const limitedTo = "changeset" in options.against ? options.against.changeset.scope?.limitedTo : undefined;
+  const limitedFiles = limitedTo ? new Set(limitedTo) : null;
+  /** Every file the range changed, for what is said of the range itself. */
+  const rangeChangedFiles = changedBuildFiles;
+  if (limitedFiles) {
+    changedBuildFiles = new Set([...changedBuildFiles].filter((f) => limitedFiles.has(f)));
+    if (changes) changes = scopeChanges(changes, (f) => limitedFiles.has(f));
+  }
+
   // A record extraction left no trace of still names its range, for what is read from the code itself (#2742, #2419).
   const range = "changeset" in options.against ? options.against.changeset.scope?.since : undefined;
   if (!changes && range) {
     try {
       changes = await codeChangesSince(model.codebaseRoot, range);
+      if (limitedFiles) changes = scopeChanges(changes, (f) => limitedFiles.has(f));
     } catch (error) {
       notes.push(`What the range changed could not be read (${error instanceof Error ? error.message : String(error)}), so planned link deletes and test cases without a sketch were not checked against it.`);
     }
@@ -3895,7 +3913,7 @@ export async function verifyChangesetInModel(
     // Nothing the plan changes can be read from the code: say that, and what could be checked, never a clean pass.
     const check = checkDescriptionOnlyPlan(plan, {
       buildFiles,
-      changedFiles: changedBuildFiles,
+      changedFiles: rangeChangedFiles,
       rangeKnown: "changeset" in options.against && !!options.against.changeset.scope?.since && !unsearched,
     });
     report.descriptionOnly = check;
@@ -4122,6 +4140,14 @@ export async function verifyChangesetInModel(
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
   }
+  let limitNote: string | undefined;
+  if (limitedTo) {
+    const moved = applyRecordLimit(report, plan, built, limitedTo);
+    report.summary.elements = { ...report.summary.elements, ...countCategories(plan.elements.length, report.elements) };
+    report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+    report.limitedRecord = { files: limitedTo.length, unverifiable: moved };
+    limitNote = limitedRecordNote(limitedTo, moved);
+  }
   if ("changeset" in options.against) {
     // Said with the as-built share's warning below (an as-built changeset always has a share).
     const thin = thinAsBuiltWarning(report, built, extraction.asBuilt);
@@ -4209,6 +4235,7 @@ export async function verifyChangesetInModel(
   }
   await addAcceptedGapsCheck(model, planned, built, report);
   if (recordBehindNote) report.notes.unshift(recordBehindNote);
+  if (limitNote) report.notes.unshift(limitNote);
   return { plannedChangeset: { id: planned.id, name: planned.name }, ...report };
 }
 

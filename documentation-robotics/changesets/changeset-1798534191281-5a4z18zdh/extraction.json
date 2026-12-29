@@ -1,0 +1,353 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798534191281-5a4z18zdh",
+  "changesetName": "extract-limited-to-listed-files-as-built",
+  "gitHead": "ed4b178d2405935a81fd803ed99811626424401c",
+  "since": "origin/main",
+  "base": "9e7f9671946a048ba6842880e0bef6675bfa201e",
+  "layers": null,
+  "writtenAt": "2026-12-29T09:51:42.088Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.apply-record-limit",
+      "file": "cli/src/core/limited-record.ts",
+      "symbol": "applyRecordLimit",
+      "name": "applyRecordLimit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limited-record-note",
+      "file": "cli/src/core/limited-record.ts",
+      "symbol": "limitedRecordNote",
+      "name": "limitedRecordNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.asked-entries",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "askedEntries",
+      "name": "askedEntries",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-block",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitBlock",
+      "name": "limitBlock",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-detection",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitDetection",
+      "name": "limitDetection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-held",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitHeld",
+      "name": "limitHeld",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-left-out",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitLeftOut",
+      "name": "limitLeftOut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-range",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitRange",
+      "name": "limitRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-sentence",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "limitSentence",
+      "name": "limitSentence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-matched-why",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "notMatchedWhy",
+      "name": "notMatchedWhy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-limit",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "sameLimit",
+      "name": "sameLimit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-limit",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "RangeLimit",
+      "name": "RangeLimit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.limited-to",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "LimitedTo",
+      "name": "LimitedTo",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-is-never-a-reconcile-or-a-bootstrap-and-files-without-since-29d08751",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > is never a reconcile or a bootstrap, and files without since or a run is still refused",
+      "name": "codebase_extract limited by files (#2444) > is never a reconcile or a bootstrap, and files without since or a run is still refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-is-verified-only-over-its-files-a-planned-element-outside-e53c7939",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > is verified only over its files: a planned element outside them is unverifiable, never missing or matched",
+      "name": "codebase_extract limited by files (#2444) > is verified only over its files: a planned element outside them is unverifiable, never missing or matched",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-the-limit-on-later-calls-into-the-record-without-files",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > keeps the limit on later calls into the record, without files",
+      "name": "codebase_extract limited by files (#2444) > keeps the limit on later calls into the record, without files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > names a deleted file, and both paths of a renamed one",
+      "name": "codebase_extract limited by files (#2444) > names a deleted file, and both paths of a renamed one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-only-the-listed-files-of-a-range-that-holds-two-320024f0",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > reads only the listed files of a range that holds two changes, and says what it left out",
+      "name": "codebase_extract limited by files (#2444) > reads only the listed files of a range that holds two changes, and says what it left out",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-records-a-verification-record-with-the-files-it-read-apart-c326a8e6",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > records a verification record with the files it read, apart from the whole range's record",
+      "name": "codebase_extract limited by files (#2444) > records a verification record with the files it read, apart from the whole range's record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-decision-that-would-leave-the-limit-and-stages-144db7e6",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > refuses a decision that would leave the limit, and stages decisions into the limited record",
+      "name": "codebase_extract limited by files (#2444) > refuses a decision that would leave the limit, and stages decisions into the limited record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-staging-nothing-when-no-entry-names-a-file-the-range-74cd1f1a",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list",
+      "name": "codebase_extract limited by files (#2444) > refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-says-which-entries-name-no-file-of-the-range-and-why",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > says which entries name no file of the range, and why",
+      "name": "codebase_extract limited by files (#2444) > says which entries name no file of the range, and why",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-an-absolute-path-inside-the-codebase-a-folder-and-a-2309132f",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > takes an absolute path inside the codebase, a folder and a glob",
+      "name": "codebase_extract limited by files (#2444) > takes an absolute path inside the codebase, a folder and a glob",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-verification-record-limited-by-files-to-part-of-its-range-covers-only-those-files-2444",
+      "file": "scripts/dr-model-check.test.mjs",
+      "symbol": "a verification record limited by files to part of its range covers only those files (#2444)",
+      "name": "a verification record limited by files to part of its range covers only those files (#2444)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-drops-a-staged-element-whose-code-is-gone-when-the-run-is-116ba430",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > drops a staged element whose code is gone when the run is read again with the same files",
+      "name": "codebase_extract limited by files (#2444) > drops a staged element whose code is gone when the run is read again with the same files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-extends-the-limit-of-a-named-record-when-a-longer-list-82c1b10f",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > extends the limit of a named record when a longer list covers it, and keeps its decisions",
+      "name": "codebase_extract limited by files (#2444) > extends the limit of a named record when a longer list covers it, and keeps its decisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-holds-the-limit-on-a-decision-made-after-a-later-commit-as-f16e1a65",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > holds the limit on a decision made after a later commit, as since holds the record",
+      "name": "codebase_extract limited by files (#2444) > holds the limit on a decision made after a later commit, as since holds the record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-plans-a-decision-from-the-run-it-was-made-on-as-any-run-is-de8fa068",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > plans a decision from the run it was made on, as any run is saved",
+      "name": "codebase_extract limited by files (#2444) > plans a decision from the run it was made on, as any run is saved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-the-cards-of-a-file-named-by-its-absolute-path-and-of-c66e9fde",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > reads the cards of a file named by its absolute path, and of a renamed one named by its old path",
+      "name": "codebase_extract limited by files (#2444) > reads the cards of a file named by its absolute path, and of a renamed one named by its old path",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > takes a reject that repeats the run's files, and keeps the record limited",
+      "name": "codebase_extract limited by files (#2444) > takes a reject that repeats the run's files, and keeps the record limited",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.limit-left-out",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "limitLeftOut",
+      "name": "limitLeftOut",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-before",
+      "file": "cli/src/mcp/tools/codebase-extract-limit.ts",
+      "symbol": "readBefore",
+      "name": "readBefore",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-a-folder-limits-account-on-a-pass-over-part-of-it-and-e7bd1f8e",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it",
+      "name": "codebase_extract limited by files (#2444) > keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-narrows-never-replaces-the-limit-for-a-glob-that-matches-its-01dd13d2",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > narrows, never replaces the limit, for a glob that matches its entry's text and not its files",
+      "name": "codebase_extract limited by files (#2444) > narrows, never replaces the limit, for a glob that matches its entry's text and not its files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-never-records-as-read-a-file-that-a-pass-over-part-of-the-0ea55e8c",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > never records as read a file that a pass over part of the record did not read",
+      "name": "codebase_extract limited by files (#2444) > never records as read a file that a pass over part of the record did not read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-pass-over-part-of-a-record-when-the-range-changes-80c99560",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "codebase_extract limited by files (#2444) > refuses a pass over part of a record when the range changes none of the files it read any more",
+      "name": "codebase_extract limited by files (#2444) > refuses a pass over part of a record when the range changes none of the files it read any more",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "application.applicationfunction.limit-left-out"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.chat-mode",
+    "application.applicationfunction.note-verify::depends-on::application.applicationfunction.get-error-message",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-extract-args",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.codebase-tool-deps",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.decide-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.objectschema.reject-item",
+    "application.applicationfunction.saved-run-for::accesses::data-model.schemadefinition.error-category",
+    "application.applicationfunction.saved-run-for::depends-on::application.applicationfunction.staging-area-manager-load",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged"
+  ],
+  "suggestedDeletes": []
+}

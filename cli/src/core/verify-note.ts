@@ -42,6 +42,8 @@ export interface VerifiedAgainst {
   /** The as-built changeset's id, when `kind` is "changeset". */
   id?: string;
   name: string;
+  /** The as-built record was limited by files to part of its range (#2444). */
+  limited?: true;
 }
 
 export type VerifyNote = {
@@ -194,7 +196,7 @@ export async function noteVerify(args: {
       await writeVerifyNote(rootPath, planned.id!, {
         version: 1,
         against: asBuilt
-          ? { kind: "changeset", id: asBuilt.id!, name: asBuilt.name }
+          ? { kind: "changeset", id: asBuilt.id!, name: asBuilt.name, ...(asBuilt.scope?.limitedTo ? { limited: true as const } : {}) }
           : { kind: against as "code" | "base", name: against === "code" ? "the code graph" : "the base model" },
         at: new Date().toISOString(),
         ...(commit ? { commit } : {}),
@@ -255,6 +257,7 @@ export async function landingVerifyWarnings(args: {
     if ("failed" in note) what = `${last} failed.`;
     else if (foundNothing(note)) what = `${last} found none of what it plans.`;
     else if (since > 0) what = `${since} element(s) or link(s) were staged in ${name} after ${last}, so it did not check them.`;
+    else if (note.against.limited) what = `${last} was of a record limited by files to part of its range, so it did not check the rest of the build.`;
   }
   if (!what) return warnings;
 

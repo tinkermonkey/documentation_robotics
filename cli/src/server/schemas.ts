@@ -615,6 +615,7 @@ export const ChangesetActionsSchema = z.array(z.enum(['commit', 'discard'] as co
 export const VerificationScopeSchema = z.object({
   since: z.string().describe('The git ref extraction read the changes since'),
   codeCommit: z.string().optional().describe('The commit extraction read the code at'),
+  limitedTo: z.array(z.string()).optional().describe('The files the run was limited to, when it read only part of the range: the record says nothing of the rest'),
 }).describe('For a verification record: what its extraction read');
 
 // Base drift on the changeset endpoints (cli/src/core/changeset-drift-status.ts): reported on every

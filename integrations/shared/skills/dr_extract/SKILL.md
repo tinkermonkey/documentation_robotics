@@ -69,7 +69,9 @@ declines, read the code yourself and stage with `model_add`.
 
 ## 3. Read the cards
 
-`codebase_extract` with the `layers` the user named (all that apply by default), `since` as above,
+`codebase_extract` with the `layers` the user named (all that apply by default), `since` as above
+(with `files`, a diff's file list, to read only one change of a range that holds others too: the answer's
+`scope.limitedTo` says what was left out),
 and an `intent` of one or two sentences saying what this run is for (it becomes the as-built
 changeset's description). Read `interpret` first: it counts the suggestions by source and rule, lists
 what your own kept rules decided so you re-check them, and says how to start.

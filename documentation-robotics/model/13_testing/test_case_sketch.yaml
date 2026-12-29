@@ -9477,6 +9477,24 @@ testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expressi
     created_at: 2026-12-29T02:15:56.238Z
     updated_at: 2026-12-29T02:15:56.238Z
     version: 1
+testing.testcasesketch.a-verification-record-limited-by-files-to-part-of-its-range-covers-only-those-files-2444:
+  id: 26f6d4e3-94ce-434f-8396-cc59100fc814
+  path: testing.testcasesketch.a-verification-record-limited-by-files-to-part-of-its-range-covers-only-those-files-2444
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a verification record limited by files to part of its range covers only those files (#2444)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: scripts/dr-model-check.test.mjs
+        symbol: a verification record limited by files to part of its range covers only those files (#2444)
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
 testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a:
   id: 90e6851c-09fc-4b38-81fb-21f9dd2bef65
   path: testing.testcasesketch.a-verified-plan-landed-by-a-merge-reconciles-the-files-its-pr-brought-in-a-later-change-still-1d47435a
@@ -28948,6 +28966,366 @@ testing.testcasesketch.codebase-extract-leaves-the-active-plan-active-and-names-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-12-28T23:23:56.173Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-drops-a-staged-element-whose-code-is-gone-when-the-run-is-116ba430:
+  id: b787796b-9cae-4ba3-9dcc-b4096fd45029
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-drops-a-staged-element-whose-code-is-gone-when-the-run-is-116ba430
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > drops a staged element whose code is gone when the run is read again with the same files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > drops a staged element whose code is gone when the run is read again with the same files
+  metadata:
+    created_at: 2026-12-29T09:30:47.718Z
+    updated_at: 2026-12-29T09:30:47.718Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-extends-the-limit-of-a-named-record-when-a-longer-list-82c1b10f:
+  id: 9ffbd050-844e-4135-90b0-c521b2a24bf7
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-extends-the-limit-of-a-named-record-when-a-longer-list-82c1b10f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > extends the limit of a named record when a longer list covers it, and keeps its decisions
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > extends the limit of a named record when a longer list covers it, and keeps its decisions
+  metadata:
+    created_at: 2026-12-29T09:30:47.719Z
+    updated_at: 2026-12-29T09:30:47.719Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-holds-the-limit-on-a-decision-made-after-a-later-commit-as-f16e1a65:
+  id: 63602793-ec37-4074-b843-5b6bdca4a46b
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-holds-the-limit-on-a-decision-made-after-a-later-commit-as-f16e1a65
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > holds the limit on a decision made after a later commit, as since holds the record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > holds the limit on a decision made after a later commit, as since holds the record
+  metadata:
+    created_at: 2026-12-29T09:30:47.719Z
+    updated_at: 2026-12-29T09:30:47.719Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-is-never-a-reconcile-or-a-bootstrap-and-files-without-since-29d08751:
+  id: 5bfaadc6-413b-43eb-8027-5d7c321587ae
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-is-never-a-reconcile-or-a-bootstrap-and-files-without-since-29d08751
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > is never a reconcile or a bootstrap, and files without since or a run is still refused
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > is never a reconcile or a bootstrap, and files without since or a run is still refused
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-is-verified-only-over-its-files-a-planned-element-outside-e53c7939:
+  id: 6a74942c-ddc9-4ffd-8fad-564315f2f072
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-is-verified-only-over-its-files-a-planned-element-outside-e53c7939
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "codebase_extract limited by files (#2444) > is verified only over its files: a planned element outside them is unverifiable, never missing or matched"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: "codebase_extract limited by files (#2444) > is verified only over its files: a planned element outside them is unverifiable, never missing or matched"
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-a-folder-limits-account-on-a-pass-over-part-of-it-and-e7bd1f8e:
+  id: 5ec45001-629f-4534-8e38-78f4394830c3
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-a-folder-limits-account-on-a-pass-over-part-of-it-and-e7bd1f8e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it
+  metadata:
+    created_at: 2026-12-29T09:51:59.116Z
+    updated_at: 2026-12-29T09:51:59.116Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-the-limit-on-later-calls-into-the-record-without-files:
+  id: 3f850d43-1eb3-4d26-99de-16af7731d6c2
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-the-limit-on-later-calls-into-the-record-without-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > keeps the limit on later calls into the record, without files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > keeps the limit on later calls into the record, without files
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one:
+  id: f3adbc3d-9918-4df9-9673-1fb91618908e
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > names a deleted file, and both paths of a renamed one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > names a deleted file, and both paths of a renamed one
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-narrows-never-replaces-the-limit-for-a-glob-that-matches-its-01dd13d2:
+  id: 13df6fe0-bd9e-4416-a78b-691b83199ab0
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-narrows-never-replaces-the-limit-for-a-glob-that-matches-its-01dd13d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > narrows, never replaces the limit, for a glob that matches its entry's text and not its files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > narrows, never replaces the limit, for a glob that matches its entry's text and not its files
+  metadata:
+    created_at: 2026-12-29T09:51:59.116Z
+    updated_at: 2026-12-29T09:51:59.116Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-never-records-as-read-a-file-that-a-pass-over-part-of-the-0ea55e8c:
+  id: 9acaf0bc-c3f8-4aeb-a318-69b12e01a292
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-never-records-as-read-a-file-that-a-pass-over-part-of-the-0ea55e8c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > never records as read a file that a pass over part of the record did not read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > never records as read a file that a pass over part of the record did not read
+  metadata:
+    created_at: 2026-12-29T09:51:59.116Z
+    updated_at: 2026-12-29T09:51:59.116Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-plans-a-decision-from-the-run-it-was-made-on-as-any-run-is-de8fa068:
+  id: 4fd52419-6222-499a-b691-675fc7edd045
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-plans-a-decision-from-the-run-it-was-made-on-as-any-run-is-de8fa068
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > plans a decision from the run it was made on, as any run is saved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > plans a decision from the run it was made on, as any run is saved
+  metadata:
+    created_at: 2026-12-29T09:30:47.719Z
+    updated_at: 2026-12-29T09:30:47.719Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-only-the-listed-files-of-a-range-that-holds-two-320024f0:
+  id: 12e586ae-f104-4d53-8775-594bdaebf049
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-only-the-listed-files-of-a-range-that-holds-two-320024f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > reads only the listed files of a range that holds two changes, and says what it left out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > reads only the listed files of a range that holds two changes, and says what it left out
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-the-cards-of-a-file-named-by-its-absolute-path-and-of-c66e9fde:
+  id: d0c81a50-f2ea-4ec8-b0f0-b5472d1fd53d
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-the-cards-of-a-file-named-by-its-absolute-path-and-of-c66e9fde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > reads the cards of a file named by its absolute path, and of a renamed one named by its old path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > reads the cards of a file named by its absolute path, and of a renamed one named by its old path
+  metadata:
+    created_at: 2026-12-29T09:30:47.719Z
+    updated_at: 2026-12-29T09:30:47.719Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-records-a-verification-record-with-the-files-it-read-apart-c326a8e6:
+  id: 8599d3b8-7e4e-42b8-939c-9d489817a99a
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-records-a-verification-record-with-the-files-it-read-apart-c326a8e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > records a verification record with the files it read, apart from the whole range's record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > records a verification record with the files it read, apart from the whole range's record
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-decision-that-would-leave-the-limit-and-stages-144db7e6:
+  id: 022bcc44-c338-4a29-951e-ffa01b254b5d
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-decision-that-would-leave-the-limit-and-stages-144db7e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > refuses a decision that would leave the limit, and stages decisions into the limited record
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > refuses a decision that would leave the limit, and stages decisions into the limited record
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-pass-over-part-of-a-record-when-the-range-changes-80c99560:
+  id: f7f07a69-f9bb-4161-93fd-8e864e3c9440
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-pass-over-part-of-a-record-when-the-range-changes-80c99560
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > refuses a pass over part of a record when the range changes none of the files it read any more
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > refuses a pass over part of a record when the range changes none of the files it read any more
+  metadata:
+    created_at: 2026-12-29T09:51:59.116Z
+    updated_at: 2026-12-29T09:51:59.116Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-staging-nothing-when-no-entry-names-a-file-the-range-74cd1f1a:
+  id: efdd8ec6-4cf8-4471-8f1b-85863d95a0e9
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-staging-nothing-when-no-entry-names-a-file-the-range-74cd1f1a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-says-which-entries-name-no-file-of-the-range-and-why:
+  id: 0e279aa6-58c5-483b-8b99-17cd04e5a2bd
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-says-which-entries-name-no-file-of-the-range-and-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > says which entries name no file of the range, and why
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > says which entries name no file of the range, and why
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9:
+  id: e4320a17-d39f-4b68-b046-e797ec62bb80
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > takes a reject that repeats the run's files, and keeps the record limited
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > takes a reject that repeats the run's files, and keeps the record limited
+  metadata:
+    created_at: 2026-12-29T09:30:47.719Z
+    updated_at: 2026-12-29T09:30:47.719Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-an-absolute-path-inside-the-codebase-a-folder-and-a-2309132f:
+  id: 7c80fb0b-0096-46e8-8d6b-d1b85dff1258
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-an-absolute-path-inside-the-codebase-a-folder-and-a-2309132f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > takes an absolute path inside the codebase, a folder and a glob
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > takes an absolute path inside the codebase, a folder and a glob
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
     version: 1
 testing.testcasesketch.codebase-extract-limits-the-run-to-files-changed-since-a-ref:
   id: 2f0f2ba9-19cf-4276-a4cd-fe4809106246

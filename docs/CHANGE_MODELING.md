@@ -185,7 +185,8 @@ to it:
   without a plan active. A verification record never lands, so a `since` run can't stamp
   `reconciled` unless it is a reconcile.
 - A verification record also carries the plan it verifies (`verifies`, the plan's changeset id)
-  and what its extraction read (`scope: {since, codeCommit}`).
+  and what its extraction read (`scope: {since, codeCommit}`, and `limitedTo` when [limited by
+  files](#what-codebase_extract-stages)).
 - The changeset `codebase_extract` asks the agent to create for its waiting cards (a run that
   staged nothing) declares the run's purpose when `changeset_create` makes it. `codebase_extract`
   never changes a plan's purpose: `changeset: <a plan>` is refused (a preview too), and the refusal
@@ -738,8 +739,8 @@ names the commit that run read.
   neither missing nor drift.
 - **When there is no run to use** (it was removed, or read by another version of DR or the analyzer), or another
   call replaced it while this one waited its turn, a decision or a rejected card is refused, nothing is staged, and the error gives the call that reads the code again. A first call that
-  decides is the run itself, and `acceptTier1` reads the code. So does a decision after a pass over some files (`files`,
-  `forAdded`) at a newer commit, which saves no run: it applies to the code as it is now, and nothing waits. Outside a git checkout nothing can say what
+  decides is the run itself, and `acceptTier1` reads the code. So does a decision after a pass that narrows a run to some files (`files`
+  beside a run, `forAdded`; not a run limited by files, which is saved as any run) at a newer commit, which saves no run: it applies to the code as it is now, and nothing waits. Outside a git checkout nothing can say what
   changed, so every call reads the code.
 - **What is stored.** `.dr/analyzers/extract/runs/<hash>.json.gz`, one file per run: the symbols, edges and card
   excerpts read from the code graph, and the text of the files the run's range covers (for a whole-codebase run, the files
@@ -1119,6 +1120,29 @@ credited to the innermost card it touched: a class whose only changed lines are 
 card isn't flagged. Code deleted from inside a symbol counts for that symbol, not for the member
 whose last line it follows. A module card is flagged only when the range added its file, or renamed
 a file to its path.
+
+**One change of a range.** A range can hold other work's commits. `files` with `since`, and no
+`changeset` that already holds a run, limits the run to those files of the range: a file, folder or glob
+from the codebase root, such as the list `git diff --name-only --no-renames --relative <base> <head>`
+prints for the change (a PR's file list does too). A deleted file is named like any other, and a rename
+brings both its paths. The scope is by file: in a file another change of the range also touched, that
+change's symbols show too. Everything the run returns or records covers only those files. `scope.limitedTo`
+counts and names what was left out (`list: "leftOut"` has them all) and, in `notMatched`, each entry that
+names no file of the range and why; when none does, or the list is empty, the call is refused. The record
+is a verification record of its own (`extract-<base>..<head>-files`), never a reconcile or a bootstrap,
+and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, with or without `files`;
+a decision that names neither `files` nor `changeset`, when the latest run of the range (at this commit or
+an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active.
+When a later commit of the same change touches more files, name the record as `changeset` with all of
+them: a longer list that covers the old one extends the limit (it becomes the limit), and the decisions
+stand. A pass that
+reads or plans only part of the record (fewer layers, `forAdded`, a decision) never extends it. `changeset_verify` against such a record reports a planned item it
+can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
+record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
+ignores `scope.limitedTo` and reads the record as the whole range's.
+
+With `changeset` naming a run that exists, `files` narrows one pass inside what that run read, as
+before: the run's other cards and suggestions stay.
 
 Which symbols changed comes from codebase-memory-mcp's `detect_changes` when the analyzer can
 answer for the range: its changed symbols (seeds) flag the cards, in place of DR mapping git's

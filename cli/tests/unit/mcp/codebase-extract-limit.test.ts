@@ -1,0 +1,405 @@
+/**
+ * A since run limited to some of its range's files (#2444): `files` with `since`, over a repository whose range holds two changes.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { EventEmitter } from "node:events";
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import type { SpawnFn } from "../../../src/analyzers/index-job.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { Model } from "../../../src/core/model.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { CONFIG, fakeGraph, HELPERS_FILE, OWNER_FILE, SERVICE_FILE, springProject } from "../../helpers/fake-cbm-graph.js";
+
+let rootPath: string;
+let base: string;
+
+const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: rootPath, encoding: "utf-8" }).trim();
+
+function write(file: string, text: string): void {
+  mkdirSync(path.dirname(path.join(rootPath, file)), { recursive: true });
+  writeFileSync(path.join(rootPath, file), text);
+}
+
+/** A source file long enough for every symbol the fake graph places in it. */
+const source = (marker: string) => Array.from({ length: 90 }, (_, i) => `// ${marker} ${i}`).join("\n") + "\n";
+
+function commit(message: string): string {
+  git("add", "--", "src", "docs");
+  git("commit", "-q", "-m", message);
+  return git("rev-parse", "HEAD");
+}
+
+async function indexed(): Promise<void> {
+  await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date().toISOString(), node_count: 120, edge_count: 340 }, rootPath, "cbm");
+}
+
+beforeEach(async () => {
+  clearModelCache();
+  rootPath = realpathSync(mkdtempSync(path.join(tmpdir(), "dr-limit-")));
+  await Model.init(rootPath, { name: "Limit Test Model", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
+  git("init", "-q");
+  for (const file of [SERVICE_FILE, OWNER_FILE, HELPERS_FILE]) write(file, source("base"));
+  write("docs/notes.md", "# Notes\n");
+  base = commit("base");
+  // One change: the service.
+  write(SERVICE_FILE, source("service"));
+  commit("change the service");
+  // Another change merged into the same range: the owner and the helpers.
+  write(OWNER_FILE, source("owner"));
+  write(HELPERS_FILE, source("helpers"));
+  commit("change the owner and the helpers");
+  await indexed();
+});
+
+afterEach(() => {
+  clearModelCache();
+  rmSync(rootPath, { recursive: true, force: true });
+});
+
+function ok(result: any): any {
+  if (result.isError) throw new Error(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+}
+
+function refused(result: any): string {
+  expect(result.isError).toBe(true);
+  return result.content[0].text;
+}
+
+function handler(project = springProject()) {
+  const backend = {
+    name: "cbm",
+    detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+    extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", options),
+  } as unknown as AnalyzerBackend;
+  const spawn: SpawnFn = () => Object.assign(new EventEmitter(), { pid: 60000, unref() {} }) as any;
+  return createCodebaseExtractHandler({
+    getAnalyzer: async (name: string) => (name === "cbm" ? backend : undefined),
+    discover: async () => ({ found: [], selected: "cbm" }),
+    spawn,
+    drCommand: { command: "/usr/bin/node", args: ["/opt/dr/dist/cli.js"] },
+    isAlive: () => true,
+  } as unknown as CodebaseToolDeps);
+}
+
+type Card = { cardId: string; file: string };
+const cards = async (run: ReturnType<typeof handler>, args: Record<string, unknown>): Promise<Card[]> => ok(await run({ rootPath, view: {}, pageSize: 200, ...args })).undecided.items;
+const cardFiles = async (run: ReturnType<typeof handler>, args: Record<string, unknown>) => [...new Set((await cards(run, args)).map((c) => c.file))].sort();
+
+/** A decision staging the card of a file as an application service, which is what makes a run's as-built changeset. */
+const asService = (card: Card, name: string) => ({
+  card: card.cardId,
+  as: "application.applicationservice",
+  name,
+  description: `${name}.`,
+  attributes: { serviceType: "synchronous" },
+  reason: "it is a service",
+});
+
+/** Runs a limited run of `file` and stages its card, returning the answer of the decision. */
+async function stageLimited(run: ReturnType<typeof handler>, file: string, name: string): Promise<any> {
+  const args = { since: base, files: [file] };
+  ok(await run({ rootPath, ...args }));
+  const [card] = await cards(run, args);
+  return ok(await run({ rootPath, ...args, decide: [asService(card, name)] }));
+}
+
+const metadataOf = (id: string) => readFileSync(path.join(rootPath, "documentation-robotics", "changesets", id, "metadata.yaml"), "utf-8");
+
+describe("codebase_extract limited by files (#2444)", () => {
+  it("reads only the listed files of a range that holds two changes, and says what it left out", async () => {
+    const run = handler();
+    const limited = ok(await run({ rootPath, since: base, files: [SERVICE_FILE] }));
+    expect(limited.message).toStartWith("Limited by files to 1 of the 3 file(s) the range changed: this is not the whole change");
+    expect(limited.scope.limitedTo).toMatchObject({ inRange: 1, leftOut: { total: 2, files: [OWNER_FILE, HELPERS_FILE].sort() } });
+    expect(limited.scope.changedFiles).toBe(1);
+    expect(limited.scope.files).toEqual({ carded: 1 });
+    expect(await cardFiles(run, { since: base, files: [SERVICE_FILE] })).toEqual([SERVICE_FILE]);
+    const left = ok(await run({ rootPath, list: "leftOut" }));
+    expect(left.items.sort()).toEqual([OWNER_FILE, HELPERS_FILE].sort());
+  });
+
+  it("records a verification record with the files it read, apart from the whole range's record", async () => {
+    const run = handler();
+    ok(await run({ rootPath, since: base }));
+    const service = (await cards(run, { since: base })).find((c) => c.file === SERVICE_FILE)!;
+    const whole = ok(await run({ rootPath, since: base, decide: [asService(service, "Owner Service")] }));
+    const limited = await stageLimited(run, `./${OWNER_FILE}`, "Owner");
+
+    expect(limited.changeset.id).not.toBe(whole.changeset.id);
+    expect(limited.changeset.name).toBe(`${whole.changeset.name}-files`);
+    expect(metadataOf(limited.changeset.id)).toContain("purpose: verification");
+    expect(metadataOf(limited.changeset.id)).toMatch(new RegExp(`limitedTo:\\s*\\n\\s+- ${OWNER_FILE}\\n`));
+    expect(metadataOf(whole.changeset.id)).not.toContain("limitedTo");
+
+    // The same list goes on with its record and says the whole range's is as it was; another list takes a record of its own.
+    const again = ok(await run({ rootPath, since: base, files: [OWNER_FILE] }));
+    expect(again.changeset.name).toBe(limited.changeset.name);
+    expect(again.message).toContain(`'${whole.changeset.name}', the record of the whole range, is unchanged`);
+    const other = await stageLimited(run, HELPERS_FILE, "Helpers");
+    expect(other.changeset.name).toBe(`${whole.changeset.name}-files-2`);
+  });
+
+  it("keeps the limit on later calls into the record, without files", async () => {
+    const run = handler();
+    const limited = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const again = ok(await run({ rootPath, since: base, changeset: limited.changeset.name }));
+    expect(again.scope.limitedTo).toMatchObject({ inRange: 1, leftOut: { total: 2 } });
+    expect(ok(await run({ rootPath, changeset: limited.changeset.name, list: "leftOut" })).items.sort()).toEqual([OWNER_FILE, HELPERS_FILE].sort());
+    // A call naming files outside the limit is refused, not read.
+    expect(refused(await run({ rootPath, since: base, changeset: limited.changeset.name, files: [OWNER_FILE] }))).toContain("holds a run limited to other files");
+    // The limit is held by the changeset's metadata too, when its run's record is gone from this checkout.
+    rmSync(path.join(rootPath, ".dr", "analyzers", "extract"), { recursive: true, force: true });
+    const fresh = ok(await run({ rootPath, since: base, changeset: limited.changeset.name }));
+    expect(fresh.scope.limitedTo).toMatchObject({ inRange: 1, leftOut: { total: 2 } });
+  });
+
+  it("refuses a decision that would leave the limit, and stages decisions into the limited record", async () => {
+    const run = handler();
+    const limited = ok(await run({ rootPath, since: base, files: [SERVICE_FILE] }));
+    expect(limited.changeset).toBeNull();
+    const [card] = await cards(run, { since: base, files: [SERVICE_FILE] });
+    const decide = [asService(card, "Owner Service")];
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain("The last run of this range was limited by files");
+    const decided = ok(await run({ rootPath, since: base, files: [SERVICE_FILE], decide }));
+    expect(decided.changeset.name).toEndWith("-files");
+    expect(decided.scope.limitedTo).toMatchObject({ inRange: 1 });
+    expect(metadataOf(decided.changeset.id)).toContain("limitedTo");
+  });
+
+  it("holds the limit on a decision made after a later commit, as since holds the record", async () => {
+    const later = async (name: string) => {
+      write(`docs/${name}.md`, name);
+      commit(name);
+      await indexed();
+    };
+    const run = handler();
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE] }));
+    const [card] = await cards(run, { since: base, files: [SERVICE_FILE] });
+    const decide = [asService(card, "Owner Service")];
+    await later("first-fix");
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain("The last run of this range was limited by files");
+
+    const staged = ok(await run({ rootPath, since: base, files: [SERVICE_FILE], decide }));
+    await later("second-fix");
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain(`changeset: \\"${staged.changeset.name}\\"`);
+    const again = ok(await run({ rootPath, since: base, changeset: staged.changeset.name, decide }));
+    expect(again.changeset.id).toBe(staged.changeset.id);
+    expect(again.scope.limitedTo).toMatchObject({ inRange: 1 });
+  });
+
+  it("says which entries name no file of the range, and why", async () => {
+    const run = handler();
+    const answer = ok(
+      await run({
+        rootPath,
+        since: base,
+        preview: true,
+        files: [SERVICE_FILE, "docs/notes.md", "src/Nope.java", "../elsewhere.ts", "documentation-robotics/manifest.yaml", `repo/${OWNER_FILE}`],
+      })
+    );
+    const why = Object.fromEntries((answer.scope.limitedTo.notMatched as Array<{ file: string; why: string }>).map((n) => [n.file, n.why]));
+    expect(why["docs/notes.md"]).toBe("the range did not change it");
+    expect(why["src/Nope.java"]).toStartWith("no such file");
+    expect(why["../elsewhere.ts"]).toBe("outside the codebase");
+    expect(why["documentation-robotics/manifest.yaml"]).toContain("DR's own folder");
+    expect(why[`repo/${OWNER_FILE}`]).toContain(`did you mean "${OWNER_FILE}"`);
+    expect(Object.keys(why)).toHaveLength(5);
+  });
+
+  it("takes an absolute path inside the codebase, a folder and a glob", async () => {
+    const run = handler();
+    const absolute = ok(await run({ rootPath, since: base, preview: true, files: [path.join(rootPath, SERVICE_FILE)] }));
+    expect(absolute.scope.limitedTo.inRange).toBe(1);
+    expect(ok(await run({ rootPath, since: base, preview: true, files: ["src/owner"] })).scope.limitedTo.inRange).toBe(2);
+    expect(ok(await run({ rootPath, since: base, preview: true, files: ["src/util/*.java"] })).scope.limitedTo.inRange).toBe(1);
+    expect(ok(await run({ rootPath, since: base, preview: true, files: ["src"] })).message).toContain("Limited by files, which name all 3 file(s)");
+  });
+
+  it("refuses, staging nothing, when no entry names a file the range changed, and refuses an empty list", async () => {
+    const run = handler();
+    const text = refused(await run({ rootPath, since: base, files: ["docs/notes.md", "src/Nope.java"], intent: "x" }));
+    expect(text).toContain("files names no file the range since");
+    expect(text).toContain("docs/notes.md: the range did not change it");
+    expect(refused(await run({ rootPath, since: base, files: [] }))).toContain("files is an empty list");
+    expect(ok(await run({ rootPath, since: base, preview: true })).scope.limitedTo).toBeUndefined();
+  });
+
+  it("names a deleted file, and both paths of a renamed one", async () => {
+    git("rm", "-q", HELPERS_FILE);
+    git("mv", OWNER_FILE, "src/owner/Person.java");
+    git("commit", "-q", "-m", "remove the helpers, rename the owner");
+    await indexed();
+    const run = handler();
+    const deleted = ok(await run({ rootPath, since: "HEAD~1", preview: true, files: [HELPERS_FILE] }));
+    expect(deleted.scope.limitedTo).toMatchObject({ inRange: 1, leftOut: { total: 2 } });
+    expect(deleted.scope.limitedTo.notMatched).toBeUndefined();
+    const renamed = ok(await run({ rootPath, since: "HEAD~1", preview: true, files: [OWNER_FILE] }));
+    expect(renamed.scope.limitedTo).toMatchObject({ inRange: 2, leftOut: { total: 1, files: [HELPERS_FILE] } });
+  });
+
+  // What the run reads, not only what its scope says: an entry is applied once, as git names the files.
+  it("reads the cards of a file named by its absolute path, and of a renamed one named by its old path", async () => {
+    const run = handler();
+    const absolute = [path.join(rootPath, SERVICE_FILE)];
+    ok(await run({ rootPath, since: base, files: absolute }));
+    expect(await cardFiles(run, { since: base, files: absolute })).toEqual([SERVICE_FILE]);
+
+    git("mv", OWNER_FILE, "src/owner/Person.java");
+    git("commit", "-q", "-m", "rename the owner away");
+    const before = git("rev-parse", "HEAD");
+    git("mv", "src/owner/Person.java", OWNER_FILE);
+    write(OWNER_FILE, source("owner").replace("owner 10\n", "a changed line\n"));
+    git("add", "--", "src");
+    git("commit", "-q", "-m", "and back");
+    await indexed();
+    const args = { since: before, files: ["src/owner/Person.java"] };
+    const renamed = ok(await run({ rootPath, ...args }));
+    expect(renamed.scope.files).toEqual({ carded: 1, deleted: 1 });
+    expect(await cardFiles(run, args)).toEqual([OWNER_FILE]);
+  });
+
+  it("plans a decision from the run it was made on, as any run is saved", async () => {
+    const run = handler();
+    const args = { since: base, files: [SERVICE_FILE] };
+    ok(await run({ rootPath, ...args }));
+    const [card] = await cards(run, args);
+    write("docs/later.md", "later");
+    commit("a later commit, not indexed");
+    const decided = ok(await run({ rootPath, ...args, decide: [asService(card, "Owner Service")] }));
+    expect(decided.scope.savedRun).toMatchObject({ changedSince: 1 });
+    expect(decided.changeset.name).toEndWith("-files");
+  });
+
+  it("drops a staged element whose code is gone when the run is read again with the same files", async () => {
+    const project = springProject();
+    const run = handler(project);
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const changes = () => readFileSync(path.join(rootPath, "documentation-robotics", "changesets", staged.changeset.id, "changes.yaml"), "utf-8");
+    expect(changes()).toContain("application.applicationservice.owner-service");
+
+    project.nodes = project.nodes.filter((n) => n.name !== "OwnerService");
+    write(SERVICE_FILE, source("the service is gone"));
+    commit("remove the service");
+    await indexed();
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE], changeset: staged.changeset.name }));
+    expect(changes()).not.toContain("application.applicationservice.owner-service");
+  });
+
+  it("takes a reject that repeats the run's files, and keeps the record limited", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const reject = [{ card: `${SERVICE_FILE}#OwnerService`, reason: "not an element" }];
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE], reject }));
+    expect(metadataOf(staged.changeset.id)).toContain("limitedTo");
+  });
+
+  it("extends the limit of a named record when a longer list covers it, and keeps its decisions", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    expect(metadataOf(staged.changeset.id)).toContain("limited by files");
+    const longer = { since: base, files: [SERVICE_FILE, OWNER_FILE], changeset: staged.changeset.name };
+    const grown = ok(await run({ rootPath, ...longer }));
+    expect(grown.changeset.id ?? grown.changeset).toBeDefined();
+    expect(grown.scope.limitedTo).toMatchObject({ inRange: 2, leftOut: { total: 1, files: [HELPERS_FILE] } });
+    expect(await cardFiles(run, longer)).toEqual([OWNER_FILE]);
+    expect(metadataOf(staged.changeset.id)).toContain(OWNER_FILE);
+    // A list that drops a file the run read is another run.
+    expect(refused(await run({ rootPath, since: base, changeset: staged.changeset.name, files: [HELPERS_FILE] }))).toContain("limited to other files");
+  });
+
+  it("never records as read a file that a pass over part of the record did not read", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const longer = { since: base, files: [SERVICE_FILE, OWNER_FILE], changeset: staged.changeset.name };
+    for (const part of [{ layers: ["api"] }, { forAdded: true }]) {
+      expect(refused(await run({ rootPath, ...longer, ...part }))).toContain("limited to other files");
+    }
+    expect(metadataOf(staged.changeset.id)).not.toContain(OWNER_FILE);
+  });
+
+  it("keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, "src/owner", "Owner Service");
+    write("src/owner/Pet.java", source("pet"));
+    commit("add a pet");
+    await indexed();
+    const named = { since: base, changeset: staged.changeset.name };
+    ok(await run({ rootPath, ...named, files: [SERVICE_FILE] }));
+    expect(metadataOf(staged.changeset.id)).not.toContain("Pet.java");
+    const covering = ok(await run({ rootPath, ...named, files: ["src"] }));
+    expect(covering.scope.limitedTo).toMatchObject({ inRange: 4, leftOut: { total: 0 } });
+    expect(metadataOf(staged.changeset.id)).toContain("Pet.java");
+  });
+
+  it("narrows, never replaces the limit, for a glob that matches its entry's text and not its files", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, "src/**", "Owner Service");
+    const named = { since: base, changeset: staged.changeset.name };
+    refused(await run({ rootPath, ...named, files: ["src/*"] }));
+    ok(await run({ rootPath, ...named }));
+    expect(metadataOf(staged.changeset.id)).toContain(OWNER_FILE);
+  });
+
+  it("refuses a pass over part of a record when the range changes none of the files it read any more", async () => {
+    write("src/owner/Pet.java", source("pet"));
+    commit("add a pet");
+    await indexed();
+    const run = handler();
+    const staged = await stageLimited(run, "src/owner/*.java", "Owner Service");
+    git("reset", "-q", "--hard", base);
+    write("src/owner/Animal.java", source("animal"));
+    commit("an animal instead");
+    await indexed();
+    const before = metadataOf(staged.changeset.id);
+    expect(refused(await run({ rootPath, since: base, changeset: staged.changeset.name, layers: ["application"] }))).toContain("changes none of the files");
+    expect(metadataOf(staged.changeset.id)).toBe(before);
+  });
+
+  it("is never a reconcile or a bootstrap, and files without since or a run is still refused", async () => {
+    const run = handler();
+    expect(refused(await run({ rootPath, since: base, files: [SERVICE_FILE], purpose: "reconcile" }))).toContain("can't be a reconcile");
+    expect(refused(await run({ rootPath, files: [SERVICE_FILE] }))).toContain("Or pass since too");
+  });
+
+  it("is verified only over its files: a planned element outside them is unverifiable, never missing or matched", async () => {
+    // A plan of three elements, one per file, and a base element the plan changes in a file the record leaves out.
+    const planned = (name: string, file: string, symbol: string) => ({
+      layer: "application",
+      type: "applicationservice",
+      name,
+      description: `${name}.`,
+      attributes: { serviceType: "synchronous" },
+      sourceFile: file,
+      sourceSymbol: symbol,
+      sourceProvenance: "manual",
+    });
+    const plan = ok(await changesetCreateHandler({ name: "plan", rootPath }));
+    ok(await modelAddHandler({ rootPath, elements: [planned("Owner Service", SERVICE_FILE, "OwnerService"), planned("Owner", OWNER_FILE, "Owner"), planned("Formatter", HELPERS_FILE, "Helpers")] }));
+    clearModelCache();
+    const limited = await stageLimited(handler(), SERVICE_FILE, "Owner Service");
+    clearModelCache();
+
+    const report = ok(await changesetVerifyHandler({ rootPath, changeset: plan.id ?? "plan", against: { changeset: limited.changeset.id }, detail: "full" } as any));
+    expect(report.elements.missing).toEqual([]);
+    expect(report.elements.matched.map((m: any) => m.planned)).toEqual(["application.applicationservice.owner-service"]);
+    expect(report.elements.unverifiable.map((u: any) => u.planned).sort()).toEqual(["application.applicationservice.formatter", "application.applicationservice.owner"]);
+    expect(report.elements.unverifiable[0].reason).toContain("limited by files");
+    expect(report.summary.elements).toMatchObject({ planned: 3, matched: 1, missing: 0, unverifiable: 2 });
+    expect(report.limitedRecord).toEqual({ files: 1, unverifiable: 2 });
+    expect(report.notes[0]).toStartWith("This as-built record was limited by files to 1 file(s)");
+    expect(report.confidence.level).toBe("low");
+    expect(readFileSync(path.join(rootPath, "documentation-robotics", "changesets", plan.id ?? "", "last-verify.yaml"), "utf-8")).toContain("limited: true");
+  });
+});
