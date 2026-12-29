@@ -7,6 +7,7 @@ import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { conflictMessage, conflictsOfOverlaps, mergeSummary } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
+import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
@@ -417,11 +418,15 @@ export async function landsOverOverlaps(
 }
 
 /**
- * What a landing has not been checked against (core/verify-note.ts), as the MCP tool warns it: said
- * before the landing, never a refusal.
+ * What a landing has not been checked against (core/verify-note.ts) and what it leaves to link or
+ * rename (core/landing-left-behind.ts), as the MCP tool warns them: said before the landing, never a
+ * refusal.
  */
-async function sayUnverified(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
-  const warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset });
+async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
+  const warnings = [
+    ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
+    ...(await landingLeftBehind({ model, changeset })),
+  ];
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
 }
@@ -445,7 +450,7 @@ export async function changesetApplyCommand(
     const model = await Model.load(options?.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -509,7 +514,7 @@ export async function changesetApplyCommand(
       handleInfo("Not applied. Nothing was written.");
       return;
     }
-    const unverified = await sayUnverified(manager, model, changeset);
+    const landingWarned = await sayLandingWarnings(manager, model, changeset);
     const entries = [...changeset.changes];
     const result = await manager.apply(model, changesetId, {
       validate: options?.validate,
@@ -529,7 +534,7 @@ export async function changesetApplyCommand(
       committed: countedCommitted(entries, result.committed),
       failed: result.failed,
       validationPassed: result.validation.passed,
-      ...(unverified.length > 0 ? { warnings: unverified } : {}),
+      ...(landingWarned.length > 0 ? { warnings: landingWarned } : {}),
     };
     reportCommitValidation(result, applyDetails);
     reportDeactivation(result, applyDetails);
@@ -595,7 +600,7 @@ export async function changesetRevertCommand(name: string, options: { model?: st
     const model = await Model.load(options.model, { lazyLoad: false });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -692,7 +697,7 @@ export async function changesetActivateCommand(name: string, options: { model?: 
   try {
     const model = await Model.load(options.model, { lazyLoad: true });
     const manager = new StagingAreaManager(model.rootPath, model);
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -705,7 +710,7 @@ export async function changesetActivateCommand(name: string, options: { model?: 
       endSpan(span);
       process.exit(1);
     }
-    await manager.setActive(name);
+    await manager.setActive(changeset.id);
 
     handleSuccess(`Activated changeset: ${ansis.bold(name)}`, {
       changesetName: name,
@@ -831,7 +836,7 @@ export async function changesetDeleteCommand(
     const model = await Model.load(options.model, { lazyLoad: true });
     const manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(name);
+    const changeset = await manager.resolve(name);
     if (!changeset) {
       if (isJson()) {
         console.log(JSON.stringify({ status: "error", code: 2, message: `Changeset '${name}' not found` }));
@@ -899,7 +904,7 @@ export async function changesetDeleteCommand(
       }
     }
 
-    await manager.delete(name);
+    await manager.delete(changeset.id);
 
     handleSuccess(`Deleted changeset: ${ansis.bold(name)}`, {
       changesetName: name,
@@ -1029,7 +1034,7 @@ export async function changesetForCommand(
   named: string | undefined
 ): Promise<{ changeset: Changeset } | { error: string; noActive?: true }> {
   if (named) {
-    const changeset = await manager.load(named);
+    const changeset = await manager.resolve(named);
     return changeset
       ? { changeset }
       : { error: `Changeset '${named}' not found. dr changeset list shows every changeset by name.` };
@@ -1885,7 +1890,7 @@ export async function changesetCommitCommand(
         if (nameOrId) {
           const probe = await Model.load(options?.model, { lazyLoad: true });
           const probeManager = new StagingAreaManager(probe.rootPath, probe);
-          const target = await probeManager.load(nameOrId);
+          const target = await probeManager.resolve(nameOrId);
           if (!target || !target.id) {
             throw new CLIError(`Changeset '${nameOrId}' not found`, ErrorCategory.USER, [
               'Run "dr changeset list" to see changesets by name and id',
@@ -1985,7 +1990,7 @@ export async function changesetCommitCommand(
           console.log();
         }
 
-        const unverified = await sayUnverified(stagingManager, model, changeset);
+        const landingWarned = await sayLandingWarnings(stagingManager, model, changeset);
 
         const entries = [...changeset.changes];
 
@@ -2010,7 +2015,7 @@ export async function changesetCommitCommand(
             committedCount: countedCommitted(entries, result.committed),
             stagedChanges: countedChanges(entries).total,
             validationPassed: result.validation.passed,
-            ...(unverified.length > 0 ? { warnings: unverified } : {}),
+            ...(landingWarned.length > 0 ? { warnings: landingWarned } : {}),
           };
           reportCommitValidation(result, commitDetails);
           reportDeactivation(result, commitDetails);
@@ -2295,6 +2300,12 @@ export async function changesetImportCommand(
     const newId = generateImportedChangesetId();
     imported.id = newId;
 
+    // Names are unique in a model (#2738): a taken one gets the next free suffix
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const exportedName = imported.name;
+    const taken = new Set((await manager.listMetadata()).flatMap((c) => [c.name, c.id]));
+    for (let n = 2; taken.has(imported.name); n++) imported.name = `${exportedName}-${n}`;
+
     // Save to staging area using storage
     const storage = new StagedChangesetStorage(model.rootPath);
     await storage.save(imported);
@@ -2309,6 +2320,10 @@ export async function changesetImportCommand(
 
     if (!compatibility.baseSnapshotMatch) {
       importDetails.driftDetected = true;
+    }
+
+    if (imported.name !== exportedName) {
+      importDetails.renamedFrom = `${exportedName} (another changeset has that name)`;
     }
 
     handleSuccess(`Imported changeset: ${imported.name}`, importDetails, { verbose: true });
@@ -2687,7 +2702,8 @@ Examples:
 The planned changeset defaults to the active one. Verify is read-only unless
 --adopt-source-references is passed: it copies the source references the report
 lists onto the plan, before it lands. Matches against as-built elements that
-extraction didn't stage are never copied.
+extraction didn't stage are never copied. Like the changeset_verify tool, it reads
+the code graph, when the code is indexed, for call paths and symbol lines.
 
 Examples:
   $ dr changeset verify export-orders --against export-orders-as-built

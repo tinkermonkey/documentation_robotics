@@ -376,6 +376,7 @@ application.applicationfunction.add-model-warnings:
   type: applicationfunction
   layer_id: application
   name: addModelWarnings
+  description: "The warnings dr validate and model_validate add after the validation pipeline: orphans, missing source and document references and descriptions, ids an element's name no longer gives, and test case sketches no coverage target composes."
   source_reference:
     provenance: extracted
     locations:
@@ -383,8 +384,8 @@ application.applicationfunction.add-model-warnings:
         symbol: addModelWarnings
   metadata:
     created_at: 2026-11-20T15:04:09.766Z
-    updated_at: 2026-11-20T15:04:09.766Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.146Z
+    version: 2
 application.applicationfunction.add-relationship:
   id: 9ba53eaf-0eb6-4f0c-8778-8e8d9b2f5fa7
   path: application.applicationfunction.add-relationship
@@ -1455,11 +1456,12 @@ application.applicationfunction.apply-link-evidence:
   layer_id: application
   name: applyLinkEvidence
   description: |-
-    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729):
-    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does an `accesses` or `depends-on` link whose target it names only inside a closure, with the line and the files. A union shows a function holds its members only when every part is the shape;
+    Reads the code behind the planned links the code graph could not have shown, so that only a link it could have shown counts as missing (#2707, #2713, #2729, #2734):
+    - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show whose target is named only inside a closure whose uses the graph doesn't give to the function (a named nested function, an arrow a variable or property holds, or a function outside any other, such as a `memo` callback), with the line and the files. `serves` is read from the called end's code, `realizes` from either. A union shows a function holds its members only when every part is the shape;
+    - a link between two data shapes where one names the other as a member type (an interface or type alias member, a class field or parameter property) leaves `missing` too, since the graph records no edge from the shape for it;
     - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the files: what the case refers to, or the factory whose result it calls;
     - a link a sketch rename carried over, held under the old id and still referred to by the renamed case, is a probable match, unless the case's title only matches as a pattern.
-    The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
+    A near match the built side holds between the same elements stays listed. The links move together at the end, so a read that fails leaves each link in one list and says so in a note.
   source_reference:
     provenance: manual
     locations:
@@ -1467,8 +1469,8 @@ application.applicationfunction.apply-link-evidence:
         symbol: applyLinkEvidence
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 application.applicationfunction.apply-project-rules:
   id: 5304abce-c958-4dc6-8fa9-76b66f6e5a24
   path: application.applicationfunction.apply-project-rules
@@ -5961,7 +5963,7 @@ application.applicationfunction.changeset-verify-format-verify-report:
   type: applicationfunction
   layer_id: application
   name: changeset-verify formatVerifyReport
-  description: Human-readable rendering of a verify report.
+  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, and links with a call path between their ends."
   source_reference:
     provenance: extracted
     locations:
@@ -5969,8 +5971,8 @@ application.applicationfunction.changeset-verify-format-verify-report:
         symbol: formatVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-11-20T15:06:32.643Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 2
 application.applicationfunction.changeset-verify-interpret:
   id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
   path: application.applicationfunction.changeset-verify-interpret
@@ -5988,6 +5990,23 @@ application.applicationfunction.changeset-verify-interpret:
     created_at: 2026-12-01T21:03:01.111Z
     updated_at: 2026-12-21T22:10:07.586Z
     version: 2
+application.applicationfunction.changesets-named:
+  id: 26b54d52-c004-4acb-be11-b91b40513ca6
+  path: application.applicationfunction.changesets-named
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: changesetsNamed
+  description: "The changesets an id or name means: the one with that id, else every one with that name."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-lookup.ts
+        symbol: changesetsNamed
+  metadata:
+    created_at: 2026-12-28T23:54:41.685Z
+    updated_at: 2026-12-28T23:54:41.685Z
+    version: 1
 application.applicationfunction.chat-bash-refusal:
   id: b1b121f3-9943-4932-9068-a83abada38a5
   path: application.applicationfunction.chat-bash-refusal
@@ -8671,6 +8690,23 @@ application.applicationfunction.comparison-verdict:
     created_at: 2026-12-13T15:57:21.900Z
     updated_at: 2026-12-13T15:57:21.900Z
     version: 1
+application.applicationfunction.compile-decide:
+  id: b62fbe53-1743-4afe-a2ac-fcfa51e196c4
+  path: application.applicationfunction.compile-decide
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: compileDecide
+  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide.ts
+        symbol: compileDecide
+  metadata:
+    created_at: 2026-11-20T16:56:25.765Z
+    updated_at: 2026-12-28T22:25:13.045Z
+    version: 2
 application.applicationfunction.compile-rule:
   id: 4b963857-1eb7-42e5-912b-b360c3338a0b
   path: application.applicationfunction.compile-rule
@@ -9982,7 +10018,7 @@ application.applicationfunction.create-link-reader:
   type: applicationfunction
   layer_id: application
   name: createLinkReader
-  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure, and what a test case refers to or calls through a factory's result."
+  description: "Reads TypeScript and JavaScript with the compiler's type checker for what the code graph can't show: whether a function holds a data shape it never names, or names a target only in a closure the graph gives the use to, whether a data shape names another as a member type, and what a test case refers to or calls through a factory's result."
   source_reference:
     provenance: manual
     locations:
@@ -9990,8 +10026,8 @@ application.applicationfunction.create-link-reader:
         symbol: createLinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 application.applicationfunction.create-open-router-model:
   id: f0e0368d-8dd4-4f64-a532-a07b5339fed4
   path: application.applicationfunction.create-open-router-model
@@ -15843,6 +15879,23 @@ application.applicationfunction.find-layer:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.find-left-behind:
+  id: 6e5c1794-6926-4360-b3bf-c42dc52edb7e
+  path: application.applicationfunction.find-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findLeftBehind
+  description: "Reads a changeset against the model it has not landed in yet: the elements it adds or renames under an id their name doesn't give, and the sketches it adds that nothing composes."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: findLeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.575Z
+    updated_at: 2026-12-28T23:47:15.575Z
+    version: 1
 application.applicationfunction.find-prediction-file:
   id: fb6724d7-f85f-4de0-9547-73c2389165fd
   path: application.applicationfunction.find-prediction-file
@@ -18544,6 +18597,40 @@ application.applicationfunction.id-only-reason:
     created_at: 2026-12-24T13:10:47.473Z
     updated_at: 2026-12-24T13:10:47.473Z
     version: 1
+application.applicationfunction.id-the-name-gives:
+  id: cd78ff0a-deb3-4fd7-89a8-1f9e8ead1b29
+  path: application.applicationfunction.id-the-name-gives
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: idTheNameGives
+  description: "The shared rule for a stale id (#2382): the id an element's name gives now, when that is not its id, derived with the type idTypeSegment gives. None for an id an earlier naming rule gave from this name, for a name that gives no id or is no name (not text, or missing, which loads as the id), or when another element holds the id the name gives."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: idTheNameGives
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
+    version: 1
+application.applicationfunction.id-type-segment:
+  id: 3b4f66fe-54a3-4d73-96c3-8b54376fafab
+  path: application.applicationfunction.id-type-segment
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: idTypeSegment
+  description: "The type an element's id is derived with: the stored type where the id spells it so, else its long form, so that a stored short type never reaches an id and an id segment naming another type counts as stale."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/id-generator.ts
+        symbol: idTypeSegment
+  metadata:
+    created_at: 2026-12-28T23:47:15.574Z
+    updated_at: 2026-12-28T23:47:15.574Z
+    version: 1
 application.applicationfunction.ignore-file-loader-load:
   id: 2143d3cc-67a6-4aa7-bdc7-f5552acd7547
   path: application.applicationfunction.ignore-file-loader-load
@@ -20889,6 +20976,23 @@ application.applicationfunction.landing-for:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+application.applicationfunction.landing-left-behind:
+  id: f63db8ce-dcbd-4b41-9d82-7f31345055a9
+  path: application.applicationfunction.landing-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: landingLeftBehind
+  description: "What landing a changeset leaves behind that nothing else says (#2382, #2443): the elements it gives a name that no longer gives their id, and the test case sketches it adds that no coverage target composes, each a count, the first few and the call that fixes or lists them. The MCP landing and its preview, `dr changeset commit` and `apply`, and the viewer's Apply say it. A part's landing counts the links it leaves staged in the plan, and names that plan for the fix. A check that fails says so; a landing is never refused."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: landingLeftBehind
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T23:00:23.930Z
     version: 1
 application.applicationfunction.landing-log-args:
   id: e0417f79-8cdb-4c43-b18b-412474978a70
@@ -27942,23 +28046,6 @@ application.applicationfunction.plan-decision-records:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
     version: 1
-application.applicationfunction.plan-decisions:
-  id: f8805747-b7a1-4d1d-bff9-4b9846ee893e
-  path: application.applicationfunction.plan-decisions
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: compileDecide
-  description: "Checks the decide items and turns them into rules: a where or relationship item becomes a compiled rule, and a card item is resolved to the one card it names (by cardId, symbol or file#symbol, among the last run's cards and then this run's symbols) with its decision. A card item can carry a description, and name the element the card is: one the plan or the model has (its type is then the element's), refused for a sketch that already stands for a separate test and for a card another element names (#2660). An item that can't apply as sent (none or several of where, card and relationship; a card no card or several match, or an earlier item decides; keep on a card item; a type that is not one, or not the named element's; an element nothing has; a name another item has, a kept rule has without keep, or one that starts with decide-card-, which card items are planned under) comes back as a problem with its reason, and the other items still apply. The names sent are taken before any is derived, so an unnamed item never holds the name a later one gives. The cards a refused item names are given back, so no group decides them. What each rule covers, with a count and a sample, is reported after planning (ruleReport)."
-  source_reference:
-    provenance: manual
-    locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide.ts
-        symbol: compileDecide
-  metadata:
-    created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T21:28:18.936Z
-    version: 2
 application.applicationfunction.plan-drop-record:
   id: b56ca006-9a0f-4dfe-8113-f4816a54097f
   path: application.applicationfunction.plan-drop-record
@@ -30917,9 +31004,9 @@ application.applicationfunction.read-tier1file:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
-application.applicationfunction.read-viewer-record:
-  id: 2431592d-1687-414e-a67c-6f18c470364c
-  path: application.applicationfunction.read-viewer-record
+application.applicationfunction.read-viewer-records:
+  id: abba79c9-8d99-42bd-ab7a-289f0e68800d
+  path: application.applicationfunction.read-viewer-records
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
@@ -30929,12 +31016,10 @@ application.applicationfunction.read-viewer-record:
     provenance: extracted
     locations:
       - file: cli/src/server/viewer-registry.ts
-        symbol: readViewerRecord
-      - file: cli/src/server/viewer-registry.ts
         symbol: readViewerRecords
   metadata:
     created_at: 2026-11-20T15:07:06.101Z
-    updated_at: 2026-11-20T15:07:06.101Z
+    updated_at: 2026-12-28T22:25:13.084Z
     version: 1
 application.applicationfunction.read-worktree-snapshot:
   id: 6741e38f-39c4-43b2-b475-0884afda243a
@@ -32720,7 +32805,7 @@ application.applicationfunction.remove-landings-of:
   type: applicationfunction
   layer_id: application
   name: removeLandingsOf
-  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/ and the in-memory history, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240).
+  description: Removes a changeset's own earlier landing records (its committed entries, and the set-back marker an earlier reland wrote) from model/landings/, so a reland replaces its landing record instead of leaving the stale one beside the new (#2240). A record holds a name and no id, so one older than the changeset stays; while two changesets share the name the landing only asks which records it would remove, and names them (#2738).
   source_reference:
     provenance: manual
     locations:
@@ -32728,8 +32813,8 @@ application.applicationfunction.remove-landings-of:
         symbol: removeLandingsOf
   metadata:
     created_at: 2026-12-16T14:22:22.303Z
-    updated_at: 2026-12-16T14:22:22.303Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.696Z
+    version: 2
 application.applicationfunction.remove-server-record:
   id: 1a1c4638-552b-4f78-9dbd-acd2fee67fbf
   path: application.applicationfunction.remove-server-record
@@ -33596,7 +33681,7 @@ application.applicationfunction.resolve-changeset:
   type: applicationfunction
   layer_id: application
   name: resolveChangeset
-  description: Loads a changeset by id or name, or the active one when none is named.
+  description: Loads a changeset by id or name, or the active one when none is named; a name more than one changeset has is refused.
   source_reference:
     provenance: extracted
     locations:
@@ -33604,8 +33689,8 @@ application.applicationfunction.resolve-changeset:
         symbol: resolveChangeset
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
-    updated_at: 2026-11-20T15:06:30.044Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 2
 application.applicationfunction.resolve-chat-mode:
   id: 4b039cb1-7a2f-49f7-b957-9acc72406537
   path: application.applicationfunction.resolve-chat-mode
@@ -37006,13 +37091,6 @@ application.applicationfunction.sibling-changeset-loader:
       - file: cli/src/mcp/tools/sibling-plans.ts
         symbol: findSiblingPlan
   accepted_gaps:
-    - direction: outgoing
-      predicate: depends-on
-      other_spec_node_id: application.applicationfunction
-      reason: The loader reads sibling plans through ProjectRegistry.siblingChangeset and StagedChangesetStorage; those are not modelled as separate functions, so there is no function for it to depend on.
-      decided_by: agent
-      decided_at: 2026-12-22T21:54:07.490Z
-      changeset: changeset-1797974739906-vaatu75py
     - direction: incoming
       predicate: depends-on
       other_spec_node_id: application.applicationfunction
@@ -37022,8 +37100,8 @@ application.applicationfunction.sibling-changeset-loader:
       changeset: changeset-1797974739906-vaatu75py
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 2
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 3
 application.applicationfunction.sibling-plan-fields:
   id: bcdb5b28-4927-428b-a775-6595fa1e3134
   path: application.applicationfunction.sibling-plan-fields
@@ -37413,6 +37491,23 @@ application.applicationfunction.snapshot-storage-save:
   metadata:
     created_at: 2026-11-20T15:05:58.731Z
     updated_at: 2026-11-20T15:05:58.731Z
+    version: 1
+application.applicationfunction.software-without-code:
+  id: bc0c905a-6fe9-4663-afcb-b11fa9dc9bb0
+  path: application.applicationfunction.software-without-code
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: softwareWithoutCode
+  description: "Says whether an element is software the project runs that names no source file: system software, a technology service or an external application component. A planned link to such software that an extraction-built side lacks, with both ends built, is unverifiable rather than missing, since there is no code of its own to search (#2722)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/unverifiable-classification.ts
+        symbol: softwareWithoutCode
+  metadata:
+    created_at: 2026-12-28T23:28:18.388Z
+    updated_at: 2026-12-28T23:28:18.388Z
     version: 1
 application.applicationfunction.some-files:
   id: 1f4aa46d-bccc-4486-a3f8-c9720bf5fe21
@@ -39417,7 +39512,7 @@ application.applicationfunction.staging-area-manager-load:
   type: applicationfunction
   layer_id: application
   name: StagingAreaManager load
-  description: Load a changeset by name or ID
+  description: The first changeset with an id or name, for asking whether a name is taken and for lookups by id. Anything that acts on a changeset by name asks `resolve`, which refuses a shared name.
   source_reference:
     provenance: extracted
     locations:
@@ -39425,8 +39520,8 @@ application.applicationfunction.staging-area-manager-load:
         symbol: StagingAreaManager.load
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T01:26:19.668Z
+    version: 2
 application.applicationfunction.staging-area-manager-part-needs-refusal:
   id: 28365dde-bc6c-4472-989b-9ed5d0c52c78
   path: application.applicationfunction.staging-area-manager-part-needs-refusal
@@ -39512,6 +39607,23 @@ application.applicationfunction.staging-area-manager-record-verifications-of:
     created_at: 2026-11-26T14:25:59.291Z
     updated_at: 2026-12-28T16:59:34.955Z
     version: 2
+application.applicationfunction.staging-area-manager-resolve:
+  id: d5011f49-6973-40b1-97d5-6aac256602c8
+  path: application.applicationfunction.staging-area-manager-resolve
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: StagingAreaManager resolve
+  description: "The changeset an id or name means, for anything that acts on it: the exact id, else the one changeset of that name; a name several have is refused. `load` stays the first match, for asking whether a name is taken."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staging-area.ts
+        symbol: StagingAreaManager.resolve
+  metadata:
+    created_at: 2026-12-28T23:54:41.685Z
+    updated_at: 2026-12-28T23:54:41.685Z
+    version: 1
 application.applicationfunction.staging-area-manager-restage:
   id: ba0d2af6-8f33-4c16-8675-255bfa15f663
   path: application.applicationfunction.staging-area-manager-restage
@@ -40311,6 +40423,23 @@ application.applicationfunction.step-a-claude-session-env:
   metadata:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
+    version: 1
+application.applicationfunction.still-left-behind:
+  id: 0739602f-7e96-41ab-8b81-027d35ad0a8c
+  path: application.applicationfunction.still-left-behind
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stillLeftBehind
+  description: "For a call that lands several changesets: of what was found before one landed, what still holds once every landing of the call is in the model, each element said once, by the later landing."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: stillLeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.575Z
+    updated_at: 2026-12-28T23:47:15.575Z
     version: 1
 application.applicationfunction.stop-child-process:
   id: 27886a00-a6cd-496c-b592-9a2468fc0e84
@@ -42262,6 +42391,23 @@ application.applicationfunction.uncommitted-version-bump:
     created_at: 2026-12-28T18:38:23.952Z
     updated_at: 2026-12-28T18:38:23.952Z
     version: 1
+application.applicationfunction.uncomposed-sketches:
+  id: b011a7a4-ae52-4841-b5d0-457232e502b7
+  path: application.applicationfunction.uncomposed-sketches
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: uncomposedSketches
+  description: "The test case sketches no coverage target composes (#2443): those with no composes relationship from a testing.testcoveragetarget, leaving out a sketch whose gap for that link is accepted (gap_accept). A flagged gap (the link applies and is missing) still names the sketch."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/validators/model-warnings.ts
+        symbol: uncomposedSketches
+  metadata:
+    created_at: 2026-12-28T22:25:23.977Z
+    updated_at: 2026-12-28T22:25:23.977Z
+    version: 1
 application.applicationfunction.unconfirmed-use-of:
   id: fb447fa2-3aeb-4ff4-a048-6f20827f8835
   path: application.applicationfunction.unconfirmed-use-of
@@ -42796,7 +42942,7 @@ application.applicationfunction.validate-base-model:
   type: applicationfunction
   layer_id: application
   name: validateBaseModel
-  description: Validate the committed model only, with the warnings `dr validate` adds (orphaned elements, no source reference), so the counts match it.
+  description: Validate the committed model only, with the warnings `dr validate` adds (orphaned elements, no source reference, ids their names no longer give, uncomposed test sketches), so the counts match it.
   source_reference:
     provenance: extracted
     locations:
@@ -42804,8 +42950,8 @@ application.applicationfunction.validate-base-model:
         symbol: validateBaseModel
   metadata:
     created_at: 2026-11-20T15:05:20.101Z
-    updated_at: 2026-11-20T15:05:20.101Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.153Z
+    version: 2
 application.applicationfunction.validate-permissions:
   id: 00081ada-7bd3-4970-9300-87cfaa6a0003
   path: application.applicationfunction.validate-permissions
@@ -42932,7 +43078,7 @@ application.applicationfunction.validate-view:
   type: applicationfunction
   layer_id: application
   name: validateView
-  description: "The validation pipeline over a view, plus the warnings the pipeline does not raise: orphaned elements and, outside the intent layers, elements with no source reference."
+  description: "The validation pipeline over a view, plus the warnings the pipeline does not raise: orphaned elements, outside the intent layers elements with no source reference, ids their names no longer give and test case sketches no coverage target composes."
   source_reference:
     provenance: extracted
     locations:
@@ -42940,8 +43086,8 @@ application.applicationfunction.validate-view:
         symbol: validateView
   metadata:
     created_at: 2026-11-20T16:31:17.296Z
-    updated_at: 2026-11-20T16:31:17.296Z
-    version: 1
+    updated_at: 2026-12-29T01:10:01.153Z
+    version: 2
 application.applicationfunction.validation-formatter-accepted-gaps:
   id: 87cbd819-742a-4775-8393-dad08dd1281b
   path: application.applicationfunction.validation-formatter-accepted-gaps
@@ -43221,7 +43367,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722)."
   source_reference:
     provenance: extracted
     locations:
@@ -43229,8 +43375,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-28T20:43:55.654Z
-    version: 4
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 5
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -43383,6 +43529,23 @@ application.applicationfunction.verify-sections:
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
     updated_at: 2026-11-20T15:07:43.622Z
+    version: 1
+application.applicationfunction.verify-with-code-graph:
+  id: 0ead4b34-f660-488e-8abd-e13df6bf0bc7
+  path: application.applicationfunction.verify-with-code-graph
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: verifyWithCodeGraph
+  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/verify-code-graph.ts
+        symbol: verifyWithCodeGraph
+  metadata:
+    created_at: 2026-12-28T23:28:18.388Z
+    updated_at: 2026-12-28T23:28:18.388Z
     version: 1
 application.applicationfunction.version-get-cli-version:
   id: 0bf8cf38-221b-4a20-997a-2d742d522f55
@@ -44352,6 +44515,23 @@ application.applicationfunction.with-console-on-stderr:
   metadata:
     created_at: 2026-11-20T15:06:30.044Z
     updated_at: 2026-11-20T15:06:30.044Z
+    version: 1
+application.applicationfunction.with-distinct-names:
+  id: 7318c94f-592e-49b9-a947-6428c57275f8
+  path: application.applicationfunction.with-distinct-names
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withDistinctNames
+  description: Read-only copies of changesets in which a name another of them shares is labelled with its id too, so a report that names changesets tells them apart. Never saved.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-lookup.ts
+        symbol: withDistinctNames
+  metadata:
+    created_at: 2026-12-29T00:12:22.857Z
+    updated_at: 2026-12-29T00:12:22.857Z
     version: 1
 application.applicationfunction.with-index-note:
   id: 6c497468-6ab9-4658-aa7a-3e2d5ba5adc1

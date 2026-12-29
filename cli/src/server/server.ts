@@ -27,6 +27,7 @@ import { Changeset as StagedChangeset } from "../core/changeset.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { countStagedChanges } from "../core/changeset-summary.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
+import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
 import { LandingConflictError } from "../core/landing-merge.js";
@@ -62,6 +63,7 @@ import { DrBotLauncher, JSONRPC_ERRORS } from "./dr-bot-launcher.js";
 import { CHECKOUT_CONTEXT_KEY, telemetryMiddleware } from "./telemetry-middleware.js";
 import { detectAvailableClients, selectChatClient } from "../coding-agents/chat-utils.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../utils/errors.js";
+import { SharedChangesetNameError } from "../core/changeset-lookup.js";
 import {
   annotationResult,
   annotationWriteTarget,
@@ -2041,7 +2043,8 @@ export class VisualizationServer {
       },
       409: {
         description:
-          'Changeset is not staged, or (commit) it is a verification record or an upgrade record, which is never landed. ' +
+          'Changeset is not staged, or two changesets have the name in the path (the error lists their ids), ' +
+          'or (commit) it is a verification record or an upgrade record, which is never landed. ' +
           'Or (commit) the plan and the base both changed the same field of an element (the error names them; see the ' +
           'drift\'s overlapping[].merge.conflicts): nothing is applied until the plan\'s change is restaged on the base\'s. ' +
           'For no other drift: a drifted changeset lands',
@@ -3930,10 +3933,18 @@ export class VisualizationServer {
     let model = await Model.load(this.context.rootPath, { lazyLoad: false });
     let manager = new StagingAreaManager(model.rootPath, model);
 
-    const changeset = await manager.load(changesetId);
+    // The path takes a name too: one that two changesets share is refused, never guessed (#2738).
+    let changeset: Awaited<ReturnType<StagingAreaManager["resolve"]>>;
+    try {
+      changeset = await manager.resolve(changesetId);
+    } catch (error) {
+      if (error instanceof SharedChangesetNameError) return c.json({ error: error.message }, 409);
+      throw error;
+    }
     if (!changeset) {
       return c.json({ error: "Changeset not found" }, 404);
     }
+    changesetId = changeset.id;
     // A recorded verification record (its plan landed) can still be discarded: an explicit move.
     if (changeset.status !== "staged" && !(action === "discard" && changeset.status === "recorded")) {
       return c.json({ error: `Changeset is already ${changeset.status}` }, 409);
@@ -3997,6 +4008,8 @@ export class VisualizationServer {
       }
       if (action === "commit") {
         warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset }).catch(() => []);
+        // The elements and sketches it leaves to rename or link, of what is still staged (#2382, #2443).
+        warnings.push(...(await landingLeftBehind({ model, changeset: (await manager.load(changesetId)) ?? changeset })));
         // Only errors the changeset introduces block; the base model's own are counted.
         // Checked once for the whole commit: a CLI change partway through never half-lands it.
         const commit = await withRunningCodeChecked(() =>

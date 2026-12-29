@@ -12808,6 +12808,25 @@ data-model.objectschema.landed-source:
     created_at: 2026-12-23T15:29:28.838Z
     updated_at: 2026-12-23T15:29:28.838Z
     version: 1
+data-model.objectschema.landing-left-behind-args:
+  id: 75c9b0fb-28ae-4c88-a6df-83fc1de69bc8
+  path: data-model.objectschema.landing-left-behind-args
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Landing Left Behind Args
+  description: "What the check of one landing reads: the model, the changeset being landed or its part, whether it is only previewed, and the plan a part is taken from, whose links count as on the way."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: LandingLeftBehindArgs
+  metadata:
+    created_at: 2026-12-28T23:12:02.487Z
+    updated_at: 2026-12-28T23:12:02.487Z
+    version: 1
 data-model.objectschema.landing-merge:
   id: 013abbe9-3e97-4c55-b8f4-50901f09a146
   path: data-model.objectschema.landing-merge
@@ -13330,6 +13349,25 @@ data-model.objectschema.lead-candidate:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
     version: 1
+data-model.objectschema.left-behind:
+  id: eb2f9ff0-9451-43ed-857a-9a6609586498
+  path: data-model.objectschema.left-behind
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: Left Behind
+  description: "What one landing leaves to rename or link, as read before it: the changeset, the misnamed elements with the id each name gives, and the loose sketches."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-left-behind.ts
+        symbol: LeftBehind
+  metadata:
+    created_at: 2026-12-28T23:47:15.576Z
+    updated_at: 2026-12-28T23:47:15.576Z
+    version: 1
 data-model.objectschema.left-out-by-layers:
   id: 431f57f3-7334-4cf7-8ce9-8b2ca2a67278
   path: data-model.objectschema.left-out-by-layers
@@ -13488,7 +13526,7 @@ data-model.objectschema.link-reader:
   type: objectschema
   layer_id: data-model
   name: LinkReader
-  description: "The questions a link reader answers about the code: a function's unnamed use of a target, and a test case's references and factory calls."
+  description: "The questions a link reader answers about the code: a function's unnamed use of a target, a data shape that names another as a member type, and a test case's references and factory calls."
   attributes:
     type: object
   source_reference:
@@ -13498,8 +13536,8 @@ data-model.objectschema.link-reader:
         symbol: LinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 2
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
   path: data-model.objectschema.list-options
@@ -24951,7 +24989,7 @@ data-model.objectschema.unnamed-use:
   type: objectschema
   layer_id: data-model
   name: UnnamedUse
-  description: "Where a function uses a data shape, or a function inside a closure, without the code graph seeing it: the line, the expression or name that shows it, and the closure when the use is written only there."
+  description: "Where the code uses a data shape or a function without the code graph seeing it: the line, the expression, name or member that shows it, and the closure when only closures name it."
   attributes:
     type: object
   source_reference:
@@ -24961,8 +24999,8 @@ data-model.objectschema.unnamed-use:
         symbol: UnnamedUse
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element

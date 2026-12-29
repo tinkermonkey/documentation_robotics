@@ -44,6 +44,8 @@ const WARNING_KINDS: WarningKind[] = [
   "no-source-reference",
   "no-document-reference",
   "no-description",
+  "id-name-mismatch",
+  "uncomposed-sketch",
   "schema",
   "semantic",
   "reference",
@@ -52,7 +54,11 @@ const WARNING_KINDS: WarningKind[] = [
 ];
 
 /** Kinds that say one thing about one element: listed as ids, the message and fix given once. */
-const PER_ELEMENT_KINDS = new Set<WarningKind>(["orphan", "no-source-reference", "no-document-reference", "no-description"]);
+const PER_ELEMENT_KINDS = new Set<WarningKind>(["orphan", "no-source-reference", "no-document-reference", "no-description", "uncomposed-sketch"]);
+
+/** Kinds whose count comes with the first few and the fix, so a small case is read in one call (#2382, #2443). */
+const SAMPLED_KINDS = new Set<WarningKind>(["id-name-mismatch", "uncomposed-sketch"]);
+const SAMPLE_SIZE = 5;
 
 /** The default page of a warnings or orphans listing: about 8 KB of ids. */
 export const VALIDATE_LIST_LIMIT = 150;
@@ -75,7 +81,8 @@ const inputSchema = {
     .describe(
       "List the warnings of these kinds, e.g. [\"orphan\"] or [\"all\"]; the default only counts them. Kinds: " +
         `${WARNING_KINDS.join(", ")}. A kind about one element each (orphan, no-source-reference, ` +
-        "no-document-reference, no-description) is listed as element ids, with its message and fix once. The listing " +
+        "no-document-reference, no-description, uncomposed-sketch) is listed as element ids, with its message and fix " +
+        "once; id-name-mismatch as {id, name, gives}: the id the element's name gives now. The listing " +
         `is paged with limit and offset (${VALIDATE_LIST_LIMIT} a page by default) across the kinds named; layers narrows it. ` +
         "Errors are counted, not listed, in a warnings listing: call without warnings for them."
     ),
@@ -126,7 +133,7 @@ export type ModelValidateArgs = z.infer<z.ZodObject<typeof inputSchema>>;
 
 /** Says what the summary left out and how to get it. */
 const SUMMARY_MORE =
-  "Warnings are counted by kind, layer and type, not listed. Pass warnings: [\"<kind>\"] to list a kind " +
+  "Warnings are counted by kind, layer and type, not listed (id-name-mismatch and uncomposed-sketch also give their first few). Pass warnings: [\"<kind>\"] to list a kind " +
   "(paged; layers narrows it), orphans: true for orphans alone, or detail: \"full\" for every warning whole. " +
   "model_list with orphans: true lists orphaned elements with their names and descriptions.";
 
@@ -246,6 +253,9 @@ export async function modelValidateHandler(args: ModelValidateArgs): Promise<Cal
       kind,
       count: issues.length,
       byLayer: countByLayerAndType(issues.map(issueId)),
+      ...(SAMPLED_KINDS.has(kind)
+        ? { first: issues.slice(0, SAMPLE_SIZE).map(listedAs), fix: issues[0]?.fixSuggestion }
+        : {}),
     }));
     const errorsByLayer = countByLayerAndType(result.errors.map(issueId));
     const acceptedGaps = formatted.acceptedGaps ? { acceptedGaps: formatted.acceptedGaps } : {};
@@ -339,7 +349,7 @@ async function elementScope(model: Model, view: Model, args: ModelValidateArgs):
 
   let changeset: Record<string, unknown> | undefined;
   if (args.changeset) {
-    const loaded = await new StagingAreaManager(model.rootPath, model).load(args.changeset);
+    const loaded = await new StagingAreaManager(model.rootPath, model).resolve(args.changeset);
     if (!loaded) throw new CLIError(`Changeset ${args.changeset} not found`, ErrorCategory.NOT_FOUND, ['Use "changeset_list" to see the staged changesets']);
     const changed = (await ChangesetGraph.build(model, loaded)).changedElements().filter((e) => e.status === "added" || e.status === "updated");
     for (const element of changed) ids.add(element.id);
@@ -410,13 +420,21 @@ function issueId(issue: ValidationIssue): string {
 function listKind(kind: WarningKind, count: number, onPage: ValidationIssue[]): Record<string, unknown> {
   const base = { kind, count };
   if (onPage.length === 0) return base;
-  if (!PER_ELEMENT_KINDS.has(kind)) return { ...base, issues: onPage };
+  const mismatch = kind === "id-name-mismatch";
+  if (!mismatch && !PER_ELEMENT_KINDS.has(kind)) return { ...base, issues: onPage };
   return {
     ...base,
-    means: onPage[0].message.replace(/^Element '[^']*' /, ""),
+    means: mismatch
+      ? "the element's name no longer gives its id: name is what it has, gives the id that name gives"
+      : onPage[0].message.replace(/^Element '[^']*' /, ""),
     ...(onPage[0].fixSuggestion ? { fix: onPage[0].fixSuggestion } : {}),
-    elements: onPage.map((issue) => issue.elementId),
+    elements: onPage.map(listedAs),
   };
+}
+
+/** A warning as a list of its kind names it: the element's id, with the rename it would take for a mismatched id. */
+function listedAs(issue: ValidationIssue): unknown {
+  return issue.rename ? { id: issue.elementId, ...issue.rename } : issue.elementId;
 }
 
 /**
@@ -510,7 +528,9 @@ export const modelValidateTool: McpToolDefinition<typeof inputSchema> = {
     `paged, never cut off: limit and offset (default ${VALIDATE_ERROR_LIMIT} errors, ${VALIDATE_LIST_LIMIT} warnings or orphans), ` +
     "with page.total the true count and page.nextOffset the next page; valid and every count are of the whole " +
     "model. Motivation, business and product elements are not asked for a source reference: they have no " +
-    "implementation to point at. specReference is there only when the checkout's .dr/spec is behind the model's spec " +
+    "implementation to point at. Two warnings a landing also gives: id-name-mismatch, an element whose name no longer " +
+    "gives its id (an id an earlier naming rule gave does not count), and uncomposed-sketch, a test case sketch no " +
+    "testing.testcoveragetarget composes; their counts come with the first few and the fix. specReference is there only when the checkout's .dr/spec is behind the model's spec " +
     "(a checkout with none says nothing): a per-checkout copy for tools that read it, not a problem with the model, and validation is " +
     "unaffected. project_status reports the same copy as spec.reference. project_upgrade refreshes it: preview first, then, once the " +
     "user approves, apply: true with modelOnly: true, which writes nothing else outside the model (a model behind " +

@@ -65,8 +65,8 @@ import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
 import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import type { SymbolLines } from "../analyzers/call-path.js";
-import { classifyUnseenElements } from "./unverifiable-classification.js";
-import { createLinkReader } from "./link-evidence.js";
+import { classifyUnseenElements, softwareWithoutCode } from "./unverifiable-classification.js";
+import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
 import { recordedRejections } from "../analyzers/recorded-rejections.js";
 import { checkPlanAcceptedGaps, type AcceptedGapsCheck } from "./accepted-gaps-verify.js";
 import { acceptedGapLine, LIST_LIMIT as BRIEF_LIST_LIMIT, NON_CODE_LAYERS } from "./changeset-brief-compact.js";
@@ -389,6 +389,8 @@ export interface UnverifiableRelationship {
   reason: string;
   /** The files to read, when the reason comes from reading them (#2707). */
   files?: string[];
+  /** Relationships between the same elements that may predate the change (built side without changes). */
+  candidates?: VerifyRelationship[];
 }
 
 export interface UnplannedRelationship extends VerifyRelationship {
@@ -2920,13 +2922,16 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       (id) => missingEndpoints.has(id) || (!elementMap.has(id) && !builtById.has(id))
     );
     // An end that names no source file can't be placed by extraction's code, so a link to it can't be
-    // found there either (#1253): said, with the fix, when the cause may be that.
-    const unplaced = [planned.source, planned.target]
-      .filter((id, i, all) => all.indexOf(id) === i)
-      .filter((id) => {
-        const element = builtById.get(elementMap.get(id)?.built ?? "") ?? plannedById.get(id) ?? builtById.get(id);
-        return !!element && sourceFiles(element).length === 0;
-      });
+    // found there either (#1253): said, with the fix, when the cause may be that. Software the project runs
+    // has no code to name, so against extraction's side it isn't asked for one (#2722).
+    const ends = [planned.source, planned.target].filter((id, i, all) => all.indexOf(id) === i);
+    const software = observability
+      ? ends.filter((id) => softwareWithoutCode(elementOf(id)) && softwareWithoutCode(plannedById.get(id) ?? elementOf(id)))
+      : [];
+    const unplaced = ends.filter((id) => {
+      const element = builtById.get(elementMap.get(id)?.built ?? "") ?? plannedById.get(id) ?? builtById.get(id);
+      return !software.includes(id) && !!element && sourceFiles(element).length === 0;
+    });
     const sourceHint =
       unplaced.length > 0
         ? ` ${unplaced.join(", ")} ${unplaced.length > 1 ? "have" : "has"} no source reference, so extraction can't place ${unplaced.length > 1 ? "them" : "it"}: if ${
@@ -2962,7 +2967,22 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         reason: `extraction suggests it (not decided): ${lacking.reason}`,
       });
     } else if (planned.predicate === "tests") (report.relationships.testsToCheck ??= []).push(lacking);
-    else report.relationships.missing.push(lacking);
+    // Software the project runs has no code to search, so nothing shows that extraction could have seen
+    // this link, or that the code lacks it (#2722). An end the build didn't get is still missing.
+    else if (absent.length === 0 && software.length > 0) {
+      const files = [...new Set(ends.flatMap((id) => sourceFiles(elementOf(id))))];
+      report.relationships.unverifiable.push({
+        planned: plannedRef,
+        op: "add",
+        reason:
+          `${software.join(" and ")} ${software.length > 1 ? "are" : "is"} software the project runs, with no source reference, ` +
+          `so the code can't be searched for this link: ${files.length ? `read ${files.join(", ")}` : "read the code, configuration or deployment"} to confirm it.` +
+          (candidates.length > 0 ? ` ${NEAR_MATCH}` : "") +
+          sourceHint,
+        ...(files.length ? { files } : {}),
+        ...(candidates.length > 0 ? { candidates } : {}),
+      });
+    } else report.relationships.missing.push(lacking);
   }
 
   if (built.changedRelationships) {
@@ -3194,13 +3214,46 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   return found.size;
 }
 
+/** Said where the built side holds another link between the same two elements. */
+const NEAR_MATCH = "A relationship between the same elements exists, but it may predate the change.";
+
+/** The relationships a use inside a closure could show: what a call, a reference or a render in code becomes. */
+const CLOSURE_PREDICATES = new Set(["accesses", "composes", "depends-on", "flows-to", "realizes", "serves", "triggers", "uses"]);
+/**
+ * Which end's code is read for the other's name, where it is not only the source's: the called end serves its
+ * caller, so `serves` is shown by the target's code alone, and `realizes` is written either way.
+ */
+const USERS: Record<string, Array<"source" | "target">> = { serves: ["target"], realizes: ["source", "target"] };
+/** The relationships one data shape can have to another that it names as a member type. */
+const MEMBER_TYPE_PREDICATES = new Set(["accesses", "aggregates", "associated-with", "composes", "depends-on", "references", "uses"]);
+
+/** What the code shows of a link from `from` to `to` that the code graph could not have shown, or null. */
+function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: CodeRef): string | null {
+  if (CLOSURE_PREDICATES.has(predicate)) {
+    for (const end of USERS[predicate] ?? ["source"]) {
+      const [user, used] = end === "source" ? [from, to] : [to, from];
+      const use = reader.unnamedUse(user, used);
+      if (use?.closure) {
+        return `${user.symbol} names ${used.symbol} only inside ${use.closure} (${user.file}:${use.line}), and the code graph doesn't give that use to ${user.symbol}`;
+      }
+      // Holding a value of a class or type is not shown to be a dependency the graph missed: only an access is that.
+      if (use && predicate === "accesses") {
+        return `${user.symbol} holds ${used.symbol} without naming it (${user.file}:${use.line}, \`${use.expression}\`), so the code graph has no edge for this link whether or not it holds`;
+      }
+    }
+  }
+  const member = MEMBER_TYPE_PREDICATES.has(predicate) ? reader.memberType(from, to) : null;
+  return member ? `${from.symbol} names ${to.symbol} as a member type (${from.file}:${member.line}, \`${member.expression}\`), and the code graph records no edge from a data shape for a member's type` : null;
+}
+
 /**
  * Reads the code behind the planned links the code graph could not have shown, so that only a link it
- * could have shown counts as missing (#2707, #2713, #2729):
+ * could have shown counts as missing (#2707, #2713, #2729, #2734):
  * - an `accesses` link whose function holds the data shape without ever naming it (an object literal,
- *   an inferred result) leaves `missing` for `unverifiable`, as does an `accesses` or `depends-on` link whose
- *   target it names only inside a closure, with
- *   the line and the files;
+ *   an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show
+ *   whose target is named only inside a closure whose uses the graph doesn't give to the function, and
+ *   a link between two data shapes where one names the other as a member type, with the line and the
+ *   files;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text shows, with the
  *   files: what the case refers to, or the factory whose result it calls. A link a sketch rename
  *   carried over is a probable match when the built side or the base model holds it under the old id
@@ -3231,9 +3284,9 @@ export async function applyLinkEvidence(
     (base ??= attempt("The base model was not read for the links a rename carried over", async () => (await options.baseRelationships?.()) ?? [], []));
   const absent = new Set(report.elements.missing.map((m) => m.planned));
   const { symbolOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
-  const accesses = report.relationships.missing.flatMap((entry) => {
+  const readable = report.relationships.missing.flatMap((entry) => {
     const { source, predicate, target } = entry.planned;
-    if ((predicate !== "accesses" && predicate !== "depends-on") || absent.has(source) || absent.has(target)) return [];
+    if ((!CLOSURE_PREDICATES.has(predicate) && !MEMBER_TYPE_PREDICATES.has(predicate)) || absent.has(source) || absent.has(target)) return [];
     const from = symbolOf(source);
     const to = symbolOf(target);
     return from && to ? [{ entry, from, to }] : [];
@@ -3247,28 +3300,25 @@ export async function applyLinkEvidence(
     if (files.length) entry.files = files;
     return { entry, test, target };
   });
-  if (accesses.length === 0 && tests.length === 0) return;
-  const reader = createLinkReader(root, [...accesses.flatMap((a) => [a.from.file, a.to.file]), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
+  if (readable.length === 0 && tests.length === 0) return;
+  const reader = createLinkReader(root, [...readable.flatMap((a) => [a.from.file, a.to.file]), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
 
   // Applied together at the end, so a failure on the way leaves every link in one list.
   const unnamed = new Set<MissingRelationship>();
   const listed: UnverifiableRelationship[] = [];
   const matches: VerifyReport["relationships"]["matched"] = [];
-  for (const { entry, from, to } of accesses) {
-    const use = reader.unnamedUse(from, to);
-    // Holding a value of a class or type is not shown to be a dependency the graph missed; only a closure's use is.
-    if (!use || (entry.planned.predicate === "depends-on" && !use.closure)) continue;
+  for (const { entry, from, to } of readable) {
+    const why = unseenUse(reader, entry.planned.predicate, from, to);
+    if (!why) continue;
     unnamed.add(entry);
     const files = [...new Set([from.file, to.file])];
+    const reason = `${why}: read ${files.join(" and ")} to confirm it`;
     listed.push({
       planned: entry.planned,
       op: "add",
-      reason:
-        (use.closure
-          ? `${from.symbol} names ${to.symbol} only inside ${use.closure} (${from.file}:${use.line}), and the code graph gives that use to ${use.closure}`
-          : `${from.symbol} holds ${to.symbol} without naming it (${from.file}:${use.line}, \`${use.expression}\`), so the code graph has no edge ` +
-            "for this link whether or not it holds") + `: read ${files.join(" and ")} to confirm it`,
+      reason: entry.candidates ? `${reason}. ${NEAR_MATCH}` : reason,
       files,
+      ...(entry.candidates ? { candidates: entry.candidates } : {}),
     });
   }
 
