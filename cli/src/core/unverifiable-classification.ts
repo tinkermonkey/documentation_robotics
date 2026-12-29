@@ -20,8 +20,8 @@
  * - `unindexed-language`: a planned element sourced to files in a language the code index doesn't
  *   read (shell scripts). The agent extracts, models and verifies them by reading the code (#1319).
  *
- * What is left before an element is called missing is {@link unreadSourceReason}: its source files are of a kind
- * extraction doesn't read (TOML, JSON, a workflow file), so no as-built record can hold it (#2819).
+ * What is left before an element is called missing is {@link unreadSourceReason}: extraction makes no cards
+ * from its source files (TOML, JSON, a workflow file), so no as-built record can hold it (#2819).
  *
  * The evidence is the file's text, not the code graph: the index is an aid, and where it can't
  * see, the agent does the work.
@@ -163,18 +163,31 @@ function fileAt(root: string, file: string): "file" | "gone" | "other" {
   }
 }
 
+/** A YAML file, and a symbol only a resource (`Deployment/web`) or an environment variable of one has. */
+const YAML_FILE = /\.ya?ml$/i;
+const INFRA_SYMBOL = /^(?:[A-Z]\w*\/\S+|[A-Z][A-Z0-9_]*)$/;
+
+/** What {@link unreadSourceReason} knows of the build beside the files themselves. */
+export interface UnreadSourceContext {
+  codebaseRoot: string;
+  /** Files the as-built record staged or offered something from: extraction read them, whatever their kind. */
+  readFiles?: ReadonlySet<string>;
+  /** Files the codebase's `.cbmignore` keeps out of the index: extraction reads none of them, whatever their kind. */
+  ignoredFiles?: ReadonlySet<string>;
+  /** Source locations (`file#symbol`) of what the plan adds or updates: a delete that names one is a rename, and the code stays. */
+  keptLocations?: ReadonlySet<string>;
+}
+
 /**
- * Why an element the build doesn't show can't be called missing: extraction reads none of its source files, by the
- * rule extraction itself uses ({@link isExtractedFile}), and at least one is there (#2819). The reason names the files.
- * Undefined when the gap is real, or may be: every file is gone; one is a file extraction reads (`readFiles` are those
- * the as-built record staged or offered something from, whatever their kind) or not a file; the element is an operation
- * with a route, which extraction finds by the route whatever file it is sourced to; or a file in a language the
- * code index reads doesn't name the symbol.
+ * Why an element the comparison doesn't show can't be called missing: extraction makes no cards from any of its source
+ * files, by the rule extraction itself uses ({@link isExtractedFile}), and at least one is there (#2819). The reason
+ * names the files. Undefined when the gap is real, or may be: every file is gone; one is a file extraction reads, or
+ * not a file; the element is an operation with a route, which extraction finds by the route whatever file it is
+ * sourced to; or a file whose text would name the symbol (code in a language the index reads, a Kubernetes resource)
+ * doesn't. A delete is judged the other way round, as extraction judges it: it is not done when a file still names the
+ * symbol, unless the plan gives that same code to another element.
  */
-export function unreadSourceReason(
-  element: UnseenCandidate,
-  context: { codebaseRoot: string; readFiles?: ReadonlySet<string> }
-): string | undefined {
+export function unreadSourceReason(element: UnseenCandidate, context: UnreadSourceContext): string | undefined {
   const locations = locationsOf(element);
   if (locations.length === 0) return undefined;
   const { http_method, http_path, method, path: route } = element.attributes ?? {};
@@ -184,20 +197,25 @@ export function unreadSourceReason(
   const gone = new Set<string>();
   const unnamed: string[] = [];
   for (const { file, symbol } of locations) {
-    if (isExtractedFile(file) || context.readFiles?.has(file)) return undefined;
+    if ((isExtractedFile(file) && !context.ignoredFiles?.has(file)) || context.readFiles?.has(file)) return undefined;
     const at = fileAt(context.codebaseRoot, file);
     if (at === "other") return undefined;
     (at === "file" ? present : gone).add(file);
-    if (at === "gone" || !symbol || readSymbolInFile(context.codebaseRoot, file, symbol).state !== "lacks") continue;
-    if (SOURCE_EXT.test(file) || INDEXED_EXT.test(file)) return undefined;
+    if (at === "gone" || !symbol) continue;
+    const { state } = readSymbolInFile(context.codebaseRoot, file, symbol);
+    if (element.op === "delete" && state === "names" && !context.keptLocations?.has(`${file}#${symbol}`)) return undefined;
+    if (state !== "lacks") continue;
+    const wouldNameIt = SOURCE_EXT.test(file) || INDEXED_EXT.test(file) || (YAML_FILE.test(file) && INFRA_SYMBOL.test(symbol));
+    if (element.op !== "delete" && wouldNameIt) return undefined;
     unnamed.push(`${file} doesn't name ${symbol}`);
   }
   if (present.size === 0) return undefined;
   const files = [...present].join(", ");
   return (
-    `extraction doesn't read ${files}, by its rule for source and infrastructure files, so no as-built record can show ` +
-    (element.op === "delete" ? "that it is gone" : element.op === "update" ? "this update" : "it") +
-    `: read ${files} and check ${element.op === "delete" ? "that what it stood for is gone" : "it against the plan"}` +
+    `extraction makes no cards from ${files}, by its rule for source and infrastructure files, so ` +
+    (element.op === "delete"
+      ? `nothing it read shows whether this is gone: read ${files} and check that what it stood for is gone`
+      : `the comparison can't show ${element.op === "update" ? "this update" : "it"}: read ${files} and check it against the plan`) +
     (gone.size > 0 ? `. Not there: ${[...gone].join(", ")}` : "") +
     (unnamed.length > 0 ? `. By its text, ${unnamed.join("; ")}` : "")
   );

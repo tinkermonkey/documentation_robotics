@@ -1,10 +1,11 @@
 /**
- * changeset_verify of planned elements sourced to files codebase_extract reads nothing from (#2819):
+ * changeset_verify of planned elements sourced to files codebase_extract makes no cards from (#2819):
  * TOML job files behind a technology.artifact. No as-built record can hold them, so they are never
  * missing: they are unverifiable, with the files to read.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -76,7 +77,7 @@ const landed = async (stage: () => Promise<void>) => {
   clearModelCache();
 };
 
-const verify = async () => ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against: { changeset: "as-built" }, rootPath }));
+const verify = async (against: Record<string, unknown> = { changeset: "as-built" }) => ok(await changesetVerifyHandler({ detail: "full", changeset: "plan", against, rootPath } as any));
 
 const RUN = "application.applicationfunction.run";
 const NIGHTLY = "technology.artifact.nightly-job";
@@ -139,13 +140,13 @@ describe("a planned element sourced to files extraction reads nothing from (#281
       ok(await modelAddHandler({ layer: "api", type: "operation", name: "jobs-query", attributes: { operationId: "jobsQuery", summary: "Jobs", tags: "jobs" }, sourceFile: "schema/jobs.graphql", sourceProvenance: "manual", rootPath } as any));
     });
     await plan(async () => {
-      ok(await modelUpdateHandler({ id: query, attributePatch: { summary: "Jobs by name" }, rootPath } as any));
+      ok(await modelUpdateHandler({ id: query, description: "Finds jobs", attributePatch: { summary: "Jobs by name" }, rootPath } as any));
     });
     await asBuilt();
     const report = await verify();
     expect(report.elements.missing).toEqual([]);
     expect(report.elements.unverifiable).toEqual([
-      expect.objectContaining({ planned: query, op: "update", built: query, fields: [expect.objectContaining({ field: "attributes.summary" })], reason: expect.stringContaining("read schema/jobs.graphql") }),
+      expect.objectContaining({ planned: query, op: "update", built: query, fields: [expect.objectContaining({ field: "description" }), expect.objectContaining({ field: "attributes.summary" })], reason: expect.stringContaining("read schema/jobs.graphql") }),
     ]);
   });
 
@@ -164,6 +165,83 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     expect(found(report, NIGHTLY, "delete")).toEqual({ list: "unverifiable", reason: expect.stringContaining("check that what it stood for is gone") });
     // The build could have shown this one: its file is gone, and the element is still in the model.
     expect(report.elements.deletionsNotDone.map((d: any) => d.planned)).toEqual(["technology.artifact.gone-job"]);
+  });
+
+  it("is not done when it is deleted and its file still names its symbol", async () => {
+    await write("jobs/nightly.toml", JOB);
+    await write("src/jobs.c", "int weekly(void) { return 0; }\n");
+    await landed(async () => {
+      await artifact("nightly-job", "jobs/nightly.toml", { sourceSymbol: "nightly" });
+      await artifact("weekly-job", "src/jobs.c", { sourceSymbol: "weekly" });
+      await artifact("hourly-job", "src/jobs.c", { sourceSymbol: "hourly" });
+    });
+    await plan(async () => {
+      for (const id of [NIGHTLY, "technology.artifact.weekly-job", "technology.artifact.hourly-job"]) ok(await modelDeleteHandler({ id, rootPath } as any));
+    });
+    await asBuilt();
+    const report = await verify();
+    expect(report.elements.deletionsNotDone.map((d: any) => d.planned).sort()).toEqual([NIGHTLY, "technology.artifact.weekly-job"]);
+    expect(found(report, "technology.artifact.hourly-job", "delete")).toEqual({ list: "unverifiable", reason: expect.stringContaining("src/jobs.c doesn't name hourly") });
+  });
+
+  it("is unverifiable when it is renamed by a delete and an add that keep its symbol", async () => {
+    await write("jobs/nightly.toml", JOB);
+    await landed(() => artifact("old-job", "jobs/nightly.toml", { sourceSymbol: "nightly" }));
+    await plan(async () => {
+      ok(await modelDeleteHandler({ id: OLD, rootPath } as any));
+      await artifact("nightly-job", "jobs/nightly.toml", { sourceSymbol: "nightly" });
+    });
+    await asBuilt();
+    const report = await verify();
+    expect(found(report, NIGHTLY).list).toBe("unverifiable");
+    expect(found(report, OLD, "delete").list).toBe("unverifiable");
+  });
+
+  it("is unverifiable when .cbmignore keeps its source file out of the index", async () => {
+    await write("src/gen/client.ts", "export function call() {}\n");
+    await write("src/plain.ts", "export {};\n");
+    await write(".cbmignore", "src/gen/\n");
+    execFileSync("git", ["init", "-q"], { cwd: rootPath });
+    await plan(async () => {
+      await artifact("client", "src/gen/client.ts");
+      await artifact("plain", "src/plain.ts");
+    });
+    await asBuilt();
+    const report = await verify();
+    expect(found(report, "technology.artifact.client")).toEqual({ list: "unverifiable", reason: expect.stringContaining("read src/gen/client.ts") });
+    expect(found(report, "technology.artifact.plain").list).toBe("missing");
+  });
+
+  it("is unverifiable against the base model, which can't hold a staged add", async () => {
+    await write("jobs/nightly.toml", JOB);
+    await landed(() => artifact("old-job", "jobs/nightly.toml"));
+    await plan(async () => {
+      await artifact("nightly-job", "jobs/nightly.toml");
+      ok(await modelDeleteHandler({ id: OLD, rootPath } as any));
+    });
+    const report = await verify({ base: true });
+    expect(found(report, NIGHTLY)).toEqual({ list: "unverifiable", reason: expect.stringContaining("read jobs/nightly.toml") });
+    expect(report.elements.deletionsNotDone.map((d: any) => d.planned)).toEqual([OLD]);
+  });
+
+  it("keeps the links of an element whose update alone can't be shown", async () => {
+    const query = "api.operation.jobs-query";
+    await write("schema/jobs.graphql", "type Query { jobs: [String] }\n");
+    await landed(async () => {
+      ok(await modelAddHandler({ layer: "api", type: "operation", name: "jobs-query", attributes: { operationId: "jobsQuery", summary: "Jobs", tags: "jobs" }, sourceFile: "schema/jobs.graphql", sourceProvenance: "manual", rootPath } as any));
+      ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "find-jobs", sourceFile: "src/find.ts", sourceSymbol: "findJobs", sourceProvenance: "manual", rootPath } as any));
+    });
+    await write("src/find.ts", "export function findJobs() {}\n");
+    await plan(async () => {
+      ok(await modelUpdateHandler({ id: query, attributePatch: { summary: "Jobs by name" }, rootPath } as any));
+      ok(await relationshipAddHandler({ source: query, predicate: "realizes", target: "application.applicationfunction.find-jobs", rootPath }));
+    });
+    await asBuilt();
+    const report = await verify();
+    expect(report.elements.unverifiable.map((u: any) => u.planned)).toEqual([query]);
+    const reasons = Object.values(report.relationships).flat().filter((r: any) => r?.planned?.source === query).map((r: any) => r.reason ?? "");
+    expect(reasons).toHaveLength(1);
+    expect(reasons[0]).not.toContain("this update");
   });
 
   it("makes a link to it unverifiable", async () => {
@@ -246,6 +324,19 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     });
     await asBuilt();
     expect(found(await verify(), "application.applicationfunction.nightly").list).toBe("missing");
+  });
+
+  it("is missing when a YAML file does not name its resource or variable", async () => {
+    await write("ops/web.yaml", "kind: Deployment\nmetadata:\n  name: web\n");
+    await plan(async () => {
+      await artifact("api", "ops/web.yaml", { sourceSymbol: "Deployment/api" });
+      await artifact("token", "ops/web.yaml", { sourceSymbol: "API_TOKEN" });
+      await artifact("web", "ops/web.yaml", { sourceSymbol: "Deployment/web" });
+      await artifact("label", "ops/web.yaml", { sourceSymbol: "the web job" });
+    });
+    await asBuilt();
+    const report = await verify();
+    expect(["api", "token", "web", "label"].map((n) => found(report, `technology.artifact.${n}`).list)).toEqual(["missing", "missing", "unverifiable", "unverifiable"]);
   });
 
   it("is missing when its source is a folder", async () => {

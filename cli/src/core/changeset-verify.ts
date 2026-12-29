@@ -68,9 +68,10 @@ import { testNamesIn, TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
 import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
-import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason } from "./unverifiable-classification.js";
+import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason, type UnreadSourceContext } from "./unverifiable-classification.js";
 import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
+import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { settleRemovedLinks } from "./removed-links.js";
 import { caseCount, SKETCH_OR_SILENCE, testFileText, testsNotModelled, testsWithoutSketch, type TestFileWithoutSketch } from "./tests-without-sketch.js";
 import { readTestsLinks, type TestsLinkReading } from "./tests-link-evidence.js";
@@ -313,7 +314,7 @@ export interface UnverifiableElement {
   name: string;
   op: PlannedElementChange["op"];
   reason: string;
-  /** For a planned update of a found element: the fields the build can't show, since extraction doesn't write them or doesn't read the element's files. */
+  /** For a planned update of a found element: the fields the build can't show, since extraction doesn't write them or makes no cards from the element's files. */
   fields?: FieldDifference[];
   /** With `fields`: the built element it was paired with. */
   built?: string;
@@ -1075,8 +1076,8 @@ export interface VerifyOptions {
    */
   declaredSymbol?: (planned: VerifyElement) => DeclaredSymbol | null;
   /**
-   * When the built side came from extraction: why a planned change can't be called missing (or a delete not done), when
-   * its source files are ones extraction doesn't read (#2819). Asked last, once nothing else places the element.
+   * Why a planned change can't be called missing (or a delete not done), when extraction makes no cards from its
+   * source files (#2819). Asked last, once nothing else places the element.
    */
   unreadSource?: (planned: PlannedElementChange) => string | undefined;
   /**
@@ -2653,11 +2654,14 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
-  /** A planned change nothing else placed, in files extraction doesn't read (#2819): asked last, just before it would be missing. */
+  /**
+   * A planned change nothing else placed, in files extraction makes no cards from (#2819): asked last, just before it would
+   * be missing. With `update` the element itself was found, so its relationships still count.
+   */
   const markUnread = (planned: PlannedElementChange, update?: { built: string; fields: FieldDifference[] }): boolean => {
     const reason = options.unreadSource?.(planned);
     if (reason === undefined) return false;
-    unverifiableIds.set(planned.id, reason);
+    if (!update) unverifiableIds.set(planned.id, reason);
     report.elements.unverifiable.push({
       planned: planned.id,
       layer: planned.layer,
@@ -2857,7 +2861,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       // to something else is a divergence, reported below with both values.
       const touched = unmet.some((f) => buildTouched(planned, builtElement, f.field));
       if (unmet.length === checkable.length && !touched) {
-        if (markUnverifiable(planned) || markUnread(planned, { built: mapping.built, fields: unmet })) continue;
+        if (markUnverifiable(planned) || markUnread(planned, { built: mapping.built, fields: [...unverifiableFields.filter((f) => planned.changedFields!.includes(f.field)), ...unmet] })) continue;
         report.elements.missing.push({
           planned: planned.id,
           layer: planned.layer,
@@ -4051,6 +4055,12 @@ export async function verifyChangesetInModel(
     }
   }
 
+  const unreadContext: UnreadSourceContext = {
+    codebaseRoot: model.codebaseRoot,
+    readFiles,
+    ignoredFiles: cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]),
+    keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
+  };
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
@@ -4058,7 +4068,10 @@ export async function verifyChangesetInModel(
     ...(suggested ? { suggested } : {}),
     ...(handStaged ? { handStaged } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
-    ...(observability ? { unreadSource: (planned: PlannedElementChange) => unreadSourceReason(planned, { codebaseRoot: model.codebaseRoot, readFiles }) } : {}),
+    // The base can't hold a staged plan's adds, so what it lacks says nothing of a file for the agent to read; an update or a delete it can show.
+    ...(observability || againstBase
+      ? { unreadSource: (planned: PlannedElementChange) => (observability || planned.op === "add" ? unreadSourceReason(planned, unreadContext) : undefined) }
+      : {}),
     ...(limitedTo ? { limitedTo } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),
