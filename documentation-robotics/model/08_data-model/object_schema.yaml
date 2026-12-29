@@ -10478,7 +10478,7 @@ data-model.objectschema.field-merge:
   type: objectschema
   layer_id: data-model
   name: FieldMerge
-  description: What a three-way merge of one staged update onto the element as the base has it decided.
+  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept)."
   attributes:
     type: object
   source_reference:
@@ -10488,8 +10488,8 @@ data-model.objectschema.field-merge:
         symbol: FieldMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.325Z
+    version: 2
 data-model.objectschema.fields:
   id: 5978536c-1c06-46d7-804a-0f0a567f7a27
   path: data-model.objectschema.fields
@@ -12562,6 +12562,25 @@ data-model.objectschema.judgment-key-parts:
     created_at: 2026-12-14T15:36:17.942Z
     updated_at: 2026-12-14T15:36:17.942Z
     version: 1
+data-model.objectschema.kept-field:
+  id: 32340b8c-f7e5-41ce-8048-48e49ceb4203
+  path: data-model.objectschema.kept-field
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: KeptField
+  description: "A field a landing leaves as the base has it: its name, the base's value kept and the value the plan's staged update holds, each shortened for display."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: KeptField
+  metadata:
+    created_at: 2026-12-28T23:16:34.193Z
+    updated_at: 2026-12-28T23:16:34.193Z
+    version: 1
 data-model.objectschema.kept-identifiers:
   id: f62a9596-4179-4bd2-b056-a79763079d2c
   path: data-model.objectschema.kept-identifiers
@@ -12807,6 +12826,25 @@ data-model.objectschema.landed-source:
   metadata:
     created_at: 2026-12-23T15:29:28.838Z
     updated_at: 2026-12-23T15:29:28.838Z
+    version: 1
+data-model.objectschema.landing-base:
+  id: 8678d049-121a-49f2-b874-03206660594f
+  path: data-model.objectschema.landing-base
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandingBase
+  description: "What a staging write folds repeat updates by: the element as the landing will meet it, and the fields whose staged value now lands over a newer one of the base's, filled by the write for its caller to report (#2732)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: LandingBase
+  metadata:
+    created_at: 2026-12-29T01:23:16.991Z
+    updated_at: 2026-12-29T01:23:16.991Z
     version: 1
 data-model.objectschema.landing-left-behind-args:
   id: 75c9b0fb-28ae-4c88-a6df-83fc1de69bc8
@@ -13526,7 +13564,7 @@ data-model.objectschema.link-reader:
   type: objectschema
   layer_id: data-model
   name: LinkReader
-  description: "The questions a link reader answers about the code: a function's unnamed use of a target, and a test case's references and factory calls."
+  description: "The questions a link reader answers about the code: a function's unnamed use of a target, a data shape that names another as a member type, and a test case's references and factory calls."
   attributes:
     type: object
   source_reference:
@@ -13536,8 +13574,8 @@ data-model.objectschema.link-reader:
         symbol: LinkReader
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.880Z
+    version: 2
 data-model.objectschema.list-options:
   id: a06ef863-58e5-4d60-8a5b-29d2558a8212
   path: data-model.objectschema.list-options
@@ -14627,6 +14665,25 @@ data-model.objectschema.merge-rule-result:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.merged-fields:
+  id: aa4ac19e-54b7-479a-90a0-cc864ea393e9
+  path: data-model.objectschema.merged-fields
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: MergedFields
+  description: A landed merge as the results report it.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: MergedFields
+  metadata:
+    created_at: 2026-12-28T23:32:52.907Z
+    updated_at: 2026-12-28T23:32:52.907Z
     version: 1
 data-model.objectschema.migrated-entry:
   id: fcd1969c-9a8f-41ad-a3c4-24d2f54fa220
@@ -22567,7 +22624,7 @@ data-model.objectschema.staged-update-merge:
   type: objectschema
   layer_id: data-model
   name: StagedUpdateMerge
-  description: What `mergeStagedUpdate` decided for one staged update, and how to land it.
+  description: What mergeStagedUpdate decided for one staged update, whether the base edited the element since, and the element the update leaves (record), which the landing writes and the changeset's view shows (#2732).
   attributes:
     type: object
   source_reference:
@@ -22577,8 +22634,8 @@ data-model.objectschema.staged-update-merge:
         symbol: StagedUpdateMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 2
 data-model.objectschema.staging-area-drift-report:
   id: de70d53f-e668-4d5e-838c-a114d2e7ba91
   path: data-model.objectschema.staging-area-drift-report
@@ -24989,7 +25046,7 @@ data-model.objectschema.unnamed-use:
   type: objectschema
   layer_id: data-model
   name: UnnamedUse
-  description: "Where a function uses a data shape, or a function inside a closure, without the code graph seeing it: the line, the expression or name that shows it, and the closure when the use is written only there."
+  description: "Where the code uses a data shape or a function without the code graph seeing it: the line, the expression, name or member that shows it, and the closure when only closures name it."
   attributes:
     type: object
   source_reference:
@@ -24999,8 +25056,8 @@ data-model.objectschema.unnamed-use:
         symbol: UnnamedUse
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T02:16:45.380Z
+    version: 2
 data-model.objectschema.unplanned-element:
   id: d72961a7-744a-437c-8e61-b1c847d6c181
   path: data-model.objectschema.unplanned-element
@@ -25400,7 +25457,7 @@ data-model.objectschema.update-outcome:
   type: objectschema
   layer_id: data-model
   name: UpdateOutcome
-  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted. resolvedConflicts names the fields a restated value settles, with the base's value (#2711)."
+  description: "What one update did, as the single form returns it. When the changeset already updates the base element (or adds it), the update is folded into that staged change and the outcome carries foldedIntoUpdate: true (foldedIntoAdd: true for an add), so the plan names the element once (#2053). restored: true when a rename went to an id the changeset had deleted. resolvedConflicts names the fields whose value now lands over the base's, sent again on a conflict or set back to the value the plan first found, with the base's value (#2711, #2732)."
   attributes:
     type: object
   source_reference:
@@ -25410,8 +25467,8 @@ data-model.objectschema.update-outcome:
         symbol: UpdateOutcome
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-28T21:56:18.896Z
-    version: 3
+    updated_at: 2026-12-29T02:37:59.434Z
+    version: 4
 data-model.objectschema.upgrade-action:
   id: 950ae787-bf69-4ab2-acc4-6b6423b649c3
   path: data-model.objectschema.upgrade-action

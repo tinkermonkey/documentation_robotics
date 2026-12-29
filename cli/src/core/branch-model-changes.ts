@@ -17,13 +17,12 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
-import { fieldsOf, mergeStagedUpdate, sameField } from "./landing-merge.js";
+import { fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
 import { layerEntryTexts } from "./layer-file-text.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { typeToSnakeStem } from "./model.js";
 import { relationshipKey } from "./model-merge.js";
 import { baseRef, gitOut } from "./reconciliation.js";
-import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 
 const MODEL_DIR = "documentation-robotics/model";
 const RELATIONSHIPS_FILE = `${MODEL_DIR}/relationships.yaml`;
@@ -129,7 +128,7 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   if (!now) return "removed there";
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
   // What the landing's own field merge would refuse against their element, of the fields they changed
-  const { conflicts } = mergeStagedUpdate(change.before, change.after, canonicalStagedSnapshot(change.after).data, now);
+  const { conflicts } = mergeStagedUpdate(recordedBefore(change), change.after, now);
   const theirs = fieldsOf(now);
   const old = fieldsOf(was);
   const both = conflicts.filter((field) => !sameField(old.get(field), theirs.get(field)));

@@ -29,6 +29,7 @@ import type { Element } from "../../core/element.js";
 import type { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
+import type { RebasedField } from "../../core/landing-merge.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -121,7 +122,7 @@ async function resolveTarget(elementRef: string, where: WriteTarget, toolName: s
 }
 
 /** Stages the element's new list of accepted gaps (an empty list clears them). */
-async function stageGaps(target: Target, next: AcceptedGap[], rootPath: string | undefined): Promise<{ foldedIntoAdd: boolean }> {
+async function stageGaps(target: Target, next: AcceptedGap[], rootPath: string | undefined): Promise<{ foldedIntoAdd: boolean; resolved: { resolvedConflicts?: RebasedField[] } }> {
   const handler = new MutationHandler(target.model, target.elementId, target.layerName);
   await handler.executeUpdate(target.element, async (elem, after) => {
     elem.accepted_gaps = next.length > 0 ? next : undefined;
@@ -129,7 +130,8 @@ async function stageGaps(target: Target, next: AcceptedGap[], rootPath: string |
     target.layer.updateElement(elem);
   });
   await reloadModel(rootPath);
-  return { foldedIntoAdd: handler.wasFoldedIntoAdd() };
+  const resolved = handler.getRebasedFields();
+  return { foldedIntoAdd: handler.wasFoldedIntoAdd(), resolved: resolved.length > 0 ? { resolvedConflicts: resolved } : {} };
 }
 
 export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolResult> {
@@ -191,7 +193,7 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
       });
     }
     const next = existing ? target.gaps.map((g) => (g === existing ? gap : g)) : [...target.gaps, gap];
-    const { foldedIntoAdd } = await stageGaps(target, next, args.rootPath);
+    const { foldedIntoAdd, resolved } = await stageGaps(target, next, args.rootPath);
     return jsonResult({
       status: "staged",
       changeset: { id: target.changeset.id, name: target.changeset.name },
@@ -200,6 +202,7 @@ export async function gapAcceptHandler(args: GapAcceptArgs): Promise<CallToolRes
       gap: acceptedGapView(gap),
       ...(existing ? { replaced: acceptedGapView(existing) } : {}),
       ...(foldedIntoAdd ? { foldedIntoAdd: true } : {}),
+      ...resolved,
       note:
         "Staged in the changeset: the human approves it when the changeset lands. changeset_brief now lists this " +
         "connection as accepted, not unwired; gap_reopen takes it back.",
@@ -225,14 +228,16 @@ export async function gapReopenHandler(args: GapReopenArgs): Promise<CallToolRes
       );
     }
     const next = target.gaps.filter((g) => g !== existing);
-    const { foldedIntoAdd } = await stageGaps(target, next, args.rootPath);
+    const { foldedIntoAdd, resolved } = await stageGaps(target, next, args.rootPath);
     return jsonResult({
       status: "staged",
       changeset: { id: target.changeset.id, name: target.changeset.name },
       element: target.elementId,
       reopened: acceptedGapView(existing),
-      remaining: next.length,
+      // Read after the write: other gaps the base accepted show once the plan's own is gone.
+      remaining: (await resolveTarget(args.element, args, "gap_reopen")).gaps.length,
       ...(foldedIntoAdd ? { foldedIntoAdd: true } : {}),
+      ...resolved,
       note: "Staged in the changeset: the connection counts as unwired again once it lands (in this changeset's brief now).",
     });
   }));

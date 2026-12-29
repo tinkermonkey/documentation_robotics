@@ -1968,6 +1968,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.changeset-graph
+  target: application.applicationfunction.changeset-graph-get-record
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.changeset-graph
   target: application.applicationfunction.changeset-graph-get-relationship
   predicate: assigned-to
   layer: application
@@ -6767,6 +6772,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staging-area-manager
+  target: application.applicationfunction.staging-area-manager-landing-base
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staging-area-manager
   target: application.applicationfunction.staging-area-manager-landing-refusal
   predicate: assigned-to
   layer: application
@@ -7443,6 +7453,18 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
+  target: data-model.objectschema.element-metadata
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
   target: application.applicationfunction.virtual-projection-engine-compute-diff
   predicate: assigned-to
   layer: application
@@ -7459,6 +7481,11 @@
   category: structural
 - source: application.applicationcomponent.virtual-projection-engine
   target: application.applicationfunction.virtual-projection-engine-invalidate-on-unstage
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.virtual-projection-engine
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
   predicate: assigned-to
   layer: application
   category: structural
@@ -7555,6 +7582,12 @@
   category: structural
 - source: application.applicationcomponent.visualization-server
   target: data-model.objectschema.health-response-schema
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationcomponent.visualization-server
+  target: data-model.objectschema.merged-fields
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -14178,6 +14211,21 @@
   layer: application
   category: structural
 - source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.fields-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
   target: application.applicationfunction.model-get-base-layer
   predicate: depends-on
   layer: application
@@ -14189,6 +14237,16 @@
   category: structural
 - source: application.applicationfunction.changeset-graph-build
   target: application.applicationfunction.relationship-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.sequenced-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-build
+  target: application.applicationfunction.take-fields
   predicate: depends-on
   layer: application
   category: structural
@@ -14251,6 +14309,11 @@
   category: structural
 - source: application.applicationfunction.changeset-graph-changed-relationships
   target: application.applicationfunction.changeset-graph-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changeset-graph-get-record
+  target: application.applicationfunction.changeset-graph-resolve
   predicate: depends-on
   layer: application
   category: structural
@@ -16302,17 +16365,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collapse-stacked-updates
+  target: application.applicationfunction.fold-stacked
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collapse-stacked-updates
   target: application.applicationfunction.next-sequence-number
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.collapse-stacked-updates
-  target: application.applicationfunction.read-staged-source-reference
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.collapse-stacked-updates
-  target: application.applicationfunction.set-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -18463,6 +18521,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.conflict-message
+  target: application.applicationfunction.unsent-fields
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.conflicts-of-overlaps
   target: data-model.objectschema.field-merge
   predicate: accesses
@@ -20550,6 +20613,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.describe-drift
+  target: application.applicationfunction.unhashed-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.describe-drift
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
@@ -21654,7 +21722,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.drift-lines
+  target: application.applicationfunction.kept-hint
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.drift-lines
   target: application.applicationfunction.merge-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.drift-status
+  target: application.applicationfunction.unsent-fields
   predicate: depends-on
   layer: application
   category: structural
@@ -24261,6 +24339,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fold-into-staged-update
+  target: data-model.objectschema.landing-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.fold-into-staged-update
   target: data-model.objectschema.staged-change
   predicate: accesses
   layer: application
@@ -24277,7 +24361,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fold-into-staged-update
-  target: application.applicationfunction.fold-into-snapshot
+  target: application.applicationfunction.fold-update
   predicate: depends-on
   layer: application
   category: structural
@@ -24286,10 +24370,56 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.fold-stacked
+  target: application.applicationfunction.fold-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-stacked
+  target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-stacked
+  target: application.applicationfunction.set-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.fold-stream-line
   target: application.applicationfunction.session-init
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.fields-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.fold-into-snapshot
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.landing-over
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.set-back-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: application.applicationfunction.take-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fold-update
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.folded-compact
   target: application.applicationfunction.compact-json
@@ -27808,6 +27938,17 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.kept-hint
+  target: data-model.objectschema.field-merge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.kept-hint
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.kept-rule-conflicts
   target: data-model.objectschema.applied-decisions
   predicate: accesses
@@ -27888,6 +28029,16 @@
   category: structural
 - source: application.applicationfunction.land-one
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.land-one
+  target: application.applicationfunction.kept-hint
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.land-one
+  target: application.applicationfunction.merged-fields
   predicate: depends-on
   layer: application
   category: structural
@@ -28142,23 +28293,19 @@
   layer: application
   category: structural
 - source: application.applicationfunction.landing-merges
+  target: data-model.objectschema.kept-field
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.landing-merges
   target: data-model.objectschema.landing-merge
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.landing-merges
-  target: application.applicationfunction.canonical-staged-snapshot
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.landing-merges
   target: application.applicationfunction.merge-staged-update
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.landing-merges
-  target: application.applicationfunction.read-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -28172,6 +28319,12 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.landing-over
+  target: data-model.objectschema.fields
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.landing-summary-text
   target: data-model.objectschema.changeset-drift
@@ -30297,6 +30450,21 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.merge-consequence
+  target: application.applicationfunction.kept-hint
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-consequence
+  target: application.applicationfunction.merge-summary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-consequence
+  target: application.applicationfunction.unsent-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.merge-consequence
   target: motivation.requirement.drift-is-known-before-landing
   predicate: satisfies
   layer: application
@@ -30373,13 +30541,25 @@
   layer: application
   category: structural
 - source: application.applicationfunction.merge-staged-update
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.merge-staged-update
   target: motivation.requirement.drift-is-known-before-landing
   predicate: satisfies
   layer: application
   targetLayer: motivation
   category: structural
 - source: application.applicationfunction.merge-summary
-  target: data-model.objectschema.landing-merge
+  target: data-model.objectschema.field-merge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.merge-summary
+  target: data-model.objectschema.kept-field
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -30388,6 +30568,18 @@
   target: application.applicationservice.changeset-commit-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.merged-fields
+  target: data-model.objectschema.landing-merge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.merged-fields
+  target: data-model.objectschema.merged-fields
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.mermaid-markdown-exporter-export
   target: data-model.objectschema.markdown-generator-options
@@ -32147,17 +32339,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
-  target: application.applicationfunction.read-staged-source-reference
+  target: application.applicationfunction.fold-stacked
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
   target: application.applicationfunction.rebase-restated
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.mutation-handler-execute-update
-  target: application.applicationfunction.set-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -32183,6 +32370,16 @@
   category: structural
 - source: application.applicationfunction.mutation-handler-execute-update
   target: application.applicationfunction.stamp-updated-metadata
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-update
+  target: application.applicationfunction.take-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.mutation-handler-execute-update
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
   predicate: depends-on
   layer: application
   category: structural
@@ -37934,9 +38131,10 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rebase-restated
-  target: application.applicationfunction.canonical-staged-snapshot
-  predicate: depends-on
+  target: data-model.objectschema.fields
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.rebase-restated
   target: application.applicationfunction.fields-of
@@ -37944,7 +38142,7 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rebase-restated
-  target: application.applicationfunction.merge-fields
+  target: application.applicationfunction.landing-over
   predicate: depends-on
   layer: application
   category: structural
@@ -37954,12 +38152,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rebase-restated
-  target: application.applicationfunction.read-staged-source-reference
+  target: application.applicationfunction.set-back-fields
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.rebase-restated
-  target: application.applicationfunction.set-staged-source-reference
+  target: application.applicationfunction.take-fields
   predicate: depends-on
   layer: application
   category: structural
@@ -37972,6 +38170,12 @@
   target: application.applicationservice.update-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.rebase-restated
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.rebase-restated
   target: motivation.requirement.drift-is-known-before-landing
@@ -39613,6 +39817,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.is-element-record
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.landing-conflicts
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.model-get-base-layer
   predicate: depends-on
   layer: application
@@ -39648,6 +39862,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.read-landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.set-staged-source-reference
   predicate: depends-on
   layer: application
@@ -39664,6 +39883,16 @@
   category: structural
 - source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.staging-area-manager-stage-many
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.unsent-fields
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
   predicate: depends-on
   layer: application
   category: structural
@@ -42249,6 +42478,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.run-verify
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-verify
   target: data-model.objectschema.verify-comparison-args
   predicate: accesses
   layer: application
@@ -42308,6 +42543,11 @@
   category: structural
 - source: application.applicationfunction.run-verify
   target: application.applicationfunction.verify-changeset-in-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-verify
+  target: application.applicationfunction.verify-with-code-graph
   predicate: depends-on
   layer: application
   category: structural
@@ -43218,6 +43458,12 @@
   category: structural
 - source: application.applicationfunction.set-auto-index-defaults
   target: data-model.objectschema.auto-index-options
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.set-back-fields
+  target: data-model.objectschema.fields
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -44177,6 +44423,12 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.software-without-code
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.some-files
   target: data-model.objectschema.range-file-list
   predicate: accesses
@@ -45066,6 +45318,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-change
+  target: data-model.objectschema.landing-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-change
   target: data-model.objectschema.staged-change
   predicate: accesses
   layer: application
@@ -45120,6 +45378,12 @@
   target: application.dataobject.changeset
   predicate: accesses
   layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-add-changes
+  target: data-model.objectschema.landing-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-add-changes
   target: data-model.objectschema.staged-change
@@ -45886,6 +46150,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.canonical-staged-snapshot
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.file-lock-with-lock
   predicate: depends-on
   layer: application
@@ -45902,6 +46171,11 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.merge-conflict-refusal
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.merge-staged-update
   predicate: depends-on
   layer: application
   category: structural
@@ -46147,12 +46421,22 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-detect-drift
+  target: application.applicationfunction.read-landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-detect-drift
   target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-detect-drift
   target: application.applicationfunction.try-read-base-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-detect-drift
+  target: application.applicationfunction.unhashed-merges
   predicate: depends-on
   layer: application
   category: structural
@@ -46275,6 +46559,23 @@
 - source: application.applicationfunction.staging-area-manager-get-write-target
   target: application.applicationservice.relationship-delete-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-landing-base
+  target: data-model.objectschema.landing-base
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-landing-base
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.staging-area-manager-landing-base
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-landing-refusal
@@ -46786,6 +47087,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage
+  target: application.applicationfunction.staging-area-manager-landing-base
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage
   target: application.applicationfunction.staging-area-manager-resolve
   predicate: depends-on
   layer: application
@@ -46823,6 +47129,11 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-stage-many
   target: application.applicationfunction.staged-changeset-storage-add-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-stage-many
+  target: application.applicationfunction.staging-area-manager-landing-base
   predicate: depends-on
   layer: application
   category: structural
@@ -48335,6 +48646,17 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.take-fields
+  target: data-model.objectschema.fields
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.take-fields
+  target: application.applicationfunction.set-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.take-worktree-snapshot
   target: data-model.objectschema.worktree-snapshot
   predicate: accesses
@@ -49345,6 +49667,12 @@
   category: structural
 - source: application.applicationfunction.unhandled-route-cause
   target: data-model.objectschema.extracted-symbol
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.unhashed-merges
+  target: data-model.objectschema.landing-merge
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -50490,6 +50818,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset
+  target: application.applicationfunction.software-without-code
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset
   target: application.applicationfunction.take-built-for-element
   predicate: depends-on
   layer: application
@@ -51171,6 +51504,43 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: data-model.objectschema.codebase-tool-deps
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.canonical-roots
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.require-fresh-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationfunction.verify-changeset-in-model
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-with-code-graph
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.version-only-change
   target: application.applicationfunction.is-versioned-manifest
   predicate: depends-on
@@ -51349,20 +51719,34 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-dependencies
+  target: application.applicationfunction.load-dependency-chain
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-dependencies
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-dependencies
+  target: application.applicationfunction.model-get-base-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-dependencies
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-element
+  target: application.dataobject.layer
+  predicate: accesses
+  layer: application
+  category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-element
   target: data-model.objectschema.change
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.virtual-projection-engine-project-element
-  target: data-model.objectschema.element-metadata
-  predicate: accesses
-  layer: application
-  targetLayer: data-model
-  category: structural
-- source: application.applicationfunction.virtual-projection-engine-project-element
-  target: data-model.objectschema.staged-change
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -51373,17 +51757,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-element
-  target: application.applicationfunction.read-staged-source-reference
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.virtual-projection-engine-project-element
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-element
-  target: application.applicationfunction.staged-source-reference
+  target: application.applicationfunction.virtual-projection-engine-project-layer
   predicate: depends-on
   layer: application
   category: structural
@@ -51411,12 +51790,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-layer
-  target: application.applicationfunction.model-get-base-layer
+  target: application.applicationfunction.load-dependency-chain
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.virtual-projection-engine-project-layer
-  target: application.applicationfunction.read-staged-source-reference
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.virtual-projection-engine-project-layer
+  target: application.applicationfunction.model-get-base-layer
   predicate: depends-on
   layer: application
   category: structural
@@ -55758,6 +56142,11 @@
   layer: data-model
   targetLayer: motivation
   category: structural
+- source: data-model.objectschema.field-merge
+  target: data-model.objectschema.kept-field
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.judgment
   target: data-model.objectschema.completeness-suite
   predicate: references
@@ -55810,6 +56199,11 @@
   category: structural
 - source: data-model.objectschema.mcp-session-options
   target: data-model.objectschema.session-env-values
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.merged-fields
+  target: data-model.objectschema.kept-field
   predicate: references
   layer: data-model
   category: structural
@@ -55899,6 +56293,11 @@
   category: structural
 - source: data-model.objectschema.staged-by-symbol
   target: data-model.objectschema.code-hashes
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.staged-update-merge
+  target: data-model.objectschema.kept-field
   predicate: references
   layer: data-model
   category: structural
@@ -60690,6 +61089,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-changeset-file-that-is-not-valid-yaml-parse-changeset-file-names-the-file-for-a-failure-that-is-c89e3f3b
   target: application.applicationfunction.parse-changeset-file
   predicate: tests
@@ -60774,6 +61197,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da
+  target: application.applicationfunction.virtual-projection-engine-project-dependencies
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-leaves-the-root-40671935
   target: application.applicationcomponent.mcp-session-root
   predicate: tests
@@ -60800,6 +61235,36 @@
   category: structural
 - source: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-names-an-id-verify-matched-exactly-with-nothing-to-copy-d345e0f0
   target: application.applicationfunction.adopt-verified-source-references
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-leaves-a-link-missing-when-no-members-type-8b6fcf25
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-a-member-of-a-class-a-parameter-72b14d4a
+  target: application.applicationfunction.create-link-reader
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-data-shape-that-names-another-as-a-member-type-2734-lists-the-link-with-the-member-the-line-and-0d85e5e8
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -60875,6 +61340,24 @@
   predicate: tests
   layer: testing
   targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1
+  target: product.feature.commit-preview
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-bases-newer-value-also-after-the-plan-3b1108c8
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
   category: structural
 - source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
   target: application.applicationfunction.registered-input-schema
@@ -61160,6 +61643,66 @@
   category: structural
 - source: testing.testcasesketch.a-layer-file-named-in-another-letter-case-is-never-deleted-by-a-save-pr-1266-review-still-removes-a-2f35bc70
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-applies-to-software-services-and-external-components-alike
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-asks-for-the-source-reference-as-before-when-the-built-9d09f8fa
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-keeps-the-near-match-when-the-built-side-holds-another-47abc078
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-leaves-a-link-missing-when-its-end-is-not-such-software-or-49b26ca3
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-lists-the-link-as-unverifiable-with-the-reason-and-the-2d6b2e91
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85
+  target: application.applicationfunction.software-without-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-link-to-software-the-project-runs-2722-still-says-an-element-that-should-have-a-source-reference-2b31bd85
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -62568,6 +63111,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-stamp-at-the-commit-a-branch-left-main-at-reads-like-any-other-and-counts-the-branchs-own-commits-d7c34587
   target: application.applicationfunction.measure-drift
   predicate: tests
@@ -62994,8 +63549,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-not-matched-when-the-case-is-found-only-by-c9e084f7
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63006,8 +63573,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-nothing-holds-the-old-link
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-listed-to-check-when-the-renamed-case-no-longer-b843ea46
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63018,8 +63597,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-not-taken-for-carried-when-the-plan-renames-aa7c76b6
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-finds-the-factorys-link-to-the-target-through-the-call-graph
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63030,8 +63621,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one-list-when-the-call-graph-cant-be-asked-1917e95f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63042,12 +63645,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-where-a-case-refers-to-the-target-and-when-the-file-has-no-cdb7b7bf
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-says-nothing-for-one-or-two
   target: application.applicationservice.changeset-create-handler
   predicate: tests
@@ -63104,6 +63719,54 @@
   category: structural
 - source: testing.testcasesketch.a-thin-as-built-changeset-is-said-to-be-the-weak-part-1162-warns-when-most-missing-relationships-0da869c3
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-keeps-the-near-match-when-the-built-side-holds-another-link-between-ae13355b
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-leaves-a-link-missing-when-no-closure-names-the-target-or-the-graph-31c179ce
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-call-a-returned-objects-function-makes-with-the-property-1beb2596
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a
+  target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-lists-a-link-a-nested-handlers-call-shows-whichever-way-the-1025289a
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-use-written-in-a-closure-2734-reads-a-function-expression-by-where-the-graph-puts-its-uses
+  target: application.applicationfunction.create-link-reader
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63828,8 +64491,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-follows-a-path-alias-a-solution-style-a87e8d90
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-holds-a-generic-results-argument-and-an-2348981a
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63840,8 +64515,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-depends-on-missing-when-the-b467b591
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-a-union-doesnt-19f5fdd8
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63852,8 +64539,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-d41aaf96
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-leaves-a-link-missing-when-the-function-e439b1aa
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63864,14 +64563,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-depends-on-whose-call-is-written-63c5af6c
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-builds-or-03a4843f
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
   target: application.applicationfunction.apply-link-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-accesses-link-to-a-shape-the-function-never-names-2707-lists-a-link-whose-function-names-the-08cfb963
+  target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63932,6 +64649,30 @@
   category: structural
 - source: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9
+  target: application.applicationfunction.virtual-projection-engine-project-layer
   predicate: tests
   layer: testing
   targetLayer: application
@@ -64424,6 +65165,18 @@
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
   target: application.applicationfunction.project-registry-preview-registration
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5
+  target: application.applicationcomponent.staged-changeset-storage
   predicate: tests
   layer: testing
   targetLayer: application
@@ -65240,6 +65993,12 @@
   category: structural
 - source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-changeset-with-no-base-snapshot-reads-unknown-and-is-not-59cb71ac
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.base-drift-on-the-changeset-endpoints-a-plan-and-the-base-that-changed-the-same-field-read-as-256f06b9
+  target: application.applicationcomponent.staging-area-manager
   predicate: tests
   layer: testing
   targetLayer: application
@@ -75170,6 +75929,18 @@
   category: structural
 - source: testing.testcasesketch.code-matcher-2351-returns-every-element-of-the-tier-that-pairs-which-is-which-is-the-agents-to-read
   target: application.applicationcomponent.code-matcher
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86454,6 +87225,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationfunction.verify-with-code-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-list-the-call-path-between-a-missing-cd19d00b
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-both-say-what-was-not-read-when-no-7ef19bdc
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a
+  target: application.applicationfunction.changeset-verify-format-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-verify-and-changeset-verify-on-one-plan-2735-prints-the-call-paths-in-the-commands-d433854a
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-verify-and-commit-what-a-landing-was-checked-against-2432-a-verify-of-a-build-is-on-ec7cb2c1
   target: application.applicationservice.changeset-commit-command
   predicate: tests
@@ -92220,6 +93033,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.fold-update-keeps-what-the-update-only-saw-out-of-the-plans-change
+  target: application.applicationfunction.fold-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fold-update-leaves-a-field-the-plan-itself-changed-and-sets-back-as-untouched
+  target: application.applicationfunction.fold-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fold-update-reads-a-field-set-back-to-the-value-first-found-over-a-newer-one-as-changed-from-the-eb41be7c
+  target: application.applicationfunction.fold-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.fold-update-removes-a-cleared-attribute-and-nothing-else
+  target: application.applicationfunction.fold-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.folded-for-reading-folds-in-a-since-run-and-says-so
   target: application.applicationfunction.folded-for-reading
   predicate: tests
@@ -94711,6 +95548,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.landing-merges-reports-only-the-updates-that-met-an-edited-element-and-nothing-for-an-element-it-3a8f6da9
+  target: application.applicationfunction.landing-merges
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020
   target: application.applicationfunction.landing-merges
   predicate: tests
   layer: testing
@@ -97872,19 +98715,25 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.merge-staged-update-gives-no-data-on-a-conflict-naming-the-field
+- source: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
   target: application.applicationfunction.merge-staged-update
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.merge-staged-update-gives-no-data-when-nothing-was-edited-so-the-snapshot-lands-whole-as-before
+- source: testing.testcasesketch.merge-staged-update-lands-an-update-that-records-no-before-whole
   target: application.applicationfunction.merge-staged-update
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.merge-staged-update-lands-the-plans-fields-on-the-bases-edit-the-bases-other-fields-and-attributes-f4ff7417
+  target: application.applicationfunction.merge-staged-update
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.merge-staged-update-lands-the-snapshot-whole-where-the-base-edited-nothing
   target: application.applicationfunction.merge-staged-update
   predicate: tests
   layer: testing
@@ -106812,6 +107661,90 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.renumber-duplicate-sequences-gives-a-later-duplicate-the-next-unused-number-by-file-order
   target: application.applicationfunction.renumber-duplicate-sequences
   predicate: tests
@@ -114264,6 +115197,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer
+  target: application.applicationcomponent.virtual-projection-engine
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.updates-to-an-element-of-an-obsolete-type-dr-update-with-attributes-only-goes-through-and-warns-a652f3f7
   target: application.applicationfunction.model-init
   predicate: tests
@@ -119682,6 +120645,156 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-description-cleared-that-the-base-added
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-field-set-back-to-the-value-the-plan-184d7cf3
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-source-reference-cleared-that-the-base-144841fb
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-an-attribute-removed-that-the-base-added
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-first-value-again-after-the-plan-and-cba75ae1
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-value-a-patch-brings-back-naming-the-91e5321a
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0
+  target: product.feature.commit-preview
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5
+  target: product.feature.commit-preview
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136
+  target: product.feature.accepted-gaps
+  predicate: tests
+  layer: testing
+  targetLayer: product
+  category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-is-the-central-process-until-it-records-serving-in-process
   target: application.applicationfunction.serving-mode
   predicate: tests
@@ -120572,6 +121685,257 @@
   category: structural
 - source: testing.testcoveragetarget.suggest-tests
   target: application.applicationfunction.suggest-tests
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-as-it-did-keeping-the-bases-value-where-the-plan-fac08e39
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-changeset-an-older-version-staged-2732-lands-whole-when-it-records-no-before-as-the-view-shows-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-changeset-that-depends-on-another-2732-reads-what-the-one-it-depends-on-stages-as-the-base-its-5ede69da
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-field-the-plan-never-changed-2732-is-named-in-the-preview-and-the-landing-with-the-value-kept-the-fbe177a1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-bases-newer-value-also-after-the-plan-3b1108c8
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-shows-the-bases-element-when-the-base-gained-it-first-4093c1d9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.codebase-extract-a-base-edit-after-the-changeset-first-updated-the-element-2732-stages-the-codes-ae2a41eb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.fold-update-keeps-what-the-update-only-saw-out-of-the-plans-change
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.fold-update-leaves-a-field-the-plan-itself-changed-and-sets-back-as-untouched
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.fold-update-reads-a-field-set-back-to-the-value-first-found-over-a-newer-one-as-changed-from-the-eb41be7c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.fold-update-removes-a-cleared-attribute-and-nothing-else
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.merge-staged-update-has-the-plans-value-for-a-field-in-conflict-which-the-landing-refuses
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.merge-staged-update-lands-an-update-that-records-no-before-whole
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.merge-staged-update-lands-the-snapshot-whole-where-the-base-edited-nothing
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-compares-with-what-the-changeset-it-depends-on-stages
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-call-itself-sends-another-value-for-a-42fb7a41
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-when-the-changeset-it-depends-on-changed-the-c9fcd679
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-is-refused-while-a-field-is-in-conflict-and-works-once-it-ec50f0c9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-of-an-element-the-changeset-it-depends-on-adds-moves-that-2bcfef5b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.renaming-an-element-the-base-edited-2732-onto-a-deleted-id-and-back-keeps-what-the-base-changed-in-2d2495b5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-does-the-same-for-an-attribute-in-a-list-of-0bed5806
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-description-cleared-that-the-base-added
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-field-set-back-to-the-value-the-plan-184d7cf3
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-a-source-reference-cleared-that-the-base-144841fb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-an-attribute-removed-that-the-base-added
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-first-value-again-after-the-plan-and-cba75ae1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-changesets-view-shows-is-what-lands-2732-lands-the-value-a-patch-brings-back-naming-the-91e5321a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-is-settled-the-way-b46dd111
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-a-refused-reopen-whose-connection-the-7718e051
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-keeps-a-gap-the-base-accepted-when-934972a0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-a-gap-accepted-beside-one-of-1ac677c0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-neither-of-two-gaps-the-plan-52f2df4b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-lands-the-plan-taking-back-a-gap-the-fc8dc88d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-names-accepted-gaps-the-base-gained-dce37ff0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-how-to-land-the-plans-source-74afbdb5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: testing.testcasesketch.what-the-preview-says-about-a-field-that-stays-the-bases-2732-says-so-when-another-gap-call-lands-a-1f515136
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.fold-update
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.landing-merges
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.merge-staged-update
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.rename-element-id
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.set-back-fields
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.what-a-changeset-shows-is-what-lands
+  target: application.applicationfunction.virtual-projection-engine-project-layer
   predicate: covers
   layer: testing
   targetLayer: application

@@ -30,7 +30,7 @@ import { landingVerifyWarnings } from "../core/verify-note.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
-import { LandingConflictError } from "../core/landing-merge.js";
+import { LandingConflictError, mergedFields, type MergedFields } from "../core/landing-merge.js";
 import { verifyChangesetInModel } from "../core/changeset-verify.js";
 import { ChangesetGraph } from "../core/changeset-graph.js";
 import { driftDetail, driftStatus, type DriftSubject } from "../core/changeset-drift-status.js";
@@ -3998,7 +3998,7 @@ export class VisualizationServer {
       deactivated?: boolean;
       deactivationError?: string;
       drift?: { message: string; overlapping?: ChangesetDrift["overlapping"] };
-      merged?: Array<{ element: string; landedFromPlan: string[]; keptFromBase: string[] }>;
+      merged?: MergedFields[];
     } = {};
     // What the plan was not checked against (#2432), read before the landing moves its records; never a refusal.
     let warnings: string[] = [];
@@ -4035,7 +4035,7 @@ export class VisualizationServer {
           // Drift does not refuse the commit (#1200; a field both sides changed does, #2072): the result says what the base overlapped.
           ...(commit.driftWarning ? { drift: landedOverDrift(commit.driftDetail) } : {}),
           ...(commit.merged?.length
-            ? { merged: commit.merged.map((m) => ({ element: m.elementId, landedFromPlan: m.plan, keptFromBase: m.base })) }
+            ? { merged: commit.merged.map(mergedFields) }
             : {}),
         };
       } else {

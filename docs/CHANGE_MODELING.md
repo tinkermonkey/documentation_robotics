@@ -395,11 +395,20 @@ supposed to confirm it, and git already shows everything that changed.
   the same field to different values; the refusal names the element and the fields, and neither `force` nor
   a yes lands it: read the element as the base has it (`model_show` with `base: true`), then send each
   named field again (`model_update`, or `dr update`) with the value that should stand, the plan's own
-  included. Send it whole: `description`, not `descriptionPatch`, and for a source reference
+  included. Accepted gaps are settled by `gap_accept` or `gap_reopen`, which change only their own entry of the
+  base's list (accept the same gap again with another reason; to take the same one back again, accept it, then reopen it, or, when the plan
+  adds that connection, unstage the element's change and make it again). An element with a conflict is not renamed until it is settled. Send a field whole: `description`, not `descriptionPatch`, and for a source reference
   `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
   holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole.
+  The changeset's view (`model_show`, the brief, `changeset_show`) shows the element this same merge leaves, so what it
+  shows is what lands (#2732): a field the plan never changed shows the base's present value, and the
+  value the plan first found, written over a newer base value, lands (`resolvedConflicts` holds the base's). A value that is
+  neither is shown and then refused at the landing until it is sent again, as above. One case can't be
+  told apart: a field the plan changed and set back before the base moved reads as untouched, and the base's value stays.
+  So the preview and the landing name each field that stays the base's with the value kept and the one the plan holds
+  (`kept`), and how to land the plan's: send the field with that value before the landing.
   The summary, the brief's `drift.overlapping[].merge` and `project_status` (`landing:
 refused-on-conflict`) say which; the result's `merged` lists what landed from the plan and what stayed
   the base's. The result gives the true count of staged changes the base
@@ -1125,7 +1134,8 @@ the code graph still joins the ends), and is not counted as not done (#2400). A 
 looked up in the code graph too (when an analyzer has indexed the code): if a path of up to five calls
 joins the two symbols (through an inner closure, a private helper, a dynamic import or a method on an
 instance), the link is listed with the path under `callPathsToCheck`, not as missing and not as matched.
-The agent reads the path and decides whether it is the relationship the plan means.
+The agent reads the path and decides whether it is the relationship the plan means. `dr changeset verify`
+reads the same code graph as the tool, so both give one answer for one plan, record and index (#2735).
 
 A plan that has already landed has no as-built changeset to compare with: extraction stages only what
 differs from the model, and the plan's elements are in the model now. `changeset_verify` with
@@ -1483,16 +1493,30 @@ writes itself proves little: a copy of the plan matches by definition.
   skipped are in `extraction.unindexedFiles` and a note: the agent extracts, models and verifies
   them by reading the code. The evidence is the file's text, not the code graph.
 - **A link is missing only when the code graph could have shown it.** The graph records a use of a type
-  where the code names it, and a call where the code names the callee. An `accesses` link whose function
-  holds the data shape without ever naming it (an object literal, an inferred result) is `unverifiable`,
-  with the line and the files (#2707), and so is an `accesses` or `depends-on` link whose target the
-  function names only inside a closure, which the graph gives the use to. A planned `tests` link the build lacks is listed to check
-  (`testsToCheck`, never missing) with the test and target files and what the test's text shows: that the
-  case refers to the target, or calls what a factory returns (#2729). A link that a sketch rename carried
-  over is a probable match when the built side or the base model holds it under the old id and the renamed
-  case still refers to the target (#2713). This is read with the TypeScript compiler, from TypeScript and JavaScript
-  only. A function that names the shape itself, or holds none of it, leaves its link missing
-  (`cli/src/core/link-evidence.ts`).
+  where the code names it, and a call where the code names the callee. These are `unverifiable` instead,
+  with the files to read:
+  - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an
+    inferred result), with the line (#2707);
+  - a link whose target is named only inside a closure whose uses the graph doesn't give to the function (a
+    named nested function, an arrow a variable or an object's property holds, or a function outside any
+    other, such as a `memo` or `forwardRef` callback), with the line (#2734). `serves` runs from the
+    called end, so the caller is the target; `realizes` is read in both directions;
+  - a link between two data shapes where one names the other as a member type (an interface or type alias
+    member, a class field or constructor parameter property), with the line: the graph records no edge from
+    the shape for it (#2734);
+  - against a built side from extraction, a link between built ends to software the project runs (an
+    external program or platform software, a technology service, an external application component) that
+    has no source reference: there is no code of its own to search (#2722). An element of another kind with
+    no source reference is still asked for one.
+
+  A planned `tests` link the build lacks is listed to check (`testsToCheck`, never missing) with the test and
+  target files and what the test's text shows: that the case refers to the target, or calls what a factory
+  returns (#2729). A link that a sketch rename carried over is a probable match when the built side or the
+  base model holds it under the old id and the renamed case still refers to the target (#2713). Closures,
+  member types, unnamed shapes and tests are read with the TypeScript compiler, from TypeScript and
+  JavaScript only (`cli/src/core/link-evidence.ts`). A function that names the target itself, or shows none
+  of this, leaves its link missing.
+
 - **Unverifiable.** When the as-built changeset came from extraction (`codebase_extract` has a record
   of it; its description, or elements that declare `sourceProvenance: "extracted"`, don't count), a
   planned change that the build lacks
