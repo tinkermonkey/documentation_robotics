@@ -10220,6 +10220,22 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.assert-repository-readable
+  target: application.applicationservice.project-upgrade-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-repository-readable
+  target: application.applicationservice.upgrade-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-repository-readable
+  target: motivation.requirement.an-upgrade-changes-only-what-it-says
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.assert-running-code-installed
   target: application.applicationfunction.running-code-changed-error
   predicate: depends-on
@@ -22531,6 +22547,16 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.ensure-dot-dr-ignored
+  target: application.applicationfunction.git-ignores
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-dot-dr-ignored
+  target: application.applicationfunction.git-newly-shows
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.ensure-dot-dr-ignored
   target: application.applicationservice.upgrade-command
   predicate: realizes
   layer: application
@@ -25316,18 +25342,18 @@
   layer: application
   targetLayer: motivation
   category: structural
-- source: application.applicationfunction.git-ignored-among
+- source: application.applicationfunction.git-newly-shows
   target: data-model.objectschema.dot-dr-tracked-choice
   predicate: accesses
   layer: application
   targetLayer: data-model
   category: structural
-- source: application.applicationfunction.git-ignored-among
+- source: application.applicationfunction.git-newly-shows
   target: application.applicationfunction.ensure-dot-dr-ignored
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.git-ignored-among
+- source: application.applicationfunction.git-newly-shows
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
   predicate: satisfies
   layer: application
@@ -44971,7 +44997,7 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.spec-reference-writes
-  target: application.applicationfunction.git-ignored-among
+  target: application.applicationfunction.git-newly-shows
   predicate: depends-on
   layer: application
   category: structural
@@ -49117,6 +49143,11 @@
   category: structural
 - source: application.applicationfunction.tier1commands
   target: application.applicationfunction.format-usd
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tier1commands
+  target: application.applicationfunction.git-ignores
   predicate: depends-on
   layer: application
   category: structural
@@ -61425,6 +61456,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-looked-for-past-git-ceiling-directories-as-git-doesnt
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-cant-be-opened
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-git-is-a-link-to-nothing
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-empty
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-taken-for-no-repository-when-head-is-missing
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-not-what-a-folder-with-no-git-is-in-older-gits-wording
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-is-refused-in-older-gits-wording-too
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-git-that-git-cant-read-2745-stops-the-project-below-it-inside-a-repository-git-can-read
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-handover-that-fails-is-tried-again-after-a-minute-2234-does-not-start-another-process-on-every-dcade946
   target: application.applicationcomponent.mcp-stdio-bridge
   predicate: tests
@@ -65165,6 +65244,24 @@
   category: structural
 - source: testing.testcasesketch.an-unregistered-repository-2093-says-it-is-not-registered-and-gives-the-call-that-registers-it-and-8d682b78
   target: application.applicationfunction.project-registry-preview-registration
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-names-what-untrack-removes-from-gits-e3d67498
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-says-what-it-could-not-check
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-up-to-date-models-preview-says-what-gitignore-changes-2746-shortens-a-long-list-of-un-ignored-264ec509
+  target: application.applicationservice.project-upgrade-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86391,6 +86488,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
+  target: application.applicationfunction.git-ignores
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a
+  target: application.applicationfunction.tier1commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f
   target: application.applicationfunction.dr-bot-disallowed-tools
   predicate: tests
@@ -88485,6 +88600,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  target: application.applicationfunction.git-newly-shows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-upgrade-relayout-only-sorts-the-models-files-without-the-spec-migration-2346-says-there-is-5ff58e8a
   target: application.applicationservice.upgrade-command
   predicate: tests
@@ -88503,20 +88630,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
+  target: application.applicationfunction.assert-repository-readable
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
+  target: application.applicationservice.upgrade-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-does-not-take-a-repository-git-refuses-to-read-for-one-that-6f7de7f7
-  target: application.applicationfunction.git-tracked-dot-dr-files
+  target: application.applicationfunction.assert-repository-readable
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-leaves-out-of-the-adds-what-another-rule-ignores-under-keep-255311ff
-  target: application.applicationfunction.git-ignored-among
+  target: application.applicationfunction.git-newly-shows
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.dr-upgrade-where-git-tracks-dr-2445-lists-what-git-will-show-after-the-dot-dr-choice
-  target: application.applicationfunction.git-ignored-among
+  target: application.applicationfunction.git-newly-shows
   predicate: tests
   layer: testing
   targetLayer: application
@@ -105069,6 +105208,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  target: application.applicationfunction.git-newly-shows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-names-what-git-status-then-shows-per-layout-ignore-rule-and-choice
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-upgrade-over-mcp-gives-a-model-already-at-the-current-spec-the-prettierignore-entry-the-bd5fc796
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
@@ -105364,6 +105515,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.project-upgrade-review-fixes-wont-call-a-model-up-to-date-when-the-catalog-check-failed
+  target: application.applicationservice.project-upgrade-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
+  target: application.applicationfunction.assert-repository-readable
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-upgrade-stops-and-says-what-to-do-where-git-cant-read-the-repository
   target: application.applicationservice.project-upgrade-handler
   predicate: tests
   layer: testing
@@ -113651,6 +113814,120 @@
   category: structural
 - source: testing.testcasesketch.the-failure-says-how-to-clear-a-suggested-card-decide-it-run-again-record-the-run-that-reads-0-2285
   target: application.applicationfunction.fix
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-asks-git-about-a-project-in-a-subfolder-under-the-40a5ede0
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-asks-git-about-a-project-in-a-subfolder-under-the-40a5ede0
+  target: application.applicationfunction.git-newly-shows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-file-directly-under-dr-that-a-later-negation-a361662c
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-a-rule-about-its-contents-would-c99100d0
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-names-a-hidden-clone-under-a-kept-path-and-writes-the-55de966e
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-reads-more-untracked-paths-than-node-buffers-by-default
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-a-gitignore-is-a-link-before-the-choice-about-82c60712
+  target: application.applicationfunction.dot-dr-ignore-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-a-gitignore-is-a-link-before-the-choice-about-82c60712
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7
+  target: application.applicationfunction.dot-dr-ignore-notes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7
+  target: application.applicationfunction.dot-dr-ignore-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-git-doesnt-read-a-linked-gitignore-and-plans-by-3a9331e7
+  target: application.applicationfunction.git-newly-shows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-nothing-of-a-linked-gitignore-where-gits-own-2b23ab9d
+  target: application.applicationfunction.dot-dr-ignore-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-nothing-of-a-linked-gitignore-where-gits-own-2b23ab9d
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-so-again-where-the-linked-gitignore-already-holds-47ba9582
+  target: application.applicationfunction.dot-dr-ignore-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-so-again-where-the-linked-gitignore-already-holds-47ba9582
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-what-wasnt-checked-where-git-isnt-installed-and-8478173b
+  target: application.applicationfunction.dot-dr-ignore-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-what-wasnt-checked-where-git-isnt-installed-and-8478173b
+  target: application.applicationfunction.ensure-dot-dr-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-warns-that-keep-tracked-lines-written-through-a-link-do-83622a47
+  target: application.applicationfunction.ensure-dot-dr-ignored
   predicate: tests
   layer: testing
   targetLayer: application

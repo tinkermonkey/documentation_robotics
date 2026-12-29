@@ -422,8 +422,11 @@ your-project/
   rewrites the spec reference there, and its plan names each file): `dr upgrade` asks in a terminal, and takes
   `--dot-dr untrack` (remove them from the index and ignore `.dr/`), `--dot-dr keep-tracked`
   (ignore the rest of `.dr/`, keep those paths tracked) or `--dot-dr skip` otherwise. The plan
-  names the lines each choice writes to `.gitignore`, the lines about `.dr` it removes, and the
-  files it takes out of git's index
+  names the lines each choice writes to `.gitignore`, the lines about `.dr` it removes, the files it
+  takes out of git's index and, for `keep-tracked`, the files a removed line hid that `git status`
+  will now list
+- A `.git` that git can't read (no `HEAD`, unreadable permissions, a broken worktree link) stops
+  the upgrade before it writes anything: what git tracks under `.dr/` is unknown there
 - A fresh clone or worktree has no `.dr/spec`. `dr validate` says so in one line and validates all
   the same, against the spec the CLI carries; `dr upgrade` installs the reference
 - Run `dr upgrade` to update the spec reference after CLI updates

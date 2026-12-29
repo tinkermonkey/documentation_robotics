@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -9,11 +9,13 @@ import {
   dotDrIgnoreNotes,
   dotDrIgnoreWarnings,
   ensureDotDrIgnored,
+  GIT_MISSING,
+  gitNewlyShows,
 } from "../../../src/core/dot-dr-ignore.js";
 
 function git(cwd: string, ...args: string[]) {
-  const result = spawnSync("git", args, { cwd, stdio: "pipe", encoding: "utf-8" });
-  if (result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
+  const result = spawnSync("git", args, { cwd, stdio: "pipe", encoding: "utf-8", maxBuffer: 1 << 28 });
+  if (result.error || result.status !== 0) throw new Error(`git ${args.join(" ")} failed: ${result.stderr}`);
   return result.stdout;
 }
 
@@ -331,5 +333,270 @@ describe("ensureDotDrIgnored", () => {
     expect(second).toMatchObject({ added: false, ignored: true });
     const text = await readFile(path.join(dir, ".gitignore"), "utf-8");
     expect(text.split(DOT_DR_IGNORE_LINE).length).toBe(2);
+  });
+});
+
+describe("a .git that git can't read (#2745)", () => {
+  let dir: string;
+  const env = { path: process.env.PATH, ceiling: process.env.GIT_CEILING_DIRECTORIES };
+
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "dr-dot-dr-unreadable-"));
+  });
+
+  afterEach(async () => {
+    process.env.PATH = env.path;
+    if (env.ceiling === undefined) delete process.env.GIT_CEILING_DIRECTORIES;
+    else process.env.GIT_CEILING_DIRECTORIES = env.ceiling;
+    await chmod(path.join(dir, ".git"), 0o755).catch(() => {});
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function trackedDotDr() {
+    gitInit(dir);
+    await mkdir(path.join(dir, ".dr"), { recursive: true });
+    await writeFile(path.join(dir, ".dr", "manifest.json"), "{}", "utf-8");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+  }
+
+  async function refuses(project: string) {
+    await expect(ensureDotDrIgnored(project)).rejects.toThrow(/git could not read the repository[\s\S]*then run this again/);
+    await expect(readFile(path.join(project, ".gitignore"), "utf-8")).rejects.toThrow("ENOENT");
+  }
+
+  it.serial("is not taken for no repository when HEAD is missing", async () => {
+    await trackedDotDr();
+    await rm(path.join(dir, ".git", "HEAD"));
+    await refuses(dir);
+  });
+
+  it.serial("is not taken for no repository when HEAD is empty", async () => {
+    await trackedDotDr();
+    await writeFile(path.join(dir, ".git", "HEAD"), "");
+    await refuses(dir);
+  });
+
+  it.serial.skipIf(process.getuid?.() === 0)("is not taken for no repository when .git can't be opened", async () => {
+    await trackedDotDr();
+    await chmod(path.join(dir, ".git"), 0o000);
+    await refuses(dir);
+  });
+
+  it.serial("is not taken for no repository when .git is a link to nothing", async () => {
+    await symlink("nowhere", path.join(dir, ".git"));
+    await refuses(dir);
+  });
+
+  it.serial("stops the project below it, inside a repository git can read", async () => {
+    gitInit(dir);
+    const project = path.join(dir, "services", "orders");
+    await mkdir(path.join(project, ".git"), { recursive: true });
+    await refuses(project);
+  });
+
+  /** A git that answers every call as older git does outside a repository it can use */
+  async function olderGit() {
+    const bin = path.join(dir, "bin");
+    await mkdir(bin);
+    await writeFile(path.join(bin, "git"), "#!/bin/sh\necho \"fatal: Not a git repository: '.git'\" >&2\nexit 128\n");
+    await chmod(path.join(bin, "git"), 0o755);
+    process.env.PATH = `${bin}${path.delimiter}${env.path}`;
+  }
+
+  it.serial("is refused in older git's wording too", async () => {
+    await olderGit();
+    await mkdir(path.join(dir, "project", ".git"), { recursive: true });
+    await refuses(path.join(dir, "project"));
+  });
+
+  it.serial("is not what a folder with no .git is, in older git's wording", async () => {
+    await olderGit();
+    await mkdir(path.join(dir, "project"));
+    const result = await ensureDotDrIgnored(path.join(dir, "project"));
+    expect(result).toMatchObject({ added: true, gitChecked: false });
+  });
+
+  it.serial("is not looked for past GIT_CEILING_DIRECTORIES, as git doesn't", async () => {
+    await mkdir(path.join(dir, ".git"));
+    const project = path.join(dir, "work", "project");
+    await mkdir(project, { recursive: true });
+    process.env.GIT_CEILING_DIRECTORIES = path.join(dir, "work");
+    const result = await ensureDotDrIgnored(project);
+    expect(result).toMatchObject({ added: true, gitChecked: false });
+  });
+});
+
+describe("the files a choice un-ignores under .dr/ (#2746)", () => {
+  let dir: string;
+  const searchPath = process.env.PATH;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "dr-dot-dr-unignore-"));
+  });
+
+  afterEach(async () => {
+    process.env.PATH = searchPath;
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function write(file: string, text = "{}") {
+    await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+    await writeFile(path.join(dir, file), text, "utf-8");
+  }
+
+  /** A repository that tracks .dr/analyzers/kept.json, under these ignore rules */
+  async function tracking(gitignore: string) {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write(".gitignore", gitignore);
+  }
+
+  const untrackedNow = () =>
+    git(dir, "status", "--porcelain", "--untracked-files=all", "--", ".dr")
+      .split("\n")
+      .filter((line) => line.startsWith("??"))
+      .map((line) => line.slice(3))
+      .sort();
+
+  /** The plan, the answer and git status after keep-tracked */
+  async function keepTracked() {
+    const plan = await ensureDotDrIgnored(dir, { tracked: "keep-tracked", dryRun: true });
+    const before = untrackedNow();
+    const applied = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    const shown = untrackedNow().filter((file) => !before.includes(file));
+    expect(plan.unignored ?? []).toEqual(shown);
+    expect(applied.unignored ?? []).toEqual(shown);
+    return shown;
+  }
+
+  it.serial("names a hidden clone under a kept path, and writes the rules", async () => {
+    await tracking(".dr/analyzers/clone/\n");
+    await mkdir(path.join(dir, ".dr/analyzers/clone"));
+    gitInit(path.join(dir, ".dr/analyzers/clone"));
+    expect(await keepTracked()).toEqual([".dr/analyzers/clone/"]);
+  });
+
+  it.serial("names a hidden clone a rule about its contents would not hide", async () => {
+    await tracking(".dr/\n");
+    await write(".dr/analyzers/.gitignore", "*\n!*/\n!*.json\n");
+    await mkdir(path.join(dir, ".dr/analyzers/clone"));
+    gitInit(path.join(dir, ".dr/analyzers/clone"));
+    await write(".dr/analyzers/clone/file.json");
+    expect(await keepTracked()).toContain(".dr/analyzers/clone/");
+  });
+
+  it.serial("names a file directly under .dr/ that a later negation brings back", async () => {
+    await tracking(".dr/\n!*.json\n");
+    await write(".dr/top.json");
+    expect(await keepTracked()).toContain(".dr/top.json");
+  });
+
+  it.serial("reads more untracked paths than Node buffers by default", async () => {
+    await tracking(".dr/analyzers/state/\n");
+    await mkdir(path.join(dir, ".dr/analyzers/state"));
+    const long = "n".repeat(230);
+    for (let file = 0; file < 5000; file++) await writeFile(path.join(dir, `.dr/analyzers/state/${long}-${file}`), "");
+    expect(await keepTracked()).toHaveLength(5000);
+  }, 60_000);
+
+  it.serial("asks git about a project in a subfolder, under the repository's own rules too", async () => {
+    gitInit(dir);
+    const project = path.join(dir, "services", "orders");
+    await write("services/orders/.dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write(".gitignore", "shared.json\n");
+    await write("services/orders/.gitignore", ".dr/**/*.json\n");
+    const files = [".dr/spec/own.json", ".dr/spec/shared.json"];
+    expect(await gitNewlyShows(project, files, "keep-tracked")).toEqual([]);
+    expect(await gitNewlyShows(project, files, "untrack")).toEqual([]);
+    await write("services/orders/.gitignore", ".dr/spec/\n");
+    await write("services/orders/.dr/analyzers/local.json");
+    // shared.json stays hidden by the repository root's rule
+    expect((await ensureDotDrIgnored(project, { tracked: "keep-tracked", dryRun: true })).unignored).toBeUndefined();
+  });
+
+  it.serial("says git doesn't read a linked .gitignore, and plans by what git does read", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    // The rule untrack writes through the link hides nothing
+    expect(await gitNewlyShows(dir, [".dr/spec/new.json"], "untrack")).toEqual([".dr/spec/new.json"]);
+    for (const tracked of ["keep-tracked", "untrack"] as const) {
+      await write("rules", "");
+      git(dir, "add", ".dr/analyzers/kept.json");
+      const result = await ensureDotDrIgnored(dir, { tracked });
+      expect(result).toMatchObject({ added: true, ignored: false, linkedRules: true });
+      expect(dotDrIgnoreWarnings(result).join(" ")).toContain("is a link, which git doesn't read");
+      expect(dotDrIgnoreNotes(result).join(" ")).toContain("through the link");
+    }
+  });
+
+  it.serial("says so again where the linked .gitignore already holds the lines", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "/.dr/*\n!/.dr/analyzers/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result).toMatchObject({ added: false, ignored: false, linkedRules: true });
+    expect(dotDrIgnoreWarnings(result)).toHaveLength(1);
+  });
+
+  it.serial("says what wasn't checked where git isn't installed and there is a .git", async () => {
+    await mkdir(path.join(dir, ".git"));
+    await mkdir(path.join(dir, "no-git"));
+    process.env.PATH = path.join(dir, "no-git");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result).toMatchObject({ added: true, gitChecked: false, gitMissing: true });
+    expect(dotDrIgnoreWarnings(result)).toEqual([GIT_MISSING]);
+  });
+
+  it.serial("says nothing of a linked .gitignore where git's own exclude file ignores .dr/", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    const lines = "/.dr/*\n!/.dr/analyzers/\n";
+    await write("rules", lines);
+    await write(".git/info/exclude", lines);
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result).toMatchObject({ added: false, ignored: true });
+    expect(result.linkedRules).toBeUndefined();
+    expect(dotDrIgnoreWarnings(result)).toEqual([]);
+  });
+
+  it.serial("says a .gitignore is a link before the choice about tracked files is made", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "/.dr/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.decision).toBeDefined();
+    expect(dotDrIgnoreWarnings(result).join(" ")).toContain("make it a regular file");
+  });
+
+  it.serial("warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored", async () => {
+    gitInit(dir);
+    await write(".dr/analyzers/kept.json");
+    git(dir, "add", "-A");
+    git(dir, "commit", "-qm", "base");
+    await write("rules", "");
+    await write(".git/info/exclude", "/.dr/\n");
+    await symlink("rules", path.join(dir, ".gitignore"));
+    for (const dryRun of [true, false]) {
+      const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked", dryRun });
+      expect(result.linkedRules).toBe(true);
+    }
   });
 });

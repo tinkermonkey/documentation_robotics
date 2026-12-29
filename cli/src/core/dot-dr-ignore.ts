@@ -19,9 +19,11 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { lstatSync, realpathSync, statSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
+import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** The line DR adds, anchored to the project root. */
 export const DOT_DR_IGNORE_LINE = "/.dr/";
@@ -77,6 +79,13 @@ export interface DotDrIgnoreResult {
   wouldWrite?: string[];
   /** With `dryRun` and `untrack`: how many files it would remove from git's index. */
   wouldUntrack?: number;
+  /** With `dryRun`: the whole `.gitignore` as the call would leave it, when it would write it. */
+  wouldBecome?: string;
+  /**
+   * With `keep-tracked`: the untracked files, already there, that a replaced rule hides and the
+   * new lines no longer ignore (with `dryRun`: would not), so `git status` shows them.
+   */
+  unignored?: string[];
   /**
    * Whether `.dr/` is ignored after the call. From `git check-ignore` inside a git work tree
    * (which also sees parent `.gitignore` files, `info/exclude` and the global excludes file);
@@ -89,6 +98,13 @@ export interface DotDrIgnoreResult {
   trackedFiles: number;
   /** Whether git answered (the project is in a git work tree and git is installed). */
   gitChecked: boolean;
+  /** git isn't installed though there is a `.git`: what it tracks under `.dr/` wasn't checked. */
+  gitMissing?: boolean;
+  /**
+   * The lines about `.dr` are in a `.gitignore` that is a link, which git doesn't read, and
+   * nothing git does read ignores what is in `.dr/`.
+   */
+  linkedRules?: boolean;
   /**
    * Set when git tracks files under `.dr/` and no choice was passed: nothing was changed. Put it
    * to the user and call again with their choice.
@@ -129,7 +145,16 @@ function git(
   for (let attempt = 0; attempt < GIT_ATTEMPTS; attempt++) {
     // LC_ALL=C: what git says on a failure is read (inGitWorkTree)
     const env = { ...process.env, LC_ALL: "C" };
-    const result = spawnSync("git", args, { cwd: projectRoot, stdio: "pipe", encoding: "utf-8", timeout: 10_000, input, env });
+    const result = spawnSync("git", args, {
+      cwd: projectRoot,
+      stdio: "pipe",
+      encoding: "utf-8",
+      timeout: 10_000,
+      input,
+      env,
+      // Lists of untracked files run past Node's 1 MiB
+      maxBuffer: 1 << 28,
+    });
     if (!result.error) return { status: result.status, stdout: result.stdout ?? "", stderr: result.stderr ?? "" };
     if ((result.error as NodeJS.ErrnoException).code === "ENOENT") return null;
     failure = result.error;
@@ -137,26 +162,99 @@ function git(
   throw new Error(`git ${args[0]} did not run: ${failure?.message ?? "unknown error"}`);
 }
 
-/** Whether git has a repository to read from here: GIT_DIR, or a `.git` in this folder or one above. */
-function hasRepository(projectRoot: string): boolean {
-  if (process.env.GIT_DIR) return true;
-  for (let folder = path.resolve(projectRoot); ; folder = path.dirname(folder)) {
-    if (existsSync(path.join(folder, ".git"))) return true;
-    if (folder === path.dirname(folder)) return false;
+/** Whether there is something at this path, whatever it is and whether or not it can be read. */
+function somethingAt(file: string): boolean {
+  try {
+    lstatSync(file);
+    return true;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    return code !== "ENOENT" && code !== "ENOTDIR";
+  }
+}
+
+function realPath(file: string): string {
+  try {
+    return realpathSync(file);
+  } catch {
+    return path.resolve(file);
+  }
+}
+
+/** False too where either can't be read: git stops there. */
+function sameFilesystem(parent: string, folder: string): boolean {
+  try {
+    return statSync(parent).dev === statSync(folder).dev;
+  } catch {
+    return false;
   }
 }
 
 /**
- * True inside a git work tree with git installed. Throws where git refuses to read a repository
- * that is there (another owner's, a broken worktree link): that is not "git tracks nothing".
+ * The nearest `.git` at or above the folder, looking where git looks: not into a folder
+ * GIT_CEILING_DIRECTORIES names, nor onto another filesystem.
+ */
+function nearestDotGit(projectRoot: string): string | null {
+  const ceilings = (process.env.GIT_CEILING_DIRECTORIES ?? "")
+    .split(path.delimiter)
+    .filter((entry) => path.isAbsolute(entry))
+    .map(realPath);
+  const acrossFilesystems = /^(1|true|yes|on)$/i.test(process.env.GIT_DISCOVERY_ACROSS_FILESYSTEM ?? "");
+  let folder = realPath(projectRoot);
+  for (;;) {
+    const dotGit = path.join(folder, ".git");
+    if (somethingAt(dotGit)) return dotGit;
+    const parent = path.dirname(folder);
+    if (parent === folder || ceilings.includes(parent)) return null;
+    if (!acrossFilesystems && !sameFilesystem(parent, folder)) return null;
+    folder = parent;
+  }
+}
+
+function unreadableRepository(where: string, detail: string): CLIError {
+  const aside = /not a git repository/i.test(detail) ? " If it isn't a repository, move it aside." : "";
+  // git's own text last and on its own line: it may end in a command to copy
+  return new CLIError(
+    `git could not read the repository at ${where}, so what it tracks there is unknown. Get git status working there ` +
+      `(check that .git holds a HEAD, its permissions and owner and, in a worktree, where it points), then run this again.` +
+      `${aside}\ngit said: ${detail}`,
+    ErrorCategory.USER
+  );
+}
+
+/**
+ * True inside a git work tree with git installed; false where there is no repository. Throws where
+ * a repository is there and git can't read it (no HEAD, another owner's, a broken worktree link):
+ * that is not "git tracks nothing".
  */
 function inGitWorkTree(projectRoot: string): boolean {
   const result = git(projectRoot, ["rev-parse", "--is-inside-work-tree"]);
   if (!result) return false;
-  if (result.status === 0) return result.stdout.trim() === "true";
-  // Older git writes "Not". With no .git at or above, git failing (broken tooling) hides nothing
-  if (/not a git repository \(or any/i.test(result.stderr) || !hasRepository(projectRoot)) return false;
-  throw new Error(`git could not read the repository: ${result.stderr.trim() || `exit ${result.status}`}`);
+  const gitDir = process.env.GIT_DIR;
+  const dotGit = gitDir ? null : nearestDotGit(projectRoot);
+  const said = (stderr: string, status: number | null) => stderr.trim() || `exit ${status}`;
+  if (result.status !== 0) {
+    // What git says doesn't tell the two apart: "not a git repository" is also its answer to a
+    // .git it can't use. With none to find, git failing hides nothing
+    if (!gitDir && !dotGit) return false;
+    throw unreadableRepository(dotGit ?? `GIT_DIR (${gitDir})`, said(result.stderr, result.status));
+  }
+  // git passes over a .git it can't use and answers for a repository further up
+  if (dotGit) {
+    const own = git(projectRoot, ["rev-parse", "--resolve-git-dir", dotGit]);
+    if (own && own.status !== 0) throw unreadableRepository(dotGit, said(own.stderr, own.status));
+  }
+  return result.stdout.trim() === "true";
+}
+
+/** Fails where a repository is there and git can't read it: an upgrade stops before it writes. */
+export function assertRepositoryReadable(projectRoot: string): void {
+  inGitWorkTree(projectRoot);
+}
+
+/** Whether git ignores this path. False too where git couldn't say. */
+export function gitIgnores(projectRoot: string, file: string): boolean {
+  return git(projectRoot, ["check-ignore", "-q", "--no-index", "--", file])?.status === 0;
 }
 
 /** git's verdict on `.dr/`: true ignored, false not ignored, null when git couldn't say. */
@@ -193,50 +291,130 @@ export function isSymbolicLink(file: string): boolean {
   }
 }
 
-/** The ones of these untracked paths git ignores as things stand. */
-function checkIgnore(projectRoot: string, files: string[]): string[] {
-  if (files.length === 0) return [];
-  const result = git(projectRoot, ["check-ignore", "-z", "--stdin"], files.join("\0") + "\0");
-  // Exit 0: some are ignored; 1: none; anything else: an error.
-  if (!result || result.status === 1) return [];
+/** The untracked files under these paths: the ones `git status` shows, or the ones a rule hides. */
+function untracked(projectRoot: string, which: "shown" | "hidden", paths: string[]): string[] {
+  const result = git(projectRoot, [
+    "ls-files",
+    "-z",
+    "--others",
+    "--exclude-standard",
+    ...(which === "hidden" ? ["--ignored"] : []),
+    "--",
+    ...paths,
+  ]);
+  if (!result) return [];
   if (result.status !== 0) {
-    throw new Error(`git check-ignore failed: ${result.stderr.trim() || `exit ${result.status}`}`);
+    throw new Error(`git ls-files could not list the untracked files under .dr/: ${result.stderr.trim() || `exit ${result.status}`}`);
   }
   return result.stdout.split("\0").filter(Boolean);
 }
 
+/** The ignore rules as a run leaves them */
+interface IgnoreRulesAfter {
+  /** What the project's `.gitignore` becomes; as it is when the run leaves it */
+  gitignore?: string;
+  /** The run installs the spec reference, which puts a new folder where .dr/spec is */
+  replacesSpec?: boolean;
+}
+
+/** A `.gitignore` git reads in a work tree: a regular file (git doesn't follow a link to one). */
+async function ignoreFileText(file: string): Promise<string | undefined> {
+  try {
+    return lstatSync(file).isFile() ? await readFile(file, "utf-8") : undefined;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return undefined;
+    throw error;
+  }
+}
+
 /**
- * Which of these untracked paths `git status` won't show after a run that installs the spec
- * reference and applies `choice`: what the rule it writes ignores, and what is ignored as things
- * stand.
+ * The ones of these paths git will ignore under the rules as the run leaves them. git answers, in a
+ * scratch work tree holding the ignore files alone, against the repository's own
+ * info/exclude and excludes file: the rules can't be read from the current work tree, which has
+ * the lines the run replaces and may have a link where the install puts a folder.
  */
-export async function gitIgnoredAmong(
+async function ignoredAfter(projectRoot: string, files: string[], after: IgnoreRulesAfter): Promise<Set<string>> {
+  const where = git(projectRoot, ["rev-parse", "--show-toplevel", "--show-prefix", "--absolute-git-dir"]);
+  if (!where || where.status !== 0) {
+    throw new Error(`git rev-parse could not locate the repository: ${where?.stderr.trim() || "git did not run"}`);
+  }
+  const [top, prefix, gitDir] = where.stdout.split("\n");
+  const configured = git(projectRoot, ["config", "--path", "--get", "core.excludesFile"]);
+  const excludes = configured?.status === 0 ? configured.stdout.replace(/\n$/, "") : "";
+  const scratch = realPath(await mkdtemp(path.join(tmpdir(), "dr-ignore-")));
+  try {
+    const own = `${prefix}.gitignore`;
+    const ignoreFiles = new Set([own]);
+    for (const file of files) {
+      // A nested repository is listed as `folder/`
+      const parts = `${prefix}${file}`.replace(/\/$/, "").split("/");
+      for (let depth = 0; depth < parts.length; depth++) ignoreFiles.add([...parts.slice(0, depth), ".gitignore"].join("/"));
+    }
+    // git runs from here; the paths asked about need not exist, except a nested repository's
+    // folder (listed as `folder/`): with none there git matches its rules on an empty last name
+    await mkdir(path.join(scratch, prefix), { recursive: true });
+    for (const file of files.filter((file) => file.endsWith("/"))) {
+      await mkdir(path.join(scratch, prefix, file), { recursive: true });
+    }
+    const asName = (file: string) => file.replace(/\/$/, "");
+    for (const file of ignoreFiles) {
+      if (after.replacesSpec && file.startsWith(`${prefix}.dr/spec/`)) continue;
+      // git doesn't read a linked .gitignore, so what the run writes through one has no effect
+      const rewritten = file === own && !isSymbolicLink(path.join(top, file)) ? after.gitignore : undefined;
+      const text = rewritten ?? (await ignoreFileText(path.join(top, file)));
+      if (text === undefined) continue;
+      await mkdir(path.dirname(path.join(scratch, file)), { recursive: true });
+      await writeFile(path.join(scratch, file), text, "utf-8");
+    }
+    const asked = git(
+      path.join(scratch, prefix),
+      [
+        // A relative excludes file is relative to the work tree, which here is the scratch one
+        ...(excludes && !path.isAbsolute(excludes) ? ["-c", `core.excludesFile=${path.join(top, excludes)}`] : []),
+        `--git-dir=${gitDir}`,
+        `--work-tree=${scratch}`,
+        "check-ignore",
+        "--no-index",
+        "-z",
+        "--stdin",
+      ],
+      files.map(asName).join("\0") + "\0"
+    );
+    // Exit 0: some are ignored; 1: none; anything else: an error.
+    if (!asked || (asked.status !== 0 && asked.status !== 1)) {
+      throw new Error(`git check-ignore failed: ${asked?.stderr.trim() || "git did not run"}`);
+    }
+    const ignored = new Set(asked.stdout.split("\0"));
+    return new Set(files.filter((file) => ignored.has(asName(file))));
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
+/** Of these untracked paths, the ones `git status` doesn't show now and will under the new rules. */
+async function newlyShown(projectRoot: string, files: string[], after: IgnoreRulesAfter): Promise<string[]> {
+  // git tracks nothing through a linked .dr/
+  if (files.length === 0 || isSymbolicLink(path.join(projectRoot, ".dr"))) return [];
+  const now = new Set(untracked(projectRoot, "shown", [".dr"]));
+  const hidden = files.filter((file) => !now.has(file));
+  if (hidden.length === 0) return [];
+  const still = await ignoredAfter(projectRoot, hidden, after);
+  return hidden.filter((file) => !still.has(file));
+}
+
+/**
+ * Of these paths under .dr/ that git doesn't track, the ones `git status` newly shows after a run
+ * that installs the spec reference and applies `choice`: files the install adds, and ones already
+ * there that a rule the choice replaces hid.
+ */
+export async function gitNewlyShows(
   projectRoot: string,
   files: string[],
   choice?: DotDrTrackedChoice
-): Promise<Set<string>> {
-  if (files.length === 0) return new Set();
-  // git tracks nothing in a linked .dr/
-  if (isSymbolicLink(path.join(projectRoot, ".dr"))) return new Set(files);
-  // The install puts a folder where a linked .dr/spec was, but until then check-ignore refuses to
-  // look past the link: what will be there goes as .dr/ as a whole does
-  const linkedSpec = isSymbolicLink(path.join(projectRoot, ".dr", "spec"));
-  const folderIgnored = () => gitSaysIgnored(projectRoot) === true;
-  const ignoredNow = (paths: string[]) => {
-    const past = linkedSpec ? paths.filter((file) => file.startsWith(".dr/spec/")) : [];
-    const asked = checkIgnore(projectRoot, paths.filter((file) => !past.includes(file)));
-    return new Set(past.length > 0 && folderIgnored() ? [...asked, ...past] : asked);
-  };
-
+): Promise<string[]> {
   const rule = choice ? await ensureDotDrIgnored(projectRoot, { tracked: choice, dryRun: true }) : undefined;
-  if (!rule?.wouldWrite) return ignoredNow(files);
-  // The rule isn't written yet, so check-ignore can't answer: /.dr/ hides them all, and
-  // keep-tracked leaves what it re-includes
-  const kept = (rule.keptTracked ?? []).map((line) => line.slice("!/".length).replace(/\/$/, ""));
-  const reincluded = new Set(files.filter((file) => kept.some((entry) => file === entry || file.startsWith(`${entry}/`))));
-  // Other rules still apply to what is re-included; git can say which where .dr/ isn't ignored today
-  const alsoIgnored = folderIgnored() ? new Set<string>() : ignoredNow([...reincluded]);
-  return new Set(files.filter((file) => !reincluded.has(file) || alsoIgnored.has(file)));
+  return newlyShown(projectRoot, files, { gitignore: rule?.wouldBecome, replacesSpec: true });
 }
 
 /** The path a `.gitignore` pattern names, without its negation, anchors or a trailing slash. */
@@ -354,6 +532,7 @@ export async function ensureDotDrIgnored(
     rules.some((line) => line.startsWith("!") && patternPath(line).startsWith(".dr/"));
 
   const gitChecked = inGitWorkTree(projectRoot);
+  const gitMissing = !gitChecked && git(projectRoot, ["--version"]) === null && nearestDotGit(projectRoot) !== null;
   const before = gitChecked ? gitSaysIgnored(projectRoot) : null;
   const alreadyIgnored = before ?? (listed && !negated);
   const tracked = gitChecked ? trackedUnderDotDr(projectRoot) : [];
@@ -365,10 +544,19 @@ export async function ensureDotDrIgnored(
     negated,
     trackedFiles: tracked.length,
     gitChecked,
+    ...(gitMissing ? { gitMissing } : {}),
   };
+  // git doesn't read a .gitignore that is a link, so DR's lines in one have no effect; an
+  // exclude file of git's own may still ignore what is in .dr/
+  const linked = gitChecked && isSymbolicLink(file);
+  // A file directly under .dr/: `/.dr/*` doesn't match the folder itself
+  const unreadLines = linked && !gitIgnores(projectRoot, ".dr/dr-probe");
+  const unread = unreadLines ? { linkedRules: true } : {};
+
   // The developer's own arrangement: `!/.dr/`, or `/.dr/*` with paths re-included
   if (negated || keepsSome) {
-    return { ...result, ignored: keepsSome ? true : result.ignored };
+    const ignored = linked ? !unreadLines : keepsSome || result.ignored;
+    return { ...result, ignored, ...(keepsSome && !negated ? unread : {}) };
   }
 
   // The file's own lines about .dr, which DR's block takes the place of
@@ -378,22 +566,24 @@ export async function ensureDotDrIgnored(
   /** The existing lines a block takes the place of: the ones that are not themselves in the block */
   const replacedBy = (block: string[]): string[] => existing.filter((line) => !block.includes(line));
 
-  /** Put DR's block where the file's `.dr` lines were (or at its end) and write it. */
-  const writeBlock = async (block: string[]): Promise<void> => {
+  /** The file with DR's block where its `.dr` lines were (or at its end). */
+  const textWith = (block: string[]): string => {
     if (indexes.length === 0) {
       const separator = text === "" || text.endsWith(`${eol}${eol}`) ? "" : text.endsWith(eol) ? eol : `${eol}${eol}`;
-      await writeFile(file, `${text}${separator}${block.join(eol)}${eol}`, "utf-8");
-      return;
+      return `${text}${separator}${block.join(eol)}${eol}`;
     }
     const drop = new Set(indexes);
     const lines = rawLines.flatMap((line, index) => (index === indexes[0] ? block : drop.has(index) ? [] : [line]));
-    await writeFile(file, lines.join(eol) + (text.endsWith(eol) || lines[lines.length - 1] === "" ? "" : eol), "utf-8");
+    return lines.join(eol) + (text.endsWith(eol) || lines[lines.length - 1] === "" ? "" : eol);
   };
+  const writeBlock = (block: string[]): Promise<void> => writeFile(file, textWith(block), "utf-8");
   const withReplaced = (replaced: string[]) => (replaced.length > 0 ? { replaced } : {});
   /** What a dry run says a block would do: the rule lines written, and the lines they replace */
   const wouldWrite = (block: string[]) => ({
     wouldAdd: true,
     wouldWrite: block.filter((line) => !line.startsWith("#")),
+    wouldBecome: textWith(block),
+    ...unread,
     ...withReplaced(replacedBy(block)),
   });
 
@@ -415,6 +605,7 @@ export async function ensureDotDrIgnored(
       });
       return {
         ...result,
+        ...unread,
         decision: decisionFor(tracked, alreadyIgnored, {
           untrack: changesOf(!alreadyIgnored || saysOtherwise ? ignoreBlock : null, tracked.length),
           "keep-tracked": changesOf([KEEP_HEADING, DOT_DR_CONTENTS_LINE, ...keepLines(tracked)]),
@@ -427,10 +618,26 @@ export async function ensureDotDrIgnored(
     if (choice === "keep-tracked") {
       const keptTracked = keepLines(tracked);
       const block = [KEEP_HEADING, DOT_DR_CONTENTS_LINE, ...keptTracked];
-      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...wouldWrite(block) };
+      // Asked before the write: what a rule hides under .dr/ now and will not then
+      const unignored = await newlyShown(projectRoot, untracked(projectRoot, "hidden", [".dr"]), {
+        gitignore: textWith(block),
+      });
+      const showing = unignored.length > 0 ? { unignored } : {};
+      // Its re-include lines do nothing through a link, whatever else ignores .dr/
+      const unreadBlock = linked ? { linkedRules: true } : {};
+      if (options.dryRun) return { ...result, applied: choice, keptTracked, ...showing, ...wouldWrite(block), ...unreadBlock };
       const replaced = replacedBy(block);
       await writeBlock(block);
-      return { ...result, added: true, ignored: true, applied: choice, keptTracked, ...withReplaced(replaced) };
+      return {
+        ...result,
+        added: true,
+        ignored: !unreadLines,
+        applied: choice,
+        keptTracked,
+        ...unreadBlock,
+        ...showing,
+        ...withReplaced(replaced),
+      };
     }
     // untrack. The rule is written when nothing ignores the folder yet, and also when the file's
     // own lines say otherwise, so it does not go on contradicting what was just done.
@@ -450,6 +657,7 @@ export async function ensureDotDrIgnored(
     return {
       ...result,
       added: writes,
+      ...(writes ? unread : {}),
       ignored: gitSaysIgnored(projectRoot) ?? true,
       trackedFiles: trackedUnderDotDr(projectRoot).length,
       applied: choice,
@@ -464,7 +672,7 @@ export async function ensureDotDrIgnored(
   const replaced = replacedBy(ignoreBlock);
   await writeBlock(ignoreBlock);
   const after = gitChecked ? gitSaysIgnored(projectRoot) : null;
-  return { ...result, added: true, ignored: after ?? true, ...withReplaced(replaced) };
+  return { ...result, added: true, ignored: after ?? true, ...unread, ...withReplaced(replaced) };
 }
 
 /**
@@ -493,7 +701,9 @@ export function dotDrDecisionLines(decision: DotDrDecision, options: { full?: bo
 export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
   const notes: string[] = [];
   const file = path.basename(result.path);
-  if (result.applied === "keep-tracked" && result.added) {
+  if (result.linkedRules && result.added) {
+    notes.push(`Wrote DR's lines about .dr/ through the link at ${file} (commit the change to the file it points at)`);
+  } else if (result.applied === "keep-tracked" && result.added) {
     notes.push(
       `${file} now ignores .dr/ except ${result.keptTracked?.map((line) => line.slice(1)).join(", ")} (commit the .gitignore change)`
     );
@@ -509,6 +719,14 @@ export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
       `Removed ${result.untracked} file(s) under .dr/ from git's index (they stay on disk); the removals are staged for the next commit`
     );
   }
+  if (result.unignored?.length) {
+    const named = result.unignored.slice(0, DOT_DR_FILES_SHOWN).join(", ");
+    const more = result.unignored.length - DOT_DR_FILES_SHOWN;
+    notes.push(
+      `git status now shows ${result.unignored.length} untracked file(s) under .dr/ that a replaced line hid: ${named}` +
+        (more > 0 ? `, and ${more} more (git status --untracked-files=all .dr lists them all)` : "")
+    );
+  }
   if (result.replaced?.length) {
     notes.push(`Removed ${result.replaced.length} line(s) about .dr that ${file} already had: ${result.replaced.join(" | ")}`);
   }
@@ -517,6 +735,13 @@ export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
   }
   return notes;
 }
+
+export const linkedRulesWarning = (file: string) =>
+  `${file} is a link, which git doesn't read as a .gitignore, so lines about .dr/ in it have no effect: ` +
+  "make it a regular file (or, where git tracks nothing under .dr/, add /.dr/ to .git/info/exclude).";
+
+export const GIT_MISSING =
+  "git isn't installed, so whether it tracks files under .dr/ wasn't checked: run git ls-files .dr before committing.";
 
 /**
  * Notes for the user about a problem the call could not settle, one per problem (empty when
@@ -529,10 +754,16 @@ export function dotDrIgnoreWarnings(result: DotDrIgnoreResult): string[] {
     warnings.push(
       `${result.path} un-ignores .dr/ (a "!" line), so DR left it alone. .dr/ holds per-checkout state and should not be committed.`
     );
-  } else if (!result.ignored && result.added) {
+  } else if (!result.ignored && result.added && !result.linkedRules) {
     warnings.push(
       `.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: another ignore file un-ignores it.`
     );
+  }
+  if (result.linkedRules) {
+    warnings.push(linkedRulesWarning(result.path));
+  }
+  if (result.gitMissing) {
+    warnings.push(GIT_MISSING);
   }
   return warnings;
 }

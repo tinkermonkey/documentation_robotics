@@ -198,7 +198,8 @@ describe("dr upgrade where git tracks .dr/ (#2445)", () => {
     await rm(join(tempDir.path, ".git"), { recursive: true });
     await writeFile(join(tempDir.path, ".git"), "gitdir: /nonexistent/worktree\n");
     const preview = await runDr(["upgrade", "--dry-run", "--model-only"], { cwd: tempDir.path });
-    expect(preview.stdout).toContain("couldn't be checked");
+    expect(preview.exitCode).not.toBe(0);
+    expect(preview.stdout + preview.stderr).toContain("git could not read the repository");
     expect(preview.stdout).not.toContain("Per-checkout, not committed");
   });
 
