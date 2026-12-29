@@ -4935,7 +4935,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     : changed
                       ? ""
                       : " (the files they changed could not be read)") +
-                  `. The record is read as it was: check it against the code. To read the code as it is now, ${previewRead ? `${previewAgain}.` : `call codebase_extract with ${runCall} (it indexes first when the index is stale).`}`,
+                  `. The record is read as it was: check it against the code` +
+                  (previewRead
+                    ? `. To read the code as it is now, ${previewAgain}.`
+                    : `, and call codebase_extract with ${runCall} to read the code as it is now (it indexes first when the index is stale).`),
               };
             }
           }
