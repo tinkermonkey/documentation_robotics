@@ -205,10 +205,12 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     await plan(async () => {
       await artifact("client", "src/gen/client.ts");
       await artifact("plain", "src/plain.ts");
+      // git refuses a call that names a path outside the repository: the others are still looked up.
+      await artifact("outside", "../out/x.toml");
     });
     await asBuilt();
     const report = await verify();
-    expect(found(report, "technology.artifact.client")).toEqual({ list: "unverifiable", reason: expect.stringContaining("read src/gen/client.ts") });
+    expect(found(report, "technology.artifact.client")).toEqual({ list: "unverifiable", reason: expect.stringContaining("as .cbmignore leaves it out of the index, so the comparison can't show it: read src/gen/client.ts") });
     expect(found(report, "technology.artifact.plain").list).toBe("missing");
   });
 
@@ -222,6 +224,35 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     const report = await verify({ base: true });
     expect(found(report, NIGHTLY)).toEqual({ list: "unverifiable", reason: expect.stringContaining("read jobs/nightly.toml") });
     expect(report.elements.deletionsNotDone.map((d: any) => d.planned)).toEqual([OLD]);
+  });
+
+  it("is missing against the base model when its plan has landed", async () => {
+    await write("jobs/nightly.toml", JOB);
+    const commit = async (name: string) => {
+      const model = await Model.load(rootPath);
+      const manager = new StagingAreaManager(rootPath, model);
+      await manager.commit(model, (await manager.list()).find((c) => c.name === name)!.id!, { validate: true });
+      await manager.clearActive();
+      clearModelCache();
+    };
+    await plan(async () => {
+      await artifact("nightly-job", "jobs/nightly.toml");
+      await artifact("weekly-job", "jobs/nightly.toml");
+    });
+    await commit("plan");
+    ok(await changesetCreateHandler({ name: "later", rootPath }));
+    ok(await modelDeleteHandler({ id: NIGHTLY, rootPath } as any));
+    await commit("later");
+    expect(found(await verify({ base: true }), NIGHTLY).list).toBe("missing");
+    expect(found(await verify({ base: true, extracted: true }), NIGHTLY).list).toBe("missing");
+  });
+
+  it("is unverifiable when a resource is deleted whose kind and name other resources of the file have", async () => {
+    await write("ops/web.yaml", "kind: Deployment\nmetadata:\n  name: api\n---\nkind: Service\nmetadata:\n  name: web\n");
+    await landed(() => artifact("web", "ops/web.yaml", { sourceSymbol: "Deployment/web" }));
+    await plan(async () => void ok(await modelDeleteHandler({ id: "technology.artifact.web", rootPath } as any)));
+    await asBuilt();
+    expect(found(await verify(), "technology.artifact.web", "delete").list).toBe("unverifiable");
   });
 
   it("keeps the links of an element whose update alone can't be shown", async () => {
@@ -239,9 +270,9 @@ describe("a planned element sourced to files extraction reads nothing from (#281
     await asBuilt();
     const report = await verify();
     expect(report.elements.unverifiable.map((u: any) => u.planned)).toEqual([query]);
-    const reasons = Object.values(report.relationships).flat().filter((r: any) => r?.planned?.source === query).map((r: any) => r.reason ?? "");
-    expect(reasons).toHaveLength(1);
-    expect(reasons[0]).not.toContain("this update");
+    expect(report.relationships.missing).toEqual([]);
+    const link = report.relationships.unverifiable.filter((r: any) => r.planned.source === query);
+    expect(link).toEqual([expect.objectContaining({ reason: expect.not.stringContaining("this update") })]);
   });
 
   it("makes a link to it unverifiable", async () => {

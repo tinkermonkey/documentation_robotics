@@ -4055,10 +4055,13 @@ export async function verifyChangesetInModel(
     }
   }
 
+  // The base can't hold a staged plan's adds, so what it lacks says nothing of them; an update or a delete it can show,
+  // unless it holds an extraction of the build. What a committed plan staged is in the base, or it is a real gap.
+  const offersUnread = againstBase ? planned.status === "staged" : !!observability;
   const unreadContext: UnreadSourceContext = {
     codebaseRoot: model.codebaseRoot,
     readFiles,
-    ignoredFiles: cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]),
+    ignoredFiles: offersUnread ? cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]) : undefined,
     keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
   };
   const report = verifyChangeset(plan, built, {
@@ -4068,10 +4071,7 @@ export async function verifyChangesetInModel(
     ...(suggested ? { suggested } : {}),
     ...(handStaged ? { handStaged } : {}),
     ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
-    // The base can't hold a staged plan's adds, so what it lacks says nothing of a file for the agent to read; an update or a delete it can show.
-    ...(observability || againstBase
-      ? { unreadSource: (planned: PlannedElementChange) => (observability || planned.op === "add" ? unreadSourceReason(planned, unreadContext) : undefined) }
-      : {}),
+    ...(offersUnread ? { unreadSource: (change: PlannedElementChange) => (observability || change.op === "add" ? unreadSourceReason(change, unreadContext) : undefined) } : {}),
     ...(limitedTo ? { limitedTo } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),

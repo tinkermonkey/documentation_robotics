@@ -165,14 +165,15 @@ function fileAt(root: string, file: string): "file" | "gone" | "other" {
 
 /** A YAML file, and a symbol only a resource (`Deployment/web`) or an environment variable of one has. */
 const YAML_FILE = /\.ya?ml$/i;
-const INFRA_SYMBOL = /^(?:[A-Z]\w*\/\S+|[A-Z][A-Z0-9_]*)$/;
+const RESOURCE_SYMBOL = /^[A-Z][a-z]\w*\/\S+$/;
+const INFRA_SYMBOL = new RegExp(`${RESOURCE_SYMBOL.source}|^[A-Z][A-Z0-9_]*$`);
 
 /** What {@link unreadSourceReason} knows of the build beside the files themselves. */
 export interface UnreadSourceContext {
   codebaseRoot: string;
   /** Files the as-built record staged or offered something from: extraction read them, whatever their kind. */
   readFiles?: ReadonlySet<string>;
-  /** Files the codebase's `.cbmignore` keeps out of the index: extraction reads none of them, whatever their kind. */
+  /** Files the codebase's `.cbmignore` keeps out of the index, so extraction makes no cards from them, whatever their kind. */
   ignoredFiles?: ReadonlySet<string>;
   /** Source locations (`file#symbol`) of what the plan adds or updates: a delete that names one is a rename, and the code stays. */
   keptLocations?: ReadonlySet<string>;
@@ -184,8 +185,9 @@ export interface UnreadSourceContext {
  * names the files. Undefined when the gap is real, or may be: every file is gone; one is a file extraction reads, or
  * not a file; the element is an operation with a route, which extraction finds by the route whatever file it is
  * sourced to; or a file whose text would name the symbol (code in a language the index reads, a Kubernetes resource)
- * doesn't. A delete is judged the other way round, as extraction judges it: it is not done when a file still names the
- * symbol, unless the plan gives that same code to another element.
+ * doesn't. A delete is judged the other way round: it is not done when a file still names the symbol, unless the plan
+ * gives that same code to another element. A resource (`Deployment/web`) is left for the agent to read, since its kind
+ * and its name may be those of two others in the file.
  */
 export function unreadSourceReason(element: UnseenCandidate, context: UnreadSourceContext): string | undefined {
   const locations = locationsOf(element);
@@ -203,7 +205,8 @@ export function unreadSourceReason(element: UnseenCandidate, context: UnreadSour
     (at === "file" ? present : gone).add(file);
     if (at === "gone" || !symbol) continue;
     const { state } = readSymbolInFile(context.codebaseRoot, file, symbol);
-    if (element.op === "delete" && state === "names" && !context.keptLocations?.has(`${file}#${symbol}`)) return undefined;
+    const resource = YAML_FILE.test(file) && RESOURCE_SYMBOL.test(symbol);
+    if (element.op === "delete" && state === "names" && !resource && !context.keptLocations?.has(`${file}#${symbol}`)) return undefined;
     if (state !== "lacks") continue;
     const wouldNameIt = SOURCE_EXT.test(file) || INDEXED_EXT.test(file) || (YAML_FILE.test(file) && INFRA_SYMBOL.test(symbol));
     if (element.op !== "delete" && wouldNameIt) return undefined;
@@ -211,8 +214,13 @@ export function unreadSourceReason(element: UnseenCandidate, context: UnreadSour
   }
   if (present.size === 0) return undefined;
   const files = [...present].join(", ");
+  const ignored = [...present].filter((file) => isExtractedFile(file));
+  const why = [
+    ...(ignored.length < present.size ? ["by its rule for source and infrastructure files"] : []),
+    ...(ignored.length > 0 ? [`as .cbmignore leaves ${ignored.length < present.size ? ignored.join(", ") : ignored.length > 1 ? "them" : "it"} out of the index`] : []),
+  ].join(" and ");
   return (
-    `extraction makes no cards from ${files}, by its rule for source and infrastructure files, so ` +
+    `extraction makes no cards from ${files}, ${why}, so ` +
     (element.op === "delete"
       ? `nothing it read shows whether this is gone: read ${files} and check that what it stood for is gone`
       : `the comparison can't show ${element.op === "update" ? "this update" : "it"}: read ${files} and check it against the plan`) +
