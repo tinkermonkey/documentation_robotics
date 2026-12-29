@@ -200,7 +200,7 @@ import { getValidRelationships } from "../../generated/relationship-index.js";
 import type { SourceReference } from "../../types/source-reference.js";
 import { CLIError, ErrorCategory, formatValidOptions } from "../../utils/errors.js";
 import { FileLock } from "../../utils/file-lock.js";
-import { detailField, acquireProjectWriteLock, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
+import { detailField, acquireProjectWriteLock, compactJson, errorResult, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolContext, type McpToolDefinition } from "./shared.js";
 import { changesetUnstageHandler } from "./changeset-editing.js";
 import {
   crossModelTargets,
@@ -4905,7 +4905,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
           // For a preview read it is the preview again: a read-only reader is never sent to a run that stages (#2833).
-          const previewArgs = previewRead ? runCallArgs({ ...stored.previewOf, since: stored.since }) : "";
+          // A preview names its changeset again only while that changeset can still take a run (it may have landed since). Files limit a
+          // run of a range or a changeset, so with neither left they are not named.
+          const previewedInto = previewRead && stored.previewOf?.changeset ? await manager.resolve(stored.previewOf.changeset) : null;
+          const landed = !!previewedInto && previewedInto.status !== "staged";
+          const previewArgs = previewRead
+            ? runCallArgs({ ...stored.previewOf, since: stored.since, ...(landed ? { changeset: undefined, forAdded: undefined, ...(stored.since ? {} : { files: undefined }) } : {}) })
+            : "";
           const runCall = previewRead ? ["preview: true", previewArgs].filter(Boolean).join(", ") : runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
           const refresh = `${runCall}, view: {}`;
           // A preview naming no run arguments is made again first: the same words with view: {} would read the saved one.
@@ -8029,7 +8035,8 @@ function withListAfterDecision(run: (args: RawCodebaseExtractArgs, context?: Mcp
 /** Preview calls take turns, so a preview read is answered from the preview it made. */
 function withPreviewTurns(run: (args: RawCodebaseExtractArgs, context?: McpToolContext) => Promise<CallToolResult>) {
   return async function codebaseExtractHandler(rawArgs: RawCodebaseExtractArgs, context?: McpToolContext): Promise<CallToolResult> {
-    if (rawArgs.preview !== true) return run(rawArgs, context);
+    // A status call reads a job, not the saved preview: it waits behind nothing.
+    if (rawArgs.preview !== true || rawArgs.status === true) return run(rawArgs, context);
     let root: string;
     try {
       root = (await canonicalRoots(await loadModel(rawArgs.rootPath))).projectRoot;
@@ -8037,7 +8044,10 @@ function withPreviewTurns(run: (args: RawCodebaseExtractArgs, context?: McpToolC
       // A model the run refuses: it says why.
       return run(rawArgs, context);
     }
-    return inPreviewTurn(root, () => run(rawArgs, context));
+    // A call cancelled while it waited is not run: it would hold up the calls behind it for nothing.
+    return inPreviewTurn(root, async () =>
+      context?.signal?.aborted ? errorResult(new CLIError("codebase_extract was cancelled while it waited for another preview; nothing was read", ErrorCategory.USER)) : run(rawArgs, context)
+    );
   };
 }
 

@@ -15,6 +15,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -411,6 +412,36 @@ describe("a preview read is of the range and narrowing the call names (#2826)", 
     expect(read.warning).toContain(
       'call codebase_extract with preview: true, since: "main", view: {} to refresh them'
     );
+  });
+
+  it("after the previewed changeset landed, names a preview without it", async () => {
+    const extract = extractor(project(3));
+    await extract({
+      since: "main",
+      changeset: "boot",
+      intent: "a run",
+      purpose: "reconcile",
+      decide: [
+        {
+          where: { name: "doThing1" },
+          as: "application.applicationfunction",
+          reason: "a function"
+        }
+      ],
+      confirm: true
+    });
+    await extract({ changeset: "boot", preview: true });
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const staging = new StagingAreaManager(model.rootPath, model);
+    const landed = await staging.load("boot");
+    await staging.commit(model, landed!.id!, { validate: true });
+    clearModelCache();
+    const read = await extract({ preview: true, view: {} });
+    expect(read.warning).toContain(
+      'call codebase_extract with preview: true, since: "main", view: {} to refresh them'
+    );
+    const again = await extract({ since: "main", preview: true, view: {} });
+    expect(again.warning).toBeUndefined();
   });
 
   it("on an index stale in some files, asks for codebase_index before the call", async () => {
