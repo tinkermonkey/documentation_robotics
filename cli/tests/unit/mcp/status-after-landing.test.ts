@@ -169,6 +169,20 @@ describe("a base branch that changed what a staged plan changes (#2349)", () => 
     expect(s.changesets.baseConflicts).toContain("motivation.goal.faster-checkout (removed there)");
   });
 
+  it("says it can't tell in a clone too shallow to hold where the branch left the base", async () => {
+    const origin = await staged();
+    await onMain(origin, () => modelUpdateHandler({ id: "motivation.goal.faster-checkout", description: "Main says", rootPath: origin }));
+    await changesetDeactivateHandler({ rootPath: origin });
+    // The clone takes its base branch from the branch checked out here
+    git(origin, "checkout", "-q", "main");
+    const root = `${origin}-shallow`;
+    roots.push(root);
+    git(origin, "clone", "-q", "--depth", "1", "--no-single-branch", "--branch", "feature", `file://${origin}`, root);
+    clearModelCache();
+    await changesetActivateHandler({ changeset: "the-plan", rootPath: root });
+    expect(((await status(root)) as any).changesets.baseConflicts).toContain("changed what this plan changes: git finds no commit this branch shares with it");
+  });
+
   it("says nothing when the base only laid the file out again", async () => {
     const root = await staged();
     await onMain(root, async () => {
@@ -255,20 +269,66 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
     const root = await landedDelete();
     expect(((await status(root)) as any).changesets.landedOnBranch.mergedAfter).toBeUndefined();
 
-    await mergeFromMain(root, "Log Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    // "Audit Events" sorts away from the deleted entry, so git's line merge does it with no dr installed
+    await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
     const s = (await status(root)) as any;
     const found = s.changesets.landedOnBranch.mergedAfter;
-    expect(found.mentions).toEqual([{ id: "motivation.goal.log-events", field: "description", deleted: "motivation.goal.plain-port-6000" }]);
+    expect(found.mentions).toEqual([{ id: "motivation.goal.audit-events", field: "description", deleted: "motivation.goal.plain-port-6000" }]);
     expect(s.nextStep.summary).toContain('after "retire-port" landed, so the landing is not the last model change');
-    expect(s.nextStep.summary).toContain("motivation.goal.log-events (description) names motivation.goal.plain-port-6000");
-    expect(JSON.stringify(s.codeDrift)).not.toContain("log-events");
+    expect(s.nextStep.summary).toContain("motivation.goal.audit-events (description) names motivation.goal.plain-port-6000");
+    expect(JSON.stringify(s.codeDrift)).not.toContain("audit-events");
 
     // Fixed on the branch: nothing left to check in it
-    await modelUpdateHandler({ id: "motivation.goal.log-events", description: "Events arrive over TLS.", rootPath: root });
+    await modelUpdateHandler({ id: "motivation.goal.audit-events", description: "Events arrive over TLS.", rootPath: root });
     clearModelCache();
     const fixed = (await status(root)) as any;
     expect(fixed.changesets.landedOnBranch.mergedAfter.mentions).toEqual([]);
-    expect(fixed.nextStep.summary).toContain("Nothing it brought names an element the landing deleted");
+    expect(fixed.nextStep.summary).toContain("None of the text it brought still holds the id or name of an element the landing deleted");
+  });
+
+  it("says nothing of the merge that brought the landing itself in", async () => {
+    const root = await landedDelete();
+    git(root, "checkout", "-q", "main");
+    git(root, "checkout", "-qb", "milestone");
+    git(root, "merge", "-q", "--no-ff", "--no-edit", "feature");
+    clearModelCache();
+    const s = (await status(root)) as any;
+    expect(s.changesets.landedOnBranch.plans.map((plan: { name: string }) => plan.name)).toEqual(["retire-port"]);
+    expect(s.changesets.landedOnBranch.mergedAfter).toBeUndefined();
+  });
+
+  /** A second plan, landed on top of the merge, that sets `description` on the text the merge brought. */
+  async function landedAfterTheMerge(description: string): Promise<any> {
+    const root = await landedDelete();
+    await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    await changesetCreateHandler({ name: "after-merge", rootPath: root });
+    clearModelCache();
+    await modelUpdateHandler({ id: "motivation.goal.audit-events", description, rootPath: root });
+    await land(root, "after-merge");
+    await changesetDeactivateHandler({ rootPath: root });
+    commit(root, "second landing");
+    return status(root);
+  }
+
+  it("says nothing once a later plan landed on top of the merge and fixed the text", async () => {
+    const s = await landedAfterTheMerge("Events arrive over TLS.");
+    expect(s.changesets.landedOnBranch.mergedAfter).toBeUndefined();
+  });
+
+  it("still lists the text a later landing left, without calling the merge the last model change", async () => {
+    const s = await landedAfterTheMerge("Events arrive over TLS, not on plain port 6000.");
+    const found = s.changesets.landedOnBranch.mergedAfter;
+    expect(found.lastChange).toBe(false);
+    expect(found.mentions.map((mention: { id: string }) => mention.id)).toEqual(["motivation.goal.audit-events"]);
+    expect(found.note).not.toContain("last model change");
+  });
+
+  it("does not list mentions of an element the model holds again", async () => {
+    const root = await landedDelete();
+    await mergeFromMain(root, "Audit Events", "Events arrive over TLS (Cantina: plain port 6000).");
+    await add(root, "Plain Port 6000");
+    const s = (await status(root)) as any;
+    expect(s.changesets.landedOnBranch.mergedAfter.mentions).toEqual([]);
   });
 
   it("says nothing of a merge that changes no model file", async () => {

@@ -110,6 +110,9 @@ describe("changeset commit/discard API", () => {
       // A landing never refuses for it, and says what the plan was not checked against (#2432).
       warnings: [expect.stringContaining('"review-test" has no verify on record')],
     });
+    // What the landing wrote, for whoever commits it (#2324)
+    expect(body.filesToCommit).toContainEqual(expect.stringMatching(/landings\/.*-committed-review-test\.yaml$/));
+    expect(body.filesToCommit).toContain("documentation-robotics/model/manifest.yaml");
     expect(body.deactivationError).toBeUndefined();
     expect(await inBaseModel(ELEMENT_ID)).toBe(true);
     const model = await Model.load(dir, { lazyLoad: true });

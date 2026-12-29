@@ -890,7 +890,7 @@ export interface LandedOnBranch {
   /** Set when `base` is a local branch behind its upstream: the shared `sinceWarning` of codebase_extract and codebase_verify (#2546). */
   sinceWarning?: string;
   /** A merge brought model changes in after a plan landed, and what of its text names what the plan deleted (#2634). */
-  mergedAfter?: MergedAfterLanding & { note: string };
+  mergedAfter?: MergedAfterLanding & { mentionsTotal?: number; note: string };
 }
 
 /** What landings wrote that git would leave out of the commit (#1367, #2324). */
@@ -1033,7 +1033,16 @@ export async function collectLandedOnBranch(
     plans,
     ...(sinceWarning ? { sinceWarning } : {}),
     // The note names the first three; the list, the first ten
-    ...(found ? { mergedAfter: { ...found, mentions: found.mentions.slice(0, 10), note: mergedAfterLandingNote(found) } } : {}),
+    ...(found
+      ? {
+          mergedAfter: {
+            ...found,
+            mentions: found.mentions.slice(0, RECORDS_NAMED),
+            ...(found.mentions.length > RECORDS_NAMED ? { mentionsTotal: found.mentions.length } : {}),
+            note: mergedAfterLandingNote(found),
+          },
+        }
+      : {}),
   };
 }
 

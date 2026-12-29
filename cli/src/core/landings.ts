@@ -221,7 +221,7 @@ export async function removeLandingsOf(
   } catch {
     return [];
   }
-  const own: Array<{ file: string; entry: ChangesetHistoryEntry; stamped: boolean }> = [];
+  const own: Array<{ file: string | null; entry: ChangesetHistoryEntry; stamped: boolean; at?: number }> = [];
   for (const file of names) {
     try {
       const data = parse(await fs.readFile(path.join(dir, file), "utf-8")) as Record<string, unknown> | null;
@@ -231,6 +231,8 @@ export async function removeLandingsOf(
       // A damaged file is left alone
     }
   }
+  const listed = await manifestHistoryOf(rootPath, name, options.since);
+  own.push(...listed.own.map((o) => ({ ...o, file: null })));
   const firstLanding = own
     .filter((o) => o.entry.action === "committed")
     .map((o) => o.entry.committed_at)
@@ -241,6 +243,45 @@ export async function removeLandingsOf(
       (o.entry.action === "committed" && (!o.stamped || options.restamped)) ||
       (o.entry.action === "discarded" && o.entry.committed_at > firstLanding)
   );
-  if (!options.dryRun) for (const { file } of removed) await fs.rm(path.join(dir, file), { force: true });
-  return removed.map((o) => path.relative(rootPath, path.join(dir, o.file)));
+  const files = removed.flatMap((o) => (o.file === null ? [] : [o.file]));
+  const entries = new Set(removed.flatMap((o) => (o.file === null ? [o.at!] : [])));
+  if (options.dryRun) {
+    return [
+      ...files.map((file) => path.relative(rootPath, path.join(dir, file))),
+      ...(entries.size > 0 ? ["documentation-robotics/model/manifest.yaml (changeset_history)"] : []),
+    ];
+  }
+  for (const file of files) await fs.rm(path.join(dir, file), { force: true });
+  if (entries.size > 0) await listed.drop(entries);
+  return files.map((file) => path.relative(rootPath, path.join(dir, file)));
+}
+
+/**
+ * A changeset's entries in the manifest's own `changeset_history`, where an older dr kept it until
+ * the upgrade moves it (#2324), by the rules of {@link removeLandingsOf}; `drop` rewrites the
+ * manifest without the entries at those positions.
+ */
+async function manifestHistoryOf(rootPath: string, name: string, since: string) {
+  const file = path.join(rootPath, "documentation-robotics", "model", "manifest.yaml");
+  let manifest: Record<string, unknown> | null = null;
+  try {
+    manifest = parse(await fs.readFile(file, "utf-8")) as Record<string, unknown> | null;
+  } catch {
+    // No manifest, or one that doesn't parse: the landing files are what there is
+  }
+  const history = Array.isArray(manifest?.changeset_history) ? manifest.changeset_history : [];
+  const stamp = readReconciledStamp(manifest?.reconciled);
+  const own = history.flatMap((raw, at) => {
+    const entry = readChangesetHistoryEntry(raw);
+    if (entry?.name !== name || entry.committed_at < since) return [];
+    const stamped = entry.action === "committed" && stamp?.changeset === name && stamp.landed_at === entry.committed_at;
+    return [{ entry, stamped, at }];
+  });
+  const drop = async (at: ReadonlySet<number>): Promise<void> => {
+    const kept = history.filter((_, i) => !at.has(i));
+    const next = { ...manifest, changeset_history: kept };
+    if (kept.length === 0) delete (next as Record<string, unknown>).changeset_history;
+    await fs.writeFile(file, stringifyDrYaml(next));
+  };
+  return { own, drop };
 }

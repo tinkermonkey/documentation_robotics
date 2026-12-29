@@ -1219,7 +1219,7 @@ function reviewStep(changesets: Sections["changesets"]): NextStep {
       // Its as-built record's changes are in the base since the landing, so comparing with the record reads nothing (#2687).
       const call = `changeset_verify (changeset: "${plan.name}", against: { code: true }) reads it against the code as it is now`;
       const compare = plan.record
-        ? `${call} (comparing with its as-built record "${plan.record.name}" would check nothing: that landed with it)`
+        ? `${call} (comparing with its as-built record "${plan.record.name}" would check nothing: the model holds the landed changes, so the record reads as empty against it)`
         : `no as-built record is kept for it, so ${call}`;
       return {
         summary:

@@ -6,8 +6,8 @@
  * - {@link mergedAfterLanding} (#2634): a merge brought model changes in after a plan landed, and some
  *   of the text it brought names an element the plan deleted.
  *
- * Both are evidence for the agent, never drift and never a refusal, and both are empty when git can't
- * say. Each reads only the model files it needs, and of those parses only the entries it has to
+ * Both are evidence for the agent, never drift and never a refusal. A base branch with no merge base
+ * to compare from is said, so silence there doesn't read as "no conflict". Each reads only the model files it needs, and of those parses only the entries it has to
  * (parsing a large layer file takes most of a second), so project_status stays about as fast.
  */
 
@@ -19,6 +19,7 @@ import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
 import { fieldsOf, mergeStagedUpdate, sameField } from "./landing-merge.js";
 import { layerEntryTexts } from "./layer-file-text.js";
+import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { typeToSnakeStem } from "./model.js";
 import { relationshipKey } from "./model-merge.js";
 import { baseRef, gitOut } from "./reconciliation.js";
@@ -65,8 +66,12 @@ function parsed(text: string | null): unknown {
   }
 }
 
-/** A file's text at a commit, empty when it has none there. */
-const textAt = (rootPath: string, ref: string, file: string): string => git(rootPath, ["show", `${ref}:./${file}`]) ?? "";
+/** A file's text at a commit: empty when it has none there, null when git couldn't say. */
+function textAt(rootPath: string, ref: string, file: string): string | null {
+  const text = git(rootPath, ["show", `${ref}:./${file}`]);
+  if (text !== null) return text;
+  return git(rootPath, ["ls-tree", "--name-only", ref, "--", file]) === "" ? "" : null;
+}
 
 /** The element a layer file's entry holds, or the row a block of relationships.yaml holds. */
 function entryOf(block: string | undefined): Entry | undefined {
@@ -103,6 +108,8 @@ export interface BaseConflicts {
   base: string;
   /** Each element or link both changed, with what happened to it. */
   conflicts: Array<{ id: string; why: string }>;
+  /** git found no commit the branch and the base share (a shallow clone), so nothing was compared. */
+  noMergeBase?: true;
 }
 
 /** What the base branch did to one of the plan's changes, or undefined when the two merge. */
@@ -139,22 +146,26 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
   const base = baseRef(rootPath);
   if (!base) return undefined;
   const mergeBase = gitOut(rootPath, ["merge-base", "HEAD", base]);
-  if (!mergeBase) return undefined;
+  if (!mergeBase) return { base, conflicts: [], noMergeBase: true };
   const changed = changedModelFiles(rootPath, mergeBase, base);
   if (changed.length === 0) return undefined;
 
   const linkSources = new Set(
     changeset.changes.filter((change) => change.type.startsWith("relationship-")).map((change) => change.elementId.split("::")[0])
   );
-  const read = new Map<string, { was: Map<string, string>; now: Map<string, string> }>();
-  const sides = (file: string) => {
+  type Sides = { was: Map<string, string>; now: Map<string, string> } | null;
+  const read = new Map<string, Sides>();
+  const sides = (file: string): Sides => {
     let both = read.get(file);
-    if (!both) {
+    if (both === undefined) {
       const texts = (ref: string) => {
         const text = textAt(rootPath, ref, file);
+        if (text === null) return null;
         return file === RELATIONSHIPS_FILE ? rowTexts(text, linkSources) : layerEntryTexts(text);
       };
-      both = { was: texts(mergeBase), now: texts(base) };
+      const [was, now] = [texts(mergeBase), texts(base)];
+      // A side git couldn't read is not an empty one: nothing is said about the file
+      both = was && now ? { was, now } : null;
       read.set(file, both);
     }
     return both;
@@ -170,9 +181,9 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
   const conflicts = new Map<string, string>();
   for (const change of changeset.changes) {
     const file = fileOf(change);
-    if (!file) continue;
-    const { was, now } = sides(file);
-    const [old, theirs] = [was.get(change.elementId), now.get(change.elementId)];
+    const both = file ? sides(file) : null;
+    if (!both) continue;
+    const [old, theirs] = [both.was.get(change.elementId), both.now.get(change.elementId)];
     if (old === theirs) continue; // the base left it as it was
     const why = conflictOf(change, entryOf(old), entryOf(theirs));
     if (why) conflicts.set(change.elementId, why);
@@ -181,7 +192,10 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
 }
 
 /** The warning changeset_commit_preview and project_status give for {@link planConflictsWithBase}. */
-export function baseConflictsWarning({ base, conflicts }: BaseConflicts): string {
+export function baseConflictsWarning({ base, conflicts, noMergeBase }: BaseConflicts): string {
+  if (noMergeBase) {
+    return `Can't tell whether ${base} changed what this plan changes: git finds no commit this branch shares with it (a shallow clone?).`;
+  }
   const named = conflicts.slice(0, 3).map(({ id, why }) => `${id} (${why})`).join("; ");
   const rest = conflicts.length > 3 ? ` and ${conflicts.length - 3} more` : "";
   return (
@@ -208,14 +222,69 @@ export interface MergedAfterLanding {
   plans: string[];
   /** Those merge commits, short. */
   merges: string[];
+  /** Whether one of those merges has no later landing on the branch: then a landing isn't the last model change. */
+  lastChange: boolean;
+  /** How many elements those plans deleted and the model still lacks: what the text was read for. */
+  deleted: number;
   /** What their text names that a plan deleted, and still does. */
   mentions: DeletedMention[];
 }
 
-/** The commit on this branch that landed the changeset, or null when it isn't committed. */
-function landingCommit(rootPath: string, mergeBase: string, id: string): string | null {
-  const metadata = `documentation-robotics/changesets/${id}/metadata.yaml`;
-  return lines(git(rootPath, ["log", "-1", "--format=%H", "-G", "^status: committed", `${mergeBase}..HEAD`, "--", metadata]))[0] ?? null;
+/** The commit on this branch that landed each changeset, by changeset id: one walk for them all. */
+function landingCommits(rootPath: string, mergeBase: string): Map<string, string> {
+  const commits = new Map<string, string>();
+  const log = git(rootPath, [
+    "log", "--format=%x00%H", "-G", "^status: committed", "--name-only", "--relative", `${mergeBase}..HEAD`,
+    "--", "documentation-robotics/changesets/*/metadata.yaml",
+  ]);
+  // Newest first: the first commit seen for a changeset is the one that last landed it
+  for (const record of (log ?? "").split("\0")) {
+    const [commit, ...files] = lines(record);
+    for (const file of files) {
+      const id = file.split("/")[2];
+      if (!commits.has(id)) commits.set(id, commit);
+    }
+  }
+  return commits;
+}
+
+/**
+ * The branch's commits since its base, read once so that what came before what is asked without
+ * running git again: its merges along the first-parent line, oldest first, and each commit's parents,
+ * parents before children.
+ */
+function branchHistory(rootPath: string, mergeBase: string) {
+  const parents = new Map<string, string[]>();
+  for (const line of lines(git(rootPath, ["rev-list", "--parents", "--topo-order", "--reverse", `${mergeBase}..HEAD`]))) {
+    const [commit, ...of] = line.split(" ");
+    parents.set(commit, of);
+  }
+  const merges: string[] = [];
+  for (let at = git(rootPath, ["rev-parse", "HEAD"])?.trim(); at && parents.has(at); at = parents.get(at)![0]) {
+    if (parents.get(at)!.length > 1) merges.unshift(at);
+  }
+  return { parents, merges };
+}
+
+/**
+ * The first-parent merges around a landing: `ahead`, those the landing was made without, and `after`,
+ * those whose first parent already held it, oldest first. The merge that brought the landing itself
+ * into this branch is ahead of it, not after it.
+ */
+function mergesSince({ parents, merges }: ReturnType<typeof branchHistory>, landed: string): { ahead: Set<string>; after: string[] } {
+  const holds = new Set([landed]);
+  for (const [commit, of] of parents) if (of.some((parent) => holds.has(parent))) holds.add(commit);
+  const held = new Set<string>();
+  const queue = [landed];
+  for (let commit = queue.pop(); commit; commit = queue.pop()) {
+    if (held.has(commit) || !parents.has(commit)) continue;
+    held.add(commit);
+    queue.push(...parents.get(commit)!);
+  }
+  return {
+    ahead: new Set(merges.filter((merge) => !held.has(merge))),
+    after: merges.filter((merge) => holds.has(parents.get(merge)![0])),
+  };
 }
 
 /** Lower case, with `-`, `_` and runs of space read as one space, as model_search matches names. */
@@ -223,11 +292,24 @@ const plain = (text: string): string => text.toLowerCase().replace(/[\s_-]+/g, "
 
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Whether a text names a deleted element: its id as written, or its name as whole words. */
-function namer(id: string, name: string | undefined): (text: string) => boolean {
-  const byId = new RegExp(`(?<![a-z0-9.-])${escaped(id)}(?![a-z0-9-])`, "i");
-  const byName = name && name.length >= 3 ? new RegExp(`(?<![a-z0-9])${escaped(plain(name))}(?![a-z0-9])`) : undefined;
-  return (text) => byId.test(text) || (byName?.test(plain(text)) ?? false);
+/** A text as the matching reads it, made once however many names it is read for. */
+interface Read {
+  lower: string;
+  plain: string;
+}
+
+const readAs = (text: string): Read => ({ lower: text.toLowerCase(), plain: plain(text) });
+
+/** Whether a text names a deleted element: its id, or its name as whole words. */
+function namer(id: string, name: string | undefined): (text: Read) => boolean {
+  const lowerId = id.toLowerCase();
+  const byId = new RegExp(`(?<![a-z0-9.-])${escaped(lowerId)}(?![a-z0-9-])`);
+  const plainName = name && name.length >= 3 ? plain(name) : undefined;
+  const byName = plainName ? new RegExp(`(?<![a-z0-9])${escaped(plainName)}(?![a-z0-9])`) : undefined;
+  // A substring test first: it rules out nearly every pair, and costs far less than the pattern
+  return (text) =>
+    (text.lower.includes(lowerId) && byId.test(text.lower)) ||
+    (byName !== undefined && text.plain.includes(plainName!) && byName.test(text.plain));
 }
 
 /** An element's text by field: its name, description and attribute values. */
@@ -243,8 +325,13 @@ function textsOf(entry: Entry | undefined): Map<string, string> {
   return texts;
 }
 
+interface Deleted {
+  id: string;
+  names: (text: Read) => boolean;
+}
+
 /** The elements a plan deleted and did not add again, with how a text names each. */
-function deletedBy(changeset: Pick<Changeset, "changes">): Array<{ id: string; name?: string; names: (text: string) => boolean }> {
+function deletedBy(changeset: Pick<Changeset, "changes">): Deleted[] {
   const added = changeset.changes.filter((change) => change.type === "add");
   const addedIds = new Set(added.map((change) => change.elementId));
   // A name the plan adds again (a new type, a new layer) names the new element
@@ -254,64 +341,144 @@ function deletedBy(changeset: Pick<Changeset, "changes">): Array<{ id: string; n
     .map((change) => {
       const was = (change.before as Entry | undefined)?.name;
       const name = typeof was === "string" && !addedNames.has(plain(was)) ? was : undefined;
-      return { id: change.elementId, name, names: namer(change.elementId, name) };
+      return { id: change.elementId, names: namer(change.elementId, name) };
     });
+}
+
+/** An element's entry in the working tree's layer file, read once per file. */
+function workingEntries(rootPath: string) {
+  const read = new Map<string, Promise<Map<string, string>>>();
+  return (file: string): Promise<Map<string, string>> => {
+    let entries = read.get(file);
+    if (!entries) {
+      entries = readFile(path.join(rootPath, file), "utf-8").then(layerEntryTexts, () => new Map<string, string>());
+      read.set(file, entries);
+    }
+    return entries;
+  };
+}
+
+/** The layer file that would hold an element of this id, or undefined for an id that names no layer and type. */
+function layerFileOf(id: string): string | undefined {
+  const [layer, type] = id.split(".");
+  const order = CANONICAL_LAYER_NAMES.indexOf(layer as (typeof CANONICAL_LAYER_NAMES)[number]);
+  if (order < 0 || !type) return undefined;
+  return `${MODEL_DIR}/${String(order + 1).padStart(2, "0")}_${layer}/${typeToSnakeStem(`${layer}.${type}`, type)}.yaml`;
+}
+
+/**
+ * The text the merges brought that names a deleted element and is still in the model, with how many
+ * deleted elements it was read for. The model as it is now is read first: only for an entry that
+ * names one of them is a merge's own text read.
+ */
+async function mentionsBrought(
+  rootPath: string,
+  deleted: ReadonlyArray<Deleted & { after: ReadonlySet<string> }>,
+  changedBy: ReadonlyMap<string, string[]>
+): Promise<{ deleted: number; found: Array<DeletedMention & { merge: string }> }> {
+  const today = workingEntries(rootPath);
+  // An element the model holds again (a later plan added it back) is not a deleted one
+  const gone: Array<Deleted & { after: ReadonlySet<string> }> = [];
+  for (const one of deleted) {
+    const file = layerFileOf(one.id);
+    if (!file || !(await today(file)).has(one.id)) gone.push(one);
+  }
+  const count = new Set(gone.map((one) => one.id)).size;
+  if (count === 0) return { deleted: 0, found: [] };
+
+  const found: Array<DeletedMention & { merge: string }> = [];
+  const files = new Set([...changedBy.values()].flat().filter((file) => file !== RELATIONSHIPS_FILE));
+  for (const file of files) {
+    const naming: Array<{ id: string; block: string; named: typeof gone }> = [];
+    for (const [id, block] of await today(file)) {
+      const read = readAs(block);
+      const named = gone.filter((one) => one.id !== id && one.names(read));
+      if (named.length > 0) naming.push({ id, block, named });
+    }
+    if (naming.length === 0) continue;
+    for (const [merge, changed] of changedBy) {
+      // Only a merge that came after the landing of something one of these entries names
+      if (!changed.includes(file) || !naming.some(({ named }) => named.some((one) => one.after.has(merge)))) continue;
+      const [was, is] = [textAt(rootPath, `${merge}^1`, file), textAt(rootPath, merge, file)];
+      // A side git couldn't read would make everything in the other look new
+      if (was === null || is === null) continue;
+      const [before, brought] = [layerEntryTexts(was), layerEntryTexts(is)];
+      for (const { id, block, named } of naming) {
+        if (brought.get(id) === before.get(id)) continue;
+        const old = textsOf(entryOf(before.get(id)));
+        const current = textsOf(entryOf(block));
+        for (const [field, text] of textsOf(entryOf(brought.get(id)))) {
+          const [came, had, now] = [readAs(text), readAs(old.get(field) ?? ""), readAs(current.get(field) ?? "")];
+          for (const one of named) {
+            if (!one.after.has(merge) || !one.names(came) || one.names(had) || !one.names(now)) continue;
+            found.push({ id, field, deleted: one.id, merge });
+          }
+        }
+      }
+    }
+  }
+  return { deleted: count, found };
 }
 
 /**
  * For the plans this branch landed: the merges after each landing that brought model changes in, and
- * the text they brought that names an element the plan deleted and is still in the model. Undefined
- * when no merge changed the model after a landing.
+ * the text they brought that names an element the plan deleted and is still in the model. A merge a
+ * later landing follows is named only for such text. Undefined when there is nothing to say.
  */
 export async function mergedAfterLanding(
   rootPath: string,
   mergeBase: string,
   plans: ReadonlyArray<Pick<Changeset, "id" | "name" | "changes">>
 ): Promise<MergedAfterLanding | undefined> {
-  const merged: string[] = [];
-  const merges = new Set<string>();
-  const mentions = new Map<string, DeletedMention>();
-  for (const plan of plans) {
-    const landed = plan.id ? landingCommit(rootPath, mergeBase, plan.id) : null;
-    if (!landed) continue;
-    const later = lines(git(rootPath, ["rev-list", "--merges", "--first-parent", `${landed}..HEAD`]))
-      .map((commit) => ({ commit, files: changedModelFiles(rootPath, `${commit}^1`, commit) }))
-      .filter(({ files }) => files.length > 0);
-    if (later.length === 0) continue;
-    merged.push(plan.name);
-    const deleted = deletedBy(plan);
-    for (const { commit, files } of later) {
-      merges.add(commit.slice(0, 7));
-      if (deleted.length === 0) continue;
-      for (const file of files.filter((f) => f !== RELATIONSHIPS_FILE)) {
-        const before = layerEntryTexts(textAt(rootPath, `${commit}^1`, file));
-        let today: Map<string, string> | undefined;
-        for (const [id, block] of layerEntryTexts(textAt(rootPath, commit, file))) {
-          // Parsed only when the merge changed it and its text names one of them somewhere
-          if (block === before.get(id)) continue;
-          const candidates = deleted.filter((gone) => gone.id !== id && gone.names(block));
-          if (candidates.length === 0) continue;
-          today ??= layerEntryTexts(await readFile(path.join(rootPath, file), "utf-8").catch(() => ""));
-          const old = textsOf(entryOf(before.get(id)));
-          const current = textsOf(entryOf(today.get(id)));
-          for (const [field, text] of textsOf(entryOf(block))) {
-            for (const gone of candidates) {
-              if (!gone.names(text) || gone.names(old.get(field) ?? "") || !gone.names(current.get(field) ?? "")) continue;
-              mentions.set(`${id} ${field} ${gone.id}`, { id, field, deleted: gone.id });
-            }
-          }
-        }
-      }
-    }
+  const commits = landingCommits(rootPath, mergeBase);
+  if (commits.size === 0) return undefined;
+  const history = branchHistory(rootPath, mergeBase);
+  if (history.merges.length === 0) return undefined;
+  const landings = plans.flatMap((plan) => {
+    const commit = plan.id ? commits.get(plan.id) : undefined;
+    return commit ? [{ plan, ...mergesSince(history, commit) }] : [];
+  });
+  /** Each merge after a landing that changed the model, with the files it changed, oldest first. */
+  const changedBy = new Map<string, string[]>();
+  for (const merge of new Set(landings.flatMap((landing) => landing.after))) {
+    const files = changedModelFiles(rootPath, `${merge}^1`, merge);
+    if (files.length > 0) changedBy.set(merge, files);
   }
-  return merged.length > 0 ? { plans: merged, merges: [...merges], mentions: [...mentions.values()] } : undefined;
+  if (changedBy.size === 0) return undefined;
+
+  const deleted = landings.flatMap((landing) => {
+    const after = new Set(landing.after.filter((merge) => changedBy.has(merge)));
+    return after.size > 0 ? deletedBy(landing.plan).map((one) => ({ ...one, after })) : [];
+  });
+  const read = await mentionsBrought(rootPath, deleted, changedBy);
+  const found = read.found;
+  // A landing made on top of a merge is the later model change
+  const followed = (merge: string) => landings.some((landing) => !landing.ahead.has(merge));
+  const reported = [...changedBy.keys()].filter((merge) => !followed(merge) || found.some((mention) => mention.merge === merge));
+  if (reported.length === 0) return undefined;
+
+  const mentions = new Map(found.map(({ id, field, deleted }) => [`${id} ${field} ${deleted}`, { id, field, deleted }]));
+  return {
+    plans: landings.filter((landing) => landing.after.some((merge) => reported.includes(merge))).map((landing) => landing.plan.name),
+    merges: reported.map((merge) => merge.slice(0, 7)),
+    lastChange: reported.some((merge) => !followed(merge)),
+    deleted: read.deleted,
+    mentions: [...mentions.values()],
+  };
 }
 
 /** What project_status says for {@link mergedAfterLanding}: a sentence or two. */
-export function mergedAfterLandingNote({ plans, merges, mentions }: MergedAfterLanding): string {
+export function mergedAfterLandingNote({ plans, merges, lastChange, deleted, mentions }: MergedAfterLanding): string {
   const names = plans.map((name) => `"${name}"`).join(", ");
-  const landing = `A merge (${merges.slice(0, 3).join(", ")}${merges.length > 3 ? ", …" : ""}) brought model changes in after ${names} landed, so the landing is not the last model change.`;
-  if (mentions.length === 0) return `${landing} Nothing it brought names an element the landing deleted.`;
+  const landing =
+    `A merge (${merges.slice(0, 3).join(", ")}${merges.length > 3 ? ", …" : ""}) brought model changes in after ${names} landed` +
+    `${lastChange ? ", so the landing is not the last model change" : ""}.`;
+  if (mentions.length === 0) {
+    // Only the id and the name are matched: saying "nothing names it" would be more than was read
+    return deleted === 0
+      ? landing
+      : `${landing} None of the text it brought still holds the id or name of an element the landing deleted; text that means one in other words is not matched.`;
+  }
   const named = mentions.slice(0, 3).map((m) => `${m.id} (${m.field}) names ${m.deleted}`).join("; ");
   const rest = mentions.length > 3 ? ` and ${mentions.length - 3} more (changesets.landedOnBranch.mergedAfter)` : "";
   return `${landing} To check, text it brought that names an element the landing deleted: ${named}${rest}.`;
