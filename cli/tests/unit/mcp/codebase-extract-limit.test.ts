@@ -11,6 +11,7 @@ import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
 import type { SpawnFn } from "../../../src/analyzers/index-job.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { applyRecordLimit } from "../../../src/core/limited-record.js";
 import { Model } from "../../../src/core/model.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
@@ -401,5 +402,60 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(report.notes[0]).toStartWith("This as-built record was limited by files to 1 file(s)");
     expect(report.confidence.level).toBe("low");
     expect(readFileSync(path.join(rootPath, "documentation-robotics", "changesets", plan.id ?? "", "last-verify.yaml"), "utf-8")).toContain("limited: true");
+  });
+
+  it("lists no link to check outside its files, and writes no note that counts one as missing", async () => {
+    const plan = ok(await changesetCreateHandler({ name: "plan", rootPath }));
+    const service = (name: string, file: string, symbol: string) => ({
+      layer: "application",
+      type: "applicationservice",
+      name,
+      description: `${name}.`,
+      attributes: { serviceType: "synchronous" },
+      sourceFile: file,
+      sourceSymbol: symbol,
+      sourceProvenance: "manual",
+    });
+    ok(
+      await modelAddHandler({
+        rootPath,
+        elements: [
+          service("Owner Service", SERVICE_FILE, "OwnerService"),
+          service("Owner", OWNER_FILE, "Owner"),
+          service("Formatter", HELPERS_FILE, "Helpers"),
+          { layer: "testing", type: "testcasesketch", name: "Formats an owner", attributes: { status: "implemented" }, sourceFile: HELPERS_FILE, sourceSymbol: "formats", sourceProvenance: "manual" },
+        ],
+        relationships: [
+          { source: "application.applicationservice.owner", predicate: "depends-on", target: "application.applicationservice.formatter" },
+          { source: "testing.testcasesketch.formats-an-owner", predicate: "tests", target: "application.applicationservice.formatter" },
+        ],
+      })
+    );
+    clearModelCache();
+    const limited = await stageLimited(handler(), SERVICE_FILE, "Owner Service");
+    clearModelCache();
+
+    const report = ok(await changesetVerifyHandler({ rootPath, changeset: plan.id ?? "plan", against: { changeset: limited.changeset.id }, detail: "full" } as any));
+    expect(report.relationships.testsToCheck).toBeUndefined();
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable.map((u: any) => u.planned.predicate).sort()).toEqual(["depends-on", "tests"]);
+    expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 0, unverifiable: 2 });
+    expect(report.notes.join("\n")).not.toContain("missing planned relationship");
+  });
+
+  it("moves a call path or a link delete to check unless both ends are in its files", () => {
+    const at = (id: string, file: string) => ({ id, sourceReference: { provenance: "manual", locations: [{ file }] } });
+    const link = (source: string, target: string) => ({ source, predicate: "depends-on", target });
+    const [inside, outside] = [link("a", "b"), link("a", "c")];
+    const elements = [at("a", SERVICE_FILE), at("b", SERVICE_FILE), at("c", OWNER_FILE)];
+    const none = { matched: [], divergent: [], missing: [], deletionsNotDone: [] };
+    const report = {
+      elements: { ...none, unverifiable: [] },
+      relationships: { ...none, unverifiable: [] as any[], callPathsToCheck: [{ planned: inside }, { planned: outside }], deletionsToCheck: [{ planned: outside }] },
+    };
+    applyRecordLimit(report as any, { elements, relationships: [] } as any, { elements: [] } as any, [SERVICE_FILE]);
+    expect(report.relationships.callPathsToCheck).toEqual([{ planned: inside }]);
+    expect(report.relationships.deletionsToCheck).toBeUndefined();
+    expect(report.relationships.unverifiable.map((u) => [u.op, u.planned.target])).toEqual([["add", "c"], ["delete", "c"]]);
   });
 });

@@ -3919,6 +3919,15 @@ export async function verifyChangesetInModel(
     report.descriptionOnly = check;
     report.notes.push(descriptionOnlyText(check));
   }
+  // What a limited record can't judge is moved before anything below counts the lists or writes a note about them.
+  let limitNote: string | undefined;
+  if (limitedTo) {
+    const moved = applyRecordLimit(report, plan, built, limitedTo);
+    report.summary.elements = { ...report.summary.elements, ...countCategories(plan.elements.length, report.elements) };
+    report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+    report.limitedRecord = { files: limitedTo.length, unverifiable: moved };
+    limitNote = limitedRecordNote(limitedTo, moved);
+  }
   // A plan applied before its build is in the base the build is read against (#1307): said first, and never a clean match.
   const committed = planned.status === "committed";
   if (committed || report.alreadyInBase) {
@@ -4139,14 +4148,6 @@ export async function verifyChangesetInModel(
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
-  }
-  let limitNote: string | undefined;
-  if (limitedTo) {
-    const moved = applyRecordLimit(report, plan, built, limitedTo);
-    report.summary.elements = { ...report.summary.elements, ...countCategories(plan.elements.length, report.elements) };
-    report.summary.relationships = relationshipCounts(plan.relationships.length, report);
-    report.limitedRecord = { files: limitedTo.length, unverifiable: moved };
-    limitNote = limitedRecordNote(limitedTo, moved);
   }
   if ("changeset" in options.against) {
     // Said with the as-built share's warning below (an as-built changeset always has a share).
