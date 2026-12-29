@@ -20,6 +20,12 @@ export interface GraphNode {
   [field: string]: unknown;
 }
 
+/** What a test case card could not follow: the name it calls (none when the whole file was not read), and why. */
+export interface NotFollowed {
+  call?: string;
+  reason: string;
+}
+
 export interface SymbolCard {
   id: string;
   /** CBM label: Class | Interface | Function | Method | Module | Route | ... */
@@ -44,8 +50,8 @@ export interface SymbolCard {
   callees: string[];
   callers_total: number;
   callees_total: number;
-  /** For a test case: calls that could not be followed to what they run, and why (no link is suggested for them). */
-  notFollowed?: string[];
+  /** For a test case: what could not be followed to what it runs (no link is suggested for it). */
+  notFollowed?: NotFollowed[];
   /** First 15 files (or symbols) the card's file imports. */
   imports: string[];
   env_vars: string[];

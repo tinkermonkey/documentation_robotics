@@ -45,7 +45,7 @@ import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
 import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, requireTypeScript, type JsTestCall } from "./js-tests.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
 import { readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
-import type { CardFacts, CardGraph, SymbolCard } from "./types.js";
+import type { CardFacts, CardGraph, NotFollowed, SymbolCard } from "./types.js";
 
 /** Card labels for test calls read from a file's text. */
 export const TEST_CASE_LABEL = "TestCase";
@@ -279,10 +279,10 @@ export function quotesUrl(source: string, routePath: string, method: string | nu
   return false;
 }
 
-const NOT_INDEXED = "the code graph holds no node for this file, so the calls its cases make are not read: index the code again (codebase_index), or read them and add the links";
+const NOT_INDEXED: NotFollowed = { reason: "the code graph holds no node for this file, so the calls its cases make are not read: index the code again (codebase_index), or read them and add the links" };
 
-function note(card: SymbolCard, text: string): void {
-  if (!card.notFollowed?.includes(text)) (card.notFollowed ??= []).push(text);
+function note(card: SymbolCard, call: string, reason: string): void {
+  if (!card.notFollowed?.some((n) => n.call === call && n.reason === reason)) (card.notFollowed ??= []).push({ call, reason });
 }
 
 /**
@@ -590,7 +590,7 @@ export async function collectJsTestCases(
       }
       for (const hit of hits) {
         const out: CallRow[] = [];
-        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name) => note(hit.symbol.card, `calls \`${name}\`: several functions of this file have that name and the text doesn't say which this is, so none is followed`));
+        expand(r, scopes.bodyOf(hit.call), 0, new Set(), out, (name) => note(hit.symbol.card, name, "several functions of this file have that name and the text doesn't say which this is, so none is followed"));
         for (const p of out) link(p, hit.symbol, way, byName.includes(hit) ? "byName" : byLine.includes(hit) ? "byLine" : "byFile");
       }
     }
@@ -601,19 +601,19 @@ export async function collectJsTestCases(
       const found = rowsOf(maker).filter((r) => production(r) && !unimported(r) && !misbound(r));
       return found.length ? found : maker.given.flatMap(madeBy);
     };
-    const unread = ({ name, by }: MadeCall): string | undefined => {
+    const unread = ({ by }: MadeCall): string | undefined => {
       const ours = by.find((m) => m.ofProject);
       if (!ours) return undefined;
       const helper = rowsOf(ours).find((r) => r.calleeFile && (testFiles.has(r.calleeFile) || TEST_PATH.test(r.calleeFile) || TEST_SUPPORT.test(r.calleeFile)));
       const why = helper ? `, a test helper (${helper.calleeFile}): what it runs is not read` : ": the code graph records no production call to it in this file";
-      return `calls \`${name}\`, made by \`${ours.callee}\`${why}, so no link is suggested for it`;
+      return `made by \`${ours.callee}\`${why}, so no link is suggested for it`;
     };
     for (const { call, symbol } of cases) {
       for (const made of scopes.bodyOf(call)?.made() ?? []) {
         const found = made.by.flatMap(madeBy);
         for (const p of found) link(p, symbol, "byName", "byName");
         const why = found.length ? undefined : unread(made);
-        if (why) note(symbol.card, why);
+        if (why) note(symbol.card, made.name, why);
       }
     }
     const short = (qn: string) => (qn.startsWith(graph.project + ".") ? qn.slice(graph.project.length + 1) : qn);

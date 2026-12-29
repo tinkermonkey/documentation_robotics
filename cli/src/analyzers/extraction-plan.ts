@@ -39,6 +39,7 @@ import {
   type ExtractionGraph,
 } from "./cards/extract.js";
 import { INFRA_LABELS } from "./cards/build.js";
+import type { NotFollowed } from "./cards/types.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL, TITLE_SEPARATOR } from "./cards/test-cases.js";
 import { TEST_PATH, describeRouteReach, type RouteReach } from "./cards/routes.js";
 import type { ClusterEvidence } from "./cards/clusters.js";
@@ -369,7 +370,7 @@ export interface UndecidedCard {
   summary?: string;
   members?: UndecidedCard[];
   /** A test case's calls that could not be followed to what they run, and why: no link is suggested for them, so read them. */
-  notFollowed?: string[];
+  notFollowed?: NotFollowed[];
   memberNote?: string;
   /** With `since`: the symbol's lines are new or changed in the range. Such cards come first. */
   changedInRange?: true;

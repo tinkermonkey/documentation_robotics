@@ -193,7 +193,7 @@ describe("collectJsTestCases with same-named helpers (#2755)", () => {
   it("follows none of several when the text doesn't say which, and says so on the card", async () => {
     const { of, card } = await extract();
     expect(of("a helper as a parameter > runs one passed in")).toEqual([]);
-    expect(card("a helper as a parameter > runs one passed in").notFollowed?.[0]).toContain("calls `check`: several functions of this file have that name");
+    expect(card("a helper as a parameter > runs one passed in").notFollowed?.[0]).toEqual({ call: "check", reason: expect.stringContaining("several functions of this file have that name") });
   });
 });
 
@@ -210,7 +210,7 @@ describe("collectJsTestCases with a factory (#2729)", () => {
     const { of, card } = await extract();
     expect(of("factory > calls what an unresolved factory made")).toEqual([]);
     expect(card("factory > calls what an unresolved factory made").notFollowed).toEqual([
-      "calls `lost`, made by `createMissing`: the code graph records no production call to it in this file, so no link is suggested for it",
+      { call: "lost", reason: "made by `createMissing`: the code graph records no production call to it in this file, so no link is suggested for it" },
     ]);
   });
 });
@@ -238,7 +238,7 @@ describe("collectJsTestCases with a test file the graph holds no node for (#2137
     const { tc, card } = await extract([], [FILE, "src/thing.ts", "src/gone.test.ts"]);
     expect(tc.filesRead).toEqual([FILE]);
     expect(tc.fileCases[FILE]).toContain("first > uses the first check");
-    expect(card("first > uses the first check").notFollowed?.[0]).toContain("no node for this file");
+    expect(card("first > uses the first check").notFollowed?.[0]?.reason).toContain("no node for this file");
   });
 
   it("reads no file outside the scope", async () => {
