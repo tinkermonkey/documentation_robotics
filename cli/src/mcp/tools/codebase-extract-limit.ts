@@ -117,6 +117,14 @@ export function limitRange(changes: Pick<CodeChangesResult, "changed" | "deleted
   return { limitedTo: { asked, files, leftOut: leftOut.length }, leftOut, notMatched };
 }
 
+/** A limit as a pass over part of a limited record leaves it: the files it says were read don't grow by a file only that pass matched. */
+export function readBefore(limit: RangeLimit, read: readonly string[]): RangeLimit {
+  const held = new Set(read);
+  const files = limit.limitedTo.files.filter((file) => held.has(file));
+  const leftOut = [...limit.leftOut, ...limit.limitedTo.files.filter((file) => !held.has(file))].sort();
+  return { ...limit, limitedTo: { ...limit.limitedTo, files, leftOut: leftOut.length }, leftOut };
+}
+
 /** `scope.limitedTo` of an answer: of a run (with its files) or of a read of its record. */
 export function limitBlock(limit: RangeLimit | LimitedTo): Record<string, unknown> {
   const run = "limitedTo" in limit ? limit : null;

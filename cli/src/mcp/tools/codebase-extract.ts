@@ -321,7 +321,7 @@ import {
   stagedRelationshipAdds,
   runCallArgs,
 } from "./codebase-extract-records.js";
-import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
+import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
   EXTRACTION_PURPOSES,
@@ -572,9 +572,9 @@ const inputSchema = {
     .optional()
     .describe(
       "Files, folders or globs, from the codebase root. With since and no changeset: the run is limited to those files of the range (a deleted or renamed file is named like any other), " +
-        "so a range that also holds other work can be read for one change only (git diff --name-only --no-renames --relative <base> <head> lists a change's files). " +
-        "Cards, suggestions and the record cover only them, scope.limitedTo says what was left out, later calls into its changeset keep the limit, and it is always a verification record. " +
-        "With changeset naming a run that exists: narrow this pass to these files inside what that run read, so a large changeset re-runs within its time; its other cards, candidate deletes and suggestions stay."
+        "so a range that also holds other work can be read for one change's files (by file: one both touched shows both; git diff --name-only --no-renames --relative <base> <head> lists a change's files). " +
+        "Cards, suggestions and the record cover only them, scope.limitedTo says what was left out, later calls into its changeset keep the limit, and it is always a verification record; after a fix, name that changeset with a list that covers the old one to extend the limit. " +
+        "With changeset naming any other run: narrow this pass to these files inside what that run read, so a large changeset re-runs within its time; its other cards, candidate deletes and suggestions stay."
     ),
   forAdded: z
     .literal(true)
@@ -3682,7 +3682,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (args.changeset) return;
         const decides = decideItems.length > 0 || acceptsInRun;
         const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
-        if (decides && !asked && args.since !== undefined && headNow) {
+        if ((decides || args.acceptTier1) && !asked && args.since !== undefined && headNow) {
           const isAncestor = (a: string, b: string) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b);
           const kept = await limitLeftOut({ projectRoot, manager, head: headNow, since: args.since, isAncestor });
           if (kept) {
@@ -3964,21 +3964,29 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       const heldLimit = stored ? (holdsRun || paging || decisionsOnly ? stored.limitedTo?.asked : undefined) : changeset?.scope?.limitedTo;
       let limit = heldLimit;
       let narrowFiles = asked;
+      /** This pass reads or plans only part of what a run of the record would. */
+      const partial = () => !!narrowFiles?.length || args.forAdded === true || !sameLayers(recordLayers ?? null, layers ?? null);
       if (heldLimit) {
+        if (!stored && asked && !sameLimit(heldLimit, asked)) {
+          throw new CLIError(`'${name}' holds a run limited by files that this checkout has no record of. Nothing was read, staged or created`, ErrorCategory.USER, [
+            "Call it once with changeset and since and no files (it keeps its limit), then narrow or extend it",
+          ]);
+        }
         const heldFiles = stored?.limitedTo?.files ?? heldLimit;
         const outside = (asked ?? []).filter((entry) => !heldFiles.some((file) => fileMatches(file, [entry])));
-        // A longer list that names all the run read: the change grew (a review fix), and the run's decisions stand. Not on a call that decides,
-        // which is planned from what the run read.
+        // A list that covers the run's: the change grew (a review fix), and the run's decisions stand. Only on a call that reads the whole of it:
+        // a decision is planned from what the run read, and a pass over part of it must not record the new files as read.
         const grows =
-          outside.length > 0 && holdsRun && !paging && !preview && !decideItems.length && !acceptsInRun && !acceptTier1 &&
-          (heldLimit.every((entry) => asked!.includes(entry)) || heldFiles.every((file) => fileMatches(file, asked!)));
+          !!asked && !sameLimit(heldLimit, asked) && holdsRun && !paging && !preview && !decideItems.length && !acceptsInRun && !acceptTier1 &&
+          args.forAdded !== true && sameLayers(recordLayers ?? null, layers ?? null) &&
+          (heldLimit.every((entry) => fileMatches(entry, asked)) || (outside.length > 0 && heldFiles.every((file) => fileMatches(file, asked))));
         if (!asked || grows || sameLimit(heldLimit, asked)) {
           narrowFiles = undefined;
           if (grows) limit = asked;
         } else if (outside.length) {
           throw new CLIError(`'${stored?.changesetName ?? name}' holds a run limited to other files: ${outside.join(", ")} names none of them. Nothing was read, staged or created`, ErrorCategory.USER, [
             "Leave files out to go on in that run, with its own limit",
-            "To add files to it (the change grew), name all of its files with the new ones, on a call with no decisions",
+            "To add files to it (the change grew), name all of its files with the new ones, on a call that reads the run: no decisions, preview, page, forAdded or fewer layers",
             "For a run of other files, call with since and files and no changeset, or a new changeset name",
           ]);
         }
@@ -5172,6 +5180,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             rangeLimit = limitRange(rangeChanges, limit, since!, codebaseRoot);
             const covered = new Set(rangeLimit.limitedTo.files);
             rangeChanges = scopeChanges(rangeChanges, (f) => covered.has(f));
+            if (holdsRun && stored?.limitedTo && partial()) rangeLimit = readBefore(rangeLimit, stored.limitedTo.files);
           }
           const readBySaved = saved?.run.readFiles ? new Set(saved.run.readFiles) : null;
           const ofRange = changes.changed;
@@ -6920,7 +6929,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             // reconcile (since, no plan) or a bootstrap (the whole code).
             changeset = await manager.create(
               name,
-              args.intent ?? `As-built extraction of the code at ${head.slice(0, 7)}${limit ? ", limited by files to part of the range" : ""}${since ? `, files changed since ${since}` : ""}. Staged by codebase_extract.`,
+              args.intent ?? `As-built extraction of the code at ${head.slice(0, 7)}${limit ? ", limited by files" : ""}${since ? `, files changed since ${since}` : ""}. Staged by codebase_extract.`,
               { kind: "extract" },
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
             );
@@ -7941,7 +7950,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "the symbols it did not touch are counted (untouched) and left alone, not recorded, whatever the item names (files, a label, a visibility): an item that matched only untouched symbols is matched-untouched, not applied. " +
     `A sweep over the whole codebase is a rule in ${PROJECT_RULES_FILE}, which a since run applies to every symbol. Each run reports what every rule decided (rules), and each says saved: rules-file (in the rules file), this-run (this run only) or would-save (a kept item in a preview). ` +
     "ruleWarnings, first in the answer, names each none rule that overrode suggested elements. decide with view answers with that view's page of the cards left. " +
-    "With since, files limits a run to those files of the range, for one change of a range that also holds others (list them with git diff --name-only --no-renames --relative <base> <head>): " +
+    "With since, files limits a run to those files of the range, for one change of a range that also holds others (list them with git diff --name-only --no-renames --relative <base> <head>; it is by file, so a file both touched shows both): " +
     "scope.limitedTo says what was left out, and its record is never read as the whole range's. " +
     "Read cards with view (a filter; {} for all) and page; read any shortened list in full with list, limit and offset. Every list gives its true total " +
     "and, when shortened, the call for the rest. " +

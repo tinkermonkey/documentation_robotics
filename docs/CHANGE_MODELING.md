@@ -1125,7 +1125,8 @@ a file to its path.
 `changeset` that already holds a run, limits the run to those files of the range: a file, folder or glob
 from the codebase root, such as the list `git diff --name-only --no-renames --relative <base> <head>`
 prints for the change (a PR's file list does too). A deleted file is named like any other, and a rename
-brings both its paths. Everything the run returns or records covers only those files. `scope.limitedTo`
+brings both its paths. The scope is by file: in a file another change of the range also touched, that
+change's symbols show too. Everything the run returns or records covers only those files. `scope.limitedTo`
 counts and names what was left out (`list: "leftOut"` has them all) and, in `notMatched`, each entry that
 names no file of the range and why; when none does, or the list is empty, the call is refused. The record
 is a verification record of its own (`extract-<base>..<head>-files`), never a reconcile or a bootstrap,
@@ -1133,7 +1134,8 @@ and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, 
 a decision that names neither `files` nor `changeset`, when the latest run of the range (at this commit or
 an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active.
 When a later commit of the same change touches more files, name the record as `changeset` with all of
-them: a longer list that covers the old one extends the limit, and the decisions stand. `changeset_verify` against such a record reports a planned item it
+them: a longer list that covers the old one extends the limit, and the decisions stand. A pass that
+reads or plans only part of the record (fewer layers, `forAdded`, a decision) never extends it. `changeset_verify` against such a record reports a planned item it
 can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
 record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
 ignores `scope.limitedTo` and reads the record as the whole range's.

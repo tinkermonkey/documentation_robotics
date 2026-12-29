@@ -308,7 +308,7 @@ describe("codebase_extract limited by files (#2444)", () => {
   it("extends the limit of a named record when a longer list covers it, and keeps its decisions", async () => {
     const run = handler();
     const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
-    expect(metadataOf(staged.changeset.id)).toContain("limited by files to part of the range");
+    expect(metadataOf(staged.changeset.id)).toContain("limited by files");
     const longer = { since: base, files: [SERVICE_FILE, OWNER_FILE], changeset: staged.changeset.name };
     const grown = ok(await run({ rootPath, ...longer }));
     expect(grown.changeset.id ?? grown.changeset).toBeDefined();
@@ -317,6 +317,30 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(metadataOf(staged.changeset.id)).toContain(OWNER_FILE);
     // A list that drops a file the run read is another run.
     expect(refused(await run({ rootPath, since: base, changeset: staged.changeset.name, files: [HELPERS_FILE] }))).toContain("limited to other files");
+  });
+
+  it("never records as read a file that a pass over part of the record did not read", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, SERVICE_FILE, "Owner Service");
+    const longer = { since: base, files: [SERVICE_FILE, OWNER_FILE], changeset: staged.changeset.name };
+    for (const part of [{ layers: ["api"] }, { forAdded: true }]) {
+      expect(refused(await run({ rootPath, ...longer, ...part }))).toContain("limited to other files");
+    }
+    expect(metadataOf(staged.changeset.id)).not.toContain(OWNER_FILE);
+  });
+
+  it("keeps a folder limit's account on a pass over part of it, and extends it for a list that covers it", async () => {
+    const run = handler();
+    const staged = await stageLimited(run, "src/owner", "Owner Service");
+    write("src/owner/Pet.java", source("pet"));
+    commit("add a pet");
+    await indexed();
+    const named = { since: base, changeset: staged.changeset.name };
+    ok(await run({ rootPath, ...named, files: [SERVICE_FILE] }));
+    expect(metadataOf(staged.changeset.id)).not.toContain("Pet.java");
+    const covering = ok(await run({ rootPath, ...named, files: ["src"] }));
+    expect(covering.scope.limitedTo).toMatchObject({ inRange: 4, leftOut: { total: 0 } });
+    expect(metadataOf(staged.changeset.id)).toContain("Pet.java");
   });
 
   it("is never a reconcile or a bootstrap, and files without since or a run is still refused", async () => {
