@@ -600,18 +600,35 @@ function keyedTier1Files(projectRoot: string): string[] {
 /**
  * The lines a write of `.gitignore` ends with so that no tier1.json holding a key is left where git
  * would add it: a line DR's block replaces may have been all that hid one (#2782). git is asked
- * about the text as it will be. Outside a repository only a `!` line can undo DR's rule, so with
- * one it can't be told, and the file is named.
+ * about the text as it will be, and about each line before it is kept: a line that hides nothing is
+ * not written. Outside a repository only a `!` line can undo DR's rule, so with one it can't be
+ * told, and the file is named unless a line after the last `!` already does.
  */
 async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: boolean): Promise<string[]> {
   const keyed = keyedTier1Files(projectRoot);
   if (keyed.length === 0) return [];
-  const reincludes = gitignore.split(/\r?\n/).some((line) => line.startsWith("!"));
-  const hidden = gitChecked
-    ? await ignoredAfter(projectRoot, keyed, { gitignore })
-    : new Set(reincludes ? [] : keyed);
+  // A folder's name is a name, not a pattern
+  const literal = (file: string) => file.replace(/[\\*?[]/g, "\\$&");
   // The `*` covers the temporary file too
-  return keyed.filter((file) => !hidden.has(file)).map((file) => `/${file}*`);
+  const fileLine = (file: string) => `/${literal(file)}*`;
+  if (!gitChecked) {
+    const rules = gitignore.split(/\r?\n/);
+    const reinclude = rules.reduce((last, line, index) => (line.startsWith("!") ? index : last), -1);
+    if (reinclude < 0) return [];
+    return keyed.map(fileLine).filter((line) => !rules.slice(reinclude + 1).includes(line));
+  }
+  const shown = async (files: string[], lines: string[]): Promise<string[]> => {
+    if (files.length === 0) return [];
+    const hidden = await ignoredAfter(projectRoot, files, { gitignore: [gitignore, ...lines, ""].join("\n") });
+    return files.filter((file) => !hidden.has(file));
+  };
+  const exposed = await shown(keyed, []);
+  // A .gitignore inside the folder outranks a line naming the file, but git reads none in a folder
+  // it ignores
+  const nested = new Set(await shown(exposed, exposed.map(fileLine)));
+  const lines = exposed.map((file) => (nested.has(file) ? `/${literal(path.posix.dirname(file))}/` : fileLine(file)));
+  const still = new Set(await shown(exposed, lines));
+  return lines.filter((_, index) => !still.has(exposed[index]));
 }
 
 export const keyLinesReason = (lines: string[]): string =>

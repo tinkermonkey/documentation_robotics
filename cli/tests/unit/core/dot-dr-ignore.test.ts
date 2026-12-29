@@ -665,6 +665,54 @@ describe("a replaced line and a tier1.json that holds a key (#2782)", () => {
     });
   }
 
+  it.serial("names a folder's glob characters as themselves", async () => {
+    gitInit(dir);
+    const file = ".dr/analyzers/a[1]?/tier1.json";
+    await write(file, keyed);
+    await write(".gitignore", "/.dr/\n!*/\n/.dr/analyzers/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/a\\[1]\\?/tier1.json*"]);
+    expect(spawnSync("git", ["check-ignore", "-q", "--no-index", "--", file], { cwd: dir }).status).toBe(0);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("names the folder where a .gitignore inside it outranks a line naming the file", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/analyzers/cbm/.gitignore", "!*.json\n");
+    await write(".gitignore", "/.dr/\n!*/\n/.dr/analyzers/\n");
+    expect(hidden()).toBe(true);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/cbm/"]);
+    expect(hidden()).toBe(true);
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("writes no line that would hide nothing", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/analyzers/.gitignore", "!cbm/\n!cbm/*\n");
+    await write(".gitignore", "/.dr/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toBeUndefined();
+    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("still not git-ignored");
+    const first = await gitignore();
+    await ensureDotDrIgnored(dir);
+    expect(await gitignore()).toBe(first);
+  });
+
+  it.serial("outside git, writes no line that is already there after the last ! line", async () => {
+    await write(FILE, keyed);
+    await write(".gitignore", `!.env.example\n${NAMED}\n`);
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toBeUndefined();
+    expect((await gitignore()).split(NAMED).length).toBe(2);
+  });
+
   it.serial("adds no line where DR's own rule hides the file, as it usually does", async () => {
     gitInit(dir);
     await write(FILE, keyed);

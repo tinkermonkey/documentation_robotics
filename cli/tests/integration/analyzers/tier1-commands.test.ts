@@ -242,6 +242,7 @@ describe("dr analyzer tier1", () => {
     writeFileSync(join(dir.path, ".gitignore"), "/.dr/\n!*/\n/.dr/analyzers/cbm/*.json\n");
     const r = await dr(["init", "--name", "Again"]);
     expect(r.exitCode).toBe(0);
+    expect(out(r).replace(/\s+/g, " ")).toContain("/.dr/analyzers/cbm/tier1.json* goes last in .gitignore");
     expect(out(r)).not.toContain(FAKE_TOKEN);
     expect(git("status", "--porcelain", "-uall")).not.toContain("tier1.json");
   });

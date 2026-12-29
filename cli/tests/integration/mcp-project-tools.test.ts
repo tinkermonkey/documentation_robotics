@@ -210,6 +210,23 @@ describe("project_init over MCP", () => {
     expectCleanStdout(state);
   }, 90000);
 
+  it("says which line keeps a keyed tier1.json hidden where the line that hid it is replaced (#2782)", async () => {
+    const project = join(testDir, "keyed");
+    await mkdir(join(project, ".dr/analyzers/cbm"), { recursive: true });
+    const key = "made-up-key-never-shown";
+    await writeFile(join(project, ".dr/analyzers/cbm/tier1.json"), JSON.stringify({ credentials: { apiToken: key } }));
+    await writeFile(join(project, ".gitignore"), "/.dr/\n!*/\n.dr/analyzers/\n");
+    expect(spawnSync("git", ["init", "-q"], { cwd: project }).status).toBe(0);
+    const state = await startServer([project]);
+
+    const created = await callTool(state, "project_init", { name: "Keyed Project" });
+    expect(created.isError).toBe(false);
+    const named = "/.dr/analyzers/cbm/tier1.json*";
+    expect(created.body.gitignore.added).toContain(named);
+    expect(created.body.gitignore.why).toContain(`${named} goes last in .gitignore`);
+    expect(JSON.stringify(created.body)).not.toContain(key);
+  }, 90000);
+
   it("refuses a folder that already has a model, leaving it as it was", async () => {
     const project = join(testDir, "existing");
     await mkdir(project, { recursive: true });
