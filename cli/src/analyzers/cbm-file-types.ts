@@ -59,7 +59,8 @@ export function cbmReadsFile(posix: string): boolean {
   if (folders.some((folder) => SKIPPED_DIRS.has(folder))) return false;
   if (DECISION_RECORD.test(posix)) return true;
   if (IGNORED_JSON.has(name) || /\.(drawio|excalidraw)\.(svg|json)$/i.test(name)) return false;
-  if (NAMES.test(name)) return true;
+  // `Dockerfile-notes.md` is notes about one, and the analyzer reads it as Markdown.
+  if (NAMES.test(name)) return !/\.(dockerignore|md|mdx|rst|adoc|asciidoc|typ)$/i.test(name);
   const dot = name.lastIndexOf(".");
   return dot >= 0 && EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
 }

@@ -965,6 +965,8 @@ describe("index freshness (bug 11)", () => {
       "poetry.lock",
       "src/__snapshots__/a.json",
       "package.json",
+      "Dockerfile-notes.md",
+      "Dockerfile.dockerignore",
       "settings.json",
       ".prettierrc.json",
       "docs/flow.drawio",
