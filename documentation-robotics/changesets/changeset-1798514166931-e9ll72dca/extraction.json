@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798514166931-e9ll72dca",
+  "changesetName": "as-built-renames-2770",
+  "gitHead": "20fa914d1d2a4ed3875afa3fed47eda7039d0b50",
+  "since": "origin/main",
+  "base": "0fa4bbe025bca31f5db544f88c2ac85778ac50af",
+  "layers": null,
+  "writtenAt": "2026-12-29T03:19:20.931Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it",
+      "name": "an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit",
+      "name": "an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it",
+      "name": "an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is",
+      "name": "an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one",
+      "name": "an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it",
+      "name": "an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values",
+      "name": "an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601",
+      "file": "cli/tests/unit/mcp/changeset-view-lands.test.ts",
+      "symbol": "an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart",
+      "name": "an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency",
+      "name": "renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone",
+      "name": "renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it",
+      "name": "renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged",
+      "name": "renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > does the same with newId and the name left as it was",
+      "name": "renaming a dependency's element (#2750) > does the same with newId and the name left as it was",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report",
+      "name": "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call",
+      "name": "renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed",
+      "name": "renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made",
+      "name": "renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > renaming back and then again lands only the last id",
+      "name": "renaming a dependency's element (#2750) > renaming back and then again lands only the last id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land",
+      "name": "renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update",
+      "name": "renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > renaming twice lands only the last id",
+      "name": "renaming a dependency's element (#2750) > renaming twice lands only the last id",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061",
+      "file": "cli/tests/unit/mcp/rename-dependency-element.test.ts",
+      "symbol": "renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name",
+      "name": "renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

@@ -580,3 +580,109 @@ describe("renaming an element the base edited (#2732)", () => {
     expect((await landsAsShown()).description).toBe("the base's");
   });
 });
+
+describe("an element that takes a deleted element's id (#2771)", () => {
+  const OTHER = "product.feature.other";
+
+  /** The base holds `thing` and `other` with one description; the plan deletes `thing`. */
+  async function deleteThing(sameMoment = false): Promise<void> {
+    await start({ description: "shared" });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "more", description: "Another element" });
+    await ok("model_add", { layer: "product", type: "feature", name: "other", description: "shared", attributes: { priority: "high", status: "planned" } });
+    await ok("changeset_commit", { changeset: "more" });
+    if (sameMoment) {
+      const model = await Model.load(rootPath);
+      const layer = (await model.getBaseLayer("product"))!;
+      const other = layer.getElement(OTHER)!;
+      other.metadata = { ...other.metadata, created_at: layer.getElement(THING)!.metadata!.created_at };
+      layer.updateElement(other);
+      await model.saveLayer("product");
+      clearModelCache();
+    }
+    await ok("changeset_activate", { changeset: "plan" });
+    await ok("model_delete", { id: THING });
+  }
+
+  it("keeps its own values over the base's later edit to the deleted one", async () => {
+    await deleteThing();
+    await baseEdits({ description: "the base's" });
+    const taken = await ok("model_update", { id: OTHER, newId: THING });
+    expect(taken.restored).toBe(true);
+    expect(taken.warnings).toBeUndefined();
+    expect((await landsAsShown()).description).toBe("shared");
+  });
+
+  it("does so when the call or the plan also edits it", async () => {
+    await deleteThing();
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: OTHER, attributePatch: { status: "developing" } });
+    await ok("model_update", { id: OTHER, name: "Thing", newId: THING });
+    const after = await landsAsShown();
+    expect(after).toMatchObject({ name: "Thing", description: "shared", attributes: { status: "developing" } });
+  });
+
+  it("does so when the two were created at the same moment and the plan leaves the other as it is", async () => {
+    await deleteThing(true);
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: OTHER, newId: THING });
+    expect((await landsAsShown()).description).toBe("shared");
+  });
+
+  it("says which values are the base's when nothing tells the two apart", async () => {
+    await deleteThing(true);
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: OTHER, attributePatch: { status: "developing" } });
+    const taken = await ok("model_update", { id: OTHER, newId: THING });
+    expect(taken.warnings.join("\n")).toMatch(/takes the base's value of .*description/);
+    await ok("model_update", { id: THING, description: "shared" });
+    expect((await landsAsShown()).description).toBe("shared");
+  });
+
+  it("a rename undone keeps the base's edit and names it", async () => {
+    await start({ description: "original" });
+    await ok("model_update", { id: THING, newId: "product.feature.widget" });
+    await baseEdits({ description: "the base's" });
+    const back = await ok("model_update", { id: "product.feature.widget", newId: THING });
+    expect(back.warnings.join("\n")).toContain("takes the base's value of description");
+    expect((await landsAsShown()).description).toBe("the base's");
+  });
+
+  it.each([
+    ["as it was", undefined],
+    ["edited in between", { status: "deprecated" }],
+  ])("and gives it back, %s, keeps the base's edit", async (_, edit) => {
+    await deleteThing();
+    await ok("changeset_unstage", { elementId: THING });
+    await ok("model_delete", { id: OTHER });
+    await ok("model_update", { id: THING, newId: OTHER });
+    if (edit) await ok("model_update", { id: OTHER, attributePatch: edit });
+    await baseEdits({ description: "the base's" });
+    await ok("model_update", { id: OTHER, newId: THING });
+    expect((await landsAsShown()).description).toBe("the base's");
+  });
+
+  it("moved on and back to its own id keeps the base's edit to it", async () => {
+    await deleteThing();
+    await ok("model_update", { id: OTHER, newId: THING });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "edits", description: "The base moves" });
+    await ok("model_update", { id: OTHER, description: "the base's" });
+    await ok("changeset_commit", { changeset: "edits" });
+    await ok("changeset_activate", { changeset: "plan" });
+    await ok("model_update", { id: THING, newId: "product.feature.third" });
+    await ok("model_update", { id: "product.feature.third", newId: OTHER });
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await Model.load(rootPath)).getElementById(OTHER)?.description).toBe("the base's");
+  });
+
+  it("moved on and onto the taken id again keeps its own values", async () => {
+    await deleteThing();
+    await ok("model_update", { id: OTHER, newId: THING });
+    await ok("model_update", { id: THING, newId: "product.feature.third" });
+    await baseEdits({ description: "the base's" });
+    const taken = await ok("model_update", { id: "product.feature.third", newId: THING });
+    expect(taken.warnings).toBeUndefined();
+    expect((await landsAsShown()).description).toBe("shared");
+  });
+});
