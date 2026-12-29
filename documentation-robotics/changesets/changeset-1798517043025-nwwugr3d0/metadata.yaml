@@ -1,0 +1,13 @@
+id: changeset-1798517043025-nwwugr3d0
+name: calls-link-to-the-right-owner-as-built
+description: As-built record of calls-link-to-the-right-owner
+created: 2026-12-29T04:04:03.126Z
+status: staged
+baseSnapshot: v2:sha256:59c01916c27fcf660969c31108214ca5e549c37514a82dc78885bb2a11278a6f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798516180894-psbmbq6jm
+scope:
+  since: origin/main
+  codeCommit: b739e1b4526f0713df2439dc502dc762ee647309
