@@ -12,6 +12,10 @@
  * Renaming to an id the changeset has deleted, which is what undoing a rename does (#2563), restores
  * that element instead: its delete and the deletes of its relationships are unstaged, and it keeps
  * its stored id. Only what really differs from the model stays staged, as an update.
+ *
+ * "The model" here is what the changeset's landing will meet: the committed one with the changesets
+ * it depends on landed (#2750). An element one of those stages is deleted and restored as the
+ * model's are; read from the committed base alone it had no delete, and both ids landed.
  */
 
 import { ChangesetGraph } from "../../core/changeset-graph.js";
@@ -85,8 +89,8 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 }
 
 /**
- * The update that turns the model's element into `renamed`, or nothing when they say the same (a
- * rename undone with nothing else changed). `renamed` takes the model element's stored id.
+ * The update that turns the model's element (with the dependencies landed) into `renamed`, or nothing
+ * when they say the same (a rename undone with nothing else changed). `renamed` takes its stored id.
  */
 function restoringUpdate(base: Element, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
   const before = base.toJSON() as unknown as Record<string, unknown>;
@@ -135,18 +139,18 @@ export async function renameElementId(model: Model, layerName: string, element: 
     const ids = new Set(elementIdentifiers(element, oldId));
     const staged = active.changes as StagedChange[];
     const removals: string[] = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)).map((c) => c.elementId);
-    const baseLayer = await model.getBaseLayer(layerName);
-    const baseElement = baseLayer?.getElement(oldId);
+    const landsOn = await model.getVirtualProjectionEngine().projectDependencies(model, active, layerName);
+    const oldElement = landsOn?.getElement(oldId);
     // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
-    const target = baseLayer?.getElement(newId);
+    const target = landsOn?.getElement(newId);
     const targetIds = new Set(target ? elementIdentifiers(target, newId) : []);
     const deletion = staged.find((c) => c.type === "delete" && targetIds.has(c.elementId));
     const deletedTarget = deletion ? target : undefined;
     restored = !!deletedTarget;
     if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    if (baseElement) {
-      changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
+    if (oldElement) {
+      changes.push({ type: "delete", elementId: oldId, layerName, before: oldElement.toJSON() as unknown as Record<string, unknown> });
     }
     const adds: typeof changes = deletedTarget
       ? restoringUpdate(deletedTarget, renamed, layerName)
