@@ -295,7 +295,7 @@ export async function verificationRecordBehindWarnings(target: {
   }
   if (!latest) return [];
   const behind = await extractionRecordBehind(rootPath, model.codebaseRoot, latest).catch(() => null);
-  return behind ? [`Warning: ${recordBehindText(behind, `The latest verification record "${latest.name}" for this plan`)}`] : [];
+  return behind ? [`Warning: ${recordBehindText(behind, `The latest verification record "${latest.name}" for this plan`, { changeset: latest.name, ...(changeset.status === "staged" ? { plan: changeset.name } : {}) })}`] : [];
 }
 
 /** The landing summary: what the preview shows, and what a landing does. */

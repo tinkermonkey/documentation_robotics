@@ -7,6 +7,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { codeHashes, type CodeHashes } from "./code-hash.js";
 import type { EdgeIndex } from "./edge-index.js";
 import { TEST_PATH, isRoutePath } from "./routes.js";
 import type { CardGraph, GraphNode, SymbolCard } from "./types.js";
@@ -194,6 +195,8 @@ export class CardBuilder {
   private readonly handlerCache = new Map<string, Array<{ qn: string; source: string }>>();
   private readonly fileLines = new Map<string, Promise<string[] | null>>();
   private readonly root: string | null;
+  /** What each built card's whole source hashes to, by card id: beside the card, which keeps only its first lines. */
+  readonly hashes = new Map<string, CodeHashes>();
 
   constructor(
     private readonly graph: CardGraph,
@@ -279,6 +282,11 @@ export class CardBuilder {
   async build(node: GraphNode): Promise<SymbolCard> {
     const { edges } = this;
     const qn = node.qualified_name;
+    const read = (text: string) => {
+      const own = codeHashes(text, node.label === "Route" ? node.name.replace(/^__route__[A-Z]+__/, "") : node.name);
+      if (own) this.hashes.set(cardId(this.options.scope, qn), own);
+      return this.cut(text);
+    };
     const short = (s: string) => this.shortQn(s);
     const { start, end } = lineRange(node);
     let source: string | null = null;
@@ -287,14 +295,14 @@ export class CardBuilder {
     let routeHandlerQn: string | null = null;
     if (node.label !== "Route") {
       const text = await this.sourceOf(qn, node);
-      if (text) ({ source, total: totalLines, truncated } = this.cut(text));
+      if (text) ({ source, total: totalLines, truncated } = read(text));
     } else {
       // A Route borrows its handler's source: by HANDLES edge, else by resolveRouteHandler.
       const direct = (edges.routeHandlers.get(qn) ?? []).filter((h) => edges.qnFile.has(h));
       routeHandlerQn = direct[0] ?? (await this.resolveRouteHandler(qn));
       if (routeHandlerQn) {
         const text = await this.sourceOf(routeHandlerQn, null);
-        if (text) ({ source, total: totalLines, truncated } = this.cut(text));
+        if (text) ({ source, total: totalLines, truncated } = read(text));
       }
     }
     // Neighbour lists are sorted before they are capped (card version 2), so the first 12 callers

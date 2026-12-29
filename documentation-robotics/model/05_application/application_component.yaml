@@ -2258,6 +2258,25 @@ application.applicationcomponent.staged-changeset-storage:
     created_at: 2026-11-20T15:04:48.804Z
     updated_at: 2026-11-20T15:04:48.804Z
     version: 1
+application.applicationcomponent.staged-edits:
+  id: e822a460-686c-423d-9ff0-1badfc7a3886
+  path: application.applicationcomponent.staged-edits
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: StagedEdits
+  description: "Edits to a staged changeset made on a copy: elements unstaged with their links, pointed at their code under a new name, or given attributes beside the ones they have. A run plans over the copy, and the edits are written with the run's own changes in one write, so neither is staged without the other (#2653)."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-edits.ts
+        symbol: StagedEdits
+  metadata:
+    created_at: 2026-12-28T23:24:49.656Z
+    updated_at: 2026-12-28T23:24:49.656Z
+    version: 1
 application.applicationcomponent.staging-area-manager:
   id: 6f27ba72-4888-49f0-865f-cb99cdd6cc24
   path: application.applicationcomponent.staging-area-manager
@@ -2350,6 +2369,25 @@ application.applicationcomponent.tier1cache:
   metadata:
     created_at: 2026-11-20T15:04:11.737Z
     updated_at: 2026-11-20T15:04:11.737Z
+    version: 1
+application.applicationcomponent.turn:
+  id: 2ef6441e-f007-48bc-b7d4-a375a2d9b76a
+  path: application.applicationcomponent.turn
+  spec_node_id: application.applicationcomponent
+  type: applicationcomponent
+  layer_id: application
+  name: Turn
+  description: "One codebase_extract call's turn on a project (#2692): it holds the run lock, and leaves a mark when the call writes, so a call that waited can tell that what it read has changed. A run waits 2 seconds for another call, a decision 30."
+  attributes:
+    type: internal
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-turn.ts
+        symbol: Turn
+  metadata:
+    created_at: 2026-12-28T23:24:49.657Z
+    updated_at: 2026-12-28T23:24:49.657Z
     version: 1
 application.applicationcomponent.validation-formatter:
   id: 75b25a1a-88c8-4c78-b1a8-b9914fc81920

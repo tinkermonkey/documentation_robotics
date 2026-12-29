@@ -856,14 +856,14 @@ describe("codebase_extract intent and plan coverage", () => {
     const manager = () => new StagingAreaManager(rootPath);
     expect(await manager().getActiveId()).toBe(other.id);
 
-    const run = ok(await handler({ since: "main", plan: "plan-the-planner", changeset: "planner-as-built", intent: "The planner as built.", rootPath }));
+    const run = ok(await handler({ detail: "full", since: "main", plan: "plan-the-planner", changeset: "planner-as-built", confirm: true, decide: [{ card: "applyPlan", as: "application.applicationfunction", reason: "a step" }], rootPath }));
     expect(run.planCoverage).toMatchObject({ plan: "plan-the-planner", total: 1 });
     // The as-built changeset is a verification record naming that plan, and it is not active.
     expect(run.changeset).toMatchObject({ name: "planner-as-built", created: true, active: false, purpose: "verification" });
     expect(await manager().getActiveId()).toBe(other.id);
     const saved = await manager().load(run.changeset.id);
     expect(saved!.verifies).toBe(plan.id);
-    expect(run.next[0]).toContain("without becoming active");
+    expect(run.next[0]).toContain("is not active");
     expect(run.stillActive).toEqual({ id: other.id, name: "other-work" });
     expect(run.next.join(" ")).toContain(`changeset: "${plan.id}" and against: {changeset: "${run.changeset.id}"}`);
 
@@ -886,13 +886,12 @@ describe("codebase_extract intent and plan coverage", () => {
     const manager = new StagingAreaManager(rootPath);
     expect(await manager.getActiveId()).toBe(plan.id);
 
-    const run = ok(await handler({ since: "main", plan: "plan-the-planner", changeset: "planner-as-built", intent: "The planner as built.", rootPath }));
+    const run = ok(await handler({ detail: "full", since: "main", plan: "plan-the-planner", changeset: "planner-as-built", confirm: true, decide: [{ card: "applyPlan", as: "application.applicationfunction", reason: "a step" }], rootPath }));
     expect(await manager.getActiveId()).toBe(plan.id);
     expect(run.changeset).toMatchObject({ name: "planner-as-built", active: false });
-    // previousActive stays null (nothing was replaced); stillActive and the next step name the plan.
-    expect(run.previousActive).toBeNull();
+    expect(run.plan).toEqual({ id: plan.id, name: "plan-the-planner" });
     expect(run.stillActive).toEqual({ id: plan.id, name: "plan-the-planner" });
-    expect(run.next[0]).toContain(`'plan-the-planner' (${plan.id}) is still active`);
+    expect(run.next[0]).toContain(`'plan-the-planner' (${plan.id}) still is`);
   }, SLOW);
 
   it("plan coverage pairs by source file and symbol, as changeset_verify does (#1323)", async () => {
@@ -1513,19 +1512,20 @@ describe("codebase_extract decide and reject (#1896, #1867, #1877, #1870, #1861,
 
   it("#1907: decide with no changeset stages into the active as-built changeset and says so", async () => {
     const handler = handlerOf();
-    ok(await changesetCreateHandler({ name: "house-313-as-built", intent: "As-built record of the build", rootPath }));
+    ok(await changesetCreateHandler({ name: "issue-313-as-built", intent: "As-built record of the build", rootPath }));
     clearModelCache();
     const run = ok(await handler({ verbose: true, confirm: true, decide: [{ card: "ReportRow", as: "data-model.objectschema", reason: "concept" }], rootPath }));
-    expect(run.changeset.name).toBe("house-313-as-built");
-    expect(run.changesetChosen).toContain("house-313-as-built");
+    expect(run.changeset.name).toBe("issue-313-as-built");
+    expect(run.changesetChosen).toContain("issue-313-as-built");
     const names = (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).map((c) => c.name);
-    expect(names).toEqual(["house-313-as-built"]);
-    // A plan (not an as-built record) is not used: the default name is.
+    expect(names).toEqual(["issue-313-as-built"]);
+    // A plan (not an as-built record) is not staged into: the run goes on with the as-built record of the same range (#2454).
     ok(await changesetCreateHandler({ name: "a-plan", intent: "Plan the thing", rootPath }));
     clearModelCache();
     const other = ok(await handler({ verbose: true, confirm: true, decide: [{ card: "PlanOptions", as: "data-model.objectschema", reason: "concept" }], rootPath }));
-    expect(other.changeset.name).toBe(`extract-${HEAD.slice(0, 7)}`);
-    expect(other.changesetChosen).toBeUndefined();
+    expect(other.changeset.name).toBe("issue-313-as-built");
+    expect(other.changesetChosen).toContain("went on with 'issue-313-as-built'");
+    expect(other.stillActive.name).toBe("a-plan");
   }, SLOW);
 
   it("#1907: acceptLinks takes a string or an array", async () => {
