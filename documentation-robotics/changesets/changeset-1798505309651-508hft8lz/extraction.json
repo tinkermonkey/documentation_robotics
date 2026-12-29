@@ -1,12 +1,12 @@
 {
   "version": 1,
   "changesetId": "changeset-1798505309651-508hft8lz",
-  "changesetName": "extract-125862f..a853089",
-  "gitHead": "442be1c2b220cd904a48610adbda648eb144ab4a",
+  "changesetName": "extract-125862f..442be1c",
+  "gitHead": "84ef9b33fce5ccbb51e7aecad1d51aad6c0a4d57",
   "since": "origin/main",
-  "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
+  "base": "40097c361847936571c0a94f8846bc920768c0e3",
   "layers": null,
-  "writtenAt": "2026-12-29T00:54:05.479Z",
+  "writtenAt": "2026-12-29T01:14:52.950Z",
   "staged": [
     {
       "id": "application.applicationfunction.assert-repository-readable",
@@ -250,12 +250,59 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.git-ignores",
+      "file": "cli/src/core/dot-dr-ignore.ts",
+      "symbol": "gitIgnores",
+      "name": "gitIgnores",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing",
+      "file": "cli/tests/integration/analyzers/tier1-commands.test.ts",
+      "symbol": "dr analyzer tier1 > enable keeps no key in a tier1.json that ${where} leaves git seeing",
+      "name": "dr analyzer tier1 > enable keeps no key in a tier1.json that a rule leaves git seeing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-a-gitignore-is-a-link-before-the-choice-about-82c60712",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > says a .gitignore is a link before the choice about tracked files is made",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > says a .gitignore is a link before the choice about tracked files is made",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-says-nothing-of-a-linked-gitignore-where-gits-own-2b23ab9d",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > says nothing of a linked .gitignore where git's own exclude file ignores .dr/",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > says nothing of a linked .gitignore where git's own exclude file ignores .dr/",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-files-a-choice-un-ignores-under-dr-2746-warns-that-keep-tracked-lines-written-through-a-link-do-83622a47",
+      "file": "cli/tests/unit/core/dot-dr-ignore.test.ts",
+      "symbol": "the files a choice un-ignores under .dr/ (#2746) > warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored",
+      "name": "the files a choice un-ignores under .dr/ (#2746) > warns that keep-tracked lines written through a link do nothing, though .dr/ is ignored",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [
     "application.applicationfunction.git-ignored-among"
   ],
-  "suggestedLinks": [],
+  "suggestedLinks": [
+    "application.applicationfunction.tier1commands::depends-on::application.applicationfunction.get-error-message"
+  ],
   "suggestedDeletes": []
 }
