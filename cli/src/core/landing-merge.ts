@@ -462,7 +462,8 @@ export function unsentFields(fields: ReadonlyArray<string>): string {
   return (
     (fields.includes("accepted_gaps")
       ? " No model_update sets accepted_gaps: gap_accept or gap_reopen does. To accept the same gap again, give another reason; " +
-        "to take the same one back again, gap_accept it first, then gap_reopen."
+        "to take the same one back again, gap_accept it first, then gap_reopen. If gap_accept refuses because the plan adds that " +
+        "connection, changeset_unstage the element's change and make it again, its other changes too."
       : "") +
     (fields.includes("references")
       ? " No call sets references: changeset_unstage the element's change and make it again."
