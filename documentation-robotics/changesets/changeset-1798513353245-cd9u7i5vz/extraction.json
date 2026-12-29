@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798513353245-cd9u7i5vz",
   "changesetName": "extract-807db64..3208591",
-  "gitHead": "32085913233e12e7d60fcc82cee6a8da4a1eff42",
+  "gitHead": "b17207af741357cf0d14ad764e23e3f4fc137fdb",
   "since": "origin/main",
-  "base": "807db647a090bf8512198596a709683e74595ffd",
+  "base": "0fa4bbe025bca31f5db544f88c2ac85778ac50af",
   "layers": null,
-  "writtenAt": "2026-12-29T03:04:15.297Z",
+  "writtenAt": "2026-12-29T03:26:47.099Z",
   "staged": [
     {
       "id": "application.applicationfunction.merged-after-landing",
@@ -214,6 +214,33 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -222,7 +249,8 @@
   ],
   "suggestedLinks": [
     "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
-    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command"
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command",
+    "application.applicationfunction.merged-after-landing::depends-on::application.applicationfunction.landing-file-names"
   ],
   "suggestedDeletes": []
 }
