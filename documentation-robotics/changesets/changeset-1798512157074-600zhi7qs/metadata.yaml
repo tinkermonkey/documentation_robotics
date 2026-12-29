@@ -1,0 +1,19 @@
+id: changeset-1798512157074-600zhi7qs
+name: verify-reads-renames-and-new-tests
+description: |-
+  `changeset_verify` reads a planned rename as one rename, reads the test file behind a new test case sketch, and lists test cases no sketch names. Closes #2742, #2446 and #2419.
+
+  **In scope:**
+  - Renames: the delete and add a rename stages, and the links it moves, are one entry in `renames`, counted as `renamed`. An ambiguous pair is left as it was.
+  - A planned link delete whose call the range removed is a probable match, with the reason; one the code can't show stays in `deletionsToCheck`. A planned link whose ends the build has, when the record holds no relationships, is unverifiable, not missing.
+  - `testsToCheck` items carry `reading` (`path`, `refers`, `no-path`, `not-followed`) and the path through helpers. A `composes` link to a sketch says whether the test file has the title; it stays unverifiable, since which target composes it is the model's choice.
+  - `testsWithoutSketch`: per changed test file, the cases no sketch names, new ones apart from older ones, in verify and as a landing warning. A kept `as: none` rule silences a file.
+
+  **Done when:** each case has a test that failed before, and the counts on PRs 2743 and 2760 are in the PR.
+created: 2026-12-29T02:42:37.175Z
+modified: 2026-12-29T05:08:37.957Z
+status: committed
+baseSnapshot: v2:sha256:e49a66f3d2b92c3aa16ca1c7c9edd1cb20bab631ed57e8b10de254628bd232eb
+origin:
+  kind: plan
+purpose: plan

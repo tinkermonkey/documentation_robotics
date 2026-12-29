@@ -26,9 +26,10 @@ import {
   SECTIONS_COMPACT_TARGET_BYTES,
   SECTIONS_TARGET_BYTES,
 } from "../../core/changeset-brief-compact.js";
-import { describeDrift } from "../../core/changeset-base-index.js";
+import { captureBaseIndex, describeDrift } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
+import { baseElements } from "../../core/landing-merge.js";
 import { computeChangesetOverlaps, plansInOverlaps, type ChangesetOverlap } from "../../core/changeset-overlaps.js";
 import { withDistinctNames } from "../../core/changeset-lookup.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -752,7 +753,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     // Two plans of this checkout can share a name (#2738): the report tells plans apart by name.
     const compared = withDistinctNames(loaded);
     for (const entry of elsewhere) entry.name = compared.find((c) => c.id === entry.id)?.name ?? entry.name;
-    const report = computeChangesetOverlaps(compared);
+    const report = computeChangesetOverlaps(compared, {
+      baseHolds: await captureBaseIndex(model),
+      baseElement: await baseElements(model, compared.flatMap((c) => c.changes)),
+    });
     const involved = full ? undefined : plansInOverlaps(report);
     const listed = (name: string) => !involved || involved.has(name);
     const unlisted = full ? 0 : report.changesets.filter((c) => !listed(c.name)).length;
@@ -799,7 +803,7 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     };
     const next =
       report.counts.bySeverity.conflict > 0
-        ? "Conflicts are changes that cannot both land as they are. Nothing is merged for you: decide each (combined shows what one change would carry), restage it in one changeset, unstage it from the other, then land in suggestedOrder."
+        ? "Conflicts are changes that cannot both land as they are. Decide each: resolve says how (combined shows what each changed), and nothing is restaged for you. Then land in suggestedOrder."
         : shown.suggestedOrder.length > 0
           ? "Land them with changeset_commit and changesets: [...] in suggestedOrder."
           : "No plan overlaps or depends on another: land them with changeset_commit in any order (changesets: [...] lands several in the order you give).";
@@ -856,10 +860,13 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "Compare staged changesets with each other before landing any of them. Lists each element or link that two of " +
     "them both change, with the reasons the drift report uses (already-in-base, changed-in-base, removed-in-base, " +
     "linked-in-base, endpoint-removed-in-base ...) read as: the later one landing over the earlier. It includes links " +
-    "that end on an element another changeset changes, and full-element updates of one element, which would silently " +
-    "replace each other's text: those are conflicts, with a combined entry saying which fields each changed and what one " +
-    "update carrying both would need. Each overlap has a severity (conflict: cannot both land as they are; ordered; " +
-    "agrees; info). It suggests a landing order (dependsOn, an element's adder before what links to it, a delete last). " +
+    "that end on an element another changeset changes. Two updates of one element merge field by field at landing: a " +
+    "conflict only where both change a field to different values (the later landing is refused unless it asks for " +
+    "onConflict: \"keep-base\"), with a combined entry saying which fields each changed. Each overlap has a severity " +
+    "(conflict: cannot both land as they are; ordered; agrees; info). It suggests a landing order (dependsOn, an element's " +
+    "adder before what links to it, a delete last; then one that lands an element whole, then the one that alone sets a " +
+    "source reference where both add one element or both updates would be refused, then the order two updates merge in); " +
+    "an element or link the base already holds is no reason to put its changeset first, since its add is skipped. " +
     "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first, " +
     "and by default a page is as many overlaps as keep the answer within 15 KB, each page naming the call for the next. " +
     "The answer lists the plans that overlap another or depend on one; the others are counted (plansNotListed) with the calls that list them, " +

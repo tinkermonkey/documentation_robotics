@@ -179,10 +179,10 @@ export class VirtualProjectionEngine {
    * 5. Cache result with timestamp for TTL tracking
    * 6. Trigger periodic cache cleanup
    */
-  async projectLayer(baseModel: Model, changesetId: string, layerName: string): Promise<Layer> {
-    // Check cache first
+  async projectLayer(baseModel: Model, changesetId: string, layerName: string, asLanding?: Changeset): Promise<Layer> {
+    // Check cache first. A projection of a changeset that is not the stored one is never cached.
     const cacheKey = `${changesetId}:${layerName}`;
-    const cached = this.projectionCache.cache.get(cacheKey);
+    const cached = asLanding ? undefined : this.projectionCache.cache.get(cacheKey);
 
     if (cached) {
       const age = Date.now() - new Date(cached.computedAt).getTime();
@@ -207,7 +207,7 @@ export class VirtualProjectionEngine {
       : new LayerClass(layerName);
 
     // Load staged changes for this layer
-    const changeset = await this.stagingAreaManager.load(changesetId);
+    const changeset = asLanding ?? (await this.stagingAreaManager.load(changesetId));
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -215,6 +215,8 @@ export class VirtualProjectionEngine {
     // The changesets this one depends on apply first, as if landed (#1292).
     const { chain } = await loadDependencyChain(this.stagingAreaManager, changeset);
     this.applyChanges(projectedLayer, layerName, [...chain, changeset]);
+
+    if (asLanding) return projectedLayer;
 
     // Cache the result
     const cacheEntry: CacheEntry = {
@@ -322,8 +324,8 @@ export class VirtualProjectionEngine {
    * - Base model's manifest (unchanged)
    * Returned model has isProjection=true to prevent accidental persistence.
    */
-  async projectModel(baseModel: Model, changesetId: string): Promise<ProjectedModel> {
-    const changeset = await this.stagingAreaManager.load(changesetId);
+  async projectModel(baseModel: Model, changesetId: string, asLanding?: Changeset): Promise<ProjectedModel> {
+    const changeset = asLanding ?? (await this.stagingAreaManager.load(changesetId));
     if (!changeset) {
       throw new Error(`Changeset '${changesetId}' not found`);
     }
@@ -343,7 +345,7 @@ export class VirtualProjectionEngine {
 
     // Project each layer
     for (const layerName of layerNames) {
-      const projectedLayer = await this.projectLayer(baseModel, changesetId, layerName);
+      const projectedLayer = await this.projectLayer(baseModel, changesetId, layerName, asLanding);
       projectedLayers.set(layerName, projectedLayer);
     }
 

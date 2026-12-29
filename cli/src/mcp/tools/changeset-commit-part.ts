@@ -23,6 +23,7 @@
 
 import { z } from "zod";
 import type { Changeset } from "../../core/changeset.js";
+import type { OnConflict } from "../../core/landing-merge.js";
 import { changesOfPart, planPartialLanding, type CrossingLink, type PartLink, type PartPlan, type PartSelection } from "../../core/partial-landing.js";
 import { CLIError, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult } from "./shared.js";
@@ -85,6 +86,7 @@ export interface PartArgs {
   withSourceReference?: boolean;
   crossing?: "refuse" | "include" | "leave";
   leaveStaged?: PartSelection["leaveStaged"];
+  onConflict?: OnConflict;
   rootPath?: string;
 }
 
@@ -203,7 +205,7 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
     if (needs) {
       return jsonResult({ ...base, status: "needs-elements", summary: needs.message, next: needs.suggestions?.join("; ") });
     }
-    const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath });
+    const target = await prepareLanding({ changeset: part.id!, rootPath: args.rootPath, onConflict: args.onConflict });
     if ("answer" in target) return jsonResult({ ...base, status: "nothing-to-commit", ...target.answer });
     const { message, overlaps } = await summarizeLanding(target.landing, "changeset_commit_preview", changeset);
     return jsonResult({
@@ -216,7 +218,8 @@ export async function previewPart(args: PartArgs & { changeset: string }) {
       next:
         (plan.linksToBase.length > 0
           ? "Check partial.linksToBase against the code: each lands with the part, and one that isn't built yet goes in leaveStaged (preview again). "
-          : "") + "When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing and leaveStaged).",
+          : "") +
+        `When the user asks to land it, call changeset_commit with the same ids, milestone or withSourceReference (and crossing and leaveStaged)${args.onConflict === "keep-base" ? ' and onConflict: "keep-base"' : ""}.`,
     });
   } finally {
     await manager.discard(part.id!).catch((error) => console.error(`[mcp] could not discard the preview part '${part.name}': ${getErrorMessage(error)}`));
@@ -238,7 +241,7 @@ export async function landPart(args: PartArgs & { changeset: string; relayout?: 
   try {
     const needs = await manager.partNeedsRefusal(changeset, part);
     if (needs) throw needs;
-    landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout, planOfPart: changeset });
+    landed = await landOne(part.id!, args.rootPath, forceIgnored, { relayout: args.relayout, planOfPart: changeset, onConflict: args.onConflict });
   } catch (error) {
     // Nothing landed: the plan is as it was, and the part's changeset goes.
     await manager.discard(part.id!).catch((discardError) => console.error(`[mcp] could not discard the part '${part.name}': ${getErrorMessage(discardError)}`));

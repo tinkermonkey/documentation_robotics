@@ -28,6 +28,7 @@ import { StagingAreaManager } from "../core/staging-area.js";
 import { countStagedChanges } from "../core/changeset-summary.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
+import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { getReportedCliVersion } from "../utils/spec-version.js";
 import { allowedActions, purposeOf, RecordLandingError } from "../core/changeset-purpose.js";
 import { LandingConflictError, mergedFields, type MergedFields } from "../core/landing-merge.js";
@@ -4013,8 +4014,9 @@ export class VisualizationServer {
       if (action === "commit") {
         warnings = await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset }).catch(() => []);
         // The elements and sketches it leaves to rename or link, of what is still staged (#2382, #2443).
-        warnings.push(...(await landingLeftBehind({ model, changeset: (await manager.load(changesetId)) ?? changeset })));
-        const conflicts = planConflictsWithBase(model.rootPath, (await manager.load(changesetId)) ?? changeset);
+        const staged = (await manager.load(changesetId)) ?? changeset;
+        warnings.push(...(await landingLeftBehind({ model, changeset: staged })), ...(await landingTestsWithoutSketch({ manager, model, changeset: staged })));
+        const conflicts = planConflictsWithBase(model.rootPath, staged);
         if (conflicts) warnings.push(baseConflictsWarning(conflicts));
         // Only errors the changeset introduces block; the base model's own are counted.
         // Checked once for the whole commit: a CLI change partway through never half-lands it.

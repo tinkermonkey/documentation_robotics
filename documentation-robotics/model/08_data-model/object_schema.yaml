@@ -5681,7 +5681,7 @@ data-model.objectschema.commit-options:
   type: objectschema
   layer_id: data-model
   name: CommitOptions
-  description: "StagingAreaManager.commit's options: validate, dryRun, the deprecated force, and onProgress (#1361), called with each CommitProgress report (validating, applying with the layer of each change, saving) while a real commit runs."
+  description: "StagingAreaManager.commit's options: validate, dryRun, the deprecated force, and onProgress (#1361), called with each CommitProgress report (validating, applying with the layer of each change, saving) while a real commit runs. onConflict says what to do with a field both the plan and the base changed (#2337)."
   attributes:
     type: object
   source_reference:
@@ -5691,8 +5691,8 @@ data-model.objectschema.commit-options:
         symbol: CommitOptions
   metadata:
     created_at: 2026-11-20T15:04:41.103Z
-    updated_at: 2026-11-20T15:04:41.103Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 data-model.objectschema.commit-phase:
   id: fd27b32a-db52-4210-b3f5-0eca25ef45f2
   path: data-model.objectschema.commit-phase
@@ -10517,7 +10517,7 @@ data-model.objectschema.field-merge:
   type: objectschema
   layer_id: data-model
   name: FieldMerge
-  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept)."
+  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337)."
   attributes:
     type: object
   source_reference:
@@ -10527,8 +10527,8 @@ data-model.objectschema.field-merge:
         symbol: FieldMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.325Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 data-model.objectschema.fields:
   id: 5978536c-1c06-46d7-804a-0f0a567f7a27
   path: data-model.objectschema.fields
@@ -12627,7 +12627,7 @@ data-model.objectschema.kept-field:
   type: objectschema
   layer_id: data-model
   name: KeptField
-  description: "A field a landing leaves as the base has it: its name, the base's value kept and the value the plan's staged update holds, each shortened for display."
+  description: "A field a landing leaves as the base has it: its name, the base's value kept and the value the plan's staged update holds, each shortened for display. bothChanged marks a value kept over one the plan also changed (#2337)."
   attributes:
     type: object
   source_reference:
@@ -12637,8 +12637,8 @@ data-model.objectschema.kept-field:
         symbol: KeptField
   metadata:
     created_at: 2026-12-28T23:16:34.193Z
-    updated_at: 2026-12-28T23:16:34.193Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
 data-model.objectschema.kept-identifiers:
   id: f62a9596-4179-4bd2-b056-a79763079d2c
   path: data-model.objectschema.kept-identifiers
@@ -13006,7 +13006,7 @@ data-model.objectschema.landing-target:
   type: objectschema
   layer_id: data-model
   name: LandingTarget
-  description: A staged changeset with something to land, and whether its base drifted.
+  description: A staged changeset with something to land, and whether its base drifted. It carries onConflict for the landing (#2337).
   attributes:
     type: object
   source_reference:
@@ -13016,7 +13016,26 @@ data-model.objectschema.landing-target:
         symbol: LandingTarget
   metadata:
     created_at: 2026-11-20T15:05:14.135Z
-    updated_at: 2026-11-20T15:05:14.135Z
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 2
+data-model.objectschema.landing-test-range:
+  id: fbd408f4-0603-463f-a78e-7e1ea57fca2f
+  path: data-model.objectschema.landing-test-range
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LandingTestRange
+  description: "What a landing's tests are checked over, read before it: the plan's name, the ref the range starts from, and the sketches of the as-built record and of the plan a part leaves staged."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/landing-tests-without-sketch.ts
+        symbol: LandingTestRange
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
     version: 1
 data-model.objectschema.large-file-hook:
   id: 0f8b7a18-049e-4415-8810-6d43bd66c05b
@@ -17332,6 +17351,44 @@ data-model.objectschema.planned-relationship-change:
     created_at: 2026-11-20T15:08:11.170Z
     updated_at: 2026-11-20T15:08:11.170Z
     version: 1
+data-model.objectschema.planned-rename:
+  id: 89374e9d-8eb3-44c1-849e-5a428dcb1ba9
+  path: data-model.objectschema.planned-rename
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedRename
+  description: "One planned rename of an element's id: the old and new id, the links it moved, how it was read, and any code the old id named that is still there."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/planned-renames.ts
+        symbol: PlannedRename
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
+data-model.objectschema.planned-renames:
+  id: c021f76c-e5fd-4d5d-8208-46f18f76bf74
+  path: data-model.objectschema.planned-renames
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedRenames
+  description: The renames a plan stages, and the deletes that may be renames but that nothing ties to one add, each with its candidate adds.
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/planned-renames.ts
+        symbol: PlannedRenames
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
 data-model.objectschema.planned-side:
   id: 8036018a-888d-47ba-b8fa-72deb1568d34
   path: data-model.objectschema.planned-side
@@ -19854,6 +19911,25 @@ data-model.objectschema.rename-outcome:
     created_at: 2026-12-03T19:20:54.682Z
     updated_at: 2026-12-29T03:41:58.830Z
     version: 3
+data-model.objectschema.renamed-link:
+  id: fd188453-2919-4562-9a7f-c26a7c240420
+  path: data-model.objectschema.renamed-link
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RenamedLink
+  description: A link a rename moved, under the new id; compared says it is also compared as a planned link, as a renamed sketch's tests links are.
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/planned-renames.ts
+        symbol: RenamedLink
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
 data-model.objectschema.renamed-title:
   id: 539c4c9e-a067-4a3d-b40c-42e8a1fa8fed
   path: data-model.objectschema.renamed-title
@@ -22795,7 +22871,7 @@ data-model.objectschema.staged-update-merge:
   type: objectschema
   layer_id: data-model
   name: StagedUpdateMerge
-  description: What mergeStagedUpdate decided for one staged update, whether the base edited the element since, and the element the update leaves (record), which the landing writes and the changeset's view shows (#2732).
+  description: What mergeStagedUpdate decided for one staged update, whether the base edited the element since, and the element the update leaves (record), which the landing writes and the changeset's view shows (#2732). settled names the fields keep-base left as the base's (#2337).
   attributes:
     type: object
   source_reference:
@@ -22805,8 +22881,8 @@ data-model.objectschema.staged-update-merge:
         symbol: StagedUpdateMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-29T04:48:48.789Z
+    version: 3
 data-model.objectschema.staging-area-drift-report:
   id: de70d53f-e668-4d5e-838c-a114d2e7ba91
   path: data-model.objectschema.staging-area-drift-report
@@ -23946,7 +24022,7 @@ data-model.objectschema.test-case-reading:
   type: objectschema
   layer_id: data-model
   name: TestCaseReading
-  description: "What a test case's text shows of a target: whether the file has the case, the line it refers to the target at, and the factories whose results it calls."
+  description: "What a test case's text shows of a target: whether the file has the case, where it refers to the target and through which helpers, what else of the project it calls, whether it starts another process, and the factories whose results it calls."
   attributes:
     type: object
   source_reference:
@@ -23956,8 +24032,8 @@ data-model.objectschema.test-case-reading:
         symbol: TestCaseReading
   metadata:
     created_at: 2026-12-28T21:20:39.467Z
-    updated_at: 2026-12-28T21:20:39.467Z
-    version: 1
+    updated_at: 2026-12-29T05:08:28.833Z
+    version: 2
 data-model.objectschema.test-case-stats:
   id: eb5492c1-66b8-43e1-82c8-1c26835f63fc
   path: data-model.objectschema.test-case-stats
@@ -24033,6 +24109,25 @@ data-model.objectschema.test-file-row:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
     version: 1
+data-model.objectschema.test-file-without-sketch:
+  id: 698341a9-8324-4061-bda0-0242ea1c6d26
+  path: data-model.objectschema.test-file-without-sketch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestFileWithoutSketch
+  description: "A changed test file with test cases no sketch names: the new ones, the older ones, and which of either are titled when they run."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/tests-without-sketch.ts
+        symbol: TestFileWithoutSketch
+  metadata:
+    created_at: 2026-12-29T02:43:58.951Z
+    updated_at: 2026-12-29T02:43:58.951Z
+    version: 1
 data-model.objectschema.test-link-evidence:
   id: 104368a2-eaaa-4bf0-bb04-95c8354a055c
   path: data-model.objectschema.test-link-evidence
@@ -24107,6 +24202,25 @@ data-model.objectschema.test-span-context:
     created_at: 2026-11-20T15:06:23.132Z
     updated_at: 2026-11-20T15:06:23.132Z
     version: 1
+data-model.objectschema.test-step:
+  id: 12d90589-52bc-4440-8ab8-c5a80c4ba4eb
+  path: data-model.objectschema.test-step
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestStep
+  description: "Where a test case, or a helper it uses, does something: file, line, and the hook and helpers on the way."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/link-evidence.ts
+        symbol: TestStep
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
 data-model.objectschema.test-suggestion-stats:
   id: a55971f4-e981-4a35-a497-b49fb67aad95
   path: data-model.objectschema.test-suggestion-stats
@@ -24142,6 +24256,82 @@ data-model.objectschema.test-suggestions:
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
+    version: 1
+data-model.objectschema.tests-link-evidence:
+  id: 919a7ea0-bce6-4277-817f-17c5c670dba3
+  path: data-model.objectschema.tests-link-evidence
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsLinkEvidence
+  description: "What the code shows of one planned tests link: its reading, the path from the test case to what it tests, and the evidence as a sentence."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/tests-link-evidence.ts
+        symbol: TestsLinkEvidence
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+data-model.objectschema.tests-link-to-check:
+  id: e6cc2a1c-691d-4819-a2a0-db9f0c55ed3a
+  path: data-model.objectschema.tests-link-to-check
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsLinkToCheck
+  description: "A planned tests link to check: the link, the reason, and how the test reaches its target, with the path when one was found."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: TestsLinkToCheck
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+data-model.objectschema.tests-without-sketch:
+  id: f21ece2c-e38f-4809-85b3-e20326f515d7
+  path: data-model.objectschema.tests-without-sketch
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsWithoutSketch
+  description: The changed test files with cases no sketch names, and the test files whose cases can't be listed.
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/tests-without-sketch.ts
+        symbol: TestsWithoutSketch
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+data-model.objectschema.tests-without-sketch-header:
+  id: 00f9a755-a292-4268-b142-2200e2eef6b8
+  path: data-model.objectschema.tests-without-sketch-header
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: TestsWithoutSketchHeader
+  description: "The compact report's block on test cases without a sketch: the counts, the first files and the call for the rest."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: TestsWithoutSketchHeader
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
     version: 1
 data-model.objectschema.threshold-defaults:
   id: fd74af52-e9b9-45ad-aa48-16e436fc0bb6

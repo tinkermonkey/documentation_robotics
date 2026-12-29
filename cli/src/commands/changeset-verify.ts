@@ -9,6 +9,7 @@
 
 import ansis from "ansis";
 import { Model } from "../core/model.js";
+import { testFileText } from "../core/tests-without-sketch.js";
 import { countsOfReport, noteVerify, type VerifyOutcome } from "../core/verify-note.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import {
@@ -20,6 +21,9 @@ import {
   TESTS_LINKS_TO_CHECK_NOTE,
   ON_CHANGED_FILES_NOTE,
   UNREFERENCED_CHANGED_FILES_NOTE,
+  TESTS_WITHOUT_SKETCH_NOTE,
+  renameText,
+  testsLines,
   type VerifyReport,
 } from "../core/changeset-verify.js";
 import { changesetVerifyInterpret } from "../core/verify-interpret.js";
@@ -230,7 +234,7 @@ export function formatVerifyReport(report: VerifyReport): string {
     ansis.dim(
       `Elements: ${e.planned} planned, ${e.matched} matched (${e.divergent} with differences), ${e.missing} missing` +
         `${unverifiable(e.unverifiable)}, ${e.unplanned} unplanned, ${e.deletionsNotDone} deletions not done` +
-        `${e.suggestedToCheck ? `, ${e.suggestedToCheck} suggested to check` : ""} (${e.probable} probable)`
+        `${e.suggestedToCheck ? `, ${e.suggestedToCheck} suggested to check` : ""}${e.renamed ? `, ${e.renamed} renamed` : ""} (${e.probable} probable)`
     )
   );
   lines.push(
@@ -240,7 +244,7 @@ export function formatVerifyReport(report: VerifyReport): string {
         `${r.testsToCheck ? `, ${r.testsToCheck} tests links to check` : ""}` +
         `${r.suggestedToCheck ? `, ${r.suggestedToCheck} suggested to check` : ""}` +
         `${r.callPathsToCheck ? `, ${r.callPathsToCheck} call paths to check` : ""}` +
-        `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""} (${r.probable} probable)`
+        `${r.deletionsToCheck ? `, ${r.deletionsToCheck} deletions to check` : ""}${r.renamed ? `, ${r.renamed} moved by a rename` : ""} (${r.probable} probable)`
     )
   );
   const share = report.extraction?.asBuilt;
@@ -268,6 +272,10 @@ export function formatVerifyReport(report: VerifyReport): string {
   };
   const probable = (m: { match: string; reason?: string }) => (m.match === "probable" ? ansis.cyan(` [probable: ${m.reason}]`) : "");
 
+  section(
+    "Renames (each read as one change)",
+    (report.renames ?? []).map((p) => `${ansis.cyan("→")} ${renameText(p)}`)
+  );
   section(
     "Missing elements (planned, not built)",
     report.elements.missing.map(
@@ -323,7 +331,7 @@ export function formatVerifyReport(report: VerifyReport): string {
   );
   section(
     "Planned tests links to check (not missing)",
-    (report.relationships.testsToCheck ?? []).map((m) => `${ansis.yellow("?")} ${rel(m.planned)}: ${m.reason}`)
+    testsLines(report.relationships.testsToCheck ?? []).map((line) => `${ansis.yellow("?")} ${line}`)
   );
   if (report.relationships.testsToCheck?.length) lines.push("", ansis.dim(TESTS_LINKS_TO_CHECK_NOTE));
   const suggested = [
@@ -380,6 +388,15 @@ export function formatVerifyReport(report: VerifyReport): string {
     )
   );
   if (report.unreferencedChangedFiles?.length) lines.push("", ansis.dim(UNREFERENCED_CHANGED_FILES_NOTE));
+  section(
+    "Test cases no sketch names, in the files the range changed",
+    (report.testsWithoutSketch ?? []).map(
+      (f) =>
+        `${ansis.yellow("?")} ${testFileText(f)}` +
+        [...f.new.map((name) => `new: ${name}`), ...f.older.map((name) => `older: ${name}`)].map((line) => ansis.dim(`\n      ${line}`)).join("")
+    )
+  );
+  if (report.testsWithoutSketch?.length) lines.push("", ansis.dim(TESTS_WITHOUT_SKETCH_NOTE));
 
   if (report.descriptionOnly) {
     const d = report.descriptionOnly;

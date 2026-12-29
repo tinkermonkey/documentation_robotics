@@ -94,7 +94,7 @@ import {
   type RecordedNotInModel,
   type RecordsCoverage,
 } from "../../core/drift-rule.js";
-import { filesMatcher, loadProjectRules } from "../../analyzers/project-rules.js";
+import { wholeFileNoneRules } from "../../analyzers/project-rules.js";
 import { allowedActions, purposeOf, isRecordPurpose, type ChangesetAction, type ChangesetPurpose } from "../../core/changeset-purpose.js";
 import { BASE_INDEX_FILE } from "../../core/changeset-base-index.js";
 import type { ReconciledStamp } from "../../types/index.js";
@@ -2257,46 +2257,6 @@ function unreferencedChanges(
     ...(excludedByRule ? { excludedByRule } : {}),
     ...(generated ? { generated } : {}),
     ...(ignoredFiles.length ? { cbmignored: { files: ignoredFiles.length, first: ignoredFiles.slice(0, IGNORED_SHOWN) } } : {}),
-  };
-}
-
-/**
- * The kept `as: none` rules that decide a whole file: a rule whose `where` names files and nothing
- * narrower (no label, name, symbol or other condition), so every symbol in a matching file is decided
- * `none`. A rule with a narrower condition decides some symbols only: what it leaves is not known here,
- * so its files stay in the count for the agent to check. Returns the rule for a file named from the
- * repository top (`prefix` is the codebase root's path from it), or undefined. An unreadable rules file
- * decides nothing (codebase_extract says why when it fails).
- */
-async function wholeFileNoneRules(
-  projectRoot: string,
-  prefix: string
-): Promise<(file: string) => { rule: string; reason: string } | undefined> {
-  let rules: Awaited<ReturnType<typeof loadProjectRules>>;
-  try {
-    rules = await loadProjectRules(projectRoot);
-  } catch {
-    return () => undefined;
-  }
-  const whole = rules.filter((compiled) => {
-    const where = compiled.rule.where;
-    if (compiled.decision.kind !== "none" || !where) return false;
-    const keys = Object.entries(where).filter(([, value]) => value !== undefined).map(([key]) => key);
-    return keys.length > 0 && keys.every((key) => key === "files" || key === "file");
-  });
-  const matchers = whole.map((compiled) => {
-    const where = compiled.rule.where!;
-    const exact = new Set(
-      [where.file].flat().filter((p): p is string => typeof p === "string").map((p) => p.replace(/\\/g, "/").replace(/^\.\//, ""))
-    );
-    const globs = [where.files].flat().filter((p): p is string => typeof p === "string").map((p) => filesMatcher(p));
-    return { rule: compiled.rule.name, reason: compiled.rule.reason, test: (file: string) => exact.has(file) || globs.some((g) => g(file)) };
-  });
-  return (file) => {
-    const relative = prefix ? (file.startsWith(`${prefix}/`) ? file.slice(prefix.length + 1) : undefined) : file;
-    if (relative === undefined) return undefined;
-    const hit = matchers.find((m) => m.test(relative));
-    return hit ? { rule: hit.rule, reason: hit.reason } : undefined;
   };
 }
 

@@ -5,9 +5,10 @@
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { StagingAreaManager } from "../core/staging-area.js";
-import { conflictMessage, conflictsOfOverlaps, keptHint, mergedFields, mergeSummary } from "../core/landing-merge.js";
+import { conflictMessage, conflictsOfOverlaps, keptHint, mergedFields, mergeSummary, ON_CONFLICT, type OnConflict } from "../core/landing-merge.js";
 import { landsEmpty } from "../core/reconciliation.js";
 import { landingLeftBehind } from "../core/landing-left-behind.js";
+import { landingTestsWithoutSketch } from "../core/landing-tests-without-sketch.js";
 import { landingVerifyWarnings } from "../core/verify-note.js";
 import { overlapKinds, type OverlapKind } from "../core/changeset-base-index.js";
 import type { Changeset } from "../core/changeset.js";
@@ -360,6 +361,8 @@ export async function landsOverOverlaps(
     interactive?: boolean;
     /** Asks the person; default a prompt that answers no unless they say yes. */
     confirm?: (message: string) => Promise<boolean>;
+    /** How the landing treats a field both the plan and the base changed (#2337). */
+    onConflict?: OnConflict;
   } = {}
 ): Promise<boolean> {
   const confirm =
@@ -367,7 +370,7 @@ export async function landsOverOverlaps(
   // Evidence that something still writes into it (#1437): said before anything else.
   const stillWriting = await manager.writeActivityWarning?.(changeset);
   if (stillWriting && !isJson()) console.log(ansis.yellow(`⚠ ${stillWriting}`));
-  const report = await manager.detectDrift(changeset);
+  const report = await manager.detectDrift(changeset, { onConflict: options.onConflict });
   const kinds = report.isDrifted && report.described ? overlapKinds(report.described) : [];
   const total = kinds.reduce((n, kind) => n + kind.items.length, 0);
   // An update to an element the base edited lands only the fields the plan changed (#2072). A field
@@ -376,7 +379,8 @@ export async function landsOverOverlaps(
   const conflicts = conflictsOfOverlaps(overlapping);
   if (conflicts.length > 0) {
     throw new CLIError(`Changeset '${changeset.name}' was not committed. ${conflictMessage(conflicts)}`, ErrorCategory.USER, [
-      `Read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
+      `dr changeset commit "${changeset.name}" --on-conflict keep-base lands it keeping the base's value for those fields`,
+      `Or read each element in the base (dr changeset deactivate, then dr show <id>), then dr changeset activate "${changeset.name}" and send the named fields again, whole (dr update), with the values that should stand`,
       "--force does not land a field both sides changed: the plan's value would delete the base's edit",
     ]);
   }
@@ -421,8 +425,8 @@ export async function landsOverOverlaps(
 
 /**
  * What the base branch changed of what the plan changes (core/branch-model-changes.ts), what a landing
- * has not been checked against (core/verify-note.ts) and what it leaves to link or
- * rename (core/landing-left-behind.ts), as the MCP tool warns them: said before the landing, never a
+ * has not been checked against (core/verify-note.ts) and what it leaves to link, rename
+ * (core/landing-left-behind.ts) or sketch (core/landing-tests-without-sketch.ts), as the MCP tool warns them: said before the landing, never a
  * refusal.
  */
 async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
@@ -431,6 +435,7 @@ async function sayLandingWarnings(manager: StagingAreaManager, model: Model, cha
     ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
     ...(await landingLeftBehind({ model, changeset })),
+    ...(await landingTestsWithoutSketch({ manager, model, changeset })),
   ];
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
@@ -1870,6 +1875,7 @@ export async function changesetCommitCommand(
     model?: string;
     validate?: boolean;
     force?: boolean;
+    onConflict?: OnConflict;
   }
 ): Promise<void> {
   // Set when a named changeset was activated for the commit: what to make active again after it.
@@ -1983,7 +1989,7 @@ export async function changesetCommitCommand(
         }
 
         // Someone has to have read what landing does about overlaps: ask, or refuse without --force.
-        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force }))) {
+        if (!(await landsOverOverlaps(stagingManager, changeset, { force: options?.force, onConflict: options?.onConflict }))) {
           handleSuccess("Not committed. Nothing was written.", {
             name: changeset.name,
             changesetId: activeChangesetId,
@@ -2011,6 +2017,7 @@ export async function changesetCommitCommand(
         try {
           const result = await stagingManager.commit(model, activeChangesetId, {
             validate: options?.validate !== false,
+            onConflict: options?.onConflict,
           });
 
           // StagingAreaManager.commit deactivated the changeset (reportDeactivation warns if not)
@@ -2064,7 +2071,13 @@ export async function changesetCommitCommand(
           if (result.merged && result.merged.length > 0) {
             commitDetails.merged = result.merged.map(mergedFields);
             if (!isJson()) {
-              console.log(ansis.yellow(`⚠ The base edited ${result.merged.length} element(s) after this changeset was staged; the changeset's fields landed on the base's edit:`));
+              const keptOverPlan = result.merged.some((m) => m.kept?.some((entry) => entry.bothChanged));
+              console.log(
+                ansis.yellow(
+                  `⚠ The base edited ${result.merged.length} element(s) after this changeset was staged; the changeset's fields landed on the base's edit` +
+                    (keptOverPlan ? ", except those the base changed too, which stay the base's (--on-conflict keep-base):" : ":")
+                )
+              );
               for (const m of result.merged) console.log(ansis.yellow(`  - ${m.elementId}: ${mergeSummary(m)}`));
               const hint = keptHint(result.merged, "after");
               if (hint) console.log(ansis.yellow(`  ${hint}`));
@@ -2632,6 +2645,14 @@ Examples:
       "Land over staged changes the base overlaps without being asked (needed with no terminal attached; does not skip validation)",
       false
     )
+    .addOption(
+      new Option(
+        "--on-conflict <what>",
+        "What to do with a field both the changeset and the base changed: refuse the landing, or keep-base to keep the base's value and land the rest"
+      )
+        .choices([...ON_CONFLICT])
+        .default("refuse")
+    )
     .addHelpText(
       "after",
       `
@@ -2645,6 +2666,11 @@ the overlaps are listed with what landing would do about each, and you are
 asked. With no terminal attached (a script, CI) there is no one to ask, so the
 commit is refused with the list and a non-zero exit, unless --force is passed.
 
+A field both the changeset and the base changed refuses the commit, --force or
+not, and names both values. --on-conflict keep-base keeps the base's value for
+those fields and lands the changeset's other fields: for a plan landing after
+the slices built from it.
+
 A named changeset (id or name) need not be active: it is activated for the
 commit, and the changeset that was active before is active again afterwards.
 
@@ -2652,6 +2678,7 @@ Examples:
   $ dr changeset commit
   $ dr changeset commit add-order-api    # commit the changeset named add-order-api
   $ dr changeset commit --force          # land over overlaps without being asked
+  $ dr changeset commit milestone-plan --on-conflict keep-base --force
   $ dr changeset commit --no-validate    # skip validation entirely`
     )
     .action(async (name: string | undefined, options) => {

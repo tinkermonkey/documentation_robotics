@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { isElementRecord, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type LandingMerge } from "./landing-merge.js";
+import { isElementRecord, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -195,18 +195,26 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
         `The base edited this element after the plan's change to it was staged, and both changed ${list(merge.conflicts)}: ` +
         "landing is refused until they agree, and writes nothing.",
       resolve:
-        `Read the element as the base has it now (model_show with base: true), then send ${list(merge.conflicts)} again (model_update) ` +
+        `${KEEP_BASE_HINT} Otherwise read the element as the base has it now (model_show with base: true), then send ${list(merge.conflicts)} again (model_update) ` +
         "with the value that should stand, the plan's own included: a field sent again whole (not descriptionPatch or a location added or removed; a source reference as sourceFile or " +
         "clearSourceReference) is read as changed from the base's present value." +
         unsentFields(merge.conflicts),
     };
   }
+  const both = (merge.kept ?? []).filter((entry) => entry.bothChanged).map((entry) => entry.field);
+  const hint = keptHint([merge], "before");
   return {
     consequence:
-      `The base edited this element after the plan's change to it was staged, in other fields than the plan changed: landing merges them: ${mergeSummary(merge)}.`,
+      `The base edited this element after the plan's change to it was staged, ` +
+      (both.length > 0
+        ? `and both changed ${list(both)}: landing keeps the base's (onConflict: "keep-base") and merges the rest: `
+        : "in other fields than the plan changed: landing merges them: ") +
+      `${mergeSummary(merge)}.`,
     resolve:
-      "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary." +
-      (merge.base.length > 0 ? ` ${keptHint([merge], "before")}` : ""),
+      (both.length > 0
+        ? "Nothing to land it so. For the plan's value of one of those to stand instead, send that field again (model_update)."
+        : "Nothing: the plan and the base changed different fields. Unstage the change if the base's edit makes it unnecessary.") +
+      (hint ? ` ${hint}` : ""),
   };
 }
 
@@ -221,10 +229,11 @@ async function readMerges(
   graph: ChangesetGraph,
   elements: ChangesetDrift["overlapping"]["elements"],
   flag: (id: string) => void,
-  warnings: string[]
+  warnings: string[],
+  onConflict: OnConflict
 ): Promise<void> {
   try {
-    const merges = await readLandingMerges(model, changeset);
+    const merges = await readLandingMerges(model, changeset, onConflict);
     for (const merge of unhashedMerges(merges)) {
       const id = graph.resolve(merge.elementId);
       if (!graph.dependencyElementIds.has(id)) flag(id);
@@ -240,8 +249,21 @@ async function readMerges(
         plan: [...new Set(mine.flatMap((m) => m.plan))].sort(),
         base: [...new Set(mine.flatMap((m) => m.base))].sort(),
         conflicts: [...new Set(mine.flatMap((m) => m.conflicts))].sort(),
-        // One entry a field, the last update's: stacked updates may each have kept it.
-        ...(mine.some((m) => m.kept) ? { kept: [...new Map(mine.flatMap((m) => m.kept ?? []).map((k) => [k.field, k])).values()] } : {}),
+        // One entry a field, the last update's: stacked updates may each have kept it. One that kept it over
+        // the plan's own change says so, whatever a later update that left it alone says.
+        ...(mine.some((m) => m.kept)
+          ? {
+              kept: [
+                ...mine
+                  .flatMap((m) => m.kept ?? [])
+                  .reduce((byField, k) => (byField.get(k.field)?.bothChanged && !k.bothChanged ? byField : byField.set(k.field, k)), new Map<string, KeptField>())
+                  .values(),
+              ],
+            }
+          : {}),
+        ...(mine.some((m) => m.conflicting)
+          ? { conflicting: [...new Map(mine.flatMap((m) => m.conflicting ?? []).map((k) => [k.field, k])).values()] }
+          : {}),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
@@ -339,6 +361,8 @@ export interface DescribeDriftOptions {
   overlapWarning?: boolean;
   /** A read of the base to share with other changesets' checks; made here when absent. */
   base?: BaseRead;
+  /** How a landing would treat a field both changed: the drift then says what that landing does (#2337). */
+  onConflict?: OnConflict;
   /** How many entries of each `baseChanges` list to return (default DRIFT_LIST_LIMIT; no upper bound). */
   limit?: number;
   /** Where in each `baseChanges` list to start (default 0). */
@@ -853,7 +877,7 @@ export async function describeDrift(
     };
   }
 
-  await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings);
+  await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings, options.onConflict ?? "refuse");
 
   const baseChanged =
     !!baseChanges &&

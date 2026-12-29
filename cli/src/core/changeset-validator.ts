@@ -8,6 +8,7 @@
 
 import { VirtualProjectionEngine, type ProjectedModel } from "./virtual-projection.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
+import type { Changeset } from "./changeset.js";
 import { Validator } from "../validators/validator.js";
 import { ValidationResult, type ValidationIssue } from "../validators/types.js";
 import type { Model } from "./model.js";
@@ -70,12 +71,15 @@ export class ChangesetValidator {
    * A model with pre-existing errors (a relationship the catalog has since
    * retired, say) can therefore take a change to the same element; those errors
    * come back as warnings and in `preExistingErrors`.
+   *
+   * `asLanding` is the changeset as a landing will apply it, when that isn't as it is stored (one
+   * that keeps the base, #2337): it is what gets validated.
    */
-  async validateChangesetReport(baseModel: Model, changesetId: string): Promise<ChangesetValidationReport> {
-    const changeset = await this.storage.load(changesetId);
+  async validateChangesetReport(baseModel: Model, changesetId: string, asLanding?: Changeset): Promise<ChangesetValidationReport> {
+    const changeset = asLanding ?? (await this.storage.load(changesetId));
 
     // Project the model with staged changes applied
-    const projectedModel = await this.projectionEngine.projectModel(baseModel, changesetId);
+    const projectedModel = await this.projectionEngine.projectModel(baseModel, changesetId, asLanding);
 
     // Relationships as committed, without the active changeset's staged changes that
     // Model.load() merges in, so the result does not depend on which changeset is active.

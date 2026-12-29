@@ -764,6 +764,12 @@
   targetLayer: application
   category: structural
 - source: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
+  target: application.applicationfunction.landing-tests-without-sketch
+  predicate: realizes
+  layer: api
+  targetLayer: application
+  category: structural
+- source: api.operation.post-api-projects-project-checkouts-checkout-changesets-changeset-id-commit
   target: application.applicationfunction.plan-conflicts-with-base
   predicate: realizes
   layer: api
@@ -9696,6 +9702,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.apply-link-evidence
+  target: application.applicationfunction.read-tests-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.apply-link-evidence
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
@@ -12170,6 +12181,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.capture-base-index
+  target: application.applicationservice.changeset-overlaps-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.capture-changeset-baselines
   target: data-model.objectschema.changeset-baselines
   predicate: accesses
@@ -12481,6 +12497,17 @@
   target: application.applicationfunction.sequence-of
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.cases-titled
+  target: application.applicationfunction.test-title-matches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cases-titled
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.catalog-commands
   target: application.dataobject.layer
@@ -13947,6 +13974,28 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: data-model.objectschema.landing-merge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: application.applicationfunction.merge-staged-update
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.changes-keeping-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.changes-missing-from-base
   target: application.applicationfunction.compare-with-base
@@ -18357,6 +18406,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.compute-changeset-overlaps
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.compute-impact
   target: data-model.objectschema.impact-hub
   predicate: accesses
@@ -19457,6 +19512,12 @@
   category: structural
 - source: application.applicationfunction.create-link-reader
   target: data-model.objectschema.test-case-reading
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.create-link-reader
+  target: data-model.objectschema.test-step
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -26175,6 +26236,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.header-of
+  target: data-model.objectschema.tests-without-sketch-header
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.header-of
   target: data-model.objectschema.unreferenced-changed-files-header
   predicate: accesses
   layer: application
@@ -26333,6 +26400,27 @@
   category: structural
 - source: application.applicationfunction.hold-stale-in-plan
   target: motivation.requirement.index-state-is-read-as-it-is
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.holds-test-case
+  target: application.applicationfunction.file-holds-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.holds-test-case
+  target: application.applicationfunction.test-names-in
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.holds-test-case
+  target: application.applicationfunction.test-title-found
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.holds-test-case
+  target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
   targetLayer: motivation
@@ -28493,6 +28581,74 @@
   target: application.applicationservice.changeset-commit-preview-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.landing-test-range
+  target: data-model.objectschema.landing-test-range
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.landing-test-range
+  target: application.applicationfunction.branch-changes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-test-range
+  target: application.applicationfunction.staging-area-manager-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-test-range
+  target: application.applicationfunction.staging-area-manager-purpose-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-test-range
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationfunction.changeset-graph-build
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationfunction.landing-test-range
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationfunction.tests-without-sketch-warnings
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationservice.changeset-apply-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationservice.changeset-commit-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.landing-tests-without-sketch
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.landing-verify-warnings
   target: data-model.objectschema.verify-note
@@ -32451,6 +32607,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.move-uncompared-links
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.move-uncompared-links
   target: data-model.objectschema.changeset-verify-verify-report
   predicate: accesses
   layer: application
@@ -34233,6 +34395,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.overlaps-for-landing
+  target: application.applicationfunction.capture-base-index
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.overlaps-for-landing
   target: application.applicationfunction.compute-changeset-overlaps
@@ -36075,6 +36242,36 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.planned-renames
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-renames
+  target: data-model.objectschema.planned-element-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-renames
+  target: data-model.objectschema.planned-renames
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-renames
+  target: data-model.objectschema.renamed-link
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.planned-renames
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.planned-side
   target: data-model.objectschema.planned-side
   predicate: accesses
@@ -37866,6 +38063,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-build-files
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-build-files
   target: application.applicationfunction.code-changes-since
   predicate: depends-on
   layer: application
@@ -37931,6 +38134,50 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: data-model.objectschema.planned-rename
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: application.applicationfunction.cases-titled
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: application.applicationfunction.file-declares
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: application.applicationfunction.test-names-in
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-code-left-by-renames
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.read-codebase-files
   target: data-model.objectschema.store-sources
   predicate: accesses
@@ -37941,6 +38188,30 @@
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.read-composed-sketches
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-composed-sketches
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-composed-sketches
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-composed-sketches
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.read-cross-repo-config
   target: data-model.objectschema.cross-repo-config
@@ -38467,6 +38738,30 @@
   layer: application
   category: structural
 - source: application.applicationfunction.read-symbol-in-file
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.read-tests-links
+  target: data-model.objectschema.link-reader
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-tests-links
+  target: data-model.objectschema.tests-link-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-tests-links
+  target: data-model.schemadefinition.call-path-finder
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-tests-links
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
@@ -44153,6 +44448,80 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.code-location
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.relationship-match
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.objectschema.verify-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: data-model.schemadefinition.call-path-finder
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: application.applicationfunction.create-link-reader
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: application.applicationfunction.links-without-calls
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: application.applicationfunction.read-tests-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.settle-removed-links
+  target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.settle-source-location-adds
   target: data-model.objectschema.source-reference
   predicate: accesses
@@ -46569,6 +46938,11 @@
   category: structural
 - source: application.applicationfunction.staging-area-manager-commit
   target: application.applicationfunction.canonical-staged-snapshot
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staging-area-manager-commit
+  target: application.applicationfunction.changes-keeping-base
   predicate: depends-on
   layer: application
   category: structural
@@ -49199,6 +49573,94 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: data-model.objectschema.code-changes-result
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: data-model.objectschema.test-file-without-sketch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: data-model.objectschema.tests-without-sketch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: application.applicationfunction.cases-titled
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: application.applicationfunction.is-js-test-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-since
+  target: data-model.objectschema.tests-without-sketch
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-since
+  target: application.applicationfunction.code-changes-since
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-since
+  target: application.applicationfunction.tests-without-sketch
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-since
+  target: application.applicationfunction.whole-file-none-rules
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-since
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-warnings
+  target: data-model.objectschema.landing-test-range
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-warnings
+  target: application.applicationfunction.tests-without-sketch-since
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-warnings
+  target: application.applicationservice.changeset-commit-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.tests-without-sketch-warnings
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.thin-as-built-warning
   target: application.dataobject.layer
   predicate: accesses
@@ -51246,6 +51708,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset
+  target: application.applicationfunction.planned-renames
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset
   target: application.applicationfunction.software-without-code
   predicate: depends-on
   layer: application
@@ -51370,6 +51837,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.code-changes-since
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.current-git-head
   predicate: depends-on
   layer: application
@@ -51380,7 +51852,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.file-holds-symbol
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.hand-staged-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.holds-test-case
   predicate: depends-on
   layer: application
   category: structural
@@ -51425,6 +51907,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.read-code-left-by-renames
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.read-composed-sketches
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.read-extraction-record
   predicate: depends-on
   layer: application
@@ -51450,6 +51942,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.settle-removed-links
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.source-candidates
   predicate: depends-on
   layer: application
@@ -51461,6 +51958,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.staged-changeset-storage-list-metadata
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.tests-without-sketch
   predicate: depends-on
   layer: application
   category: structural
@@ -51481,6 +51983,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.verify-changeset
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.whole-file-none-rules
   predicate: depends-on
   layer: application
   category: structural
@@ -56397,6 +56904,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.build-files
+  target: data-model.objectschema.code-changes-result
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.calibration
   target: data-model.objectschema.reliability-bin
   predicate: references
@@ -56419,6 +56931,21 @@
   category: structural
 - source: data-model.objectschema.carried-edits
   target: data-model.objectschema.staged-by-symbol
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.changeset-verify-verify-report
+  target: data-model.objectschema.planned-rename
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.changeset-verify-verify-report
+  target: data-model.objectschema.test-file-without-sketch
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.changeset-verify-verify-report
+  target: data-model.objectschema.tests-link-to-check
   predicate: references
   layer: data-model
   category: structural
@@ -56693,6 +57220,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.planned-rename
+  target: data-model.objectschema.renamed-link
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.planned-renames
+  target: data-model.objectschema.planned-rename
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.project-status-project-status
   target: data-model.objectschema.sections
   predicate: specializes
@@ -56782,6 +57319,16 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.test-case-reading
+  target: data-model.objectschema.test-step
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.tests-without-sketch
+  target: data-model.objectschema.test-file-without-sketch
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.undecided-card
   target: data-model.objectschema.check-again
   predicate: references
@@ -56794,6 +57341,11 @@
   category: structural
 - source: data-model.objectschema.verdicts-file
   target: data-model.objectschema.judge-verdict
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.verify-header
+  target: data-model.objectschema.tests-without-sketch-header
   predicate: references
   layer: data-model
   category: structural
@@ -57180,6 +57732,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  target: motivation.principle.base-model-is-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-refused-landing-says-why
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -57227,6 +57789,16 @@
   category: structural
 - source: motivation.requirement.a-staged-edit-reads-back-as-written
   target: motivation.principle.the-mcp-server-is-the-gateway-to-the-model
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  target: motivation.principle.agents-interpret-everything
   predicate: realizes
   layer: motivation
   category: structural
@@ -57515,6 +58087,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  target: motivation.outcome.changesets-land-with-the-code
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.verification-says-what-it-could-not-check
   target: motivation.outcome.verified-plan-to-build-difference-is-small
   predicate: realizes
@@ -57755,7 +58332,19 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-commit
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
   target: motivation.requirement.a-refused-landing-says-why
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -57792,6 +58381,12 @@
   category: structural
 - source: product.feature.changeset-commit
   target: motivation.requirement.stale-ids-and-uncomposed-sketches-are-named-before-they-land
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-commit
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -57895,6 +58490,12 @@
   category: structural
 - source: product.feature.changeset-verify
   target: motivation.requirement.a-landing-says-what-it-was-checked-against
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-verify
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -58010,6 +58611,18 @@
   target: product.softwarecapability.change-verification
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.commit-preview
+  target: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.commit-preview
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -62236,6 +62849,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-titled-at-run-time-and-those-in-a-language-6621229d
+  target: application.applicationfunction.tests-without-sketch-warnings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
   target: motivation.requirement.decisions-stay-with-their-as-built-changeset
   predicate: satisfies
@@ -63010,6 +63629,78 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  target: application.applicationservice.changeset-commit-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  target: application.applicationfunction.changes-keeping-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7
+  target: application.applicationfunction.changes-keeping-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  target: application.applicationfunction.staging-area-manager-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-checks-that-source-files-changed-and-symbols-are-still-4af01449
   target: application.applicationfunction.check-description-only-plan
   predicate: tests
@@ -63130,6 +63821,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194
+  target: application.applicationfunction.holds-test-case
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194
+  target: application.applicationfunction.read-composed-sketches
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-nothing-seen-leads-there-since-a-case-can-get-e71de976
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-case-reaches-the-target-through-a-helper-e4f1f425
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-delete-is-a-probable-match-when-the-range-removed-the-call-and-no-path-is-left
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-delete-stays-to-check-as-it-was-when-the-code-still-has-the-call
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why
+  target: application.applicationfunction.settle-removed-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
   target: application.applicationfunction.changeset-graph-relationships
   predicate: tests
@@ -63180,6 +63919,126 @@
   category: structural
 - source: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-says-so-when-the-code-graph-still-joins-dadbf269
   target: application.applicationfunction.plan-from-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5
+  target: application.applicationfunction.read-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code
+  target: application.applicationfunction.read-tests-links
   predicate: tests
   layer: testing
   targetLayer: application
@@ -64558,13 +65417,13 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851
   target: application.applicationfunction.apply-link-evidence
   predicate: tests
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+- source: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851
   target: application.applicationfunction.verify-changeset
   predicate: tests
   layer: testing
@@ -72376,6 +73235,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-overlaps-1209-says-nothing-overlaps-when-nothing-does-and-pages-with-true-totals
   target: application.applicationservice.changeset-overlaps-handler
   predicate: tests
@@ -73002,6 +73867,12 @@
   category: structural
 - source: testing.testcasesketch.changeset-verification-api-returns-changeset-verifys-report-matched-missing-and-unplanned-by-1b82e0ee
   target: application.applicationfunction.model-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-keeps-a-planned-link-missing-when-an-1a01ef16
+  target: application.applicationfunction.move-uncompared-links
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88192,6 +89063,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-commit-when-the-plan-and-the-base-changed-the-same-field-2072-merges-an-update-to-40a6374e
   target: application.applicationservice.changeset-commit-command
   predicate: tests
@@ -94030,6 +94937,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-graph-however-many-searches-start-there-2446
+  target: application.applicationfunction.find-call-path
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1
   target: application.applicationfunction.find-call-path
   predicate: tests
@@ -96622,6 +97535,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9
+  target: application.applicationfunction.changes-keeping-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.keeps-a-plans-landing-where-its-record-first-reached-the-line-when-a-later-branch-carries-a-copy-of-80084bf0
   target: application.applicationfunction.first-landed
   predicate: tests
@@ -96900,6 +97819,30 @@
   category: structural
 - source: testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-later-stacked-update-changes-it-over-the-62532020
   target: application.applicationfunction.landing-merges
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6
+  target: application.applicationfunction.landing-tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-once-the-plan-or-its-5b82d1f0
+  target: application.applicationfunction.landing-tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-when-the-plan-has-no-65ef97ad
+  target: application.applicationfunction.landing-tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398
+  target: application.applicationfunction.landing-tests-without-sketch
   predicate: tests
   layer: testing
   targetLayer: application
@@ -113878,6 +114821,72 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f
+  target: application.applicationfunction.whole-file-none-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-names-every-case-of-a-changed-file-no-sketch-names-the-ones-the-range-584a81ec
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-puts-files-with-new-cases-first-and-leaves-out-files-that-are-not-tests
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-reads-a-file-the-range-added-as-all-new-and-one-it-renamed-against-its-53d29953
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-with-the-sketches-890279dc
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone
+  target: application.applicationfunction.cases-titled
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-repeated-title-for-the-case-of-that-number
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-the-suite-or-of-the-whole-file-for-the-cases-in-it
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-cases-without-a-sketch-tells-a-title-filled-in-at-run-time-by-how-it-is-written-not-by-its-a8b76d37
+  target: application.applicationfunction.tests-without-sketch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
   target: application.applicationfunction.load-type-script
   predicate: tests
@@ -115732,6 +116741,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-read-only-dr-commands-every-mode-allows-1238-allows-no-command-that-writes-the-model-a-6a6fc6af
   target: application.applicationfunction.format-for-claude-code
   predicate: tests
@@ -116100,6 +117115,102 @@
   category: structural
 - source: testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-with-no-spec-text-it-still-asks-the-question
   target: application.applicationfunction.explain-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560
+  target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  target: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37
+  target: application.applicationservice.changeset-commit-preview-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -122548,6 +123659,54 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out
+  target: application.applicationfunction.read-code-left-by-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder
+  target: application.applicationfunction.read-code-left-by-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind
+  target: application.applicationfunction.read-code-left-by-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531
+  target: application.applicationfunction.planned-renames
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.which-dr-architect-dr-bot-runs-adds-nothing-when-an-installed-copy-will-win
   target: application.applicationfunction.dr-bot-agent-args
   predicate: tests
@@ -123035,6 +124194,143 @@
   layer: testing
   targetLayer: motivation
   category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-is-refused-without-the-option-and-says-561ffcd0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-a-part-of-the-plan-with-keep-base
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-lands-several-in-one-call-with-keep-base
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-names-in-the-preview-an-element-it-9ee0e7a1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-previews-and-lands-with-keep-base-the-053f558f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-records-the-bases-value-for-a-field-it-94a933a7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.a-plan-landing-after-its-slices-keeps-what-they-landed-2337-writes-nothing-to-an-element-where-keep-eba3cea4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.changeset-overlaps-1209-reports-two-updates-of-one-element-that-change-different-fields-as-merged-f5ca810f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-is-refused-by-default-naming-both-values-and-the-d99229b1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-keeps-the-bases-value-and-lands-the-rest-of-the-plan-47047642
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.keeping-the-base-across-several-updates-of-one-element-2337-leaves-no-earlier-value-in-a-later-39fe1ee9
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-does-not-put-the-plan-first-for-an-element-the-3efd710e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-lets-depends-on-fix-the-order-with-a-link-to-an-563f0f3f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-predicts-no-git-conflict-for-a-field-keep-base-e666d560
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-that-adds-an-element-again-09466439
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-changeset-whose-version-of-a-shared-add-c8efe7e6
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-slices-update-first-when-only-it-sets-a-4a98fb25
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-puts-the-source-referenced-version-first-where-a2fb58a5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-reads-each-landing-order-against-the-base-only-cfec779c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-element-deleted-and-added-again-replaces-42572d6b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-an-update-is-refused-after-a-replacement-26c38b4a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-says-two-updates-of-one-element-are-merged-or-4906fd45
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-sees-accepted-gaps-which-landing-refuses-when-71c682f7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: testing.testcasesketch.the-suggested-order-for-a-plan-and-its-slices-2338-tells-a-changeset-only-session-that-the-viewers-9af56f37
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: application.applicationfunction.changes-keeping-base
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.a-plan-landing-after-its-slices
+  target: application.applicationfunction.compute-changeset-overlaps
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcoveragetarget.central-process-lifecycle
   target: testing.testcasesketch.viewer-lifetime
   predicate: composes
@@ -123450,6 +124746,349 @@
   predicate: covers
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-titled-at-run-time-and-those-in-a-language-6621229d
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-nothing-seen-leads-there-since-a-case-can-get-e71de976
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-case-reaches-the-target-through-a-helper-e4f1f425
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-link-delete-is-a-probable-match-when-the-range-removed-the-call-and-no-path-is-left
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-link-delete-stays-to-check-as-it-was-when-the-code-still-has-the-call
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-keeps-a-planned-link-missing-when-an-1a01ef16
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-graph-however-many-searches-start-there-2446
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-once-the-plan-or-its-5b82d1f0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-when-the-plan-has-no-65ef97ad
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-names-every-case-of-a-changed-file-no-sketch-names-the-ones-the-range-584a81ec
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-puts-files-with-new-cases-first-and-leaves-out-files-that-are-not-tests
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-reads-a-file-the-range-added-as-all-new-and-one-it-renamed-against-its-53d29953
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-with-the-sketches-890279dc
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-repeated-title-for-the-case-of-that-number
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-the-suite-or-of-the-whole-file-for-the-cases-in-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.test-cases-without-a-sketch-tells-a-title-filled-in-at-run-time-by-how-it-is-written-not-by-its-a8b76d37
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.apply-link-evidence
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.cases-titled
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.code-changes-since
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.find-call-path
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.holds-test-case
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.landing-test-range
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.landing-tests-without-sketch
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.move-uncompared-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.planned-renames
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.read-code-left-by-renames
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.read-composed-sketches
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.read-tests-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.settle-removed-links
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.tests-without-sketch
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.tests-without-sketch-since
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.tests-without-sketch-warnings
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.verify-changeset
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.renames-removed-links-and-new-tests-in-verification
+  target: application.applicationfunction.whole-file-none-rules
+  predicate: covers
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcoveragetarget.renaming-a-dependencys-element
   target: testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5

@@ -331,6 +331,21 @@ motivation.requirement.a-plan-is-credited-only-for-what-reached-the-model:
     created_at: 2026-12-28T17:32:40.598Z
     updated_at: 2026-12-28T17:32:40.598Z
     version: 1
+motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed:
+  id: ab5a9ae2-5399-4b65-8970-9b2c62cada69
+  path: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A plan landing after its slices keeps what they landed
+  description: A milestone plan whose slices were built and landed first can be landed afterwards without undoing them. Asked to keep the base (off by default), a field both the plan and the base changed keeps the base's value, the fields only the plan changed still land, and both the preview and the landing name each value kept beside the one the plan had. Without the option such a landing is refused, saying what the option would keep.
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-29T03:05:46.988Z
+    updated_at: 2026-12-29T03:05:46.988Z
+    version: 1
 motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear:
   id: 0a3ed57c-29a5-42d1-82f1-4514abdd6150
   path: motivation.requirement.a-pr-is-gated-only-on-drift-it-can-clear
@@ -535,6 +550,21 @@ motivation.requirement.a-staged-edit-reads-back-as-written:
     created_at: 2026-12-28T17:34:09.122Z
     updated_at: 2026-12-29T02:37:59.325Z
     version: 2
+motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time:
+  id: 9dc5a599-055f-41ab-b661-a320d6aa6c8b
+  path: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A test case without a sketch is named at PR time
+  description: A test file the branch changed whose test cases no sketch names (in the plan, its as-built record or the model) is listed by changeset_verify, by file with counts, the cases the branch added apart from the older ones. A landing with a verify on record, and its preview, warn about the files with new cases. A kept rule that says the file's tests are not modelled silences it. It never blocks a landing (#2419).
+  attributes:
+    requirementType: functional
+    priority: medium
+  metadata:
+    created_at: 2026-12-29T02:43:58.950Z
+    updated_at: 2026-12-29T02:43:58.950Z
+    version: 1
 motivation.requirement.a-write-can-name-its-changeset:
   id: 3dcf797f-f262-48af-8c7f-8d61fadfdaa5
   path: motivation.requirement.a-write-can-name-its-changeset
@@ -754,15 +784,15 @@ motivation.requirement.drift-is-known-before-landing:
   type: requirement
   layer_id: motivation
   name: Drift is known before landing
-  description: "A person reviewing a staged changeset can see, before landing it, whether the base model changed under it, which staged changes the base overlaps, and what landing does about each overlap. Drift warns and does not block a landing, with one exception (#2072): a staged update whose element the base edited after the plan was staged lands by merging only the fields the plan changed onto the base's element, and is refused only when both sides changed the same field, naming the fields. It is shown where the person confirms (the dialog, the commit preview, the viewer before Apply) and again in the landing's result. What is shown never passes for more than was read: the count of overlaps is the true one, every kind of overlap is shown with what landing does about it, and a list shortened for display says how many it left out and names the call that returns them all. Drift that overlaps nothing the changeset stages, and drift under a record (which never lands), read as no warning."
+  description: "A person reviewing a staged changeset can see, before landing it, whether the base model changed under it, which staged changes the base overlaps, and what landing does about each overlap. Drift warns and does not block a landing, with one exception (#2072): a staged update whose element the base edited after the plan was staged lands by merging only the fields the plan changed onto the base's element, and is refused only when both sides changed the same field, naming the fields, unless the landing is asked to keep the base's value for those (onConflict keep-base). It is shown where the person confirms (the dialog, the commit preview, the viewer before Apply) and again in the landing's result. What is shown never passes for more than was read: the count of overlaps is the true one, every kind of overlap is shown with what landing does about it, and a list shortened for display says how many it left out and names the call that returns them all. Drift that overlaps nothing the changeset stages, and drift under a record (which never lands), read as no warning."
   attributes:
     requirementType: functional
     priority: high
     documentation: "Acceptance: with no commit attempt, the viewer API reports for each changeset one of: nothing changed; the base changed but nothing the changeset was staged against did (content-free, #1169; not blocking); the base changed under it (blocking a commit without force, with the overlapping staged changes and the base's changes named); or not applicable (a verification record, #1171, or a changeset that is no longer staged). The answer agrees with what a commit would do: it is blocking exactly when POST /api/changesets/:id/commit would refuse for drift."
   metadata:
     created_at: 2026-11-18T19:52:37.508Z
-    updated_at: 2026-11-18T19:52:37.508Z
-    version: 1
+    updated_at: 2026-12-29T04:48:48.766Z
+    version: 2
 motivation.requirement.every-api-call-names-its-project-and-checkout:
   id: cb1efd63-80a8-4c4b-938f-899c0dca1568
   path: motivation.requirement.every-api-call-names-its-project-and-checkout
@@ -1208,6 +1238,21 @@ motivation.requirement.the-dr-mcp-tools-share-one-argument-vocabulary:
     created_at: 2026-12-22T21:26:19.125Z
     updated_at: 2026-12-22T22:26:51.129Z
     version: 2
+motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds:
+  id: cebab696-2c95-4546-993d-a264babdb97e
+  path: motivation.requirement.the-suggested-landing-order-accounts-for-what-the-base-holds
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: The suggested landing order accounts for what the base holds
+  description: The order suggested for several staged changesets gives no ordering for adding an element the base already holds. Where either order lands, it prefers the one that loses nothing silently (a whole replacement first), then the version with a source reference where an add or an update would otherwise be skipped or refused, then the order that merges, unless a dependency, an added element another links to, or a delete requires otherwise. A dependsOn between two changesets is never reordered. Every reason it gives holds against the base.
+  attributes:
+    requirementType: functional
+    priority: medium
+  metadata:
+    created_at: 2026-12-29T03:05:46.988Z
+    updated_at: 2026-12-29T03:05:46.988Z
+    version: 1
 motivation.requirement.verification-says-what-it-could-not-check:
   id: b78f9db9-77a1-4de5-8bcf-edee2ee5644c
   path: motivation.requirement.verification-says-what-it-could-not-check
