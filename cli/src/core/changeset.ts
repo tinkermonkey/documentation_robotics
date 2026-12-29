@@ -128,6 +128,13 @@ export interface Change {
    * deletes of an upgrade record; absent elsewhere and in older changesets.
    */
   origin?: ChangeOrigin;
+  /**
+   * On the add or update a rename stages: the stored id of the element whose content it carries under
+   * another id (#2775). On an update it means that element took the id of one the plan deleted, so the
+   * update replaces the element at `elementId` and doesn't edit it. Absent in changesets staged before
+   * it; an older version that writes to the changeset drops it, and then merges the update as an edit.
+   */
+  renamedFrom?: string;
 }
 
 /**
@@ -170,7 +177,7 @@ export interface UnstagedChange {
  * and unstaged. Its `origin` stays, so an unstaged change still says who decided it.
  */
 export function compactChange(change: Change): Change {
-  const { type, elementId, layerName, before, after, timestamp, origin } = change;
+  const { type, elementId, layerName, before, after, timestamp, origin, renamedFrom } = change;
   const keepBefore = before !== undefined && before !== null && type !== "add" && type !== "relationship-add";
   return {
     type,
@@ -180,6 +187,7 @@ export function compactChange(change: Change): Change {
     ...(after !== undefined && after !== null ? { after } : {}),
     ...(timestamp !== undefined ? { timestamp } : {}),
     ...(origin ? { origin } : {}),
+    ...(renamedFrom ? { renamedFrom } : {}),
   };
 }
 
@@ -462,7 +470,7 @@ export class Changeset {
     this.modified = data.modified;
     // Store changes; preserve sequenceNumber if present from storage
     this.changes = (data.changes || []).map((change) => {
-      const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin } = change as any;
+      const { type, elementId, layerName, before, after, timestamp, sequenceNumber, origin, renamedFrom } = change as any;
       const result: any = { type, elementId, layerName, before, after, timestamp };
       // Preserve sequenceNumber if it exists (from loaded StagedChange)
       if (typeof sequenceNumber === "number") {
@@ -470,6 +478,7 @@ export class Changeset {
       }
       // Who decided it (codebase_extract's changes), kept through every load and save.
       if (origin && typeof origin === "object") result.origin = origin;
+      if (typeof renamedFrom === "string" && renamedFrom) result.renamedFrom = renamedFrom;
       return result as Change;
     });
     this.status = data.status || "staged";

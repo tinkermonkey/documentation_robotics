@@ -206,7 +206,7 @@ export function driftLines(
     }
     // An update to an element the base edited lands only the fields the plan changed (#2072): which, per element.
     const merging = (drift?.overlapping.elements ?? []).filter(
-      (e) => e.merge && e.merge.conflicts.length === 0 && e.merge.plan.length + e.merge.base.length > 0
+      (e) => e.merge && !e.merge.dropped && e.merge.conflicts.length === 0 && e.merge.plan.length + e.merge.base.length > 0
     );
     if (merging.length > 0) {
       lines.push(`  Merged field by field, ${merging.length} element(s):`);
@@ -859,6 +859,9 @@ export async function landOne(
             note:
               "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed." +
               (keptOverPlan ? ' So did each field both changed, as onConflict: "keep-base" asks: kept marks them bothChanged.' : "") +
+              (merged.some((one) => one.droppedFromBase)
+                ? " Where the plan gave an element's id to another, that one landed whole: droppedFromBase has the base's edits to the element it replaced."
+                : "") +
               (kept ? ` ${kept}` : ""),
             elements: merged,
           },

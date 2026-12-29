@@ -105,7 +105,7 @@ interface ElementTouch {
   /** `before` and `after` as the changes record them, which is what landing merges. */
   beforeRecord?: Record<string, unknown>;
   afterRecord?: Record<string, unknown>;
-  /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
+  /** The changeset deletes the element and adds it again, or gives its id to another: it lands whole, merged with nothing. */
   replaced?: boolean;
 }
 
@@ -165,7 +165,7 @@ function footprintOf(changeset: Changeset, resolve: (id: string) => string): Foo
         after: record(change.after) ?? known?.after,
         beforeRecord: known?.beforeRecord ?? recordedBefore(change),
         afterRecord: afterRecord ?? known?.afterRecord,
-        ...(known?.replaced ? { replaced: true } : {}),
+        ...(known?.replaced || change.renamedFrom ? { replaced: true } : {}),
       });
     } else {
       // An element the changeset added and deletes again is nothing to land.

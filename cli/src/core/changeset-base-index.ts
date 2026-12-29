@@ -167,6 +167,13 @@ export function overlapConsequence(
             resolve: "Unstage the update, or restage the element as an add.",
           };
     case "linked-in-base":
+      if (lastOp === "update") {
+        return {
+          consequence:
+            "The base linked this element after the plan gave its id to another; landing leaves that relationship on the element that took the id.",
+          resolve: "Stage the relationship's delete if it was for the element replaced, or leave it.",
+        };
+      }
       return {
         consequence:
           "The base has a relationship on this element that the plan stages no delete for; landing deletes the element and that relationship with it.",
@@ -188,6 +195,14 @@ export function overlapConsequence(
 
 /** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
 export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
+  if (merge.dropped) {
+    return {
+      consequence: `The base edited this element after the plan replaced it: ${mergeSummary(merge)}.`,
+      resolve:
+        "Nothing, if the replaced element should go. For one of those values to stand on the element that took the id, " +
+        "send that field (model_update).",
+    };
+  }
   const list = (fields: string[]): string => fields.map((field) => `'${field}'`).join(", ");
   if (merge.conflicts.length > 0) {
     return {
@@ -264,6 +279,7 @@ async function readMerges(
         ...(mine.some((m) => m.conflicting)
           ? { conflicting: [...new Map(mine.flatMap((m) => m.conflicting ?? []).map((k) => [k.field, k])).values()] }
           : {}),
+        ...(mine.some((m) => m.dropped) ? { dropped: mine.flatMap((m) => m.dropped ?? []) } : {}),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
@@ -499,7 +515,7 @@ const UNHASHED = new Set(["accepted_gaps", "references"]);
 
 /** The merges that keep the base's edit to a field the content hash does not see, or conflict on one: an overlap too. */
 export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
-  return merges.filter((merge) => [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
+  return merges.filter((merge) => [...merge.base, ...merge.conflicts, ...(merge.dropped ?? []).map((d) => d.field)].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {
@@ -648,7 +664,7 @@ export async function describeDrift(
   const net = new Map<string, "add" | "delete">();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
-  const staged = { adds: new Set<string>(), deletes: new Set<string>() };
+  const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Set<string>() };
   const stagedOn = new Map<string, { before?: Record<string, unknown>; layer: string }>();
   for (const change of changeset.changes) {
     if (change.type === "relationship-add" || change.type === "relationship-delete") {
@@ -671,6 +687,7 @@ export async function describeDrift(
       }
       if (change.type === "add") staged.adds.add(id);
       if (change.type === "delete") staged.deletes.add(id);
+      if (change.type === "update" && change.renamedFrom) staged.replaced.add(id);
       elementOps.set(id, change.type);
     }
   }
@@ -770,6 +787,15 @@ export async function describeDrift(
     // the delete would remove the base's element.
     for (const id of elementsAdded) {
       if (staged.adds.has(id)) flagElement(id, "already-in-base");
+    }
+    // A link the base gained on an element whose id the plan gave to another (#2775). Only a new one: an
+    // older link the other element had too is unstaged as it was, and the plan says nothing about it.
+    for (const key of relationshipsAdded) {
+      if (net.has(key)) continue;
+      const ref = parseKey(key);
+      for (const id of new Set([ref.source, ref.target])) {
+        if (staged.replaced.has(id)) flagElement(id, "linked-in-base");
+      }
     }
     // A relationship the changeset stages a change for that the base removed since, whatever the
     // last op: re-adding it after a delete would put back what the base took out.

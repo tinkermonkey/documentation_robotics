@@ -18,7 +18,8 @@ import { compactChange, nextSequenceNumber, sequenceOf } from "./changeset.js";
 import type { SourceReference } from "../types/source-reference.js";
 import { readStagedSourceReference, stagedSourceReference } from "./staged-source-reference.js";
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
-import { fieldsOf, mergeStagedUpdate, recordedBefore, takeFields } from "./landing-merge.js";
+import { fieldsOf, mergeStagedChange, takeFields } from "./landing-merge.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -158,7 +159,16 @@ export function changesetRevisionToken(changeset: Changeset, throughSequence?: n
   for (const { change, sequence } of changesAtRevision(changeset, revision)) {
     const compact = compactChange(change);
     hash.update(
-      JSON.stringify([sequence, compact.type, compact.elementId, compact.timestamp ?? null, compact.before ?? null, compact.after ?? null])
+      JSON.stringify([
+        sequence,
+        compact.type,
+        compact.elementId,
+        compact.timestamp ?? null,
+        compact.before ?? null,
+        compact.after ?? null,
+        // Only when there is one, so the token of a changeset without it is what it was.
+        ...(compact.renamedFrom ? [compact.renamedFrom] : []),
+      ])
     );
     hash.update("\n");
   }
@@ -256,7 +266,7 @@ export class ChangesetGraph {
       const { chain, missing } = await loadDependencyChain(new StagedChangesetStorage(model.rootPath), changeset);
       graph.missingDependencies = missing;
       for (const dependency of chain) {
-        for (const { change } of sequencedChanges(dependency)) graph.apply(change);
+        for (const change of foldStackedUpdates(sequencedChanges(dependency).map((s) => s.change))) graph.apply(change);
         // Each lands before the next, which then skips an add of an element that is there.
         graph.settleDependencies();
       }
@@ -268,7 +278,7 @@ export class ChangesetGraph {
     graph.appliedChanges = applied.map(({ change }) => change);
     const current = changesetRevision(changeset);
     graph._revision = through === undefined ? current : Math.min(through, current);
-    for (const change of graph.appliedChanges) {
+    for (const change of foldStackedUpdates(graph.appliedChanges)) {
       graph.apply(change);
     }
 
@@ -435,14 +445,14 @@ export class ChangesetGraph {
         const now = existing && this.records.get(existing.id);
         // The element its landing would leave, so the plan shows what lands (#2732). A committed
         // changeset's update is in the base already: it shows what it landed.
-        const merge = now && !this.isCommitted() ? mergeStagedUpdate(recordedBefore(change), change.after, now) : undefined;
+        const merge = now && !this.isCommitted() ? mergeStagedChange(change, now) : undefined;
         const record = merge?.record ?? change.after;
         const element = fromRecord(record, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;
         if (merge && existing?.status === "unchanged" && element.before) {
           // A field the plan did not change is the base's before it too, so it is not shown as the plan's change.
           element.before = takeFields(element.before, fieldsOf(now!), merge.base);
-        } else if (!merge && existing && !readStagedSourceReference(change.after).present) {
+        } else if (!merge && existing && !change.renamedFrom && !readStagedSourceReference(change.after).present) {
           // A snapshot that says nothing about the source reference keeps the element's, as landing it does (#2335).
           element.sourceReference = existing.sourceReference;
           if (existing.status === "unchanged" && existing.sourceReference && element.before) {

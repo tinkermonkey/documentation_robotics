@@ -29,6 +29,7 @@
  */
 
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { Change, StagedChange } from "./changeset.js";
 
 /** A staged change, numbered or not: the plan's order is the sequence number when it has one, else the list's. */
@@ -214,6 +215,11 @@ export interface FieldMerge {
   kept?: KeptField[];
   /** Each field of `conflicts` with both values: what a landing that keeps the base would keep (#2337). */
   conflicting?: KeptField[];
+  /**
+   * Only when another element took the id: each field the base changed on the element it replaced, with
+   * the base's value, which goes with that element, and the one that lands (#2775).
+   */
+  dropped?: KeptField[];
 }
 
 /** Three-way merge, by field. `edited` is whether the base differs from `before` in any field at all. */
@@ -304,6 +310,51 @@ export function mergeStagedUpdate(
     settled,
     record,
   };
+}
+
+/**
+ * What landing one staged update (a change with an `after`) leaves of the element as the base has it now.
+ * An edit is merged field by field. An update that carries another element's content (`renamedFrom`)
+ * replaces the element: its snapshot lands whole, a field it leaves out is cleared, and nothing conflicts,
+ * whatever the landing does on a conflict. What the base changed on the replaced element is `dropped`:
+ * merged, it would be one element's edit on another (#2775).
+ */
+export function mergeStagedChange(
+  change: Pick<Change, "before" | "after" | "renamedFrom">,
+  base: Record<string, unknown>,
+  onConflict: OnConflict = "refuse"
+): StagedUpdateMerge {
+  if (!change.renamedFrom) return mergeStagedUpdate(recordedBefore(change), change.after!, base, onConflict);
+  const [baseFields, afterFields] = [fieldsOf(base), fieldsOf(change.after!)];
+  const record: Record<string, unknown> = { ...base };
+  for (const field of new Set([...baseFields.keys(), ...afterFields.keys()])) writeField(record, field, afterFields.get(field));
+  const { edited, base: onlyBase, conflicts } = mergeFields(fieldsOf(recordedBefore(change) ?? base), afterFields, baseFields);
+  const dropped = [...onlyBase, ...conflicts]
+    .sort()
+    .filter((field) => !IDENTITY.has(field))
+    .map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) }));
+  return {
+    plan: mergeFields(baseFields, afterFields, baseFields).plan,
+    base: [],
+    conflicts: [],
+    kept: [],
+    settled: [],
+    ...(dropped.length > 0 ? { dropped } : {}),
+    edited,
+    record,
+  };
+}
+
+/**
+ * A staged update whose `before` is no element (none, or a farm sync's source file), as the update it
+ * amounts to on the base as it is now: every field its snapshot holds is a change from the base's. For a
+ * write that folds another update into it: with nothing to compare with, a field that one clears would
+ * read as left alone (#2765).
+ */
+export function withUsableBefore<T extends Pick<Change, "before" | "after">>(update: T, base: Record<string, unknown> | undefined): T {
+  if (recordedBefore(update) || !update.after || !base) return update;
+  const { record } = mergeStagedUpdate(undefined, update.after, base);
+  return { ...update, before: base, after: { ...record, ...(update.after.metadata ? { metadata: update.after.metadata } : {}) } };
 }
 
 /**
@@ -407,7 +458,8 @@ export interface LandingMerge extends FieldMerge {
 /**
  * Reads, before anything is written, what landing the plan's updates does to the elements the base
  * edited since: for each, the fields that land from the plan, the fields that stay the base's, and
- * the fields both changed. A conflict refuses the landing. Several updates to one element are read
+ * the fields both changed. A conflict refuses the landing. Several updates an older version stacked on
+ * one element are read as the one they amount to (`foldStackedUpdates`); those it leaves alone are read
  * in order, each against the element as the one before leaves it.
  *
  * `baseElement` returns an element's `toJSON()` as the base has it now, or undefined when it has
@@ -418,11 +470,19 @@ export function landingMerges(
   baseElement: BaseElement,
   onConflict: OnConflict = "refuse"
 ): LandingMerge[] {
-  return walkMerges(changes, baseElement, onConflict).merges;
+  return walkMerges(foldStackedUpdates(changes), baseElement, onConflict).merges;
 }
 
 /** An element's `toJSON()` as the base has it now, or undefined when it has none. */
 export type BaseElement = (layer: string, elementId: string) => Record<string, unknown> | undefined;
+
+/** What a landing that keeps the base lands ({@link changesKeepingBase}). */
+export interface KeptBase<T> {
+  changes: T[];
+  merges: LandingMerge[];
+  /** The entries of `changes` with a field settled as the base's: one left with nothing to land writes nothing. */
+  settled: ReadonlySet<T>;
+}
 
 /**
  * The plan's changes as a landing that keeps the base makes them (#2337): for each field both the plan
@@ -434,15 +494,25 @@ export type BaseElement = (layer: string, elementId: string) => Record<string, u
 export function changesKeepingBase<T extends Staged>(
   changes: ReadonlyArray<T>,
   baseElement: BaseElement
-): { changes: T[]; merges: LandingMerge[] } {
-  const { merges, settled } = walkMerges(changes, baseElement, "keep-base");
+): KeptBase<T> {
+  const folded = foldStackedUpdates(changes);
+  const { merges, settled } = walkMerges(folded, baseElement, "keep-base");
+  const rewritten = new Set<T>();
   return {
-    changes: changes.map((change) => (settled.has(change) ? { ...change, ...settled.get(change) } : change)),
+    changes: folded.map((change) => {
+      const values = settled.get(change);
+      if (!values) return change;
+      const kept = { ...change, ...values };
+      rewritten.add(kept);
+      return kept;
+    }),
     merges,
+    settled: rewritten,
   };
 }
 
 function walkMerges(
+  /** With the stacked updates folded. */
   changes: ReadonlyArray<Staged>,
   baseElement: BaseElement,
   onConflict: OnConflict
@@ -467,7 +537,7 @@ function walkMerges(
       continue;
     }
     const before = recordedBefore(change);
-    const merge = mergeStagedUpdate(before, change.after, now, onConflict);
+    const merge = mergeStagedChange(change, now, onConflict);
     const stale = [...(left.get(key) ?? [])].filter((field) => merge.base.includes(field));
     const fields = [...new Set([...merge.settled, ...stale])];
     if (before && fields.length > 0) {
@@ -495,6 +565,7 @@ function walkMerges(
         conflicts: merge.conflicts,
         ...(merge.kept.length > 0 ? { kept: merge.kept } : {}),
         ...(merge.conflicting ? { conflicting: merge.conflicting } : {}),
+        ...(merge.dropped ? { dropped: merge.dropped } : {}),
       });
     }
     // The element as this update leaves it, for the next update of the same element to be read against.
@@ -574,6 +645,10 @@ export function conflictsOfOverlaps(
 
 /** What a landing does with an element the base edited: one line per element, for the summaries. */
 export function mergeSummary(merge: FieldMerge): string {
+  if (merge.dropped) {
+    const lost = merge.dropped.map(({ field, base, plan }) => `'${field}' ${quoted(base)}, where ${quoted(plan)} lands`);
+    return `another element took its id in the plan and lands as the plan has it; the base's edit to the element it replaced goes with that one (${lost.join("; ")})`;
+  }
   const parts: string[] = [];
   if (merge.plan.length > 0) parts.push(`the plan's ${fieldList(merge.plan)} land`);
   if (merge.base.length > 0) parts.push(`the base's ${fieldList(merge.base)} stay`);
@@ -591,10 +666,18 @@ export interface MergedFields {
   keptFromBase: string[];
   /** Each field of `keptFromBase`, with the base's value and the one the plan held. */
   kept?: KeptField[];
+  /** Another element took the id: the base's edits to the one it replaced, which went with it (#2775). */
+  droppedFromBase?: KeptField[];
 }
 
 export function mergedFields(merge: LandingMerge): MergedFields {
-  return { element: merge.elementId, landedFromPlan: merge.plan, keptFromBase: merge.base, ...(merge.kept ? { kept: merge.kept } : {}) };
+  return {
+    element: merge.elementId,
+    landedFromPlan: merge.plan,
+    keptFromBase: merge.base,
+    ...(merge.kept ? { kept: merge.kept } : {}),
+    ...(merge.dropped ? { droppedFromBase: merge.dropped } : {}),
+  };
 }
 
 /** The fields besides attributes that `model_update` and `dr update` set. */
@@ -658,7 +741,7 @@ export async function readLandingMerges(
 export async function readChangesKeepingBase<T extends Staged>(
   model: BaseModel,
   changeset: { changes: ReadonlyArray<T> }
-): Promise<{ changes: T[]; merges: LandingMerge[] }> {
+): Promise<KeptBase<T>> {
   const base = await baseElements(model, changeset.changes);
-  return base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [] };
+  return base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [], settled: new Set() };
 }

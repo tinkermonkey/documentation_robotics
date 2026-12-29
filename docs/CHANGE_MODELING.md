@@ -410,7 +410,9 @@ supposed to confirm it, and git already shows everything that changed.
   `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
-  holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole.
+  holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole;
+  the next update of that element gives it the base's element as its `before` (#2765). Several updates of one element that an
+  older version stacked are read as the one update they amount to, by the landing and by the views, before a write folds them.
   The changeset's view (`model_show`, the brief, `changeset_show`) shows the element this same merge leaves, so what it
   shows is what lands (#2732): a field the plan never changed shows the base's present value, and the
   value the plan first found, written over a newer base value, lands (`resolvedConflicts` holds the base's). A value that is
@@ -418,6 +420,13 @@ supposed to confirm it, and git already shows everything that changed.
   told apart: a field the plan changed and set back before the base moved reads as untouched, and the base's value stays.
   So the preview and the landing name each field that stays the base's with the value kept and the one the plan holds
   (`kept`), and how to land the plan's: send the field with that value before the landing.
+- An element can take the id of one the plan deletes (`model_update` with `newId`). The change a rename stages carries
+  `renamedFrom` in `changes.yaml`: the stored id (UUID) of the element its content came from. On an update it means the element
+  at that id is replaced (#2775): it lands whole, and an edit the base made to the element it replaced is
+  reported and never merged into it: `dropped` in the drift's `merge`, `droppedFromBase` in the landing's `merged`, each field
+  with both values. `onConflict` changes nothing there. A link the base gave the replaced element stays on the id, and is named (`linked-in-base`). Undoing the rename
+  puts the element back with the base's edits to it. A changeset staged before 0.26.0 has no `renamedFrom`, so its update merges as an edit, as before; so does one a
+  0.25.0 dr writes to, since it drops the field from the whole changeset.
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`
   (`changeset_commit` and `changeset_commit_preview`, parts and `changesets: [...]` included;
   `dr changeset commit --on-conflict keep-base`; off by default, and not offered by the viewer's Apply).
@@ -1484,7 +1493,7 @@ The full brief:
   staged changes the base now overlaps (`overlapping`: adds the base already has, deletes of what
   it no longer has, any staged change of an element whose base content is not what that change was
   staged on (`changed-in-base`) or that the base removed, deletes of elements the base has since
-  linked (`linked-in-base`), and relationships the plan adds or deletes with an end on a base
+  linked, or whose id the plan gave to another element (`linked-in-base`), and relationships the plan adds or deletes with an end on a base
   element that was removed since, as `endpoint-removed-in-base` with the `endpoints`) and, when the
   changeset has a base index, what was added, removed or changed in the base (`baseChanges`). The
   overlaps are always all of them; the five `baseChanges` lists are a page of 50 entries each by

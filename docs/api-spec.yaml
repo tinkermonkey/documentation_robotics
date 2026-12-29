@@ -264,7 +264,9 @@ components:
                       the current base is not one); removed-in-base: a staged
                       update or recreate of one the base removed;
                       linked-in-base: a staged delete of one the base has since
-                      linked, whose new relationship the delete would remove"
+                      linked, whose new relationship the delete would remove, or
+                      of an id the plan gave to another element, which keeps
+                      that relationship"
                   consequence:
                     type: string
                     description:
@@ -346,6 +348,32 @@ components:
                             - base
                             - plan
                         description: Each field of conflicts with both values, shortened, null when none
+                      dropped:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                            base:
+                              type:
+                                - string
+                                - "null"
+                              description: What the base changed it to; shortened, null when it cleared it
+                            plan:
+                              type:
+                                - string
+                                - "null"
+                              description:
+                                What the element that took the id has, which lands; shortened, null
+                                when none
+                          required:
+                            - field
+                            - base
+                            - plan
+                        description:
+                          "Only when the plan gave the element's id to another element: the
+                          base's edits to the one it replaced, which go with it"
                     required:
                       - plan
                       - base
@@ -4675,6 +4703,14 @@ paths:
                             after: {}
                             origin:
                               $ref: "#/components/schemas/ChangeOrigin"
+                            renamedFrom:
+                              type: string
+                              description:
+                                "On the add or update a rename stages: the stored id of the element
+                                whose content it carries. On an update, that
+                                element took the id of one the plan deleted: it
+                                replaces the one there. Absent in older
+                                changesets"
                           required:
                             - type
                             - elementId
@@ -4749,6 +4785,13 @@ paths:
                           description: New element state (for add/update operations)
                         origin:
                           $ref: "#/components/schemas/ChangeOrigin"
+                        renamedFrom:
+                          type: string
+                          description:
+                            "On the add or update a rename stages: the stored id of the element
+                            whose content it carries. On an update, that element
+                            took the id of one the plan deleted: it replaces the
+                            one there. Absent in older changesets"
                         blockers:
                           type: array
                           items:
@@ -5944,7 +5987,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove"
+                                    relationship the delete would remove, or of
+                                    an id the plan gave to another element,
+                                    which keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -6027,6 +6072,33 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
+                                    dropped:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description: What the base changed it to; shortened, null when it cleared it
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description:
+                                              What the element that took the id has, which lands; shortened, null
+                                              when none
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description:
+                                        "Only when the plan gave the element's id to another element: the
+                                        base's edits to the one it replaced,
+                                        which go with it"
                                   required:
                                     - plan
                                     - base
@@ -6147,6 +6219,33 @@ paths:
                           description:
                             Each field that stays the base's, with both values. If the plan's
                             should stand, change the field in a new changeset
+                        droppedFromBase:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              field:
+                                type: string
+                              base:
+                                type:
+                                  - string
+                                  - "null"
+                                description: What the base changed it to; shortened, null when it cleared it
+                              plan:
+                                type:
+                                  - string
+                                  - "null"
+                                description:
+                                  What the element that took the id has, which lands; shortened, null
+                                  when none
+                            required:
+                              - field
+                              - base
+                              - plan
+                          description:
+                            "Only when the plan gave the element's id to another element: the
+                            base's edits to the one it replaced, which go with
+                            it"
                       required:
                         - element
                         - landedFromPlan
@@ -6398,7 +6497,9 @@ paths:
                                     recreate of one the base removed;
                                     linked-in-base: a staged delete of one the
                                     base has since linked, whose new
-                                    relationship the delete would remove"
+                                    relationship the delete would remove, or of
+                                    an id the plan gave to another element,
+                                    which keeps that relationship"
                                 consequence:
                                   type: string
                                   description:
@@ -6481,6 +6582,33 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
+                                    dropped:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description: What the base changed it to; shortened, null when it cleared it
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                            description:
+                                              What the element that took the id has, which lands; shortened, null
+                                              when none
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description:
+                                        "Only when the plan gave the element's id to another element: the
+                                        base's edits to the one it replaced,
+                                        which go with it"
                                   required:
                                     - plan
                                     - base
@@ -6601,6 +6729,33 @@ paths:
                           description:
                             Each field that stays the base's, with both values. If the plan's
                             should stand, change the field in a new changeset
+                        droppedFromBase:
+                          type: array
+                          items:
+                            type: object
+                            properties:
+                              field:
+                                type: string
+                              base:
+                                type:
+                                  - string
+                                  - "null"
+                                description: What the base changed it to; shortened, null when it cleared it
+                              plan:
+                                type:
+                                  - string
+                                  - "null"
+                                description:
+                                  What the element that took the id has, which lands; shortened, null
+                                  when none
+                            required:
+                              - field
+                              - base
+                              - plan
+                          description:
+                            "Only when the plan gave the element's id to another element: the
+                            base's edits to the one it replaced, which go with
+                            it"
                       required:
                         - element
                         - landedFromPlan

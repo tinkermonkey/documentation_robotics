@@ -13,7 +13,8 @@ import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
 import type { ElementMetadata } from "../types/index.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
-import { mergeStagedUpdate, recordedBefore } from "./landing-merge.js";
+import { mergeStagedChange } from "./landing-merge.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
 import type { Relationships } from "./relationships.js";
@@ -37,11 +38,11 @@ function stagedAcceptedGaps(
 }
 
 /**
- * An element with a staged update applied: the element its landing would leave (`mergeStagedUpdate`), so
+ * An element with a staged update applied: the element its landing would leave (`mergeStagedChange`), so
  * the view shows what lands (#2732). Its identity and metadata stay the element's own.
  */
-function updatedElement(existing: Element, change: Pick<Change, "before" | "after">): Element {
-  const { record } = mergeStagedUpdate(recordedBefore(change), change.after!, existing.toJSON() as unknown as Record<string, unknown>);
+function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">): Element {
+  const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>);
   return new ElementClass({
     ...(record as unknown as ConstructorParameters<typeof ElementClass>[0]),
     id: existing.id,
@@ -247,9 +248,11 @@ export class VirtualProjectionEngine {
   /** Applies the changesets' staged element changes to `projectedLayer`, each in its own sequence order (their numbers are not comparable). */
   private applyChanges(projectedLayer: Layer, layerName: string, changesets: Changeset[]): void {
     const layerChanges = changesets.flatMap((source) =>
-      withSequenceNumbers(source.changes)
-        .filter((c: StagedChange) => c.layerName === layerName)
-        .sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber)
+      foldStackedUpdates(
+        withSequenceNumbers(source.changes)
+          .filter((c: StagedChange) => c.layerName === layerName)
+          .sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber)
+      )
     );
 
     // Apply changes in sequence order

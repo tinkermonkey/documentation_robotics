@@ -18,7 +18,7 @@ import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import yaml from "yaml";
 import type { Change, Changeset } from "./changeset.js";
-import { fieldsOf, mergeStagedUpdate, recordedBefore, sameField } from "./landing-merge.js";
+import { fieldsOf, mergeStagedChange, sameField } from "./landing-merge.js";
 import { landingFileNames } from "./landings.js";
 import { layerEntryTexts } from "./layer-file-text.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
@@ -131,7 +131,7 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   if (!now) return "removed there";
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
   // What the landing's own field merge would refuse against their element, of the fields they changed
-  const { conflicts } = mergeStagedUpdate(recordedBefore(change), change.after, now);
+  const { conflicts } = mergeStagedChange(change, now);
   const theirs = fieldsOf(now);
   const old = fieldsOf(was);
   const both = conflicts.filter((field) => !sameField(old.get(field), theirs.get(field)));

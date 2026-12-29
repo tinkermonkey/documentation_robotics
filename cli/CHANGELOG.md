@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+**Upgrade everyone who works on a model before renaming onto a deleted id in a shared changeset.** A 0.25.0 dr that writes to the changeset drops the new `renamedFrom` field, and the update then merges as it did before (#2775).
+
+### Fixed
+
+- **A base edit no longer lands on another element that took the id (#2775):** when a plan deleted an element and gave its id to another, an edit the base then made to the deleted one landed on the element that took the id. When two elements swapped ids and the swap was undone, nothing said so. A rename now records which element its content came from (`renamedFrom` on the staged change, in `changes.yaml` and the REST changeset). The element that took the id lands as the plan has it, and the preview, the drift and the landing report the base's edit as one to the element replaced (`droppedFromBase`). A swap undone leaves nothing staged, and each base edit stays on its own element. A link the base gave the replaced element is named too. Changesets staged before this read as they did: to protect one, unstage both elements' changes (`changeset_unstage`), then make the delete and the rename again.
+
+- **A conflict in updates an older version stacked can be settled (#2765):** a landing refused for a field that two stacked updates had set and set back said to send it again, `model_update` answered `unchanged`, and the landing was refused again. The landing, the preview and the views now read stacked updates as the one they amount to, as the next write folds them: that field reads as never changed, the base's value stays and is named, and sending the plan's value lands it. A field a later stacked update changed over a value the base had moved is now refused, as it already was after a fold; send it again to land it. An update that recorded no element it was made on gets one when the element is next updated, so `description: ""` clears the description, and a later conflict can be settled.
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.
