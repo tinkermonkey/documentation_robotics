@@ -53,13 +53,15 @@ describe("#2773: a changeset folder left behind", () => {
 
     git(farm.project, "checkout", "-q", "--detach", "HEAD~1");
     expect(await readdir(folderOf(id))).toEqual(["base-index.json"]);
+    // An empty folder git doesn't track, as a deleted annotation leaves, is no staged work.
+    await mkdir(path.join(folderOf(id), "annotations"));
 
     await expect(unstages(manager)).resolves.toEqual({ elements: [], relationships: [] });
     const storage = new StagedChangesetStorage(farm.project);
     expect(await storage.load(id)).toBeNull();
     expect(await storage.listWithProblems()).toEqual({ changesets: [], unreadable: [] });
     expect((await storage.listStagedSummaries()).unreadable).toEqual([]);
-    expect(await readdir(folderOf(id))).toEqual(["base-index.json"]);
+    expect((await readdir(folderOf(id))).sort()).toEqual(["annotations", "base-index.json"]);
 
     git(farm.project, "checkout", "-q", "main");
     expect((await storage.load(id))?.name).toBe("older-checkout");

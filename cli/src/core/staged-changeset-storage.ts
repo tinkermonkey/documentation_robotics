@@ -10,8 +10,9 @@
  *
  * A folder appears and goes in one step (#2791): a new one is written as a hidden
  * `.new-…` folder beside the others and renamed into place, and a deleted one is renamed to
- * `.removed-…` first. So a changeset's folder without its two required files is damaged, not one
- * another call is writing.
+ * `.removed-…` first. So a folder that holds a changeset's files without its two required ones is
+ * damaged, not one another call is writing; one that holds no file of a changeset's own is what a
+ * checkout left behind, and no changeset (#2773).
  */
 
 import { createHash } from "crypto";
@@ -397,13 +398,14 @@ const NO_STAGED_WORK = new Set(["base-index.json", "extraction.json", "last-veri
 
 /**
  * Whether a folder under changesets/ is only what was left behind (#2773): empty, or holding no
- * file of a changeset's own. Checking out a commit from before a changeset removes its tracked
- * files and leaves its ignored base-index.json. Such a folder is no changeset in this checkout; it
- * is never deleted here.
+ * file of a changeset's own at any depth (an empty annotations/ or landed/ holds none). Checking
+ * out a commit from before a changeset removes its tracked files and leaves its ignored
+ * base-index.json. Such a folder is no changeset in this checkout; it is never deleted here.
  */
 async function isLeftoverFolder(changesetPath: string): Promise<boolean> {
   try {
-    return (await readdir(changesetPath)).every((name) => NO_STAGED_WORK.has(name));
+    const entries = await readdir(changesetPath, { recursive: true, withFileTypes: true });
+    return entries.every((entry) => entry.isDirectory() || NO_STAGED_WORK.has(entry.name));
   } catch {
     return false;
   }
@@ -794,7 +796,8 @@ export class StagedChangesetStorage {
    * Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never
    * changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped
    * silently: it is counted in `unreadable`, with why, so a caller can say it could not look. A folder
-   * with no metadata.yaml is `absent`: not a plan, and not a read that failed.
+   * with no changeset file is `absent` (not a plan, and not a read that failed); one holding staged
+   * work without metadata.yaml is `unreadable`.
    */
   async listStagedSummaries(): Promise<{ summaries: StagedSummary[]; unreadable: string[]; absent: string[]; notStaged: number }> {
     const summaries: StagedSummary[] = [];

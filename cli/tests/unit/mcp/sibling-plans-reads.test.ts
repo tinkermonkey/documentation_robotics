@@ -9,6 +9,7 @@ import * as childProcess from "child_process";
 import * as fsp from "fs/promises";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
+import { landedByBranches } from "../../../src/core/sibling-plans.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { collectSiblingPlans } from "../../../src/mcp/tools/sibling-plans.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
@@ -99,6 +100,42 @@ describe("#2549: what listing the sibling plans costs", () => {
       open: false,
       untouched: false,
     });
+  });
+
+  it("says a plan whose folder is outside the repository landed, without losing the others", async () => {
+    for (const name of ["inside", "outside"]) buildAndMerge(await worktreeWithPlan(name), name);
+    const candidate = (name: string, planFolder: string) => ({
+      plan: { id: `changeset-${name}`, name, checkout: name, path: farm.project, branch: `branch-${name}`, created: new Date(0).toISOString(), active: false },
+      planFolder,
+    });
+    const inside = candidate("inside", "documentation-robotics/changesets/changeset-inside");
+    const outside = candidate("outside", "../elsewhere/documentation-robotics/changesets/changeset-outside");
+
+    const landed = landedByBranches([inside, outside], farm.project, "main");
+
+    expect([landed.has(inside), landed.has(outside)]).toEqual([true, true]);
+  });
+
+  it("keeps the other branches' landings when one branch is deleted while they are read", async () => {
+    const dirs = [await worktreeWithPlan("one"), await worktreeWithPlan("two")];
+    buildAndMerge(dirs[0], "one");
+    buildAndMerge(dirs[1], "two");
+    const real = childProcess.spawnSync;
+    let deleted = false;
+    spyOn(childProcess, "spawnSync").mockImplementation(((command: string, args: string[], options: unknown) => {
+      const result = (real as any)(command, args, options);
+      if (!deleted && args.includes("for-each-ref")) {
+        deleted = true;
+        git(dirs[1], "checkout", "-q", "--detach");
+        git(farm.project, "branch", "-q", "-D", "branch-two");
+      }
+      return result;
+    }) as any);
+
+    const section = await collectSiblingPlans(farm.project, { openRegistry: farm.openRegistry } as any);
+
+    expect(deleted).toBe(true);
+    expect(Object.fromEntries((section.plans ?? []).map((p) => [p.checkout, Boolean(p.landed)]))).toEqual({ one: true, two: false });
   });
 
   it("reads an unchanged plan's metadata once, and a changed one again", async () => {

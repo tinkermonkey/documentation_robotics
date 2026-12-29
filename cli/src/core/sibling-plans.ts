@@ -213,9 +213,10 @@ function mergedBranchFacts(repository: string, base: string, branches: Set<strin
     if (branches.has(branch)) facts.set(branch, { tip, commits: [] });
   }
   if (facts.size === 0) return facts;
-  // One walk of all the reflogs: `%gD` names the branch each entry is from.
+  // One walk of all the reflogs: `%gD` names the branch each entry is from. A branch deleted since
+  // the listing above is skipped (--ignore-missing), not a failure that loses every other branch.
   const refs = [...facts.keys()].map((branch) => `refs/heads/${branch}`);
-  for (const line of gitLines(repository, ["log", "-g", "--date=unix", "--format=%H%x09%gD%x09%gs", ...refs, "--"]) ?? []) {
+  for (const line of gitLines(repository, ["log", "-g", "--ignore-missing", "--date=unix", "--format=%H%x09%gD%x09%gs", ...refs, "--"]) ?? []) {
     const [hash, selector = "", subject = ""] = line.split("\t");
     const m = /^refs\/heads\/(.+)@\{(\d+)\}$/.exec(selector);
     if (m && subject.startsWith("commit")) facts.get(m[1])?.commits.push({ hash, when: Number(m[2]) });
@@ -223,9 +224,14 @@ function mergedBranchFacts(repository: string, base: string, branches: Set<strin
   return facts;
 }
 
-/** Those of `folders` (relative to the repository root) the base has, in one git call. Null when git can't say. */
+/**
+ * Those of `folders` (relative to the repository root) the base has, in one git call. Null when git
+ * can't say. A folder outside the repository (a model kept elsewhere) is in no base, and is not asked
+ * about: git refuses the whole call for one such path.
+ */
 function foldersInBase(repository: string, base: string, folders: string[]): Set<string> | null {
-  const parents = new Set(folders.map((f) => `${path.posix.dirname(f)}/`));
+  const parents = new Set(folders.filter((f) => !f.startsWith("../")).map((f) => `${path.posix.dirname(f)}/`));
+  if (parents.size === 0) return new Set();
   const listed = gitLines(repository, ["ls-tree", "--name-only", base, "--", ...parents]);
   return listed ? new Set(listed) : null;
 }
@@ -249,8 +255,7 @@ export function landedByBranches(candidates: BranchLandingCandidate[], repositor
   const dated = candidates.flatMap((candidate) => {
     const { branch } = candidate.plan;
     const staged = stagedAt(candidate.plan);
-    // A plan folder outside the repository (a model kept elsewhere) is in no branch's work.
-    const asked = branch && branch !== baseBranch && !Number.isNaN(staged) && !candidate.planFolder.startsWith("../");
+    const asked = branch && branch !== baseBranch && !Number.isNaN(staged);
     return asked ? [{ candidate, branch, staged: Math.floor(staged / 1000) }] : [];
   });
   const landed = new Map<BranchLandingCandidate, string>();
