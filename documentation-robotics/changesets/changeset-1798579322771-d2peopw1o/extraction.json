@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798579322771-d2peopw1o",
   "changesetName": "verify-pairs-and-advice-that-works-as-built",
-  "gitHead": "4c927acca714aa18951bbc79eaa7c7212f3950b0",
+  "gitHead": "13bdcb3bc280e31f208d4a7d43a8bf6dacb4058a",
   "since": "origin/main",
   "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
   "layers": null,
-  "writtenAt": "2026-12-29T21:23:08.461Z",
+  "writtenAt": "2026-12-29T22:10:13.102Z",
   "staged": [
     {
       "id": "application.applicationfunction.names-different-symbols",
@@ -106,12 +106,77 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.rename-candidates",
+      "file": "cli/src/mcp/tools/changeset-adopt-unplanned.ts",
+      "symbol": "renameCandidates",
+      "name": "renameCandidates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-asks-whether-the-elements-own-2315bc4a",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > asks whether the element's own symbol is declared, not a companion's",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > asks whether the element's own symbol is declared, not a companion's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-read-one-method-name-on-c1d7243b",
+      "file": "cli/tests/unit/core/changeset-matching.test.ts",
+      "symbol": "matchPlannedElements, a shared file and different symbols (#2693) > does not read one method name on two types, or two paths' last segments, as one symbol",
+      "name": "matchPlannedElements, a shared file and different symbols (#2693) > does not read one method name on two types, or two paths' last segments, as one symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-adopt-unplanned-2064-leaves-a-built-element-that-may-be-a-planned-one-under-another-name-7e4b27fd",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "changeset_adopt_unplanned (#2064) > leaves a built element that may be a planned one under another name for the agent to take by id (#2693)",
+      "name": "changeset_adopt_unplanned (#2064) > leaves a built element that may be a planned one under another name for the agent to take by id (#2693)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.rename-candidates-when-verify-finds-a-symbol-of-the-planned-element-declared-2693-holds-a-built-f4bcd7c0",
+      "file": "cli/tests/unit/mcp/changeset-adopt-unplanned.test.ts",
+      "symbol": "renameCandidates, when verify finds a symbol of the planned element declared (#2693) > holds a built element unless the declared symbol is the planned one's own in that file",
+      "name": "renameCandidates, when verify finds a symbol of the planned element declared (#2693) > holds a built element unless the declared symbol is the planned one's own in that file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-fix-wave-3-findings-round2-md-asks-for-no-re-extract-of-a-copied-element-whose-ff1c2a98",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)",
+      "name": "changeset_verify fix wave 3 (FINDINGS-ROUND2.md) > asks for no re-extract of a copied element whose file extraction makes no cards from (#2727)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-coverage-does-not-take-another-function-of-the-file-642a4de5",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract intent and plan coverage > plan coverage does not take another function of the file for a symbol still declared (#2693)",
+      "name": "codebase_extract intent and plan coverage > plan coverage does not take another function of the file for a symbol still declared (#2693)",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
-    "application.applicationfunction.milestone-filter::realizes::application.applicationservice.changeset-verify-handler"
+    "application.applicationfunction.milestone-filter::realizes::application.applicationservice.changeset-verify-handler",
+    "application.applicationfunction.plan-from-model::realizes::application.applicationservice.changeset-adopt-unplanned-handler",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for"
   ],
   "suggestedDeletes": []
 }
