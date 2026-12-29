@@ -1049,8 +1049,8 @@ only) is created when absent and reused when staged. With none named, a run goes
 as-built record of the same range and plan, whatever commit it was read at, and `changesetChosen` says
 so. Everything is staged in one write. A run never replaces the active changeset
 ([#2472](https://github.com/tinkermonkey/documentation_robotics/issues/2472)): `stillActive` names it,
-and only a bootstrap or a reconcile becomes active, when nothing is. `model_add` stages into the active
-changeset, so activate the as-built one before adding to it by hand. The run is compared with the active
+and only a bootstrap or a reconcile becomes active, when nothing is. A write with no
+`changeset` stages into the active one, so name the as-built one as `changeset` to add to it by hand. The run is compared with the active
 plan (or the plan an active verification record verifies), or with the one `plan: "<id or name>"` names
 (with `since`); the result's `plan` says which. A named plan does not decide the purpose: that follows
 `since` as it does with no plan (the reconciled commit makes a reconcile, any other `since` a verification

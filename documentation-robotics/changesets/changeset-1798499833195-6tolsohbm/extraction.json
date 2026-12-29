@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798499833195-6tolsohbm",
   "changesetName": "decisions-work-from-a-saved-run-as-built-2653",
-  "gitHead": "60b6464b9d800f9ed25f1fc1c15b85962e199277",
+  "gitHead": "32e48265145f75117b9ac78405cccaacec52f797",
   "since": "origin/main",
-  "base": "7fd996ecd07b2603426c62f701e4c37e8cbd1b55",
+  "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
   "layers": null,
-  "writtenAt": "2026-12-28T23:54:11.798Z",
+  "writtenAt": "2026-12-29T00:06:50.675Z",
   "staged": [
     {
       "id": "application.applicationfunction.code-hashes",
@@ -826,6 +826,15 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-refused-for-its-own-attributes-only-not-for-another-cards-4aa64aed",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "a new decision on a check-again card > is refused for its own attributes only, not for another card's of the same element",
+      "name": "a new decision on a check-again card > is refused for its own attributes only, not for another card's of the same element",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -855,6 +864,7 @@
     "testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-by-the-elements-id-stays-answered-too::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-goes-with-a-reject-and-a-new-decision-of-the-same-call::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-refused-for-its-own-attributes-only-not-for-another-cards-4aa64aed::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-the-agents-to-send-a-kept-rule-that-says-otherwise-is-only-2a49955c::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-names-the-links-that-went-with-the-element-it-replaces::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-new-decision-on-a-check-again-card-of-the-same-type-takes-the-attributes-it-sends-or-says-why-it-3ed30163::tests::product.feature.changed-files-accounted-for",

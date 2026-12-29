@@ -597,7 +597,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
       note: true,
     });
     if (defaulted?.note) report.notes.unshift(defaulted.note);
-    // The as-built changeset is usually the active one here: the ready calls say they are for the plan (#2249).
+    // Another changeset can be the active one here: the ready calls say they are for the plan (#2249).
     const { elements: e, relationships: r } = report;
     const offered = [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
     for (const item of offered) item.takeBuilt = callsInto(planned, item.takeBuilt!);
