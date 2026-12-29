@@ -40,6 +40,7 @@ import {
   yamlLocations,
   yamlValue,
 } from "../cli/src/core/drift-rule.ts";
+import { GIT_READ_CONFIG } from "../cli/src/core/git-read-config.ts";
 
 /** The one place the check's tunables live. The workflows read nothing; they call this script. */
 export const CONFIG = {
@@ -71,20 +72,20 @@ export const CONFIG = {
 const SHA = /^[0-9a-f]{7,40}$/i;
 
 function git(cwd, args) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`git ${args.join(" ")}: ${(r.stderr || "").trim() || `exit ${r.status}`}`);
   return r.stdout;
 }
 
 function gitOk(cwd, args) {
-  const r = spawnSync("git", args, { cwd, encoding: "utf-8" });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd, encoding: "utf-8" });
   return r.status === 0;
 }
 
 /** drift-rule.ts's DriftGit: the output, or undefined when git failed. */
 const driftGit = (cwd) => async (args) => {
-  const r = spawnSync("git", args, { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd, encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
   return r.status === 0 ? r.stdout : undefined;
 };
 

@@ -85,6 +85,8 @@ cli-validation/test-suite/results/*.xml
 cli-validation/test-project/ts-cli/
 cli-validation/test-project/python-cli/
 .env*
+# Test settings only, no secrets (cli/.env.test)
+!cli/.env.test
 
 # CLI runtime test artifacts (generated during test execution)
 cli/documentation-robotics/

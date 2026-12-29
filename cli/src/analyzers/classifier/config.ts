@@ -33,6 +33,7 @@ import { credentialEnv, providerNames, registeredModels, resolveModel, type Regi
 import { isUpstreamSlug, OPENROUTER, openRouterAliasHint } from "./decision-model/adapters/openrouter.js";
 import type { Thresholds } from "./bands.js";
 import { gitAddRisk, holdsKey, isSymbolicLink } from "../../core/dot-dr-ignore.js";
+import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
 
 export const TIER1_CONFIG_FILE = "tier1.json";
 export const DEFAULT_MONTHLY_CAP_USD = 20;
@@ -220,7 +221,7 @@ export interface ResolveTier1Options {
 export function gitWithTimeout(timeoutMs: number): GitRunner {
   return (cwd, args) => {
     try {
-      const r = spawnSync("git", args, { cwd, stdio: "pipe", encoding: "utf-8", timeout: timeoutMs });
+      const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd, stdio: "pipe", encoding: "utf-8", timeout: timeoutMs });
       if (r.error) return null;
       return { status: r.status, stdout: r.stdout ?? "" };
     } catch {

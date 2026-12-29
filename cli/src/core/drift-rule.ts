@@ -2,7 +2,8 @@
  * The one rule for code drift, shared by project_status (`codeDrift`) and the CI check
  * (`scripts/dr-model-check.mjs`), which imports this file as it is: Node strips the types, with no
  * build step and nothing installed. So this file imports nothing, and uses no TypeScript that needs
- * compiling (enums, parameter properties). What each reads its records and model from differs;
+ * compiling (enums, parameter properties). Each runs the git calls made here with the settings of
+ * `git-read-config.ts` pinned, so the developer's own settings change nothing read. What each reads its records and model from differs;
  * `cli/tests/unit/core/drift-rule.test.ts` runs both on the same repository and fails when they differ (#2352).
  *
  * - Baseline: the code an as-built landing read. The stamp names it twice: `read_commit` is the
@@ -282,7 +283,7 @@ const escaped = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 async function takenOut(git: DriftGit, ids: string[], options: { modelDir: string; from: string; head: string }): Promise<Set<string> | undefined> {
   // --full-history: a side branch that left the model file as it found it is still where an element came and went. No
   // filter by id: matching many ids costs git more than the whole diff, and past a few hundred it refuses the pattern.
-  const log = await git(["log", "-p", "-U0", "--no-color", "--format=%x1e%H", "--full-history", "--topo-order", `${options.from}..${options.head}`, "--", options.modelDir]);
+  const log = await git(["log", "-p", "-U0", "--no-color", "--no-textconv", "--format=%x1e%H", "--full-history", "--topo-order", `${options.from}..${options.head}`, "--", options.modelDir]);
   if (log === undefined) return undefined;
   const wanted = new Set(ids);
   const last = new Map<string, boolean>();
@@ -482,7 +483,7 @@ export async function coveredByRecords(
 export async function withoutVersionBumps(git: DriftGit, commits: DriftCommit[], from: string, head: string): Promise<DriftCommit[]> {
   const manifests = [...new Set(commits.flatMap((commit) => commit.files))].filter(isVersionedManifest);
   if (manifests.length === 0) return commits;
-  const log = await git(["-c", "core.quotePath=false", "log", "-p", "-U0", "--no-color", "--no-renames", "--no-prefix", "--format=%x1e%H", "--diff-merges=first-parent", `${from}..${head}`, "--", ...manifests]);
+  const log = await git(["-c", "core.quotePath=false", "log", "-p", "-U0", "--no-color", "--no-textconv", "--no-renames", "--no-prefix", "--format=%x1e%H", "--diff-merges=first-parent", `${from}..${head}`, "--", ...manifests]);
   const likely = new Map<string, string[]>();
   for (const chunk of (log ?? "").split("\x1e").slice(1)) {
     const [head, ...diffs] = chunk.split(/^diff --git /m);

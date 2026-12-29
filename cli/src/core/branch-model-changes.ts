@@ -25,6 +25,7 @@ import { CANONICAL_LAYER_NAMES } from "./layers.js";
 import { typeToSnakeStem } from "./model.js";
 import { relationshipKey } from "./model-merge.js";
 import { baseRef, gitOut } from "./reconciliation.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 const MODEL_DIR = "documentation-robotics/model";
 const RELATIONSHIPS_FILE = `${MODEL_DIR}/relationships.yaml`;
@@ -37,8 +38,7 @@ function isEntry(value: unknown): value is Entry {
 
 /** git's output, or null when it failed; paths it prints and `<rev>:./<path>` are relative to `dir`. */
 function git(dir: string, args: string[]): string | null {
-  // showSignature would print the signature check among what is read
-  const r = spawnSync("git", ["-c", "core.quotePath=false", "-c", "log.showSignature=false", ...args], {
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
     cwd: dir,
     stdio: "pipe",
     encoding: "utf-8",

@@ -5,6 +5,7 @@
  */
 
 import { spawnSync } from "node:child_process";
+import { GIT_READ_CONFIG } from "../core/git-read-config.js";
 
 /** A shorter range: `since: ref` covers the last `commitsBack` first-parent commits. */
 export interface RangeStep {
@@ -27,7 +28,7 @@ export interface RangeSize {
 export const RANGE_STEPS: readonly number[] = Object.freeze([10, 25, 50, 100]);
 
 function git(args: string[], cwd: string): string | null {
-  const r = spawnSync("git", ["-c", "core.quotepath=false", ...args], {
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
     cwd,
     encoding: "utf-8",
     stdio: "pipe",

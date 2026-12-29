@@ -1,0 +1,14 @@
+id: changeset-1798578147443-8lbtxqjzd
+name: git-settings-dont-change-what-dr-reads
+description: |-
+  A developer's git settings change neither what DR reads from git nor what the tests see (#2777, #2778), and a test run leaves no code index behind (#2513).
+
+  **In scope:** every git call whose output a setting can reshape (`log`, `show`, `diff`, `status`, `ls-files`) passes one pinned set of `-c` settings, kept in `cli/src/core/git-read-config.ts`; `core/drift-rule.ts` stays import-free (its readers pass the settings). Tests get an empty global and system git config, and delete the indexes of their own temporary projects (test setup only, no model element).
+
+  **Done when:** with `log.showSignature` and the other reshaping settings on, `project_status`, `codebase_extract since` and the CI model check answer as with a clean config.
+created: 2026-12-29T21:02:27.525Z
+status: staged
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: plan
+purpose: plan

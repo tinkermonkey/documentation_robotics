@@ -4,9 +4,10 @@
  */
 
 import { spawnSync } from "bun";
+import { readdirSync, realpathSync } from "fs";
 import { mkdir, rm } from "fs/promises";
-import { tmpdir } from "os";
-import { join } from "path";
+import { homedir, tmpdir } from "os";
+import { join, sep } from "path";
 
 /**
  * Result of running a CLI command
@@ -31,6 +32,34 @@ export interface RunDrOptions {
 }
 
 /**
+ * Delete the indexes codebase-memory made of a test's own temporary folder and the folders in it, so a test run
+ * leaves none in the developer's cache (#2513). Call it while the folder is still there.
+ *
+ * The analyzer keeps one index per folder indexed, named for its real path with `-` between the parts. The test's
+ * folder name is random, so no other index has it. A folder outside the temporary directory is left alone, and
+ * the analyzer is started only when there is an index to delete.
+ */
+export function deleteTestIndexes(dir: string): void {
+  const real = realpathSync(dir);
+  if (!real.startsWith(realpathSync(tmpdir()) + sep)) return;
+  const own = real.slice(1).replaceAll(sep, "-");
+  const cache = process.env.CBM_CACHE_DIR || join(homedir(), ".cache", "codebase-memory-mcp");
+  let files: string[];
+  try {
+    files = readdirSync(cache);
+  } catch {
+    return; // the analyzer has never run here
+  }
+  for (const file of files) {
+    if (!file.endsWith(".db") || file.endsWith(".adr.db")) continue;
+    const project = file.slice(0, -".db".length);
+    if (project !== own && !project.startsWith(`${own}-`)) continue;
+    const r = spawnSync(["codebase-memory-mcp", "cli", "--quiet", "delete_project", "--project", project], { timeout: 30_000 });
+    if (r.exitCode !== 0) console.warn(`[test cleanup] codebase-memory kept the index ${project}: ${r.stderr.toString().trim()}`);
+  }
+}
+
+/**
  * Create a temporary directory for CLI testing
  *
  * @returns Object with path and cleanup function
@@ -50,6 +79,7 @@ export async function createTempWorkdir(): Promise<{
     path,
     cleanup: async () => {
       try {
+        deleteTestIndexes(path);
         await rm(path, { recursive: true, force: true });
       } catch (e) {
         // Silently ignore cleanup errors

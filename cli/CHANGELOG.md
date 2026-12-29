@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Your git display settings no longer change what `dr` reads (#2777):** with `log.showSignature` on and signed commits, `project_status` reported the code drift as `unknown`, and settings such as `diff.noprefix`, `diff.renames`, `log.follow`, `log.showRoot` and `status.showUntrackedFiles` changed what extraction, the drift count and stale changesets read. Every git call that reads now sets them for that call, the CI model check's included. Your git config is not changed, and settings that say what a repository holds (`core.excludesFile`, `core.autocrlf`) still apply.
+
+- **The test suite leaves your machine as it found it (#2778, #2513), for contributors:** tests now run git without your global and system config, under `npm test` and a bare `bun test` from `cli/`, and a temporary project's code index is deleted with the project. Indexes left by earlier runs are not removed.
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.
