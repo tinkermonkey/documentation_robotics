@@ -811,7 +811,7 @@ export interface ChangesetEntry {
    * catch-up), not a plan.
    */
   asBuilt?: true;
-  /** For an as-built changeset, the changeset that was active when extraction started it. */
+  /** For an as-built changeset, the plan its run was compared with. */
   previousActive?: { id: string; name: string };
   /**
    * Set when it looks left behind (#2452): staged long ago, committed where the base holds it (or on no
@@ -1163,8 +1163,8 @@ export async function collectChangesets(ctx: StatusContext): Promise<ChangesetsS
 const EXTRACTION_MARKER = /Staged by codebase_extract/;
 
 /**
- * The changeset that was active when codebase_extract started this one, from the extraction
- * record (.dr/analyzers/extract/<id>.json, `previousActive`); undefined when it has none.
+ * The plan codebase_extract compared this one with, from the extraction record
+ * (.dr/analyzers/extract/<id>.json, stored as `previousActive`); undefined when it has none.
  */
 async function extractionPreviousActive(
   projectRoot: string,

@@ -134,7 +134,7 @@ export async function changesetVerifyCommand(
         confirmed: parseIdList(options.ids),
         sameChangesetHint: planned
           ? "Pass the plan as [planned] and the as-built changeset with --against"
-          : "Pass the plan as [planned]: the active changeset is the as-built one codebase_extract left active",
+          : "Pass the plan as [planned]: the active changeset is the as-built one",
       });
       if (json) {
         console.log(JSON.stringify(result, null, 2));

@@ -125,7 +125,8 @@ export function foldHelperCards(cards: UndecidedCard[], elements: Iterable<HeldE
   const members = new Map<string, UndecidedCard[]>();
   const holderFor = new Map<string, string>();
   for (const card of cards) {
-    if ((card as { modelled?: string }).modelled) continue;
+    // A card to check again is one the agent decided: listed on its own, first.
+    if ((card as { modelled?: string }).modelled || card.checkAgain) continue;
     const holder = holderOf(card, held);
     if (!holder) continue;
     holderFor.set(card.cardId, holder);
