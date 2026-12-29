@@ -1,0 +1,13 @@
+id: changeset-1798513353245-cd9u7i5vz
+name: extract-807db64..3208591
+description: As-built record of what PR 2772 built, after its review fixes
+created: 2026-12-29T03:02:33.316Z
+status: staged
+baseSnapshot: v2:sha256:e09261e55eaca5bad0ace521657803edde85a54d57da791852480fa2f8e922f7
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798507915411-6i9qxuihd
+scope:
+  since: origin/main
+  codeCommit: 32085913233e12e7d60fcc82cee6a8da4a1eff42

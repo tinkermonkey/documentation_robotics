@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798513353245-cd9u7i5vz",
+  "changesetName": "extract-807db64..3208591",
+  "gitHead": "32085913233e12e7d60fcc82cee6a8da4a1eff42",
+  "since": "origin/main",
+  "base": "807db647a090bf8512198596a709683e74595ffd",
+  "layers": null,
+  "writtenAt": "2026-12-29T03:04:15.297Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.merged-after-landing",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "mergedAfterLanding",
+      "name": "mergedAfterLanding",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.plan-conflicts-with-base",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "planConflictsWithBase",
+      "name": "planConflictsWithBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.layer-entry-texts",
+      "file": "cli/src/core/layer-file-text.ts",
+      "symbol": "layerEntryTexts",
+      "name": "layerEntryTexts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d",
+      "file": "cli/tests/integration/json-output-mutating-commands.test.ts",
+      "symbol": "JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON",
+      "name": "JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03",
+      "file": "cli/tests/integration/merge-landing-over-relayout.test.ts",
+      "symbol": "a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element",
+      "name": "a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4",
+      "file": "cli/tests/unit/core/staging-area-commit-history.test.ts",
+      "symbol": "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay",
+      "name": "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01",
+      "file": "cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts",
+      "symbol": "changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)",
+      "name": "changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike",
+      "name": "a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties",
+      "name": "a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base",
+      "name": "a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements",
+      "name": "a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again",
+      "name": "a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field",
+      "name": "a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates",
+      "name": "a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is",
+      "name": "a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change",
+      "name": "a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d",
+      "file": "cli/tests/unit/mcp/status-after-landing.test.ts",
+      "symbol": "project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after",
+      "name": "project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7",
+      "file": "cli/tests/unit/mcp/untracked-landings.test.ts",
+      "symbol": "collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)",
+      "name": "collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d"
+  ],
+  "suggestedLinks": [
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command"
+  ],
+  "suggestedDeletes": []
+}
