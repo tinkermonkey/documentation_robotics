@@ -28887,6 +28887,11 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.in-preview-turn
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.in-turn
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
@@ -37243,6 +37248,27 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.not-element-items
+  target: data-model.objectschema.decisions-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-element-items
+  target: application.applicationfunction.decision-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-element-items
+  target: application.applicationfunction.files-matcher
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-element-items
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.not-element-record
   target: data-model.objectschema.code-hashes
   predicate: accesses
@@ -37256,6 +37282,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.not-element-record
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.not-elements-narrowed
+  target: data-model.objectschema.decisions-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.not-elements-narrowed
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -54361,6 +54398,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.suggested-link-item
+  target: application.applicationfunction.short-qualified-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.suggested-link-item
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -59582,6 +59624,39 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.with-preview-before-read
+  target: data-model.objectschema.mcp-tool-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-preview-before-read
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-preview-before-read
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-preview-turns
+  target: data-model.objectschema.mcp-tool-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.with-preview-turns
+  target: application.applicationfunction.in-preview-turn
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-preview-turns
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.with-project-write-lock
   target: application.applicationfunction.with-model-write-lock
@@ -71937,6 +72012,108 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273
+  target: application.applicationfunction.with-preview-turns
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-preview-with-no-cards-says-how-many-the-ranges-rejections-hid
   target: motivation.requirement.a-decision-does-what-it-says
   predicate: satisfies
@@ -72575,6 +72752,18 @@
   category: structural
 - source: testing.testcasesketch.a-routes-card-says-what-the-graph-shows-and-suggests-only-what-the-schema-takes-2030-2116-even-a-448db382
   target: application.applicationfunction.is-served-route
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98127,6 +98316,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b
+  target: application.applicationfunction.fold-for-size
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.docs-api-spec-yaml-generated-npm-run-generateopenapi-documents-get-api-tier1-and-origin-on-change-b72f59f9
   target: api.operation.get-api-projects-project-checkouts-checkout-tier1
   predicate: tests
@@ -109457,6 +109652,24 @@
   category: structural
 - source: testing.testcasesketch.list-call-after-a-new-commit-reads-the-record-and-names-the-run-call
   target: application.applicationfunction.why-not-indexed-first
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb
+  target: application.applicationfunction.not-element-items
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752
+  target: application.applicationfunction.not-element-items
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278
+  target: application.applicationfunction.not-element-items
   predicate: tests
   layer: testing
   targetLayer: application
@@ -124875,6 +125088,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188
+  target: application.applicationfunction.with-list-after-decision
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735
+  target: application.applicationfunction.with-list-after-decision
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389
+  target: application.applicationfunction.suggested-link-item
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.suggested-to-check-grouping-2403-groups-suggestions-by-rule-and-kind-counted-with-a-sample-instead-852d2a5d
   target: application.applicationfunction.group-suggestions
   predicate: tests
@@ -135859,6 +136090,142 @@
   category: structural
 - source: testing.testcoveragetarget.dr-bot-scoping
   target: application.applicationcomponent.dr-bot-launcher
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-names-the-call-that-reads-the-cards-it-would-leave-2833-puts-the-preview-read-before-the-ca6a7f24
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-puts-the-view-call-first-in-next-133c0f51
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: covers
   layer: testing
   targetLayer: application

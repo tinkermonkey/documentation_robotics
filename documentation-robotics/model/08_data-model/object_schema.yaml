@@ -5672,7 +5672,7 @@ data-model.objectschema.codebase-extract-args:
   type: objectschema
   layer_id: data-model
   name: CodebaseExtractArgs
-  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements, and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
+  description: 'codebase_extract''s arguments. A re-run into an extraction changeset may narrow inside the run''s range: layers (fewer than the run had), files, or forAdded (the files of elements the agent added since the run). The changeset keeps its run''s since and layers. acceptDeletes takes an item, "all", an evidence kind or a list of those (normalizeAcceptDeletes), as acceptLinks does (#2028). list takes notRelationships (the recorded relationship rejections) beside notElements; with list: "notElements" files narrows the decisions listed (#2473), and with list: "suggestedLinks" linkFilter reads only the links its conditions match (#2160, #2476); linkFilter without that list, or naming no condition, is refused.'
   attributes:
     type: object
   source_reference:
@@ -5682,8 +5682,8 @@ data-model.objectschema.codebase-extract-args:
         symbol: CodebaseExtractArgs
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-23T03:05:34.260Z
-    version: 2
+    updated_at: 2026-12-29T23:40:18.711Z
+    version: 3
 data-model.objectschema.codebase-extract-relationship-ref:
   id: 164e27af-6df2-48de-bde4-ff9241a9701b
   path: data-model.objectschema.codebase-extract-relationship-ref
@@ -24607,7 +24607,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670)."
+  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826)."
   attributes:
     type: object
   source_reference:
@@ -24617,8 +24617,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 4
+    updated_at: 2026-12-29T23:40:18.775Z
+    version: 5
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
