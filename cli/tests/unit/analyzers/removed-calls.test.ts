@@ -228,6 +228,13 @@ describe("a link whose call the range removed (#2712)", () => {
     const nested = { caller: ["a/Outer.java#Outer"], callee: ["m/Inner.java#Inner"] };
     const outer = "class Outer {\n    static class Inner {\n        Inner() {\n        }\n    }\n}\n";
     expect(await read(nested, { "a/Outer.java": "class Outer {\n}\n", "m/Inner.java": "" }, { "a/Outer.java": outer }, [link("caller", "callee")])).toEqual([]);
+    for (const keyword of ["record class", "record struct"]) {
+      const cs = { caller: ["a/Repo.cs#Repo"], callee: ["m/Repo.cs#Repo"] };
+      expect(await read(cs, { "a/Repo.cs": `${keyword} Repo {\n}\n`, "m/Repo.cs": "" }, { "a/Repo.cs": `${keyword} Repo {\n    Repo(int n) {\n    }\n}\n` }, [link("caller", "callee")])).toEqual([]);
+    }
+    const cpp = { caller: ["a/outer.hpp#Outer"], callee: ["m/inner.hpp#Inner"] };
+    const exported = "class Outer {\n    class API_EXPORT Inner {\n        Inner() {\n        }\n    };\n};\n";
+    expect(await read(cpp, { "a/outer.hpp": "class Outer {\n};\n", "m/inner.hpp": "" }, { "a/outer.hpp": exported }, [link("caller", "callee")])).toEqual([]);
   });
 
   it("follows a method called on a construction of the caller's own class", async () => {

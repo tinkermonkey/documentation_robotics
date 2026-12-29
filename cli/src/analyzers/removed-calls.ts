@@ -323,7 +323,8 @@ function blockOf(path: string, code: string, symbol: string): { text: string; li
 const CALL = /(?:([A-Za-z_$][\w$]*)(?:\.|::|->|\?\.))?([A-Za-z_$][\w$]*)[ \t]*\(/g;
 /** A name that is not the one a keyword declares. */
 const NAME = /(?<![\w$])(?<!\b(?:def|func|fn|fun|function|sub|class|struct|trait|interface)[ \t]+)[A-Za-z_$][\w$]*/g;
-const TYPE_NAME = /(?<![\w$])(?:class|struct|record|enum)[ \t]+([A-Za-z_$][\w$]*)/g;
+/** The name a type declaration gives, past a second keyword (`record struct`) or an export macro (`class API_EXPORT Repo`). */
+const TYPE_NAME = /(?<![\w$])(?:class|struct|record|enum)(?:[ \t]+(?:class|struct|__declspec\([^)\n]*\)|[A-Z][A-Z0-9_]+))*[ \t]+(?!(?:final|extends|implements|where)\b)([A-Za-z_$][\w$]*)/g;
 /** Words, then the name: a declaration's header (`public void save(`, `def save(`), unless a word takes a value. */
 const HEADER = /^[ \t]*(?:(?!(?:return|await|yield|throw|new|else|case|go|defer|in|not|and|or|if|elif|unless|while|until|with|switch|match|when|print|puts|raise|assert)\b)[\w$<>\[\],.?*&:]+[ \t]+)+(?<!,[ \t]+)$/;
 /** A line that only brings names in: `import a.b`, `use a::b`, not a call on something of that name. */
