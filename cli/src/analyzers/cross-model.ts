@@ -44,6 +44,7 @@ import { readIndexMeta } from "./session-state.js";
 import { CROSS_EDGE_TYPES, symbolSpellings, type CrossEdge, type ExtractionGraph } from "./cards/extract.js";
 import { extractedElementId, findBySymbol, indexExisting } from "./extraction-plan.js";
 import { CodeMatcher, normPath, parseRouteName, routeKeysWithPrefixes, routerPrefixReader } from "../core/code-matcher.js";
+import { GIT_READ_CONFIG } from "../core/git-read-config.js";
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -304,7 +305,7 @@ export function gitHead(dir: string): string | null {
 
 /** A commit's committer time (ISO 8601), or null. */
 export function gitCommitTime(dir: string, commit: string): string | null {
-  const r = spawnSync("git", ["log", "-1", "--format=%cI", commit], { cwd: dir, stdio: "pipe", encoding: "utf-8" });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, "log", "-1", "--format=%cI", commit], { cwd: dir, stdio: "pipe", encoding: "utf-8" });
   return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : null;
 }
 
@@ -325,7 +326,7 @@ export function gitLastChange(dir: string, rev: string): string | null {
 export function gitHeadAt(dir: string, time: string): string | null {
   const at = Date.parse(time);
   if (Number.isNaN(at)) return null;
-  const r = spawnSync("git", ["log", "-g", "--date=unix", "--format=%gd %H", "HEAD"], { cwd: dir, stdio: "pipe", encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, "log", "-g", "--date=unix", "--format=%gd %H", "HEAD"], { cwd: dir, stdio: "pipe", encoding: "utf-8", maxBuffer: 64 * 1024 * 1024 });
   if (r.status !== 0) return null;
   for (const line of r.stdout.split("\n")) {
     const m = /\{(\d+)\}\s+([0-9a-f]+)/.exec(line);

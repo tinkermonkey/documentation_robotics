@@ -18,6 +18,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { drMergeModelOnPath, MERGE_MODEL_SINCE, modelMergeStatus, type ModelMergeStatus } from "./git-attributes.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /** A line git writes to open and to close a conflict: both have to be in a file for it to count. */
 const OPENS = /^<{7}(?: |$)/m;
@@ -87,7 +88,7 @@ function operationInProgress(projectRoot: string): MergeOperation | undefined {
 
 /** The files git holds as unmerged, of those given. */
 function unmergedOf(projectRoot: string, files: string[]): string[] {
-  const got = spawnSync("git", ["-C", projectRoot, "ls-files", "-u", "--", ...files], { encoding: "utf-8" });
+  const got = spawnSync("git", ["-C", projectRoot, ...GIT_READ_CONFIG, "ls-files", "-u", "--", ...files], { encoding: "utf-8" });
   if (got.error || got.status !== 0) return [];
   const paths = new Set(got.stdout.split("\n").map((line) => line.split("\t")[1]).filter(Boolean));
   return files.filter((file) => paths.has(file.split(path.sep).join("/")));

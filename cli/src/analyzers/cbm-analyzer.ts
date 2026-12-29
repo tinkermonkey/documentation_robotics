@@ -89,6 +89,7 @@ import {
   handlerRoutes,
   linkCrossRepoTargets,
 } from "./cross-model.js";
+import { GIT_READ_CONFIG } from "../core/git-read-config.js";
 
 /** Each handler's route in a cross-repo target project, with the route's stored (named-parameter) path. */
 const TARGET_HANDLERS_QUERY = "MATCH (f)-[:HANDLES]->(r:Route) RETURN f.name, f.file_path, r.qualified_name, r.name";
@@ -2807,7 +2808,7 @@ const GIT_EXCLUDE_HEADING =
 
 /** Runs git read-only in `cwd` (no optional locks, no prompt). Null when git can't run there. */
 function gitIn(cwd: string, args: string[]): { status: number; stdout: string } | null {
-  const result = spawnSync("git", args, {
+  const result = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
     cwd,
     encoding: "utf-8",
     stdio: "pipe",

@@ -7,6 +7,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { GIT_READ_CONFIG } from "../core/git-read-config.js";
 
 /** How many files each list of an answer names; the count is always the full one, and `list: "rangeFiles"` has them all. */
 const LIST_CAP = 40;
@@ -75,7 +76,7 @@ export function cbmIgnored(codebaseRoot: string, paths: readonly string[]): Set<
   if (!files.length || !existsSync(ignoreFile)) return new Set();
   const out = new Set<string>();
   // -c: tracked files, -o: untracked ones; -i with --exclude-from lists the ones the patterns match.
-  const r = spawnSync("git", ["-c", "core.quotepath=false", "ls-files", "-z", "-c", "-o", "-i", `--exclude-from=${ignoreFile}`, "--", ...files], {
+  const r = spawnSync("git", [...GIT_READ_CONFIG, "ls-files", "-z", "-c", "-o", "-i", `--exclude-from=${ignoreFile}`, "--", ...files], {
     cwd: codebaseRoot,
     encoding: "utf-8",
     stdio: "pipe",

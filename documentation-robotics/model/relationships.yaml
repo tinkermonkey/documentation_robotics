@@ -1757,6 +1757,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.cbm-analyzer
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.cbm-analyzer
   target: application.applicationcomponent.mapping-loader
   predicate: uses
   layer: application
@@ -3883,6 +3888,11 @@
   predicate: assigned-to
   layer: application
   category: structural
+- source: application.applicationcomponent.dr-model-check
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
 - source: application.applicationcomponent.dr-names
   target: data-model.objectschema.dr-bundle-like
   predicate: accesses
@@ -4144,6 +4154,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.farm-sync-engine
+  target: application.applicationcomponent.git-read-settings
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.farm-sync-engine
   target: application.applicationcomponent.project-registry
   predicate: uses
   layer: application
@@ -4287,6 +4302,12 @@
   target: application.applicationfunction.gap-analyzer-analyze-layer-with-status
   predicate: assigned-to
   layer: application
+  category: structural
+- source: application.applicationcomponent.git-read-settings
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationcomponent.golden-copy-cache-manager
   target: application.dataobject.changeset
@@ -5695,6 +5716,11 @@
   category: structural
 - source: application.applicationcomponent.project-registry
   target: application.applicationcomponent.farm-manifest
+  predicate: uses
+  layer: application
+  category: structural
+- source: application.applicationcomponent.project-registry
+  target: application.applicationcomponent.git-read-settings
   predicate: uses
   layer: application
   category: structural
@@ -17157,6 +17183,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.code-changes-since
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.code-evidence-answer
   target: data-model.objectschema.changeset-verify-args
   predicate: accesses
@@ -20052,6 +20084,29 @@
   category: structural
 - source: application.applicationfunction.contradicted-gaps
   target: application.applicationfunction.gap-triple-key
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.copied-from-plan-note
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.copied-from-plan-note
+  target: data-model.objectschema.observability-check
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.copied-from-plan-note
+  target: data-model.objectschema.unread-source-context
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.copied-from-plan-note
+  target: application.applicationfunction.unread-source-reason
   predicate: depends-on
   layer: application
   category: structural
@@ -33266,6 +33321,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.match-planned-elements
+  target: application.applicationfunction.names-different-symbols
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.match-planned-elements
   target: application.applicationfunction.pair-test-sketches-by-title
   predicate: depends-on
   layer: application
@@ -36037,6 +36097,17 @@
   category: structural
 - source: application.applicationfunction.named-route-path
   target: application.applicationfunction.norm-route-path
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.names-different-symbols
+  target: data-model.objectschema.verify-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.names-different-symbols
+  target: application.applicationfunction.route-key
   predicate: depends-on
   layer: application
   category: structural
@@ -44778,6 +44849,33 @@
 - source: application.applicationfunction.remove-viewer-record
   target: application.applicationfunction.viewer-record-path
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-candidates
+  target: data-model.objectschema.plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rename-candidates
+  target: data-model.objectschema.unplanned-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.rename-candidates
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-candidates
+  target: application.applicationfunction.names-different-symbols
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-candidates
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
@@ -57633,6 +57731,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.copied-from-plan-note
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.current-git-head
   predicate: depends-on
   layer: application
@@ -65389,6 +65492,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.model-drift-check-on-pull-requests
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.model-drift-check-on-pull-requests
   target: product.persona.developer
   predicate: serves
   layer: product
@@ -65627,6 +65736,12 @@
   target: product.softwarecapability.project-setup
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.project-status
+  target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.project-status
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -68231,6 +68346,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-bulk-adopt-leaves-a-possible-rename-to-be-taken-by-id
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e
   target: application.applicationfunction.held-message
   predicate: tests
@@ -69179,8 +69300,68 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-declared-companion-does-not-release-a-possible-rename
+  target: application.applicationfunction.rename-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-detect-changes-fallback-is-said-first-with-what-to-do-next-1991-names-why-what-it-costs-and-the-cb00a554
   target: application.applicationfunction.detection-fallback-notice
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.git-commit-time
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.git-head-at
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.measure-drift
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.project-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.run-git
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.stale-staged-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627
+  target: application.applicationfunction.take-worktree-snapshot
   predicate: tests
   layer: testing
   targetLayer: application
@@ -70483,6 +70664,12 @@
   category: structural
 - source: testing.testcasesketch.a-plan-applied-before-its-build-1307-matches-it-against-the-as-built-changesets-new-element-by-its-0587b355
   target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-plan-applied-before-its-build-1307-says-a-link-already-in-the-base-as-that-not-as-the-plan-having-425676cf
+  target: application.applicationfunction.confidence-of
   predicate: tests
   layer: testing
   targetLayer: application
@@ -75439,6 +75626,12 @@
   category: structural
 - source: testing.testcasesketch.as-built-warning-says-whether-extractions-blind-spots-were-applied-and-why-not-not-applied-though-a-08fc4090
   target: application.applicationfunction.as-built-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.asks-for-no-re-extract-of-a-copied-element-whose-type-extraction-cant-produce-2727
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -101849,6 +102042,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-no-patch-read-that-a-textconv-driver-could-5c2e446f
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf
+  target: application.applicationcomponent.git-read-settings
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.every-model-read-takes-the-shared-base-2164-builds-base-from-the-one-fragment-on-each-of-the-five-0dae3058
   target: application.applicationfunction.argument-vocabulary
   predicate: tests
@@ -108989,6 +109200,36 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-by-file-while-the-3ed7bdb9
+  target: application.applicationfunction.match-planned-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc
+  target: application.applicationfunction.match-planned-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-does-not-pair-two-functions-that-07146dcc
+  target: application.applicationfunction.names-different-symbols
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-a-rename-within-a-file-that-222b5847
+  target: application.applicationfunction.match-planned-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.match-planned-elements-a-shared-file-and-different-symbols-2693-pairs-as-before-when-a-side-names-1ce52a11
+  target: application.applicationfunction.match-planned-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.match-planned-elements-an-operations-route-2166-does-not-pair-a-different-method-or-a-route-with-an-1c5a301a
   target: application.applicationfunction.match-planned-elements
   predicate: tests
@@ -113069,6 +113310,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards
+  target: application.applicationfunction.copied-from-plan-note
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.no-re-extract-is-asked-for-an-element-in-a-file-with-no-cards
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197
   target: application.applicationfunction.no-usable-analyzers-report
   predicate: tests
@@ -113155,6 +113408,18 @@
   category: structural
 - source: testing.testcasesketch.normalize-tool-arguments-reads-path-as-id-with-a-note-naming-the-canonical-argument
   target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831
+  target: application.applicationfunction.take-built-for-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.offers-the-built-status-of-a-lifecycle-move-as-a-take-built-call-2831
+  target: application.applicationservice.changeset-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -113425,6 +113690,18 @@
   category: structural
 - source: testing.testcasesketch.one-entry-per-line-writes-each-entry-as-a-single-line-and-reads-the-same-list-back
   target: application.applicationfunction.stringify-entries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol
+  target: application.applicationfunction.match-planned-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.one-method-name-on-two-types-or-two-paths-is-not-one-symbol
+  target: application.applicationfunction.names-different-symbols
   predicate: tests
   layer: testing
   targetLayer: application
@@ -114427,6 +114704,12 @@
   category: structural
 - source: testing.testcasesketch.plan-coverage-candidates-for-an-element-the-plan-gave-no-code-to-2484-reads-the-description-too-and-22833d06
   target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.plan-coverage-does-not-read-another-function-as-a-declared-one
+  target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -124583,6 +124866,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5
+  target: application.applicationfunction.take-built-for-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-a-files-sketch-the-status-every-case-built-in-it-has-and-a250d2f5
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.take-built-on-a-sketchs-status-2831-offers-none-for-a-sketch-paired-on-a-shared-test-file-alone
+  target: application.applicationfunction.verify-changeset
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.take-built-on-an-unplanned-delete-1979-is-a-ready-model-delete-for-an-element-the-as-built-df753f34
   target: application.applicationfunction.verify-changeset
   predicate: tests
@@ -126253,6 +126554,12 @@
   category: structural
 - source: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-only-one-of-its-type-in-00f7f0a2
   target: application.applicationfunction.same-file-elements-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-elements-own-symbol-is-asked-about-not-a-companions
+  target: application.applicationfunction.match-planned-elements
   predicate: tests
   layer: testing
   targetLayer: application

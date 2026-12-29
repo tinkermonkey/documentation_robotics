@@ -25,6 +25,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /** The line DR adds, anchored to the project root. */
 export const DOT_DR_IGNORE_LINE = "/.dr/";
@@ -153,7 +154,7 @@ function git(
   for (let attempt = 0; attempt < GIT_ATTEMPTS; attempt++) {
     // LC_ALL=C: what git says on a failure is read (inGitWorkTree)
     const env = { ...process.env, LC_ALL: "C" };
-    const result = spawnSync("git", args, {
+    const result = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
       cwd: projectRoot,
       stdio: "pipe",
       encoding: "utf-8",

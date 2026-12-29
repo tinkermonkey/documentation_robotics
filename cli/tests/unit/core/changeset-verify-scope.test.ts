@@ -141,6 +141,21 @@ describe("a plan applied before its build (#1307)", () => {
     expect(report.alreadyInBase).toEqual({ elements: 1, relationships: 1, planCommitted: false });
   });
 
+  it("says a link already in the base as that, not as the plan having been applied", () => {
+    const side = changesetSide(
+      [built("application.applicationservice.exporter", { change: "added" }), built("product.feature.export")],
+      [{ source: "application.applicationservice.exporter", predicate: "serves", target: "product.feature.export" }]
+    );
+    const report = verifyChangeset(plan, side);
+    expect(report.alreadyInBase).toEqual({ elements: 0, relationships: 1, planCommitted: false });
+    const because = confidenceOf(report).because.join(" ");
+    expect(because).toContain("1 planned link(s) already in the base unchanged by the build (alreadyInBase)");
+    expect(because).not.toContain("applied before");
+    expect(because).not.toContain("plan matching itself");
+    expect(because).not.toContain("extraction can't see");
+    expect(report.relationships.unverifiable[0].reason).not.toContain("applied before");
+  });
+
   it("matches it against the as-built changeset's new element by its source symbol", () => {
     const withReference = planned("application.applicationservice.exporter", {
       sourceReference: { provenance: "manual", locations: [{ file: "src/export.ts", symbol: "runExport" }] },
