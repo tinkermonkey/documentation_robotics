@@ -381,6 +381,8 @@ describe("a use written in a closure (#2734)", () => {
     "export function listed(ids: string[]) { return ids.map(function each(id) { return codeOf(id); }); }",
     // Held outside any function: the graph gives an unnamed function expression's call to the module.
     "export const table = { run: function (id: string) { return codeOf(id); } };",
+    // A callback outside any function: the graph gives its call to the module.
+    "export const Card = wrap((id: string) => codeOf(id));",
     // An arrow no name holds: the graph gives its call to the function itself.
     "export function anonymous() {",
     "  return (id: string) => ignored(id);",
@@ -437,8 +439,10 @@ describe("a use written in a closure (#2734)", () => {
       ["listed", "depends-on", "codeOf"],
       ["table", "depends-on", "codeOf"],
       ["Button", "depends-on", "codeOf"],
+      ["Card", "depends-on", "codeOf"],
     ]);
-    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0]]);
+    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0], fn("Card")[0]]);
+    expect(report.relationships.unverifiable[2].reason).toContain("Card names codeOf only inside a function no name holds");
     expect(report.relationships.unverifiable[0].reason).toContain("listed names codeOf only inside each");
     expect(report.relationships.unverifiable[1].reason).toContain("table names codeOf only inside run");
     expect(report.relationships.missing.map((m) => m.planned.source)).toEqual([fn("Button")[0]]);

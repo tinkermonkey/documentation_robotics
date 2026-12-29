@@ -255,9 +255,10 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     };
     /**
      * The name a function inside `code` is known by when the graph doesn't give the uses written in it to `code`.
-     * A named function has its own, and so has an arrow a variable or property holds. An arrow no name holds
-     * (a callback, `return () => ...`) gives its uses to the code around it, and so does an unnamed function
-     * expression inside a function; one held outside any function gives them to the module.
+     * A named function has its own, and so has an arrow a variable or property holds. Inside a function, an
+     * arrow no name holds (a callback, `return () => ...`) and an unnamed function expression give their uses
+     * to it. Outside any function the graph gives them to the module: a held one is read by its holder's name,
+     * and one no name holds (`memo((props) => ...)`) as such.
      */
     const ownName = (node: TS.Node): string | null => {
       if (ts.isFunctionDeclaration(node) || ts.isMethodDeclaration(node)) return nameOf(node);
@@ -268,6 +269,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const closureName = (node: TS.Node): string | null => {
       if (node === code || (holdsItsValue(code) && node === code.initializer)) return null;
       const name = ownName(node);
+      if (name === null && (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) && !inFunction(node)) return "a function no name holds";
       // A function by the code's own name (`const Button = memo(function Button() {})`) is the code to the graph.
       return name === nameOf(code) ? null : name;
     };
