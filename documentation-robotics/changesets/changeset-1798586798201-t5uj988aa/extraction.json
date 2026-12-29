@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798586798201-t5uj988aa",
+  "changesetName": "asbuilt-planning-quick-2549-2773",
+  "gitHead": "a644ea657068842eacf853dd9dde04d866dcc558",
+  "since": "origin/main",
+  "base": "14717e9123f5c415ce5b272ce5cc0cc3004e19e7",
+  "layers": null,
+  "writtenAt": "2026-12-29T23:27:22.649Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.branch-landing-candidate",
+      "file": "cli/src/core/sibling-plans.ts",
+      "symbol": "BranchLandingCandidate",
+      "name": "BranchLandingCandidate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-leftover-folder",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "isLeftoverFolder",
+      "name": "isLeftoverFolder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.metadata-cache",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "metadataCache",
+      "name": "metadataCache",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is",
+      "name": "#2773: a changeset folder left behind > is no changeset in a checkout of an earlier commit, stops no run, and is left where it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9",
+      "file": "cli/tests/unit/mcp/leftover-changeset-folder.test.ts",
+      "symbol": "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata",
+      "name": "#2773: a changeset folder left behind > is refused by name when it holds staged work and lost its metadata",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed",
+      "name": "#2549: what listing the sibling plans costs > asks git the same number of times for two merged branches as for five, and still says each landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again",
+      "name": "#2549: what listing the sibling plans costs > reads an unchanged plan's metadata once, and a changed one again",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379",
+      "file": "cli/tests/unit/mcp/sibling-plans-reads.test.ts",
+      "symbol": "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing",
+      "name": "#2549: what listing the sibling plans costs > tells a merged branch from one that was not, in the same listing",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.list-with-problems::depends-on::application.applicationfunction.is-leftover-folder",
+    "application.applicationfunction.plan-landed-signal::accesses::data-model.objectschema.branch-landing-candidate",
+    "application.applicationfunction.staged-changeset-storage-list-staged-summaries::depends-on::application.applicationfunction.is-leftover-folder",
+    "application.applicationfunction.staged-changeset-storage-load::depends-on::application.applicationfunction.is-leftover-folder"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty"
+  ]
+}
