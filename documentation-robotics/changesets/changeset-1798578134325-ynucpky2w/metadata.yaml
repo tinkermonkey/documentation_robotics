@@ -4,11 +4,12 @@ description: |-
   "Fresh" means the analyzer holds an index of the project and that index holds the committed code (#2812, #2815).
 
   **In scope:**
-  - One `index_status` call asks codebase-memory-mcp whether it still holds the project before `codebase_index`, `dr analyzer index` or `dr analyzer status` says "fresh" (`application.applicationfunction.cbm-holds-index`, `application.applicationfunction.index-doubt`, `application.applicationfunction.cbm-analyzer-index`, `application.applicationservice.create-codebase-index-handler`); a graph read of a project it doesn't hold says so. `project_status` reads local files only.
-  - The files a change to which makes the index stale follow what the analyzer makes nodes from: YAML and other declarative files and decision records count, other documentation doesn't (`application.applicationfunction.is-indexed-source`).
+  - One `index_status` call asks codebase-memory-mcp whether it still holds this folder's index (not a parent project's, not a damaged one) before `codebase_index`, `codebase_extract` (`indexFirst`), `dr analyzer index` or `dr analyzer status` says "fresh" (`application.applicationfunction.cbm-holds-index`, `application.applicationfunction.index-doubt`, `application.applicationfunction.index-first`, `application.applicationfunction.cbm-analyzer-index`, `application.applicationservice.create-codebase-index-handler`); a graph read of a project it doesn't hold says so. `project_status` reads local files only.
+  - The files a change to which makes the index stale follow what the analyzer makes nodes from, told from its own tables (`application.applicationfunction.cbm-reads-file`, `application.applicationfunction.is-indexed-source`): YAML and other declarative files and decision records count, other documentation doesn't.
+  - Content the index read that no commit holds any more forces the re-index.
   - Drift keeps counting only source code (`application.applicationfunction.is-code-source`).
 
-  **Done when:** a deleted or missing analyzer index is indexed again with the reason, and a committed change to an Ansible task file reads stale.
+  **Done when:** a deleted, damaged or missing analyzer index is indexed again with the reason, and a committed change to an Ansible task file reads stale.
 created: 2026-12-29T21:02:14.395Z
 status: staged
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
