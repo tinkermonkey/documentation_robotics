@@ -11,7 +11,7 @@ Edits keep what they don't change.
 
 ### Fixed
 
-- **A verify against a record limited by files says nothing of the code it did not read (#2444):** planned `tests` links, call paths and link deletes with an end outside the files were still listed to check, and notes counted elements and links as missing, moved, unbuilt or registered by name that the record could not speak for. Those items are now unverifiable before any note is written.
+- **A verify against a record limited by files says nothing of the code it did not read (#2444):** planned `tests` links, call paths and link deletes with an end outside the files were still listed to check, and notes counted elements and links as missing, moved, unbuilt or registered by name that the record could not speak for. Those items are now unverifiable before any note is written. Source-reference candidates are still offered from the whole range, as leads.
 
 - **The layer skills' copies are checked on every pull request:** the testing-layer skill in the test baseline had fallen behind the plugin's, which release preparation would have stopped on. The copy is updated, and CI now runs `npm run check:skill-relationships`.
 
