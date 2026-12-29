@@ -10353,6 +10353,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.argument-refusal
+  target: application.applicationfunction.forms-hint
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.argument-refusal
   target: motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape
   predicate: satisfies
   layer: application
@@ -10724,6 +10729,38 @@
   target: application.applicationfunction.symlink-on-path
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: application.applicationfunction.assert-changesets-exist
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assert-not-a-form-name
+  target: motivation.requirement.a-refused-call-says-which-shapes-it-accepts
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.assert-repository-readable
   target: application.applicationservice.project-upgrade-handler
@@ -27010,6 +27047,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.forms-hint
+  target: motivation.requirement.a-refused-call-says-which-shapes-it-accepts
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.from-committed-summary
   target: data-model.objectschema.extraction-record
   predicate: accesses
@@ -29807,6 +29850,21 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.is-layer-name
+  target: application.applicationfunction.is-valid-layer-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-layer-name
+  target: application.applicationservice.info-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.is-layer-name
+  target: application.applicationservice.list-command
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.is-lifecycle-move
   target: data-model.objectschema.field-difference
   predicate: accesses
@@ -31476,6 +31534,42 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.layer-elements
+  target: data-model.schemadefinition.error-category
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationfunction.is-layer-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationfunction.layer-suggestions
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationfunction.model-get-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationfunction.model-get-layer-names
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationservice.model-info-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-elements
+  target: application.applicationservice.model-list-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.layer-file-text
   target: application.applicationfunction.layer-keys-in-order
   predicate: depends-on
@@ -31532,6 +31626,31 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.layer-suggestions
+  target: application.applicationfunction.find-similar
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-suggestions
+  target: application.applicationfunction.format-valid-options
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-suggestions
+  target: application.applicationservice.info-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-suggestions
+  target: application.applicationservice.list-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.layer-suggestions
+  target: application.applicationservice.model-search-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.layer-totals
   target: data-model.objectschema.layer-verify-report
@@ -34906,6 +35025,11 @@
   category: structural
 - source: application.applicationfunction.model-get-layer-names
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-get-layer-names
+  target: application.applicationservice.list-command
   predicate: realizes
   layer: application
   category: structural
@@ -40329,6 +40453,11 @@
   category: structural
 - source: application.applicationfunction.prepare-element
   target: application.applicationfunction.generate-uuid
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.prepare-element
+  target: application.applicationfunction.layer-suggestions
   predicate: depends-on
   layer: application
   category: structural
@@ -47820,6 +47949,11 @@
   category: structural
 - source: application.applicationfunction.run-verify
   target: application.applicationfunction.assert-changesets-exist
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-verify
+  target: application.applicationfunction.assert-not-a-form-name
   predicate: depends-on
   layer: application
   category: structural
@@ -56115,6 +56249,11 @@
   category: structural
 - source: application.applicationfunction.unknown-arguments-message
   target: application.applicationfunction.argument-vocabulary
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.unknown-arguments-message
+  target: application.applicationfunction.forms-hint
   predicate: depends-on
   layer: application
   category: structural
@@ -69444,6 +69583,60 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other
+  target: application.applicationfunction.assert-not-a-form-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea
+  target: application.applicationfunction.assert-changesets-exist
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters
+  target: application.applicationfunction.assert-not-a-form-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96
+  target: application.applicationfunction.assert-not-a-form-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96
+  target: application.applicationservice.changeset-adopt-source-references-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96
+  target: application.applicationservice.changeset-adopt-unplanned-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
   target: application.applicationfunction.registered-input-schema
   predicate: tests
@@ -73904,6 +74097,90 @@
   category: structural
 - source: testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-file-with-one-element-1665-links-it-when-1f107abc
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99
+  target: application.applicationfunction.argument-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2
+  target: application.applicationfunction.argument-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b
+  target: application.applicationfunction.argument-refusal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b
+  target: application.applicationfunction.forms-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430
+  target: application.applicationfunction.forms-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430
+  target: application.applicationfunction.unknown-arguments-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624
+  target: application.applicationfunction.forms-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624
+  target: application.applicationfunction.unknown-arguments-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808
+  target: application.applicationfunction.forms-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f
+  target: application.applicationfunction.forms-hint
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d
+  target: application.applicationfunction.unknown-arguments-message
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54
+  target: application.applicationfunction.forms-hint
   predicate: tests
   layer: testing
   targetLayer: application
@@ -99204,6 +99481,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty
+  target: application.applicationfunction.is-layer-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty
+  target: application.applicationservice.info-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty
+  target: application.applicationservice.list-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  target: application.applicationfunction.is-layer-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  target: application.applicationfunction.layer-suggestions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  target: application.applicationservice.info-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  target: application.applicationservice.list-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata
   target: application.applicationservice.changeset-list-handler
   predicate: tests
@@ -109374,6 +109693,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2
+  target: application.applicationfunction.layer-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2
+  target: application.applicationservice.model-info-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2
+  target: application.applicationservice.model-list-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty
+  target: application.applicationfunction.layer-elements
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty
+  target: application.applicationservice.model-info-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty
+  target: application.applicationservice.model-list-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-model-tools-model-add-adds-a-new-element-through-mutation-handler
   target: application.applicationfunction.load-model
   predicate: tests
@@ -113382,7 +113737,19 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through
+  target: application.applicationfunction.normalize-tool-arguments
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe
   target: application.applicationfunction.normalize-tool-arguments
   predicate: tests
   layer: testing

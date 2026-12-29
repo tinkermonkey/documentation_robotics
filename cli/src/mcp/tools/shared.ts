@@ -28,14 +28,29 @@ import {
 } from "../../core/model-write-tracker.js";
 import {
   CLIError,
+  ErrorCategory,
   ModelNotFoundError,
   getErrorMessage,
   type ErrorContext,
 } from "../../utils/errors.js";
+import { isLayerName, layerSuggestions } from "../../core/layers.js";
+import type { Element } from "../../core/element.js";
 import { ChangesetOnlyError } from "../../core/changeset-only-guard.js";
 import { changesetOnlyError } from "../changeset-only.js";
 import { findProjectRoot } from "../../utils/project-paths.js";
 import { currentMcpSession, currentProjectRoot, nearestCheckouts, noModelAtRootMessage, PROJECT_ROOT_SOURCE_TEXT, whenProjectRootSettled } from "../project-root.js";
+
+/**
+ * The elements of the layer a call names (#2728). A canonical layer the model has no element in has no folder, and answers
+ * as empty; a name that is neither canonical nor one of the model's own layers is refused.
+ */
+export async function layerElements(model: Model, name: string): Promise<Element[]> {
+  const layer = await model.getLayer(name);
+  if (!isLayerName(name, model.getLayerNames())) {
+    throw new CLIError(`Layer ${name} not found`, ErrorCategory.NOT_FOUND, layerSuggestions(name));
+  }
+  return layer?.listElements() ?? [];
+}
 
 /** Shared input field: lets a client point at a model outside the server's cwd. */
 export const rootPathSchema = z

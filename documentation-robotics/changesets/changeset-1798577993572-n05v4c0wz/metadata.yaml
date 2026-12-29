@@ -1,0 +1,21 @@
+id: changeset-1798577993572-n05v4c0wz
+name: refused-calls-name-accepted-shapes
+description: |-
+  A refused MCP call says which shapes it accepts, and an empty layer answers as empty (#2474, #2728).
+
+  **In scope:**
+  - A write tool that takes one thing or a list says both forms when a refusal is about which to send. `relationships` sent to `model_update` or `model_delete` is pointed at the relationship tools.
+  - `model_update` reads `changes` as `updates` when it is a list of objects, or one object with its `id`, and the call has no `id` or `path` of its own; anything else is refused with both forms.
+  - `changeset_verify` and the adoption tools answer `against: "code"` or `"base"` (no changeset of that name) with the object form.
+  - `model_list`, `model_info`, `dr list` and `dr info --layer` answer a canonical layer with no elements as empty, and refuse a name that is not a layer.
+  - `application.applicationfunction.is-layer-name` and `application.applicationfunction.layer-suggestions` are the one layer-name test and the one set of suggestions for a name that is no layer, shared by the CLI commands and the MCP tools.
+  - `missingChangesets` moves from `application.applicationfunction.sibling-changeset-loader` to `application.applicationfunction.assert-changesets-exist`: it is the existence check, now also used by the `against` refusal.
+
+  **Done when:** each case in the two issues answers as above, with tests.
+created: 2026-12-29T20:59:53.655Z
+modified: 2026-12-29T22:55:46.964Z
+status: committed
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: plan
+purpose: plan
