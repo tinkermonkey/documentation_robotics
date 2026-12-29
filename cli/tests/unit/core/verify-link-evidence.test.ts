@@ -735,6 +735,8 @@ describe("what keeps a link from being read as missing (#2803)", () => {
     ["an untyped member taken apart", { "src/a.js": "export function run({ user }) { return user; }" }, ACCOUNT, "which has no type"],
     ["a value read from text", { "src/a.ts": "export function run(t: string) { const u = JSON.parse(t); return u.name; }" }, USER, "holds u, which has no type"],
     ["a value read from text and passed on", { "src/a.ts": "export function run(t: string) { return JSON.parse(t); }" }, USER, "holds JSON.parse(t), which has no type"],
+    ["a value read from text and put in another", { "src/a.ts": "export function run(t: string) { return { user: JSON.parse(t) }; }" }, USER, "holds JSON.parse(t), which has no type"],
+    ["a table another file fills", { "src/a.ts": 'import { table } from "./h.js";\nexport function run(k: string) { return table.get(k)!(); }', "src/h.ts": 'import { save } from "./s.js";\nexport const table = new Map<string, () => number>();\ntable.set("a", save);' }, SAVE, "through table"],
     ["a list of untyped values", { "src/a.ts": "export function run(rows: any[]) { return rows.length; }" }, USER, "holds rows, which has no type"],
     ["an overload's signature that may name it", { "src/a.ts": 'import type { save } from "./s.js";\nexport function run(f: typeof save): void;\nexport function run(f: unknown): void { void f; }' }, SAVE, "only as a type"],
     ["a table filled call by call", { "src/a.ts": 'import { save } from "./s.js";\nconst table = new Map<string, () => number>();\ntable.set("a", save);\nexport function run(k: string) { return table.get(k)!(); }' }, SAVE, "through table"],
@@ -815,6 +817,18 @@ describe("what keeps a link from being read as missing (#2803)", () => {
   it("reads a function whose only untyped values are a caught error or a library's as any other", async () => {
     const files = { "src/a.ts": 'import { list } from "not-installed";\nexport function run(p: Promise<number>) { list().map((f) => f.name); return p.catch((e) => (e ? 1 : 0)); }', "src/s.ts": S };
     expect((await read(files, USER)).missing).toHaveLength(1);
+  });
+
+  it("reads a function whose untyped value is given another type where it stands as any other", async () => {
+    for (const body of ["const c: C = JSON.parse(t); return c.port;", "return (JSON.parse(t) as C).port;", "const out = []; out.push(t.length); return out;"]) {
+      const files = { "src/a.ts": `interface C { port: number }\nexport function run(t: string) { ${body} }`, "src/s.ts": S };
+      expect([body, (await read(files, USER)).missing.length]).toEqual([body, 1]);
+    }
+  });
+
+  it("doesn't take the arguments of any method as held by what it is called on", async () => {
+    const files = { "src/a.ts": 'import { save } from "./s.js";\nexport function other() { return JSON.stringify(save()); }\nexport function run(n: number) { return JSON.stringify(n); }', "src/s.ts": S };
+    expect((await read(files, SAVE)).missing).toHaveLength(1);
   });
 
   it("lists it when the plan names code of an end that can't be read", async () => {

@@ -103,6 +103,8 @@ export interface LinkReader {
 const SCRIPT = /\.[cm]?[jt]sx?$/i;
 /** A module a bundler reads as a file, which holds no code. */
 const ASSET = /\.(css|s[ac]ss|less|svg|png|jpe?g|gif|webp|avif|ico|woff2?|ttf|mp[34]|json|ya?ml|md|txt|html|graphql|gql|wasm)(\?.*)?$/i;
+/** The methods that put a value in a map, a set or a list. */
+const PUTS = /^(set|add|push|unshift)$/;
 /** How far into a type's unions and type arguments the shape is looked for: `Promise<Array<Shape | null>>`. */
 const TYPE_DEPTH = 4;
 const EXPRESSION_SHOWN = 60;
@@ -279,7 +281,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
           if (symbol && values.length) found.set(symbol, [...(found.get(symbol) ?? []), ...values]);
         };
         if (ts.isBinaryExpression(node) && ASSIGNS.has(node.operatorToken.kind)) put(node.left, [node.right]);
-        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) put(node.expression.expression, node.arguments);
+        if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && PUTS.test(node.expression.name.text)) put(node.expression.expression, node.arguments);
         ts.forEachChild(node, visit);
       };
       visit(file);
@@ -351,7 +353,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const read = new Map<TS.Node, string | null>(code.map((node) => [node, null]));
     for (const [node, name] of read) {
       if (name !== null) {
-        // An untyped value of a helper counts where it reaches this code, which holds it untyped too.
+        // An untyped value counts in the code itself: one that a helper returns untyped is held here too, and one it gives a type is the helper's own.
         const through = useIn(node, name, target, reached, false);
         if (through.use !== "none" && through.use !== "unread") {
           return { use: "unsure", line: through.line, expression: through.expression, why: `may use ${target.symbol} through ${name}, which it names` };
@@ -480,6 +482,13 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
       const index = type.aliasSymbol || type.symbol?.flags & ts.SymbolFlags.TypeLiteral ? checker.getIndexTypeOfType(type, ts.IndexKind.String) : undefined;
       return [...args, ...(index ? [index] : [])].some((t) => holdsUntyped(t, depth + 1));
     };
+    /** A value given a type where it stands (`JSON.parse(t) as Config`), or a list that starts empty and takes its type from what is put in it. */
+    const isTypedByPlace = (node: TS.Expression): boolean => {
+      const place = checker.getContextualType(node);
+      if (place && !(place.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.TypeParameter))) return true;
+      const declared = ts.isIdentifier(node) ? checker.getSymbolAtLocation(node)?.valueDeclaration : node.parent;
+      return !!declared && ts.isVariableDeclaration(declared) && !declared.type && !!declared.initializer && ts.isArrayLiteralExpression(declared.initializer) && !declared.initializer.elements.length;
+    };
     /** The parameter of a callback that a library, not the project, gives its value: `catch`'s reason, one of a library that isn't installed. */
     const isGivenByCall = (node: TS.Node): boolean => {
       // What is read from such a value (`f.name`) is as little the project's.
@@ -569,7 +578,7 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
         unsure ??= { line: lineOf(node), expression: shown(node.parent), why: `loads ${targetFile}` };
       }
       // A value with no type (plain JavaScript, what JSON.parse gives) may be the shape, and nothing says it isn't.
-      const isValue = (ts.isParameter(node) && !ts.isIdentifier(node.name)) || ts.isBindingElement(node) || (ts.isExpression(node) && !ts.isPropertyAssignment(node.parent));
+      const isValue = (ts.isParameter(node) && !ts.isIdentifier(node.name)) || ts.isBindingElement(node) || (ts.isExpression(node) && !(ts.isPropertyAssignment(node.parent) && node.parent.name === node) && !isTypedByPlace(node));
       if (shape && untyped && !unsure && isValue && !isGivenByCall(node) && holdsUntyped(checker.getTypeAtLocation(node))) {
         unsure = { line: lineOf(node), expression: shown(node.parent), why: `holds ${shown(ts.isBindingElement(node) || ts.isParameter(node) ? node.name : node)}, which has no type, so nothing says whether it is a ${targetSymbol}` };
       }
@@ -600,7 +609,8 @@ export function createLinkReader(root: string, files: string[]): LinkReader {
     const text = ts.sys.readFile(absolute(file));
     const name = symbol.split(/[.#]/).filter(Boolean).pop();
     // Its text, not its declarations: a re-export or an interface's member is there, though no code can be read for it.
-    return text === undefined || (!!name && name !== "default" && name !== "constructor" && !text.includes(name));
+    if (text === undefined) return !existsSync(absolute(file));
+    return !!name && name !== "default" && name !== "constructor" && !text.includes(name);
   };
 
   const memberType = (shape: CodeRef, target: CodeRef): UnnamedUse | null => {
