@@ -39,13 +39,12 @@ function stagedAcceptedGaps(
 
 /**
  * An element with a staged update applied: the element its landing would leave (`mergeStagedChange`), so
- * the view shows what lands (#2732). Its identity and metadata stay the element's own.
+ * the view shows what lands (#2732). Its path and metadata stay the element's own.
  */
-function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">): Element {
-  const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>);
+function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">, plan: ReadonlyArray<Change>): Element {
+  const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>, plan);
   return new ElementClass({
     ...(record as unknown as ConstructorParameters<typeof ElementClass>[0]),
-    id: existing.id,
     path: existing.path,
     layer_id: existing.layer_id,
     metadata: existing.metadata,
@@ -247,16 +246,18 @@ export class VirtualProjectionEngine {
 
   /** Applies the changesets' staged element changes to `projectedLayer`, each in its own sequence order (their numbers are not comparable). */
   private applyChanges(projectedLayer: Layer, layerName: string, changesets: Changeset[]): void {
-    const layerChanges = changesets.flatMap((source) =>
-      foldStackedUpdates(
-        withSequenceNumbers(source.changes)
-          .filter((c: StagedChange) => c.layerName === layerName)
-          .sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber)
-      )
-    );
+    for (const source of changesets) {
+      const own = withSequenceNumbers(source.changes)
+        .filter((c: StagedChange) => c.layerName === layerName)
+        .sort((a: StagedChange, b: StagedChange) => a.sequenceNumber - b.sequenceNumber);
+      this.applyPlan(projectedLayer, foldStackedUpdates(own));
+    }
+  }
 
-    // Apply changes in sequence order
-    for (const change of layerChanges) {
+  /** Applies one changeset's element changes, in sequence order. */
+  private applyPlan(projectedLayer: Layer, plan: StagedChange[]): void {
+    const taken = new Map<string, string>();
+    for (const change of plan) {
       switch (change.type) {
         case "add":
           // An element already there stands: the landing skips the add (`already-in-base`).
@@ -266,7 +267,7 @@ export class VirtualProjectionEngine {
               path: (change.after.path as string) || change.elementId,
               spec_node_id: (change.after.spec_node_id as string) || "",
               type: (change.after.type as string) || "unknown",
-              layer_id: layerName,
+              layer_id: projectedLayer.name,
               name: (change.after.name as string) || change.elementId,
               description: (change.after.description as string) || "",
               attributes: (typeof change.after.attributes === "object"
@@ -279,7 +280,7 @@ export class VirtualProjectionEngine {
               source_reference: stagedSourceReference(change.after),
               accepted_gaps: stagedAcceptedGaps(change.after, undefined),
               metadata: change.after.metadata as ElementMetadata | undefined,
-              layer: layerName,
+              layer: projectedLayer.name,
             });
             projectedLayer.addElement(newElement);
           }
@@ -290,7 +291,9 @@ export class VirtualProjectionEngine {
             // Get the existing element to preserve all state
             const existing = projectedLayer.getElement(change.elementId);
             if (existing) {
-              projectedLayer.updateElement(updatedElement(existing, change));
+              const updated = updatedElement(existing, change, plan);
+              projectedLayer.updateElement(updated);
+              if (updated.id !== existing.id) taken.set(existing.path, updated.id);
             }
           }
           break;
@@ -309,6 +312,8 @@ export class VirtualProjectionEngine {
           break;
       }
     }
+    // As in the landing: last, so that no change above finds two elements with one stored id (#2775).
+    for (const [path, id] of taken) projectedLayer.setStoredId(path, id);
   }
 
   /**

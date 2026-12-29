@@ -266,7 +266,8 @@ export class ChangesetGraph {
       const { chain, missing } = await loadDependencyChain(new StagedChangesetStorage(model.rootPath), changeset);
       graph.missingDependencies = missing;
       for (const dependency of chain) {
-        for (const change of foldStackedUpdates(sequencedChanges(dependency).map((s) => s.change))) graph.apply(change);
+        const plan = foldStackedUpdates(sequencedChanges(dependency).map((s) => s.change));
+        for (const change of plan) graph.apply(change, plan);
         // Each lands before the next, which then skips an add of an element that is there.
         graph.settleDependencies();
       }
@@ -279,7 +280,7 @@ export class ChangesetGraph {
     const current = changesetRevision(changeset);
     graph._revision = through === undefined ? current : Math.min(through, current);
     for (const change of foldStackedUpdates(graph.appliedChanges)) {
-      graph.apply(change);
+      graph.apply(change, graph.appliedChanges);
     }
 
     return graph;
@@ -423,7 +424,7 @@ export class ChangesetGraph {
     return this.changeset.status === "committed";
   }
 
-  private apply(change: StagedChange): void {
+  private apply(change: StagedChange, plan: ReadonlyArray<StagedChange>): void {
     switch (change.type) {
       case "add": {
         if (!change.after) return;
@@ -445,7 +446,7 @@ export class ChangesetGraph {
         const now = existing && this.records.get(existing.id);
         // The element its landing would leave, so the plan shows what lands (#2732). A committed
         // changeset's update is in the base already: it shows what it landed.
-        const merge = now && !this.isCommitted() ? mergeStagedChange(change, now) : undefined;
+        const merge = now && !this.isCommitted() ? mergeStagedChange(change, now, plan) : undefined;
         const record = merge?.record ?? change.after;
         const element = fromRecord(record, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;

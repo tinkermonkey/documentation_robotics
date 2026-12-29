@@ -19,7 +19,7 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { isElementRecord, landingConflicts, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT } from "../../core/landing-merge.js";
+import { asItLands, isElementRecord, landingConflicts, readLandingMerges, unsentFields, isThirdElement, THIRD_ELEMENT_HINT } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
@@ -135,7 +135,7 @@ async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], a
     `${id} was not renamed: the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}. ` +
       "Anything else this call set is staged.",
     ErrorCategory.USER,
-    conflicts.every(isUnclear) ? [`First ${UNCLEAR_HINT}.`] : [
+    conflicts.every(isThirdElement) ? [`First ${THIRD_ELEMENT_HINT}.`] : [
       `Read the base's value (model_show with base: true; changeset_show, when a changeset this one depends on changed it), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
     ]
   );
@@ -196,12 +196,14 @@ export async function renameElementId(model: Model, layerName: string, element: 
     if (baseElement) {
       // On an id another element took, the element to delete is the one it replaced, as the plan found it:
       // the view never showed the base's edits to it (#2775).
-      const replacing = own.find((c) => c.renamedFrom && isElementRecord(c.before));
+      // Once the base has the one that took it, that is the element there (#2775).
+      const now = baseElement.toJSON() as unknown as Record<string, unknown>;
+      const replacing = own.find((c) => asItLands(c, now, staged).renamedFrom && isElementRecord(c.before));
       changes.push({
         type: "delete",
         elementId: oldId,
         layerName,
-        before: replacing?.before ?? (baseElement.toJSON() as unknown as Record<string, unknown>),
+        before: replacing?.before ?? now,
       });
     }
     const source = sourceOf(held, baseElement);

@@ -285,6 +285,11 @@ export class Layer {
     return updated;
   }
 
+  /** Gives the element at a path another stored id (UUID): that of the element that took its place. */
+  setStoredId(path: string, id: string): void {
+    if (this.graph.nodes.get(path)?.layer === this.name && this.graph.updateNode(path, { uuid: id })) this.dirty = true;
+  }
+
   /**
    * Delete an element by ID from the graph
    *

@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { isElementRecord, isUnclear, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, UNCLEAR_HINT } from "./landing-merge.js";
+import { elementAt, isElementRecord, isThirdElement, KEEP_BASE_HINT, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type KeptField, type LandingMerge, type OnConflict, THIRD_ELEMENT_HINT } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -195,20 +195,20 @@ export function overlapConsequence(
 
 /** What landing does about an update the base edited, by field (#2072): the consequence and how to resolve it. */
 export function mergeConsequence(merge: FieldMerge): { consequence: string; resolve: string } {
-  if (isUnclear(merge)) {
+  if (isThirdElement(merge)) {
     return {
       consequence:
-        "The plan gives this element's id to another element, and the base has edited the one there since, so that it can't be told whether that is " +
-        "still the one replaced: landing is refused, and writes nothing.",
-      resolve: `First ${UNCLEAR_HINT}.`,
+        "The plan gives this element's id to another element, and the base now has a different element there than the one the plan replaces: " +
+        "landing is refused, and writes nothing.",
+      resolve: `First ${THIRD_ELEMENT_HINT}.`,
     };
   }
   if (merge.dropped) {
     return {
       consequence: `The base edited this element after the plan replaced it: ${mergeSummary(merge)}.`,
       resolve:
-        "Nothing, if the replaced element should go. For one of those values to stand on the element that took the id, " +
-        "send that field (model_update).",
+        "Nothing, if the replaced element should go." +
+        (merge.dropped.length > 0 ? " For one of those values to stand on the element that took the id, send that field (model_update)." : ""),
     };
   }
   const list = (fields: string[]): string => fields.map((field) => `'${field}'`).join(", ");
@@ -674,7 +674,7 @@ export async function describeDrift(
   const net = new Map<string, "add" | "delete">();
   const elementOps = new Map<string, string>();
   const addedHere = new Set<string>();
-  const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Set<string>() };
+  const staged = { adds: new Set<string>(), deletes: new Set<string>(), replaced: new Map<string, Changeset["changes"][number]>() };
   const stagedOn = new Map<string, { before?: Record<string, unknown>; layer: string }>();
   for (const change of changeset.changes) {
     if (change.type === "relationship-add" || change.type === "relationship-delete") {
@@ -697,7 +697,7 @@ export async function describeDrift(
       }
       if (change.type === "add") staged.adds.add(id);
       if (change.type === "delete") staged.deletes.add(id);
-      if (change.type === "update" && change.renamedFrom) staged.replaced.add(id);
+      if (change.type === "update" && change.renamedFrom) staged.replaced.set(id, change);
       elementOps.set(id, change.type);
     }
   }
@@ -918,6 +918,10 @@ export async function describeDrift(
 
   await readMerges(model, changeset, graph, overlapping.elements, (id) => flagElement(id, "changed-in-base"), warnings, options.onConflict ?? "refuse");
   for (const [id, links] of linkedSince) {
+    const change = staged.replaced.get(id)!;
+    const now = (await model.getBaseLayer(change.layerName))?.getElement(id);
+    // A link the base gave the element that took the id is where it belongs.
+    if (now && elementAt(change, now.toJSON() as unknown as Record<string, unknown>) === "took") continue;
     const listed = overlapping.elements.find((entry) => entry.id === id);
     if (!listed) flagElement(id, "linked-in-base");
     else listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;

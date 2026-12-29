@@ -208,7 +208,7 @@ export class MutationHandler {
     if (own.length === 0 || !own.every((c) => c.type === "update" && c.after)) return [];
     const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
     const base = await this.landingElement(changeset);
-    const usable = asItLands(withUsableBefore(first, base, rest), base);
+    const usable = asItLands(withUsableBefore(first, base, rest), base, changeset.changes);
     return usable.before ? ([usable, ...rest] as Array<StagedChange & SnapshotUpdate>) : [];
   }
 

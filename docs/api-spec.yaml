@@ -299,10 +299,11 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. With dropped, the fields that leave unclear
-                          which of two elements the base has at an id the plan
-                          gave away. Fields are the element's top-level keys,
-                          and each key of attributes as attributes.<key>"
+                          base's. With dropped, the base has a different element
+                          there than the one whose id the plan gave away, and
+                          these are the fields where the two differ. Fields are
+                          the element's top-level keys, and each key of
+                          attributes as attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -6025,9 +6026,10 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the fields that leave unclear which of
-                                        two elements the base has at an id the
-                                        plan gave away. Fields are the element's
+                                        the base has a different element there
+                                        than the one whose id the plan gave
+                                        away, and these are the fields where the
+                                        two differ. Fields are the element's
                                         top-level keys, and each key of
                                         attributes as attributes.<key>"
                                     kept:
@@ -6541,9 +6543,10 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the fields that leave unclear which of
-                                        two elements the base has at an id the
-                                        plan gave away. Fields are the element's
+                                        the base has a different element there
+                                        than the one whose id the plan gave
+                                        away, and these are the fields where the
+                                        two differ. Fields are the element's
                                         top-level keys, and each key of
                                         attributes as attributes.<key>"
                                     kept:

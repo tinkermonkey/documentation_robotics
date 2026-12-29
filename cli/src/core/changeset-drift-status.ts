@@ -30,7 +30,7 @@
 import { getErrorMessage } from "../utils/errors.js";
 import { describeDrift, describedAsDrifted, type BaseRead, type ChangesetDrift } from "./changeset-base-index.js";
 import { ChangesetGraph } from "./changeset-graph.js";
-import { conflictsOfOverlaps, unsentFields, isUnclear, UNCLEAR_HINT } from "./landing-merge.js";
+import { conflictsOfOverlaps, unsentFields, isThirdElement, THIRD_ELEMENT_HINT } from "./landing-merge.js";
 import type { ChangesetPurpose } from "./changeset-purpose.js";
 import type { Changeset } from "./changeset.js";
 import type { Model } from "./model.js";
@@ -175,8 +175,8 @@ function statusOf(hash: Awaited<ReturnType<StagingAreaManager["detectDrift"]>>):
           `The base edited ${conflicts.length === 1 ? "an element" : `${conflicts.length} elements`} after the plan changed ` +
           `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field (` +
           `${conflicts.map((c) => `${c.elementId}: ${c.conflicts.join(", ")}`).join("; ")}). ` +
-          (conflicts.every(isUnclear)
-            ? `A landing is refused, since the plan gives the id to another element and which of the two the base has is unclear: ${UNCLEAR_HINT}.`
+          (conflicts.every(isThirdElement)
+            ? `A landing is refused, since the plan gives the id to another element and the base now has a different one there than the plan replaces: ${THIRD_ELEMENT_HINT}.`
             : "A landing is refused until the plan's change to those fields is restaged on the base's: send each again (model_update)." +
               unsentFields(conflicts.flatMap((c) => c.conflicts))),
       };

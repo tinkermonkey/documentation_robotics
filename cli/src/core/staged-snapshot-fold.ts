@@ -3,7 +3,7 @@
 
 import type { Change } from "./changeset.js";
 // landing-merge.ts imports this module too: neither may use the other while it loads, only inside functions.
-import { asItLands, fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { fieldsOf, isElementRecord, landingOver, sameField, setBackFields, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 
 type Snapshot = Record<string, unknown>;
@@ -56,14 +56,14 @@ export interface SnapshotUpdate {
  * which is put on the base's list (`setBackFields`). `rebased` lists those that land over the base's.
  *
  * One that replaces the element (`renamedFrom`) lands whole whatever the base has, so its `before` is kept
- * as it is (#2775). Once the base has the element that took the id, it is an edit, and is folded as one.
+ * as it is (#2775). Once the base has the element that took the id, the caller sends the edit it is (`asItLands`).
  *
  * `base` is the element as the landing will meet it. Without it, what the update saw stands in: a value
  * that is not the plan's own can only have come from the base.
  */
 export function foldUpdate(staged: SnapshotUpdate, update: SnapshotUpdate, base?: Snapshot): SnapshotUpdate & { rebased: RebasedField[] } {
   const after = foldIntoSnapshot(staged.after, update.before, update.after);
-  if (asItLands(staged, base).renamedFrom) return { before: staged.before, after, renamedFrom: staged.renamedFrom, rebased: [] };
+  if (staged.renamedFrom) return { before: staged.before, after, renamedFrom: staged.renamedFrom, rebased: [] };
   const [found, planned, seen, left] = [staged.before, staged.after, update.before, update.after].map(fieldsOf);
   const now = base ? fieldsOf(base) : new Map([...seen].map(([field, value]) => [field, sameField(value, planned.get(field)) ? found.get(field) : value]));
   const set = setBackFields(found, planned, seen, left, now);

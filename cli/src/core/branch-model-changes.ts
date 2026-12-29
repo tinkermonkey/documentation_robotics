@@ -116,7 +116,7 @@ export interface BaseConflicts {
 }
 
 /** What the base branch did to one of the plan's changes, or undefined when the two merge. */
-function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefined): string | undefined {
+function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefined, plan: ReadonlyArray<Change>): string | undefined {
   const link = change.type.startsWith("relationship-");
   if (change.type === "add" || change.type === "relationship-add") {
     if (was || !now || !isEntry(change.after)) return undefined;
@@ -133,11 +133,12 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
   // git's merge knows nothing of the replacement: where the values differ it conflicts, and where they
   // don't it puts their edit on the element that took the id (#2775)
-  if (change.type === "update" && asItLands(change, now).renamedFrom) {
+  const lands = asItLands(change, now, plan);
+  if (lands.renamedFrom) {
     return differs(was, now) ? "edited there, and the plan gives its id to another element" : undefined;
   }
   // What the landing's own field merge would refuse against their element, of the fields they changed
-  const { conflicts } = mergeStagedUpdate(recordedBefore(change), change.after, now);
+  const { conflicts } = mergeStagedUpdate(recordedBefore(lands), lands.after!, now);
   const theirs = fieldsOf(now);
   const old = fieldsOf(was);
   const both = conflicts.filter((field) => !sameField(old.get(field), theirs.get(field)));
@@ -193,7 +194,7 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
     if (!both) continue;
     const [old, theirs] = [both.was.get(change.elementId), both.now.get(change.elementId)];
     if (old === theirs) continue; // the base left it as it was
-    const why = conflictOf(change, entryOf(old), entryOf(theirs));
+    const why = conflictOf(change, entryOf(old), entryOf(theirs), changeset.changes);
     if (why) conflicts.set(change.elementId, why);
   }
   return conflicts.size > 0 ? { base, conflicts: [...conflicts].map(([id, why]) => ({ id, why })) } : undefined;

@@ -42,7 +42,7 @@ import { z } from "zod";
 import { changesetArgument } from "../argument-vocabulary.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { Model } from "../../core/model.js";
-import { conflictsOfOverlaps, isUnclear, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
+import { conflictsOfOverlaps, isThirdElement, keptHint, LandingConflictError, mergeSummary, mergedFields, ON_CONFLICT, type OnConflict, readChangesKeepingBase } from "../../core/landing-merge.js";
 import { AnnotationStore } from "../../core/annotation-store.js";
 import type { Changeset } from "../../core/changeset.js";
 import { countStagedChanges, type StagedCounts } from "../../core/changeset-summary.js";
@@ -353,7 +353,7 @@ export function refusal(message: string, suggestions: string[]): CLIError {
 function commitError(error: unknown, name: string, part = false): CLIError {
   if (error instanceof CLIError) return error;
   if (error instanceof LandingConflictError) {
-    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isUnclear) ? [] : [
+    return new CLIError(`Changeset '${name}' was not committed. ${error.message}`, ErrorCategory.USER, error.conflicts.every(isThirdElement) ? [] : [
       `changeset_commit_preview with changeset: "${name}"${part ? ", the same ids, milestone or withSourceReference" : ""} and onConflict: "keep-base" shows what lands when the base's value stays for the conflicting fields`,
       `model_show with base: true on each element named above, then model_update the conflicting fields with the values that should stand`,
       `changeset_brief with changeset: "${name}" and sections: ["drift"] lists the conflicts and what else the base changed`,
