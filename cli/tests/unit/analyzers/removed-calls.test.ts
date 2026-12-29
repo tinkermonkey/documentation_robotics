@@ -221,6 +221,15 @@ describe("a link whose call the range removed (#2712)", () => {
     expect(ruby).toHaveLength(1);
   });
 
+  it("does not take a constructor's declaration for a call of its class", async () => {
+    const elements = { caller: ["a/Repo.java#Repo"], callee: ["m/Repo.java#Repo"] };
+    const made = "class Repo {\n    int n;\n    Repo(int n) {\n        this.n = n;\n    }\n}\n";
+    expect(await read(elements, { "a/Repo.java": "class Repo {\n    int n;\n}\n", "m/Repo.java": "" }, { "a/Repo.java": made }, [link("caller", "callee")])).toEqual([]);
+    const nested = { caller: ["a/Outer.java#Outer"], callee: ["m/Inner.java#Inner"] };
+    const outer = "class Outer {\n    static class Inner {\n        Inner() {\n        }\n    }\n}\n";
+    expect(await read(nested, { "a/Outer.java": "class Outer {\n}\n", "m/Inner.java": "" }, { "a/Outer.java": outer }, [link("caller", "callee")])).toEqual([]);
+  });
+
   it("follows a method called on a construction of the caller's own class", async () => {
     const elements = { caller: ["src/model.ts#Model.open"], callee: ["src/deps.ts#chain"] };
     const file = (body: string) => `export class Model {\n  static open() {\n    ${body};\n  }\n  private project() {\n    chain();\n  }\n}\n`;
