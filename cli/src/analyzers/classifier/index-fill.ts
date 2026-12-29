@@ -88,6 +88,7 @@ export async function runIndexFill(options: RunIndexFillOptions): Promise<Tier1F
     return finish({ state: "failed", reason: `the opt-in could not be read: ${message(e)}` });
   }
   if (session.state === "off") return null;
+  for (const w of session.state === "ready" ? session.warnings : (session.block.warnings ?? [])) log(`Tier 1: ${w}`);
   if (session.state !== "ready") {
     fill = blank(startedAt);
     log(`Tier 1 cache fill skipped: Tier 1 is ${session.state} (${session.block.reason ?? ""}).`);

@@ -39785,6 +39785,60 @@ testing.testcasesketch.download-viewer-sh-2537-skips-the-download-when-the-right
     created_at: 2026-12-23T20:10:08.883Z
     updated_at: 2026-12-23T20:10:08.883Z
     version: 1
+testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file:
+  id: 6f9828b3-2219-451b-8a80-526b10c04918
+  path: testing.testcasesketch.dr-analyzer-tier1-a-negation-that-un-ignores-dr-makes-enable-refuse-to-keep-keys-in-the-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > a negation that un-ignores .dr/ makes enable refuse to keep keys in the file
+  metadata:
+    created_at: 2026-12-29T03:49:36.020Z
+    updated_at: 2026-12-29T03:49:36.020Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b:
+  id: dc2e8f07-e182-41f3-868b-343983737472
+  path: testing.testcasesketch.dr-analyzer-tier1-after-enable-outside-git-and-then-git-init-the-next-tier1-command-says-git-would-a68fcf2b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > after enable outside git and then git init, the next tier1 command says git would add the key (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > after enable outside git and then git init, the next tier1 command says git would add the key (#2766)
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766:
+  id: 5b7a4b5f-9207-4012-9856-6e5ffc97d4b0
+  path: testing.testcasesketch.dr-analyzer-tier1-enable-and-set-rewrite-no-key-where-there-is-a-git-and-git-cant-be-run-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > enable and set rewrite no key where there is a .git and git can't be run (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > enable and set rewrite no key where there is a .git and git can't be run (#2766)
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
 testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing:
   id: 935eb017-e213-4323-a571-1682a58d942a
   path: testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-that-a-rule-leaves-git-seeing
@@ -39803,6 +39857,24 @@ testing.testcasesketch.dr-analyzer-tier1-enable-keeps-no-key-in-a-tier1-json-tha
     created_at: 2026-12-29T01:15:26.536Z
     updated_at: 2026-12-29T01:15:26.536Z
     version: 1
+testing.testcasesketch.dr-analyzer-tier1-enable-refuses-outright-when-git-tracks-tier1-json-even-with-dr-in-gitignore-fbea3af6:
+  id: f99c33a0-3d6e-49e8-a92f-e15bd3b37ea6
+  path: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-outright-when-git-tracks-tier1-json-even-with-dr-in-gitignore-fbea3af6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > enable refuses outright when git tracks tier1.json, even with /.dr/ in .gitignore, before any key is written
+  metadata:
+    created_at: 2026-12-29T04:17:21.225Z
+    updated_at: 2026-12-29T04:17:21.225Z
+    version: 1
 testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a:
   id: becec973-65fb-4f3a-a95d-676254aa0453
   path: testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-repository-and-use-env-goes-on-with-a-1a70482a
@@ -39820,6 +39892,114 @@ testing.testcasesketch.dr-analyzer-tier1-enable-refuses-where-git-cant-read-the-
   metadata:
     created_at: 2026-12-29T00:19:02.335Z
     updated_at: 2026-12-29T00:19:02.335Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766:
+  id: f90af75a-4776-4651-ab40-68eb6b0c240d
+  path: testing.testcasesketch.dr-analyzer-tier1-enable-succeeds-and-keeps-the-line-once-it-does-what-the-refusal-says-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > enable succeeds, and keeps the line, once it does what the refusal says (#2766)
+  metadata:
+    created_at: 2026-12-29T04:07:31.155Z
+    updated_at: 2026-12-29T04:07:31.155Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202:
+  id: 862ba246-3a33-4fe4-9760-ea07acc9bd8e
+  path: testing.testcasesketch.dr-analyzer-tier1-set-mode-suggest-and-auto-are-both-accepted-tier-1-only-suggests-status-shows-it-9589b202
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > set mode suggest and auto are both accepted (Tier 1 only suggests), status shows it; keys kept
+  metadata:
+    created_at: 2026-12-29T03:49:36.020Z
+    updated_at: 2026-12-29T03:49:36.020Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode:
+  id: 52b86339-6dec-4072-b0cb-f7fb6a4b5f2d
+  path: testing.testcasesketch.dr-analyzer-tier1-set-monthly-cap-changes-the-cap-and-keeps-keys-and-mode
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > set monthly-cap changes the cap and keeps keys and mode
+  metadata:
+    created_at: 2026-12-29T03:49:36.020Z
+    updated_at: 2026-12-29T03:49:36.020Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766:
+  id: 8f3b3d21-b8f6-4ced-923c-33c5b02132a9
+  path: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-tracks-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > set rewrites no key into a tier1.json git tracks (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > set rewrites no key into a tier1.json git tracks (#2766)
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766:
+  id: ebddf22e-0360-4d8d-999d-349a12ca38e5
+  path: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-into-a-tier1-json-git-would-add-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > set rewrites no key into a tier1.json git would add (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > set rewrites no key into a tier1.json git would add (#2766)
+  metadata:
+    created_at: 2026-12-29T03:20:57.546Z
+    updated_at: 2026-12-29T03:20:57.546Z
+    version: 1
+testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766:
+  id: 3692919a-6dec-4c99-a5a2-c0dd6afb77a8
+  path: testing.testcasesketch.dr-analyzer-tier1-set-rewrites-no-key-where-git-cant-read-the-repository-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr analyzer tier1 > set rewrites no key where git can't read the repository (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/tier1-commands.test.ts
+        symbol: dr analyzer tier1 > set rewrites no key where git can't read the repository (#2766)
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
     version: 1
 testing.testcasesketch.dr-bot-disallowed-tools-what-dr-bot-must-never-do-denied-outright-also-denies-every-staging-command-57949f5f:
   id: d15f8132-2a1f-4685-ac70-6ce6af92f42d
@@ -46712,6 +46892,24 @@ testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-comment-about-something-el
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766:
+  id: fbcff3dc-cc99-437a-b088-c83b49caf92c
+  path: testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-line-that-ignores-an-analyzers-tier1-json-which-may-hold-keys-2766
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/dot-dr-ignore.test.ts
+        symbol: ensureDotDrIgnored > leaves a line that ignores an analyzer's tier1.json, which may hold keys (#2766)
+  metadata:
+    created_at: 2026-12-29T04:07:31.155Z
+    updated_at: 2026-12-29T04:07:31.155Z
     version: 1
 testing.testcasesketch.ensure-dot-dr-ignored-leaves-a-negation-alone-and-warns:
   id: a81c33f3-4dbd-4a74-95a3-d03ae0ae24e4
@@ -66565,6 +66763,114 @@ testing.testcasesketch.no-commit-token-1936-mcp-server-md-says-changeset-commit-
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a:
+  id: 0735a4c5-7abe-4812-9d70-c4d21daddfce
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-file-written-before-git-init-is-warned-about-once-git-bdeff88a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > a file written before git init is warned about once git would add it, and only then
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > a file written before git init is warned about once git would add it, and only then
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb:
+  id: 3c22f0e3-77f7-448b-998d-54858532e5c5
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-linked-gitignore-which-git-doesnt-read-is-named-and-c88727eb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > a linked .gitignore, which git doesn't read, is named, and doing what it says works
+  metadata:
+    created_at: 2026-12-29T03:49:36.019Z
+    updated_at: 2026-12-29T03:49:36.019Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove:
+  id: 5907755e-2e67-4d88-9e0d-0e61a10956c3
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-a-rule-in-a-gitignore-inside-dr-is-the-one-to-remove
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > a rule in a .gitignore inside .dr/ is the one to remove
+  metadata:
+    created_at: 2026-12-29T03:49:36.020Z
+    updated_at: 2026-12-29T03:49:36.020Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75:
+  id: f2a33c0b-5dc5-47f0-adf1-92c26c0641d5
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-set-leaves-the-file-as-it-was-for-a-file-git-would-add-f4168f75
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > set leaves the file as it was, for a file git would add or tracks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > set leaves the file as it was, for a file git would add or tracks
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8:
+  id: d5ae509f-7da8-4cc8-8b03-c574326fa8b0
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-the-writer-refuses-a-key-git-would-add-names-the-rule-ed60ceb8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > the writer refuses a key git would add, names the rule, and writes a file without one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > the writer refuses a key git would add, names the rule, and writes a file without one
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
+    version: 1
+testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e:
+  id: 85b033a5-fcf3-42ea-90a7-066bf1e59e33
+  path: testing.testcasesketch.no-key-where-git-would-add-tier1-json-2766-where-git-cant-read-the-repository-its-silence-is-not-4e998d3e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/classifier/config.test.ts
+        symbol: no key where git would add tier1.json (#2766) > where git can't read the repository, its silence is not taken for ignored
+  metadata:
+    created_at: 2026-12-29T03:20:57.547Z
+    updated_at: 2026-12-29T03:20:57.547Z
     version: 1
 testing.testcasesketch.no-usable-analyzers-report-dr-analyzer-discover-text-mode-keeps-the-install-hint-for-the-analyzers-8fa59197:
   id: 11326ecd-b4b7-40fb-b24e-14f8a9af4ff4

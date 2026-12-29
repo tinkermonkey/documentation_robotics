@@ -596,6 +596,31 @@ motivation.requirement.agent-facing-text-states-the-rule:
     created_at: 2026-11-28T17:22:39.237Z
     updated_at: 2026-11-28T17:22:39.237Z
     version: 1
+motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add:
+  id: 1b34a666-e702-4989-81af-f36354f12770
+  path: motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An API key is never kept in a file git would add
+  description: DR writes no API key into tier1.json where git tracks the file or would add it, or where there is a .git and git can't say. It says what happened and what to do, and warns when a file that already holds a key has become one git would add.
+  attributes:
+    requirementType: non-functional
+    priority: high
+    obligation: must
+    documentation: "Issue #2766. Verified by the tier1 command and config tests: set and enable leave such a file unchanged, and a read warns after git init."
+  accepted_gaps:
+    - direction: incoming
+      predicate: satisfies
+      other_spec_node_id: product.feature
+      reason: The model has no product.feature for Tier 1 to satisfy it; the functions that do are linked. Adding the Tier 1 feature is beyond this fix.
+      decided_by: agent
+      decided_at: 2026-12-29T03:21:03.525Z
+      changeset: changeset-1798514378728-mdz711pp7
+  metadata:
+    created_at: 2026-12-29T03:20:04.942Z
+    updated_at: 2026-12-29T03:20:04.942Z
+    version: 1
 motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
   id: 08e96998-baea-44fa-a5ce-314290c33698
   path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy

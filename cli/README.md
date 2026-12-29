@@ -445,10 +445,13 @@ dr analyzer classify --tier0-only   # never touches the network
 ```
 
 - The setting lives in `.dr/analyzers/<analyzer>/tier1.json`, created with mode 600. `enable`
-  adds `/.dr/` to `.gitignore` when nothing ignores it (commit that change), and won't keep keys in
-  the file when a `!` rule un-ignores `.dr/`, nor write it when git tracks files in its folder.
-  Tier 1 refuses a `tier1.json` that git tracks, one reached through a symbolic link, or one
-  holding keys that others can read.
+  adds `/.dr/` to `.gitignore` when nothing ignores it (commit that change), and won't write it when
+  git tracks files in its folder. Tier 1 refuses a `tier1.json` that git tracks, one reached
+  through a symbolic link, or one holding keys that others can read.
+- No command writes a key into the file when git would add it, or when there is a `.git` and git
+  can't say (not installed, or a repository it can't read): `enable` and `set` stop, leave the file
+  as it is and say what to fix. A file written outside git can be added after a `git init`, so
+  `status`, `test` and the `tier1_status` tool warn once git would add one that holds a key.
 - Keys can stay out of the file: `--use-env` takes `CLOUDFLARE_ACCOUNT_ID` and
   `CLOUDFLARE_API_TOKEN` (a token with Workers AI permission), or `OPENROUTER_API_KEY`, from the
   environment. The CLI reads no
