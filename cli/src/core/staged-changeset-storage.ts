@@ -39,7 +39,7 @@ import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changes
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
 import { foldStacked, foldUpdate, type SnapshotUpdate } from "./staged-snapshot-fold.js";
-import { asItLands, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { asItLands, asStaged, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
@@ -187,7 +187,8 @@ export type ElementRebase = RebasedField & { id: string };
  * `unsaved` are sequence numbers staged in the write now under way: an update folded into one of those
  * was never on disk, so it leaves no tombstone and no revision.
  * An update that recorded no usable `before` gets the base's element first ({@link withUsableBefore}).
- * One that gave the id to another element is an edit once the base has that one ({@link asItLands}).
+ * One that gave the id to another element is folded as the edit it is once the base has that one, and
+ * stays the replacement it was staged as ({@link asItLands}, {@link asStaged}).
  * Returns the folded change's sequence number, or null when nothing was folded (not an update, no update
  * to fold into, an add or delete, or a snapshot missing its before or after).
  */
@@ -205,7 +206,7 @@ function foldIntoStagedUpdate(
   // One that recorded no element it was made on gets the base's as it is now (#2765).
   const landsOn = base?.element(change);
   const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  const usable = asItLands(withUsableBefore(first, landsOn, rest), landsOn, changeset.changes);
+  const usable = withUsableBefore(first, landsOn, rest);
   if (!usable.before) return null;
   const existing = rest.length === 0 ? first : collapseStackedUpdates(changeset, first, usable, rest);
   if (!unsaved.has(existing.sequenceNumber)) {
@@ -215,14 +216,15 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
-  const { before, after, renamedFrom, rebased } = foldUpdate((existing === first ? usable : existing) as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
+  const staged = existing === first ? usable : existing;
+  const landing = asItLands(staged, landsOn);
+  const folded = foldUpdate(landing as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
+  const { rebased } = folded;
   base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
-    before,
-    after,
-    renamedFrom,
+    ...asStaged(staged, landing, folded),
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;

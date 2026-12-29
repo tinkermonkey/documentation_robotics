@@ -10,6 +10,7 @@ import { StagedChangesetStorage } from "../../../src/core/staged-changeset-stora
 
 const ID = "product.feature.thing";
 const element = (over: Record<string, unknown> = {}) => ({ id: "uuid-thing", path: ID, type: "feature", name: "Thing", attributes: {}, ...over });
+const other = element({ id: "uuid-other", path: "product.feature.other", name: "Other" });
 const update = (over: Partial<StagedChange> = {}): StagedChange => ({
   type: "update",
   elementId: ID,
@@ -33,7 +34,7 @@ async function withStorage(run: (storage: StagedChangesetStorage, id: string) =>
 }
 
 const { sequenceNumber: _sequence, ...edit } = update();
-const staged = { ...edit, renamedFrom: "uuid-other" };
+const staged = { ...edit, renamedFrom: other };
 
 describe("renamedFrom on a staged change", () => {
   it("is kept through a save, a load and a fold", async () => {
@@ -42,19 +43,19 @@ describe("renamedFrom on a staged change", () => {
       await storage.addChange(id, { ...edit, before: staged.after, after: element({ name: "Again" }) });
       const { changes } = (await storage.load(id))!;
       expect(changes).toHaveLength(1);
-      expect(changes[0]).toMatchObject({ renamedFrom: "uuid-other", before: { name: "Thing" }, after: { name: "Again" } });
+      expect(changes[0]).toMatchObject({ renamedFrom: other, before: { name: "Thing" }, after: { name: "Again" } });
     });
   });
 
   it("is kept in the tombstone of an unstaged change", () => {
-    expect(compactChange(update({ renamedFrom: "uuid-other" })).renamedFrom).toBe("uuid-other");
+    expect(compactChange(update({ renamedFrom: other })).renamedFrom).toBe(other);
     expect("renamedFrom" in compactChange(update())).toBe(false);
   });
 
   it("tells two changes apart in the revision token and a landed part's hash, and leaves those without it as they were", () => {
     const plan = (change: StagedChange) => new Changeset({ id: "plan", name: "plan", created: "", modified: "", changes: [change], status: "staged" } as any);
-    expect(changesetRevisionToken(plan(update({ renamedFrom: "uuid-other" })))).not.toBe(changesetRevisionToken(plan(update())));
-    expect(changeContent(update({ renamedFrom: "uuid-other" }))).not.toBe(changeContent(update()));
+    expect(changesetRevisionToken(plan(update({ renamedFrom: other })))).not.toBe(changesetRevisionToken(plan(update())));
+    expect(changeContent(update({ renamedFrom: other }))).not.toBe(changeContent(update()));
     expect(changeContent(update())).not.toContain("renamedFrom");
   });
 });

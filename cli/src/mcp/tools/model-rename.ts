@@ -92,10 +92,10 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
  * The update that turns the model's element into `renamed`, or nothing when they say the same (a
  * rename undone with nothing else changed). `renamed` takes the model element's stored id. `before`
  * is the element as the changeset found it, so what the base changed since stays (#2732). When another
- * element takes the id, `renamedFrom` is that one's stored id, and the update is staged even when the
+ * element takes the id, `renamedFrom` is that one as the plan found it, and the update is staged even when the
  * two read alike: it says the element is replaced, so none of the base's edits land on it (#2771, #2775).
  */
-function restoringUpdate(base: Element, before: Record<string, unknown>, renamed: Element, layerName: string, renamedFrom?: string): Array<Omit<StagedChange, "sequenceNumber">> {
+function restoringUpdate(base: Element, before: Record<string, unknown>, renamed: Element, layerName: string, renamedFrom?: Record<string, unknown>): Array<Omit<StagedChange, "sequenceNumber">> {
   const after = {
     ...(renamed.toJSON() as unknown as Record<string, unknown>),
     id: base.id,
@@ -113,14 +113,19 @@ function createdAt(snapshot: Record<string, unknown> | undefined): unknown {
 }
 
 /**
- * The stored id of the element whose content the changeset holds under an id: what a rename recorded
- * (`renamedFrom`), else the model's own element there (`base`). Undefined when the changeset can't say:
- * an add with none is an element the plan makes, or one an older version renamed, and an update whose two
- * sides were created at different times is an older version's, of an element that took the id.
+ * The element whose content the changeset holds under an id, as the plan found it: what a rename recorded
+ * (`renamedFrom`), else the model's own element there (`base`, which `held` edits). Undefined when the
+ * changeset can't say: an add with none is an element the plan makes, or one an older version renamed, and
+ * an update whose two sides were created at different times is an older version's, of an element that took the id.
  */
-function sourceOf(held: StagedChange | undefined, base: Element | undefined): string | undefined {
-  if (held?.renamedFrom) return held.renamedFrom;
-  return !held || (held.type === "update" && createdAt(held.before) === createdAt(held.after)) ? base?.id : undefined;
+function sourceOf(held: StagedChange | undefined, base: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+  if (!held) return base;
+  const landing = asItLands(held, base);
+  if (landing.renamedFrom) return landing.renamedFrom;
+  if (landing.type !== "update") return undefined;
+  const found = isElementRecord(landing.before) ? landing.before : base;
+  const made = createdAt(landing.after);
+  return made === undefined || made === createdAt(found) ? found : undefined;
 }
 
 /**
@@ -193,29 +198,32 @@ export async function renameElementId(model: Model, layerName: string, element: 
     restored = !!deletedTarget;
     if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    if (baseElement) {
+    const baseRecord = baseElement?.toJSON() as unknown as Record<string, unknown> | undefined;
+    if (baseRecord) {
       // On an id another element took, the element to delete is the one it replaced, as the plan found it:
       // the view never showed the base's edits to it (#2775).
       // Once the base has the one that took it, that is the element there (#2775).
-      const now = baseElement.toJSON() as unknown as Record<string, unknown>;
-      const replacing = own.find((c) => asItLands(c, now, staged).renamedFrom && isElementRecord(c.before));
+      const replacing = own.find((c) => asItLands(c, baseRecord).renamedFrom && isElementRecord(c.before));
       changes.push({
         type: "delete",
         elementId: oldId,
         layerName,
-        before: replacing?.before ?? now,
+        before: replacing?.before ?? baseRecord,
       });
     }
-    const source = sourceOf(held, baseElement);
+    const source = sourceOf(held, baseRecord);
     const adds: typeof changes = [];
     if (deletedTarget) {
       const now = deletedTarget.toJSON() as unknown as Record<string, unknown>;
       // The element as the plan first found it: an update staged before the delete has it.
       const first = staged.find((c) => (c.type === "update" || c === deletion) && targetIds.has(c.elementId) && isElementRecord(c.before));
       const found = first?.before ?? now;
-      const isAnother = source ? source !== found.id && source !== deletedTarget.id : createdAt(held?.after) !== createdAt(found);
+      const isAnother = source ? source.id !== found.id && source.id !== deletedTarget.id : createdAt(held?.after) !== createdAt(found);
       if (isAnother) {
-        adds.push(...restoringUpdate(deletedTarget, found, renamed, layerName, source ?? String(held!.after!.id)));
+        // An element the plan makes is known by the stored id its add gives it; an older version's update has
+        // that of the element it replaced, so the one it holds gets its own.
+        const from = source ?? (held!.type === "add" ? held!.after! : { ...held!.after!, id: renamed.id });
+        adds.push(...restoringUpdate(deletedTarget, found, renamed, layerName, from));
       } else {
         const changed = new Set(changedFields(found, renamed.toJSON() as unknown as Record<string, unknown>));
         keptFromBase = changedFields(found, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));

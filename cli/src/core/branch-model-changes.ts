@@ -116,7 +116,7 @@ export interface BaseConflicts {
 }
 
 /** What the base branch did to one of the plan's changes, or undefined when the two merge. */
-function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefined, plan: ReadonlyArray<Change>): string | undefined {
+function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefined): string | undefined {
   const link = change.type.startsWith("relationship-");
   if (change.type === "add" || change.type === "relationship-add") {
     if (was || !now || !isEntry(change.after)) return undefined;
@@ -133,7 +133,7 @@ function conflictOf(change: Change, was: Entry | undefined, now: Entry | undefin
   if (!isEntry(change.before) || !isEntry(change.after)) return undefined;
   // git's merge knows nothing of the replacement: where the values differ it conflicts, and where they
   // don't it puts their edit on the element that took the id (#2775)
-  const lands = asItLands(change, now, plan);
+  const lands = asItLands(change, now);
   if (lands.renamedFrom) {
     return differs(was, now) ? "edited there, and the plan gives its id to another element" : undefined;
   }
@@ -194,7 +194,7 @@ export function planConflictsWithBase(rootPath: string, changeset: Pick<Changese
     if (!both) continue;
     const [old, theirs] = [both.was.get(change.elementId), both.now.get(change.elementId)];
     if (old === theirs) continue; // the base left it as it was
-    const why = conflictOf(change, entryOf(old), entryOf(theirs), changeset.changes);
+    const why = conflictOf(change, entryOf(old), entryOf(theirs));
     if (why) conflicts.set(change.elementId, why);
   }
   return conflicts.size > 0 ? { base, conflicts: [...conflicts].map(([id, why]) => ({ id, why })) } : undefined;

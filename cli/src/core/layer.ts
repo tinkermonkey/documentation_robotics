@@ -1,6 +1,8 @@
 import { Element } from "./element.js";
 import { GraphModel } from "./graph-model.js";
 import type { LayerData, Reference, Relationship } from "../types/index.js";
+import { standInId } from "../utils/id-generator.js";
+import { UUID_PATTERN } from "../utils/reference-path-parser.js";
 
 /**
  * Layer class - thin wrapper over graph model for backward compatibility
@@ -13,6 +15,8 @@ export class Layer {
   private dirty: boolean = false;
   private cachedElements: Map<string, Element> | null = null;
   private cachedNodesVersion: number = 0;
+  /** On a projected layer, the base's stored ids its plans give up (`settleStoredIds`), by the path each was at. */
+  readonly givenUpIds = new Map<string, string>();
 
   constructor(
     name: string,
@@ -285,9 +289,26 @@ export class Layer {
     return updated;
   }
 
-  /** Gives the element at a path another stored id (UUID): that of the element that took its place. */
-  setStoredId(path: string, id: string): void {
-    if (this.graph.nodes.get(path)?.layer === this.name && this.graph.updateNode(path, { uuid: id })) this.dirty = true;
+  /**
+   * Gives each element that took another's id (`taken`: its own stored id, by path) that stored id there,
+   * which is how a later landing tells the two apart (#2775). One the layer still holds elsewhere, or that
+   * is no UUID, is given the one that stands in for it. Called once a plan's changes are all applied, so
+   * that none of them finds two elements with one stored id. Returns the stored ids given up, each with the
+   * path of the element that had it: a relationship that names one means that path.
+   */
+  settleStoredIds(taken: ReadonlyMap<string, string>): Map<string, string> {
+    const givenUp = new Map<string, string>();
+    if (taken.size === 0) return givenUp;
+    const held = new Set(this.listElements().filter((e) => !taken.has(e.path)).map((e) => e.id));
+    for (const [path, own] of taken) {
+      const was = this.graph.nodes.get(path);
+      if (was?.layer !== this.name) continue;
+      const id = UUID_PATTERN.test(own) && !held.has(own) ? own : standInId(own, path);
+      held.add(id);
+      if (was.uuid && was.uuid !== id) givenUp.set(was.uuid, path);
+      if (this.graph.updateNode(path, { uuid: id })) this.dirty = true;
+    }
+    return givenUp;
   }
 
   /**

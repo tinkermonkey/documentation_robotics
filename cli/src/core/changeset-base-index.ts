@@ -198,7 +198,8 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
   if (isThirdElement(merge)) {
     return {
       consequence:
-        "The plan gives this element's id to another element, and the base now has a different element there than the one the plan replaces: " +
+        "The plan gives this element's id to another element, and the base now has an element there that is not known to be the one the plan " +
+        "replaces or the one that takes its id: " +
         "landing is refused, and writes nothing.",
       resolve: `First ${THIRD_ELEMENT_HINT}.`,
     };
@@ -257,13 +258,20 @@ async function readMerges(
 ): Promise<void> {
   try {
     const merges = await readLandingMerges(model, changeset, onConflict);
+    const landed = new Set<(typeof elements)[number]>();
     for (const merge of unhashedMerges(merges)) {
       const id = graph.resolve(merge.elementId);
       if (!graph.dependencyElementIds.has(id)) flag(id);
     }
     for (const entry of elements.filter(({ reason }) => reason === "changed-in-base")) {
       const mine = merges.filter((m) => graph.resolve(m.elementId) === entry.id);
-      if (mine.length === 0) continue;
+      if (mine.length === 0) {
+        // The base has the element that took the id, just as the plan gave it: it is no edit of the one replaced (#2775).
+        const taking = changeset.changes.find((c) => c.renamedFrom && c.type === "update" && graph.resolve(c.elementId) === entry.id);
+        const now = taking && (await model.getBaseLayer(taking.layerName))?.getElement(entry.id);
+        if (now && elementAt(taking, now.toJSON() as unknown as Record<string, unknown>) === "took") landed.add(entry);
+        continue;
+      }
       // A delete (or an add) of the element beside its updates is not a field merge: the delete
       // takes the base's edit with the element, so the overlap keeps its own consequence.
       const staged = changeset.changes.filter((c) => graph.resolve(c.elementId) === entry.id);
@@ -291,6 +299,7 @@ async function readMerges(
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
     }
+    if (landed.size > 0) elements.splice(0, elements.length, ...elements.filter((entry) => !landed.has(entry)));
   } catch (error) {
     warnings.push(`Could not read how landing would merge the plan's updates onto the base's edits: ${getErrorMessage(error)}`);
   }

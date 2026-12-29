@@ -714,7 +714,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
-      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With dropped, the base has a different element there than the one whose id the plan gave away, and these are the fields where the two differ. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With dropped, the base has an element there that is not known to be the one replaced or the one that took the id, and these are the fields where the two differ. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
       kept: keptFieldsSchema('To land the plan\'s, send the field again in the changeset before it is committed'),
       conflicting: z.array(z.object({
         field: z.string(),
@@ -889,8 +889,8 @@ export const ChangeOriginSchema = z.object({
 }).describe('Who decided this change (codebase_extract, and the relationship deletes of an upgrade record); absent on changes staged otherwise and in older changesets')
   .openapi('ChangeOrigin');
 
-const RenamedFromSchema = z.string().optional()
-  .describe('On the add or update a rename stages: the stored id of the element whose content it carries. On an update, that element took the id of one the plan deleted: it replaces the one there. Absent in older changesets');
+const RenamedFromSchema = z.record(z.string(), z.unknown()).optional()
+  .describe('On the add or update a rename stages: the element whose content it carries, as the plan found it under its old id. On an update, that element took the id of one the plan deleted: it replaces the one there. Absent in older changesets');
 
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({

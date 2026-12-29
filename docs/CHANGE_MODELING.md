@@ -421,13 +421,14 @@ supposed to confirm it, and git already shows everything that changed.
   So the preview and the landing name each field that stays the base's with the value kept and the one the plan holds
   (`kept`), and how to land the plan's: send the field with that value before the landing.
 - An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). The change a rename stages carries
-  `renamedFrom` in `changes.yaml`: the stored id (UUID) of the element its content came from. On an update it means the element
+  `renamedFrom` in `changes.yaml`: the element its content came from, as the plan found it at its old id. On an update it means the element
   at that id is replaced (#2775): it lands whole, and an edit the base made to the element it replaced is
   reported and never merged into it: `dropped` in the drift's `merge`, `droppedFromBase` in the landing's `merged`, each field
-  with both values. `onConflict` changes nothing there. An element that takes an id keeps its own stored id when it lands, so a later
-  landing can tell which element the base has. Once that is the one that took the id (a slice of the plan landed it), the update is an
-  edit of it, compared with what the plan found at its old id, and merged or refused as any other. When the base has a third element
-  there, the landing is refused and says to unstage the changes to the two elements and the links the rename moved, then stage again
+  with both values. `onConflict` changes nothing there. An element that takes an id keeps its own stored id (UUID) when it lands, so a later
+  landing can tell which element the base has (while the model still holds it under its old id too, it gets one made from the two);
+  a relationship that named the replaced element by its UUID names the id instead. Once that is the one that took the id (a slice of the plan landed it), the update is an
+  edit of it, compared with `renamedFrom`, and merged or refused as any other. When the base has an element there that is known to be
+  neither of the two (a third, or one of them that got there another way, with a new UUID), the landing is refused and says to unstage the changes to the two elements and the links the rename moved, then stage again
   what is still to do. `changeset_show` marks the update `(another element takes this id)`. A link the base gave the replaced element
   stays on the id, and is named when the changeset has a base index (`linked-in-base`, or beside the edit in its `consequence`). Undoing the rename
   puts the element back with the base's edits to it. A changeset staged before 0.26.0 has no `renamedFrom`, so its update merges as an edit, as before; so does one a

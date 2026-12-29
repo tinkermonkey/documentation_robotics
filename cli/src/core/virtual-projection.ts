@@ -17,7 +17,7 @@ import { mergeStagedChange } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
-import type { Relationships } from "./relationships.js";
+import { Relationships } from "./relationships.js";
 import { Layer as LayerClass } from "./layer.js";
 import { Element as ElementClass } from "./element.js";
 import type { Changeset, StagedChange, Change } from "./changeset.js";
@@ -41,8 +41,8 @@ function stagedAcceptedGaps(
  * An element with a staged update applied: the element its landing would leave (`mergeStagedChange`), so
  * the view shows what lands (#2732). Its path and metadata stay the element's own.
  */
-function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">, plan: ReadonlyArray<Change>): Element {
-  const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>, plan);
+function updatedElement(existing: Element, change: Pick<Change, "before" | "after" | "renamedFrom">): Element {
+  const { record } = mergeStagedChange(change, existing.toJSON() as unknown as Record<string, unknown>);
   return new ElementClass({
     ...(record as unknown as ConstructorParameters<typeof ElementClass>[0]),
     path: existing.path,
@@ -291,7 +291,7 @@ export class VirtualProjectionEngine {
             // Get the existing element to preserve all state
             const existing = projectedLayer.getElement(change.elementId);
             if (existing) {
-              const updated = updatedElement(existing, change, plan);
+              const updated = updatedElement(existing, change);
               projectedLayer.updateElement(updated);
               if (updated.id !== existing.id) taken.set(existing.path, updated.id);
             }
@@ -312,8 +312,10 @@ export class VirtualProjectionEngine {
           break;
       }
     }
-    // As in the landing: last, so that no change above finds two elements with one stored id (#2775).
-    for (const [path, id] of taken) projectedLayer.setStoredId(path, id);
+    for (const [id, path] of projectedLayer.settleStoredIds(taken)) {
+      // The first plan to give an id up has it from the base, whose relationships are the ones to read by it.
+      if (!projectedLayer.givenUpIds.has(id)) projectedLayer.givenUpIds.set(id, path);
+    }
   }
 
   /**
@@ -357,11 +359,19 @@ export class VirtualProjectionEngine {
       projectedLayers.set(layerName, projectedLayer);
     }
 
+    // A relationship that names an element by the stored id it gives up names it by path, as after the landing (#2775).
+    const moved = new Map([...projectedLayers.values()].flatMap((layer) => [...layer.givenUpIds]));
+    let relationships = baseModel.relationships;
+    if (moved.size > 0) {
+      relationships = Relationships.fromArray(relationships.getAll());
+      relationships.renameEnds(moved);
+    }
+
     // Create projected model with isProjection flag
     const projectedModel: ProjectedModel = {
       manifest: baseModel.manifest,
       layers: projectedLayers,
-      relationships: baseModel.relationships,
+      relationships,
       loadedLayerFilter: baseModel.loadedLayerFilter,
       isProjection: true,
     };

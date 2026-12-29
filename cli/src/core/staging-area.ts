@@ -44,8 +44,6 @@ import { clearChangesetWrites } from "./changeset-write-activity.js";
 import { FileLock } from "../utils/file-lock.js";
 import type { BaseRead, ChangesetDrift } from "./changeset-base-index.js";
 import { Layer } from "./layer.js";
-import { generateUUID } from "../utils/id-generator.js";
-import { UUID_PATTERN } from "../utils/reference-path-parser.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
@@ -1647,7 +1645,7 @@ export class StagingAreaManager {
           ? () => 1
           : (one: StagedChange) => (updatesOf(sortedChanges, one) === 1 ? updatesOf(planned, one) : 1);
       // Elements that took another's id, with the stored id each brings.
-      const taken: Array<{ layer: Layer; path: string; id: string }> = [];
+      const taken = new Map<Layer, Map<string, string>>();
       // Set when applying an element delete removed rows from relationships.yaml
       let relationshipsPurged = false;
 
@@ -1770,8 +1768,7 @@ export class StagingAreaManager {
                   // changed (#2072); the preflight above refused any field both changed.
                   const { record, ...merge } = mergeStagedChange(
                     change,
-                    element.toJSON() as unknown as Record<string, unknown>,
-                    sortedChanges
+                    element.toJSON() as unknown as Record<string, unknown>
                   );
                   if (merge.conflicts.length > 0) {
                     // The preflight reads the same merges, so this is not reached; if it ever is, the landing
@@ -1799,7 +1796,10 @@ export class StagingAreaManager {
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.
                   layer.updateElement(element);
-                  if (change.renamedFrom && merge.dropped) taken.push({ layer, path: element.path || change.elementId, id: change.renamedFrom });
+                  if (change.renamedFrom && merge.dropped) {
+                    if (!taken.has(layer)) taken.set(layer, new Map());
+                    taken.get(layer)!.set(element.path || change.elementId, String(change.renamedFrom.id));
+                  }
                   result.committed += entriesOf(change);
                 } else {
                   result.failed += entriesOf(change);
@@ -1862,12 +1862,9 @@ export class StagingAreaManager {
             }
           }
 
-          // An element that took another's id keeps its own stored id there, which is how a later landing
-          // tells the two apart (#2775). Done last, so that no change above finds two elements with one.
-          const takers = new Set(taken.map(({ path }) => path));
-          for (const { layer, path, id } of taken) {
-            const free = UUID_PATTERN.test(id) && !layer.listElements().some((e) => e.id === id && !takers.has(e.path));
-            layer.setStoredId(path, free ? id : generateUUID());
+          // Relationships that name a replaced element by its stored id follow it to its path (#2775).
+          for (const [layer, own] of taken) {
+            if (model.relationships.renameEnds(layer.settleStoredIds(own)) > 0) relationshipsPurged = true;
           }
 
           report({ applied: sortedChanges.length, phase: "applying" });

@@ -45,7 +45,7 @@ export interface SnapshotUpdate {
   before: Snapshot;
   after: Snapshot;
   /** Set when it replaces the element rather than edits it (`Change.renamedFrom`). */
-  renamedFrom?: string;
+  renamedFrom?: Snapshot;
 }
 
 /**

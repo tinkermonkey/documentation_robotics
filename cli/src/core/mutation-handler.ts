@@ -20,7 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { asItLands, rebaseRestated, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
+import { asItLands, asStaged, rebaseRestated, takeFields, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked, type SnapshotUpdate } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -208,7 +208,7 @@ export class MutationHandler {
     if (own.length === 0 || !own.every((c) => c.type === "update" && c.after)) return [];
     const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
     const base = await this.landingElement(changeset);
-    const usable = asItLands(withUsableBefore(first, base, rest), base, changeset.changes);
+    const usable = asItLands(withUsableBefore(first, base, rest), base);
     return usable.before ? ([usable, ...rest] as Array<StagedChange & SnapshotUpdate>) : [];
   }
 
@@ -312,9 +312,7 @@ export class MutationHandler {
           type: "update",
           elementId: earlier.elementId,
           layerName: earlier.layerName,
-          before,
-          after: takeFields(after, set, [...set.keys()]),
-          renamedFrom: earlier.renamedFrom,
+          ...asStaged(this.asHeld(activeChangeset, earlier), earlier, { before, after: takeFields(after, set, [...set.keys()]) }),
           timestamp: new Date().toISOString(),
         });
         this.rebasedFields = rebased;
@@ -343,6 +341,11 @@ export class MutationHandler {
     await this._executeBasePath(mutator);
   }
 
+  /** One of {@link stagedUpdatesToFoldInto} as the changeset holds it. */
+  private asHeld(changeset: Changeset, update: StagedChange): StagedChange {
+    return (changeset.changes as StagedChange[]).find((c) => c.sequenceNumber === update.sequenceNumber) ?? update;
+  }
+
   private async rebaseFolded(
     changeset: Changeset,
     stacked: Array<StagedChange & SnapshotUpdate>,
@@ -361,8 +364,7 @@ export class MutationHandler {
     const { sequenceNumber: _sequence, ...change } = folded;
     await this.stagingManager.restage(changeset.id, elementId, {
       ...change,
-      before,
-      after: takeFields(folded.after, set, [...set.keys()]),
+      ...asStaged(folded, stacked[0], { before, after: takeFields(folded.after, set, [...set.keys()]) }),
       timestamp: new Date().toISOString(),
     });
     this.rebasedFields = rebased;

@@ -35,7 +35,7 @@
  * so what it shows is what lands (#2732).
  */
 
-import { UUID_PATTERN } from "../utils/reference-path-parser.js";
+import { standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { Change, StagedChange } from "./changeset.js";
@@ -324,32 +324,57 @@ export function mergeStagedUpdate(
 /**
  * Which element the base has at an id the plan gives to another (`renamedFrom`): the one the plan
  * `replaced`, the one that `took` the id (a slice of the plan landed it, or the plan did before), or
- * `another`. An element that takes an id keeps its own stored id when it lands, so the stored id says it.
+ * `another`. The stored id says it: an element that takes an id lands with its own, or with the one that
+ * stands in for it there (`Layer.settleStoredIds`).
  */
 export function elementAt(change: Pick<Change, "before" | "after" | "renamedFrom">, base: Record<string, unknown>): "replaced" | "took" | "another" {
-  if (base.id === change.renamedFrom) return "took";
+  const own = change.renamedFrom?.id;
+  if (own && (base.id === own || base.id === standInId(String(own), String(base.path)))) return "took";
   const replaced = recordedBefore(change)?.id ?? change.after?.id;
   return !base.id || !replaced || base.id === replaced ? "replaced" : "another";
 }
 
 /**
  * An update as it lands on the base's element: an edit, once that is the element the plan gave the id to.
- * The edit is from that element as `plan`, the changeset's changes, found it at its old id, not from the
- * replaced one: against that, a value the base gave it that the replaced one had would read as no change.
+ * The edit is from that element as the plan found it (`renamedFrom`), not from the replaced one: against
+ * that, a value the base gave it that the replaced one had would read as no change.
  */
 export function asItLands<T extends Pick<Change, "before" | "after" | "renamedFrom">>(
   change: T,
-  base: Record<string, unknown> | undefined,
-  plan: ReadonlyArray<Pick<Change, "before">>
+  base: Record<string, unknown> | undefined
 ): T {
   if (!change.renamedFrom || !change.after || !base || elementAt(change, base) !== "took") return change;
-  const found = plan.map(recordedBefore).find((before) => before?.id === change.renamedFrom) ?? change.before;
   const here = { id: base.id, path: base.path };
-  const edit = { ...change, ...(found ? { before: { ...found, ...here } } : {}), after: { ...change.after, ...here } };
+  const edit = { ...change, before: { ...change.renamedFrom, ...here }, after: { ...change.after, ...here } };
   delete edit.renamedFrom;
   // A replacement's snapshot is whole: one with no source reference has none.
   if (!readStagedSourceReference(edit.after).present) setStagedSourceReference(edit.after, undefined);
   return edit;
+}
+
+/**
+ * The two sides a write left of `landing`, a staged update as it lands (`asItLands`), as they are written
+ * back to `staged`, that update as the plan holds it. One that gives the id to another element stays that: a
+ * base without the element that took the id would otherwise read it as an edit of the one replaced (#2775).
+ */
+export function asStaged(
+  staged: Pick<Change, "before" | "after" | "renamedFrom">,
+  landing: Pick<Change, "renamedFrom">,
+  { before, after }: UpdateSides
+): UpdateSides & Pick<Change, "renamedFrom"> {
+  if (landing.renamedFrom || !staged.renamedFrom || !staged.before || !staged.after) return { before, after, renamedFrom: landing.renamedFrom };
+  const at = ({ id, path }: Record<string, unknown>) => ({ id, path });
+  return {
+    before: staged.before,
+    after: { ...after, ...at(staged.after) },
+    renamedFrom: { ...before, ...at(staged.renamedFrom) },
+  };
+}
+
+/** An update's two snapshots. */
+interface UpdateSides {
+  before: Record<string, unknown>;
+  after: Record<string, unknown>;
 }
 
 /**
@@ -366,11 +391,9 @@ export function asItLands<T extends Pick<Change, "before" | "after" | "renamedFr
 export function mergeStagedChange(
   change: Pick<Change, "before" | "after" | "renamedFrom">,
   base: Record<string, unknown>,
-  /** The changes of the changeset it is in. */
-  plan: ReadonlyArray<Pick<Change, "before">>,
   onConflict: OnConflict = "refuse"
 ): StagedUpdateMerge {
-  const landing = asItLands(change, base, plan);
+  const landing = asItLands(change, base);
   if (!landing.renamedFrom) return mergeStagedUpdate(recordedBefore(landing), landing.after!, base, onConflict);
   const [baseFields, afterFields] = [fieldsOf(base), fieldsOf(change.after!)];
   const record: Record<string, unknown> = { ...base };
@@ -384,7 +407,7 @@ export function mergeStagedChange(
   const lands = mergeFields(baseFields, afterFields, baseFields).plan;
   const third = elementAt(change, base) === "another" ? values(lands) : [];
   // The element keeps its own stored id at the one it takes.
-  if (UUID_PATTERN.test(change.renamedFrom!)) record.id = change.renamedFrom;
+  record.id = landing.renamedFrom.id;
   return {
     plan: lands,
     base: [],
@@ -594,17 +617,14 @@ export function changesKeepingBase<T extends Staged>(
   };
 }
 
-/** An update's two sides with the fields left to the base; an edit, whatever it was staged as. */
-type SettledSides = { before: Record<string, unknown>; after: Record<string, unknown>; renamedFrom?: undefined };
-
 function walkMerges(
   /** With the stacked updates folded. */
   changes: ReadonlyArray<Staged>,
   baseElement: BaseElement,
   onConflict: OnConflict
-): { merges: LandingMerge[]; settled: Map<Staged, SettledSides> } {
+): { merges: LandingMerge[]; settled: Map<Staged, UpdateSides> } {
   const merges: LandingMerge[] = [];
-  const settled = new Map<Staged, SettledSides>();
+  const settled = new Map<Staged, UpdateSides>();
   // Per element, the fields already left as the base's: a later update that doesn't change one must not record the old value.
   const left = new Map<string, Set<string>>();
   const current = new Map<string, Record<string, unknown> | undefined>();
@@ -623,15 +643,15 @@ function walkMerges(
       current.set(key, undefined);
       continue;
     }
-    change = asItLands(change, now, changes);
+    change = asItLands(change, now);
     const before = recordedBefore(change);
-    const merge = mergeStagedChange(change, now, changes, onConflict);
+    const merge = mergeStagedChange(change, now, onConflict);
     const stale = [...(left.get(key) ?? [])].filter((field) => merge.base.includes(field));
     const fields = [...new Set([...merge.settled, ...stale])];
     if (before && fields.length > 0) {
       // Both sides of the record take the base's value: the plan reads as not having changed the field.
       const values = fieldsOf(now);
-      settled.set(staged, { before: takeFields(before, values, fields), after: takeFields(change.after!, values, fields), ...(staged.renamedFrom ? { renamedFrom: undefined } : {}) });
+      settled.set(staged, asStaged(staged, change, { before: takeFields(before, values, fields), after: takeFields(change.after!, values, fields) }));
       left.set(key, new Set([...(left.get(key) ?? []), ...merge.settled]));
     }
     // A field an earlier update left as the base's and this one changes lands from the plan after all.
@@ -696,8 +716,8 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
   if (third.length > 0) {
     const others = conflicts.filter((c) => !isThirdElement(c));
     return (
-      `The plan gives ${third.map((c) => c.elementId).join(", ")} to another element, and the base now has a different element there than the one ` +
-      `the plan replaces:\n${third.map(thirdElementLine).join("\n")}\n` +
+      `The plan gives ${third.map((c) => c.elementId).join(", ")} to another element, and the base now has an element there that is not known to be ` +
+      `the one the plan replaces or the one that takes its id (it can be either, put there another way):\n${third.map(thirdElementLine).join("\n")}\n` +
       `Nothing was landed. For each, ${THIRD_ELEMENT_HINT}.` +
       (others.length > 0 ? `\n${conflictMessage(others)}` : "")
     );

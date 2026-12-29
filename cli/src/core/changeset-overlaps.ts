@@ -107,8 +107,8 @@ interface ElementTouch {
   afterRecord?: Record<string, unknown>;
   /** The changeset deletes the element and adds it again: it lands whole, merged with nothing. */
   replaced?: boolean;
-  /** The stored id of the element the changeset gives this one's id to (`Change.renamedFrom`): that one lands whole, and keeps the links on the id. */
-  taken?: string;
+  /** The element the changeset gives this one's id to, as it found that one (`Change.renamedFrom`): it lands whole, and keeps the links on the id. */
+  taken?: Record<string, unknown>;
 }
 
 interface Footprint {
@@ -344,15 +344,27 @@ const tripleOf = (key: string): string => {
   return `${source} --${predicate}--> ${target}`;
 };
 
+/**
+ * A change that gives the id to another element, as the edit of that element it is once the base has it: what
+ * landing it makes of it after another plan that gives the id to the same one.
+ */
+function asEditOfTaker(id: string, touch: ElementTouch): ElementTouch {
+  if (!touch.taken || !touch.afterRecord) return touch;
+  const beforeRecord: Record<string, unknown> = { ...touch.taken, id: touch.afterRecord.id, path: touch.afterRecord.path };
+  return { ...touch, beforeRecord, before: elementFromRecord(beforeRecord, id.split(".")[0], id) };
+}
+
 function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean, now: (id: string) => Record<string, unknown> | undefined): RawOverlap[] {
   const out: RawOverlap[] = [];
   const a = fa.changeset.name;
   const b = fb.changeset.name;
   const names = { a, b };
 
-  for (const [id, ta] of fa.elements) {
-    const tb = fb.elements.get(id);
-    if (!tb) continue;
+  for (const [id, onA] of fa.elements) {
+    const onB = fb.elements.get(id);
+    if (!onB) continue;
+    const together = !!onA.taken && onA.taken.id === onB.taken?.id;
+    const [ta, tb] = together ? [asEditOfTaker(id, onA), asEditOfTaker(id, onB)] : [onA, onB];
     const base = { of: "element" as const, id, a, b, opA: ta.op, opB: tb.op };
     if (ta.op === "delete" && tb.op === "delete") {
       out.push({ ...base, kind: "both-delete" });
@@ -374,7 +386,7 @@ function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean
       out.push({ ...base, kind: "same-add" });
     } else {
       const taker = !!ta.taken === !!tb.taken ? undefined : ta.taken ? "a" : "b";
-      const rivals = !!ta.taken && !!tb.taken && ta.taken !== tb.taken;
+      const rivals = !!ta.taken && !!tb.taken && !together;
       const raw: RawOverlap = {
         ...base,
         kind: "both-full-change",

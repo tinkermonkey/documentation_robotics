@@ -176,7 +176,7 @@ function statusOf(hash: Awaited<ReturnType<StagingAreaManager["detectDrift"]>>):
           `${conflicts.length === 1 ? "it" : "them"}, and both changed the same field (` +
           `${conflicts.map((c) => `${c.elementId}: ${c.conflicts.join(", ")}`).join("; ")}). ` +
           (conflicts.every(isThirdElement)
-            ? `A landing is refused, since the plan gives the id to another element and the base now has a different one there than the plan replaces: ${THIRD_ELEMENT_HINT}.`
+            ? `A landing is refused, since the plan gives the id to another element and the base now has one there that is not known to be either of the two: ${THIRD_ELEMENT_HINT}.`
             : "A landing is refused until the plan's change to those fields is restaged on the base's: send each again (model_update)." +
               unsentFields(conflicts.flatMap((c) => c.conflicts))),
       };

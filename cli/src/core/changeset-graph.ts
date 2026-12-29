@@ -267,7 +267,7 @@ export class ChangesetGraph {
       graph.missingDependencies = missing;
       for (const dependency of chain) {
         const plan = foldStackedUpdates(sequencedChanges(dependency).map((s) => s.change));
-        for (const change of plan) graph.apply(change, plan);
+        for (const change of plan) graph.apply(change);
         // Each lands before the next, which then skips an add of an element that is there.
         graph.settleDependencies();
       }
@@ -280,7 +280,7 @@ export class ChangesetGraph {
     const current = changesetRevision(changeset);
     graph._revision = through === undefined ? current : Math.min(through, current);
     for (const change of foldStackedUpdates(graph.appliedChanges)) {
-      graph.apply(change, graph.appliedChanges);
+      graph.apply(change);
     }
 
     return graph;
@@ -411,7 +411,8 @@ export class ChangesetGraph {
   private putElement(element: GraphElement, record: Record<string, unknown>): void {
     this.elements.set(element.id, element);
     this.records.set(element.id, record);
-    if (element.uuid && element.uuid !== element.id) {
+    // The first to have it, the base's: an element that takes another's id has its own at two (#2775).
+    if (element.uuid && element.uuid !== element.id && !this.uuidToPath.has(element.uuid)) {
       this.uuidToPath.set(element.uuid, element.id);
     }
   }
@@ -424,7 +425,7 @@ export class ChangesetGraph {
     return this.changeset.status === "committed";
   }
 
-  private apply(change: StagedChange, plan: ReadonlyArray<StagedChange>): void {
+  private apply(change: StagedChange): void {
     switch (change.type) {
       case "add": {
         if (!change.after) return;
@@ -446,7 +447,7 @@ export class ChangesetGraph {
         const now = existing && this.records.get(existing.id);
         // The element its landing would leave, so the plan shows what lands (#2732). A committed
         // changeset's update is in the base already: it shows what it landed.
-        const merge = now && !this.isCommitted() ? mergeStagedChange(change, now, plan) : undefined;
+        const merge = now && !this.isCommitted() ? mergeStagedChange(change, now) : undefined;
         const record = merge?.record ?? change.after;
         const element = fromRecord(record, change.layerName, status, change.elementId);
         element.before = existing?.before ?? change.before;

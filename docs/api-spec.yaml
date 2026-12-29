@@ -299,11 +299,11 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. With dropped, the base has a different element
-                          there than the one whose id the plan gave away, and
-                          these are the fields where the two differ. Fields are
-                          the element's top-level keys, and each key of
-                          attributes as attributes.<key>"
+                          base's. With dropped, the base has an element there
+                          that is not known to be the one replaced or the one
+                          that took the id, and these are the fields where the
+                          two differ. Fields are the element's top-level keys,
+                          and each key of attributes as attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -4707,13 +4707,14 @@ paths:
                             origin:
                               $ref: "#/components/schemas/ChangeOrigin"
                             renamedFrom:
-                              type: string
+                              type: object
+                              additionalProperties: {}
                               description:
-                                "On the add or update a rename stages: the stored id of the element
-                                whose content it carries. On an update, that
-                                element took the id of one the plan deleted: it
-                                replaces the one there. Absent in older
-                                changesets"
+                                "On the add or update a rename stages: the element whose content it
+                                carries, as the plan found it under its old id.
+                                On an update, that element took the id of one
+                                the plan deleted: it replaces the one there.
+                                Absent in older changesets"
                           required:
                             - type
                             - elementId
@@ -4789,12 +4790,14 @@ paths:
                         origin:
                           $ref: "#/components/schemas/ChangeOrigin"
                         renamedFrom:
-                          type: string
+                          type: object
+                          additionalProperties: {}
                           description:
-                            "On the add or update a rename stages: the stored id of the element
-                            whose content it carries. On an update, that element
-                            took the id of one the plan deleted: it replaces the
-                            one there. Absent in older changesets"
+                            "On the add or update a rename stages: the element whose content it
+                            carries, as the plan found it under its old id. On
+                            an update, that element took the id of one the plan
+                            deleted: it replaces the one there. Absent in older
+                            changesets"
                         blockers:
                           type: array
                           items:
@@ -6026,12 +6029,12 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the base has a different element there
-                                        than the one whose id the plan gave
-                                        away, and these are the fields where the
-                                        two differ. Fields are the element's
-                                        top-level keys, and each key of
-                                        attributes as attributes.<key>"
+                                        the base has an element there that is
+                                        not known to be the one replaced or the
+                                        one that took the id, and these are the
+                                        fields where the two differ. Fields are
+                                        the element's top-level keys, and each
+                                        key of attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6543,12 +6546,12 @@ paths:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
                                         restaged on the base's. With dropped,
-                                        the base has a different element there
-                                        than the one whose id the plan gave
-                                        away, and these are the fields where the
-                                        two differ. Fields are the element's
-                                        top-level keys, and each key of
-                                        attributes as attributes.<key>"
+                                        the base has an element there that is
+                                        not known to be the one replaced or the
+                                        one that took the id, and these are the
+                                        fields where the two differ. Fields are
+                                        the element's top-level keys, and each
+                                        key of attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:

@@ -129,12 +129,14 @@ export interface Change {
    */
   origin?: ChangeOrigin;
   /**
-   * On the add or update a rename stages: the stored id of the element whose content it carries under
-   * another id (#2775). On an update it means that element took the id of one the plan deleted, so the
-   * update replaces the element at `elementId` and doesn't edit it. Absent in changesets staged before
-   * it; an older version that writes to the changeset drops it, and then merges the update as an edit.
+   * On the add or update a rename stages: the element whose content it carries under another id, as the
+   * plan found it at its old one, with its stored `id` and `path` (#2775). On an update it means that
+   * element took the id of one the plan deleted, so the update replaces the element at `elementId`; once
+   * the base has the one that took the id, this is the `before` to merge against. Absent in changesets
+   * staged before it; an older version that writes to the changeset drops it, and then merges the update
+   * as an edit.
    */
-  renamedFrom?: string;
+  renamedFrom?: Record<string, unknown>;
 }
 
 /**
@@ -478,7 +480,7 @@ export class Changeset {
       }
       // Who decided it (codebase_extract's changes), kept through every load and save.
       if (origin && typeof origin === "object") result.origin = origin;
-      if (typeof renamedFrom === "string" && renamedFrom) result.renamedFrom = renamedFrom;
+      if (renamedFrom && typeof renamedFrom === "object") result.renamedFrom = renamedFrom;
       return result as Change;
     });
     this.status = data.status || "staged";
