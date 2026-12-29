@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** each is a line or two in the answer when it applies and nothing when it doesn't, and `project_status` is about as fast as before.
 created: 2026-12-29T01:31:55.480Z
-status: staged
+modified: 2026-12-29T03:59:32.498Z
+status: committed
 baseSnapshot: v2:sha256:c625e8a7743c4e2f422e21c37ffd295aa3b90d08693d00dcc7343f7f3d4b2471
 origin:
   kind: plan

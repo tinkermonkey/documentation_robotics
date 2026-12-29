@@ -1,3 +1,129 @@
+testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7:
+  id: e4848d49-f422-4ab4-ad2a-a83c2380edad
+  path: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-says-nothing-when-the-two-added-it-61f314b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed a link a staged plan changes (#2349) > says nothing when the two added it alike
+  metadata:
+    created_at: 2026-12-29T02:23:25.965Z
+    updated_at: 2026-12-29T02:23:25.965Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1:
+  id: 82e53262-b030-4e24-b1e0-37e5f7e3c5f0
+  path: testing.testcasesketch.a-base-branch-that-changed-a-link-a-staged-plan-changes-2349-warns-when-the-two-added-it-with-233f8dd1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed a link a staged plan changes (#2349) > warns when the two added it with different properties
+  metadata:
+    created_at: 2026-12-29T02:23:25.965Z
+    updated_at: 2026-12-29T02:23:25.965Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a:
+  id: 01b86078-211d-41e5-a27e-79f2ff00c7d3
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-it-cant-tell-in-a-clone-too-shallow-fa22502a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says it can't tell in a clone too shallow to hold where the branch left the base
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c:
+  id: d56ce1a8-acd5-4ff5-a2ba-a497ca49979a
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-changed-other-62936d5c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says nothing when the base changed other fields or other elements
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df:
+  id: f561ae0d-bce4-49f5-b2bd-5302d0a0f8da
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-says-nothing-when-the-base-only-laid-the-8e1208df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > says nothing when the base only laid the file out again
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83:
+  id: 68aaf638-0d84-4773-8aa1-78943f6c1183
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-in-the-preview-and-in-project-602f6a83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > warns in the preview and in project_status, naming the element and field
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b:
+  id: 04ac616a-bbbf-401a-a32f-1eda8b58e8eb
+  path: testing.testcasesketch.a-base-branch-that-changed-what-a-staged-plan-changes-2349-warns-when-the-base-removed-what-the-41e99f4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a base branch that changed what a staged plan changes (#2349) > warns when the base removed what the plan updates
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
 testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde:
   id: 0b74fd61-26e8-4f48-bfff-2d262c8ddba4
   path: testing.testcasesketch.a-base-change-that-overlaps-a-staged-change-warns-and-the-changeset-still-lands-a-dry-run-refuses-a-23e45dde
@@ -2695,6 +2821,24 @@ testing.testcasesketch.a-landing-on-a-file-not-in-id-order-2118-deletes-one-elem
     created_at: 2026-12-15T17:55:02.936Z
     updated_at: 2026-12-15T17:55:02.936Z
     version: 1
+testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e:
+  id: 90f7bee5-db9e-45e3-bb64-8803786b68dd
+  path: testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-only-its-own-landing-record-and-leaves-the-d2014d4e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a landing on a manifest an older dr wrote (#2324) > writes only its own landing record and leaves the manifest's history where it is
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
 testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards:
   id: 998d21b5-bcf1-4fcc-b02f-2d822e1acf32
   path: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
@@ -3741,6 +3885,168 @@ testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-pyth
     created_at: 2026-11-26T18:49:51.720Z
     updated_at: 2026-11-26T18:49:51.720Z
     version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191:
+  id: cba08cfb-e439-4ef0-b389-69fd519750b2
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-call-a-merge-the-last-model-a6a65191
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > does not call a merge the last model change once the plan was relanded after it
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de:
+  id: 5c131b47-fa05-4718-a63d-3fed041da3c7
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-does-not-list-mentions-of-an-element-cd71f9de
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > does not list mentions of an element the model holds again
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba:
+  id: 15ff6d85-aefb-4d01-8a6d-04de78a6f47d
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-reads-a-signed-merge-where-git-is-set-9a8fd2ba
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > reads a signed merge where git is set to show signatures
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb:
+  id: 52483168-ddcc-41a7-999c-43cf18f256fc
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-a-merge-that-changes-96c75eeb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing of a merge that changes no model file
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135:
+  id: 6679dab4-a0ab-4f9d-a468-e498bb09d8fb
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-of-the-merge-that-83881135
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing of the merge that brought the landing itself in
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb:
+  id: 916ddba7-bb70-4e83-b765-cd232ecbf999
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-nothing-once-a-later-plan-landed-faa0d9fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says nothing once a later plan landed on top of the merge and fixed the text
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016:
+  id: 06dc1225-03a9-4b97-9397-7f9ee5de49ca
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-says-the-landing-is-not-the-last-2e29d016
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > says the landing is not the last model change and lists the text to check
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e:
+  id: 49b21eaf-88d1-42a0-887c-0456961c2c02
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-counts-a-later-landing-after-a-e071a51e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > still counts a later landing after a rebase rewrote the merge
+  metadata:
+    created_at: 2026-12-29T03:26:47.379Z
+    updated_at: 2026-12-29T03:26:47.379Z
+    version: 1
+testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2:
+  id: d37fb2d2-722a-434a-9616-ad3c602b9d75
+  path: testing.testcasesketch.a-merge-that-brings-model-changes-in-after-a-plan-landed-2634-still-lists-the-text-a-later-landing-88e979d2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: a merge that brings model changes in after a plan landed (#2634) > still lists the text a later landing left, without calling the merge the last model change
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
 testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read:
   id: fbaf2136-8fe7-4dc7-bee3-bb29c9a97c2f
   path: testing.testcasesketch.a-merged-run-gives-the-same-cards-as-a-full-read
@@ -4300,6 +4606,24 @@ testing.testcasesketch.a-plan-applied-before-its-build-1307-still-matches-by-id-
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03:
+  id: 920e587a-be55-436e-8aa8-4b90ad5e16eb
+  path: testing.testcasesketch.a-plan-landed-on-a-branch-a-relayout-on-main-then-a-merge-2349-conflicts-by-line-and-merges-clean-64d61e03
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/merge-landing-over-relayout.test.ts
+        symbol: a plan landed on a branch, a relayout on main, then a merge (#2349) > conflicts by line, and merges clean by element
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
     version: 1
 testing.testcasesketch.a-plan-that-changes-only-descriptions-1383-checks-that-source-files-changed-and-symbols-are-still-4af01449:
   id: 4c76d351-ceed-4370-8e70-367b32bdff3c
@@ -17822,6 +18146,24 @@ testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-keeps-the-
     created_at: 2026-12-16T14:44:30.278Z
     updated_at: 2026-12-16T14:44:30.278Z
     version: 1
+testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01:
+  id: 14656a78-5e99-47d1-8097-bf285986c0c6
+  path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-entry-an-older-dr-left-in-the-manifests-8970de01
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-relayout-reland.test.ts
+        symbol: changeset_commit on a committed changeset (#1662) > replaces the entry an older dr left in the manifest's history, keeping other plans' (#2324)
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
 testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1:
   id: 10b85dbe-34ab-451f-b2fd-4346f20bd0f1
   path: testing.testcasesketch.changeset-commit-on-a-committed-changeset-1662-replaces-the-plans-earlier-landing-record-with-the-dee62ee1
@@ -18722,6 +19064,24 @@ testing.testcasesketch.changeset-history-across-commits-keeps-entries-another-pr
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
     version: 1
+testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4:
+  id: 067bec81-5ed4-4bb5-9594-059b95177c2a
+  path: testing.testcasesketch.changeset-history-across-commits-leaves-an-older-drs-history-in-the-manifest-on-a-save-and-the-a105d0a4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
+        symbol: "changeset_history across commits > leaves an older dr's history in the manifest on a save, and the upgrade moves it: unreadable entries stay"
+  metadata:
+    created_at: 2026-12-03T19:22:58.804Z
+    updated_at: 2026-12-29T02:04:19.958Z
+    version: 1
 testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524:
   id: fb4e1c88-269f-4f65-a949-f59672119b06
   path: testing.testcasesketch.changeset-history-across-commits-merges-two-branches-landings-each-adds-a-file-and-the-manifest-is-5467c524
@@ -18736,24 +19096,6 @@ testing.testcasesketch.changeset-history-across-commits-merges-two-branches-land
     locations:
       - file: cli/tests/unit/core/staging-area-commit-history.test.ts
         symbol: "changeset_history across commits > merges two branches' landings: each adds a file and the manifest is the same on both"
-  metadata:
-    created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-03T19:22:58.804Z
-    version: 1
-testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d:
-  id: 6d42a34a-def3-40ea-bdcd-e6a029178858
-  path: testing.testcasesketch.changeset-history-across-commits-migrates-a-manifest-an-older-dr-wrote-legacy-entries-become-files-d6d6092d
-  spec_node_id: testing.testcasesketch
-  type: testcasesketch
-  layer_id: testing
-  name: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
-  attributes:
-    status: automated
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/tests/unit/core/staging-area-commit-history.test.ts
-        symbol: "changeset_history across commits > migrates a manifest an older dr wrote: legacy entries become files, unreadable ones stay"
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
@@ -33932,6 +34274,24 @@ testing.testcasesketch.collect-untracked-landings-leaves-out-a-records-base-inde
   metadata:
     created_at: 2026-12-23T15:47:20.927Z
     updated_at: 2026-12-23T15:47:20.927Z
+    version: 1
+testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7:
+  id: f5f9eaff-5c7a-445e-8baa-3d9ab4640f8b
+  path: testing.testcasesketch.collect-untracked-landings-names-landing-records-that-are-not-committed-with-no-landed-changeset-9e6046c7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/untracked-landings.test.ts
+        symbol: collectUntrackedLandings > names landing records that are not committed, with no landed changeset here to go with them (#2324)
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
     version: 1
 testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer:
   id: 6e11d684-f999-4c89-b58a-3f89ef59e7fe
@@ -55203,6 +55563,24 @@ testing.testcasesketch.is-served-route-drops-a-route-only-http-calls-reach-even-
     created_at: 2026-12-13T19:51:11.513Z
     updated_at: 2026-12-13T19:51:11.513Z
     version: 1
+testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d:
+  id: 43038bac-ebf6-4f35-8179-f3fc15dfac2c
+  path: testing.testcasesketch.json-output-on-mutating-commands-changeset-commands-json-output-dr-changeset-apply-json-should-e189a70d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/json-output-mutating-commands.test.ts
+        symbol: JSON Output on Mutating Commands > Changeset commands JSON output > dr changeset apply --json should output valid JSON
+  metadata:
+    created_at: 2026-12-29T03:04:58.790Z
+    updated_at: 2026-12-29T03:04:58.790Z
+    version: 1
 testing.testcasesketch.json-rpc-chat-methods-chat-cancel-method-should-include-conversation-id-in-cancel-response-structure:
   id: 295d4cf0-1e0a-4464-a2ef-49b56d1d5237
   path: testing.testcasesketch.json-rpc-chat-methods-chat-cancel-method-should-include-conversation-id-in-cancel-response-structure
@@ -72700,6 +73078,24 @@ testing.testcasesketch.project-status-lists-staged-changesets-that-arent-active-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d:
+  id: d2b40159-ac09-4806-86a6-7e9e5cf90f1d
+  path: testing.testcasesketch.project-status-names-landing-records-that-are-not-committed-2324-says-so-until-they-are-committed-ec326e1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/status-after-landing.test.ts
+        symbol: project_status names landing records that are not committed (#2324) > says so until they are committed, and nothing after
+  metadata:
+    created_at: 2026-12-29T02:05:26.968Z
+    updated_at: 2026-12-29T02:05:26.968Z
     version: 1
 testing.testcasesketch.project-status-over-mcp-says-what-drifted-what-a-landing-does-and-what-to-call-in-one-small-answer:
   id: 8e28be73-fedf-4078-b099-d099bfe2fb1f
