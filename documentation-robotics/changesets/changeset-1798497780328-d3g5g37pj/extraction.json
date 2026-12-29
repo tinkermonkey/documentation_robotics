@@ -2,21 +2,12 @@
   "version": 1,
   "changesetId": "changeset-1798497780328-d3g5g37pj",
   "changesetName": "extract-094aa92..f3470b2",
-  "gitHead": "f3470b253c6e8fc48736549c8466a161ba3a753d",
+  "gitHead": "70e0d5167c9be0ffa24019e6eb36a19ef69fb3e0",
   "since": "origin/main",
-  "base": "094aa920f45aae3e549827f28a6392876753de48",
+  "base": "125862fb065a0daa8c8429d1918baa0a9bd9d1b5",
   "layers": null,
-  "writtenAt": "2026-12-28T22:45:22.763Z",
+  "writtenAt": "2026-12-29T00:10:07.747Z",
   "staged": [
-    {
-      "id": "application.applicationfunction.landing-plan-warnings",
-      "file": "cli/src/mcp/tools/changeset-commit.ts",
-      "symbol": "landingPlanWarnings",
-      "name": "landing-plan-warnings",
-      "origin": {
-        "by": "agent"
-      }
-    },
     {
       "id": "application.applicationfunction.id-the-name-gives",
       "file": "cli/src/utils/id-generator.ts",
@@ -90,15 +81,6 @@
       }
     },
     {
-      "id": "testing.testcasesketch.landing-a-changeset-previewing-a-part-names-the-plan-and-a-sketch-whose-link-stays-staged",
-      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
-      "symbol": "landing a changeset > previewing a part names the plan, and a sketch whose link stays staged",
-      "name": "landing a changeset > previewing a part names the plan, and a sketch whose link stays staged",
-      "origin": {
-        "by": "agent"
-      }
-    },
-    {
       "id": "testing.testcasesketch.model-validate-counts-both-with-the-first-few-and-the-call-that-fixes-each-and-stays-valid",
       "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
       "symbol": "model_validate > counts both with the first few and the call that fixes each, and stays valid",
@@ -133,18 +115,198 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.landing-left-behind",
+      "file": "cli/src/core/landing-left-behind.ts",
+      "symbol": "landingLeftBehind",
+      "name": "landingLeftBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landing-left-behind-args",
+      "file": "cli/src/core/landing-left-behind.ts",
+      "symbol": "LandingLeftBehindArgs",
+      "name": "LandingLeftBehindArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit",
+      "file": "cli/tests/integration/landing-left-behind.test.ts",
+      "symbol": "landing outside MCP names a loose test sketch > dr changeset commit",
+      "name": "landing outside MCP names a loose test sketch > dr changeset commit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-the-viewers-commit-endpoint",
+      "file": "cli/tests/integration/landing-left-behind.test.ts",
+      "symbol": "landing outside MCP names a loose test sketch > the viewer's commit endpoint",
+      "name": "landing outside MCP names a loose test sketch > the viewer's commit endpoint",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-a-part-names-the-plan-for-the-fix-before-it-lands-and-after-the-plan-that-stays-6baf3949",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged",
+      "name": "landing a changeset > a part names the plan for the fix: before it lands, and after, the plan that stays staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-after-a-landing-the-call-that-lists-the-rest-names-the-changeset-that-landed",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > after a landing, the call that lists the rest names the changeset that landed",
+      "name": "landing a changeset > after a landing, the call that lists the rest names the changeset that landed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-landing-several-in-one-call-a-sketch-the-later-one-composes-is-not-named",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > landing several in one call, a sketch the later one composes is not named",
+      "name": "landing a changeset > landing several in one call, a sketch the later one composes is not named",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-warnings-on-a-hand-edited-model-derives-from-the-ids-type-segment-when-the-stored-type-is-short-568e9458",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it",
+      "name": "the warnings on a hand-edited model > derives from the id's type segment when the stored type is short, and renames to it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-warnings-on-a-hand-edited-model-leaves-a-name-that-is-no-name-to-the-validator",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "the warnings on a hand-edited model > leaves a name that is no name to the validator",
+      "name": "the warnings on a hand-edited model > leaves a name that is no name to the validator",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-warnings-on-a-hand-edited-model-reads-a-link-that-names-its-ends-by-uuid",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "the warnings on a hand-edited model > reads a link that names its ends by UUID",
+      "name": "the warnings on a hand-edited model > reads a link that names its ends by UUID",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-warnings-on-a-hand-edited-model-says-nothing-of-a-sketch-that-accepts-having-no-coverage-target-8ee1a592",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one",
+      "name": "the warnings on a hand-edited model > says nothing of a sketch that accepts having no coverage target, and still names a flagged one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-previewing-and-landing-a-part-names-nothing-for-a-sketch-whose-link-stays-80d7b62f",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan",
+      "name": "landing a changeset > previewing and landing a part names nothing for a sketch whose link stays staged in the plan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.find-left-behind",
+      "file": "cli/src/core/landing-left-behind.ts",
+      "symbol": "findLeftBehind",
+      "name": "findLeftBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.still-left-behind",
+      "file": "cli/src/core/landing-left-behind.ts",
+      "symbol": "stillLeftBehind",
+      "name": "stillLeftBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.id-type-segment",
+      "file": "cli/src/utils/id-generator.ts",
+      "symbol": "idTypeSegment",
+      "name": "idTypeSegment",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.left-behind",
+      "file": "cli/src/core/landing-left-behind.ts",
+      "symbol": "LeftBehind",
+      "name": "LeftBehind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-a-call-that-stops-partway-names-what-the-landing-it-never-made-would-have-linked",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > a call that stops partway names what the landing it never made would have linked",
+      "name": "landing a changeset > a call that stops partway names what the landing it never made would have linked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-several-in-one-call-that-make-the-same-rename-say-it-once",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > several in one call that make the same rename say it once",
+      "name": "landing a changeset > several in one call that make the same rename say it once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-changeset-several-in-one-call-each-sketch-and-id-is-named-once-by-the-landing-that-left-75863867",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so",
+      "name": "landing a changeset > several in one call, each sketch and id is named once, by the landing that left it so",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-warnings-on-a-hand-edited-model-flags-an-id-whose-type-segment-names-another-type-than-the-d88c4422",
+      "file": "cli/tests/unit/mcp/renamed-ids-loose-sketches.test.ts",
+      "symbol": "the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one",
+      "name": "the warnings on a hand-edited model > flags an id whose type segment names another type than the element's, and renames to the stored one",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
-  "candidateDeletes": [],
+  "candidateDeletes": [
+    "application.applicationfunction.landing-plan-warnings",
+    "testing.testcasesketch.landing-a-changeset-previewing-a-part-names-the-plan-and-a-sketch-whose-link-stays-staged"
+  ],
   "suggestedLinks": [
-    "application.applicationfunction.id-the-name-gives::accesses::data-model.objectschema.existing-elements",
-    "application.applicationfunction.id-the-name-gives::depends-on::application.applicationfunction.derive-element-id",
-    "application.applicationfunction.id-the-name-gives::depends-on::application.applicationfunction.existing-under-earlier-id",
-    "application.applicationfunction.landing-plan-warnings::accesses::data-model.objectschema.landing-target",
-    "application.applicationfunction.landing-plan-warnings::depends-on::application.applicationfunction.changeset-graph-build",
-    "application.applicationfunction.landing-plan-warnings::depends-on::application.applicationfunction.existing-elements-in",
-    "testing.testcasesketch.id-rules-against-this-repositorys-model-adding-any-elements-name-again-finds-that-element-whatever-1a089413::tests::application.applicationfunction.id-the-name-gives"
+    "api.operation.get-model-through-a-mapping::serves::application.applicationcomponent.visualization-server",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-search-handler",
+    "application.applicationfunction.base-read::realizes::application.applicationservice.model-show-handler",
+    "application.applicationfunction.find-project-root::realizes::application.applicationservice.changeset-commit-command"
   ],
   "suggestedDeletes": []
 }
