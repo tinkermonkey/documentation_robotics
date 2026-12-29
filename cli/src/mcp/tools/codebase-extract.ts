@@ -321,7 +321,7 @@ import {
   stagedRelationshipAdds,
   runCallArgs,
 } from "./codebase-extract-records.js";
-import { askedEntries, limitBlock, limitDetection, limitHeld, limitLeftOut, limitRange, limitSentence, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
+import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
   EXTRACTION_PURPOSES,
@@ -330,6 +330,7 @@ import {
   namedPlanId,
   ofAnotherPlan,
   planInForce,
+  limitLeftOut,
   rangeLeftOut,
   recordOfPlan,
   runsAt,
@@ -3682,7 +3683,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const decides = decideItems.length > 0 || acceptsInRun;
         const headNow = (deps.gitHead ?? currentGitHead)(codebaseRoot);
         if (decides && !asked && args.since !== undefined && headNow) {
-          const kept = await limitLeftOut({ projectRoot, manager, head: headNow, runs: await runsAt(projectRoot, manager, headNow) });
+          const isAncestor = (a: string, b: string) => (deps.isAncestor ?? isAncestorCommit)(codebaseRoot, a, b);
+          const kept = await limitLeftOut({ projectRoot, manager, head: headNow, since: args.since, isAncestor });
           if (kept) {
             args.changeset = kept.changeset;
             return;

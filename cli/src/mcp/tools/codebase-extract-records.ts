@@ -21,10 +21,6 @@ import { atomicWrite } from "../../utils/file-io.js";
 
 export const MAX_LISTED = 100;
 
-/**
- * The last run on a changeset: its undecided cards, for paging, the arguments and model they came
- * from, and the changeset that was active before the first run.
- */
 /** What a run was limited to (codebase-extract-limit.ts). */
 export interface LimitedTo {
   /** The `files` entries asked for, normalized and sorted: what another call names to go on with the run. */
@@ -35,6 +31,10 @@ export interface LimitedTo {
   leftOut: number;
 }
 
+/**
+ * The last run on a changeset: its undecided cards, for paging, the arguments and model they came
+ * from, and the changeset that was active before the first run.
+ */
 export interface StoredCards {
   /** The saved run (codebase-extract-run.ts) its cards came from: what a decision is planned from, without reading the code again (#2670). */
   run?: string;

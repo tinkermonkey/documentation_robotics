@@ -1129,8 +1129,8 @@ counts and names what was left out (`list: "leftOut"` has them all) and, in `not
 names no file of the range and why; when none does, or the list is empty, the call is refused. The record
 is a verification record of its own (`extract-<base>..<head>-files`), never a reconcile or a bootstrap,
 and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, with or without `files`;
-a decision that names neither `files` nor `changeset` after a limited run is refused, or goes on in that
-run when its changeset is active. `changeset_verify` against such a record reports a planned item it
+a decision that names neither `files` nor `changeset`, when the latest run of the range (at this commit or
+an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active. `changeset_verify` against such a record reports a planned item it
 can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
 record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
 ignores `scope.limitedTo` and reads the record as the whole range's.

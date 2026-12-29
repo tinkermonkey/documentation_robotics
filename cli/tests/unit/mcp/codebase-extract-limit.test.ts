@@ -172,11 +172,32 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(limited.changeset).toBeNull();
     const [card] = await cards(run, { since: base, files: [SERVICE_FILE] });
     const decide = [asService(card, "Owner Service")];
-    expect(refused(await run({ rootPath, since: base, decide }))).toContain("The last run here was limited by files");
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain("The last run of this range was limited by files");
     const decided = ok(await run({ rootPath, since: base, files: [SERVICE_FILE], decide }));
     expect(decided.changeset.name).toEndWith("-files");
     expect(decided.scope.limitedTo).toMatchObject({ inRange: 1 });
     expect(metadataOf(decided.changeset.id)).toContain("limitedTo");
+  });
+
+  it("holds the limit on a decision made after a later commit, as since holds the record", async () => {
+    const later = async (name: string) => {
+      write(`docs/${name}.md`, name);
+      commit(name);
+      await indexed();
+    };
+    const run = handler();
+    ok(await run({ rootPath, since: base, files: [SERVICE_FILE] }));
+    const [card] = await cards(run, { since: base, files: [SERVICE_FILE] });
+    const decide = [asService(card, "Owner Service")];
+    await later("first-fix");
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain("The last run of this range was limited by files");
+
+    const staged = ok(await run({ rootPath, since: base, files: [SERVICE_FILE], decide }));
+    await later("second-fix");
+    expect(refused(await run({ rootPath, since: base, decide }))).toContain(`changeset: \\"${staged.changeset.name}\\"`);
+    const again = ok(await run({ rootPath, since: base, changeset: staged.changeset.name, decide }));
+    expect(again.changeset.id).toBe(staged.changeset.id);
+    expect(again.scope.limitedTo).toMatchObject({ inRange: 1 });
   });
 
   it("says which entries name no file of the range, and why", async () => {
