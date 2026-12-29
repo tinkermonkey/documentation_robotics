@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** the model describes the released milestone and validates with no errors. No code, version or changelog change.
 created: 2026-12-29T20:16:20.265Z
-status: staged
+modified: 2026-12-29T20:24:40.141Z
+status: committed
 baseSnapshot: v2:sha256:89cf46dd18dd7b1d23d4501e1ef1350e3bc330d186451b1d44972514299fa6fa
 origin:
   kind: plan
