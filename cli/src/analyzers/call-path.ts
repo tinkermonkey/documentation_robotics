@@ -64,19 +64,41 @@ function simpleName(symbol: string): string {
   return symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
 }
 
+type NodeCache = WeakMap<CardGraph, Map<string, Promise<NodeRef[]>>>;
+/** What a graph answered, kept for as long as the graph is open: the pairs of one call start from the same symbols and walk the same calls. */
+const nodesOfCache: NodeCache = new WeakMap();
+const reachCache: NodeCache = new WeakMap();
+const fileCache: NodeCache = new WeakMap();
+
+function readOnce(cache: NodeCache, graph: CardGraph, key: string, read: () => Promise<NodeRef[]>): Promise<NodeRef[]> {
+  let byKey = cache.get(graph);
+  if (!byKey) cache.set(graph, (byKey = new Map()));
+  let nodes = byKey.get(key);
+  if (!nodes) byKey.set(key, (nodes = read()));
+  return nodes;
+}
+
 const COLUMNS = "n.qualified_name, n.file_path, n.name, n.start_line, n.end_line";
 
 /**
  * The symbol's graph nodes: those in its file with its name. A class symbol also stands for what is
  * declared in it (its methods are found through the line range below).
  */
-async function nodesOf(graph: CardGraph, at: CodeSymbol): Promise<NodeRef[]> {
+function nodesOf(graph: CardGraph, at: CodeSymbol): Promise<NodeRef[]> {
+  return readOnce(nodesOfCache, graph, `${at.file}#${simpleName(at.symbol)}`, () => readNodesOf(graph, at));
+}
+
+async function readNodesOf(graph: CardGraph, at: CodeSymbol): Promise<NodeRef[]> {
   const rows = await graph.rows(`MATCH (n) WHERE n.file_path = ${quote(at.file)} AND n.name = ${quote(simpleName(at.symbol))} RETURN ${COLUMNS}`);
   return rows.map(toRef).filter((r): r is NodeRef => !!r);
 }
 
 /** What `node` calls, plus what is declared inside it (closures and local functions, whose calls the graph gives to them). */
-async function reachFrom(graph: CardGraph, node: NodeRef): Promise<NodeRef[]> {
+function reachFrom(graph: CardGraph, node: NodeRef): Promise<NodeRef[]> {
+  return readOnce(reachCache, graph, node.qualifiedName, () => readReachFrom(graph, node));
+}
+
+async function readReachFrom(graph: CardGraph, node: NodeRef): Promise<NodeRef[]> {
   const out: NodeRef[] = [];
   const calls = await graph.rows(
     `MATCH (a)-[:CALLS]->(n) WHERE a.qualified_name = ${quote(node.qualifiedName)} RETURN ${COLUMNS}`
@@ -95,18 +117,12 @@ async function reachFrom(graph: CardGraph, node: NodeRef): Promise<NodeRef[]> {
   return out;
 }
 
-const fileCache = new WeakMap<CardGraph, Map<string, Promise<NodeRef[]>>>();
-
 /** Every node of a file, read once per graph. */
 function nodesInFile(graph: CardGraph, file: string): Promise<NodeRef[]> {
-  let byFile = fileCache.get(graph);
-  if (!byFile) fileCache.set(graph, (byFile = new Map()));
-  let nodes = byFile.get(file);
-  if (!nodes) {
-    nodes = graph.rows(`MATCH (n) WHERE n.file_path = ${quote(file)} RETURN ${COLUMNS}`).then((rows) => rows.map(toRef).filter((r): r is NodeRef => !!r));
-    byFile.set(file, nodes);
-  }
-  return nodes;
+  return readOnce(fileCache, graph, file, async () => {
+    const rows = await graph.rows(`MATCH (n) WHERE n.file_path = ${quote(file)} RETURN ${COLUMNS}`);
+    return rows.map(toRef).filter((r): r is NodeRef => !!r);
+  });
 }
 
 const label = (n: NodeRef) => (n.file ? `${n.file}#${n.name}` : n.name);
