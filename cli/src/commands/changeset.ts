@@ -2295,6 +2295,11 @@ export async function changesetImportCommand(
     const newId = generateImportedChangesetId();
     imported.id = newId;
 
+    // Names are unique in a model (#2738): a taken one gets the next free suffix
+    const manager = new StagingAreaManager(model.rootPath, model);
+    const exportedName = imported.name;
+    for (let n = 2; await manager.load(imported.name); n++) imported.name = `${exportedName}-${n}`;
+
     // Save to staging area using storage
     const storage = new StagedChangesetStorage(model.rootPath);
     await storage.save(imported);
@@ -2309,6 +2314,10 @@ export async function changesetImportCommand(
 
     if (!compatibility.baseSnapshotMatch) {
       importDetails.driftDetected = true;
+    }
+
+    if (imported.name !== exportedName) {
+      importDetails.renamedFrom = `${exportedName} (another changeset has that name)`;
     }
 
     handleSuccess(`Imported changeset: ${imported.name}`, importDetails, { verbose: true });

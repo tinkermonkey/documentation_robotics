@@ -99,4 +99,18 @@ describe("a changeset name two changesets share", () => {
     expect(await discarded.json()).toMatchObject({ id: TWIN, name: "same", status: "discarded" });
     expect(exist()).toEqual([true, false]);
   });
+
+  it("is not made by dr changeset import, which saves a taken name under the next free one", async () => {
+    await rm(join(changesets(), TWIN), { recursive: true, force: true });
+    const file = join(dir, "same.yaml");
+    expect((await runDr(["changeset", "export", ours, "--output", file], { cwd: dir })).exitCode).toBe(0);
+
+    for (const name of ["same-2", "same-3"]) {
+      const imported = await runDr(["changeset", "import", file], { cwd: dir });
+      expect(imported.exitCode).toBe(0);
+      expect(imported.stdout).toContain(`Imported changeset: ${name}`);
+    }
+    const shown = await runDr(["changeset", "show", "same"], { cwd: dir });
+    expect(shown.exitCode).toBe(0);
+  });
 });
