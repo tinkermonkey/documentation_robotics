@@ -3,6 +3,8 @@
  * This is the source of truth for layer naming and ordering.
  */
 
+import { findSimilar, formatValidOptions } from "../utils/errors.js";
+
 export const CANONICAL_LAYER_NAMES = [
   'motivation',
   'business',
@@ -50,4 +52,20 @@ export function getLayerByOrder(order: number): string | undefined {
  */
 export function isValidLayerName(name: string): name is CanonicalLayerName {
   return CANONICAL_LAYER_NAMES.includes(name as CanonicalLayerName);
+}
+
+/**
+ * Whether a name is a layer: one of the 13, or one the model holds. A canonical layer the model has nothing in has no
+ * folder, so Model.getLayer() alone says it is missing (#2728). Ask after loading it: inside a changeset getLayer()
+ * projects any name.
+ */
+export function isLayerName(name: string, modelLayers: readonly string[]): boolean {
+  return isValidLayerName(name) || modelLayers.includes(name);
+}
+
+/** What a refusal of a name that is no layer suggests: the nearest names, then every name. */
+export function layerSuggestions(name: string): string[] {
+  const layers = [...CANONICAL_LAYER_NAMES];
+  const similar = findSimilar(name, layers, 3);
+  return [...(similar.length > 0 ? [`Did you mean: ${similar.join(" or ")}?`] : []), `Use a valid layer name: ${formatValidOptions(layers)}`];
 }

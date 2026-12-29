@@ -1696,7 +1696,7 @@ application.applicationfunction.argument-refusal:
   type: applicationfunction
   layer_id: application
   name: argumentRefusal
-  description: "The refusal for the zod issues of a refused call: one sentence per issue (the argument, what was wrong, the shape it takes; an unknown key as unknownArgumentsMessage or strictItem say it) and suggestions that carry the accepted arguments, the nearest match for an unknown key and the shape of each argument refused."
+  description: "The refusal for the zod issues of a refused call: one sentence per issue (the argument, what was wrong, the shape it takes; an unknown key as unknownArgumentsMessage or strictItem say it) and suggestions that carry the accepted arguments, the nearest match for an unknown key and the shape of each argument refused. A refusal of a write tool's list argument, or of an item of it that isn't one, also says its single and list forms (#2474)."
   source_reference:
     provenance: manual
     locations:
@@ -1704,8 +1704,8 @@ application.applicationfunction.argument-refusal:
         symbol: argumentRefusal
   metadata:
     created_at: 2026-12-25T01:57:08.679Z
-    updated_at: 2026-12-25T01:57:08.679Z
-    version: 1
+    updated_at: 2026-12-29T22:55:38.578Z
+    version: 2
 application.applicationfunction.argument-vocabulary:
   id: f24081ca-a5e3-4f70-bd48-61d81ce1cadc
   path: application.applicationfunction.argument-vocabulary
@@ -2007,16 +2007,18 @@ application.applicationfunction.assert-changesets-exist:
   type: applicationfunction
   layer_id: application
   name: assertChangesetsExist
-  description: "Refuses a changeset that doesn't exist before the call reads the model (#1743): looks the named changesets up in the changeset folder alone, with no model, and says not found as resolveChangeset does. A name left out (the active changeset) is not checked here."
+  description: "Refuses a changeset that doesn't exist before the call reads the model (#1743): looks the named changesets up in the changeset folder alone, with no model, and says not found as resolveChangeset does. A name left out (the active changeset) is not checked here. missingChangesets is the same lookup answering with the names that are missing, for a caller that looks in other checkouts or refuses in its own words."
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/mcp/tools/changeset-shared.ts
         symbol: assertChangesetsExist
+      - file: cli/src/mcp/tools/changeset-shared.ts
+        symbol: missingChangesets
   metadata:
     created_at: 2026-12-12T12:57:52.433Z
-    updated_at: 2026-12-12T12:57:52.433Z
-    version: 1
+    updated_at: 2026-12-29T22:55:38.598Z
+    version: 2
 application.applicationfunction.assert-chat-command-allowed:
   id: f883cdc4-eefd-45a7-888d-3f771436042b
   path: application.applicationfunction.assert-chat-command-allowed
@@ -2084,6 +2086,23 @@ application.applicationfunction.assert-no-symlink:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.assert-not-a-form-name:
+  id: cadfb2a1-f027-47e3-a3bc-f329f4a9a3bb
+  path: application.applicationfunction.assert-not-a-form-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: assertNotAFormName
+  description: 'Refuses against: "code" or "base" (in any case of letters) when no changeset has that name, naming the object form that was meant instead of answering that no such changeset exists (#2474). A changeset really named code or base is compared with, and the adoption tools say the code graph form is changeset_verify''s only.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/changeset-verify.ts
+        symbol: assertNotAFormName
+  metadata:
+    created_at: 2026-12-29T21:34:05.438Z
+    updated_at: 2026-12-29T21:34:05.438Z
     version: 1
 application.applicationfunction.assert-repository-readable:
   id: 57d57c8b-9e18-49c8-89c4-b2bcef9bf88e
@@ -17755,6 +17774,25 @@ application.applicationfunction.format-viewer-table:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.forms-hint:
+  id: 239f6a51-8369-473d-a5f4-6f06b2868e71
+  path: application.applicationfunction.forms-hint
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: formsHint
+  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: formsHint
+      - file: cli/src/mcp/strict-schema.ts
+        symbol: ONE_OR_SEVERAL
+  metadata:
+    created_at: 2026-12-29T20:59:56.940Z
+    updated_at: 2026-12-29T20:59:56.940Z
+    version: 1
 application.applicationfunction.from-committed-summary:
   id: 493bbb94-4584-4963-bb08-cf1a933dd3c5
   path: application.applicationfunction.from-committed-summary
@@ -21026,6 +21064,23 @@ application.applicationfunction.is-launcher-command:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.is-layer-name:
+  id: 06ecb203-d9b6-4be6-9047-723229bd0e21
+  path: application.applicationfunction.is-layer-name
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLayerName
+  description: "Whether a name is a layer: one of the 13, or one the model holds. A canonical layer the model has nothing in has no folder, so Model.getLayer() alone says it is missing (#2728). Ask after loading it: inside a changeset getLayer() projects any name."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/layers.ts
+        symbol: isLayerName
+  metadata:
+    created_at: 2026-12-29T21:49:50.608Z
+    updated_at: 2026-12-29T21:49:50.608Z
+    version: 1
 application.applicationfunction.is-lifecycle-move:
   id: 39f55924-97f9-4e6a-a45e-2bb5838611c9
   path: application.applicationfunction.is-lifecycle-move
@@ -22483,6 +22538,23 @@ application.applicationfunction.layer-criteria:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.layer-elements:
+  id: 97cd110b-2d42-4151-8f2b-706ddec1a460
+  path: application.applicationfunction.layer-elements
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerElements
+  description: "The elements of the layer a call names: a canonical layer the model has none in has no folder and is empty; a name that is no layer is refused."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/shared.ts
+        symbol: layerElements
+  metadata:
+    created_at: 2026-12-29T20:59:56.941Z
+    updated_at: 2026-12-29T20:59:56.941Z
+    version: 1
 application.applicationfunction.layer-entry-texts:
   id: c26c5a9c-fdc5-4e29-b378-8d38e3e18922
   path: application.applicationfunction.layer-entry-texts
@@ -22585,6 +22657,23 @@ application.applicationfunction.layer-status:
     created_at: 2026-11-20T18:09:28.170Z
     updated_at: 2026-12-28T18:00:36.768Z
     version: 2
+application.applicationfunction.layer-suggestions:
+  id: dabc2688-19cc-415a-9f35-6c09ca558610
+  path: application.applicationfunction.layer-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: layerSuggestions
+  description: "What a refusal of a name that is no layer suggests: the nearest names, then every name."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/layers.ts
+        symbol: layerSuggestions
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 application.applicationfunction.layer-totals:
   id: 2befe5d0-27ed-49b8-af9e-c43e88bd27f4
   path: application.applicationfunction.layer-totals
@@ -27742,7 +27831,7 @@ application.applicationfunction.normalize-tool-arguments:
   type: applicationfunction
   layer_id: application
   name: normalizeToolArguments
-  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) and an empty rootPath are absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description."
+  description: "Reads a tool call's arguments before they are validated: a top-level null (and a null on a key of an item in a top-level list) and an empty rootPath are absent, a name the tool does not take is read as the argument it means when the tool or the argument vocabulary says so, and a note records each. A name that means something else on the tool is not read as an argument that looks like it: changeset_create's purpose is not its intent (#2510), so it is refused as an unknown argument that names intent and description. model_update's changes is read as updates when it is a list of objects, or one object with its id, and no id or path is beside it (#2474). A list is read whatever its items hold, so a bad item is refused as that item; anything else is left as sent, so the call is refused and both forms are named."
   source_reference:
     provenance: extracted
     locations:
@@ -27750,8 +27839,8 @@ application.applicationfunction.normalize-tool-arguments:
         symbol: normalizeToolArguments
   metadata:
     created_at: 2026-12-13T15:34:03.780Z
-    updated_at: 2026-12-28T16:02:02.630Z
-    version: 3
+    updated_at: 2026-12-29T22:55:38.578Z
+    version: 4
 application.applicationfunction.normalize-trace-path:
   id: 73e80ae8-227c-4473-9bfa-81d84fa2d9e9
   path: application.applicationfunction.normalize-trace-path
@@ -39475,8 +39564,6 @@ application.applicationfunction.sibling-changeset-loader:
         symbol: collectSiblingChangesets
       - file: cli/src/core/project-registry.ts
         symbol: ProjectRegistry.siblingChangeset
-      - file: cli/src/mcp/tools/changeset-shared.ts
-        symbol: missingChangesets
       - file: cli/src/mcp/tools/sibling-plans.ts
         symbol: findSiblingPlan
   accepted_gaps:
@@ -39489,8 +39576,8 @@ application.applicationfunction.sibling-changeset-loader:
       changeset: changeset-1797974739906-vaatu75py
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-29T01:26:19.668Z
-    version: 3
+    updated_at: 2026-12-29T22:55:38.598Z
+    version: 4
 application.applicationfunction.sibling-plan-fields:
   id: bcdb5b28-4927-428b-a775-6595fa1e3134
   path: application.applicationfunction.sibling-plan-fields
@@ -45314,7 +45401,7 @@ application.applicationfunction.unknown-arguments-message:
   type: applicationfunction
   layer_id: application
   name: unknownArgumentsMessage
-  description: "The message for arguments a tool doesn't take: the argument the tool takes that was probably meant (by name, or by a name the argument vocabulary knows for the concept), with that argument's shape, and the arguments it does take."
+  description: "The message for arguments a tool doesn't take: the argument the tool takes that was probably meant (by name, or by a name the argument vocabulary knows for the concept), with that argument's shape, and the arguments it does take. A name a list is sent under (changes, items, elements, ids, ...) that a one-or-several write tool doesn't take is answered with both of its forms instead of the nearest name, and another wrong key in the same call still gets its nearest match. relationships sent to model_update or model_delete is pointed at the relationship tools (#2474)."
   source_reference:
     provenance: extracted
     locations:
@@ -45322,8 +45409,8 @@ application.applicationfunction.unknown-arguments-message:
         symbol: unknownArgumentsMessage
   metadata:
     created_at: 2026-11-20T15:05:54.215Z
-    updated_at: 2026-12-22T22:03:53.020Z
-    version: 2
+    updated_at: 2026-12-29T22:55:38.598Z
+    version: 3
 application.applicationfunction.unlanded-dependencies:
   id: 9986fcb5-1466-4df9-8a79-e07600b40d15
   path: application.applicationfunction.unlanded-dependencies
