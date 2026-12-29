@@ -82,7 +82,7 @@ Edits keep what they don't change.
 
 - **A planned link delete whose call the range removed reads as done (#2742):** it is a probable match when the source's code no longer calls the target, the code graph shows no other path of calls and extraction doesn't suggest the link; otherwise it stays to check, with what was seen. A planned link between elements the build has is no longer `missing` because the as-built record staged no relationships.
 
-- **A planned `tests` link says how its test reaches the target (#2446):** each `testsToCheck` entry has a `reading`: `refers`, `path` (with the helpers and calls on the way), `no-path`, or `not-followed`, such as a test that starts the program as another process. Links with one reason share one line. A planned `composes` link to a sketch says whether the sketch's file has the case.
+- **A planned `tests` link says how its test reaches the target (#2446):** each `testsToCheck` entry has a `reading`: `refers`, `path` (with the helpers and calls on the way), `no-path` (saying how far the graph was searched), or `not-followed`, such as a test that starts the program as another process. Links with one reason share one line. A planned `composes` link to a sketch says whether the sketch's file has the case.
 
 - **A range read through a symlinked folder no longer comes back empty:** `since` listed no changed files where the project's path held a symlink.
 
