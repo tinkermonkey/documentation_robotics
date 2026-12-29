@@ -1134,7 +1134,8 @@ and its metadata carries `scope.limitedTo`. Later calls into it keep the limit, 
 a decision that names neither `files` nor `changeset`, when the latest run of the range (at this commit or
 an earlier one) was limited, is refused naming that run, or goes on in it when its changeset is active.
 When a later commit of the same change touches more files, name the record as `changeset` with all of
-them: a longer list that covers the old one extends the limit, and the decisions stand. A pass that
+them: a longer list that covers the old one extends the limit (it becomes the limit), and the decisions
+stand. A pass that
 reads or plans only part of the record (fewer layers, `forAdded`, a decision) never extends it. `changeset_verify` against such a record reports a planned item it
 can't place in those files as unverifiable, never missing or matched, and the drift rule credits the
 record for those files only. A symbol moved into a left-out file reads as removed. A dr older than this
