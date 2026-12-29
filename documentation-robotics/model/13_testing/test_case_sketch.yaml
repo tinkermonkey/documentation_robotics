@@ -8939,6 +8939,150 @@ testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-le
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it:
+  id: f479f6a1-c828-49da-9fd5-daf875b9c80e
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > a rename undone keeps the base's edit and names it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit:
+  id: a81d19b5-fb2f-4b0f-82e3-21f5bcc68c1f
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > and gives it back, %s, keeps the base's edit
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it:
+  id: a4f8d3e2-5dc2-4501-8059-f814e7f5b4fd
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > does so when the call or the plan also edits it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c:
+  id: b7159832-47e4-44ef-85bf-50e2075775a7
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > does so when the two were created at the same moment and the plan leaves the other as it is
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df:
+  id: f3efe099-06d5-4def-bc0d-aa9a14e31ed0
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > keeps its own values over the base's later edit to the deleted one
+  metadata:
+    created_at: 2026-12-29T03:15:07.983Z
+    updated_at: 2026-12-29T03:15:07.983Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78:
+  id: 98dd9986-fe27-4d3f-b82f-0c6fbbb8136a
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > moved on and back to its own id keeps the base's edit to it
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728:
+  id: e6cce424-583c-47e6-999d-7d60d88fa700
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > moved on and onto the taken id again keeps its own values
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
+testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601:
+  id: 9c2e105a-bfb7-468b-a1e5-1c04a642ac56
+  path: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-view-lands.test.ts
+        symbol: an element that takes a deleted element's id (#2771) > says which values are the base's when nothing tells the two apart
+  metadata:
+    created_at: 2026-12-29T03:15:07.984Z
+    updated_at: 2026-12-29T03:15:07.984Z
+    version: 1
 testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254:
   id: f404338d-75b8-44fd-8ead-f216eeab496b
   path: testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254
@@ -77688,6 +77832,258 @@ testing.testcasesketch.renamed-test-titles-2057-reads-a-reworded-tail-a-moved-su
   metadata:
     created_at: 2026-12-21T16:02:54.879Z
     updated_at: 2026-12-21T16:02:54.879Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5:
+  id: 0bf956e7-d04a-4b5d-b1c6-cb64f1bff509
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > a name both changesets change is no conflict when this one renames after the dependency
+  metadata:
+    created_at: 2026-12-29T02:23:05.291Z
+    updated_at: 2026-12-29T02:23:05.291Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12:
+  id: cbc2cc5a-4397-4387-b128-aba57b05040e
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an edit this changeset made to the dependency's element goes with the rename, and stays when it is undone
+  metadata:
+    created_at: 2026-12-29T02:06:00.891Z
+    updated_at: 2026-12-29T02:06:00.891Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58:
+  id: 6a6ef43a-fe30-436a-8f2c-dfb67fbf8421
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an element of the base the dependency updates is deleted as the dependency leaves it
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836:
+  id: 1600b4ff-8ccb-4235-a11b-65de1bd747a8
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > an element the changeset adds under an id its dependency deletes is only re-staged
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was:
+  id: 00eac815-b932-4f75-87c7-519639e759be
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > does the same with newId and the name left as it was
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > does the same with newId and the name left as it was
+  metadata:
+    created_at: 2026-12-29T02:03:17.764Z
+    updated_at: 2026-12-29T02:03:17.764Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8:
+  id: 925bcb1c-eb55-48b5-b763-38fa7cc53030
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: "renaming a dependency's element (#2750) > landing the two one at a time finds the element as the rename recorded it: no overlap to report"
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145:
+  id: 5f45128e-acfb-46f1-9dd3-eb53dfd062fa
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > lands only the new id, with the element's links, when both land in one call
+  metadata:
+    created_at: 2026-12-29T02:03:17.764Z
+    updated_at: 2026-12-29T02:03:17.764Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7:
+  id: 90006cf6-7e89-4a46-aebc-228d086b3745
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > moves the links this changeset staged itself, and leaves out the ones it removed
+  metadata:
+    created_at: 2026-12-29T02:23:05.291Z
+    updated_at: 2026-12-29T02:23:05.291Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c:
+  id: 746139ed-07fa-4b5f-901d-06b4cbffb8d1
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > reaches through a dependency's own dependency, and a rename it made
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id:
+  id: ae6c08bc-8f2d-4be8-b324-57f9b54a3e73
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back and then again lands only the last id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back and then again lands only the last id
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7:
+  id: 3476da7a-3eb5-42f5-a6cf-52014e504ee4
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back leaves nothing staged, and the dependency's links land
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update:
+  id: 7b13d5be-3ced-4ace-931d-879b9019c4d7
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming back with another field changed leaves that one update
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id:
+  id: 71e94cf3-27b1-47ad-a7a7-d08c5274518a
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > renaming twice lands only the last id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > renaming twice lands only the last id
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
+    version: 1
+testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061:
+  id: 803eb3b3-ca64-4e25-9a15-e8579c9de4c4
+  path: testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/rename-dependency-element.test.ts
+        symbol: renaming a dependency's element (#2750) > the delete records the element as the dependency leaves it, not with the new name
+  metadata:
+    created_at: 2026-12-29T02:03:17.765Z
+    updated_at: 2026-12-29T02:03:17.765Z
     version: 1
 testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057:
   id: b992af4b-8496-4823-aabd-4d473a254dff

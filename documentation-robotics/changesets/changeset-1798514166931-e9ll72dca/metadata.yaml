@@ -2,7 +2,8 @@ id: changeset-1798514166931-e9ll72dca
 name: as-built-renames-2770
 description: As-built record of PR 2770, to verify the plan renamed-dependency-element-lands-one-id. Never landed.
 created: 2026-12-29T03:16:07.019Z
-status: staged
+modified: 2026-12-29T03:42:08.634Z
+status: recorded
 baseSnapshot: v2:sha256:90b585e59bd0119ee60d98d4c0114367e6097ef50eb2fd0b375bf000e97d3465
 origin:
   kind: extract

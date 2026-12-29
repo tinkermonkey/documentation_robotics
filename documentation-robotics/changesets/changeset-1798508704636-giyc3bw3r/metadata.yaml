@@ -12,7 +12,8 @@ description: |-
 
   **Done when:** renaming a dependency's element lands one id with its links, landed together or one at a time, and undoing it leaves nothing staged; an element that takes a deleted id lands its own values; and a rename that leaves a field at the base's value names it.
 created: 2026-12-29T01:45:04.724Z
-status: staged
+modified: 2026-12-29T03:42:08.046Z
+status: committed
 baseSnapshot: v2:sha256:2509ee3de8e0d319fd0bbce26059df971f5b0075a303d0d1d2aa94f8f87a5da8
 origin:
   kind: plan

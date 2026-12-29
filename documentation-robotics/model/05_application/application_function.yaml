@@ -33180,7 +33180,7 @@ application.applicationfunction.rename-element-id:
   type: applicationfunction
   layer_id: application
   name: renameElementId
-  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes (undoing a rename, or taking a deleted element's id) restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update from the element as it was deleted, so what the base changed since stays. Lists other elements whose attributes mention the old id."
+  description: "Renames an element's id (model_update newId): the element is added under the new id with its attributes, description and source reference, each relationship moves to it, and the old id goes. Staged as a delete and an add plus a relationship delete and add each; an element the changeset itself adds is re-staged under the new id. The base is read with the changesets this one depends on landed, so an element a dependency stages is moved the same way (#2732, #2750). Refused while the changeset and that base changed the same field. Renaming to an id the changeset deletes restores that element: the delete and the relationship deletes are unstaged, and only what really differs stays staged, as an update. For a rename undone the update is from the element as it was deleted, so what the base changed since stays, and the outcome names it; for another element taking the id it is from the base's element as it is now, so the element keeps its own values (#2771). The two are told apart by what the changeset staged and the creation time a rename keeps; when neither tells, it is read as a rename undone. Lists other elements whose attributes mention the old id."
   source_reference:
     provenance: extracted
     locations:
@@ -33188,8 +33188,8 @@ application.applicationfunction.rename-element-id:
         symbol: renameElementId
   metadata:
     created_at: 2026-12-03T15:26:14.126Z
-    updated_at: 2026-12-29T02:37:59.471Z
-    version: 4
+    updated_at: 2026-12-29T03:41:58.830Z
+    version: 5
 application.applicationfunction.renamed-from-evidence:
   id: 5098371c-c0b7-4dae-b6ab-7d8929c1e709
   path: application.applicationfunction.renamed-from-evidence
@@ -43164,7 +43164,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711)."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771)."
   source_reference:
     provenance: extracted
     locations:
@@ -43172,8 +43172,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-28T21:56:18.896Z
-    version: 3
+    updated_at: 2026-12-29T03:41:58.830Z
+    version: 4
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
