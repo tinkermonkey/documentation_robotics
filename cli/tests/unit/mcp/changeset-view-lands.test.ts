@@ -661,4 +661,28 @@ describe("an element that takes a deleted element's id (#2771)", () => {
     await ok("model_update", { id: OTHER, newId: THING });
     expect((await landsAsShown()).description).toBe("the base's");
   });
+
+  it("moved on and back to its own id keeps the base's edit to it", async () => {
+    await deleteThing();
+    await ok("model_update", { id: OTHER, newId: THING });
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "edits", description: "The base moves" });
+    await ok("model_update", { id: OTHER, description: "the base's" });
+    await ok("changeset_commit", { changeset: "edits" });
+    await ok("changeset_activate", { changeset: "plan" });
+    await ok("model_update", { id: THING, newId: "product.feature.third" });
+    await ok("model_update", { id: "product.feature.third", newId: OTHER });
+    await ok("changeset_commit", { changeset: "plan" });
+    expect((await Model.load(rootPath)).getElementById(OTHER)?.description).toBe("the base's");
+  });
+
+  it("moved on and onto the taken id again keeps its own values", async () => {
+    await deleteThing();
+    await ok("model_update", { id: OTHER, newId: THING });
+    await ok("model_update", { id: THING, newId: "product.feature.third" });
+    await baseEdits({ description: "the base's" });
+    const taken = await ok("model_update", { id: "product.feature.third", newId: THING });
+    expect(taken.warnings).toBeUndefined();
+    expect((await landsAsShown()).description).toBe("shared");
+  });
 });

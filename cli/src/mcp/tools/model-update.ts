@@ -91,7 +91,7 @@ const updateFields = {
         "mention the old id are not rewritten: they are listed in the result. Renaming back to an id the changeset " +
         "deleted (undoing a rename) restores that element (restored: true): no delete and add is left, only an update " +
         "where it really differs; what the base changed since stays, and a warning names it. Another element that takes " +
-        "such an id keeps its own values."
+        "such an id keeps its own values over what the base changed before the rename."
     ),
   renameId: z
     .boolean()
@@ -671,7 +671,7 @@ export async function updateElement(
     if (renamed.keptFromBase.length > 0) {
       warnings.push(
         `${renamed.to} takes the base's value of ${renamed.keptFromBase.join(", ")}, which is not the one this changeset deleted: ` +
-          "right for a rename undone; to land another value, send it (model_update)"
+          "right for a rename undone; to land another value, send it in a call after this one (model_update)"
       );
     }
     if (renamed.mentions.length > 0) {
