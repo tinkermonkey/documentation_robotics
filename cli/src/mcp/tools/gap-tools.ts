@@ -234,7 +234,7 @@ export async function gapReopenHandler(args: GapReopenArgs): Promise<CallToolRes
       changeset: { id: target.changeset.id, name: target.changeset.name },
       element: target.elementId,
       reopened: acceptedGapView(existing),
-      // Read after the write: gaps the base accepted show once the plan's own is gone.
+      // Read after the write: other gaps the base accepted show once the plan's own is gone.
       remaining: (await resolveTarget(args.element, args, "gap_reopen")).gaps.length,
       ...(foldedIntoAdd ? { foldedIntoAdd: true } : {}),
       ...resolved,

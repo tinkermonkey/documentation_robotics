@@ -441,6 +441,27 @@ describe("what the preview says about a field that stays the base's (#2732)", ()
     expect(answer.resolvedConflicts).toMatchObject([{ field: "accepted_gaps", base: [{ other_spec_node_id: "product.milestone" }] }]);
   });
 
+  it("a refused reopen is settled the way the refusal says", async () => {
+    await start({ description: "original" });
+    await ok("gap_accept", { ...persona, reason: "From before" });
+    await ok("changeset_commit", { changeset: "plan" });
+    await ok("changeset_create", { name: "second", description: "Takes the gap back" });
+    await ok("gap_reopen", persona);
+    await ok("changeset_deactivate");
+    await ok("changeset_create", { name: "other", description: "The base moves" });
+    await ok("gap_accept", { ...milestone, reason: "Not needed" });
+    await ok("changeset_commit", { changeset: "other" });
+    await ok("changeset_activate", { changeset: "second" });
+    const refused = await call("changeset_commit", { changeset: "second" });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain("gap_accept it first, then gap_reopen");
+    expect(JSON.stringify(await ok("changeset_brief", { changeset: "second", sections: ["drift"] }))).toContain("gap_accept it first");
+    await ok("gap_accept", { ...persona, reason: "Again" });
+    await ok("gap_reopen", persona);
+    await ok("changeset_commit", { changeset: "second" });
+    expect(await gapsLanded()).toEqual(["product.milestone"]);
+  });
+
   it("lands the plan taking back a gap the base accepted, and says so", async () => {
     await start({ description: "original" });
     await baseAccepts(persona);

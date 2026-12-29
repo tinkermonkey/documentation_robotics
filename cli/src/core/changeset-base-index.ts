@@ -30,7 +30,7 @@ import { BASE_INDEX_IGNORE, writeBaseIndexIgnore } from "./changeset-base-index-
 import { BaseSnapshotManager, CONTENT_SNAPSHOT_PREFIX, isContentSnapshot } from "./base-snapshot-manager.js";
 import { ChangesetGraph, elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 import type { Model } from "./model.js";
-import { isElementRecord, keptHint, mergeSummary, readLandingMerges, type FieldMerge, type LandingMerge } from "./landing-merge.js";
+import { isElementRecord, keptHint, mergeSummary, readLandingMerges, unsentFields, type FieldMerge, type LandingMerge } from "./landing-merge.js";
 
 export const BASE_INDEX_FILE = "base-index.json";
 
@@ -197,7 +197,8 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
       resolve:
         `Read the element as the base has it now (model_show with base: true), then send ${list(merge.conflicts)} again (model_update) ` +
         "with the value that should stand, the plan's own included: a field sent again whole (not descriptionPatch or a location added or removed; a source reference as sourceFile or " +
-        "clearSourceReference) is read as changed from the base's present value.",
+        "clearSourceReference) is read as changed from the base's present value." +
+        unsentFields(merge.conflicts),
     };
   }
   return {

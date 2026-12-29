@@ -157,8 +157,8 @@ export function setBackFields(found: Fields, planned: Fields, seen: Fields, left
   return fields;
 }
 
-/** Of the fields that were set, those whose value lands over the base's (for a list, over an entry the base has, or over
- * the base having taken out an entry the plan first found), with what the base has. */
+/** Of the fields that were set, those whose value lands over the base's (for a list, over an entry the base
+ * has added or changed, or over its having taken out one the plan first found), with what the base has. */
 export function landingOver(found: Fields, set: Fields, now: Fields): RebasedField[] {
   return [...set.keys()]
     .filter((field) => {
@@ -167,7 +167,8 @@ export function landingOver(found: Fields, set: Fields, now: Fields): RebasedFie
       const [had, has, lands] = [found.get(field), base, value].map((list) => (Array.isArray(list) ? list : []));
       const [landing, keys] = [new Set(lands.map(stable)), new Set(has.map((entry) => entryKey(field, entry)))];
       const back = new Set(lands.map((entry) => entryKey(field, entry)).filter((key) => !keys.has(key)));
-      return has.some((entry) => !landing.has(stable(entry))) || had.some((entry) => back.has(entryKey(field, entry)));
+      const known = new Set(had.map(stable));
+      return has.some((entry) => !known.has(stable(entry)) && !landing.has(stable(entry))) || had.some((entry) => back.has(entryKey(field, entry)));
     })
     .sort()
     .map((field) => ({ field, base: now.get(field) ?? null }));
@@ -292,7 +293,7 @@ export function recordedBefore(change: Pick<Change, "before">): Record<string, u
   return isElementRecord(change.before) ? change.before : undefined;
 }
 
-/** A field sent again on a staged update that conflicted with the base: now read as changed from the base's value. */
+/** A field whose staged value now lands over the base's: sent again on a conflict, set back, or a list of gaps changed. */
 export interface RebasedField {
   field: string;
   /** What the base has, which the value sent lands over. */
@@ -452,9 +453,20 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
     "whole (model_update; dr update) with the value that should stand, the plan's own included: a field sent again is read as changed from the " +
     "base's present value. Whole means description, not descriptionPatch, and for a source reference sourceFile or clearSourceReference " +
     "(add further locations after). sourceFile keeps the symbols and repository the plan has for that file: send clearSourceReference " +
-    "first to send the reference exactly. The fields only one side changed need nothing. No model_update sets accepted_gaps: gap_accept or " +
-    "gap_reopen does (to accept the same gap again, give another reason). No call sets references: that " +
-    "needs changeset_unstage of the element's change, and the change made again."
+    "first to send the reference exactly. The fields only one side changed need nothing." + unsentFields(conflicts.flatMap((c) => c.conflicts))
+  );
+}
+
+/** How a conflict on a field no `model_update` sets is settled, for the messages that say to send a field again. */
+export function unsentFields(fields: ReadonlyArray<string>): string {
+  return (
+    (fields.includes("accepted_gaps")
+      ? " No model_update sets accepted_gaps: gap_accept or gap_reopen does. To accept the same gap again, give another reason; " +
+        "to take the same one back again, gap_accept it first, then gap_reopen."
+      : "") +
+    (fields.includes("references")
+      ? " No call sets references: changeset_unstage the element's change and make it again."
+      : "")
   );
 }
 
