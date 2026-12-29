@@ -47,6 +47,7 @@ async function readAll(
       return { base: at, now: at };
     },
     isElement: () => false,
+    isMethod: (symbol) => Object.values(elements).some((all) => all.some((l) => l.endsWith(`#${symbol}`))),
     changes: { changed: new Set(Object.keys(now).filter((f) => base[f] !== now[f])), deleted: new Map(), fileAtBase: (f) => (f in base ? base[f] : (now[f] ?? null)) },
     fileText: (f) => now[f] ?? null,
     skip: new Set(),
@@ -158,6 +159,9 @@ describe("a link whose call the range removed (#2712)", () => {
     const only = async (now: string, before: string) => (await read(STORE, { "src/run.ts": typed(now), "src/store.ts": store }, { "src/run.ts": typed(before) }, [link("caller", "load")])).map((l) => l.stillUsed);
     expect(await only("disk.load('a')", "manager.load('a'); disk.load('b')")).toEqual(["disk.load at src/run.ts:3 may be Store.load: its receiver is declared as another type"]);
     expect(await only("return 1", "disk.load('a')")).toEqual([]);
+    // A type whose method of that name is an element of its own is that method, not a maybe.
+    const found = await read({ ...STORE, disk: ["src/disk.ts#Disk.load"] }, { "src/run.ts": typed("disk.load('a')"), "src/store.ts": store }, { "src/run.ts": typed("manager.load('a')") }, [link("caller", "load")]);
+    expect(found.map((l) => l.stillUsed)).toEqual([undefined]);
   });
 
   it("does not count a call made in a helper the model holds as an element, and says it may be through it", async () => {

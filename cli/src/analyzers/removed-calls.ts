@@ -65,9 +65,10 @@ const BUILTIN_TYPES: ReadonlySet<string> = new Set(["Array", "Map", "Set", "Weak
 /**
  * Whether a use of `name` is the target's; `owner` is the class of a `Class.method` target. "elsewhere":
  * its receiver is declared as another type, which counts for no call but is named, as that type may be
- * one the target's class implements.
+ * one the target's class implements. A type whose method of that name is an element of its own
+ * (`modelled`) is another method.
  */
-function classify(use: Use, name: string, owner: string | undefined, body: Body): "same" | "other" | "elsewhere" | "unknown" {
+function classify(use: Use, name: string, owner: string | undefined, body: Body, modelled: (symbol: string) => boolean): "same" | "other" | "elsewhere" | "unknown" {
   const on = use.receiver;
   if (!owner) return on === null || body.modules.has(on) ? "same" : "unknown";
   if (on === null) return body.destructured.has(name) ? "unknown" : "other";
@@ -76,7 +77,7 @@ function classify(use: Use, name: string, owner: string | undefined, body: Body)
   const made = /^new\s*([A-Za-z_$][\w$]*)/.exec(on)?.[1];
   const type = made ?? body.types.get(on.replace(/^this\./, ""));
   if (type === owner) return "same";
-  if (type) return BUILTIN_TYPES.has(type) ? "other" : "elsewhere";
+  if (type) return BUILTIN_TYPES.has(type) || modelled(`${type}.${name}`) ? "other" : "elsewhere";
   // A capitalised name with nothing declaring it is another class's static, or another module's object.
   return /^[A-Z][\w$]*$/.test(on) ? "other" : "unknown";
 }
@@ -358,6 +359,8 @@ export interface LinksWithoutCallsInput {
   locationsOf: (id: string) => { base: readonly Location[]; now: readonly Location[] };
   /** Whether the model holds an element for a function of this name in this file. */
   isElement: (file: string, name: string) => boolean;
+  /** Whether the model holds an element for this `Class.method`, in any file. */
+  isMethod: (symbol: string) => boolean;
   changes: Pick<CodeChangesResult, "changed" | "deleted" | "fileAtBase">;
   fileText: (file: string) => string | null | undefined;
   /** Elements the run lists as gone, not moved: their links go with that decision. */
@@ -461,7 +464,7 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
         }
         for (const to of targets) {
           const calls = (before.uses.get(to.name) ?? []).filter((u) => {
-            const is = u.called ? classify(u, to.name, to.owner, before) : "other";
+            const is = u.called ? classify(u, to.name, to.owner, before, input.isMethod) : "other";
             return is === "same" || is === "unknown";
           });
           if (!calls.length) continue;
@@ -479,7 +482,7 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
         readNow = true;
         for (const to of targets) {
           for (const u of now.uses.get(to.name) ?? []) {
-            const is = classify(u, to.name, to.owner, now);
+            const is = classify(u, to.name, to.owner, now, input.isMethod);
             if (is === "same" || (is === "unknown" && receivers.has(`${to.name}|${u.receiver ?? ""}`))) supported = true;
             else if (is !== "other") {
               const why = is === "unknown" ? "its receiver can't be told" : "its receiver is declared as another type";
@@ -488,7 +491,7 @@ export function linksWithoutCalls(input: LinksWithoutCallsInput): LinksWithoutCa
           }
           for (const helper of now.elementHelpers) {
             const through = body("now", from.file, helper);
-            if (through && (through.uses.get(to.name) ?? []).some((u) => ["same", "unknown"].includes(classify(u, to.name, to.owner, through)))) {
+            if (through && (through.uses.get(to.name) ?? []).some((u) => ["same", "unknown"].includes(classify(u, to.name, to.owner, through, input.isMethod)))) {
               mayBe ??= `${helper}, which ${from.symbol} names and the model holds as an element of its own, names ${to.symbol}: the link may now be through it`;
             }
           }

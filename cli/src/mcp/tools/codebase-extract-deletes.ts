@@ -120,13 +120,18 @@ export function linksToCheck(input: LinkCheckInput): LinksWithoutCallsResult {
     return { base: elementLocations(base), now: [...elementLocations(found), ...(movedTo.get(id) ?? [])] };
   };
   const named = new Set<string>();
+  const methods = new Set<string>();
   for (const [id, e] of graph.elements) {
-    if (e.status !== "deleted") for (const l of locationsOf(id).now) if (l.symbol) named.add(`${input.changes.deleted.get(l.file) ?? l.file}#${l.symbol.split(".").pop()}`);
+    if (e.status !== "deleted") for (const l of locationsOf(id).now) if (l.symbol) {
+      named.add(`${input.changes.deleted.get(l.file) ?? l.file}#${l.symbol.split(".").pop()}`);
+      methods.add(l.symbol);
+    }
   }
   const found = linksWithoutCalls({
     links: graph.relationships().filter((r) => r.status === "unchanged" && (inLayers(r.source) || inLayers(r.target))),
     locationsOf,
     isElement: (file, name) => named.has(`${file}#${name}`),
+    isMethod: (symbol) => methods.has(symbol),
     changes: input.changes,
     fileText: input.fileText,
     // An element gone as a whole takes its links with it; one that moved, or has code elsewhere, keeps them to check.
