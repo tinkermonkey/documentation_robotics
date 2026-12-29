@@ -95,6 +95,19 @@ describe("changeset_verify carries interpret in every form", () => {
     expect(whats.some((w) => w.includes("suggestedToCheck"))).toBe(true);
   });
 
+  it("names links not found in the build apart from what extraction can't see, and first to read (#2803)", () => {
+    const none = { missing: 0, divergent: 0, unverifiable: 0, unplanned: 0, probable: 0, matched: 1 };
+    const interpret = changesetVerifyInterpret({
+      summary: { elements: none, relationships: { ...none, unverifiable: 3, notFoundInBuild: 2 } },
+      elements: { missing: [] },
+      relationships: {},
+    });
+    const counts = Object.fromEntries(interpret.evidence.map((e) => [e.what, (e as { count?: number }).count]));
+    expect(counts["unverifiable links marked notFoundInBuild"]).toBe(2);
+    expect(counts["the other unverifiable items"]).toBe(1);
+    expect(interpret.start.join("\n")).toContain("Read the 2 link(s) marked notFoundInBuild first");
+  });
+
   it("the report the CLI prints says how to read it, in text and in JSON", async () => {
     await stage("plan", "faster-checkout");
     await stage("as-built", "faster-checkout");

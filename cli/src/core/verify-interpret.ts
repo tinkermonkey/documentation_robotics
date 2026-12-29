@@ -28,7 +28,7 @@ interface Counted {
 export interface ChangesetVerifyInterpretInput {
   summary: {
     elements: { missing: number; divergent: number; unverifiable: number; unplanned: number; probable: number; matched: number };
-    relationships: { missing: number; divergent: number; unverifiable: number; unplanned: number; probable: number; matched: number };
+    relationships: { missing: number; divergent: number; unverifiable: number; notFoundInBuild?: number; unplanned: number; probable: number; matched: number };
   };
   elements: {
     missing: Array<{ movedCandidates?: Counted; candidates?: Counted }>;
@@ -58,7 +58,8 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     },
     {
       what: "missing and divergent",
-      from: "planned and built records differ: nothing the code was asked. A missing item may exist in the code under another name, file or type; a divergent one shows both values for you to choose between",
+      from:
+        "planned and built records differ. A missing element was not looked for in the code: it may be there under another name, file or type. A missing link has an end the build doesn't have, or its reason names the code that was read and doesn't use the other end. A divergent item shows both values for you to choose between",
       count: e.missing + r.missing + e.divergent + r.divergent,
     },
   ];
@@ -82,7 +83,15 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
       count: toCheck,
     });
   }
-  const unverifiable = e.unverifiable + r.unverifiable;
+  const notFound = r.notFoundInBuild ?? 0;
+  if (notFound) {
+    evidence.push({
+      what: "unverifiable links marked notFoundInBuild",
+      from: "the build has both ends and not the link, and nothing shows that the code lacks it: the reason gives the line that uses the other end, or why the code could not settle it. Not missing, and not settled: any of them may be a gap",
+      count: notFound,
+    });
+  }
+  const unverifiable = e.unverifiable + r.unverifiable - notFound;
   if (report.descriptionOnly) {
     evidence.unshift({
       what: "description-only plan",
@@ -92,8 +101,8 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
   }
   if (unverifiable) {
     evidence.push({
-      what: "unverifiable",
-      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, a data shape a function holds without naming it, a use written only in a closure, a data shape another names as a member type, software the project runs that names no code), each with its reason: never missing and never drift",
+      what: notFound ? "the other unverifiable items" : "unverifiable",
+      from: "what extraction cannot see, from the one table of what it can see (intent, descriptions, re-exports, names registered by string, JS and TS test cases, links no code edge shows or a call only suggests, software the project runs that names no code), each with its reason: never missing and never drift",
       count: unverifiable,
     });
   }
@@ -105,6 +114,7 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput):
     start: [
       "Read confidence.because first: it says what limits the evidence (a thin as-built side, extraction's blind spots, probable matches).",
       "Take missing, divergent and probable one line at a time and read the code behind each: is the planned thing built under another name, file or type (movedCandidates, candidates), or not built?",
+      ...(notFound ? [`Read the ${notFound} link(s) marked notFoundInBuild first: a planned link the build doesn't show is a gap unless the code has it.`] : []),
       "Check what the tools cannot see (unverifiable, testsToCheck, suggestedToCheck, callPathsToCheck, deletionsToCheck) in the code. Never count it as missing or drift, and never accept it away without reading.",
       "Verify means the as-built accounts for every change in the diff, settled by reading the code: say what you checked, corrected and could not settle. Edit the plan or the model only on what you read, activating the plan first.",
     ],

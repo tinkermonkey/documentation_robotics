@@ -381,7 +381,8 @@ supposed to confirm it, and git already shows everything that changed.
 - A landing says what it was checked against (#2432, `cli/src/core/verify-note.ts`).
   `changeset_verify` notes each verify of a staged plan in the plan's folder, `last-verify.yaml`:
   what it was compared with (`against`), when (`at`, and the code's `commit`), a hash of each element
-  and link it judged (`judged`), then `built`, `missing` and `unverifiable`, or `failed`. It is
+  and link it judged (`judged`), then `built`, `missing` and `unverifiable` (with
+  `notFoundInBuild`, how many of those are links the build doesn't show), or `failed`. It is
   written for a verify against an as-built record, against the base with `extracted: true`, or
   against the code. A compare with the base as it was before the build, a compare with another plan
   and a verify in a read-only chat are not noted. A landing whose branch changes code warns when the
@@ -1582,22 +1583,35 @@ writes itself proves little: a copy of the plan matches by definition.
   sourced to files in a language the code index doesn't read (shell scripts). The files the index
   skipped are in `extraction.unindexedFiles` and a note: the agent extracts, models and verifies
   them by reading the code. The evidence is the file's text, not the code graph.
-- **A link is missing only when the code graph could have shown it.** The graph records a use of a type
-  where the code names it, and a call where the code names the callee. These are `unverifiable` instead,
-  with the files to read:
-  - an `accesses` link whose function holds the data shape without ever naming it (an object literal, an
-    inferred result), with the line (#2707);
-  - a link whose target is named only inside a closure whose uses the graph doesn't give to the function (a
-    named nested function, an arrow a variable or an object's property holds, or a function outside any
-    other, such as a `memo` or `forwardRef` callback), with the line (#2734). `serves` runs from the
-    called end, so the caller is the target; `realizes` is read in both directions;
-  - a link between two data shapes where one names the other as a member type (an interface or type alias
-    member, a class field or constructor parameter property), with the line: the graph records no edge from
-    the shape for it (#2734);
-  - against a built side from extraction, a link between built ends to software the project runs (an
-    external program or platform software, a technology service, an external application component) that
-    has no source reference: there is no code of its own to search (#2722). An element of another kind with
-    no source reference is still asked for one.
+- **A link is missing only on evidence that the code lacks it** (#2803). Extraction doesn't derive every link
+  the code has, so a link the build doesn't show is no sign that the build left it out. It is `missing` when:
+  - an end of the link is not in the build; or
+  - the code that would show it was read and doesn't use the other end, directly or through the functions of
+    its file that it names; the calls between the two ends were followed too, and none lead there. Which end's
+    code would show it follows from the predicate: the source's for `accesses`, `depends-on`, `uses`,
+    `references`, `composes` and `aggregates`, the target's for `serves` (it runs from the called end), either's
+    for `realizes` and `associated-with`. The reason names the code that was read.
+
+  Every other planned link between built ends that the build doesn't show is `unverifiable`, marked
+  `notFoundInBuild: true`, with what the code says of it and the files to read:
+  - the line that names the other end, though the build has no such link (a class field's or a constant's
+    initializer, for one, #2759);
+  - the line where a function holds a data shape without naming it (#2707), names the target only inside a
+    closure (#2734), or where a data shape names another as a member type (#2734);
+  - a line that may be a use: another function of the file that uses the target, a union the target is part of,
+    the same name or string the compiler doesn't tie to it;
+  - why the code could not settle it: another language than TypeScript or JavaScript, an end with no source
+    symbol, code that can't be read, no code index to follow the calls with, or a kind of link no rule covers
+    (`specializes`, `triggers`, `flows-to` and any other), which is never read as absent.
+
+  Any of these may be a gap. `summary.relationships.notFoundInBuild` counts them (part of `unverifiable`), a note
+  leads with the count, the compact report lists each on its own line before the other `unverifiable` items, and
+  `last-verify.yaml` and the landing carry the number.
+
+  A link to software the project runs (an external program or platform software, a technology service, an
+  external application component) that has no source reference is `unverifiable` without the mark, against a
+  built side from extraction: there is no code of its own to search (#2722). An element of another kind with no
+  source reference is still asked for one.
 
   A planned `tests` link the build lacks is listed to check (`testsToCheck`, never missing) with the test and
   target files and a `reading` of the test (#2446): `refers` (the case names the target), `path` (helpers, a
@@ -1606,10 +1620,9 @@ writes itself proves little: a copy of the plan matches by definition.
   as another process, a target with no code, no index). A planned `composes` link to a sketch stays
   `unverifiable`, since which coverage target holds a case is the model's choice; its reason says whether the
   sketch's file has the case. A link that a sketch rename carried over is a probable match when the built side or the
-  base model holds it under the old id and the renamed case still refers to the target (#2713). Closures,
-  member types, unnamed shapes and tests are read with the TypeScript compiler, from TypeScript and
-  JavaScript only (`cli/src/core/link-evidence.ts`). A function that names the target itself, or shows none
-  of this, leaves its link missing.
+  base model holds it under the old id and the renamed case still refers to the target (#2713). The code
+  behind links and tests is read with the TypeScript compiler, from TypeScript and JavaScript only
+  (`cli/src/core/link-evidence.ts`).
 
 - **Renames.** A rename of an element's id stages a delete, an add and one of both for each of its links.
   `renames` lists it as one change, with the links it moved, and `summary` counts what it folds as

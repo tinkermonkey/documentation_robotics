@@ -112,7 +112,7 @@ const VERIFY_SECTIONS_NOT_TAKEN: Record<string, string> = {
   summary: "the counts head every changeset_verify answer: leave sections out for the compact report, which is the summary",
   byLayer: "pass layers to narrow the items and their counts to some layers",
   changes: "that is a changeset_brief section: changeset_verify lists matched, missing, divergent and the others",
-  unwired: "that is a changeset_brief section, for catalog links a plan's elements lack: changeset_verify lists the planned links the build lacks as missing, and the ones it can't see as unverifiable",
+  unwired: "that is a changeset_brief section, for catalog links a plan's elements lack: changeset_verify lists the planned links the code lacks as missing, and the ones it can't see or the build doesn't show as unverifiable",
 };
 
 /** The forms `against` takes, said whenever it is missing or wrong (#1928). */
@@ -594,14 +594,14 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "it), relationships no code edge maps to; counted in no other category, and never missing or drift: they are yours to check in the code; each with its reason), unplanned (built, not planned), divergent (matched but type, name or attributes differ, with both " +
     "values), planned deletions that still exist, and renamed. renames lists each planned rename of an element's id as one change, with the links it moved: its delete is not looked for, and stillInCode names old code that is still there. " +
     "A planned relationship delete the built side still has is a probable match when the range removed the call behind it and no other path of calls is left; any other, and every delete of a tests link, is listed to check (deletionsToCheck, with the files to read), " +
-    "not as still existing: extraction stages no relationship deletes. A link counts as missing only when the code graph could have shown it: an accesses link whose " +
-    "function holds the data shape without ever naming it (an object literal, an inferred result) is unverifiable, and so are a link whose target is named only in a closure, a link between two data shapes where one names the other as a member type " +
-    "(both with the line and the files), and, against a built side from extraction, a link to software the project runs that names no code (an external program, service or system). A planned tests " +
+    "not as still existing: extraction stages no relationship deletes. A link counts as missing only on evidence that the code lacks it: an end the build doesn't have, or code that would show the link, read, that doesn't use the other end (the reason names it). " +
+    "Any other planned link the build doesn't show is unverifiable, marked notFoundInBuild and counted under that name in summary.relationships (part of unverifiable): its reason gives the line that uses the other end, or why the code could not settle it (another language, a kind of link no rule covers). " +
+    "Any of them may be a gap: read each, first. A link to software the project runs that names no code is unverifiable too, against a built side from extraction. A planned tests " +
     "link the build lacks is listed to check (testsToCheck), with a reading of the test file and the code graph: refers (the case names the target), path (helpers or calls lead there, listed), no-path, or not-followed (such as a test that starts another process), and one " +
     "a sketch rename carried over is a probable match when the built side or the base model holds it under the old id and the renamed test still refers to the target. A planned add whose card a recorded rejection (or a rule that says none) stopped is unverifiable, " +
     "naming it, the changeset that recorded it and the clearRejected call. Description differences are notes on a match, not divergence: " +
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
-    "divergent and probable matches one line each (confirm probable ones in the code); unverifiable items one line " +
+    "divergent and probable matches one line each (confirm probable ones in the code); links marked notFoundInBuild one line each, other unverifiable items one line " +
     "per reason; unplanned changes counted per type; the warning (set when most of the as-built side was not staged " +
     "by extraction, from its own record); extraction's as-built share in counts; and sourceReferences. " +
     "sourceReferences.missing lists matched plan elements whose as-built match has a source file and symbol the plan " +

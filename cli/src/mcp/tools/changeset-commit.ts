@@ -328,7 +328,7 @@ export function landingSummaryText(
     emptyLine ? `Changes: ${emptyLine}` : `Changes: ${total} (${counts}${stacked})`,
     `Layers: ${layers.join(", ") || "none"}`,
     ...(verified
-      ? [`Last verify: against ${verified.against} on ${verified.at.slice(0, 10)}: built ${verified.built}, missing ${verified.missing}, unverifiable ${verified.unverifiable}.`]
+      ? [`Last verify: against ${verified.against} on ${verified.at.slice(0, 10)}: built ${verified.built}, missing ${verified.missing}, unverifiable ${verified.unverifiable}${verified.notFoundInBuild ? ` (${verified.notFoundInBuild} of them links not found in the build, any of which may be a gap)` : ""}.`]
       : []),
     ...(annotations.length > 0
       ? [`Annotations: ${annotations.length} staged, landing with the plan in documentation-robotics/annotations/ (${annotations.map((a) => `${a.id} on ${a.elementId}`).join(", ")})`]

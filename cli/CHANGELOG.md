@@ -11,6 +11,8 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **A planned link is missing only on evidence that the code lacks it (#2803, #2759):** `changeset_verify` counted a planned link the build didn't show as missing unless a rule named its case, so links the code has (a class field's initializer, a call through a private function, a type named in a nested function, any `specializes` link) read as gaps. A link is now missing when an end of it is not in the build, or when the code that would show it was read and doesn't use the other end; the reason names what was read. Every other link the build doesn't show is `unverifiable` with `notFoundInBuild: true`, the line or the files to read, and why. Any of these may be a gap: `summary.relationships.notFoundInBuild` counts them, a note leads with the number, the report lists each on its own line, and `last-verify.yaml` and the landing keep the count. A plan that read `missing: 3` may now read `missing: 0` with three links to check.
+
 - **A verify against a record limited by files says nothing of the code it did not read (#2444):** planned `tests` links, call paths and link deletes with an end outside the files were still listed to check, and notes counted elements and links as missing, moved, unbuilt or registered by name that the record could not speak for. Those items are now unverifiable before any note is written. Source-reference candidates are still offered from the whole range, as leads.
 
 - **The layer skills' copies are checked on every pull request:** the testing-layer skill in the test baseline had fallen behind the plugin's, which release preparation would have stopped on. The copy is updated, and CI now runs `npm run check:skill-relationships`.

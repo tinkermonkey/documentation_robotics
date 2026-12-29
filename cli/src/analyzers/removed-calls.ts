@@ -546,8 +546,8 @@ function addStillUsed(links: Array<LinkWithoutCall & { ends: [CodeRef, CodeRef] 
   const reader = createLinkReader(root, links.flatMap((l) => l.ends.map((e) => e.file)));
   for (const link of links) {
     const [from, to] = link.ends;
-    const use = reader.unnamedUse(from, to);
-    if (use) {
+    const use = reader.useOf(from, to);
+    if (use.use === "unnamed") {
       link.stillUsed = `${from.symbol} still uses ${to.symbol} without naming it, at ${from.file}:${use.line} (${use.expression}), which the code graph can't show`;
       continue;
     }

@@ -1596,7 +1596,7 @@ describe("a thin as-built changeset is said to be the weak part (#1162)", () => 
     await planAndThinBuild(["op-chip", "verdict-chip", "link-chain"]);
     const report = await ok(await changesetVerifyHandler({ detail: "full", changeset: "panel-plan", against: { changeset: "panel-as-built" }, rootPath }));
     expect(report.relationships.missing).toHaveLength(3);
-    expect(report.warning).toContain("3 of the 3 missing planned relationships have an end with no as-built element");
+    expect(report.warning).toContain("3 of the 3 planned relationships the build doesn't show have an end with no as-built element");
     expect(report.warning).toContain("plan's granularity");
     expect(report.warning).toContain("One file can back several elements");
     expect(report.warning).toContain("the as-built changeset is thin");

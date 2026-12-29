@@ -55,19 +55,23 @@ export function applyRecordLimit(report: VerifyReport, plan: Plan, built: BuiltS
   e.deletionsNotDone = keep(e.deletionsNotDone, (d) => allIn(d.built), (d) => unseenElement(d.planned));
 
   const r = report.relationships;
-  const unseenLink = (link: VerifyRelationship, op: "add" | "delete") => r.unverifiable.push({ planned: link, op, reason: OUTSIDE_LIMIT_REASON });
+  const outside: typeof r.unverifiable = [];
+  const unseenLink = (link: VerifyRelationship, op: "add" | "delete") => outside.push({ planned: link, op, reason: OUTSIDE_LIMIT_REASON });
   const linkStands = (m: { planned: VerifyRelationship; built: VerifyRelationship }) =>
     stagedLinks.has(linkKey(m.built)) || [m.built.source, m.built.target, m.planned.source, m.planned.target].some(someIn);
   const bothIn = (link: VerifyRelationship) => allIn(link.source) && allIn(link.target);
   r.matched = keep(r.matched, linkStands, (m) => unseenLink(m.planned, m.op));
   r.divergent = keep(r.divergent, linkStands, (m) => unseenLink(m.planned, m.op));
   r.missing = keep(r.missing, (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
+  // Listed to check already: past the limit, the build not showing it says nothing at all.
+  r.unverifiable = keep(r.unverifiable, (u) => !u.notFoundInBuild || bothIn(u.planned), (u) => unseenLink(u.planned, u.op));
   r.deletionsNotDone = keep(r.deletionsNotDone, (d) => bothIn(d.planned), (d) => unseenLink(d.planned, "delete"));
   // These lists too say the build doesn't show a link, so they stand on the rule of a missing one. A suggested link stays:
   // the record's own run suggested it.
   r.testsToCheck = keep(r.testsToCheck ?? [], (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
   r.callPathsToCheck = keep(r.callPathsToCheck ?? [], (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
   r.deletionsToCheck = keep(r.deletionsToCheck ?? [], (d) => bothIn(d.planned), (d) => unseenLink(d.planned, "delete"));
+  r.unverifiable.push(...outside);
   for (const list of ["testsToCheck", "callPathsToCheck", "deletionsToCheck"] as const) if (!r[list]!.length) delete r[list];
   return moved;
 }

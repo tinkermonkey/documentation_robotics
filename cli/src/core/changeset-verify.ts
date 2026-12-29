@@ -399,7 +399,7 @@ export interface CallPathRelationship extends MissingRelationship {
   toFile?: string;
 }
 
-/** A planned relationship extraction can't produce: an end it can't see, or no code edge maps to it. */
+/** A planned relationship extraction can't produce (an end it can't see, no code edge maps to it), or one the build doesn't show and nothing shows the code lacks. */
 export interface UnverifiableRelationship {
   planned: VerifyRelationship;
   op: PlannedRelationshipChange["op"];
@@ -408,6 +408,11 @@ export interface UnverifiableRelationship {
   files?: string[];
   /** Relationships between the same elements that may predate the change (built side without changes). */
   candidates?: VerifyRelationship[];
+  /**
+   * The build has both ends and could have shown this link, and doesn't: it may be a gap. Not missing, since nothing
+   * shows that the code lacks it either (#2803): the reason says what was read, for the agent to settle.
+   */
+  notFoundInBuild?: true;
 }
 
 export interface UnplannedRelationship extends VerifyRelationship {
@@ -461,6 +466,11 @@ export interface CategoryCounts {
    * does. Present only when there are some; a note leads with them.
    */
   missingUnlessRegisteredByName?: number;
+  /**
+   * Relationships only: of `unverifiable`, the planned links the build could have shown and doesn't, with nothing to show
+   * the code lacks them (#2803). Any of them may be a gap. Present only when there are some; a note leads with them.
+   */
+  notFoundInBuild?: number;
 }
 
 /**
@@ -476,7 +486,7 @@ export interface VerifyConfidence {
 
 const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
 
-/** Moves the missing links between two elements the build has to unverifiable, for an as-built side that holds no relationship to compare them with. */
+/** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
 function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
   // An end the plan leaves alone is in the build as it was in the model (#2742).
   const inPlan = new Set(plan.elements.map((e) => e.id));
@@ -484,10 +494,12 @@ function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide)
     ...[...report.elements.matched, ...report.elements.divergent].map((m) => m.planned),
     ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id)),
   ]);
-  const uncompared = report.relationships.missing.filter(({ planned }) => present.has(planned.source) && present.has(planned.target));
+  const uncompared = report.relationships.unverifiable.filter((u) => u.notFoundInBuild && present.has(u.planned.source) && present.has(u.planned.target));
   if (uncompared.length === 0) return;
-  report.relationships.missing = report.relationships.missing.filter((m) => !uncompared.includes(m));
-  for (const { planned } of uncompared) report.relationships.unverifiable.push({ planned, op: "add", reason: NO_BUILT_RELATIONSHIPS_REASON });
+  for (const entry of uncompared) {
+    entry.reason = NO_BUILT_RELATIONSHIPS_REASON;
+    delete entry.notFoundInBuild;
+  }
   report.noBuiltRelationships = uncompared.length;
   report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
@@ -498,8 +510,10 @@ const renamedLinkCount = (renames: VerifyReport["renames"]) => (renames ?? []).f
 /** The relationship counts of a report: the categories, and each list of links left for the agent to check. */
 function relationshipCounts(planned: number, { relationships: r, renames }: Pick<VerifyReport, "relationships" | "renames">): CategoryCounts {
   const renamed = renamedLinkCount(renames);
+  const notFoundInBuild = r.unverifiable.filter((u) => u.notFoundInBuild).length;
   return {
     ...countCategories(planned, r),
+    ...(notFoundInBuild ? { notFoundInBuild } : {}),
     ...(renamed ? { renamed } : {}),
     ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
     ...(r.suggestedToCheck?.length ? { suggestedToCheck: r.suggestedToCheck.length } : {}),
@@ -538,7 +552,9 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
-  const unverifiable = e.unverifiable + r.unverifiable;
+  const notFound = r.notFoundInBuild ?? 0;
+  if (notFound > 0) because.push(`${notFound} planned link(s) the build doesn't show, and nothing shows the code lacks (notFoundInBuild): any of them may be a gap until you read it in the code`);
+  const unverifiable = e.unverifiable + r.unverifiable - notFound;
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
@@ -1468,8 +1484,11 @@ function unverifiableLines(report: VerifyReport): string[] {
   const elements = new Map<string, UnverifiableElement[]>();
   for (const u of report.elements.unverifiable) elements.set(u.reason, [...(elements.get(u.reason) ?? []), u]);
   const relationships = new Map<string, UnverifiableRelationship[]>();
-  for (const u of report.relationships.unverifiable) relationships.set(u.reason, [...(relationships.get(u.reason) ?? []), u]);
+  // A link that may be a gap is named on a line of its own, first: a count would hide which one to read.
+  const notFound = report.relationships.unverifiable.filter((u) => u.notFoundInBuild);
+  for (const u of report.relationships.unverifiable) if (!u.notFoundInBuild) relationships.set(u.reason, [...(relationships.get(u.reason) ?? []), u]);
   return [
+    ...notFound.map((u) => `${relLine(u.planned)}: ${u.reason}`),
     ...[...elements].map(([reason, items]) =>
       items.length === 1
         ? `${items[0].planned} (${items[0].op}): ${reason}`
@@ -3112,10 +3131,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         (absent.length > 0
           ? `not built; endpoint${absent.length > 1 ? "s" : ""} ${absent.join(", ")} not found in the build`
           : candidates.length > 0
-            ? "not found in the build; a relationship between the same elements exists, but it may predate the change"
-            : "not found in the build"
+            ? `${NOT_FOUND_IN_BUILD}; a relationship between the same elements exists, but it may predate the change`
+            : NOT_FOUND_IN_BUILD
         ) +
-        sourceHint +
+        (sourceHint && `.${sourceHint}`) +
         (movedHint ? ` (${movedHint}; confirm in the code)` : ""),
       ...(candidates.length > 0 ? { candidates } : {}),
     };
@@ -3142,7 +3161,10 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
         ...(files.length ? { files } : {}),
         ...(candidates.length > 0 ? { candidates } : {}),
       });
-    } else report.relationships.missing.push(lacking);
+    } else if (absent.length > 0) report.relationships.missing.push(lacking);
+    // The build has both ends and not the link. That is no evidence that the code lacks it (extraction doesn't derive every
+    // link the code has), so it is listed to check until the code is read (applyLinkEvidence, #2803).
+    else report.relationships.unverifiable.push({ ...lacking, op: "add", reason: `${lacking.reason}${sourceHint ? "" : "."} ${NOTHING_READ}`, notFoundInBuild: true });
   }
 
   if (built.changedRelationships) {
@@ -3287,6 +3309,13 @@ function movedCandidatesFor(planned: VerifyElement, pool: readonly VerifyElement
   return found;
 }
 
+/** Every source location an element names, and whether each names a symbol: only then is all its code known. */
+function codeOfElement(element: VerifyElement | undefined): { refs: CodeRef[]; whole: boolean } | null {
+  const locations = (element?.sourceReference?.locations ?? []).filter((l) => l.file);
+  const refs = locations.flatMap((l) => (l.symbol ? [{ file: l.file, symbol: l.symbol }] : []));
+  return refs.length ? { refs, whole: refs.length === locations.length } : null;
+}
+
 /** The source location an element names (its first with a symbol), for a call-path search. */
 function codeSymbolOf(element: VerifyElement | undefined): { file: string; symbol: string } | null {
   const location = element?.sourceReference?.locations?.find((l) => l.file && l.symbol);
@@ -3316,6 +3345,8 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
     symbolOf: (id: string) => codeSymbolOf(asBuilt(id)) ?? codeSymbolOf(plannedById.get(id)),
     // The file a module element is sourced to as a whole, with no symbol: its target is any symbol of the file (#2479).
     fileOf: (id: string) => codeFileOf(asBuilt(id)) ?? codeFileOf(plannedById.get(id)),
+    /** All of an end's code, where `symbolOf` gives the first of it. */
+    codeOf: (id: string) => codeOfElement(asBuilt(id)) ?? codeOfElement(plannedById.get(id)),
     builtId: (id: string) => matchedTo.get(id) ?? id,
     typeOf: (id: string) => (asBuilt(id) ?? plannedById.get(id))?.type,
   };
@@ -3324,13 +3355,14 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
 /**
  * A planned link the build has no direct link for, whose ends are both matched to elements that name
  * code, may still be real: the code reaches one end from the other through symbols no element names
- * (#1464). Each such link leaves `missing` for `callPathsToCheck`, with the path, and the summary and
- * counts are worked out again. Only evidence: the agent reads the path and decides.
+ * (#1464). Each such link leaves `missing`, or the links not found in the build, for `callPathsToCheck`, with the path,
+ * and the summary and counts are worked out again. Only evidence: the agent reads the path and decides.
  */
 export async function applyCallPaths(report: VerifyReport, plan: Plan, built: BuiltSide, find: CallPathFinder): Promise<number> {
-  const missing = report.relationships.missing;
+  const { missing, unverifiable } = report.relationships;
+  const lacking: Array<MissingRelationship | UnverifiableRelationship> = [...missing, ...unverifiable.filter((u) => u.notFoundInBuild)];
   const toDelete = report.relationships.deletionsToCheck ?? [];
-  if (missing.length === 0 && toDelete.length === 0) return 0;
+  if (lacking.length === 0 && toDelete.length === 0) return 0;
   const { symbolOf, fileOf } = linkEnds(report, plan, built);
   // A planned delete to check says whether calls still join its ends: evidence for the reader, in its reason.
   const stillJoined = toDelete.flatMap((entry) => {
@@ -3347,15 +3379,15 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
       entry.reason += `. The code graph still joins the ends through ${path.length - 1} call(s): ${path.join(" -> ")}`;
     });
   }
-  const candidates: Array<{ entry: MissingRelationship; from: { file: string; symbol: string }; to: { file: string; symbol: string } | null; toModule: string | null }> = [];
-  for (const entry of missing) {
+  const candidates: Array<{ entry: (typeof lacking)[number]; from: { file: string; symbol: string }; to: { file: string; symbol: string } | null; toModule: string | null }> = [];
+  for (const entry of lacking) {
     const from = symbolOf(entry.planned.source);
     const to = symbolOf(entry.planned.target);
     const toModule = to ? null : entry.planned.predicate === "depends-on" ? fileOf(entry.planned.target) : null;
     if (from && (to || toModule)) candidates.push({ entry, from, to, toModule });
   }
   if (candidates.length === 0) return 0;
-  const found = new Map<MissingRelationship, { path: string[]; toFile?: string }>();
+  const found = new Map<(typeof lacking)[number], { path: string[]; toFile?: string }>();
   const exact = candidates.filter((c): c is typeof c & { to: { file: string; symbol: string } } => !!c.to);
   if (exact.length > 0) {
     const paths = await find(exact.map(({ from, to }) => ({ from, to })));
@@ -3394,8 +3426,10 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
     }
   }
   report.relationships.missing = missing.filter((m) => !found.has(m));
+  report.relationships.unverifiable = unverifiable.filter((u) => !found.has(u));
   const list = (report.relationships.callPathsToCheck ??= []);
-  for (const [entry, { path, toFile }] of found) {
+  for (const [{ planned, candidates: near }, { path, toFile }] of found) {
+    const entry = { planned, ...(near ? { candidates: near } : {}) };
     if (!toFile) {
       list.push({ ...entry, reason: `${path.length - 1} call(s) between the ends: ${path.join(" -> ")}`, path });
       continue;
@@ -3419,58 +3453,97 @@ export async function applyCallPaths(report: VerifyReport, plan: Plan, built: Bu
   return found.size;
 }
 
+/** Why a planned link between two built elements is listed: the build could have shown it. */
+const NOT_FOUND_IN_BUILD = "not found in the build";
+/** Said of such a link whose code nothing read yet. */
+const NOTHING_READ = "The build not showing a link doesn't show that the code lacks it: read the code at its ends";
 /** Said where the built side holds another link between the same two elements. */
 const NEAR_MATCH = "A relationship between the same elements exists, but it may predate the change.";
 
-/** The relationships a use inside a closure could show: what a call, a reference or a render in code becomes. */
-const CLOSURE_PREDICATES = new Set(["accesses", "composes", "depends-on", "flows-to", "realizes", "serves", "triggers", "uses"]);
 /**
- * Which end's code is read for the other's name, where it is not only the source's: the called end serves its
- * caller, so `serves` is shown by the target's code alone, and `realizes` is written either way.
+ * Which end's code would name the other, by predicate: the source's for a call, a reference, a render or a member type, the
+ * target's for `serves` (the called end serves its caller), either's for `realizes`. A link of these kinds that no such end's
+ * code uses is absent. One of a kind not here is never read as absent: a flow or a trigger can run through code that is at neither end.
  */
-const USERS: Record<string, Array<"source" | "target">> = { serves: ["target"], realizes: ["source", "target"] };
+const SHOWN_BY: Record<string, ReadonlyArray<"source" | "target">> = {
+  accesses: ["source"],
+  aggregates: ["source"],
+  "associated-with": ["source", "target"],
+  composes: ["source"],
+  "depends-on": ["source"],
+  realizes: ["source", "target"],
+  references: ["source"],
+  serves: ["target"],
+  uses: ["source"],
+};
 /** The relationships one data shape can have to another that it names as a member type. */
 const MEMBER_TYPE_PREDICATES = new Set(["accesses", "aggregates", "associated-with", "composes", "depends-on", "references", "uses"]);
 
-/** What the code shows of a link from `from` to `to` that the code graph could not have shown, or null. */
-function unseenUse(reader: LinkReader, predicate: string, from: CodeRef, to: CodeRef): string | null {
-  if (CLOSURE_PREDICATES.has(predicate)) {
-    for (const end of USERS[predicate] ?? ["source"]) {
-      const [user, used] = end === "source" ? [from, to] : [to, from];
-      const use = reader.unnamedUse(user, used);
-      if (use?.closure) {
-        return `${user.symbol} names ${used.symbol} only inside ${use.closure} (${user.file}:${use.line}), and the code graph doesn't give that use to ${user.symbol}`;
+type EndCode = { refs: CodeRef[]; whole: boolean };
+
+/** What the code shows of a planned link the build doesn't: whether it is absent from the code, and why, in words. */
+function readLink(reader: LinkReader, predicate: string, from: EndCode, to: EndCode, callsFollowed: boolean): { absent: boolean; why: string } {
+  const known = SHOWN_BY[predicate];
+  const seen: Record<"unnamed" | "named" | "unsure" | "unread", string[]> = { unnamed: [], named: [], unsure: [], unread: [] };
+  const without: string[] = [];
+  // With no rule for the kind of link, a use either way is still a line for the agent to read.
+  for (const end of known ?? (["source", "target"] as const)) {
+    const [users, used] = end === "source" ? [from, to] : [to, from];
+    for (const u of users.refs) {
+      for (const t of used.refs) {
+        const use = reader.useOf(u, t);
+        const at = use.use === "none" || use.use === "unread" ? "" : `(${u.file}:${use.line}, \`${use.expression}\`)`;
+        if (use.use === "unread") seen.unread.push(use.why);
+        else if (use.use === "unsure") seen.unsure.push(`${u.symbol} ${use.why} ${at}`);
+        else if (use.use === "unnamed" && use.closure) {
+          seen.unnamed.push(`${u.symbol} names ${t.symbol} only inside ${use.closure} (${u.file}:${use.line}), and the code graph doesn't give that use to ${u.symbol}`);
+        } else if (use.use !== "none") {
+          const member = end === "source" && MEMBER_TYPE_PREDICATES.has(predicate) ? reader.memberType(u, t) : null;
+          if (member) {
+            seen.unnamed.push(`${u.symbol} names ${t.symbol} as a member type (${u.file}:${member.line}, \`${member.expression}\`), and the code graph records no edge from a data shape for a member's type`);
+          } else if (use.use === "unnamed") {
+            seen.unnamed.push(`${u.symbol} holds ${t.symbol} without naming it ${at}, so the code graph has no edge for this link whether or not it holds`);
+          } else seen.named.push(`${u.symbol} names ${t.symbol} ${at}, though the build has no such link`);
+        }
       }
-      // Holding a value of a class or type is not shown to be a dependency the graph missed: only an access is that.
-      if (use && predicate === "accesses") {
-        return `${user.symbol} holds ${used.symbol} without naming it (${user.file}:${use.line}, \`${use.expression}\`), so the code graph has no edge for this link whether or not it holds`;
-      }
+      without.push(`${u.symbol} (${u.file})`);
     }
+    if (!users.whole || !used.whole) seen.unread.push("an end is also sourced to a file with no symbol, so not all its code is known");
   }
-  const member = MEMBER_TYPE_PREDICATES.has(predicate) ? reader.memberType(from, to) : null;
-  return member ? `${from.symbol} names ${to.symbol} as a member type (${from.file}:${member.line}, \`${member.expression}\`), and the code graph records no edge from a data shape for a member's type` : null;
+  const why = [...seen.unnamed, ...seen.named, ...seen.unsure][0];
+  if (why) return { absent: false, why };
+  if (!known) return { absent: false, why: `neither end's code names the other, and no rule says which code would show a ${predicate} link` };
+  if (seen.unread.length) return { absent: false, why: `${seen.unread[0]}, so nothing shows whether the code has this link` };
+  const names = [...new Set((known[0] === "source" ? to : from).refs.map((r) => r.symbol))].join(", ");
+  const read = known.length > 1 ? `${without.join(" and ")} were read, and neither uses the other` : `${without.join(" and ")} ${without.length > 1 ? "were" : "was"} read, and ${without.length > 1 ? "none uses" : "doesn't use"} ${names}`;
+  if (!callsFollowed) return { absent: false, why: `${read}, but the calls between them were not followed (no code index answered), so it may go through other code` };
+  return { absent: true, why: read };
 }
 
 /**
- * Reads the code behind the planned links the code graph could not have shown, so that only a link it
- * could have shown counts as missing (#2707, #2713, #2729, #2734):
- * - an `accesses` link whose function holds the data shape without ever naming it (an object literal,
- *   an inferred result) leaves `missing` for `unverifiable`, as does a link a call or use could show
- *   whose target is named only inside a closure whose uses the graph doesn't give to the function, and
- *   a link between two data shapes where one names the other as a member type, with the line and the
- *   files;
+ * Reads the code behind the planned links the build doesn't show, so that a link counts as missing only on evidence that the
+ * code lacks it (#2707, #2713, #2729, #2734, #2803):
+ * - a link not found in the build whose ends are both built becomes `missing` when the code that would show it was read whole
+ *   and doesn't use the other end. Every other one stays listed to check, with what was read: the line that names the
+ *   other end, holds it unnamed, names it in a closure or as a member type, or why the code could not be read;
  * - a planned `tests` link the build lacks, listed to check, says what the test's text and the code graph
  *   show, with the files (tests-link-evidence.ts). A link a sketch rename
  *   carried over is a probable match when the built side or the base model holds it under the old id
  *   and the renamed case still refers to the target.
- * A link the code shows nothing of is left as it was. The summary and counts are worked out again.
+ * The summary and counts are worked out again.
  */
 export async function applyLinkEvidence(
   report: VerifyReport,
   plan: Plan,
   built: BuiltSide,
   root: string,
-  options: { callPaths?: CallPathFinder; symbolLines?: SymbolLinesFinder; baseRelationships?: () => Promise<BuiltRelationship[]> } = {}
+  options: {
+    callPaths?: CallPathFinder;
+    /** False when the calls between the ends were not followed: code that doesn't use the other end itself may reach it through other code. */
+    callsFollowed?: boolean;
+    symbolLines?: SymbolLinesFinder;
+    baseRelationships?: () => Promise<BuiltRelationship[]>;
+  } = {}
 ): Promise<void> {
   /** A reading that fails is said once, and the links it would have settled stay listed as they were. */
   const attempt = async <T>(what: string, run: () => Promise<T>, otherwise: T): Promise<T> => {
@@ -3487,13 +3560,11 @@ export async function applyLinkEvidence(
   let base: Promise<BuiltRelationship[]> | undefined;
   const baseRelationships = () =>
     (base ??= attempt("The base model was not read for the links a rename carried over", async () => (await options.baseRelationships?.()) ?? [], []));
-  const absent = new Set(report.elements.missing.map((m) => m.planned));
-  const { symbolOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
-  const readable = report.relationships.missing.flatMap((entry) => {
-    const { source, predicate, target } = entry.planned;
-    if ((!CLOSURE_PREDICATES.has(predicate) && !MEMBER_TYPE_PREDICATES.has(predicate)) || absent.has(source) || absent.has(target)) return [];
-    const from = symbolOf(source);
-    const to = symbolOf(target);
+  const { symbolOf, codeOf, fileOf, builtId, typeOf } = linkEnds(report, plan, built);
+  // One with an end that names no symbol keeps its first reason: there is no code to read for it.
+  const readable = report.relationships.unverifiable.flatMap((entry) => {
+    const from = entry.notFoundInBuild && codeOf(entry.planned.source);
+    const to = from && codeOf(entry.planned.target);
     return from && to ? [{ entry, from, to }] : [];
   });
   const tests = (report.relationships.testsToCheck ?? []).map((entry) => {
@@ -3506,25 +3577,18 @@ export async function applyLinkEvidence(
     return { entry, test, target };
   });
   if (readable.length === 0 && tests.length === 0) return;
-  const reader = createLinkReader(root, [...readable.flatMap((a) => [a.from.file, a.to.file]), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
+  const reader = createLinkReader(root, [...readable.flatMap((a) => [...a.from.refs, ...a.to.refs].map((r) => r.file)), ...tests.flatMap((t) => [t.test?.file, t.target?.file].filter((f): f is string => !!f))]);
 
   // Applied together at the end, so a failure on the way leaves every link in one list.
-  const unnamed = new Set<MissingRelationship>();
-  const listed: UnverifiableRelationship[] = [];
+  const read = new Map<UnverifiableRelationship, MissingRelationship | UnverifiableRelationship>();
   const matches: VerifyReport["relationships"]["matched"] = [];
   for (const { entry, from, to } of readable) {
-    const why = unseenUse(reader, entry.planned.predicate, from, to);
-    if (!why) continue;
-    unnamed.add(entry);
-    const files = [...new Set([from.file, to.file])];
-    const reason = `${why}: read ${files.join(" and ")} to confirm it`;
-    listed.push({
-      planned: entry.planned,
-      op: "add",
-      reason: entry.candidates ? `${reason}. ${NEAR_MATCH}` : reason,
-      files,
-      ...(entry.candidates ? { candidates: entry.candidates } : {}),
-    });
+    const { absent, why } = readLink(reader, entry.planned.predicate, from, to, options.callsFollowed !== false);
+    const files = [...new Set([...from.refs, ...to.refs].map((r) => r.file))];
+    const reason = absent ? `${NOT_FOUND_IN_BUILD}, and ${why}` : `${why}: read ${files.join(" and ")} to confirm it`;
+    const { planned, candidates } = entry;
+    const said = { planned, reason: candidates ? `${reason}. ${NEAR_MATCH}` : reason, ...(candidates ? { candidates } : {}) };
+    read.set(entry, absent ? said : { ...said, op: "add", files, notFoundInBuild: true });
   }
 
   // The sketches the plan renames: their links are deleted, and added again from the new sketch.
@@ -3563,10 +3627,11 @@ export async function applyLinkEvidence(
     entry.reason += `.${rename} ${says}`;
   }
 
-  if (unnamed.size === 0 && carried.size === 0) return;
-  report.relationships.unverifiable.push(...listed);
+  if (read.size === 0 && carried.size === 0) return;
+  const now = report.relationships.unverifiable.map((u) => read.get(u) ?? u);
+  report.relationships.unverifiable = now.filter((u): u is UnverifiableRelationship => "op" in u);
+  report.relationships.missing.push(...now.filter((u) => !("op" in u)));
   report.relationships.matched.push(...matches);
-  report.relationships.missing = report.relationships.missing.filter((m) => !unnamed.has(m));
   if (carried.size) report.relationships.testsToCheck = report.relationships.testsToCheck!.filter((m) => !carried.has(m));
   report.summary.relationships = relationshipCounts(plan.relationships.length, report);
 }
@@ -4142,12 +4207,21 @@ export async function verifyChangesetInModel(
   try {
     await applyLinkEvidence(report, plan, built, model.codebaseRoot, {
       callPaths: options.callPaths,
+      callsFollowed: graphAnswers,
       symbolLines: options.symbolLines,
       baseRelationships: async () => (await builtFromBase(model)).relationships,
     });
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // Never a headline of "missing: 0" with these behind it: any of them may be a gap.
+  const notFound = report.summary.relationships.notFoundInBuild ?? 0;
+  if (notFound > 0) {
+    report.notes.unshift(
+      `${notFound} planned ${notFound === 1 ? "link is" : "links are"} not in the build, and nothing shows whether the code has ${notFound === 1 ? "it" : "them"} ` +
+        "(notFoundInBuild, listed first under unverifiable): any may be a gap, so read each at the line or the files its reason names."
+    );
   }
   if ("changeset" in options.against) {
     // Said with the as-built share's warning below (an as-built changeset always has a share).
@@ -4717,13 +4791,14 @@ export function thinAsBuiltWarning(report: VerifyReport, built: BuiltSide, share
   const found = new Set([...report.elements.matched, ...report.elements.divergent].map((m) => m.planned));
   const builtIds = new Set(built.elements.map((e) => e.id));
   // A tests link to check with an end that has no as-built element is as unanchored as a missing one.
-  const missing = [...report.relationships.missing, ...(report.relationships.testsToCheck ?? [])];
+  const notFound = report.relationships.unverifiable.filter((u) => u.notFoundInBuild);
+  const missing = [...report.relationships.missing, ...notFound, ...(report.relationships.testsToCheck ?? [])];
   const unanchored = missing.filter(({ planned }) =>
     [planned.source, planned.target].some((id) => !found.has(id) && !builtIds.has(id))
   ).length;
   if (unanchored < 3 || unanchored * 2 < missing.length) return undefined;
   return (
-    `${unanchored} of the ${missing.length} missing planned relationships have an end with no as-built element, so ` +
+    `${unanchored} of the ${missing.length} planned relationships the build doesn't show have an end with no as-built element, so ` +
     "they were never compared with the code: the as-built changeset is thin. Stage the extraction at the plan's " +
     "granularity: one element for each planned element, with the symbols of its file as its locations, not one symbol " +
     "standing for the file. One file can back several elements in different layers (an application component and a " +

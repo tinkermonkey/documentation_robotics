@@ -1,8 +1,9 @@
 /**
- * A planned link counts as missing only when the code graph could have shown it: an `accesses` link to
- * a shape the function never names (#2707), a use written in a closure or a data shape named as a member
- * type (#2734), a link to software the project runs (#2722), and `tests` links through a handler factory
- * (#2729) or carried over by a sketch rename (#2713). Each with the side where the link is really absent.
+ * A planned link counts as missing only on evidence that the code lacks it (#2803): an end the build doesn't have, or code
+ * that was read and doesn't use the other end. Every other link the build doesn't show is listed to check, with what the
+ * code says: an `accesses` link to a shape the function never names (#2707), a use written in a closure or a data shape
+ * named as a member type (#2734), an initializer (#2759), a link to software the project runs (#2722), and `tests` links
+ * through a handler factory (#2729) or carried over by a sketch rename (#2713). Each with the side where the link is really absent.
  */
 
 import { afterAll, describe, expect, it } from "bun:test";
@@ -13,6 +14,7 @@ import { Changeset, type Change } from "../../../src/core/changeset.js";
 import {
   applyLinkEvidence,
   compactVerifyReport,
+  confidenceOf,
   planFromChangeset,
   verifyChangeset,
   type BuiltRelationship,
@@ -165,19 +167,32 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.unverifiable[0].reason).toContain("closed names Rejection only inside one (src/code.ts:");
   });
 
-  it("leaves a link missing when the function names the shape, or holds none of it", async () => {
+  it("lists a link whose function names the shape, though the build has no such link (#2803)", async () => {
     const report = await verify([
       ["named", "Rejection"],
       ["both", "Rejection"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons[0]).toContain("named names Rejection (src/code.ts:");
+    expect(reasons[1]).toContain("both names Rejection (src/code.ts:");
+    expect(reasons[0]).toContain("though the build has no such link");
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 2, notFoundInBuild: 2 });
+  });
+
+  it("reads a link as missing when the function was read and holds none of the shape", async () => {
+    const report = await verify([
       ["absent", "Deletion"],
       ["absent", "Read"],
       ["passes", "Deletion"],
     ]);
-    expect(report.relationships.missing).toHaveLength(5);
+    expect(report.relationships.missing).toHaveLength(3);
+    expect(report.relationships.missing[0].reason).toContain("absent (src/code.ts) was read, and doesn't use Deletion");
     expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.summary.relationships.notFoundInBuild).toBeUndefined();
   });
 
-  it("leaves a link missing when a union doesn't show which of its members the function holds", async () => {
+  it("lists a link when a union doesn't show which of its members the function holds", async () => {
     const shapes = [
       "export interface Created { kind: 'created'; at: number }",
       "export interface Deleted { kind: 'deleted'; why: string }",
@@ -217,9 +232,12 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     );
     expect(report.relationships.unverifiable.map((u) => `${u.planned.source.split(".").pop()} ${u.planned.target.split(".").pop()}`)).toEqual([
       "creates created",
+      "ignores deleted",
+      "passesOn deleted",
       "narrows deleted",
     ]);
-    expect(report.relationships.missing).toHaveLength(3);
+    // It builds the other member, and that is all it holds.
+    expect(report.relationships.missing.map((m) => `${m.planned.source.split(".").pop()} ${m.planned.target.split(".").pop()}`)).toEqual(["creates deleted"]);
   });
 
   it("holds a generic result's argument and an optional enum", async () => {
@@ -250,7 +268,7 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a depends-on missing when the function only holds a value of the target, or declares it", async () => {
+  it("lists a depends-on when the function only holds a value of the target, or declares it", async () => {
     const root = await project({
       "src/shapes.ts": "export class Store {}\n",
       "src/code.ts": [
@@ -272,8 +290,9 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
       [...elements.map((e) => element("add", e)), rel("relationship-add", fn("passes")[0], "depends-on", store[0]), rel("relationship-add", fn("make")[0], "depends-on", helper[0])],
       builtOf(elements)
     );
-    expect(report.relationships.missing).toHaveLength(2);
-    expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("passes names Store (src/code.ts:2, `Store`)");
+    expect(report.relationships.unverifiable[1].reason).toContain("make declares helper");
   });
 
   it("lists a depends-on whose call is written inside a closure, and reads an overload's body", async () => {
@@ -327,7 +346,7 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
     expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a link missing when the function or the shape can't be read", async () => {
+  it("lists a link when the function or the shape can't be read, with why", async () => {
     const root = await project({ "src/shapes.ts": SHAPES, "src/code.ts": CODE, "src/shape.json": "{}" });
     const elements: Sourced[] = [fn("built"), ["data-model.objectschema.json", "src/shape.json", "Rejection"], ["data-model.objectschema.gone", "src/gone.ts", "Rejection"]];
     const report = await run(
@@ -335,7 +354,12 @@ describe("an accesses link to a shape the function never names (#2707)", () => {
       [...elements.map((e) => element("add", e)), ...elements.slice(1).map((e) => rel("relationship-add", elements[0][0], "accesses", e[0]))],
       builtOf(elements)
     );
-    expect(report.relationships.missing).toHaveLength(2);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(2);
+    for (const { reason, files } of report.relationships.unverifiable) {
+      expect(reason).toContain("so nothing shows whether the code has this link");
+      expect(files).toContain("src/code.ts");
+    }
   });
 });
 
@@ -442,26 +466,37 @@ describe("a use written in a closure (#2734)", () => {
       ["Button", "depends-on", "codeOf"],
       ["Card", "depends-on", "codeOf"],
     ]);
-    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0], fn("Card")[0]]);
-    expect(report.relationships.unverifiable[2].reason).toContain("Card names codeOf only inside a function no name holds");
+    expect(report.relationships.unverifiable.map((u) => u.planned.source)).toEqual([fn("listed")[0], fn("table")[0], fn("Button")[0], fn("Card")[0]]);
+    expect(report.relationships.unverifiable[3].reason).toContain("Card names codeOf only inside a function no name holds");
     expect(report.relationships.unverifiable[0].reason).toContain("listed names codeOf only inside each");
     expect(report.relationships.unverifiable[1].reason).toContain("table names codeOf only inside run");
-    expect(report.relationships.missing.map((m) => m.planned.source)).toEqual([fn("Button")[0]]);
+    // The graph knows this one by the holder's own name, so it could have shown the call: named, not in a closure.
+    expect(report.relationships.unverifiable[2].reason).toContain("Button names codeOf (src/code.ts:");
+    expect(report.relationships.missing).toEqual([]);
   });
 
-  it("leaves a link missing when no closure names the target, or the graph could show the call", async () => {
+  it("lists a call the graph could have shown, with its line (#2803)", async () => {
     const report = await verify([
-      ["reader", "depends-on", "unused"],
-      ["createHandler", "realizes", "unused"],
       ["anonymous", "depends-on", "ignored"],
       // A function expression with no name of its own: the graph gives its call to the function itself.
       ["reader", "uses", "fileOf"],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("anonymous names ignored (src/code.ts:");
+    expect(report.relationships.unverifiable[1].reason).toContain("reader names fileOf (src/code.ts:9");
+  });
+
+  it("reads a link as missing when no closure names the target, or the call runs the other way", async () => {
+    const report = await verify([
+      ["reader", "depends-on", "unused"],
+      ["createHandler", "realizes", "unused"],
       // Only a predicate the called end is the subject of reads the call the other way round.
       ["store", "depends-on", "createHandler"],
       // `serves` runs from the called end: this call shows that store serves createHandler, not the reverse.
       ["createHandler", "serves", "store"],
     ]);
-    expect(report.relationships.missing).toHaveLength(6);
+    expect(report.relationships.missing).toHaveLength(4);
+    expect(report.relationships.missing[1].reason).toContain("were read, and neither uses the other");
     expect(report.relationships.unverifiable).toEqual([]);
   });
 });
@@ -523,18 +558,148 @@ describe("a data shape that names another as a member type (#2734)", () => {
     expect(reasons).toHaveLength(6);
   });
 
-  it("leaves a link missing when no member's type names the target", async () => {
+  it("reads a link as missing when the shape names the target nowhere", async () => {
     const report = await verify([
-      // Named nowhere; only as a property's name; only as what the shape extends.
+      // Named nowhere; only as a property's name.
       ["Reading", "references", "Unnamed"],
       ["Lookalike", "references", "Unnamed"],
-      ["Holder", "references", "Base"],
       ["FactoryCall", "references", "Reading"],
-      // A class that names the shape in no field or parameter property of its own.
+    ]);
+    expect(report.relationships.missing).toHaveLength(3);
+    expect(report.relationships.unverifiable).toEqual([]);
+  });
+
+  it("lists a link when the shape names the target other than as a member's type (#2803)", async () => {
+    const report = await verify([
+      // Only as what the shape extends; only in a class's constructor and methods.
+      ["Holder", "references", "Base"],
       ["Plain", "references", "FactoryCall"],
     ]);
-    expect(report.relationships.missing).toHaveLength(5);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("Holder names Base (src/shapes.ts:5");
+    expect(report.relationships.unverifiable[1].reason).toContain("Plain names FactoryCall (src/shapes.ts:11");
+  });
+});
+
+describe("a planned link the build doesn't show, and what the code says of it (#2803)", () => {
+  const CODE = [
+    "export function codeOf(id: string) { return id; }",
+    "export class Dep {}",
+    "declare function inject<T>(type: new () => T): T;",
+    // Initializers: no function makes these calls (#2759).
+    "export class Holder {",
+    "  private dep = inject(Dep);",
+    '  private code = codeOf("x");',
+    "  run() { return [this.dep, this.code]; }",
+    "}",
+    "export const registry = { fn: codeOf };",
+    "declare function makeClient(read: typeof codeOf): unknown;",
+    "export const client = makeClient(codeOf);",
+    "export interface Shape { id: string }",
+    // A type only a function nested in a closure names (#2759).
+    "export function outer() {",
+    "  return () => {",
+    "    function inner(one: Shape) { return one; }",
+    "    return inner;",
+    "  };",
+    "}",
+    "function helper(id: string) { return codeOf(id); }",
+    "export function through(id: string) { return helper(id); }",
+    "export function alone() { return 1; }",
+    "type Ref = { shape: Shape };",
+    "export interface Wide { ref: Ref }",
+  ].join("\n");
+  const FILES = { "src/code.ts": CODE, "src/tool.py": "def other():\n    return 1\n" };
+  const at = (name: string, type = "applicationfunction", file = "src/code.ts"): Sourced => [
+    `${type === "objectschema" ? "data-model" : "application"}.${type}.${name.toLowerCase()}`,
+    file,
+    name,
+  ];
+  const DEP = at("Dep", "applicationcomponent");
+  const HOLDER = at("Holder", "applicationcomponent");
+  const SHAPE = at("Shape", "objectschema");
+  const OTHER = at("other", "applicationfunction", "src/tool.py");
+
+  async function verify(links: Array<[source: Sourced, predicate: string, target: Sourced]>, built?: (elements: Sourced[]) => BuiltSide) {
+    const root = await project(FILES);
+    const elements = [...new Map(links.flatMap(([s, , t]) => [s, t]).map((e) => [e[0], e])).values()];
+    const changes = [...elements.map((e) => element("add", e)), ...links.map(([s, p, t]) => rel("relationship-add", s[0], p, t[0]))];
+    return run(root, changes, (built ?? builtOf)(elements));
+  }
+
+  it("lists a use in a class field's or a constant's initializer, with the line and the file (#2759)", async () => {
+    const report = await verify([
+      [HOLDER, "depends-on", DEP],
+      [HOLDER, "depends-on", at("codeOf")],
+      [at("registry"), "depends-on", at("codeOf")],
+      [at("client"), "depends-on", at("codeOf")],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const reasons = report.relationships.unverifiable.map((u) => u.reason);
+    expect(reasons).toHaveLength(4);
+    [5, 6, 9, 11].forEach((line, i) => expect(reasons[i]).toContain(`(src/code.ts:${line}`));
+    expect(report.relationships.unverifiable[0].files).toEqual(["src/code.ts"]);
+  });
+
+  it("lists a type only a function nested in a closure names (#2759)", async () => {
+    const report = await verify([[at("outer"), "accesses", SHAPE]]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain("(src/code.ts:15");
+  });
+
+  it("lists a use a function reaches through another of its file", async () => {
+    const report = await verify([
+      [at("through"), "depends-on", at("codeOf")],
+      [at("Wide", "objectschema"), "references", SHAPE],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    const [call, member] = report.relationships.unverifiable.map((u) => u.reason);
+    expect(call).toContain("may use codeOf through helper, which it names");
+    expect(member).toContain("may use Shape through Ref, which it names");
+  });
+
+  it("lists a link of a kind no rule names, whatever its code shows", async () => {
+    const report = await verify([
+      [at("alone"), "specializes", at("codeOf")],
+      [at("alone"), "triggers", at("codeOf")],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toHaveLength(2);
+    expect(report.relationships.unverifiable[0]).toMatchObject({ notFoundInBuild: true, files: ["src/code.ts"] });
+    expect(report.relationships.unverifiable[0].reason).toContain("no rule says which code would show a specializes link");
+  });
+
+  it("lists a link whose code is in a language that isn't read", async () => {
+    const report = await verify([
+      [OTHER, "depends-on", at("codeOf")],
+      [at("alone"), "depends-on", OTHER],
+    ]);
+    expect(report.relationships.missing).toEqual([]);
+    for (const { reason } of report.relationships.unverifiable) expect(reason).toContain("src/tool.py");
+  });
+
+  it("reads a link as missing when an end is not in the build", async () => {
+    const report = await verify([[at("through"), "depends-on", at("codeOf")]], (elements) => builtOf(elements.slice(0, 1)));
     expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing[0].reason).toContain(`endpoint ${at("codeOf")[0]} not found in the build`);
+  });
+
+  it("reads a link as missing when the code that would show it was read and doesn't use the other end", async () => {
+    const report = await verify([[at("alone"), "depends-on", at("codeOf")]]);
+    expect(report.relationships.unverifiable).toEqual([]);
+    expect(report.relationships.missing[0].reason).toContain("alone (src/code.ts) was read, and doesn't use codeOf");
+  });
+
+  it("counts the listed links apart, says so in the confidence and names each on a line of its own", async () => {
+    const report = await verify([
+      [at("alone"), "specializes", at("codeOf")],
+      [at("through"), "depends-on", at("codeOf")],
+    ]);
+    expect(report.summary.relationships).toMatchObject({ missing: 0, unverifiable: 2, notFoundInBuild: 2 });
+    expect(confidenceOf(report).because.join("; ")).toContain("2 planned link(s) the build doesn't show, and nothing shows the code lacks");
+    const lines = compactVerifyReport(report as never).unverifiable;
+    expect(lines[0]).toContain(`${at("alone")[0]} --specializes--> ${at("codeOf")[0]}`);
+    expect(lines[1]).toContain(`${at("through")[0]} --depends-on--> ${at("codeOf")[0]}`);
   });
 });
 
@@ -579,10 +744,11 @@ describe("a link to software the project runs (#2722)", () => {
     expect(report.relationships.unverifiable[0].reason).not.toContain(`${GIT[0]}, ${BARE[0]}`);
   });
 
-  it("leaves a link missing when its end is not such software, or wasn't built", async () => {
+  it("lists a link whose end should have a source reference, and reads one whose end wasn't built as missing", async () => {
     const lacking = await verify([[BARE[0], "uses", RUNNER[0]]], builtWith(BARE));
-    expect(lacking.relationships.missing).toHaveLength(1);
-    expect(lacking.relationships.missing[0].reason).toContain(`${BARE[0]} has no source reference`);
+    expect(lacking.relationships.missing).toEqual([]);
+    expect(lacking.relationships.unverifiable[0]).toMatchObject({ notFoundInBuild: true });
+    expect(lacking.relationships.unverifiable[0].reason).toContain(`${BARE[0]} has no source reference`);
     const unbuilt = await verify([[GIT[0], "serves", RUNNER[0]]], builtWith());
     expect(unbuilt.relationships.missing).toHaveLength(1);
     expect(unbuilt.relationships.missing[0].reason).toContain(`endpoint ${GIT[0]} not found in the build`);
@@ -591,8 +757,8 @@ describe("a link to software the project runs (#2722)", () => {
   it("asks for the source reference as before when the built side is not extraction's", async () => {
     const plan = planFromChangeset(changeset([rel("relationship-add", GIT[0], "serves", RUNNER[0])]));
     const report = verifyChangeset(plan, builtWith(GIT));
-    expect(report.relationships.unverifiable).toEqual([]);
-    expect(report.relationships.missing[0].reason).toContain(`${GIT[0]} has no source reference`);
+    expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable[0].reason).toContain(`${GIT[0]} has no source reference`);
   });
 
   it("keeps the near match when the built side holds another link between the two", async () => {

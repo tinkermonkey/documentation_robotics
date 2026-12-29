@@ -235,6 +235,26 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(landed.verifiedWith).toBeUndefined();
   });
 
+  it("keeps the links not found in the build in the note, and names them when nothing else was found (#2803)", async () => {
+    const plan = await changeset("plan");
+    await changeset("as-built", { verifies: plan });
+    await writeCode();
+    await verify("as-built");
+    const file = join(changesetDir(plan), "last-verify.yaml");
+    const note = yaml.parse(await readFile(file, "utf-8"));
+
+    await writeFile(file, yaml.stringify({ ...note, unverifiable: 3, notFoundInBuild: 2 }));
+    const found = await preview();
+    expect(warnings(found)).not.toContain("verify");
+    expect(JSON.stringify(found)).toContain("2 of them links not found in the build");
+
+    await writeFile(file, yaml.stringify({ ...note, built: 0, unverifiable: 3, notFoundInBuild: 2 }));
+    const landed = await land();
+    expect(warnings(landed)).toContain("found none of its links in the build");
+    expect(warnings(landed)).not.toContain("found none of what it plans");
+    expect(landed.verifiedWith).toMatchObject({ built: 0, notFoundInBuild: 2 });
+  });
+
   it("warns when the last verify failed", async () => {
     const plan = await changeset("plan");
     await writeCode();
@@ -343,6 +363,11 @@ describe("what a verify's counts hold", () => {
         relationships: { ...category, missing: 1, testsToCheck: 2, callPathsToCheck: 1 },
       })
     ).toEqual({ built: 2, missing: 2, unverifiable: 3 });
+  });
+
+  it("says how many of the unverifiable are links not found in the build (#2803)", () => {
+    const counts = countsOfReport({ elements: { ...category, matched: 2, unverifiable: 1 }, relationships: { ...category, unverifiable: 3, notFoundInBuild: 2 } });
+    expect(counts).toEqual({ built: 2, missing: 0, unverifiable: 4, notFoundInBuild: 2 });
   });
 
   it("counts a planned delete the code still has as missing, not built", () => {

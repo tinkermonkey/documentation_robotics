@@ -608,14 +608,14 @@ describe("relationship matching", () => {
     const report = verifyChangeset(plan, built);
     expect(report.relationships.matched.map((m) => m.planned.predicate)).toEqual(["uses"]);
     expect(report.relationships.divergent).toHaveLength(0);
-    expect(report.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
+    expect(report.relationships.unverifiable.map((m) => m.planned.predicate)).toEqual(["serves"]);
   });
 
   it("lists a planned tests link the build doesn't show for the agent to check, not as missing (#1413)", async () => {
     const plan = planFromChangeset(changeset("plan", [addEl(FN), addEl(SVC), addRel(FN, "tests", SVC), addRel(FN, "serves", SVC)]));
     const built = await asBuilt([addEl(FN), addEl(SVC)]);
     const report = verifyChangeset(plan, built);
-    expect(report.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
+    expect(report.relationships.unverifiable.map((m) => m.planned.predicate)).toEqual(["serves"]);
     expect(report.relationships.testsToCheck?.map((m) => m.planned.predicate)).toEqual(["tests"]);
     expect(report.summary.relationships.testsToCheck).toBe(1);
   });
@@ -623,13 +623,14 @@ describe("relationship matching", () => {
   it("lists a planned link or deletion extraction suggested and nobody decided for the agent to check, not as missing or not done (#1492)", async () => {
     const plan = planFromChangeset(changeset("plan", [addRel(FN, "serves", SVC), delEl(SVC)]));
     const built = await asBuilt([addEl(FN), addEl(SVC)]);
-    // Without a record of suggestions the link is missing and the deletion not done.
+    // Without a record of suggestions the link is only not found in the build, and the deletion not done.
     const bare = verifyChangeset(plan, built);
-    expect(bare.relationships.missing.map((m) => m.planned.predicate)).toEqual(["serves"]);
+    expect(bare.relationships.unverifiable.map((m) => m.planned.predicate)).toEqual(["serves"]);
     expect(bare.elements.deletionsNotDone).toEqual([{ planned: SVC, built: SVC }]);
 
     const report = verifyChangeset(plan, built, { suggested: { links: new Set([`${FN}::serves::${SVC}`]), deletes: new Set([SVC]) } });
     expect(report.relationships.missing).toEqual([]);
+    expect(report.relationships.unverifiable).toEqual([]);
     expect(report.elements.deletionsNotDone).toEqual([]);
     expect(report.relationships.suggestedToCheck?.map((m) => m.planned.predicate)).toEqual(["serves"]);
     expect(report.elements.deletionsToCheck).toEqual([{ planned: SVC, built: SVC }]);
@@ -664,9 +665,9 @@ describe("relationship matching", () => {
       builtFromSnapshot({ label: "base-like", elements, relationships: [{ source: FN, predicate: "uses", target: SVC }] })
     );
     expect(report.relationships.divergent).toHaveLength(0);
-    expect(report.relationships.missing).toHaveLength(1);
-    expect(report.relationships.missing[0].candidates).toEqual([{ source: FN, predicate: "uses", target: SVC }]);
-    expect(report.relationships.missing[0].reason).toContain("may predate");
+    expect(report.relationships.unverifiable).toHaveLength(1);
+    expect(report.relationships.unverifiable[0].candidates).toEqual([{ source: FN, predicate: "uses", target: SVC }]);
+    expect(report.relationships.unverifiable[0].reason).toContain("may predate");
 
     // When the plan adds an endpoint, a relationship on it can only come from the build: divergent.
     const planAdding = planFromChangeset(changeset("plan", [addEl(FN), addRel(FN, "serves", SVC)]));
@@ -1048,12 +1049,12 @@ describe("symbol evidence and source-reference hints (#1429, #1253)", () => {
     expect(withFile.elements.missing[0].reason).not.toContain("no source reference");
   });
 
-  it("says a missing link has an end with no source reference (#1253)", async () => {
+  it("says a link the build doesn't show has an end with no source reference (#1253)", async () => {
     const plan = planFromChangeset(
       changeset("plan", [addEl(FN, { file: "src/a.ts" }), addEl(SVC), addRel(FN, "serves", SVC)])
     );
     const report = verifyChangeset(plan, await asBuilt([addEl(FN, { file: "src/a.ts" }), addEl(SVC)]));
-    expect(report.relationships.missing[0].reason).toContain(`${SVC} has no source reference`);
+    expect(report.relationships.unverifiable[0].reason).toContain(`${SVC} has no source reference`);
   });
 });
 
@@ -1078,21 +1079,23 @@ describe("applyCallPaths (#1464)", () => {
       addEl(C, { file: "src/c.ts", symbol: "unrelated" }),
     ]);
     const report = verifyChangeset(plan, built);
-    expect(report.relationships.missing).toHaveLength(2);
+    // Both ends are built, and nothing read the code yet: to check, not missing (#2803).
+    expect(report.relationships.unverifiable.map((u) => u.notFoundInBuild)).toEqual([true, true]);
     const moved = await applyCallPaths(report, plan, built, find as never);
     return { report, moved };
   }
 
-  it("moves a missing link whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts", async () => {
+  it("moves a link not found in the build whose ends the code graph connects into callPathsToCheck, with the path, and reworks the counts", async () => {
     const { report, moved } = await run(async (pairs) =>
       (pairs as Array<{ to: { symbol: string } }>).map((p) => (p.to.symbol === "settle" ? ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] : null))
     );
     expect(moved).toBe(1);
-    expect(report.relationships.missing.map((m) => m.planned.target)).toEqual([C]);
+    expect(report.relationships.unverifiable.map((m) => m.planned.target)).toEqual([C]);
+    expect(report.relationships.callPathsToCheck![0]).not.toHaveProperty("notFoundInBuild");
     expect(report.relationships.callPathsToCheck).toEqual([
       expect.objectContaining({ planned: { source: A, predicate: "depends-on", target: B }, path: ["src/a.ts#indexFirst", "src/a.ts#closure", "src/b.ts#settle"] }),
     ]);
-    expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 1, callPathsToCheck: 1 });
+    expect(report.summary.relationships).toMatchObject({ planned: 2, missing: 0, unverifiable: 1, notFoundInBuild: 1, callPathsToCheck: 1 });
     expect(report).not.toHaveProperty("verdictText");
     const compact = compactVerifyReport(report as never);
     expect(compact.callPathsToCheck?.[0]).toContain("src/a.ts#closure");
@@ -1102,7 +1105,7 @@ describe("applyCallPaths (#1464)", () => {
   it("changes nothing when no path is found", async () => {
     const { report, moved } = await run(async (pairs) => pairs.map(() => null));
     expect(moved).toBe(0);
-    expect(report.relationships.missing).toHaveLength(2);
+    expect(report.relationships.unverifiable).toHaveLength(2);
     expect(report.relationships.callPathsToCheck).toBeUndefined();
   });
 });
@@ -1126,7 +1129,7 @@ describe("applyCallPaths to a module element (#2479)", () => {
     const plan = planFromChangeset(changeset("plan", [...edits, addRel(CALLER, options.predicate ?? "depends-on", MODULE)]));
     const built = await asBuilt(edits);
     const report = verifyChangeset(plan, built);
-    expect(report.relationships.missing).toHaveLength(1);
+    expect(report.relationships.unverifiable).toHaveLength(1);
     const moved = await applyCallPaths(report, plan, built, find as never);
     return { report, moved };
   }
@@ -1166,15 +1169,15 @@ describe("applyCallPaths to a module element (#2479)", () => {
       return pairs.map(() => null);
     });
     expect(asked.map((p) => !!p.toAnyInFile)).toEqual([false, true]);
-    // Nothing reached: the link stays missing, as before.
-    expect(report.relationships.missing).toHaveLength(1);
+    // Nothing reached: the link stays listed to check, as before.
+    expect(report.relationships.unverifiable).toHaveLength(1);
     expect(report.relationships.callPathsToCheck).toBeUndefined();
   });
 
-  it("looks past the named symbol only for a depends-on: any other link stays missing (#2485 review)", async () => {
+  it("looks past the named symbol only for a depends-on: any other link stays not found in the build (#2485 review)", async () => {
     const { report, moved } = await run(viaOtherExport, [], { predicate: "serves" });
     expect(moved).toBe(0);
-    expect(report.relationships.missing).toHaveLength(1);
+    expect(report.relationships.unverifiable).toHaveLength(1);
     expect(report.relationships.callPathsToCheck).toBeUndefined();
   });
 
@@ -1214,7 +1217,7 @@ describe("applyCallPaths to a module element (#2479)", () => {
     const moved = await applyCallPaths(report, plan, built, find as never);
     expect(moved).toBe(1);
     expect(report.relationships.callPathsToCheck).toHaveLength(1);
-    expect(report.relationships.missing).toHaveLength(1);
+    expect(report.relationships.unverifiable).toHaveLength(1);
     expect(report.notes.join("\n")).toContain("graph went away");
   });
 
