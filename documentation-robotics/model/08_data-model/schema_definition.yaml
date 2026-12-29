@@ -1143,6 +1143,25 @@ data-model.schemadefinition.match-kind:
     created_at: 2026-11-20T15:07:04.583Z
     updated_at: 2026-11-20T15:07:04.583Z
     version: 1
+data-model.schemadefinition.meaning:
+  id: 959080ab-b054-438f-a362-77062d71ba3d
+  path: data-model.schemadefinition.meaning
+  spec_node_id: data-model.schemadefinition
+  type: schemadefinition
+  layer_id: data-model
+  name: Meaning
+  attributes:
+    title: Meaning
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/test-scope.ts
+        symbol: Meaning
+  metadata:
+    created_at: 2026-12-29T06:40:32.489Z
+    updated_at: 2026-12-29T06:40:32.489Z
+    version: 1
 data-model.schemadefinition.model-layout:
   id: 77256be4-3421-4039-abb0-87d78a9ea84c
   path: data-model.schemadefinition.model-layout

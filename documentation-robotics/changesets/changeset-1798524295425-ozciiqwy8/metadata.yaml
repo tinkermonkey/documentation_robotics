@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** a new case that calls a modelled function has a suggested link; merged same-named helpers give each case only its own calls, the same in `codebase_extract` and `codebase_verify`; before and after is measured on merged PRs.
 created: 2026-12-29T06:04:55.505Z
-status: staged
+modified: 2026-12-29T08:02:18.001Z
+status: committed
 baseSnapshot: v2:sha256:557aec99a60bbe182625164e628cf662a43623e09c9be508a961b003dc41d780
 origin:
   kind: plan

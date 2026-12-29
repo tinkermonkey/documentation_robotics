@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798526299501-fs68r5tbg",
   "changesetName": "new-tests-get-suggested-links-as-built",
-  "gitHead": "c8bbe0a05f09f0463914e92d67123893ee2b25c9",
+  "gitHead": "bd866e3dd26f3d110d2639737dc58180ab5aaea9",
   "since": "origin/main",
-  "base": "cfbfaeeeaee7b2eaebea07fec14bb6f1466b36e6",
+  "base": "1a85aebd054f46da3acba82d50f5ac9214138528",
   "layers": null,
-  "writtenAt": "2026-12-29T06:39:48.791Z",
+  "writtenAt": "2026-12-29T08:00:05.303Z",
   "staged": [
     {
       "id": "data-model.objectschema.made-call",
@@ -202,6 +202,195 @@
       "file": "cli/tests/unit/analyzers/test-scope.test.ts",
       "symbol": "readTestScopes > resolves a name to the helper visible where the case calls it",
       "name": "readTestScopes > resolves a name to the helper visible where the case calls it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.not-followed",
+      "file": "cli/src/analyzers/cards/types.ts",
+      "symbol": "NotFollowed",
+      "name": "NotFollowed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-does-not-link-a-mock-a-parameter-or-a-00243d97",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > does not link a mock, a parameter or a factory's value to the function of its name",
+      "name": "collectJsTestCases with shapes a reader could get wrong > does not link a mock, a parameter or a factory's value to the function of its name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-does-not-take-a-constructed-objects-f5a6552f",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > does not take a constructed object's method for another object's of the same name",
+      "name": "collectJsTestCases with shapes a reader could get wrong > does not take a constructed object's method for another object's of the same name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-ends-on-a-fixture-that-returns-its-own-96f11c17",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > ends on a fixture that returns its own calls in many branches",
+      "name": "collectJsTestCases with shapes a reader could get wrong > ends on a fixture that returns its own calls in many branches",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-follows-a-helper-a-fixture-hands-to-the-1349a907",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > follows a helper a fixture hands to the case's callback",
+      "name": "collectJsTestCases with shapes a reader could get wrong > follows a helper a fixture hands to the case's callback",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-follows-a-helper-above-the-suites-into-b94da644",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > follows a helper above the suites into the let one suite sets, and into none of several",
+      "name": "collectJsTestCases with shapes a reader could get wrong > follows a helper above the suites into the let one suite sets, and into none of several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-follows-a-member-of-the-object-in-the-8bb735e6",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > follows a member of the object in the case's own describe",
+      "name": "collectJsTestCases with shapes a reader could get wrong > follows a member of the object in the case's own describe",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-gives-a-helper-above-the-suites-no-other-c6462ed4",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > gives a helper above the suites no other suite's value",
+      "name": "collectJsTestCases with shapes a reader could get wrong > gives a helper above the suites no other suite's value",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-gives-a-let-only-what-the-suites-around-208b4c67",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > gives a let only what the suites around the case assign to it",
+      "name": "collectJsTestCases with shapes a reader could get wrong > gives a let only what the suites around the case assign to it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-gives-each-name-of-a-destructured-69f446df",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > gives each name of a destructured callback parameter its own value",
+      "name": "collectJsTestCases with shapes a reader could get wrong > gives each name of a destructured callback parameter its own value",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-keeps-an-imports-call-when-a-function-of-0d1a5930",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > keeps an import's call when a function of the same name is called further in",
+      "name": "collectJsTestCases with shapes a reader could get wrong > keeps an import's call when a function of the same name is called further in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-keeps-the-link-to-a-function-of-a-module-42f962b0",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > keeps the link to a function of a module the test loads late",
+      "name": "collectJsTestCases with shapes a reader could get wrong > keeps the link to a function of a module the test loads late",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-keeps-the-value-a-let-started-with-1cc78397",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > keeps the value a let started with unless a setup hook always replaces it",
+      "name": "collectJsTestCases with shapes a reader could get wrong > keeps the value a let started with unless a setup hook always replaces it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-keeps-two-unindexed-files-apart-that-3fdcf866",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > keeps two unindexed files apart that differ only by extension",
+      "name": "collectJsTestCases with shapes a reader could get wrong > keeps two unindexed files apart that differ only by extension",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-links-a-factorys-value-to-a-function-of-8d54179d",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > links a factory's value to a function of the factory's module only when the file doesn't import the name",
+      "name": "collectJsTestCases with shapes a reader could get wrong > links a factory's value to a function of the factory's module only when the file doesn't import the name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-links-both-cases-that-make-the-same-779c0759",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > links both cases that make the same optional call",
+      "name": "collectJsTestCases with shapes a reader could get wrong > links both cases that make the same optional call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-matches-the-graphs-spelling-of-an-07dc21aa",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > matches the graph's spelling of an optional call in a merged helper",
+      "name": "collectJsTestCases with shapes a reader could get wrong > matches the graph's spelling of an optional call in a merged helper",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-reads-no-file-through-a-link-that-leads-3de879e7",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > reads no file through a link that leads out of the project",
+      "name": "collectJsTestCases with shapes a reader could get wrong > reads no file through a link that leads out of the project",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-takes-no-default-from-an-object-a-later-797c7f31",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > takes no default from an object a later spread can override",
+      "name": "collectJsTestCases with shapes a reader could get wrong > takes no default from an object a later spread can override",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-takes-what-a-call-on-a-loaded-module-be2a7f51",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > takes what a call on a loaded module gave for a made value, not for the module",
+      "name": "collectJsTestCases with shapes a reader could get wrong > takes what a call on a loaded module gave for a made value, not for the module",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.collect-js-test-cases-with-shapes-a-reader-could-get-wrong-takes-what-a-hook-assigns-over-the-value-e172b9d4",
+      "file": "cli/tests/unit/analyzers/test-scope.test.ts",
+      "symbol": "collectJsTestCases with shapes a reader could get wrong > takes what a hook assigns over the value the let started with",
+      "name": "collectJsTestCases with shapes a reader could get wrong > takes what a hook assigns over the value the let started with",
       "origin": {
         "by": "agent"
       }

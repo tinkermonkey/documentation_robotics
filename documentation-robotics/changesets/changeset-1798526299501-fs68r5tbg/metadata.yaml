@@ -2,7 +2,8 @@ id: changeset-1798526299501-fs68r5tbg
 name: new-tests-get-suggested-links-as-built
 description: "As-built record of the new-tests-get-suggested-links plan (#2137, #2755)"
 created: 2026-12-29T06:38:19.571Z
-status: staged
+modified: 2026-12-29T08:02:18.456Z
+status: recorded
 baseSnapshot: v2:sha256:557aec99a60bbe182625164e628cf662a43623e09c9be508a961b003dc41d780
 origin:
   kind: extract
@@ -10,4 +11,4 @@ purpose: verification
 verifies: changeset-1798524295425-ozciiqwy8
 scope:
   since: origin/main
-  codeCommit: c8bbe0a05f09f0463914e92d67123893ee2b25c9
+  codeCommit: bd866e3dd26f3d110d2639737dc58180ab5aaea9
