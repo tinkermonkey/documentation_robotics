@@ -29111,6 +29111,60 @@ testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-the-limit-on
     created_at: 2026-12-29T08:54:41.574Z
     updated_at: 2026-12-29T08:54:41.574Z
     version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-leaves-a-link-delete-with-an-end-outside-its-files-d4e880e6:
+  id: ff6c4151-95f4-4328-9e64-30b3b840e7a6
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-leaves-a-link-delete-with-an-end-outside-its-files-d4e880e6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > leaves a link delete with an end outside its files unverifiable, though the range removed the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > leaves a link delete with an end outside its files unverifiable, though the range removed the call
+  metadata:
+    created_at: 2026-12-29T12:27:18.496Z
+    updated_at: 2026-12-29T12:27:18.496Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-lists-no-link-to-check-outside-its-files-and-writes-no-note-75cb2670:
+  id: 719d8db0-c6dd-4f1d-add9-f7f395d5124b
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-lists-no-link-to-check-outside-its-files-and-writes-no-note-75cb2670
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > lists no link to check outside its files, and writes no note that counts one as missing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > lists no link to check outside its files, and writes no note that counts one as missing
+  metadata:
+    created_at: 2026-12-29T12:08:53.401Z
+    updated_at: 2026-12-29T12:08:53.401Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-moves-a-call-path-or-a-link-delete-to-check-unless-both-ends-ad88dbf8:
+  id: 54770583-1d0b-45e6-8fc8-9b31f9ef06a7
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-moves-a-call-path-or-a-link-delete-to-check-unless-both-ends-ad88dbf8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > moves a call path or a link delete to check unless both ends are in its files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > moves a call path or a link delete to check unless both ends are in its files
+  metadata:
+    created_at: 2026-12-29T12:08:53.401Z
+    updated_at: 2026-12-29T12:08:53.401Z
+    version: 1
 testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one:
   id: f3adbc3d-9918-4df9-9673-1fb91618908e
   path: testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one
@@ -29309,6 +29363,24 @@ testing.testcasesketch.codebase-extract-limited-by-files-2444-says-which-entries
     created_at: 2026-12-29T08:54:41.574Z
     updated_at: 2026-12-29T08:54:41.574Z
     version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-still-finds-a-name-registered-outside-its-files-for-an-44fd832b:
+  id: 57aab4f1-73a5-4f9f-acb4-50a9cd1c056d
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-still-finds-a-name-registered-outside-its-files-for-an-44fd832b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > still finds a name registered outside its files for an element whose files it read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > still finds a name registered outside its files for an element whose files it read
+  metadata:
+    created_at: 2026-12-29T13:07:01.193Z
+    updated_at: 2026-12-29T13:07:01.193Z
+    version: 1
 testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9:
   id: e4320a17-d39f-4b68-b046-e797ec62bb80
   path: testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9
@@ -29344,6 +29416,24 @@ testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-an-absolute-
   metadata:
     created_at: 2026-12-29T08:54:41.574Z
     updated_at: 2026-12-29T08:54:41.574Z
+    version: 1
+testing.testcasesketch.codebase-extract-limited-by-files-2444-writes-no-note-that-counts-an-element-outside-its-files-as-ef8275b7:
+  id: aa24d6ba-48c8-45e8-9a5b-695056127fdf
+  path: testing.testcasesketch.codebase-extract-limited-by-files-2444-writes-no-note-that-counts-an-element-outside-its-files-as-ef8275b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_extract limited by files (#2444) > writes no note that counts an element outside its files as moved, unbuilt or registered by name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: codebase_extract limited by files (#2444) > writes no note that counts an element outside its files as moved, unbuilt or registered by name
+  metadata:
+    created_at: 2026-12-29T12:27:18.496Z
+    updated_at: 2026-12-29T12:27:18.496Z
     version: 1
 testing.testcasesketch.codebase-extract-limits-the-run-to-files-changed-since-a-ref:
   id: 2f0f2ba9-19cf-4276-a4cd-fe4809106246

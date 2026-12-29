@@ -1,0 +1,15 @@
+id: changeset-1798546130458-zbt8owfw2
+name: limited-record-verify-says-nothing-of-unread-code
+description: |-
+  `changeset_verify` against an as-built record limited by files (#2444) says nothing of the code the record did not read: planned `tests` links, call paths and link deletes with an end outside the files are unverifiable, and the notes are written after that.
+
+  **In scope:** `application.applicationfunction.apply-record-limit`, `application.applicationfunction.verify-changeset` (now applies the limit), `application.applicationfunction.verify-changeset-in-model`, `application.applicationfunction.settle-removed-links` (skips what the limit moved), and a sketch for each new test case.
+
+  **Done when:** a verify against a limited record lists no link to check outside its files and no note counts one as missing.
+created: 2026-12-29T12:08:50.539Z
+modified: 2026-12-29T13:10:38.542Z
+status: committed
+baseSnapshot: v2:sha256:fce1a16191217cb54e293ba929be43516fed533f3ae07ac822113926fe440523
+origin:
+  kind: plan
+purpose: plan

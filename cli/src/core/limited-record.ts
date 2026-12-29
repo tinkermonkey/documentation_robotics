@@ -63,6 +63,12 @@ export function applyRecordLimit(report: VerifyReport, plan: Plan, built: BuiltS
   r.divergent = keep(r.divergent, linkStands, (m) => unseenLink(m.planned, m.op));
   r.missing = keep(r.missing, (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
   r.deletionsNotDone = keep(r.deletionsNotDone, (d) => bothIn(d.planned), (d) => unseenLink(d.planned, "delete"));
+  // These lists too say the build doesn't show a link, so they stand on the rule of a missing one. A suggested link stays:
+  // the record's own run suggested it.
+  r.testsToCheck = keep(r.testsToCheck ?? [], (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
+  r.callPathsToCheck = keep(r.callPathsToCheck ?? [], (m) => bothIn(m.planned), (m) => unseenLink(m.planned, "add"));
+  r.deletionsToCheck = keep(r.deletionsToCheck ?? [], (d) => bothIn(d.planned), (d) => unseenLink(d.planned, "delete"));
+  for (const list of ["testsToCheck", "callPathsToCheck", "deletionsToCheck"] as const) if (!r[list]!.length) delete r[list];
   return moved;
 }
 

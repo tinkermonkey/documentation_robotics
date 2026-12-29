@@ -1563,7 +1563,7 @@ application.applicationfunction.apply-record-limit:
   type: applicationfunction
   layer_id: application
   name: applyRecordLimit
-  description: "For a verify against an as-built record limited to some files: planned elements and links whose code it did not read become unverifiable, never matched, missing or not deleted."
+  description: "For a verify against an as-built record limited to some files: moves what the record can't speak for to unverifiable. An item stays matched when a file of it is among them (or the record itself staged it); it stays missing, not done or listed to check only when all of its files are. verifyChangeset runs it before it counts its lists and writes its notes, so no note speaks of what it moved. Source-reference candidates are still offered from the whole range, as leads."
   source_reference:
     provenance: manual
     locations:
@@ -1571,8 +1571,8 @@ application.applicationfunction.apply-record-limit:
         symbol: applyRecordLimit
   metadata:
     created_at: 2026-12-29T08:28:46.377Z
-    updated_at: 2026-12-29T08:28:46.377Z
-    version: 1
+    updated_at: 2026-12-29T13:10:28.358Z
+    version: 2
 application.applicationfunction.apply-recovery:
   id: ceb0101b-f57a-40dc-9edc-a98e7c85b119
   path: application.applicationfunction.apply-recovery
@@ -38828,7 +38828,7 @@ application.applicationfunction.settle-removed-links:
   type: applicationfunction
   layer_id: application
   name: settleRemovedLinks
-  description: Reads the planned link deletes the built side still has against the code (#2742). One is a probable match when the range removed a call that shows its predicate, the source's code uses the target in no other way it can see, the code graph has every place its ends name and shows no path of calls between them, and extraction doesn't suggest the link. Any other stays to check, with what was seen, as do the delete of a tests link, since a test can get there unseen, and one whose end names a whole file.
+  description: Reads the planned link deletes the built side still has against the code (#2742). One is a probable match when the range removed a call that shows its predicate, the source's code uses the target in no other way it can see, the code graph has every place its ends name and shows no path of calls between them, and extraction doesn't suggest the link. Any other stays to check, with what was seen, as do the delete of a tests link, since a test can get there unseen, and one whose end names a whole file. A delete a limited record's files left out is not read (#2444).
   source_reference:
     provenance: extracted
     locations:
@@ -38836,8 +38836,8 @@ application.applicationfunction.settle-removed-links:
         symbol: settleRemovedLinks
   metadata:
     created_at: 2026-12-29T02:43:58.951Z
-    updated_at: 2026-12-29T02:43:58.951Z
-    version: 1
+    updated_at: 2026-12-29T13:10:28.360Z
+    version: 2
 application.applicationfunction.settle-source-location-adds:
   id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
   path: application.applicationfunction.settle-source-location-adds
@@ -46199,7 +46199,7 @@ application.applicationfunction.verify-changeset:
   type: applicationfunction
   layer_id: application
   name: verifyChangeset
-  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742)."
+  description: "Compares a plan with the built side (an as-built changeset or the base model): matched, probable, missing, divergent, unplanned and unverifiable, as evidence. A planned relationship delete the built side still has is listed to check (deletionsToCheck), since extraction stages no relationship deletes; it is not done only when the as-built record stages the link again. With a built side from extraction, a planned link between built ends, one of them software the project runs with no source reference, is unverifiable: there is no code of its own to search (#2722). A rename staged as a delete and an add is read as one change (#2742). Given the files an as-built record was limited to, it moves what the record can't speak for to unverifiable before it counts and writes notes (#2444)."
   source_reference:
     provenance: extracted
     locations:
@@ -46207,8 +46207,8 @@ application.applicationfunction.verify-changeset:
         symbol: verifyChangeset
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-29T05:08:28.844Z
-    version: 6
+    updated_at: 2026-12-29T13:10:28.363Z
+    version: 7
 application.applicationfunction.verify-changeset-in-model:
   id: 1f106bef-ac4c-4717-8a66-72a73a85d796
   path: application.applicationfunction.verify-changeset-in-model
@@ -46216,7 +46216,7 @@ application.applicationfunction.verify-changeset-in-model:
   type: applicationfunction
   layer_id: application
   name: verifyChangesetInModel
-  description: Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built record limited by files, it reads what the range changed only in those files, and planned items it can't place in them are unverifiable (#2444).
+  description: Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built record limited by files, its changed-file leads and changed-line readings cover only those files, and it passes the limit to verifyChangeset. A name an element may be registered by, and a source-reference candidate, are still looked for in the whole range's build (#2444).
   source_reference:
     provenance: extracted
     locations:
@@ -46224,8 +46224,8 @@ application.applicationfunction.verify-changeset-in-model:
         symbol: verifyChangesetInModel
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-12-29T09:56:10.532Z
-    version: 2
+    updated_at: 2026-12-29T13:10:28.363Z
+    version: 3
 application.applicationfunction.verify-engine-compute-report:
   id: 96f8f05f-dc22-47af-a776-269a14794515
   path: application.applicationfunction.verify-engine-compute-report
