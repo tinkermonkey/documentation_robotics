@@ -340,6 +340,8 @@ describe("a merge that brings model changes in after a plan landed (#2634)", () 
     await mkdir(join(root, ".dr"), { recursive: true });
     expect(spawnSync("ssh-keygen", ["-q", "-t", "ed25519", "-N", "", "-f", key]).status).toBe(0);
     git(root, "config", "gpg.format", "ssh");
+    // A signing program set for the developer (a password manager's) would be handed this key
+    git(root, "config", "gpg.ssh.program", "ssh-keygen");
     git(root, "config", "user.signingkey", key);
     git(root, "config", "commit.gpgsign", "true");
     git(root, "config", "log.showSignature", "true");
