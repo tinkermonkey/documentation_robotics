@@ -1,0 +1,13 @@
+id: changeset-1798514936104-eqs5ncas1
+name: as-built-tier1-keeps-no-key
+description: "As-built record for #2766, verifying the plan tier1-keeps-no-key-git-would-add"
+created: 2026-12-29T03:28:56.190Z
+status: staged
+baseSnapshot: v2:sha256:90b585e59bd0119ee60d98d4c0114367e6097ef50eb2fd0b375bf000e97d3465
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798514378728-mdz711pp7
+scope:
+  since: origin/main
+  codeCommit: debd3cb5e1c5dc7da5ab6dedf9ccc2217adb14c9
