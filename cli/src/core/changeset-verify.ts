@@ -3580,7 +3580,7 @@ export function markUnbackedLinks(
         targetGone ||
         (predicate === "tests"
           ? // Gone when no case of the title is in the file, or the case there, its target read, no longer reaches it.
-            cases.every(({ test, target, reading }) => (reading ? !reading.found || (targetRead(target) && !reaches(reading)) : reader.isGone(test)))
+            cases.every(({ test, target, reading }) => reader.isGone(target) || (reading ? !reading.found || (targetRead(target) && !reaches(reading)) : reader.isGone(test)))
           : sourceGone || readLink(reader, predicate, from, to).absent);
     } else if (from && to && predicate === "tests") {
       backed = cases.some(({ reading }) => reaches(reading));

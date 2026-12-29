@@ -737,6 +737,54 @@ describe("a link only the agent's own as-built edit holds (#2806)", () => {
     expect(deleted.relationships.matched[1].reason).toContain(
       "the code read can't show it gone"
     );
+
+    // A location of the target that the build removed is gone, not unread.
+    const part = fn("part", "src/session.ts", "removedFn");
+    const dropped: Link = [sketch("notes"), "tests", part];
+    const partly = builtOf([dropped[0], part]);
+    partly.elements[1].sourceReference!.locations.push({
+      file: "src/session.ts",
+      symbol: "refusal"
+    });
+    partly.changedRelationships = [
+      { ...relationship(dropped), change: "deleted" }
+    ];
+    const removal = planFromChangeset(
+      new Changeset({
+        id: "plan-id",
+        name: "plan",
+        created: "2026-11-01T00:00:00Z",
+        modified: "2026-11-01T00:00:00Z",
+        status: "staged",
+        baseSnapshot: "x",
+        changes: [
+          {
+            type: "relationship-delete",
+            elementId: key(dropped),
+            layerName: "testing",
+            before: {
+              source: dropped[0][0],
+              predicate: "tests",
+              target: part[0],
+              layer: "testing"
+            },
+            sequenceNumber: 0
+          }
+        ]
+      })
+    );
+    const said = verifyChangeset(removal, partly);
+    markUnbackedLinks(
+      said,
+      removal,
+      partly,
+      [{ type: "relationship-delete", elementId: key(dropped) }],
+      new Set(),
+      root
+    );
+    expect(said.relationships.matched.map((m) => !!m.unbacked)).toEqual([
+      false
+    ]);
   });
 
   it("says nothing of a build with no hand-added link", async () => {
