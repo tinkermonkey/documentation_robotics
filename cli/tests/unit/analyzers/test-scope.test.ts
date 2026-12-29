@@ -1,0 +1,248 @@
+/**
+ * What a test case's call names mean in the case's own scope (src/analyzers/cards/test-scope.ts), and what
+ * that changes in the `tests` evidence (cards/test-cases.ts): same-named helpers (#2755), factories (#2729),
+ * and a test file the code graph holds no node for (#2137).
+ */
+import { describe, expect, it } from "bun:test";
+import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { loadTypeScript } from "@/analyzers/cards/js-tests";
+import { collectJsTestCases } from "@/analyzers/cards/test-cases";
+import { readTestScopes } from "@/analyzers/cards/test-scope";
+import type { CardGraph } from "@/analyzers/cards/types";
+
+const P = "proj";
+const FILE = "src/thing.test.ts";
+const MODULE = `${P}.src.thing.test`;
+const LIB = `${P}.src.thing`;
+
+const TEXT = `
+import { describe, it, beforeEach } from "bun:test";
+import { apply, verify, createHandler, createMissing, save } from "./thing";
+import { createHandler as realCreate } from "./thing";
+import { wrap } from "../tests/helpers/wrap";
+
+describe("first", () => {
+  const check = async () => verify();
+  it("uses the first check", async () => { await check(); });
+});
+
+describe("second", () => {
+  const check = async () => apply();
+  it("uses the second check", async () => { await check(); });
+});
+
+describe("third", () => {
+  it("calls the imported verify", async () => { await verify(); });
+});
+
+describe("shadowing", () => {
+  const save = () => {};
+  it("calls its own save", () => { save(); });
+});
+
+describe("factory", () => {
+  let handle: (x: number) => void;
+  beforeEach(() => { handle = createHandler(); });
+  const build = () => createHandler();
+  it("calls what a hook made", () => { handle(1); });
+  it("calls what a helper returned", async () => { const made = build(); await made(2); });
+  it("only calls a method of it", () => { handle.name(); });
+  it("calls what an unresolved factory made", () => { const lost = createMissing(); lost(); });
+});
+
+describe("through a helper", () => {
+  const inner = () => apply();
+  const outer = () => inner();
+  it("follows the chain", () => { outer(); });
+});
+
+describe("a helper as a parameter", () => {
+  const run = (check: () => void) => check();
+  it("runs one passed in", () => { run(() => {}); });
+});
+
+describe("a fixture's members", () => {
+  const fixture = async () => {
+    const running = () => apply();
+    const deps = () => ({ ensure: createHandler() });
+    const f = { running, deps };
+    return f;
+  };
+  it("follows a helper taken from it", async () => { const { running } = await fixture(); running(); });
+  it("reads what a member's helper made", async () => { const f = await fixture(); const { ensure } = f.deps(); ensure(1); });
+});
+
+describe("a wrapped factory", () => {
+  it("runs what a wrapper returned", () => { const h = wrap(realCreate()); h(1); });
+});
+`;
+
+type Row = Array<string | number | null>;
+interface FakeCall {
+  from?: string;
+  to: string;
+  toName: string;
+  toFile?: string;
+  callee: string;
+  line?: number;
+}
+
+/** CBM's shape: one node per name for the file's helpers, with every same-named helper's calls. */
+const CALLS: FakeCall[] = [
+  { to: `${MODULE}.check`, toName: "check", toFile: FILE, callee: "check", line: 7 },
+  { from: `${MODULE}.check`, to: `${LIB}.verify`, toName: "verify", callee: "verify", line: 6 },
+  { from: `${MODULE}.check`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 11 },
+  { to: `${LIB}.verify`, toName: "verify", callee: "verify", line: 16 },
+  { to: `${LIB}.save`, toName: "save", callee: "save", line: 21 },
+  { to: `${LIB}.createHandler`, toName: "createHandler", callee: "createHandler", line: 26 },
+  { from: `${MODULE}.build`, to: `${LIB}.createHandler`, toName: "createHandler", callee: "createHandler", line: 27 },
+  { to: `${MODULE}.build`, toName: "build", toFile: FILE, callee: "build", line: 29 },
+  { to: `${MODULE}.outer`, toName: "outer", toFile: FILE, callee: "outer", line: 38 },
+  { from: `${MODULE}.outer`, to: `${MODULE}.inner`, toName: "inner", toFile: FILE, callee: "inner", line: 37 },
+  { from: `${MODULE}.inner`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 36 },
+  // `run` calls its parameter `check`, which the graph binds to the one node of that name.
+  { to: `${MODULE}.run`, toName: "run", toFile: FILE, callee: "run", line: 43 },
+  { from: `${MODULE}.run`, to: `${MODULE}.check`, toName: "check", toFile: FILE, callee: "check", line: 42 },
+  { to: `${MODULE}.fixture`, toName: "fixture", toFile: FILE, callee: "fixture", line: 1 },
+  { to: `${MODULE}.running`, toName: "running", toFile: FILE, callee: "running", line: 1 },
+  { from: `${MODULE}.running`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 1 },
+  // The graph's row for the aliased import: the call reads `realCreate`, its target is `createHandler`.
+  { to: `${LIB}.createHandler`, toName: "createHandler", callee: "realCreate", line: 1 },
+];
+
+function graph(modules: Row[] = [[FILE, MODULE, "true"]]): CardGraph {
+  return {
+    project: P,
+    async search() {
+      return [];
+    },
+    async rows(cypher): Promise<Row[]> {
+      if (cypher.startsWith("MATCH (m:Module)")) return modules;
+      if (cypher.startsWith("MATCH (a)-[r:CALLS]->(b)")) {
+        return CALLS.map((c) => {
+          const from = c.from ?? MODULE;
+          return [from, from === MODULE ? "Module" : "Function", FILE, c.to, "Function", c.toName, c.toFile ?? "src/thing.ts", c.callee, c.line ?? null, "import_map"];
+        });
+      }
+      if (cypher.startsWith("MATCH (a)-[r:IMPORTS]->(b)")) return [[FILE, "src/thing.ts"]];
+      return [];
+    },
+    async snippet() {
+      return null;
+    },
+  };
+}
+
+function root(): string {
+  const dir = mkdtempSync(join(tmpdir(), "dr-test-scope-"));
+  mkdirSync(join(dir, "src"), { recursive: true });
+  writeFileSync(join(dir, FILE), TEXT);
+  return dir;
+}
+
+async function extract(modules?: Row[], files?: string[]) {
+  const tc = await collectJsTestCases(graph(modules), (qn) => qn, { sourceRoot: root(), edgeTypes: new Set(["CALLS"]), ...(files ? { files: new Set(files) } : {}) });
+  const of = (title: string) => tc.calls.filter((c) => c.title === title).map((c) => c.callee).sort();
+  const card = (title: string) => tc.symbols.find((s) => s.card.name === title)!.card;
+  return { tc, of, card };
+}
+
+describe("readTestScopes", () => {
+  it("resolves a name to the helper visible where the case calls it", async () => {
+    const scopes = readTestScopes(await loadTypeScript(), FILE, TEXT);
+    const meaning = (title: string, name: string) => scopes.bodyOf(scopes.calls.find((c) => c.title === title)!)!.means(name);
+    const first = meaning("uses the first check", "check");
+    const second = meaning("uses the second check", "check");
+    expect(first?.kind === "helper" && first.bodies.map((b) => b.calls)).toEqual([["verify"]]);
+    expect(second?.kind === "helper" && second.bodies.map((b) => b.calls)).toEqual([["apply"]]);
+    expect(meaning("calls the imported verify", "verify")).toEqual({ kind: "imported" });
+    expect(meaning("calls what a hook made", "handle")).toEqual({ kind: "made" });
+    expect(meaning("follows the chain", "check")).toBeUndefined();
+    expect(scopes.definitions("check")).toBe(2);
+  });
+
+  it("reads what made a value a case calls, through a helper's return", async () => {
+    const scopes = readTestScopes(await loadTypeScript(), FILE, TEXT);
+    const made = (title: string) => scopes.bodyOf(scopes.calls.find((c) => c.title === title)!)!.made();
+    expect(made("calls what a hook made")).toEqual([{ name: "handle", by: [{ callee: "createHandler", ofProject: true, given: [] }] }]);
+    expect(made("calls what a helper returned")).toEqual([{ name: "made", by: [{ callee: "createHandler", ofProject: true, given: [] }] }]);
+    expect(made("only calls a method of it")).toEqual([]);
+  });
+});
+
+describe("collectJsTestCases with same-named helpers (#2755)", () => {
+  it("gives each case only the calls of the helper in its own describe", async () => {
+    const { of } = await extract();
+    expect(of("first > uses the first check")).toEqual(["verify"]);
+    expect(of("second > uses the second check")).toEqual(["apply"]);
+    expect(of("third > calls the imported verify")).toEqual(["verify"]);
+  });
+
+  it("does not link a case's own function to the production function of its name", async () => {
+    const { of } = await extract();
+    expect(of("shadowing > calls its own save")).toEqual([]);
+  });
+
+  it("follows a chain of helpers", async () => {
+    const { of } = await extract();
+    expect(of("through a helper > follows the chain")).toEqual(["apply"]);
+  });
+
+  it("follows none of several when the text doesn't say which, and says so on the card", async () => {
+    const { of, card } = await extract();
+    expect(of("a helper as a parameter > runs one passed in")).toEqual([]);
+    expect(card("a helper as a parameter > runs one passed in").notFollowed?.[0]).toContain("calls `check`: several functions of this file have that name");
+  });
+});
+
+describe("collectJsTestCases with a factory (#2729)", () => {
+  it("links a case that calls what the factory returned", async () => {
+    const { of, card } = await extract();
+    expect(of("factory > calls what a hook made")).toEqual(["createHandler"]);
+    expect(of("factory > calls what a helper returned")).toEqual(["createHandler"]);
+    expect(of("factory > only calls a method of it")).toEqual([]);
+    expect(card("factory > calls what a hook made").notFollowed).toBeUndefined();
+  });
+
+  it("says on the card why a factory's value could not be followed", async () => {
+    const { of, card } = await extract();
+    expect(of("factory > calls what an unresolved factory made")).toEqual([]);
+    expect(card("factory > calls what an unresolved factory made").notFollowed).toEqual([
+      "calls `lost`, made by `createMissing`: the code graph records no production call to it in this file, so no link is suggested for it",
+    ]);
+  });
+});
+
+describe("collectJsTestCases with what a fixture or a wrapper holds (#2729, #2755)", () => {
+  it("follows a helper taken from an object a helper returned", async () => {
+    const { of } = await extract();
+    expect(of("a fixture's members > follows a helper taken from it")).toEqual(["apply"]);
+  });
+
+  it("reads what made a value taken from a member's helper", async () => {
+    const { of, card } = await extract();
+    expect(of("a fixture's members > reads what a member's helper made")).toEqual(["createHandler"]);
+    expect(card("a fixture's members > reads what a member's helper made").notFollowed).toBeUndefined();
+  });
+
+  it("looks past a test helper that wraps what an aliased factory made", async () => {
+    const { of } = await extract();
+    expect(of("a wrapped factory > runs what a wrapper returned")).toEqual(["createHandler"]);
+  });
+});
+
+describe("collectJsTestCases with a test file the graph holds no node for (#2137)", () => {
+  it("still gives its cases, and says their calls are not read", async () => {
+    const { tc, card } = await extract([], [FILE, "src/thing.ts", "src/gone.test.ts"]);
+    expect(tc.filesRead).toEqual([FILE]);
+    expect(tc.fileCases[FILE]).toContain("first > uses the first check");
+    expect(card("first > uses the first check").notFollowed?.[0]).toContain("no node for this file");
+  });
+
+  it("reads no file outside the scope", async () => {
+    const { tc } = await extract([], ["src/thing.ts"]);
+    expect(tc.symbols).toEqual([]);
+  });
+});

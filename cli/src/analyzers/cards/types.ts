@@ -44,6 +44,8 @@ export interface SymbolCard {
   callees: string[];
   callers_total: number;
   callees_total: number;
+  /** For a test case: calls that could not be followed to what they run, and why (no link is suggested for them). */
+  notFollowed?: string[];
   /** First 15 files (or symbols) the card's file imports. */
   imports: string[];
   env_vars: string[];

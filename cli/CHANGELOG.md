@@ -82,6 +82,13 @@ Edits keep what they don't change.
 
 ### Fixed
 
+- **New test cases get suggested links (#2137, #2755):**
+  - A `since` run listed no `tests` link for a test case the range added unless the case's target changed too. A changed case now keeps its links.
+  - A test file the code graph holds no node for still gives its cases; their cards say the calls were not read.
+  - A case's call to a helper follows the helper visible where it is made, so same-named helpers in other `describe` blocks no longer add their calls to it. `codebase_verify` and `changeset_verify` read cases the same way.
+  - A call of a value a factory made (`const handle = createHandler(deps)`, then `handle(x)`) is linked to the factory, through hooks, destructuring, local helpers and wrappers.
+  - A test case card lists under `notFollowed` the calls that could not be followed, and why. Method calls on a value the graph records no edge for are still not seen.
+
 - **`codebase_extract` links a call to the element whose code it is (#2367, #2387):**
   - When several elements name one function, the function's own element takes the call. A feature matched first took it before, and the link was lost.
   - A call made by a closure counts for the function or method its line is in, or that method's class, also when the caller's file is outside the `since` range. One made through a private helper you rejected counts for the modelled function that calls the helper. That link is listed as `CALL_VIA_HELPER`, with the helper in `via`; `acceptLinks` by `edge: "CALLS"` does not take it. A helper more than three elements call, or one reached only through more than three helpers, suggests no link for them; `helperCallsLeftOut` lists it.

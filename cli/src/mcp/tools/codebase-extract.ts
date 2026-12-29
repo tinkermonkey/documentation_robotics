@@ -144,6 +144,7 @@ import {
   needsAttributesCard,
   planElements,
   linkTouchesRange,
+  changedSymbolNames,
   planRelationships,
   renamesOf,
   sortUndecided,
@@ -5827,15 +5828,16 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const elements = new Map<string, { layer: string; type: string }>();
         for (const e of before.elements.values()) if (e.status !== "deleted") elements.set(e.id, { layer: e.layer, type: e.type });
         for (const a of adds) elements.set(a.id, { layer: a.layer, type: a.type });
+        const seeds = changes ? changedSymbolNames(extraction.symbols, changes) : undefined;
         const plannedAll = planRelationships(extraction, before, plan.elementOf, elements, hasTriple, layers, {
           includePresent: true,
           notElements: new Set(Object.keys(decisions.notElements)),
-          ...(changes?.seeds ? { seeds: changes.seeds } : {}),
+          ...(seeds ? { seeds } : {}),
           ...(changes ? { renames: renamesOf(changes) } : {}),
         });
         // A since run suggests the links the range's own code makes: a link between untouched symbols that
         // only share a changed file is left out and counted (#1640, #1674).
-        const rangeSeeds = changes && !changes.hunksError ? { seeds: changes.seeds, changed: changes.changed } : null;
+        const rangeSeeds = changes && !changes.hunksError ? { seeds, changed: changes.changed } : null;
         const planned =
           rangeSeeds?.seeds
             ? { ...plannedAll, relationships: plannedAll.relationships.filter((r) => linkTouchesRange(r, rangeSeeds)) }
@@ -7843,7 +7845,7 @@ export const codebaseExtractTool: McpToolDefinition<typeof inputSchema> = {
     "Stages only what you decided and what differs from the model (matched by source file and symbol): new symbols are cards with a suggestion, and what the code says about an element the model has is a suggested update (suggestedUpdates), neither staged until you decide. " +
     "A run saves what it read, in this checkout's git-ignored .dr/ (source text of the files it read included): a later call that decides, accepts, rejects or previews is planned from it and reads no code (scope.savedRun). " +
     "What it decides on a file that changed since that run waits, listed in waiting with the call that reads the file, and the call's other decisions apply; unjudged lists elements whose files that run did not read. " +
-    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
+    "Relationships (from calls and other CBM edges, and tests links inferred from a test file's name) and deletions are suggestions: suggested.links lists each relationship with its evidence (the edge, call sites, resolution confidence) and candidateDeletes each element with code that is gone (file-deleted, symbol-missing, ...), and nothing is staged for either until you accept it, in bulk, with acceptLinks (by edge, predicate, files, source, target, minConfidence, keys or all) or acceptDeletes (by evidence, files, ids or all), as your own decision (origin agent); list: \"suggestedLinks\" with linkFilter reads them by the same conditions. A test case's tests links are calls its code makes, so setup calls are among them, and its card says in notFollowed which calls could not be followed: read the case. A since run also says, on each suggested delete, where its symbol is declared now (movedTo) or which of its locations are not found gone (otherLocations), why each element the plan deletes is not suggested (plannedDeletesNotSuggested), and lists the model's links that a call supported at since and none does now (linksToCheck): to check against the code, never drift and never staged. since (a git ref) limits it to " +
     "files changed since then, for verifying a branch (read the diff and the code too: a change no card shows is yours to find and stage): its cards are the symbols the range changed, and the symbols it did not touch are counted " +
     "(undecided.untouched; view: {changed: false} lists them). With a plan active before a since run, or named with plan (a staged changeset's id or name), planCoverage pairs the plan's elements with the as-built side as changeset_verify does (id, name, source file and symbol; a probable pairing says why) and lists those with " +
     "no as-built element yet, with the cards that could be them. " +

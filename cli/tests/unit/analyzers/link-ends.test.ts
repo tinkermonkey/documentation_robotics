@@ -10,7 +10,7 @@ import { join, resolve } from "node:path";
 import { CONFIG as FAKE_CONFIG, fakeGraph, type FakeNode } from "../../helpers/fake-cbm-graph.js";
 import { DEFAULT_CALL_GATE } from "../../../src/analyzers/call-evidence.js";
 import { collectExtraction, extractionConfigFrom, type ExtractedEdge, type ExtractionGraph } from "../../../src/analyzers/cards/extract.js";
-import { linkTouchesRange, planRelationships, sameFileElements } from "../../../src/analyzers/extraction-plan.js";
+import { changedSymbolNames, linkTouchesRange, planRelationships, sameFileElements } from "../../../src/analyzers/extraction-plan.js";
 import { tier0RulesFrom } from "../../../src/analyzers/tier0-rules.js";
 import type { AnalyzerHeuristic } from "../../../src/analyzers/types.js";
 import { getValidRelationships } from "../../../src/generated/relationship-index.js";
@@ -108,6 +108,25 @@ describe("a direct call into modelled code is a suggested link (#2387)", () => {
     const r = plan([run, ...inners, save], inners.map((i) => call(i, save)), els, { run: RUN, save: SAVE }, { seeds: new Set([qn(inners[3])]) });
     expect(r.relationships[0].evidence?.sites.map((s) => s.from)).toContain(qn(inners[3]));
     expect(r.relationships[0].evidence?.sites).toHaveLength(3);
+  });
+});
+
+describe("the changed symbols of a since run (#2137)", () => {
+  const testCase = { qualifiedName: "p.src.a.test::loads", card: { label: "TestCase", name: "loads", file_path: "src/a.test.ts", start_line: 10, end_line: 14 } };
+  const fn = { qualifiedName: "p.src.a.load", card: { label: "Function", name: "load", file_path: "src/a.ts", start_line: 1, end_line: 5 } };
+  const hunks = new Map([["src/a.test.ts", [[12, 12] as [number, number]]], ["src/a.ts", [[2, 2] as [number, number]]]]);
+
+  it("adds a changed test case, which the analyzer never names, to the symbols it does", () => {
+    const seeds = changedSymbolNames([testCase, fn] as never, { seeds: new Set(), hunks });
+    expect([...seeds!]).toEqual([testCase.qualifiedName]);
+    const link = { evidence: { kind: "edge:CALLS", edges: 1, sites: [{ from: testCase.qualifiedName, fromFile: "src/a.test.ts", to: fn.qualifiedName, toFile: "src/a.ts" }] } };
+    expect(linkTouchesRange(link as never, { seeds, changed: new Set(["src/a.test.ts"]) })).toBe(true);
+  });
+
+  it("leaves out a test case the range did not touch, and gives nothing when the analyzer gave nothing", () => {
+    const elsewhere = new Map([["src/a.test.ts", [[30, 30] as [number, number]]]]);
+    expect([...changedSymbolNames([testCase] as never, { seeds: new Set(["x"]), hunks: elsewhere })!]).toEqual(["x"]);
+    expect(changedSymbolNames([testCase] as never, { hunks })).toBeUndefined();
   });
 });
 
