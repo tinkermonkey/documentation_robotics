@@ -12053,6 +12053,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.callers-by-line
+  target: data-model.objectschema.written-in
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.callers-by-line
+  target: application.applicationfunction.enclosing-symbols
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.calls-into
   target: application.applicationservice.changeset-adopt-unplanned-handler
   predicate: realizes
@@ -12071,6 +12082,18 @@
   category: structural
 - source: application.applicationfunction.calls-nested-from-outside
   target: data-model.objectschema.extracted-edge
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.calls-through-helpers
+  target: data-model.objectschema.helper-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.calls-through-helpers
+  target: data-model.objectschema.helper-left-out
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -16798,6 +16821,12 @@
   category: structural
 - source: application.applicationfunction.collect-extraction
   target: data-model.objectschema.call-evidence
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.collect-extraction
+  target: data-model.objectschema.caller-files
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -36056,6 +36085,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.caller-files
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
   target: data-model.objectschema.edge-relationship
   predicate: accesses
   layer: application
@@ -36069,6 +36104,18 @@
   category: structural
 - source: application.applicationfunction.plan-relationships
   target: data-model.objectschema.extraction-graph
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.helper-call
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.helper-left-out
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -36116,10 +36163,26 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-relationships
+  target: data-model.objectschema.written-in
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
   target: data-model.schemadefinition.weak-call-reason
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: application.applicationfunction.callers-by-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: application.applicationfunction.calls-through-helpers
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.plan-relationships
   target: application.applicationfunction.changeset-graph-get-relationship
@@ -36133,6 +36196,11 @@
   category: structural
 - source: application.applicationfunction.plan-relationships
   target: application.applicationfunction.dedupe-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-relationships
+  target: application.applicationfunction.elements-naming
   predicate: depends-on
   layer: application
   category: structural
@@ -61967,6 +62035,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-belongs-to-the-modelled-function-that-75873762
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-nobodys-when-more-than-three-a1a978bb
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-does-not-take-the-element-of-32ee8e5a
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-sourced-at-0e2978b2
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-that-names-3b52ca48
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
   target: application.applicationfunction.mcp-session-root-checkout-disagreement
   predicate: tests
@@ -62519,6 +62629,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-closure-inside-it-f0367984
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-feature-names-the-6d667e7a
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-keeps-a-call-the-range-changed-among-the-b26846fb
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
   target: application.applicationfunction.project-registry-held-within
   predicate: tests
@@ -62701,6 +62829,84 @@
   category: structural
 - source: testing.testcasesketch.a-held-group-holds-only-itself
   target: application.applicationfunction.resolve-decisions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-fast-in-a-file-of-thousands-of-helpers
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-through-three-helpers-and-said-to-be-91914718
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-listed-as-the-modelled-callers-when-no-element-1c394212
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-caller-the-link-is-bd4e78ea
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-link-the-model-holds
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-for-a-chain-of-helpers-no-element-305e9f6d
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-end-in-a-cycle-of-helpers-with-the-link
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-find-the-models-link-for-a-component-a-helper-18a5ee46
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-leave-out-a-name-of-one-or-two-letters-matched-by-c31d69ee
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-list-an-element-that-shares-the-helper-and-is-what-e4c558ae
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-the-far-caller-when-a-near-one-is-linked
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-what-a-shared-helper-calls-that-no-element-names
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-say-nothing-of-another-element-that-names-a-caller-a48ba483
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
@@ -63355,6 +63561,12 @@
   category: structural
 - source: testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wrote-it-2229-2505
   target: application.applicationcomponent.release-model-currency
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
@@ -64570,6 +64782,42 @@
   predicate: tests
   layer: testing
   targetLayer: product
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-caller-file-has-a-top-level-function-and-a-closure-of-one-name-2387-gives-each-a323b340
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-caller-file-has-a-top-level-function-and-a-closure-of-one-name-2387-gives-each-a323b340
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-caller-is-in-a-file-the-range-left-alone-2387-reads-the-function-around-a-closure-1fa95998
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-caller-is-in-a-file-the-range-left-alone-2387-reads-the-function-around-a-closure-1fa95998
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-changed-file-calls-from-a-closure-in-a-method-2387-reads-the-call-the-index-b00312dc
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-since-run-whose-changed-file-calls-from-a-closure-in-a-method-2387-reads-the-call-the-index-b00312dc
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678
   target: application.applicationservice.create-codebase-extract-handler
@@ -66095,6 +66343,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.accepting-suggested-deletes-1492-2768-a-delete-taken-by-id-alone-still-has-to-meet-the-items-other-187dba7b
+  target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accepting-suggested-deletes-1492-2768-all-beside-other-conditions-accepts-only-the-deletes-they-1616aaf7
+  target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3
   target: application.applicationfunction.accepted-deletes
   predicate: tests
@@ -66103,6 +66363,24 @@
   category: structural
 - source: testing.testcasesketch.accepting-suggested-deletes-1492-leaves-a-delete-of-an-element-the-plan-updates-out-of-every-item-a85b45d3
   target: application.applicationfunction.accepted-deletes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accepting-suggested-links-1492-2768-all-beside-other-conditions-accepts-only-what-they-select
+  target: application.applicationfunction.accepted-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-clusters-the-other-conditions-861a613e
+  target: application.applicationservice.codebase-tests-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-links-the-other-conditions-732a32c8
+  target: application.applicationservice.codebase-tests-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -91409,6 +91687,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.elements-that-stand-for-one-function-alike-2387-take-its-calls-in-the-same-way-whatever-the-order-578e755d
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.end-to-end-pairs-the-highest-suite-version-both-judged-on-the-same-fingerprint-and-agent-model
   target: application.applicationfunction.config-key
   predicate: tests
@@ -116189,6 +116473,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd
+  target: application.applicationfunction.same-file-elements-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-one-whose-symbols-name-27c34256
+  target: application.applicationfunction.same-file-elements-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-only-one-of-its-type-in-00f7f0a2
+  target: application.applicationfunction.same-file-elements-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
   target: application.applicationfunction.read-extraction-record
   predicate: tests
@@ -123769,6 +124071,84 @@
   category: structural
 - source: testing.testcasesketch.which-dr-architect-dr-bot-runs-would-report-the-plugins-copy-as-seeing-none-of-dr-bots-tools-so-dr-88fc65e8
   target: application.applicationfunction.check-agent-mcp-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f
+  target: application.applicationfunction.link-touches-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-depend-on-the-order-of-the-elements-when-one-of-b10fa520
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-take-a-variable-whose-name-ends-its-files-name-f265fa2a
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-call-the-index-leaves-on-the-file-to-the-efa6afc1
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-closures-call-in-a-method-to-the-class-when-the-31038bb2
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-top-level-function-no-call-that-a-closure-of-its-8d0fbc94
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-usage-which-has-no-line-to-nobody-when-the-5dd0e645
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-each-call-of-two-closures-with-one-name-to-the-1bce4b08
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26
+  target: application.applicationfunction.link-touches-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-the-calls-of-a-top-level-function-whose-name-a-de11021c
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-reads-the-element-of-a-renamed-file-at-its-new-path
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application

@@ -646,6 +646,132 @@ testing.testcasesketch.a-call-from-another-file-onto-a-function-declared-inside-
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
     version: 1
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5:
+  id: 3e0e0042-d0fb-4c64-9e3b-d03268d467f0
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-adds-nothing-to-a-pair-a-direct-call-68b7ebd5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made through a private helper that is no element (#2387) > adds nothing to a pair a direct call links
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made through a private helper that is no element (#2387) > adds nothing to a pair a direct call links
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-belongs-to-the-modelled-function-that-75873762:
+  id: bad7cc08-1e4b-4869-86ee-a7074a380e36
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-belongs-to-the-modelled-function-that-75873762
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made through a private helper that is no element (#2387) > belongs to the modelled function that calls the helper, marked as its own kind
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made through a private helper that is no element (#2387) > belongs to the modelled function that calls the helper, marked as its own kind
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-nobodys-when-more-than-three-a1a978bb:
+  id: fa949f5b-5b5d-41a8-975a-30bb2046efaa
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-nobodys-when-more-than-three-a1a978bb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made through a private helper that is no element (#2387) > is nobody's when more than three modelled functions share the helper
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made through a private helper that is no element (#2387) > is nobody's when more than three modelled functions share the helper
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f:
+  id: 08cad533-a951-4398-85e7-3bdcfe5b33f1
+  path: testing.testcasesketch.a-call-made-through-a-private-helper-that-is-no-element-2387-is-not-suggested-while-the-helper-is-43dec82f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call made through a private helper that is no element (#2387) > is not suggested while the helper is undecided, nor for an exported one
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-does-not-take-the-element-of-32ee8e5a:
+  id: d7ba7ddf-2c7f-4fa3-97ed-0767b6ca549d
+  path: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-does-not-take-the-element-of-32ee8e5a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call rolls up only to an element with code in the callee's file (#2367) > does not take the element of a symbol in another file that has the callee's parent name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call rolls up only to an element with code in the callee's file (#2367) > does not take the element of a symbol in another file that has the callee's parent name
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-sourced-at-0e2978b2:
+  id: a347b102-daaa-4b13-896f-5a676707ce7f
+  path: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-sourced-at-0e2978b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call rolls up only to an element with code in the callee's file (#2367) > takes the element sourced at the callee's whole file, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call rolls up only to an element with code in the callee's file (#2367) > takes the element sourced at the callee's whole file, and says so
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-that-names-3b52ca48:
+  id: 3c227859-89e5-44b0-9a24-7326a3138d6a
+  path: testing.testcasesketch.a-call-rolls-up-only-to-an-element-with-code-in-the-callees-file-2367-takes-the-element-that-names-3b52ca48
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a call rolls up only to an element with code in the callee's file (#2367) > takes the element that names the callee before the one sourced at the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a call rolls up only to an element with code in the callee's file (#2367) > takes the element that names the callee before the one sourced at the file
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
 testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818:
   id: e3948ad5-75e7-4629-93c3-39e674b57670
   path: testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818
@@ -1972,6 +2098,60 @@ testing.testcasesketch.a-direct-base-update-bumps-the-elements-metadata-2238-set
     created_at: 2026-12-15T13:08:01.982Z
     updated_at: 2026-12-15T13:08:01.982Z
     version: 1
+testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-closure-inside-it-f0367984:
+  id: 97816703-0e6f-4cd0-b227-32cbfcd315c1
+  path: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-closure-inside-it-f0367984
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a direct call into modelled code is a suggested link (#2387) > is the function's when a closure inside it makes the call, and the evidence names the function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a direct call into modelled code is a suggested link (#2387) > is the function's when a closure inside it makes the call, and the evidence names the function
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-feature-names-the-6d667e7a:
+  id: cd333a17-1e57-4495-885a-19ac163a62d4
+  path: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-is-the-functions-when-a-feature-names-the-6d667e7a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a direct call into modelled code is a suggested link (#2387) > is the function's when a feature names the same function and was matched to it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a direct call into modelled code is a suggested link (#2387) > is the function's when a feature names the same function and was matched to it
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
+testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-keeps-a-call-the-range-changed-among-the-b26846fb:
+  id: 245c7ddb-f03c-4efd-a3a2-3edc6cb4fd29
+  path: testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387-keeps-a-call-the-range-changed-among-the-b26846fb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a direct call into modelled code is a suggested link (#2387) > keeps a call the range changed among the sites shown, however many older ones there are
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a direct call into modelled code is a suggested link (#2387) > keeps a call the range changed among the sites shown, however many older ones there are
+  metadata:
+    created_at: 2026-12-29T05:18:24.524Z
+    updated_at: 2026-12-29T05:18:24.524Z
+    version: 1
 testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194:
   id: 0fe761bf-6de4-40a4-83e4-d41704fb3ad3
   path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
@@ -2423,6 +2603,240 @@ testing.testcasesketch.a-held-group-holds-only-itself:
   metadata:
     created_at: 2026-12-28T14:52:58.078Z
     updated_at: 2026-12-28T14:52:58.078Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-fast-in-a-file-of-thousands-of-helpers:
+  id: 9162c21a-e82b-4c9c-92c2-ffb1053f2b97
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-fast-in-a-file-of-thousands-of-helpers
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are followed fast in a file of thousands of helpers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are followed fast in a file of thousands of helpers
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-through-three-helpers-and-said-to-be-91914718:
+  id: c3e7d753-1501-42c0-a3e1-e769e412dc21
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-followed-through-three-helpers-and-said-to-be-91914718
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are followed through three helpers, and said to be left out past them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are followed through three helpers, and said to be left out past them
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-listed-as-the-modelled-callers-when-no-element-1c394212:
+  id: 66650657-118c-46b0-a68e-9541c1d10e8d
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-listed-as-the-modelled-callers-when-no-element-1c394212
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are listed as the modelled caller's when no element names what they reach
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are listed as the modelled caller's when no element names what they reach
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-caller-the-link-is-bd4e78ea:
+  id: 3a7ba73d-05cf-4e94-851f-ec5953bbe5e2
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-caller-the-link-is-bd4e78ea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are not listed as left out for a caller the link is suggested for some other way
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are not listed as left out for a caller the link is suggested for some other way
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-link-the-model-holds:
+  id: 349eab6d-674f-4176-a4ae-cf3c74cdd4a8
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-as-left-out-for-a-link-the-model-holds
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are not listed as left out for a link the model holds
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are not listed as left out for a link the model holds
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-for-a-chain-of-helpers-no-element-305e9f6d:
+  id: 83e227dd-79a3-4c3e-849b-416c96b6595a
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-are-not-listed-for-a-chain-of-helpers-no-element-305e9f6d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > are not listed for a chain of helpers no element calls
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > are not listed for a chain of helpers no element calls
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-end-in-a-cycle-of-helpers-with-the-link:
+  id: ea9157be-d861-41b6-a639-88b9d6a415a6
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-end-in-a-cycle-of-helpers-with-the-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > end in a cycle of helpers, with the link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > end in a cycle of helpers, with the link
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-find-the-models-link-for-a-component-a-helper-18a5ee46:
+  id: e1beddd5-7bfa-4ea6-9543-814acdbc234a
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-find-the-models-link-for-a-component-a-helper-18a5ee46
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > find the model's link for a component a helper renders, which is no plain call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > find the model's link for a component a helper renders, which is no plain call
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-leave-out-a-name-of-one-or-two-letters-matched-by-c31d69ee:
+  id: f7ea8362-98bc-4133-8959-17b6ab2da0ab
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-leave-out-a-name-of-one-or-two-letters-matched-by-c31d69ee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > leave out a name of one or two letters matched by name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > leave out a name of one or two letters matched by name
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-list-an-element-that-shares-the-helper-and-is-what-e4c558ae:
+  id: f52d4bf0-1186-42df-9f1d-6f74e19f22a0
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-list-an-element-that-shares-the-helper-and-is-what-e4c558ae
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > list an element that shares the helper and is what it calls
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > list an element that shares the helper and is what it calls
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-the-far-caller-when-a-near-one-is-linked:
+  id: 6edbec16-135b-4057-b928-01bb9d97a013
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-the-far-caller-when-a-near-one-is-linked
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > name the far caller when a near one is linked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > name the far caller when a near one is linked
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-what-a-shared-helper-calls-that-no-element-names:
+  id: 617ec757-24ef-4ae8-8211-1712bba0e144
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-name-what-a-shared-helper-calls-that-no-element-names
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > name what a shared helper calls that no element names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > name what a shared helper calls that no element names
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-say-nothing-of-another-element-that-names-a-caller-a48ba483:
+  id: fcffdbb3-0516-411f-ad4f-5945d0bc7a75
+  path: testing.testcasesketch.a-helpers-calls-beyond-the-ones-that-link-2387-say-nothing-of-another-element-that-names-a-caller-a48ba483
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a helper's calls beyond the ones that link (#2387) > say nothing of another element that names a caller the helper calls back
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a helper's calls beyond the ones that link (#2387) > say nothing of another element that names a caller the helper calls back
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
     version: 1
 testing.testcasesketch.a-hint-moves-on-and-a-key-an-answer-hands-out-is-taken-back-2595-2596-fails-a-next-page-hint-that-5120e21b:
   id: 304a4779-cc5d-44ec-b977-e8586d6e7492
@@ -4190,6 +4604,24 @@ testing.testcasesketch.a-model-on-the-releases-spec-passes-whatever-cli-last-wro
   metadata:
     created_at: 2026-12-23T14:44:32.074Z
     updated_at: 2026-12-23T14:44:32.074Z
+    version: 1
+testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4:
+  id: 99dd7ce4-5ebb-4463-be96-8c2e0b4703b4
+  path: testing.testcasesketch.a-name-that-happens-to-match-is-no-call-2387-leaves-out-reads-and-writes-matched-by-name-and-calls-1e105ba4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a name that happens to match is no call (#2387) > leaves out reads and writes matched by name, and calls to one or two letters, and counts them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a name that happens to match is no call (#2387) > leaves out reads and writes matched by name, and calls to one or two letters, and counts them
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
     version: 1
 testing.testcasesketch.a-named-symbol-outside-the-range-can-be-rejected:
   id: ed15b51b-4e06-4993-92d5-d0d86df908d5
@@ -6522,6 +6954,60 @@ testing.testcasesketch.a-since-run-over-moved-and-deleted-code-stages-the-card-a
   metadata:
     created_at: 2026-12-29T03:06:19.896Z
     updated_at: 2026-12-29T03:06:19.896Z
+    version: 1
+testing.testcasesketch.a-since-run-whose-caller-file-has-a-top-level-function-and-a-closure-of-one-name-2387-gives-each-a323b340:
+  id: daa3f104-e66b-4e9c-873c-65713f4c02e1
+  path: testing.testcasesketch.a-since-run-whose-caller-file-has-a-top-level-function-and-a-closure-of-one-name-2387-gives-each-a323b340
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run whose caller file has a top-level function and a closure of one name (#2387) > gives each its own calls, as a run over every file does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a since run whose caller file has a top-level function and a closure of one name (#2387) > gives each its own calls, as a run over every file does
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.a-since-run-whose-caller-is-in-a-file-the-range-left-alone-2387-reads-the-function-around-a-closure-1fa95998:
+  id: 37b08ae8-1089-43b1-882b-156da1f8228a
+  path: testing.testcasesketch.a-since-run-whose-caller-is-in-a-file-the-range-left-alone-2387-reads-the-function-around-a-closure-1fa95998
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run whose caller is in a file the range left alone (#2387) > reads the function around a closure and the caller of a rejected helper there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a since run whose caller is in a file the range left alone (#2387) > reads the function around a closure and the caller of a rejected helper there
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.a-since-run-whose-changed-file-calls-from-a-closure-in-a-method-2387-reads-the-call-the-index-b00312dc:
+  id: c82697e3-448e-4582-8494-facf2b64fd5e
+  path: testing.testcasesketch.a-since-run-whose-changed-file-calls-from-a-closure-in-a-method-2387-reads-the-call-the-index-b00312dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a since run whose changed file calls from a closure in a method (#2387) > reads the call the index leaves on the file, when the callee's file is unchanged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: a since run whose changed file calls from a closure in a method (#2387) > reads the call the index leaves on the file, when the callee's file is unchanged
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
     version: 1
 testing.testcasesketch.a-since-runs-message-claims-only-what-it-read-2632-claims-the-code-it-read-and-names-what-it-didnt-a5821678:
   id: 26ef5716-8ec0-48b2-8417-432d17f13851
@@ -9137,6 +9623,42 @@ testing.testcasesketch.accepted-gap-helpers-review-codebase-verify-reports-a-han
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.accepting-suggested-deletes-1492-2768-a-delete-taken-by-id-alone-still-has-to-meet-the-items-other-187dba7b:
+  id: 2e39f6c3-b57d-438d-926c-77a60a7e4c0b
+  path: testing.testcasesketch.accepting-suggested-deletes-1492-2768-a-delete-taken-by-id-alone-still-has-to-meet-the-items-other-187dba7b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "accepting suggested deletes (#1492) > #2768: a delete taken by id alone still has to meet the item's other conditions"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestions.test.ts
+        symbol: "accepting suggested deletes (#1492) > #2768: a delete taken by id alone still has to meet the item's other conditions"
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.accepting-suggested-deletes-1492-2768-all-beside-other-conditions-accepts-only-the-deletes-they-1616aaf7:
+  id: 8efb36c6-7094-4340-b3c4-ba943468263e
+  path: testing.testcasesketch.accepting-suggested-deletes-1492-2768-all-beside-other-conditions-accepts-only-the-deletes-they-1616aaf7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "accepting suggested deletes (#1492) > #2768: `all` beside other conditions accepts only the deletes they select"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestions.test.ts
+        symbol: "accepting suggested deletes (#1492) > #2768: `all` beside other conditions accepts only the deletes they select"
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
 testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3:
   id: 9bfc646b-5598-4bf1-9a64-33d3b9fd5758
   path: testing.testcasesketch.accepting-suggested-deletes-1492-holds-back-the-likely-renames-and-moves-an-items-conditions-name-e1bc62d3
@@ -9172,6 +9694,60 @@ testing.testcasesketch.accepting-suggested-deletes-1492-leaves-a-delete-of-an-el
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.accepting-suggested-links-1492-2768-all-beside-other-conditions-accepts-only-what-they-select:
+  id: 4cd08fe9-43ef-41bb-bd4a-ffef98d7c0dc
+  path: testing.testcasesketch.accepting-suggested-links-1492-2768-all-beside-other-conditions-accepts-only-what-they-select
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "accepting suggested links (#1492) > #2768: `all` beside other conditions accepts only what they select"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/suggestions.test.ts
+        symbol: "accepting suggested links (#1492) > #2768: `all` beside other conditions accepts only what they select"
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-clusters-the-other-conditions-861a613e:
+  id: 8ec48fbe-7fc5-4080-ae2e-fff3b4acd51e
+  path: testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-clusters-the-other-conditions-861a613e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "accepting with all: true beside other conditions (#2768) > takes only the clusters the other conditions select"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: "accepting with all: true beside other conditions (#2768) > takes only the clusters the other conditions select"
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-links-the-other-conditions-732a32c8:
+  id: 9d54b0a1-17a8-4466-b3aa-41377ee2471a
+  path: testing.testcasesketch.accepting-with-all-true-beside-other-conditions-2768-takes-only-the-links-the-other-conditions-732a32c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "accepting with all: true beside other conditions (#2768) > takes only the links the other conditions select"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tests.test.ts
+        symbol: "accepting with all: true beside other conditions (#2768) > takes only the links the other conditions select"
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
     version: 1
 testing.testcasesketch.access-of-reads-a-lines-verb:
   id: 5ed69f06-9ef1-4195-a465-74497076db18
@@ -46244,6 +46820,24 @@ testing.testcasesketch.element-type-renames-0-9-0-0-10-0-renames-elements-their-
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.elements-that-stand-for-one-function-alike-2387-take-its-calls-in-the-same-way-whatever-the-order-578e755d:
+  id: 11d5cee2-f834-47ae-8f27-0e2c68c2ab31
+  path: testing.testcasesketch.elements-that-stand-for-one-function-alike-2387-take-its-calls-in-the-same-way-whatever-the-order-578e755d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: elements that stand for one function alike (#2387) > take its calls in the same way whatever the order of the model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: elements that stand for one function alike (#2387) > take its calls in the same way whatever the order of the model
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
     version: 1
 testing.testcasesketch.elements-the-hub-rule-stopped-the-trace-for-2437-has-no-not-walked-when-the-hub-rule-cut-nothing:
   id: 107d65cd-552f-4f3d-b23d-90ee541e3d20
@@ -90641,6 +91235,60 @@ testing.testcasesketch.the-drift-text-names-the-elements-to-read-and-stays-short
     created_at: 2026-12-28T18:38:23.954Z
     updated_at: 2026-12-28T18:38:23.954Z
     version: 1
+testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd:
+  id: 61f697f3-0841-48b0-9f9c-ddcead4e0a42
+  path: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-none-when-several-share-the-602e46cd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the element suggested for a symbol beside others in its file (#2763) > is none when several share the file and no name says which
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: the element suggested for a symbol beside others in its file (#2763) > is none when several share the file and no name says which
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-one-whose-symbols-name-27c34256:
+  id: 665b1d9a-0709-4731-9b41-9815ee06acb4
+  path: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-one-whose-symbols-name-27c34256
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the element suggested for a symbol beside others in its file (#2763) > is the one whose symbol's name extends the new one's, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: the element suggested for a symbol beside others in its file (#2763) > is the one whose symbol's name extends the new one's, and says so
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
+testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-only-one-of-its-type-in-00f7f0a2:
+  id: 80b8798c-1d76-48e7-b9e0-03374d48c286
+  path: testing.testcasesketch.the-element-suggested-for-a-symbol-beside-others-in-its-file-2763-is-the-only-one-of-its-type-in-00f7f0a2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the element suggested for a symbol beside others in its file (#2763) > is the only one of its type in the file, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: the element suggested for a symbol beside others in its file (#2763) > is the only one of its type in the file, and says so
+  metadata:
+    created_at: 2026-12-29T05:18:24.525Z
+    updated_at: 2026-12-29T05:18:24.525Z
+    version: 1
 testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816:
   id: ec73220b-af40-4956-928e-af6338193d9e
   path: testing.testcasesketch.the-extraction-summary-committed-with-a-changeset-carries-what-the-run-read-commit-since-merge-base-404d4816
@@ -104990,6 +105638,204 @@ testing.testcasesketch.which-dr-architect-dr-bot-runs-would-report-the-plugins-c
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f:
+  id: cfb4313a-6fee-4bd1-a866-5a6af78da1ff
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-counts-such-a-call-as-the-ranges-when-the-function-0f5cc32f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > counts such a call as the range's when the function around it changed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > counts such a call as the range's when the function around it changed
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-depend-on-the-order-of-the-elements-when-one-of-b10fa520:
+  id: 6fddaefc-6df7-499b-bbc8-a57117d67d99
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-depend-on-the-order-of-the-elements-when-one-of-b10fa520
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > does not depend on the order of the elements when one of them names both ends
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > does not depend on the order of the elements when one of them names both ends
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-take-a-variable-whose-name-ends-its-files-name-f265fa2a:
+  id: 0cda189b-54cb-466d-a10a-9318bf5c8d71
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-does-not-take-a-variable-whose-name-ends-its-files-name-f265fa2a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > does not take a variable whose name ends its file's name for the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > does not take a variable whose name ends its file's name for the file
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-call-the-index-leaves-on-the-file-to-the-efa6afc1:
+  id: 0216835e-80a1-4c96-931d-d5a45bacffa8
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-call-the-index-leaves-on-the-file-to-the-efa6afc1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > gives a call the index leaves on the file to the function around its line
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > gives a call the index leaves on the file to the function around its line
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-closures-call-in-a-method-to-the-class-when-the-31038bb2:
+  id: c775db80-fab8-4ecf-9a1b-574ab82d237e
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-closures-call-in-a-method-to-the-class-when-the-31038bb2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > gives a closure's call in a method to the class, when the method is no element
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > gives a closure's call in a method to the class, when the method is no element
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-top-level-function-no-call-that-a-closure-of-its-8d0fbc94:
+  id: f81ff415-6ce1-4620-8a29-a0bd5cf902ac
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-top-level-function-no-call-that-a-closure-of-its-8d0fbc94
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > gives a top-level function no call that a closure of its name makes elsewhere in the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > gives a top-level function no call that a closure of its name makes elsewhere in the file
+  metadata:
+    created_at: 2026-12-29T05:18:24.526Z
+    updated_at: 2026-12-29T05:18:24.526Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-usage-which-has-no-line-to-nobody-when-the-5dd0e645:
+  id: ee399718-f818-409d-a7b4-8eb2e15337e0
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-a-usage-which-has-no-line-to-nobody-when-the-5dd0e645
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > gives a usage, which has no line, to nobody when the closure's name is shared
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > gives a usage, which has no line, to nobody when the closure's name is shared
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-each-call-of-two-closures-with-one-name-to-the-1bce4b08:
+  id: d98db5d0-1375-415d-b30e-a397639efbac
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-gives-each-call-of-two-closures-with-one-name-to-the-1bce4b08
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > gives each call of two closures with one name to the function it is written in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > gives each call of two closures with one name to the function it is written in
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26:
+  id: e1cd073a-4b82-4cac-aeae-fcdabcd6954e
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-a-call-for-the-element-that-names-a-variable-91d76f26
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > keeps a call for the element that names a variable holding the function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > keeps a call for the element that names a variable holding the function
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-the-calls-of-a-top-level-function-whose-name-a-de11021c:
+  id: cf9e1321-64ad-4da5-868e-692d8bd047dd
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-keeps-the-calls-of-a-top-level-function-whose-name-a-de11021c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > keeps the calls of a top-level function whose name a later closure has
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > keeps the calls of a top-level function whose name a later closure has
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
+testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-reads-the-element-of-a-renamed-file-at-its-new-path:
+  id: 4faa8df8-1ea9-47d9-824b-031ef2e1c387
+  path: testing.testcasesketch.who-makes-a-call-by-the-line-it-is-on-2387-reads-the-element-of-a-renamed-file-at-its-new-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: who makes a call, by the line it is on (#2387) > reads the element of a renamed file at its new path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/link-ends.test.ts
+        symbol: who makes a call, by the line it is on (#2387) > reads the element of a renamed file at its new path
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
     version: 1
 testing.testcasesketch.whole-page-is-the-whole-list-as-one-last-page:
   id: 03451860-e221-4523-b163-bf89a15b0298

@@ -56,7 +56,7 @@ application.applicationfunction.accepted-deletes:
   type: applicationfunction
   layer_id: application
   name: acceptedDeletes
-  description: "The suggested deletes the agent's acceptDeletes items accept (by evidence, files, ids or all), and the ones an item's evidence, files or all would take but leaves out because only an id takes them (heldBack: a likely rename or move, renamedTo, movedTo or a planned update, or an element with code still there, otherLocations; #2588, #2317), so the answer names them with the call that takes them instead of staging nothing silently. files matches any of an element's gone locations."
+  description: "The suggested deletes the agent's acceptDeletes items accept (by evidence, files or ids, every one given must hold; all alone takes every delete, and beside other conditions they narrow it), and the ones an item's conditions would take but leaves out because only an id takes them (heldBack: a likely rename or move, renamedTo, movedTo or a planned update, or an element with code still there, otherLocations; #2588, #2317), so the answer names them with the call that takes them instead of staging nothing silently. files matches any of an element's gone locations."
   source_reference:
     provenance: extracted
     locations:
@@ -64,8 +64,8 @@ application.applicationfunction.accepted-deletes:
         symbol: acceptedDeletes
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
-    updated_at: 2026-12-29T03:25:01.533Z
-    version: 3
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 4
 application.applicationfunction.accepted-gap-info:
   id: 94d59390-8a06-4d15-a783-ea8415237e0f
   path: application.applicationfunction.accepted-gap-info
@@ -190,7 +190,7 @@ application.applicationfunction.accepted-links:
   type: applicationfunction
   layer_id: application
   name: acceptedLinks
-  description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence, keys or all), the reasons their items gave (kept per link, for the staged link's origin), and the items that matched none. Stages nothing itself.
+  description: The suggested links the agent's acceptLinks items accept (by edge, predicate, files, source, target, minConfidence or keys, every one given must hold; all alone takes every link, and beside other conditions they narrow it), the reasons their items gave (kept per link, for the staged link's origin), and the items that matched none. Stages nothing itself.
   source_reference:
     provenance: extracted
     locations:
@@ -198,8 +198,8 @@ application.applicationfunction.accepted-links:
         symbol: acceptedLinks
   metadata:
     created_at: 2026-11-28T14:48:43.018Z
-    updated_at: 2026-11-28T14:48:43.018Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 application.applicationfunction.access-of:
   id: 9a78d11f-7e7b-41f8-be17-ffd24cc62f6e
   path: application.applicationfunction.access-of
@@ -3752,6 +3752,23 @@ application.applicationfunction.call-of:
     created_at: 2026-12-13T16:17:38.025Z
     updated_at: 2026-12-13T16:17:38.025Z
     version: 1
+application.applicationfunction.callers-by-line:
+  id: 6ad2d96f-5148-4032-b9bf-8ade3131a3ca
+  path: application.applicationfunction.callers-by-line
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: callersByLine
+  description: "Who makes each call, by the line it is on: the analyzer keeps one symbol for all closures of one name in a file, and leaves a closure in a method on the file. A top-level function of that name keeps the calls written in it, and an element that names a variable keeps the calls of the function it holds."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: callersByLine
+  metadata:
+    created_at: 2026-12-29T05:18:24.527Z
+    updated_at: 2026-12-29T05:18:24.527Z
+    version: 1
 application.applicationfunction.calls-into:
   id: 0ed3b059-79ee-4fbc-9fa1-1ca100b1418b
   path: application.applicationfunction.calls-into
@@ -3785,6 +3802,23 @@ application.applicationfunction.calls-nested-from-outside:
   metadata:
     created_at: 2026-12-23T13:02:03.974Z
     updated_at: 2026-12-23T13:02:03.974Z
+    version: 1
+application.applicationfunction.calls-through-helpers:
+  id: f5685a1a-e2a1-44c5-a129-d2d87e3dd7fb
+  path: application.applicationfunction.calls-through-helpers
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: callsThroughHelpers
+  description: The calls a modelled function makes through private helpers of its own file that were rejected as not elements, up to three helpers in a row, for links marked CALL_VIA_HELPER. A helper more than three modelled functions reach is not followed; it and callers more than three helpers away are returned as left out, for the agent to read.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: callsThroughHelpers
+  metadata:
+    created_at: 2026-12-29T03:49:43.280Z
+    updated_at: 2026-12-29T03:49:43.280Z
     version: 1
 application.applicationfunction.camel-case-of:
   id: 8f4408f5-d102-4574-8670-7a3d6c814b65
@@ -8088,7 +8122,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670)."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387)."
   source_reference:
     provenance: extracted
     locations:
@@ -8096,8 +8130,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-28T18:30:44.133Z
-    version: 3
+    updated_at: 2026-12-29T05:27:25.159Z
+    version: 4
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -13540,6 +13574,23 @@ application.applicationfunction.element-under-earlier-id:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
     version: 1
+application.applicationfunction.elements-naming:
+  id: 81828466-2e6d-4d97-83ce-786208411506
+  path: application.applicationfunction.elements-naming
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementsNaming
+  description: "The elements whose source names a symbol, the implementing one first: a function before a service or component, those before data. Elements that only cite the code (security, technology, APM, intent) are left out when another implements it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: elementsNaming
+  metadata:
+    created_at: 2026-12-29T03:49:43.280Z
+    updated_at: 2026-12-29T03:49:43.280Z
+    version: 1
 application.applicationfunction.elements-not-in-model:
   id: ea00a2f8-8182-48d5-a4f0-c033ae1f929c
   path: application.applicationfunction.elements-not-in-model
@@ -13675,6 +13726,23 @@ application.applicationfunction.empty-sweep:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+application.applicationfunction.enclosing-symbols:
+  id: 89df107b-22e0-45ee-8338-7af9cd13b086
+  path: application.applicationfunction.enclosing-symbols
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: enclosingSymbols
+  description: Finds the functions and methods around a range of lines in a file, the innermost first, so a call a closure makes counts as the enclosing function's.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/link-ends.ts
+        symbol: enclosingSymbols
+  metadata:
+    created_at: 2026-12-29T03:49:43.280Z
+    updated_at: 2026-12-29T03:49:43.280Z
     version: 1
 application.applicationfunction.encode-session-env:
   id: 391d8ca9-bca2-4ff4-a5b5-d56815b9c19d
@@ -22022,7 +22090,7 @@ application.applicationfunction.link-touches-range:
   type: applicationfunction
   layer_id: application
   name: linkTouchesRange
-  description: Says whether a suggested link rests on code a since range changed, so a run suggests the range's own links.
+  description: "Says whether a suggested link rests on code a since range changed, so a run suggests the range's own links: at one of its call sites the caller, the function the call is written in, or the callee changed; for an import, both files changed; for a link inferred from a test file's name, that file changed. Without the analyzer's changed symbols every link counts. planRelationships keeps the range's call sites first in the evidence, so one is not lost behind older ones."
   source_reference:
     provenance: extracted
     locations:
@@ -22030,8 +22098,8 @@ application.applicationfunction.link-touches-range:
         symbol: linkTouchesRange
   metadata:
     created_at: 2026-12-04T20:37:01.034Z
-    updated_at: 2026-12-04T20:37:01.034Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 application.applicationfunction.links-against-accepted-gaps:
   id: ac5155db-77c5-4458-8d54-93d53003d44f
   path: application.applicationfunction.links-against-accepted-gaps
@@ -28796,7 +28864,7 @@ application.applicationfunction.plan-relationships:
   type: applicationfunction
   layer_id: application
   name: planRelationships
-  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A symbol with no element of its own counts as the element of its class or module, or of an element sourced to its whole file, never as another function or class that shares the file; a call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched and builtins left out, and a suggested link's evidence names each end it rolled up and to what."
+  description: "The relationships the edge mapping gives the mapped CBM edges between two elements, at least one of them a symbol in scope or a call in a file in scope. A symbol counts as the element whose source names it (the implementing one when several do), else as the element of the function a closure is written in, of its class or module, or of an element sourced to its whole file, never as one whose code is in another file or as another function or class that shares the file. Who makes a call is read from its line. A call through a private helper rejected as not an element counts as its modelled caller's (CALL_VIA_HELPER); what a helper too widely shared or too many steps away calls is listed in helperCallsLeftOut. An edge onto a member (field or method) of a class the caller's file never refers to, resolved by name only (WRITES, USAGE, unique_name or suffix_match calls), is a name collision: it is listed in weakCallPairs for the agent to check, not staged. A call to a symbol no element names is listed in unmodelledCalls for the agent to decide, with how many of the calls only a name matched, builtins left out, and reads, writes and one- or two-letter names that only a name matched counted instead of listed. A suggested link's evidence names each end it rolled up and to what."
   source_reference:
     provenance: extracted
     locations:
@@ -28804,8 +28872,8 @@ application.applicationfunction.plan-relationships:
         symbol: planRelationships
   metadata:
     created_at: 2026-11-20T15:04:45.123Z
-    updated_at: 2026-12-28T20:04:10.366Z
-    version: 2
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 3
 application.applicationfunction.plan-to-proposal-document:
   id: 5ac4bdb9-aee1-4f62-b4b9-0a65a9d26708
   path: application.applicationfunction.plan-to-proposal-document
@@ -35997,7 +36065,7 @@ application.applicationfunction.same-file-elements-evidence:
   type: applicationfunction
   layer_id: application
   name: same-file-elements-evidence
-  description: "For a card or staged add of a type, the elements the model already has of that layer and type with a location in the card's file under another symbol: carried as evidence (sameFile, with the model_update that would add the location), never a block, since two elements in one file are legitimate."
+  description: "For a card or staged add of a type, the elements the model already has of that layer and type with a location in the card's file under another symbol: carried as evidence (sameFile, with why each is offered and the model_update that would add the location), never a block, since two elements in one file are legitimate. Where several share the file, only one whose symbol's name extends the card's, or the other way round, is offered."
   source_reference:
     provenance: manual
     locations:
@@ -36005,8 +36073,8 @@ application.applicationfunction.same-file-elements-evidence:
         symbol: sameFileElements
   metadata:
     created_at: 2026-12-21T17:03:05.288Z
-    updated_at: 2026-12-21T17:03:05.288Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 application.applicationfunction.same-file-note:
   id: 4c7e4ed5-234d-4151-9961-0c974c0358f5
   path: application.applicationfunction.same-file-note
@@ -36014,7 +36082,7 @@ application.applicationfunction.same-file-note:
   type: applicationfunction
   layer_id: application
   name: sameFileNote
-  description: "The sentence a card or a staged add carries when it sits beside an element of its type in one file: the element, and the model_update that would add the symbol as another location."
+  description: "The sentence a card or a staged add carries when it sits beside an element of its type in one file: the element, why it is offered, and the model_update that would add the symbol as another location."
   source_reference:
     provenance: manual
     locations:
@@ -36022,8 +36090,8 @@ application.applicationfunction.same-file-note:
         symbol: sameFileNote
   metadata:
     created_at: 2026-12-21T18:02:11.275Z
-    updated_at: 2026-12-21T18:02:11.275Z
-    version: 1
+    updated_at: 2026-12-29T05:27:25.094Z
+    version: 2
 application.applicationfunction.same-model:
   id: e4f64ffc-3728-49f8-839f-008455c8a746
   path: application.applicationfunction.same-model
