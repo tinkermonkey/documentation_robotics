@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798581787878-y9u9njy3q",
+  "changesetName": "extract-ae186b9..3bd1e87",
+  "gitHead": "3bd1e87b517135eb20b30ddbb67beb38e1124926",
+  "since": "origin/main",
+  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "layers": null,
+  "writtenAt": "2026-12-29T22:03:12.959Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.not-element-items",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notElementItems",
+      "name": "notElementItems",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-preview-before-read",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "withPreviewBeforeRead",
+      "name": "withPreviewBeforeRead",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.decision-key",
+    "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.files-matcher",
+    "application.applicationfunction.with-preview-before-read::accesses::data-model.objectschema.mcp-tool-context",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-range-that-changed-many-documents-e60bcf3e::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it::tests::product.feature.changed-files-accounted-for"
+  ],
+  "suggestedDeletes": []
+}
