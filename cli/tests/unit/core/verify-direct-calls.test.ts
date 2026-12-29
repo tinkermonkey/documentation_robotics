@@ -76,7 +76,8 @@ const SESSION = [
   "  run(): void { this.run(); this.step(); }",
   "  step(): void {}",
   "}",
-  "export class Other { run(): void { note('b'); } }"
+  "export class Other { run(): void { note('b'); } }",
+  "export function makeStore(): Store<string> { return new Store<string>(); }"
 ].join("\n");
 
 const REGISTRY = [
@@ -122,17 +123,19 @@ const REGISTRY = [
 ].join("\n");
 
 const CASES = [
-  'import { note, refusal } from "../src/session.js";',
+  'import { makeStore, note, refusal } from "../src/session.js";',
   'describe("suite", () => {',
   '  it("refuses", () => { refusal("a"); });',
   '  it("notes", () => { note("a"); });',
+  '  it("saves", () => { makeStore().save("a"); });',
   "});"
 ].join("\n");
 
 const FILES = {
   "src/session.ts": SESSION,
   "src/registry.ts": REGISTRY,
-  "tests/registry.test.ts": CASES
+  "tests/registry.test.ts": CASES,
+  "src/tool.py": "def run(): pass\n"
 };
 
 /** An element of the plan and the build: its id and the code it names. */
@@ -435,6 +438,18 @@ describe("a planned link the source's code calls (#2709)", () => {
     const report = verifyChangeset(plan, built);
     applyDirectCalls(report, plan, built, root);
     expect(report.relationships.matched).toEqual([]);
+
+    // Nor a call that code both ends name makes into the target's own.
+    const shared = planOf([KEEPS, REFUSAL], [[KEEPS, "depends-on", REFUSAL]]);
+    const sharing = builtOf([KEEPS, REFUSAL]);
+    for (const element of sharing.elements)
+      element.sourceReference!.locations.push({
+        file: "src/registry.ts",
+        symbol: "both"
+      });
+    const from = verifyChangeset(shared, sharing);
+    applyDirectCalls(from, shared, sharing, root);
+    expect(from.relationships.matched).toEqual([]);
   });
 
   it("leaves a link the build changed to another predicate, and names one the build holds beside it", async () => {
@@ -654,6 +669,74 @@ describe("a link only the agent's own as-built edit holds (#2806)", () => {
       [tested[0][0], true],
       [other[0][0], false]
     ]);
+  });
+
+  it("takes a factory's result as reaching the target, and a target it can't read as nothing shown", async () => {
+    const root = await project(FILES);
+    const made: Link = [sketch("saves"), "tests", STORE];
+    const unread: Link = [
+      sketch("notes"),
+      "tests",
+      fn("tool", "src/tool.py", "run")
+    ];
+    const elements = [made[0], unread[0], STORE, unread[2]];
+    const plan = planOf(elements, [made, unread]);
+    const built = builtOf(elements, [made]);
+    const report = verifyChangeset(plan, built);
+    markUnbackedLinks(
+      report,
+      plan,
+      built,
+      [{ type: "relationship-add", elementId: key(made) }],
+      new Set(),
+      root
+    );
+    expect(report.relationships.matched.map((m) => !!m.unbacked)).toEqual([
+      false
+    ]);
+
+    const deletes = planFromChangeset(
+      new Changeset({
+        id: "plan-id",
+        name: "plan",
+        created: "2026-11-01T00:00:00Z",
+        modified: "2026-11-01T00:00:00Z",
+        status: "staged",
+        baseSnapshot: "x",
+        changes: [made, unread].map((link, i) => ({
+          type: "relationship-delete" as const,
+          elementId: key(link),
+          layerName: "testing",
+          before: {
+            source: link[0][0],
+            predicate: link[1],
+            target: link[2][0],
+            layer: "testing"
+          },
+          sequenceNumber: i
+        }))
+      })
+    );
+    const without = builtOf(elements);
+    without.changedRelationships = [made, unread].map((link) => ({
+      ...relationship(link),
+      change: "deleted" as const
+    }));
+    const deleted = verifyChangeset(deletes, without);
+    const staged = [made, unread].map((link) => ({
+      type: "relationship-delete" as const,
+      elementId: key(link)
+    }));
+    markUnbackedLinks(deleted, deletes, without, staged, new Set(), root);
+    expect(
+      deleted.relationships.matched.map((m) => [m.built.source, !!m.unbacked])
+    ).toEqual([
+      [made[0][0], true],
+      [unread[0][0], true]
+    ]);
+    expect(deleted.relationships.matched[1].reason).toContain(
+      "the code read can't show it gone"
+    );
   });
 
   it("says nothing of a build with no hand-added link", async () => {

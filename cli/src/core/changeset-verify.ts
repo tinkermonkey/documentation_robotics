@@ -69,7 +69,7 @@ import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason, type UnreadSourceContext } from "./unverifiable-classification.js";
-import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
+import { createLinkReader, type CodeRef, type LinkReader, type TestCaseReading } from "./link-evidence.js";
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { settleRemovedLinks } from "./removed-links.js";
@@ -3456,10 +3456,11 @@ export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltS
   const candidates = [...r.missing, ...unsettled, ...(r.suggestedToCheck ?? [])].flatMap((entry) => {
     const { source, predicate, target } = entry.planned;
     if (!SHOWN_BY_A_CALL.has(predicate) || source === target || !present.has(source) || !present.has(target)) return [];
-    const [from, named] = [codeOf(source)?.refs, codeOf(target)?.refs];
-    // Code both ends name is the source's own: a call of it shows nothing between the two.
-    const to = named?.filter((t) => !from?.some((f) => f.file === t.file && f.symbol === t.symbol));
-    return from && to?.length ? [{ entry, from, to }] : [];
+    const [ofSource, ofTarget] = [codeOf(source)?.refs, codeOf(target)?.refs];
+    // A call from or into code both ends name shows nothing between the two.
+    const only = (refs: CodeRef[] | undefined, others: CodeRef[] | undefined) => refs?.filter((r) => !others?.some((o) => o.file === r.file && o.symbol === r.symbol));
+    const [from, to] = [only(ofSource, ofTarget), only(ofTarget, ofSource)];
+    return from?.length && to?.length ? [{ entry, from, to }] : [];
   });
   if (candidates.length === 0) return;
   const reader = createLinkReader(root, candidates.flatMap(({ from, to }) => [...from, ...to].map((ref) => ref.file)));
@@ -3564,22 +3565,25 @@ export function markUnbackedLinks(
     // Whether there was code to read at all: a link to a goal, or between Python files, is one the read can't show.
     // A test case is found by its title, not by a declaration: whether it was read is asked of the test cases.
     const cases = predicate === "tests" && from && to ? from.refs.flatMap((test) => to.refs.map((target) => ({ test, target, reading: reader.testCase(test, target) }))) : [];
+    const targetRead = (target: CodeRef) => reader.useOf(target, target).use !== "unread";
+    // A case reaches its target by referring to it, or through a factory's result.
+    const reaches = (reading: TestCaseReading | null) => !!reading?.found && (!!reading.refers || reading.factories.some((f) => f.refersToTarget));
     const readable =
       !!from &&
       !!to &&
       (predicate === "tests"
-        ? cases.some(({ target, reading }) => !!reading?.found && reader.useOf(target, target).use !== "unread")
+        ? cases.some(({ target, reading }) => !!reading?.found && targetRead(target))
         : from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread")));
     if (from && to && m.op === "delete") {
       const [sourceGone, targetGone] = [from, to].map((end) => end.refs.every((ref) => reader.isGone(ref)));
       backed =
         targetGone ||
         (predicate === "tests"
-          ? // Gone when no case of the title is in the file, or the case there no longer refers to the target.
-            cases.every(({ test, reading }) => (reading ? !reading.found || !reading.refers : reader.isGone(test)))
+          ? // Gone when no case of the title is in the file, or the case there, its target read, no longer reaches it.
+            cases.every(({ test, target, reading }) => (reading ? !reading.found || (targetRead(target) && !reaches(reading)) : reader.isGone(test)))
           : sourceGone || readLink(reader, predicate, from, to).absent);
     } else if (from && to && predicate === "tests") {
-      backed = cases.some(({ reading }) => !!reading?.found && !!reading.refers);
+      backed = cases.some(({ reading }) => reaches(reading));
     } else if (from && to) {
       backed = (SHOWN_BY[predicate] ?? (["source", "target"] as const)).some((end) => {
         const [users, used] = end === "source" ? [from, to] : [to, from];
