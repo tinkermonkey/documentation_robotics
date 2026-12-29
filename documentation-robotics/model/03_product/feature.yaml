@@ -142,7 +142,7 @@ product.feature.changed-files-accounted-for:
   type: feature
   layer_id: product
   name: Changed files accounted for
-  description: "MCP: codebase_extract with since (#2632). The answer names the files it read and the ones it did not, with the reason, and says the model matches the code only for files it read. A file that changed after the index was taken is not read, and the message and the first next step give the codebase_index call (#2672)."
+  description: "MCP: codebase_extract with since (#2632). The answer names the files it read and the ones it did not, with the reason, and says the model matches the code only for files it read. A file that changed after the index was taken is not read, and the message and the first next step give the codebase_index call (#2672). With files, a run is limited to some of the range's files and says which it left out; when the change grows, a longer list that covers the old one, on a call that reads the whole run, extends the record (#2444)."
   attributes:
     priority: high
     status: delivered
@@ -155,8 +155,8 @@ product.feature.changed-files-accounted-for:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-12-28T14:59:12.401Z
-    updated_at: 2026-12-28T14:59:12.401Z
-    version: 1
+    updated_at: 2026-12-29T09:56:10.520Z
+    version: 2
 product.feature.changeset-brief:
   id: cee8625c-249f-4c63-ab7d-6bfb7afc9ce5
   path: product.feature.changeset-brief
@@ -289,7 +289,7 @@ product.feature.changeset-verify:
   type: feature
   layer_id: product
   name: Changeset verify
-  description: "MCP: changeset_verify against an as-built changeset or the base, changeset_adopt_source_references and changeset_adopt_unplanned. CLI: dr changeset verify, which reads the same code graph evidence as the tool (#2735). It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing. A link is counted missing only when the code graph could have shown it: an accesses link whose function holds the shape unnamed, a link whose target is named only in a closure, a link between data shapes where one names the other as a member type (with the line and files), and a link to software the project runs that has no source reference are unverifiable (#2707, #2722, #2734); a call through another modelled or unmodelled function still reads missing, or is listed in callPathsToCheck when the code joins the ends (#1464). A tests link to check says how the test case reaches its target: it refers to it, calls lead there (with the path), no path was found, or the way can't be followed (#2729, #2446); a composes link to a sketch says whether the test file has the case; a link a sketch rename carried over is a probable match (#2713). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. changeset_adopt_unplanned takes into the plan what the as-built record holds and the plan lacks: added elements and links, updates to elements and, on request, deletes; what it leaves is named with the call that takes it (#2704). Every list is a page with its true total. A verify of a staged plan is noted on the plan (last-verify.yaml), which its landing reads (#2432). A planned relationship delete the built side still has is listed to check (deletionsToCheck), not counted as not done (#2400), and is a probable match when the range removed the call and nothing seen may still hold the link; the delete of a tests link always stays to check (#2742). A rename the plan stages as a delete and an add is one entry with the links it moved and any old code still there (renames, #2742). Test cases in changed files that no sketch names are listed, new ones apart from older ones (testsWithoutSketch, #2419): never drift. In a verify against the code, a symbol its file names but the index does not hold is not checked, never absent (#2371)."
+  description: "MCP: changeset_verify against an as-built changeset or the base, changeset_adopt_source_references and changeset_adopt_unplanned. CLI: dr changeset verify, which reads the same code graph evidence as the tool (#2735). It returns evidence and an interpret block, never a one-word verdict (#1579): matched, probable, missing, divergent, unverifiable and unplanned lists with counts, confidence saying how far the evidence goes, and notes. Against an as-built changeset (or the base with extracted: true), what extraction can't see is unverifiable with its reason, not missing. Against an as-built record limited by files, what it can't place in those files is unverifiable, confidence is low and the plan's landing warns that the rest was not checked (#2444). A link is counted missing only when the code graph could have shown it: an accesses link whose function holds the shape unnamed, a link whose target is named only in a closure, a link between data shapes where one names the other as a member type (with the line and files), and a link to software the project runs that has no source reference are unverifiable (#2707, #2722, #2734); a call through another modelled or unmodelled function still reads missing, or is listed in callPathsToCheck when the code joins the ends (#1464). A tests link to check says how the test case reaches its target: it refers to it, calls lead there (with the path), no path was found, or the way can't be followed (#2729, #2446); a composes link to a sketch says whether the test file has the case; a link a sketch rename carried over is a probable match (#2713). A missing element whose symbol a built element of the same type names in another file carries movedCandidates (#1531). A service or operation the build may register by a name string is counted in missingUnlessRegisteredByName, never a clean match while one is unconfirmed. Planned adds with no source reference come with candidate files, and adopt takes the references the agent confirmed. changeset_adopt_unplanned takes into the plan what the as-built record holds and the plan lacks: added elements and links, updates to elements and, on request, deletes; what it leaves is named with the call that takes it (#2704). Every list is a page with its true total. A verify of a staged plan is noted on the plan (last-verify.yaml), which its landing reads (#2432). A planned relationship delete the built side still has is listed to check (deletionsToCheck), not counted as not done (#2400), and is a probable match when the range removed the call and nothing seen may still hold the link; the delete of a tests link always stays to check (#2742). A rename the plan stages as a delete and an add is one entry with the links it moved and any old code still there (renames, #2742). Test cases in changed files that no sketch names are listed, new ones apart from older ones (testsWithoutSketch, #2419): never drift. In a verify against the code, a symbol its file names but the index does not hold is not checked, never absent (#2371)."
   attributes:
     priority: high
     status: delivered
@@ -300,8 +300,8 @@ product.feature.changeset-verify:
       - file: cli/src/core/changeset-verify.ts
   metadata:
     created_at: 2026-11-09T21:54:57.790Z
-    updated_at: 2026-12-29T05:08:28.844Z
-    version: 8
+    updated_at: 2026-12-29T09:56:10.532Z
+    version: 9
 product.feature.code-graph-query:
   id: b719f321-8583-4866-be5b-ede159c93839
   path: product.feature.code-graph-query

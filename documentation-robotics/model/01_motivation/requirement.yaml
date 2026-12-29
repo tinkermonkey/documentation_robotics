@@ -205,6 +205,23 @@ motivation.requirement.a-limit-never-hides-part-of-an-answer:
     created_at: 2026-11-20T17:16:47.878Z
     updated_at: 2026-11-20T17:16:47.878Z
     version: 1
+motivation.requirement.a-limited-run-is-never-mistaken-for-the-whole-change:
+  id: 961e8bbb-2ef9-4c69-86c7-0a7a095ea20c
+  path: motivation.requirement.a-limited-run-is-never-mistaken-for-the-whole-change
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A limited run is never mistaken for the whole change
+  description: codebase_extract with since and files reads only the listed files. The answer says it was limited and what in the range was left out; the as-built record keeps the limit, which only a longer list covering it extends, on a call that reads the whole record; a pass over part of it records no new file as read; a call without files never goes on with it as a whole-range run; and neither changeset_verify nor the drift rule reads anything outside it as matching, missing or reconciled.
+  attributes:
+    requirementType: functional
+    priority: high
+    obligation: must
+    documentation: "#2444"
+  metadata:
+    created_at: 2026-12-29T08:28:46.376Z
+    updated_at: 2026-12-29T08:28:46.376Z
+    version: 1
 motivation.requirement.a-long-extraction-resumes-and-loses-no-work:
   id: 54426fed-2146-4dda-afe7-d1af5863fabd
   path: motivation.requirement.a-long-extraction-resumes-and-loses-no-work

@@ -1,0 +1,14 @@
+id: changeset-1798534191281-5a4z18zdh
+name: extract-limited-to-listed-files-as-built
+description: "As-built record of #2444 (codebase_extract files with since limits a run to part of its range), read from the branch's commit over origin/main."
+created: 2026-12-29T08:49:51.354Z
+modified: 2026-12-29T09:56:20.823Z
+status: recorded
+baseSnapshot: v2:sha256:d5e62a6d0329fe02c48099371af9c35e90496549a7c7e654b865d2740c36b7bf
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798532911562-ni70o43i2
+scope:
+  since: origin/main
+  codeCommit: ed4b178d2405935a81fd803ed99811626424401c

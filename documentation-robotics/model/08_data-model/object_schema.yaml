@@ -13653,6 +13653,25 @@ data-model.objectschema.legacy-viewer-sweep-stopped-viewer:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+data-model.objectschema.limited-to:
+  id: ede98ccd-8d73-455a-97f0-3c49780c83b5
+  path: data-model.objectschema.limited-to
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: LimitedTo
+  description: "What a run was limited to: the files entries asked for, the range files they name, and how many were left out."
+  attributes:
+    type: object
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-records.ts
+        symbol: LimitedTo
+  metadata:
+    created_at: 2026-12-29T08:28:46.377Z
+    updated_at: 2026-12-29T08:28:46.377Z
+    version: 1
 data-model.objectschema.link-check-input:
   id: 313be1df-4c5c-4476-8cf4-6aa34bf1e3e3
   path: data-model.objectschema.link-check-input
@@ -17308,7 +17327,7 @@ data-model.objectschema.plan-record:
   type: objectschema
   layer_id: data-model
   name: PlanRecord
-  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names and the elements it adds and deletes, with their locations."
+  description: "A plan's kept as-built record as the drift rule reads it: the plan and the record's name, the code it read, where it landed, the files it names, the elements it adds and deletes, with their locations, and the files it was limited to, outside which its landing covers nothing."
   attributes:
     type: object
   source_reference:
@@ -17318,8 +17337,8 @@ data-model.objectschema.plan-record:
         symbol: PlanRecord
   metadata:
     created_at: 2026-12-28T17:32:40.598Z
-    updated_at: 2026-12-28T17:32:40.598Z
-    version: 1
+    updated_at: 2026-12-29T09:56:10.498Z
+    version: 2
 data-model.objectschema.plan-relationships-options:
   id: b0a562ab-693c-4ffb-b46e-d8dca6ca6c60
   path: data-model.objectschema.plan-relationships-options
@@ -18594,6 +18613,25 @@ data-model.objectschema.range-file-list:
   metadata:
     created_at: 2026-12-28T15:18:04.681Z
     updated_at: 2026-12-28T15:18:04.681Z
+    version: 1
+data-model.objectschema.range-limit:
+  id: fb01cd27-9e86-45d0-85c3-7eee88dbd27e
+  path: data-model.objectschema.range-limit
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeLimit
+  description: "A run's files limit as applied to the range it read: the LimitedTo it records, the range files left out, and each entry that names no changed file, with why."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-limit.ts
+        symbol: RangeLimit
+  metadata:
+    created_at: 2026-12-29T08:54:41.574Z
+    updated_at: 2026-12-29T08:54:41.574Z
     version: 1
 data-model.objectschema.range-report:
   id: d042f261-25c0-4e58-a732-fb0170fc43f2
@@ -23618,7 +23656,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: "The last run on a changeset: its range, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670)."
+  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670)."
   attributes:
     type: object
   source_reference:
@@ -23628,8 +23666,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-28T21:28:19.010Z
-    version: 3
+    updated_at: 2026-12-29T09:56:10.520Z
+    version: 4
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component
@@ -26265,7 +26303,7 @@ data-model.objectschema.verification-scope:
   type: objectschema
   layer_id: data-model
   name: VerificationScope
-  description: What a verification record's extraction read
+  description: "What a verification record's extraction read: since, the code commit, and, when the run was limited to a file list, the files it was limited to."
   attributes:
     type: object
   source_reference:
@@ -26275,8 +26313,8 @@ data-model.objectschema.verification-scope:
         symbol: VerificationScope
   metadata:
     created_at: 2026-11-20T15:08:11.169Z
-    updated_at: 2026-11-20T15:08:11.169Z
-    version: 1
+    updated_at: 2026-12-29T09:56:10.498Z
+    version: 2
 data-model.objectschema.verified-adoption-inputs:
   id: 9f4d1ed1-3c9b-45d9-b073-f7fc0a77caad
   path: data-model.objectschema.verified-adoption-inputs
@@ -26469,7 +26507,7 @@ data-model.objectschema.verify-note:
   type: objectschema
   layer_id: data-model
   name: VerifyNote
-  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with, when and at which commit, a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
+  description: "The note a plan keeps of its last verify (last-verify.yaml in the plan's changeset folder, committed with it): what it was compared with (and whether that as-built record was limited by files), when and at which commit, a short hash of each element and link it judged, then the built, missing and unverifiable counts, or that it failed. A part of a plan carries the plan's note, named as the plan's."
   attributes:
     type: object
   source_reference:
@@ -26479,8 +26517,8 @@ data-model.objectschema.verify-note:
         symbol: VerifyNote
   metadata:
     created_at: 2026-12-28T14:59:09.636Z
-    updated_at: 2026-12-28T14:59:09.636Z
-    version: 1
+    updated_at: 2026-12-29T09:56:10.520Z
+    version: 2
 data-model.objectschema.verify-rejections:
   id: 747899c9-26c2-4735-b583-0fd9d0d35a46
   path: data-model.objectschema.verify-rejections

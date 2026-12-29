@@ -1,0 +1,15 @@
+id: changeset-1798532911562-ni70o43i2
+name: extract-limited-to-listed-files
+description: |-
+  `codebase_extract` with `since` accepts `files`, so a file list taken from a diff limits the run to it (#2444).
+
+  **In scope:** reading, deciding and paging only the listed files; the answer saying what was left out; the as-built record keeping the limit; `changeset_verify` and the drift rule not judging or crediting anything outside it.
+
+  **Done when:** a limited run's cards, counts, suggestions and record cover only the listed files, and nothing outside them is reported as missing, matched or reconciled.
+created: 2026-12-29T08:28:31.650Z
+modified: 2026-12-29T09:56:20.361Z
+status: committed
+baseSnapshot: v2:sha256:d5e62a6d0329fe02c48099371af9c35e90496549a7c7e654b865d2740c36b7bf
+origin:
+  kind: plan
+purpose: plan
