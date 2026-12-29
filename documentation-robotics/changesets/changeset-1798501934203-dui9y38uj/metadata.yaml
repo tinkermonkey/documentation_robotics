@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** preview, answer after applying and `git status` agree over the combinations of ignore rule, choice and plain or linked `.dr/spec`, an unreadable repository writes no ignore rule, and no key is written to a file git would commit.
 created: 2026-12-28T23:52:14.268Z
-status: staged
+modified: 2026-12-29T02:57:28.148Z
+status: committed
 baseSnapshot: v2:sha256:d28f18016402cf93cb24ff2c528654d19c42693a874d36a52bf14caf7ac594fc
 origin:
   kind: plan
