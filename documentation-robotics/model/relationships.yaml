@@ -70854,6 +70854,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-c50781a9
+  target: application.applicationfunction.cbm-ignored
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-planned-element-sourced-to-files-extraction-reads-nothing-from-2819-is-unverifiable-when-c50781a9
   target: application.applicationfunction.unread-source-reason
   predicate: tests
   layer: testing
