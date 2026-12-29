@@ -3327,7 +3327,7 @@ export function planRelationships(
   };
   const misplacedIn = (e: ExtractedEdge) => {
     const caller = CALL_LIKE_EDGES.has(e.type) ? writtenIn(e) : undefined;
-    return caller && !caller.own ? caller.around[0]?.qualifiedName : undefined;
+    return caller && (!caller.own || !symbolOf(e.from.qualifiedName)) ? caller.around[0]?.qualifiedName : undefined;
   };
   const siteOf = (e: ExtractedEdge): LinkSite => ({
     from: e.from.qualifiedName,

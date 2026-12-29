@@ -154,6 +154,15 @@ describe("who makes a call, by the line it is on (#2387)", () => {
     expect(pairs(plan([first, save], [call(file, save, strong, "CALLS", 50)], els, own))).toEqual([]);
   });
 
+  it("keeps a call for the element that names a variable holding the function", () => {
+    // `export const handler = createHandler()`: the index gives handler the calls of the function createHandler returns.
+    const HANDLER = "application.applicationservice.handler";
+    const handler = { name: "handler", file: A };
+    const r = plan([first, save], [call(handler, save, strong, "CALLS", 5)], [...els, { id: HANDLER, file: A, symbol: "handler" }], own);
+    expect(pairs(r)).toEqual([`${SAVE} > ${HANDLER}`]);
+    expect(r.relationships[0].evidence?.sites[0].writtenIn).toBe(qn(first));
+  });
+
   it("counts such a call as the range's when the function around it changed", () => {
     const file = { name: "a.ts", file: A };
     const touched = (caller: { name: string; file: string }, changed: Fn) => plan([first, second, step, save], [call(caller, save, strong, "CALLS", 3)], els, own).relationships.map((r) => linkTouchesRange(r, { seeds: new Set([qn(changed)]), changed: new Set() }));

@@ -104,7 +104,9 @@ export function callersByLine<S extends DeclaredSymbol>(
     // A closure in a method can have no symbol: the file is the caller the analyzer gives.
     if (e.line !== undefined && (!s || !HOLDS_CODE.has(s.card.label) || outside(s, e.line))) {
       const others = aroundLine(e.from.file, e.line).filter((o) => o !== s);
-      return { own: (!!s && !outside(s, e.line)) || !others.length, around: others };
+      // With no symbol, the caller is the file, or a variable an element can name (`const handler = createHandler()`).
+      const isFile = !s && !!e.from.name && e.from.file.endsWith(e.from.name);
+      return { own: (!isFile && !outside(s, e.line)) || !others.length, around: others };
     }
     if (e.line === undefined && shared.has(e.from.qualifiedName)) return { own: !nested, around: [] };
     const own = nested ? linesOf(s!) : undefined;
@@ -119,7 +121,7 @@ export const MAX_HELPER_CALLERS = 3;
 
 interface CallEdge {
   type: string;
-  from: { qualifiedName: string; file: string | null };
+  from: { qualifiedName: string; name?: string; file: string | null };
   to: { qualifiedName: string; file: string | null };
 }
 
