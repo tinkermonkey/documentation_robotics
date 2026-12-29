@@ -301,7 +301,7 @@ function makes(helper: ScopedBody, r: CallRow): boolean {
   if (r.type === "CALLS") {
     if (!r.callee) return false;
     // The graph writes `new Mgr(root).commit` for what a case's call names spell `commit`.
-    return helper.calls.includes(r.callee.includes("(") ? calledName(r.callee) : callKey(r.callee));
+    return helper.calls.includes(callKey(r.callee)) || (r.callee.includes("(") && helper.calls.includes(calledName(r.callee)));
   }
   const route = routeOf(r);
   const urlPath = route?.path ?? r.callee;

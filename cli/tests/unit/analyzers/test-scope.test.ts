@@ -463,6 +463,50 @@ describe("collectJsTestCases with shapes a reader could get wrong", () => {
     expect(two.tc.symbols.find((s) => s.card.name === "a > c")!.card.notFollowed?.map((n) => n.call)).toEqual(["go"]);
   });
 
+  it("keeps the value a let started with unless a setup hook always replaces it", async () => {
+    const rows = [call("createA", 2), call("createB", 3)];
+    const file = (assignment: string) =>
+      [`import { createA, createB } from "./thing";`, `let go = createA();`, assignment, `describe("s", () => { it("c", () => { go(); }); });`].join("\n");
+    for (const kept of [
+      `function freeze() { go = createB(); }`,
+      `afterEach(() => { go = createB(); });`,
+      `beforeEach(() => { if (process.env.CI) go = createB(); });`,
+    ]) {
+      expect((await collect(file(kept), rows)).of("s > c")).toContain("createA");
+    }
+    expect((await collect(file(`beforeEach(() => { go = createB(); });`), rows)).of("s > c")).toEqual(["createB"]);
+  });
+
+  it("takes what a call on a loaded module gave for a made value, not for the module", async () => {
+    const calls = [{ ...call("createHandler", 2), from: `${MODULE}.load` }, call("handle", 3)];
+    const { of } = await collect(
+      [
+        `const load = async () => (await import("./thing")).createHandler({});`,
+        `it("c", async () => { const handle = await load(); handle(1); });`,
+      ].join("\n"),
+      [{ to: `${MODULE}.load`, toName: "load", toFile: FILE, callee: "load", line: 2 }, ...calls]
+    );
+    expect(of("c")).toContain("createHandler");
+  });
+
+  it("gives a helper above the suites no other suite's value", async () => {
+    const { of } = await collect(
+      [
+        `import { createA } from "./thing";`,
+        `let go: any;`,
+        `const run = () => go?.();`,
+        `describe("a", () => { beforeEach(() => { go = createA(); }); it("c", () => { run(); }); });`,
+        `describe("b", () => { it("without", () => { run(); }); });`,
+      ].join("\n"),
+      [
+        { to: `${MODULE}.run`, toName: "run", toFile: FILE, callee: "run", line: 4 },
+        { to: `${MODULE}.run`, toName: "run", toFile: FILE, callee: "run", line: 5 },
+        { from: `${MODULE}.run`, to: `${LIB}.go`, toName: "go", callee: "go?.", line: 3 },
+      ]
+    );
+    expect(of("b > without")).not.toContain("createA");
+  });
+
   it("links both cases that make the same optional call", async () => {
     const { of } = await collect(
       [`import { client } from "./thing";`, `it("one", () => { client?.fetchAll(); });`, `it("two", () => { client!.fetchAll(); });`].join("\n"),

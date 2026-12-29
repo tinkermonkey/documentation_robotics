@@ -142,21 +142,27 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     return undefined;
   };
 
-  /** The module a `require(...)`, an `import(...)` or a chain on one reads; undefined for any other call. */
-  const loads = (e: TS.Expression): string | undefined => {
+  /**
+   * The module a `require(...)`, an `import(...)` or a chain on one reads; undefined for any other call.
+   * `direct`: the module or a property of it, never what a call on it gave.
+   */
+  const loads = (e: TS.Expression, how: "chain" | "called" | "direct" = "chain"): string | undefined => {
     e = unwrap(e);
-    if (ts.isPropertyAccessExpression(e)) return loads(e.expression);
+    if (ts.isPropertyAccessExpression(e)) return loads(e.expression, how);
     if (!ts.isCallExpression(e)) return undefined;
     const callee = e.expression;
     // `jest.requireActual` and `vi.importActual` give the module itself, past any mock of it.
     const actual =
       ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) &&
       /^(jest\.requireActual|vi\.importActual)$/.test(`${callee.expression.text}.${callee.name.text}`);
-    if (actual || callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require")) {
+    const load = callee.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(callee) && callee.text === "require");
+    if (load || (actual && how !== "called")) {
       const [module] = e.arguments;
-      return module && ts.isStringLiteralLike(module) ? module.text : "";
+      const specifier = module && ts.isStringLiteralLike(module) ? module.text : "";
+      // A package's actual module is no more the project's than what the test mocks it with.
+      if (load || PROJECT_SPECIFIER.test(specifier)) return specifier;
     }
-    return loads(e.expression);
+    return how === "direct" ? undefined : loads(e.expression, "called");
   };
 
   /** The callbacks of the file's suites and cases. */
@@ -172,8 +178,25 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     return !owner;
   };
 
-  /** The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. `plain`: by `=`. */
-  type Assigned = { value: TS.Expression; owner: TS.Node | undefined; plain: boolean };
+  /**
+   * The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. `resets`: a setup
+   * hook gives it on every run, without reading what it held, so it replaces what the declaration gave.
+   */
+  type Assigned = { value: TS.Expression; owner: TS.Node | undefined; resets: boolean };
+  const SETUP_HOOK = /^(beforeEach|beforeAll|before|setup)$/;
+  const resets = (n: TS.BinaryExpression, name: string): boolean => {
+    if (n.operatorToken.kind !== ts.SyntaxKind.EqualsToken) return false;
+    // Emptying it, or building on it (`run = wrap(run)`), replaces nothing.
+    if (n.right.kind === ts.SyntaxKind.NullKeyword || (ts.isIdentifier(n.right) && n.right.text === "undefined")) return false;
+    const reads = (x: TS.Node): boolean => (ts.isIdentifier(x) && x.text === name) || !!ts.forEachChild(x, (y) => reads(y) || undefined);
+    if (reads(n.right)) return false;
+    let at: TS.Node = n;
+    while (ts.isParenthesizedExpression(at.parent)) at = at.parent;
+    if (ts.isExpressionStatement(at.parent) && ts.isBlock(at.parent.parent)) at = at.parent.parent;
+    const hook = at.parent;
+    if (!hook || !(ts.isArrowFunction(hook) || ts.isFunctionExpression(hook)) || hook.body !== at) return false;
+    return ts.isCallExpression(hook.parent) && ts.isIdentifier(hook.parent.expression) && SETUP_HOOK.test(hook.parent.expression.text);
+  };
   const assignments = new Map<TS.Node, Assigned[]>();
   const assigned = (decl: TS.VariableDeclaration, scope: TS.Node, name: string) => {
     const known = assignments.get(decl);
@@ -185,22 +208,11 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
         ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && n.left.text === name &&
         (n.operatorToken.kind === ts.SyntaxKind.EqualsToken || n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken || n.operatorToken.kind === ts.SyntaxKind.BarBarEqualsToken) &&
         declarationOf(n.left, name)?.decl === decl
-      ) out.push({ value: n.right, owner: testScopeOf(n), plain: n.operatorToken.kind === ts.SyntaxKind.EqualsToken });
+      ) out.push({ value: n.right, owner: testScopeOf(n), resets: resets(n, name) });
       ts.forEachChild(n, visit);
     };
     visit(scope);
     return out;
-  };
-
-  /**
-   * Whether an assignment that runs for `at` has replaced what the declaration holds by then: a value given by `=`
-   * from outside the suite or case `at` is in, as a hook gives it. Emptying it (`= null`) replaces nothing.
-   */
-  const replaces = (assignments: readonly Assigned[], at: TS.Node): boolean => {
-    const scope = testScopeOf(at);
-    return assignments.some(
-      (a) => a.plain && a.owner !== scope && a.value.kind !== ts.SyntaxKind.NullKeyword && !(ts.isIdentifier(a.value) && a.value.text === "undefined")
-    );
   };
 
   const nameOf = (n: TS.PropertyName | TS.BindingName): string | undefined => (ts.isIdentifier(n) || ts.isStringLiteralLike(n) ? n.text : undefined);
@@ -234,8 +246,13 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       const decl = found?.decl;
       if (decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
         const here = decl.parent.flags & ts.NodeFlags.Const ? [] : assigned(decl, found.scope, e.text).filter((a) => runsFor(a.owner, e));
-        if (decl.initializer && !replaces(here, e)) add(out, objectsOf(decl.initializer, depth + 1));
-        for (const { value } of here) add(out, objectsOf(value, depth + 1));
+        if (decl.initializer && !here.some((a) => a.resets)) add(out, objectsOf(decl.initializer, depth + 1));
+        const given = here
+          .filter((a) => a.value.kind !== ts.SyntaxKind.NullKeyword && !(ts.isIdentifier(a.value) && a.value.text === "undefined"))
+          .map((a) => objectsOf(a.value, depth + 1));
+        // One assigned value the text doesn't show an object for (`ctx = setup()`): what is there isn't known.
+        if (given.some((o) => !o.length)) out.length = 0;
+        else for (const o of given) add(out, o);
       }
     }
     return out;
@@ -284,12 +301,22 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     } else if (e.kind !== ts.SyntaxKind.NullKeyword) bound.value = true;
   };
 
+  /** The project's module `e` is, when it is a load or a name that holds one: never what a call on it gave. */
+  const moduleGiven = (e: TS.Expression): string | undefined => {
+    let module = loads(e, "direct");
+    if (module === undefined && ts.isIdentifier(e)) {
+      const decl = declarationOf(e, e.text)?.decl;
+      if (decl && ts.isImportDeclaration(decl)) module = (decl.moduleSpecifier as TS.StringLiteral).text;
+      else if (decl && ts.isVariableDeclaration(decl) && decl.initializer) module = loads(decl.initializer, "direct");
+    }
+    return module !== undefined && PROJECT_SPECIFIER.test(module) ? module : undefined;
+  };
+
   /** A call's value: the module a function of the file loads and returns (`await fresh()`), else what the call made. */
   const takeCall = (bound: Bound, call: TS.CallExpression, depth: number): void => {
     for (const fn of depth < DEPTH ? fnsOf(call.expression, depth + 1) : []) {
       for (const value of returned(fn)) {
-        const e = unwrap(value);
-        const module = loads(e) ?? (ts.isIdentifier(e) ? boundAt(e, e.text, depth + 1).imported : undefined);
+        const module = moduleGiven(unwrap(value));
         if (module !== undefined) {
           bound.imported = module;
           return;
@@ -358,15 +385,21 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     } else if (ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
       const all = reassigned ? assigned(decl, scope, name) : [];
       const here = all.filter((a) => runsFor(a.owner, from));
-      if (decl.initializer && !replaces(here, from)) take(bound, decl.initializer, depth);
+      if (decl.initializer && !here.some((a) => a.resets)) take(bound, decl.initializer, depth);
       if (reassigned) {
         for (const { value } of here) take(bound, value, depth);
         if (!here.length && all.length && !bound.fns.length && !bound.made.length && bound.imported === undefined && !bound.value) {
-          // A helper written above the suites runs for the case that calls it: with one suite below it
-          // setting the `let`, that is the value; with several, the text doesn't say which.
+          // A helper written above the suites runs for the case that calls it. Its value is known when every
+          // case of the file is in the one suite that sets it, or when every suite sets it from one module.
           const below = all.filter((a) => runsFor(at, a.value));
-          if (new Set(below.map((a) => a.owner)).size === 1) for (const { value } of below) take(bound, value, depth);
-          else bound.elsewhere = true;
+          const modules = new Set(below.map((a) => loads(a.value, "direct")));
+          const owner = new Set(below.map((a) => a.owner)).size === 1 ? below[0].owner : undefined;
+          const only = !!owner && [...codeOf].every(([call, code]) => call.kind !== "case" || runsFor(owner, code));
+          const [module] = modules;
+          // With no suite below it setting it (an earlier case did), the value stays one the text doesn't identify.
+          if (only) for (const { value } of below) take(bound, value, depth);
+          else if (modules.size === 1 && module !== undefined) bound.imported = module;
+          else if (below.length) bound.elsewhere = true;
         }
       }
     } else if (ts.isVariableDeclaration(decl) && decl.initializer) {
