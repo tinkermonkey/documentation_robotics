@@ -40091,12 +40091,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
-  target: application.applicationfunction.model-get-base-layer
+  target: application.applicationfunction.model-get-layer
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.rename-element-id
-  target: application.applicationfunction.model-get-layer
+  target: application.applicationfunction.model-get-virtual-projection-engine
   predicate: depends-on
   layer: application
   category: structural
@@ -40127,6 +40127,11 @@
   category: structural
 - source: application.applicationfunction.rename-element-id
   target: application.applicationfunction.read-landing-merges
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: application.applicationfunction.read-staged-source-reference
   predicate: depends-on
   layer: application
   category: structural
@@ -40164,6 +40169,12 @@
   target: application.applicationservice.model-update-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.rename-element-id
+  target: motivation.requirement.a-staged-edit-reads-back-as-written
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.renamed-from-evidence
   target: data-model.objectschema.candidate-delete
@@ -65268,6 +65279,66 @@
   category: structural
 - source: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it
+  target: application.applicationfunction.update-element
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601
+  target: application.applicationfunction.update-element
   predicate: tests
   layer: testing
   targetLayer: application
@@ -108394,6 +108465,90 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061
+  target: application.applicationfunction.rename-element-id
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.renaming-an-element-the-base-edited-2732-and-back-keeps-what-the-base-changed-in-between-and-lands-3a375057
   target: motivation.requirement.a-staged-edit-reads-back-as-written
   predicate: satisfies
@@ -122605,6 +122760,82 @@
   layer: testing
   targetLayer: product
   category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-a-name-both-changesets-change-is-no-conflict-when-this-one-3d36b4f5
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-an-edit-this-changeset-made-to-the-dependencys-element-goes-4ca7fd12
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-of-the-base-the-dependency-updates-is-deleted-as-the-ee4fab58
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-an-element-the-changeset-adds-under-an-id-its-dependency-08a11836
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-does-the-same-with-new-id-and-the-name-left-as-it-was
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-landing-the-two-one-at-a-time-finds-the-element-as-the-rename-40c130a8
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-lands-only-the-new-id-with-the-elements-links-when-both-land-in-734b4145
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-moves-the-links-this-changeset-staged-itself-and-leaves-out-the-356167a7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-reaches-through-a-dependencys-own-dependency-and-a-rename-it-d6fe958c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-and-then-again-lands-only-the-last-id
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-leaves-nothing-staged-and-the-dependencys-links-a4e76db7
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-back-with-another-field-changed-leaves-that-one-update
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-renaming-twice-lands-only-the-last-id
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: testing.testcasesketch.renaming-a-dependencys-element-2750-the-delete-records-the-element-as-the-dependency-leaves-it-not-9bc14061
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.renaming-a-dependencys-element
+  target: application.applicationfunction.rename-element-id
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcoveragetarget.scoped-routes
   target: testing.testcasesketch.scoped-routes-sketch
   predicate: composes
@@ -122789,6 +123020,58 @@
   category: structural
 - source: testing.testcoveragetarget.suggest-tests
   target: application.applicationfunction.suggest-tests
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-a-rename-undone-keeps-the-bases-edit-and-names-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-and-gives-it-back-s-keeps-the-bases-edit
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-call-or-the-plan-also-edits-it
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-does-so-when-the-two-were-created-at-the-same-9922ea5c
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-keeps-its-own-values-over-the-bases-later-edit-to-7449d0df
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-back-to-its-own-id-keeps-the-bases-eba4ca78
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-moved-on-and-onto-the-taken-id-again-keeps-its-own-f4e06728
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: testing.testcasesketch.an-element-that-takes-a-deleted-elements-id-2771-says-which-values-are-the-bases-when-nothing-tells-2290b601
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: application.applicationfunction.rename-element-id
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.taking-a-deleted-elements-id
+  target: application.applicationfunction.update-element
   predicate: covers
   layer: testing
   targetLayer: application
