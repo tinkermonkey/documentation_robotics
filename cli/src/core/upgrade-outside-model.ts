@@ -134,7 +134,7 @@ export async function scanOutsideModel(
       outside.gitignore = {
         path: file,
         ...(ignore.wouldWrite ? { add: ignore.wouldWrite } : {}),
-        ...(ignore.keyLines ? { why: keyLinesReason(ignore.keyLines) } : {}),
+        ...(ignore.keyLines ? { why: keyLinesReason(ignore.keyLines, ignore.applied === "keep-tracked") } : {}),
         ...(ignore.replaced?.length ? { replace: ignore.replaced } : {}),
         ...(ignore.wouldUntrack ? { untrack: ignore.wouldUntrack } : {}),
         ...(unignore.length > 0 ? { unignore } : {}),

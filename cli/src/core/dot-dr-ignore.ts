@@ -617,10 +617,12 @@ async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: 
     const rules = gitignore.split(/\r?\n/);
     const reinclude = rules.reduce((last, line, index) => (line.startsWith("!") ? index : last), -1);
     if (reinclude < 0) return [];
-    // A .gitignore of the folder's own could un-ignore a file a line names
-    const own = (file: string) => existsSync(path.join(projectRoot, path.posix.dirname(file), ".gitignore"));
-    const lines = keyed.map((file) => (own(file) ? folderLine(file, 1) : fileLine(file)));
-    return lines.filter((line) => !rules.slice(reinclude + 1).includes(line));
+    // A .gitignore under .dr/ could un-ignore a file a line names: name the folder of the outermost one
+    const line = (file: string) => {
+      const up = [3, 2, 1].find((up) => existsSync(path.join(projectRoot, ...file.split("/").slice(0, -up), ".gitignore")));
+      return up ? folderLine(file, up) : fileLine(file);
+    };
+    return [...new Set(keyed.map(line))].filter((line) => !rules.slice(reinclude + 1).includes(line));
   }
   const shown = async (files: string[], lines: string[]): Promise<string[]> => {
     const hidden = await ignoredAfter(projectRoot, files, { gitignore: [gitignore, ...lines, ""].join("\n") });
@@ -639,8 +641,12 @@ async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: 
   return [...lines];
 }
 
-export const keyLinesReason = (lines: string[]): string =>
-  `${lines.join(" and ")} ${lines.length === 1 ? "goes" : "go"} last in .gitignore: without ${lines.length === 1 ? "it" : "them"} git could add a tier1.json that may hold a key.`;
+/** Said where keeping some of `.dr/` tracked had to give way to hiding a key. */
+const KEPT_UNDONE = `${DOT_DR_IGNORE_LINE} had to go last to keep a tier1.json that may hold a key hidden, because a .gitignore under .dr/ un-ignores it: git add .dr refuses the tracked files and new files there don't show (git add -u .dr stages changes to them). Remove that rule and upgrade again to keep them as asked.`;
+
+/** Why a write ends with these lines. `keeps`: the write also keeps files under `.dr/` tracked. */
+export const keyLinesReason = (lines: string[], keeps = false): string =>
+  `${lines.join(" and ")} ${lines.length === 1 ? "goes" : "go"} last in .gitignore: without ${lines.length === 1 ? "it" : "them"} git could add a tier1.json that may hold a key.${keeps && lines.includes(DOT_DR_IGNORE_LINE) ? ` ${KEPT_UNDONE}` : ""}`;
 
 /**
  * Make sure the project's `.dr/` is git-ignored. Writes `/.dr/` to `<projectRoot>/.gitignore`
@@ -766,7 +772,7 @@ export async function ensureDotDrIgnored(
           ...(block ? { writes: [...block.filter((line) => !line.startsWith("#")), ...keyLines] } : {}),
           ...(block && replacedBy([...block, ...keyLines]).length > 0 ? { replaces: replacedBy([...block, ...keyLines]) } : {}),
           ...(untracks ? { untracks } : {}),
-          ...(keyLines.length > 0 ? { why: keyLinesReason(keyLines) } : {}),
+          ...(keyLines.length > 0 ? { why: keyLinesReason(keyLines, block?.[0] === KEEP_HEADING) } : {}),
         };
       };
       return {
@@ -929,6 +935,7 @@ export function dotDrIgnoreWarnings(result: DotDrIgnoreResult): string[] {
       `.dr/ is still not git-ignored after adding ${DOT_DR_IGNORE_LINE} to ${result.path}: another ignore rule un-ignores it.`
     );
   }
+  if (result.applied === "keep-tracked" && result.keyLines?.includes(DOT_DR_IGNORE_LINE)) warnings.push(KEPT_UNDONE);
   if (result.linkedRules) {
     warnings.push(linkedRulesWarning(result.path));
   }

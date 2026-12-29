@@ -719,6 +719,29 @@ describe("a replaced line and a tier1.json that holds a key (#2782)", () => {
     expect(again.replaced ?? []).not.toContain("/.dr/analyzers/bbb/");
   });
 
+  it.serial("says what keep-tracked loses where only /.dr/ can hide the file", async () => {
+    gitInit(dir);
+    await write(FILE, keyed);
+    await write(".dr/spec/base.json", "{}");
+    await write(".dr/.gitignore", "!*/\n!*.json\n");
+    expect(spawnSync("git", ["add", "-f", ".dr/spec/base.json"], { cwd: dir }).status).toBe(0);
+    const asked = await ensureDotDrIgnored(dir);
+    const option = asked.decision?.options.find((o) => o.choice === "keep-tracked");
+    expect(option && "why" in option ? option.why : "").toContain("git add -u .dr");
+    const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
+    expect(result.keyLines).toEqual(["/.dr/"]);
+    expect(hidden()).toBe(true);
+    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("git add -u .dr");
+  });
+
+  it.serial("outside git, names the folder of the outermost .gitignore under .dr/", async () => {
+    await write(FILE, keyed);
+    await write(".dr/analyzers/.gitignore", "!cbm/\n!cbm/*\n");
+    await write(".gitignore", "/.dr/analyzers/\n!*/\n");
+    const result = await ensureDotDrIgnored(dir);
+    expect(result.keyLines).toEqual(["/.dr/analyzers/"]);
+  });
+
   it.serial("outside git, names the folder that has a .gitignore of its own", async () => {
     await write(FILE, keyed);
     await write(".dr/analyzers/cbm/.gitignore", "!tier1.json\n");
