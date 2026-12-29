@@ -2839,6 +2839,24 @@ testing.testcasesketch.a-landing-on-a-manifest-an-older-dr-wrote-2324-writes-onl
     created_at: 2026-12-29T02:05:26.968Z
     updated_at: 2026-12-29T02:05:26.968Z
     version: 1
+testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-titled-at-run-time-and-those-in-a-language-6621229d:
+  id: e073cab7-18e0-4733-82cf-6321a230178b
+  path: testing.testcasesketch.a-landings-warning-names-new-files-whose-cases-are-all-titled-at-run-time-and-those-in-a-language-6621229d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a landing's warning > names new files whose cases are all titled at run time, and those in a language not read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: a landing's warning > names new files whose cases are all titled at run time, and those in a language not read
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
 testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards:
   id: 998d21b5-bcf1-4fcc-b02f-2d822e1acf32
   path: testing.testcasesketch.a-later-run-keeps-decisions-and-asks-again-about-changed-cards
@@ -4971,6 +4989,132 @@ testing.testcasesketch.a-planned-add-whose-card-a-recorded-rejection-stopped-268
     created_at: 2026-12-28T18:56:03.701Z
     updated_at: 2026-12-28T18:56:03.701Z
     version: 1
+testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194:
+  id: 7f054a6f-4c7f-485f-b5e9-5a16bb90387e
+  path: testing.testcasesketch.a-planned-composes-link-to-a-test-case-sketch-is-checked-by-the-file-and-title-and-says-what-cant-abd6a194
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned composes link to a test case sketch > is checked by the file and title, and says what can't be checked once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned composes link to a test case sketch > is checked by the file and title, and says what can't be checked once
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-nothing-seen-leads-there-since-a-case-can-get-e71de976:
+  id: 53a0b9dd-7264-4e65-8ff8-8e52d63c6eef
+  path: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-nothing-seen-leads-there-since-a-case-can-get-e71de976
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned delete of a tests link > stays to check when nothing seen leads there, since a case can get there unseen
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned delete of a tests link > stays to check when nothing seen leads there, since a case can get there unseen
+  metadata:
+    created_at: 2026-12-29T04:34:29.505Z
+    updated_at: 2026-12-29T04:34:29.505Z
+    version: 1
+testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-case-reaches-the-target-through-a-helper-e4f1f425:
+  id: 2974975c-600e-4a55-bf90-f1f12e4ee73f
+  path: testing.testcasesketch.a-planned-delete-of-a-tests-link-stays-to-check-when-the-case-reaches-the-target-through-a-helper-e4f1f425
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned delete of a tests link > stays to check when the case reaches the target through a helper now
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned delete of a tests link > stays to check when the case reaches the target through a helper now
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes:
+  id: 02d104c2-074d-42dd-b68b-fb657109ad9c
+  path: testing.testcasesketch.a-planned-link-delete-asks-the-code-graph-once-for-all-the-deletes
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link delete > asks the code graph once for all the deletes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned link delete > asks the code graph once for all the deletes
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.a-planned-link-delete-is-a-probable-match-when-the-range-removed-the-call-and-no-path-is-left:
+  id: 459fbaff-a272-45c9-8273-48ba1655a51d
+  path: testing.testcasesketch.a-planned-link-delete-is-a-probable-match-when-the-range-removed-the-call-and-no-path-is-left
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link delete > is a probable match when the range removed the call and no path is left
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned link delete > is a probable match when the range removed the call and no path is left
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-link-delete-stays-to-check-as-it-was-when-the-code-still-has-the-call:
+  id: 2c5c4495-c435-4607-8e5b-a332903f8580
+  path: testing.testcasesketch.a-planned-link-delete-stays-to-check-as-it-was-when-the-code-still-has-the-call
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link delete > stays to check, as it was, when the code still has the call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned link delete > stays to check, as it was, when the code still has the call
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why:
+  id: 50e60d68-a173-4436-ba2a-0296904810be
+  path: testing.testcasesketch.a-planned-link-delete-stays-to-check-with-what-was-seen-when-why
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned link delete > stays to check, with what was seen, when ${why}
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/removed-links.test.ts
+        symbol: a planned link delete > stays to check, with what was seen, when ${why}
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
 testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17:
   id: dd7f7767-88b8-4f9f-a13b-214084bbfd24
   path: testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-2400-is-listed-to-check-with-the-file-to-f5bd7d17
@@ -5024,6 +5168,258 @@ testing.testcasesketch.a-planned-relationship-delete-the-built-side-still-has-24
   metadata:
     created_at: 2026-12-28T18:56:03.701Z
     updated_at: 2026-12-28T18:56:03.701Z
+    version: 1
+testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one:
+  id: ac94a00b-8c3b-4a6c-bd5c-6964c43569e5
+  path: testing.testcasesketch.a-planned-rename-compares-a-link-the-plan-adds-to-the-new-id-with-the-builds-link-under-the-old-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > compares a link the plan adds to the new id with the build's link under the old one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > compares a link the plan adds to the new id with the build's link under the old one
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b:
+  id: 13fd30d3-2494-4a35-af08-0455bf86d829
+  path: testing.testcasesketch.a-planned-rename-is-a-line-in-the-compact-report-a-section-of-its-own-and-kept-by-a-filter-on-5e04169b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > is a line in the compact report, a section of its own, and kept by a filter on either id
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > is a line in the compact report, a section of its own, and kept by a filter on either id
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done:
+  id: 596c5c4e-f5cb-465d-95ce-4c70770d637f
+  path: testing.testcasesketch.a-planned-rename-is-one-entry-with-its-links-and-none-of-it-is-missing-or-not-done
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > is one entry with its links, and none of it is missing or not done
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > is one entry with its links, and none of it is missing or not done
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
+testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete:
+  id: 9fdc9cfe-89c8-44a3-947c-d2324ff439e5
+  path: testing.testcasesketch.a-planned-rename-leaves-a-link-the-plan-drops-with-the-rename-a-planned-delete
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > leaves a link the plan drops with the rename a planned delete
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > leaves a link the plan drops with the rename a planned delete
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one:
+  id: 50ebe460-7f44-4fc0-9f91-4c3d88bfeb32
+  path: testing.testcasesketch.a-planned-rename-matches-a-new-id-the-build-has-and-still-folds-the-old-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > matches a new id the build has, and still folds the old one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > matches a new id the build has, and still folds the old one
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it:
+  id: 0533181b-ed2a-4981-8e47-f26447f79df6
+  path: testing.testcasesketch.a-planned-rename-still-compares-the-tests-link-of-a-renamed-sketch-whose-test-can-show-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned rename > still compares the tests link of a renamed sketch, whose test can show it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: a planned rename > still compares the tests link of a renamed sketch, whose test can show it
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db:
+  id: 43531949-2b80-4711-884f-35c3fc31bba8
+  path: testing.testcasesketch.a-planned-tests-link-asks-about-every-function-a-case-calls-and-says-so-when-they-are-too-many-to-cf1280db
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > asks about every function a case calls, and says so when they are too many to ask
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > asks about every function a case calls, and says so when they are too many to ask
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls:
+  id: 0aa5b963-b362-4425-9dce-db32c20f7066
+  path: testing.testcasesketch.a-planned-tests-link-asks-the-code-graph-for-a-path-from-what-the-case-calls
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > asks the code graph for a path from what the case calls
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > asks the code graph for a path from what the case calls
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process:
+  id: 9ded31ab-6799-4a82-8a8e-ca7ca86ac69b
+  path: testing.testcasesketch.a-planned-tests-link-does-not-take-a-regular-expressions-exec-for-a-process
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > does not take a regular expression's exec for a process
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > does not take a regular expression's exec for a process
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so:
+  id: adeef3a0-3365-4a8d-a026-51cad12a17d9
+  path: testing.testcasesketch.a-planned-tests-link-reads-the-hooks-around-the-case-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > reads the hooks around the case, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > reads the hooks around the case, and says so
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c:
+  id: b5657987-75a0-4999-bc24-bae1a078c5e0
+  path: testing.testcasesketch.a-planned-tests-link-says-a-path-cant-be-followed-into-another-process-once-for-the-cases-that-b9c6168c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > says a path can't be followed into another process, once for the cases that share the helper
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > says a path can't be followed into another process, once for the cases that share the helper
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target:
+  id: 607796ee-8e5b-4cf8-93fe-4842b37a4d5a
+  path: testing.testcasesketch.a-planned-tests-link-says-no-path-only-when-the-graph-was-asked-and-has-the-target
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > says no path only when the graph was asked and has the target
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > says no path only when the graph was asked and has the target
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5:
+  id: 1f4b4836-95ce-4b81-b918-281258444e4a
+  path: testing.testcasesketch.a-planned-tests-link-says-the-case-refers-to-what-it-tests-itself-or-through-a-helper-kept-with-the-17c047d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > says the case refers to what it tests, itself or through a helper kept with the tests, with the way there
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > says the case refers to what it tests, itself or through a helper kept with the tests, with the way there
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code:
+  id: 8d73aa6b-2a90-4ab3-8c9d-92002c645722
+  path: testing.testcasesketch.a-planned-tests-link-says-when-the-file-has-no-such-case-and-when-the-target-names-no-code
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a planned tests link > says when the file has no such case, and when the target names no code
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-link-evidence.test.ts
+        symbol: a planned tests link > says when the file has no such case, and when the target names no code
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
     version: 1
 testing.testcasesketch.a-plugin-json-change-beyond-its-version-a-new-file-or-a-file-that-isnt-json-counts-as-a-change-2285:
   id: 732756ce-5c7c-4ad7-96e8-b6dbeeb2af39
@@ -7841,23 +8237,23 @@ testing.testcasesketch.a-tests-link-the-build-doesnt-show-keeps-each-link-in-one
     created_at: 2026-12-28T22:23:44.553Z
     updated_at: 2026-12-28T22:23:44.553Z
     version: 1
-testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9:
-  id: b0c82a19-4449-4f89-9580-d68a40c07899
-  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-only-that-the-link-is-not-found-when-the-factory-has-6bd874c9
+testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851:
+  id: 51e87598-f080-4206-95ad-690ad21f425b
+  path: testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-graph-shows-no-path-when-the-factory-has-nothing-to-do-32e6e851
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: a tests link the build doesn't show > says only that the link is not found when the factory has nothing to do with the target
+  name: a tests link the build doesn't show > says the graph shows no path when the factory has nothing to do with the target
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/core/verify-link-evidence.test.ts
-        symbol: a tests link the build doesn't show > says only that the link is not found when the factory has nothing to do with the target
+        symbol: a tests link the build doesn't show > says the graph shows no path when the factory has nothing to do with the target
   metadata:
     created_at: 2026-12-28T21:43:03.441Z
-    updated_at: 2026-12-28T21:43:03.441Z
+    updated_at: 2026-12-29T03:52:34.922Z
     version: 1
 testing.testcasesketch.a-tests-link-the-build-doesnt-show-says-the-test-calls-what-a-factory-returns-through-a-helper-or-a-4fb5927f:
   id: 0ebfd9b1-e6e9-4226-bc9e-c3bc72b437cb
@@ -20323,6 +20719,24 @@ testing.testcasesketch.changeset-verification-api-returns-changeset-verifys-repo
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-keeps-a-planned-link-missing-when-an-1a01ef16:
+  id: 6eb27f1f-bf97-4476-a092-a4124a18c670
+  path: testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-keeps-a-planned-link-missing-when-an-1a01ef16
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify, a plan with no source references (#1647, #1759) > keeps a planned link missing when an end was not built, though the as-built has no relationships (#2742)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: "changeset_verify, a plan with no source references (#1647, #1759) > keeps a planned link missing when an end was not built, though the as-built has no relationships (#2742)"
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
     version: 1
 testing.testcasesketch.changeset-verify-a-plan-with-no-source-references-1647-1759-pairs-plan-elements-that-name-no-source-36a6115c:
   id: 2e92a0c7-e461-41c7-a94d-b921095e3686
@@ -51940,6 +52354,24 @@ testing.testcasesketch.find-api-client-candidates-uses-the-only-description-when
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-graph-however-many-searches-start-there-2446:
+  id: de51f399-ed19-40ba-8910-0cd00ba6500d
+  path: testing.testcasesketch.find-call-path-1464-reads-what-a-symbol-calls-once-per-graph-however-many-searches-start-there-2446
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: findCallPath (#1464) > reads what a symbol calls once per graph, however many searches start there (#2446)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/analyzers/call-path.test.ts
+        symbol: findCallPath (#1464) > reads what a symbol calls once per graph, however many searches start there (#2446)
+  metadata:
+    created_at: 2026-12-29T03:52:09.275Z
+    updated_at: 2026-12-29T03:52:09.275Z
+    version: 1
 testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1:
   id: e80ee32c-eb16-40c3-b0af-27e29b69b9a5
   path: testing.testcasesketch.find-call-path-to-any-symbol-of-a-file-2479-finds-nothing-when-no-call-reaches-the-file-and-nothing-d6fd7aa1
@@ -57291,6 +57723,78 @@ testing.testcasesketch.landing-merges-says-a-field-lands-from-the-plan-when-a-la
   metadata:
     created_at: 2026-12-28T23:32:52.908Z
     updated_at: 2026-12-28T23:32:52.908Z
+    version: 1
+testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6:
+  id: 31f3109f-d009-4c6f-993a-35632d791eff
+  path: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-in-the-verify-the-preview-7d8999d6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing names the test cases its range added that no sketch names (#2419) > in the verify, the preview and the landing, which still lands
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing names the test cases its range added that no sketch names (#2419) > in the verify, the preview and the landing, which still lands
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
+    version: 1
+testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-once-the-plan-or-its-5b82d1f0:
+  id: 0dd72118-8dd1-43ad-8f0a-183df24f1711
+  path: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-once-the-plan-or-its-5b82d1f0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing names the test cases its range added that no sketch names (#2419) > not once the plan or its record sketches them, nor when only older cases lack one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing names the test cases its range added that no sketch names (#2419) > not once the plan or its record sketches them, nor when only older cases lack one
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
+    version: 1
+testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-when-the-plan-has-no-65ef97ad:
+  id: 5891ccb3-344e-43ef-98ad-bf20e22db3e8
+  path: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-not-when-the-plan-has-no-65ef97ad
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "landing names the test cases its range added that no sketch names (#2419) > not when the plan has no verify on record: the landing says to run one"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: "landing names the test cases its range added that no sketch names (#2419) > not when the plan has no verify on record: the landing says to run one"
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
+    version: 1
+testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398:
+  id: 88ffbc28-4703-4756-9fa6-7630daf4ade6
+  path: testing.testcasesketch.landing-names-the-test-cases-its-range-added-that-no-sketch-names-2419-once-for-a-call-that-lands-4e587398
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing names the test cases its range added that no sketch names (#2419) > once for a call that lands several plans, after the last of them
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing names the test cases its range added that no sketch names (#2419) > once for a call that lands several plans, after the last of them
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
     version: 1
 testing.testcasesketch.landing-outside-mcp-names-a-loose-test-sketch-dr-changeset-commit:
   id: 069631f2-3a34-4880-9dd6-39182914068f
@@ -87345,6 +87849,168 @@ testing.testcasesketch.test-cases-through-extraction-and-the-plan-stages-only-th
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f:
+  id: c953f00a-2f60-494d-933e-d177683be77f
+  path: testing.testcasesketch.test-cases-without-a-sketch-leaves-out-a-file-a-kept-rule-sets-aside-whole-or-for-its-test-cases-538fca7f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > leaves out a file a kept rule sets aside, whole or for its test cases, and no other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > leaves out a file a kept rule sets aside, whole or for its test cases, and no other
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-names-every-case-of-a-changed-file-no-sketch-names-the-ones-the-range-584a81ec:
+  id: 4bd193d6-014e-4250-a249-b948d32a60c0
+  path: testing.testcasesketch.test-cases-without-a-sketch-names-every-case-of-a-changed-file-no-sketch-names-the-ones-the-range-584a81ec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > names every case of a changed file no sketch names, the ones the range added apart from the older ones
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > names every case of a changed file no sketch names, the ones the range added apart from the older ones
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-puts-files-with-new-cases-first-and-leaves-out-files-that-are-not-tests:
+  id: f3dd80d3-4bd7-41c9-b5c4-caf8413d3031
+  path: testing.testcasesketch.test-cases-without-a-sketch-puts-files-with-new-cases-first-and-leaves-out-files-that-are-not-tests
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > puts files with new cases first, and leaves out files that are not tests
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > puts files with new cases first, and leaves out files that are not tests
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-reads-a-file-the-range-added-as-all-new-and-one-it-renamed-against-its-53d29953:
+  id: b88b5786-f23e-48dc-9aa7-a63a21a3e7c4
+  path: testing.testcasesketch.test-cases-without-a-sketch-reads-a-file-the-range-added-as-all-new-and-one-it-renamed-against-its-53d29953
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > reads a file the range added as all new, and one it renamed against its old path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > reads a file the range added as all new, and one it renamed against its old path
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-with-the-sketches-890279dc:
+  id: 4a7c8176-d996-40a0-9480-b1e35bae2471
+  path: testing.testcasesketch.test-cases-without-a-sketch-says-which-test-files-it-cant-list-the-cases-of-with-the-sketches-890279dc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > says which test files it can't list the cases of, with the sketches sourced to each
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > says which test files it can't list the cases of, with the sketches sourced to each
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone:
+  id: 57fa398f-73d5-49ea-95c7-5377e7a190e4
+  path: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-plain-title-with-a-sign-in-it-for-that-case-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > takes a sketch of a plain title with a sign in it for that case alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > takes a sketch of a plain title with a sign in it for that case alone
+  metadata:
+    created_at: 2026-12-29T04:34:29.505Z
+    updated_at: 2026-12-29T04:34:29.505Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-repeated-title-for-the-case-of-that-number:
+  id: 27bc13b8-cb5f-49e8-9430-6385f313cc16
+  path: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-a-repeated-title-for-the-case-of-that-number
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > takes a sketch of a repeated title for the case of that number
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > takes a sketch of a repeated title for the case of that number
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-the-suite-or-of-the-whole-file-for-the-cases-in-it:
+  id: db0cdebd-f7b3-42f2-a737-6e1a703658ef
+  path: testing.testcasesketch.test-cases-without-a-sketch-takes-a-sketch-of-the-suite-or-of-the-whole-file-for-the-cases-in-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > takes a sketch of the suite or of the whole file for the cases in it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > takes a sketch of the suite or of the whole file for the cases in it
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.test-cases-without-a-sketch-tells-a-title-filled-in-at-run-time-by-how-it-is-written-not-by-its-a8b76d37:
+  id: 2f533abb-d4d0-4015-824e-817f2d1cc886
+  path: testing.testcasesketch.test-cases-without-a-sketch-tells-a-title-filled-in-at-run-time-by-how-it-is-written-not-by-its-a8b76d37
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test cases without a sketch > tells a title filled in at run time by how it is written, not by its signs
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: test cases without a sketch > tells a title filled in at run time by how it is written, not by its signs
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
 testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out:
   id: a558816a-d412-47ec-93bc-8e3f4d4d5041
   path: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
@@ -90964,6 +91630,24 @@ testing.testcasesketch.the-pre-tool-use-hook-chat-permission-hook-decision-measu
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project:
+  id: e316777f-f40c-4300-9c16-06ab9ad80714
+  path: testing.testcasesketch.the-range-the-cases-are-read-from-is-the-same-through-a-symlink-to-the-project
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the range the cases are read from > is the same through a symlink to the project
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/tests-without-sketch.test.ts
+        symbol: the range the cases are read from > is the same through a symlink to the project
+  metadata:
+    created_at: 2026-12-29T03:52:09.277Z
+    updated_at: 2026-12-29T03:52:09.277Z
     version: 1
 testing.testcasesketch.the-read-only-dr-commands-every-mode-allows-1238-allows-no-command-that-writes-the-model-a-6a6fc6af:
   id: ff082cd3-010b-4c35-8862-1e9d53ad05c4
@@ -104000,6 +104684,150 @@ testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
   metadata:
     created_at: 2026-12-28T22:12:31.507Z
     updated_at: 2026-12-28T22:12:31.507Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out:
+  id: 4844e96b-9f01-41ea-97f3-af7a6902a534
+  path: testing.testcasesketch.which-delete-became-which-add-does-not-name-a-test-case-whose-title-was-only-written-out
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > does not name a test case whose title was only written out
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > does not name a test case whose title was only written out
+  metadata:
+    created_at: 2026-12-29T04:34:29.505Z
+    updated_at: 2026-12-29T04:34:29.505Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename:
+  id: 7edbdd85-a465-4adf-a91a-a051d571efe0
+  path: testing.testcasesketch.which-delete-became-which-add-does-not-read-an-unrelated-delete-and-add-as-a-rename
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > does not read an unrelated delete and add as a rename
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > does not read an unrelated delete and add as a rename
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description:
+  id: aeb4092e-64b4-4592-b7ef-3e95e7d28125
+  path: testing.testcasesketch.which-delete-became-which-add-falls-back-to-the-code-named-then-the-description
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > falls back to the code named, then the description
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > falls back to the code named, then the description
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so:
+  id: 6607caff-f729-46ac-8d6d-8e64ce43c523
+  path: testing.testcasesketch.which-delete-became-which-add-leaves-a-tie-as-the-deletes-and-adds-it-is-staged-as-and-says-so
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > leaves a tie as the deletes and adds it is staged as, and says so
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > leaves a tie as the deletes and adds it is staged as, and says so
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder:
+  id: 2b6b48a4-a71d-4396-8347-5bf8ff097c9b
+  path: testing.testcasesketch.which-delete-became-which-add-names-an-old-helper-left-in-a-test-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > names an old helper left in a test folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > names an old helper left in a test folder
+  metadata:
+    created_at: 2026-12-29T04:37:05.054Z
+    updated_at: 2026-12-29T04:37:05.054Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind:
+  id: 1bfd570a-5979-4df6-8fdb-1c68d6f4dbff
+  path: testing.testcasesketch.which-delete-became-which-add-names-the-old-code-a-rename-left-behind
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > names the old code a rename left behind
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > names the old code a rename left behind
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee:
+  id: 65818d16-101a-4bfa-8f7b-9bf655ba9db7
+  path: testing.testcasesketch.which-delete-became-which-add-pairs-by-the-code-named-before-the-links-which-the-plan-may-have-72817fee
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > pairs by the code named before the links, which the plan may have moved from an element it deletes
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > pairs by the code named before the links, which the plan may have moved from an element it deletes
+  metadata:
+    created_at: 2026-12-29T04:15:14.813Z
+    updated_at: 2026-12-29T04:15:14.813Z
+    version: 1
+testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531:
+  id: 64c9c74b-438e-4204-aa83-8fe4f9429952
+  path: testing.testcasesketch.which-delete-became-which-add-reads-several-renames-of-elements-created-together-by-the-links-each-f0807531
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: which delete became which add > reads several renames of elements created together by the links each moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/core/planned-renames.test.ts
+        symbol: which delete became which add > reads several renames of elements created together by the links each moved
+  metadata:
+    created_at: 2026-12-29T03:52:09.276Z
+    updated_at: 2026-12-29T03:52:09.276Z
     version: 1
 testing.testcasesketch.which-dr-architect-dr-bot-runs-adds-nothing-when-an-installed-copy-will-win:
   id: 482339bd-e502-42af-9ca4-775edc2ed9e1
