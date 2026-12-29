@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798581787878-y9u9njy3q",
   "changesetName": "extract-ae186b9..3bd1e87",
-  "gitHead": "14395624c9e5c8aa710747d5f2268eb529fbd785",
+  "gitHead": "824582cc4cad0b1535c25d3820ba3b0d035c0999",
   "since": "origin/main",
-  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "base": "a26891b5f46ddf97bdccb65c83df4a078cbc2840",
   "layers": null,
-  "writtenAt": "2026-12-29T22:31:27.848Z",
+  "writtenAt": "2026-12-29T23:28:22.133Z",
   "staged": [
     {
       "id": "application.applicationfunction.not-element-items",
@@ -178,6 +178,114 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "application.applicationfunction.in-preview-turn",
+      "file": "cli/src/mcp/tools/codebase-extract-turn.ts",
+      "symbol": "inPreviewTurn",
+      "name": "inPreviewTurn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.with-preview-turns",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "withPreviewTurns",
+      "name": "withPreviewTurns",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > after the base model changed, sends a preview read to a preview of its range",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > after the base model changed, sends a preview read to a preview of its range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > after the previewed changeset landed, says what the preview had, not a call that is refused",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > after the previewed changeset landed, says what the preview had, not a call that is refused",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > answers preview reads sent at once each with its own range",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > answers preview reads sent at once each with its own range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > on a stale index, asks for codebase_index and the same call, never a run",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > on a stale index, asks for codebase_index and the same call, never a run",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > on an index stale in some files, asks for codebase_index before the call",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > on an index stale in some files, asks for codebase_index before the call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > previews again for a read naming since, never answering it from the saved preview",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > previews again for a read naming since, never answering it from the saved preview",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > previews the whole codebase for layers named with no since",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > previews the whole codebase for layers named with no since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > previews the whole range again when the saved preview took a changeset's file limit",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > previews the whole range again when the saved preview took a changeset's file limit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > reads a later page from the saved preview, by the hint of the first",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > reads a later page from the saved preview, by the hint of the first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a preview read is of the range and narrowing the call names (#2826) > reads a preview's decisions by its next step, and previews without them for a read naming since",
+      "name": "a preview read is of the range and narrowing the call names (#2826) > reads a preview's decisions by its next step, and previews without them for a read naming since",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
@@ -185,8 +293,8 @@
   "suggestedLinks": [
     "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.decision-key",
     "application.applicationfunction.not-element-items::depends-on::application.applicationfunction.files-matcher",
-    "application.applicationfunction.with-preview-before-read::accesses::data-model.objectschema.codebase-tool-deps",
     "application.applicationfunction.with-preview-before-read::accesses::data-model.objectschema.mcp-tool-context",
+    "application.applicationfunction.with-preview-turns::accesses::data-model.objectschema.mcp-tool-context",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-files-accounted-for",
     "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
     "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::product.feature.changed-files-accounted-for",
@@ -197,6 +305,16 @@
     "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-base-model-changed-sends-82cfd940::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-after-the-previewed-changeset-0d0036a1::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-a-stale-index-asks-for-codebase-6978eace::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-on-an-index-stale-in-some-files-adbbe67a::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b::tests::product.feature.changed-files-accounted-for",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-files-accounted-for",
     "testing.testcasesketch.a-run-answered-in-groups-names-the-call-that-reads-its-cards-2757-after-a-pass-narrowed-by-files-7a8f7c13::tests::product.feature.changed-files-accounted-for",
