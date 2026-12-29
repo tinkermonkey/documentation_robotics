@@ -39,7 +39,7 @@ import { readFileSync } from "node:fs";
 import * as nodePath from "node:path";
 import { detailField, compactJson, jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { verifyWithCodeGraph } from "./verify-code-graph.js";
-import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, resolveChangeset } from "./changeset-shared.js";
+import { assertChangesetsExist, callsInto, closedPlanNote, CHANGESET_ALIAS_DESCRIPTION, changesetArg, milestoneArgs, milestoneField, missingChangesets, resolveChangeset } from "./changeset-shared.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { COMPACT_ANSWER_BYTES } from "../../core/paging.js";
 import { milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
@@ -95,6 +95,26 @@ const againstShape = strictItem("against", {
       ),
 }).describe('What was built: {"changeset": "..."}, {"base": true} (with "extracted": true after an extraction landed), or {"code": true}.');
 
+
+/**
+ * A string in `against` is the as-built changeset's name or id. "code" or "base", with no changeset of that name, meant the
+ * object form (#2474): the refusal names it instead of answering that no such changeset exists.
+ */
+async function assertNotAFormName(rootPath: string | undefined, against: unknown, offerCode: boolean): Promise<void> {
+  if (typeof against !== "string") return;
+  const form = against.toLowerCase();
+  if (form !== "code" && form !== "base") return;
+  if ((await missingChangesets(rootPath, [against])).length === 0) return;
+  const instead =
+    form === "base"
+      ? 'to compare with the base model, pass "against": {"base": true}'
+      : offerCode
+        ? 'to read the plan against the code graph, pass "against": {"code": true}'
+        : '"against": {"code": true} is for changeset_verify only, so compare with an as-built changeset or {"base": true}';
+  throw new CLIError(`No changeset is named '${against}', and a string in against is a changeset's name or id: ${instead}`, ErrorCategory.USER, [
+    'Use "changeset_list" to see the staged changesets',
+  ]);
+}
 
 /** What `against` names, as one object: a string is the as-built changeset's name or id (#1907). */
 export type AgainstObject = z.infer<typeof againstShape>;
@@ -244,7 +264,9 @@ export async function runVerify(
     ]);
   }
   // A name that matches no changeset is refused before the model is read (#1743).
-  await assertChangesetsExist(args.rootPath, [plannedName, asBuiltName]);
+  await assertChangesetsExist(args.rootPath, [plannedName]);
+  await assertNotAFormName(args.rootPath, args.against, extra.offerCode === true);
+  await assertChangesetsExist(args.rootPath, [asBuiltName]);
   // Always read the model fresh: the build is often committed outside MCP (`dr changeset commit` is
   // not exposed here), and a cached model would compare against the base as it was when the server
   // started. Verify is infrequent, so the reload is cheap insurance.
@@ -547,15 +569,22 @@ function sectionsFor<S extends string>(sections: readonly string[] | undefined, 
   return sections as S[];
 }
 
-export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
+/** changeset_verify over `deps`: what it reads the code graph through (a test gives a fake one). */
+export function createChangesetVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  return (args: ChangesetVerifyArgs): Promise<CallToolResult> => verifyCall(args, deps);
+}
+
+export const changesetVerifyHandler = createChangesetVerifyHandler();
+
+async function verifyCall(args: ChangesetVerifyArgs, deps: CodebaseToolDeps): Promise<CallToolResult> {
   return runTool(async () => {
     if (normalizeAgainst(args.against)?.code) {
-      return jsonResult(await codeEvidenceAnswer(args, defaultCodebaseToolDeps), { compact: true });
+      return jsonResult(await codeEvidenceAnswer(args, deps), { compact: true });
     }
     const sections = sectionsFor<VerifySection>(args.sections, VERIFY_SECTIONS, "changeset_verify against an as-built changeset or the base", `Against the code ({"code": true}) the sections are ${CODE_EVIDENCE_SECTIONS.join(", ")}`);
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
-      codeGraph: defaultCodebaseToolDeps,
+      codeGraph: deps,
       offerCode: true,
       note: true,
     });

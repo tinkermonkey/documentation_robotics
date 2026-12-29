@@ -73,6 +73,14 @@ export interface AnalyzerBackend {
   status(projectRoot: string, options?: AnalyzerCodebaseOptions): Promise<AnalyzerStatus>;
 
   /**
+   * Whether the analyzer still holds an index of the codebase: DR's metadata records that a run indexed
+   * it, not that the analyzer still has it (#2812). One cheap call. Optional.
+   *
+   * @throws CLIError when the analyzer is not installed or does not answer
+   */
+  holdsIndex?(projectRoot: string, options?: AnalyzerCodebaseOptions): Promise<boolean>;
+
+  /**
    * Index a project or update the index
    *
    * @param projectRoot Absolute path to the project root

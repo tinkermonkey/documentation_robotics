@@ -2584,6 +2584,78 @@ testing.testcasesketch.a-field-the-plan-never-changed-2732-shows-and-lands-the-b
     created_at: 2026-12-28T23:32:52.909Z
     updated_at: 2026-12-28T23:32:52.909Z
     version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other:
+  id: 07a1261b-597d-468f-82d3-d09263e8d232
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-a-changeset-of-that-name-is-compared-with-as-any-other
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > a changeset of that name is compared with, as any other
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea:
+  id: 9a7a95ff-efbb-4c97-a659-af7d6585724b
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-another-name-that-matches-no-changeset-is-still-just-not-e8bf10ea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > another name that matches no changeset is still just not found
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > another name that matches no changeset is still just not found
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters:
+  id: 91547663-d1c4-4038-ac2f-d668192f3fac
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-code-and-base-name-the-object-form-in-any-case-of-letters
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > code and base name the object form, in any case of letters
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > code and base name the object form, in any case of letters
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96:
+  id: a0b9a5b5-5f26-4c53-9093-a1bf29cf5148
+  path: testing.testcasesketch.a-form-of-against-sent-as-its-string-2474-the-adoption-tools-do-not-offer-the-code-graph-which-they-4834ac96
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-argument-errors.test.ts
+        symbol: a form of against sent as its string (#2474) > the adoption tools do not offer the code graph, which they don't take, nor an argument one of them lacks
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd:
   id: 20b58027-c36b-4659-b6cf-eeacfe8ebcc1
   path: testing.testcasesketch.a-form-of-against-sent-at-the-top-level-names-against-1965-changeset-adopt-source-references-says-ea95ebcd
@@ -6989,6 +7061,96 @@ testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4:
+  id: 4ea4216a-6302-4300-977b-92aaee5f130c
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing
+  metadata:
+    created_at: 2026-12-29T21:43:04.568Z
+    updated_at: 2026-12-29T21:43:04.568Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2:
+  id: de4b06d7-a65a-4e89-a23f-0426177220dd
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59:
+  id: 04ad4e62-bb86-473e-891f-e4f37b7105e3
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-index-first-indexes-again-however-fresh-the-cf0ec484:
+  id: 25cb1eea-1959-496f-a9f4-7c47e682d93f
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-index-first-indexes-again-however-fresh-the-cf0ec484
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > indexFirst indexes again, however fresh the record reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > indexFirst indexes again, however fresh the record reads
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e:
+  id: 6b904ef0-48d7-40b9-b99a-cb5f24d68c3c
+  path: testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
 testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623:
   id: b7bf471c-13c1-4cf9-aa0c-1a8d56efa44b
   path: testing.testcasesketch.a-records-changes-are-read-in-both-forms-with-their-symbols-and-quoting-2623
@@ -10684,6 +10846,168 @@ testing.testcasesketch.a-write-to-a-member-of-a-class-that-has-no-element-in-a-f
   metadata:
     created_at: 2026-12-13T19:46:04.790Z
     updated_at: 2026-12-13T19:46:04.790Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99:
+  id: 4f0fd109-9216-42d3-b125-6c011f9237b0
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-09432d99
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad field inside an item is about that field, not the form
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2:
+  id: 8be5dd6c-3a58-4463-901a-ea5db716a3dd
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-bad-8dc20cf2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a bad item of a list sent as changes is refused as that item
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b:
+  id: a480ddfa-6577-487f-9c21-3b95672482e1
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-c2fc773b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list argument, or an item of it, that isn't one says both forms
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430:
+  id: a287684a-4885-4905-a6e8-ffd9c0418e58
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-a-list-cea45430
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > a list name a tool doesn't take gets its forms, not 'did you mean changeset'
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624:
+  id: e7c8aeb9-0766-4dda-9cac-01a530b9fd4f
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-another-28ad1624
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > another wrong key in the same call still gets its nearest match
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808:
+  id: 5d107121-b048-418b-8630-373fc3581b35
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-changes-afa9c808
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > changes that are not a list of updates are not an argument, and both forms are named
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f:
+  id: 7b2dd753-836a-46ba-ba9e-abe938bc055d
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-every-a99c672f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > every list named is an argument of its tool
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d:
+  id: 94779a33-7706-459c-9423-7447dbaceec2
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-links-03f45d1d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > links sent to a tool that writes elements are pointed at the relationship tools, not at its own forms
+  metadata:
+    created_at: 2026-12-29T21:52:35.733Z
+    updated_at: 2026-12-29T21:52:35.733Z
+    version: 1
+testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54:
+  id: d2e49f5f-2a4c-44f8-abaf-964d13e82765
+  path: testing.testcasesketch.a-write-tool-that-takes-one-or-several-says-both-forms-when-a-refusal-is-about-which-2474-the-f8a76f54
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/input-refusal.test.ts
+        symbol: a write tool that takes one or several says both forms when a refusal is about which (#2474) > the single and the list form of every tool in the table are accepted by its schema
+  metadata:
+    created_at: 2026-12-29T21:52:35.734Z
+    updated_at: 2026-12-29T21:52:35.734Z
     version: 1
 testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted:
   id: 327e17cb-1373-4cb6-ba9c-5f28ab85c8de
@@ -16757,6 +17081,42 @@ testing.testcasesketch.cbm-analyzer-detect-changes-codebase-extract-with-since-s
     created_at: 2026-12-14T15:39:42.150Z
     updated_at: 2026-12-14T15:39:42.150Z
     version: 1
+testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced:
+  id: 54b7f860-66e0-4ebf-8cbc-53a41d7ce6eb
+  path: testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer.test.ts
+        symbol: CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef:
+  id: b98fd8e5-65d2-4c3f-a8a7-c1fcd0ee67a0
+  path: testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/analyzers/cbm-analyzer.test.ts
+        symbol: CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh
+  metadata:
+    created_at: 2026-12-29T22:12:18.760Z
+    updated_at: 2026-12-29T22:12:18.760Z
+    version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files:
   id: 5e539b6a-ad0c-4aab-bfd0-9c5810c2e500
   path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-callees-reads-grouped-trace-rows-and-looks-up-their-files
@@ -16990,6 +17350,114 @@ testing.testcasesketch.cbm-card-graphs-shared-edge-reads-reads-each-shared-edge-
   metadata:
     created_at: 2026-12-24T03:09:29.192Z
     updated_at: 2026-12-24T03:09:29.192Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory:
+  id: d7e1b179-3506-4129-b5b0-0c706ea87896
+  path: testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > asks index_status once, by the directory
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > asks index_status once, by the directory
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23:
+  id: 7e4d801d-42f6-4b3c-a227-9ebd1165cc8f
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-for-an-index-the-analyzer-says-to-rebuild-unreadable-tables-or-a-e0843c33:
+  id: 96989a02-1353-4ca8-859f-0c68c5d81906
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-for-an-index-the-analyzer-says-to-rebuild-unreadable-tables-or-a-e0843c33
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "cbmHoldsIndex (#2812) > is false for an index the analyzer says to rebuild: unreadable tables, or a corrupt store"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: "cbmHoldsIndex (#2812) > is false for an index the analyzer says to rebuild: unreadable tables, or a corrupt store"
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-is-false-when-the-analyzer-answers-for-a-project-above-the-folder-as-it-does-c747f3c8:
+  id: 4605182a-aedf-44e2-bb80-b2ebe4039b60
+  path: testing.testcasesketch.cbm-holds-index-2812-is-false-when-the-analyzer-answers-for-a-project-above-the-folder-as-it-does-c747f3c8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > is false when the analyzer answers for a project above the folder, as it does for a worktree with no index
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > is false when the analyzer answers for a project above the folder, as it does for a worktree with no index
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint:
+  id: 1226b7ae-159e-4f73-8238-b3f3971096fb
+  path: testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on:
+  id: abedbc82-1a3d-4c60-95be-0afe83836aff
+  path: testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmHoldsIndex (#2812) > passes another failure on
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-index-counts.test.ts
+        symbol: cbmHoldsIndex (#2812) > passes another failure on
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
     version: 1
 testing.testcasesketch.cbm-infrastructure-mapping-1081-maps-the-infrastructure-labels-cbm-extracts:
   id: 21dfda4f-244a-4960-b6bf-0009a18caed6
@@ -45443,6 +45911,42 @@ testing.testcasesketch.dr-in-a-chat-process-stages-in-staging-mode-a-changeset-c
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty:
+  id: 21774aa3-9b99-48a3-8b34-58fed1885154
+  path: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-lists-it-as-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr list and dr info on a layer with no elements (#2728) > lists it as empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/empty-layer-cli.test.ts
+        symbol: dr list and dr info on a layer with no elements (#2728) > lists it as empty
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
+testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer:
+  id: 5a50918d-f43f-4a77-9942-a2519f575a48
+  path: testing.testcasesketch.dr-list-and-dr-info-on-a-layer-with-no-elements-2728-refuses-a-name-that-is-no-layer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/empty-layer-cli.test.ts
+        symbol: dr list and dr info on a layer with no elements (#2728) > refuses a name that is no layer
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata:
   id: d0b059dd-4a46-4906-bc56-8e695d59ac1d
   path: testing.testcasesketch.dr-mcp-changeset-tools-changeset-list-returns-the-created-changeset-with-rest-equivalent-metadata
@@ -58898,6 +59402,24 @@ testing.testcasesketch.index-freshness-bug-11-calls-the-index-stale-when-commits
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80:
+  id: 8b60a4ec-0cd5-4cdd-99c9-6996b0f262f6
+  path: testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)"
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
+    version: 1
 testing.testcasesketch.index-freshness-bug-11-covers-every-language-the-analyzer-reads-and-leaves-out-vendored-and-built-fc7d5b84:
   id: 789ea71b-9105-45af-88d0-a6a0b3190ee3
   path: testing.testcasesketch.index-freshness-bug-11-covers-every-language-the-analyzer-reads-and-leaves-out-vendored-and-built-fc7d5b84
@@ -58951,6 +59473,24 @@ testing.testcasesketch.index-freshness-bug-11-gives-extract-a-freshness-that-fol
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3:
+  id: cdcc8bc1-6bc0-433f-8579-42ee836865f0
+  path: testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
     version: 1
 testing.testcasesketch.index-freshness-bug-11-is-stale-when-another-analyzer-version-built-the-index-at-the-same-head:
   id: 58d9b631-58d3-4de2-a555-877f41155af7
@@ -59041,6 +59581,24 @@ testing.testcasesketch.index-freshness-bug-11-keeps-the-index-fresh-when-commits
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815:
+  id: c4bc2f61-7156-45dd-adea-5b8c0459f087
+  path: testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-tools.test.ts
+        symbol: index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)
+  metadata:
+    created_at: 2026-12-29T21:43:04.569Z
+    updated_at: 2026-12-29T21:43:04.569Z
     version: 1
 testing.testcasesketch.index-freshness-bug-11-lists-the-uncommitted-files-the-index-read-apart-from-edits-it-hasnt-seen-3e16d02e:
   id: 19e8f08a-ce17-48f9-a242-7d1acf3d4701
@@ -64020,6 +64578,42 @@ testing.testcasesketch.mcp-error-hints-relationship-delete-with-no-match-no-chan
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2:
+  id: bf0d41c9-0691-4e1a-ae93-a92e35e4b745
+  path: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-a-name-that-is-no-layer-is-refused-inside-a-changeset-3e8dd9f2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-tools.test.ts
+        symbol: MCP model tools > a layer with no elements (#2728) > a name that is no layer is refused, inside a changeset too, with the nearest one
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
+    version: 1
+testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty:
+  id: b772c0e5-b8d5-4c72-9842-c6c78a97ce76
+  path: testing.testcasesketch.mcp-model-tools-a-layer-with-no-elements-2728-model-list-and-model-info-answer-it-as-empty
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/model-tools.test.ts
+        symbol: MCP model tools > a layer with no elements (#2728) > model_list and model_info answer it as empty
+  metadata:
+    created_at: 2026-12-29T21:34:05.439Z
+    updated_at: 2026-12-29T21:34:05.439Z
     version: 1
 testing.testcasesketch.mcp-model-tools-model-add-adds-a-new-element-through-mutation-handler:
   id: f16f3354-5bf6-461d-a5e5-28fdf6b05126
@@ -71115,6 +71709,24 @@ testing.testcasesketch.normalize-tool-arguments-leaves-a-call-that-sent-the-cano
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
     version: 1
+testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7:
+  id: 2679f589-6135-4538-88df-0f2b6394dc65
+  path: testing.testcasesketch.normalize-tool-arguments-leaves-changes-that-are-not-updates-a-string-fields-without-an-id-or-a-9df06fa7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: "normalizeToolArguments > leaves changes that are not updates: a string, fields without an id, or a single update's fields wrapped in it (#2474)"
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
+    version: 1
 testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through:
   id: 47dee591-f551-440b-868f-87c975ec0728
   path: testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-through
@@ -71132,6 +71744,24 @@ testing.testcasesketch.normalize-tool-arguments-passes-what-is-not-an-object-thr
   metadata:
     created_at: 2026-12-14T15:34:27.070Z
     updated_at: 2026-12-14T15:34:27.070Z
+    version: 1
+testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe:
+  id: 7ba114e8-6b0a-40b6-8d66-9ac1dba87396
+  path: testing.testcasesketch.normalize-tool-arguments-reads-a-list-of-objects-as-updates-whatever-they-hold-so-a-bad-item-is-bec958fe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/argument-synonyms.test.ts
+        symbol: normalizeToolArguments > reads a list of objects as updates whatever they hold, so a bad item is refused as that item (#2474)
+  metadata:
+    created_at: 2026-12-29T21:49:50.609Z
+    updated_at: 2026-12-29T21:49:50.609Z
     version: 1
 testing.testcasesketch.normalize-tool-arguments-reads-a-synonym-only-for-a-tool-that-doesnt-take-the-name-itself:
   id: 520f4750-f116-422d-a76e-122b2665e61b
@@ -94870,6 +95500,42 @@ testing.testcasesketch.the-idle-rule-runs-the-limit-from-the-last-activity:
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8:
+  id: bee27b6f-a6ff-4ed3-8199-e9d48a7bd2e7
+  path: testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/codebase-index-freshness.test.ts
+        symbol: the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
+    version: 1
+testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812:
+  id: 99f25049-a59d-49b9-b872-9bddf2b34444
+  path: testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the index path end to end > says the index is fresh only when the analyzer holds it (#2812)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/codebase-index-freshness.test.ts
+        symbol: the index path end to end > says the index is fresh only when the analyzer holds it (#2812)
+  metadata:
+    created_at: 2026-12-29T22:12:18.761Z
+    updated_at: 2026-12-29T22:12:18.761Z
     version: 1
 testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b:
   id: 6dcae080-41a4-48d9-a462-9f4f3391de54

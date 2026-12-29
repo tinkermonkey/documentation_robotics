@@ -58,7 +58,7 @@ import {
   type InstalledCli,
 } from "../../utils/running-code.js";
 import { servingInfo, type ServingInfo } from "../../utils/serving-mode.js";
-import { indexProbe, installedAnalyzer, isIndexedSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
+import { generatedFileKind, indexProbe, installedAnalyzer, isCodeSource, judgeIndex, readWorktreeSnapshot, type GitRunner } from "./codebase-shared.js";
 import {
   baseConflictsWarning,
   mergedAfterLanding,
@@ -2161,26 +2161,6 @@ interface NameStatusEntry {
 /** How many names of generated files an answer shows; the counts are of every one. */
 const GENERATED_SHOWN = 3;
 
-/**
- * What tools write rather than people: test snapshots, changelog fragments and lockfiles (#2448). A path
- * is one by where it sits or what it is called, never by reading it; nothing here says what an element
- * could or couldn't be: the files are counted apart, and the agent can still read them.
- */
-const GENERATED_FILES: ReadonlyArray<{ kind: string; test: RegExp }> = [
-  {
-    kind: "lockfile",
-    test: /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|Cargo\.lock|Gemfile\.lock|Podfile\.lock|Pipfile\.lock|poetry\.lock|uv\.lock|composer\.lock|go\.sum|mix\.lock|pubspec\.lock|flake\.lock|gradle\.lockfile)$/,
-  },
-  { kind: "changelog-fragment", test: /(^|\/)(changelog\.d|changes\.d|newsfragments|\.changeset)\/[^/]+$/ },
-  { kind: "snapshot", test: /(^|\/)(__[a-z_]*snapshots__|[^/]+-snapshots)\/|\.snap$/ },
-];
-
-/** The kind of generated file a changed path is (snapshot, changelog-fragment, lockfile), or undefined. */
-export function generatedFileKind(file: string): string | undefined {
-  const posix = file.replace(/\\/g, "/");
-  return GENERATED_FILES.find((entry) => entry.test.test(posix))?.kind;
-}
-
 function generatedSummary(files: ReadonlyMap<string, string>): NonNullable<UnreferencedChanges["generated"]> {
   const byKind: Record<string, number> = {};
   for (const kind of files.values()) byKind[kind] = (byKind[kind] ?? 0) + 1;
@@ -2225,10 +2205,10 @@ function unreferencedChanges(
       ? { files: [...byRule.values()].reduce((n, g) => n + g.files.length, 0), rules: [...byRule.values()] }
       : undefined;
   if (rest.length === 0 && !excludedByRule && !generated) return undefined;
-  // isIndexedSource reads a path from the codebase root; a file outside it is not the model's code.
+  // isCodeSource reads a path from the codebase root; a file outside it is not the model's code.
   const anySource = rest.filter((entry) => {
-    if (!prefix) return isIndexedSource(entry.file);
-    return entry.file.startsWith(`${prefix}/`) && isIndexedSource(entry.file.slice(prefix.length + 1));
+    if (!prefix) return isCodeSource(entry.file);
+    return entry.file.startsWith(`${prefix}/`) && isCodeSource(entry.file.slice(prefix.length + 1));
   });
   // Source files .cbmignore leaves out of the index: counted apart, never as code to model (#2239).
   const ignored = notIndexed(anySource.map((entry) => entry.file));

@@ -249,8 +249,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    committed, not in the turn that builds it. It means the as-built record accounts for every change in
    the diff, and you checked that by reading the code. Extraction is the head start, not the check.
 
-   _Start._ Re-index the committed code: `codebase_index` with `wait: 30` (it re-indexes when source files
-   changed since the last index, committed or not), then `status: true` and `wait: 30` until the job is
+   _Start._ Re-index the committed code: `codebase_index` with `wait: 30` (it re-indexes when files the index holds
+   changed since the last index, source code or declarative files such as YAML, committed or not), then `status: true` and `wait: 30` until the job is
    done; don't call it in a quick loop. DR's own `.cbmignore` (it keeps DR's folders out of the index) is
    hidden from git, so there is nothing to commit; if the result reports `ignoreFile.missing`, the
    developer's own `.cbmignore` lacks those lines: ask them to add them. Then `codebase_extract` with
