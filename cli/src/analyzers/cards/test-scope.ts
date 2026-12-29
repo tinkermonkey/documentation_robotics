@@ -6,6 +6,10 @@
  * (`const handle = createHandler(deps)`, then `handle(x)`) to whatever carries that name (#2729). The text
  * says which: each name a case, or a helper of the file, calls is resolved as the language scopes it. Nothing
  * here follows a name into another file.
+ *
+ * Syntax alone, one file at a time: core/link-evidence.ts resolves the same calls with the type checker, which
+ * takes a program over the whole project; a card run reads every test file and must not pay for one. Where the
+ * two differ, this one follows less.
  */
 import type * as TS from "typescript";
 import { callsUnder, memberOf, nameOfCallee, parseJsTestCalls, type JsTestCall } from "./js-tests.js";
@@ -18,17 +22,21 @@ export interface ScopedBody {
   text: string;
   /** What a bare name means where this code calls it; undefined when it doesn't call it by that name. */
   means(name: string): Meaning | undefined;
+  /** The functions of the file a member call (`fixture.run`) can be; none when the text doesn't show the object. */
+  member(callee: string): ScopedBody[];
   /** The values this code calls that a call made, directly or through the file's helpers. */
   made(): MadeCall[];
 }
 
 export type Meaning =
-  /** A function of this file: the definitions visible where it is called. */
-  | { kind: "helper"; bodies: ScopedBody[] }
+  /** A function of this file: the definitions visible where it is called. `imported`: another call of the name here is of an import. */
+  | { kind: "helper"; bodies: ScopedBody[]; imported?: true }
   /** A value a call returned. */
   | { kind: "made" }
   | { kind: "imported" }
-  /** A parameter, or a value read from something else: the text doesn't say which function it is. */
+  /** A parameter of the code, or of a function around it. */
+  | { kind: "parameter" }
+  /** A value read from something else: the text doesn't say which function it is. */
   | { kind: "value" }
   /** No declaration of the name is visible where it is called. */
   | { kind: "unseen" };
@@ -52,8 +60,12 @@ export interface TestScopes {
   calls: JsTestCall[];
   /** The code of one of {@link calls}; undefined when its callback is not written there. */
   bodyOf(call: JsTestCall): ScopedBody | undefined;
-  /** How many functions of the file are defined by this name. */
+  /** How many functions of the file a bare call of this name could be. */
   definitions(name: string): number;
+  /** How many functions of the file a member call of this name could be: those, and the ones objects hold. */
+  members(name: string): number;
+  /** Whether the file imports this name at its top. */
+  imports(name: string): boolean;
 }
 
 /** How deep a helper, an alias or a factory in the file is followed. */
@@ -72,6 +84,7 @@ interface Bound {
   imported?: string;
   value?: true;
   unseen?: true;
+  parameter?: true;
 }
 
 export function readTestScopes(ts: typeof TS, fileName: string, text: string): TestScopes {
@@ -138,15 +151,32 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     return loads(e.expression);
   };
 
-  /** The values assigned to a `let` or `var`, wherever in its scope: a hook gives most of them. */
-  const assigned = (decl: TS.VariableDeclaration, scope: TS.Node, name: string): TS.Expression[] => {
-    const out: TS.Expression[] = [];
+  /** The callbacks of the file's suites and cases. */
+  const testScopes = new Set(codeOf.values());
+  /** The innermost suite or case `node` is written in; undefined outside them all. */
+  const testScopeOf = (node: TS.Node): TS.Node | undefined => {
+    for (let p: TS.Node | undefined = node; p; p = p.parent) if (testScopes.has(p)) return p;
+    return undefined;
+  };
+  /** Whether what runs in the suite or case `owner` runs for code written at `at`: a sibling's hooks don't. */
+  const runsFor = (owner: TS.Node | undefined, at: TS.Node): boolean => {
+    for (let p: TS.Node | undefined = at; owner && p; p = p.parent) if (p === owner) return true;
+    return !owner;
+  };
+
+  /** The values assigned to a `let` or `var`, anywhere in its scope: a hook gives most of them. */
+  const assignments = new Map<TS.Node, { value: TS.Expression; owner: TS.Node | undefined }[]>();
+  const assigned = (decl: TS.VariableDeclaration, scope: TS.Node, name: string) => {
+    const known = assignments.get(decl);
+    if (known) return known;
+    const out: { value: TS.Expression; owner: TS.Node | undefined }[] = [];
+    assignments.set(decl, out);
     const visit = (n: TS.Node): void => {
       if (
         ts.isBinaryExpression(n) && ts.isIdentifier(n.left) && n.left.text === name &&
         (n.operatorToken.kind === ts.SyntaxKind.EqualsToken || n.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken || n.operatorToken.kind === ts.SyntaxKind.BarBarEqualsToken) &&
         declarationOf(n.left, name)?.decl === decl
-      ) out.push(n.right);
+      ) out.push({ value: n.right, owner: testScopeOf(n) });
       ts.forEachChild(n, visit);
     };
     visit(scope);
@@ -154,21 +184,35 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
   };
 
   const nameOf = (n: TS.PropertyName | TS.BindingName): string | undefined => (ts.isIdentifier(n) || ts.isStringLiteralLike(n) ? n.text : undefined);
+  const add = <T>(into: T[], from: readonly T[]): void => {
+    for (const item of from) if (!into.includes(item)) into.push(item);
+  };
   const merge = (into: Bound, from: Bound): void => {
-    into.fns.push(...from.fns);
-    into.made.push(...from.made);
+    add(into.fns, from.fns);
+    add(into.made, from.made);
     into.imported ??= from.imported;
+    if (from.parameter) into.parameter = true;
     if (from.value || from.unseen) into.value = true;
   };
 
   /** The object literals a value can be: written there, held by a name, or returned by a function of the file. */
+  const objects = new Map<TS.Node, TS.ObjectLiteralExpression[]>();
   const objectsOf = (value: TS.Expression, depth: number): TS.ObjectLiteralExpression[] => {
     if (depth > MEMBER_DEPTH) return [];
     const e = unwrap(value);
     if (ts.isObjectLiteralExpression(e)) return [e];
-    if (ts.isCallExpression(e)) return fnsOf(e.expression, depth + 1).flatMap(returned).flatMap((r) => objectsOf(r, depth + 1));
-    const decl = ts.isIdentifier(e) ? declarationOf(e, e.text)?.decl : undefined;
-    return decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && decl.initializer ? objectsOf(decl.initializer, depth + 1) : [];
+    const known = objects.get(e);
+    if (known) return known;
+    // Read once, and empty while being read: a function that returns its own calls would otherwise never end.
+    const out: TS.ObjectLiteralExpression[] = [];
+    objects.set(e, out);
+    if (ts.isCallExpression(e)) {
+      for (const fn of fnsOf(e.expression, depth + 1)) for (const r of returned(fn)) add(out, objectsOf(r, depth + 1));
+    } else if (ts.isIdentifier(e)) {
+      const decl = declarationOf(e, e.text)?.decl;
+      if (decl && ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && decl.initializer) add(out, objectsOf(decl.initializer, depth + 1));
+    }
+    return out;
   };
 
   /** The functions of the file a callee can be. */
@@ -181,7 +225,12 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
   /** What a property of an object written in the file holds; undefined when the text doesn't show the object. */
   const boundMember = (object: TS.Expression, property: string, depth: number): Bound | undefined => {
     if (depth > MEMBER_DEPTH) return undefined;
-    const members = objectsOf(object, depth).flatMap((o) => o.properties.filter((m) => !!m.name && nameOf(m.name) === property));
+    // A spread after the property can replace it (`{ run, ...overrides }`): then the text doesn't say what it holds.
+    const objects = objectsOf(object, depth);
+    const members = objects.some((o) => {
+      const at = o.properties.findIndex((m) => !!m.name && nameOf(m.name) === property);
+      return at >= 0 && o.properties.slice(at + 1).some(ts.isSpreadAssignment);
+    }) ? [] : objects.flatMap((o) => o.properties.filter((m) => !!m.name && nameOf(m.name) === property));
     if (!members.length) return undefined;
     const bound: Bound = { fns: [], made: [] };
     for (const m of members) {
@@ -209,22 +258,62 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
     } else if (e.kind !== ts.SyntaxKind.NullKeyword) bound.value = true;
   };
 
-  const cache = new Map<TS.Node, Bound>();
+  /**
+   * What a callback's parameter is given by the function of the file it is passed to:
+   * `withFixture(async ({ put }) => ...)` where `withFixture` calls `body({ put })`.
+   */
+  const passed = (bound: Bound, decl: TS.ParameterDeclaration, name: string, depth: number): void => {
+    const callback = decl.parent;
+    const call = callback.parent;
+    if (depth > DEPTH || !ts.isCallExpression(call)) return;
+    const slot = call.arguments.indexOf(callback as TS.Expression);
+    if (slot < 0) return;
+    const pattern = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => ts.isIdentifier(el.name) && el.name.text === name) : undefined;
+    const property = pattern ? nameOf(pattern.propertyName ?? pattern.name) : undefined;
+    if (!property && !ts.isIdentifier(decl.name)) return;
+    for (const fn of fnsOf(call.expression, depth + 1)) {
+      const parameter = fn.parameters[slot]?.name;
+      if (!parameter || !ts.isIdentifier(parameter) || !fn.body) continue;
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n) && ts.isIdentifier(n.expression) && n.expression.text === parameter.text) {
+          const given = n.arguments[callback.parameters.indexOf(decl)];
+          if (given && property) {
+            const member = boundMember(given, property, depth + 1);
+            if (member) merge(bound, member);
+          } else if (given) take(bound, given, depth + 1);
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(fn.body);
+    }
+  };
+
+  const cache = new Map<TS.Node, Map<TS.Node | undefined, Bound>>();
   const boundAt = (from: TS.Node, name: string, depth = 0): Bound => {
     const found = declarationOf(from, name);
     if (!found) return { fns: [], made: [], unseen: true };
     const { decl, scope } = found;
-    const cached = ts.isVariableDeclaration(decl) && !ts.isIdentifier(decl.name) ? undefined : cache.get(decl);
+    const reassigned = ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name) && !(decl.parent.flags & ts.NodeFlags.Const);
+    // A `let` holds what the suites around the use gave it, so it is read once per suite or case.
+    const at = reassigned ? testScopeOf(from) : undefined;
+    const reads = cache.get(decl) ?? new Map<TS.Node | undefined, Bound>();
+    cache.set(decl, reads);
+    const cached = ts.isVariableDeclaration(decl) && !ts.isIdentifier(decl.name) ? undefined : reads.get(at);
     if (cached) return cached;
     const bound: Bound = { fns: [], made: [] };
-    cache.set(decl, bound);
+    reads.set(at, bound);
+    if (ts.isParameter(decl)) {
+      passed(bound, decl, name, depth);
+      if (!bound.fns.length && !bound.made.length && bound.imported === undefined) bound.parameter = true;
+      return bound;
+    }
     if (ts.isFunctionDeclaration(decl) || ts.isFunctionExpression(decl)) bound.fns.push(decl);
     else if (ts.isImportDeclaration(decl)) bound.imported = (decl.moduleSpecifier as TS.StringLiteral).text;
     else if (ts.isImportEqualsDeclaration(decl)) {
       bound.imported = ts.isExternalModuleReference(decl.moduleReference) && ts.isStringLiteralLike(decl.moduleReference.expression) ? decl.moduleReference.expression.text : "";
     } else if (ts.isVariableDeclaration(decl) && ts.isIdentifier(decl.name)) {
       if (decl.initializer) take(bound, decl.initializer, depth);
-      if (!(decl.parent.flags & ts.NodeFlags.Const)) for (const value of assigned(decl, scope, name)) take(bound, value, depth);
+      if (reassigned) for (const { value, owner } of assigned(decl, scope, name)) if (runsFor(owner, from)) take(bound, value, depth);
     } else if (ts.isVariableDeclaration(decl) && decl.initializer) {
       // Destructured: a property of an object the file writes, else part of what a call returned or of a module.
       const element = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => ts.isIdentifier(el.name) && el.name.text === name) : undefined;
@@ -305,10 +394,26 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       if (!at) return undefined;
       const bound = at.map((id) => boundAt(id, name));
       const fns = [...new Set(bound.flatMap((b) => b.fns))];
-      if (fns.length) return { kind: "helper", bodies: fns.map(bodyFor) };
+      const imported = bound.some((b) => b.imported !== undefined);
+      if (fns.length) return { kind: "helper", bodies: fns.map(bodyFor), ...(imported ? { imported: true as const } : {}) };
+      if (imported) return { kind: "imported" };
       if (bound.some((b) => b.made.length)) return { kind: "made" };
-      if (bound.some((b) => b.imported !== undefined)) return { kind: "imported" };
+      if (bound.some((b) => b.parameter)) return { kind: "parameter" };
       return { kind: bound.some((b) => b.value) ? "value" : "unseen" };
+    };
+    const member = (spelled: string): ScopedBody[] => {
+      const fns: Fn[] = [];
+      const visit = (n: TS.Node): void => {
+        if (ts.isCallExpression(n)) {
+          const callee = unwrap(n.expression);
+          if (ts.isPropertyAccessExpression(callee) && (memberOf(ts, callee) ?? nameOfCallee(ts, callee)) === spelled) {
+            add(fns, boundMember(callee.expression, callee.name.text, 0)?.fns ?? []);
+          }
+        }
+        ts.forEachChild(n, visit);
+      };
+      visit(code);
+      return fns.map(bodyFor);
     };
     const madeIn = (at: TS.Node, seen: Set<TS.Node>, depth: number): MadeCall[] => {
       const out: MadeCall[] = [];
@@ -335,28 +440,35 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       calls: callsUnder(ts, code),
       text: code.getText(),
       means: meaningOf,
+      member,
       made: () => madeIn(code, new Set(), 0),
     };
     bodies.set(code, body);
     return body;
   };
 
-  let defined: Map<string, Set<TS.Node>> | undefined;
-  const definitions = (name: string): number => {
+  let defined: { named: Map<string, Set<TS.Node>>; held: Map<string, Set<TS.Node>> } | undefined;
+  const read = () => {
     if (!defined) {
-      defined = new Map();
-      const add = (n: string, at: TS.Node) => (defined!.get(n) ?? defined!.set(n, new Set()).get(n)!).add(at);
+      defined = { named: new Map(), held: new Map() };
+      const add = (into: Map<string, Set<TS.Node>>, n: string, at: TS.Node) => (into.get(n) ?? into.set(n, new Set()).get(n)!).add(at);
+      const count = (n: string, at: TS.Node) => add(defined!.named, n, at);
+      const hold = (n: string, at: TS.Node) => add(defined!.held, n, at);
       const visit = (n: TS.Node): void => {
-        if (ts.isFunctionDeclaration(n) && n.name && n.body) add(n.name.text, n);
-        else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && isFn(unwrap(n.initializer))) add(n.name.text, n);
-        else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left) && isFn(unwrap(n.right))) add(n.left.text, n);
+        if (ts.isFunctionDeclaration(n) && n.name && n.body) count(n.name.text, n);
+        else if (ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer && isFn(unwrap(n.initializer))) count(n.name.text, n);
+        else if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && ts.isIdentifier(n.left) && isFn(unwrap(n.right))) count(n.left.text, n);
+        else if (ts.isMethodDeclaration(n) && n.body && ts.isObjectLiteralExpression(n.parent) && nameOf(n.name)) hold(nameOf(n.name)!, n);
+        else if (ts.isPropertyAssignment(n) && isFn(unwrap(n.initializer)) && nameOf(n.name)) hold(nameOf(n.name)!, n);
         ts.forEachChild(n, visit);
       };
       const [first] = codeOf.values();
       if (first) visit(first.getSourceFile());
     }
-    return defined.get(name)?.size ?? 0;
+    return defined;
   };
+  const definitions = (name: string): number => read().named.get(name)?.size ?? 0;
+  const members = (name: string): number => definitions(name) + (read().held.get(name)?.size ?? 0);
 
   return {
     calls,
@@ -365,5 +477,16 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string): T
       return code ? bodyFor(code) : undefined;
     },
     definitions,
+    members,
+    imports: (name) => {
+      const [first] = codeOf.values();
+      const file = first?.getSourceFile();
+      // The name's declaration as seen from the file itself: a local of the same name doesn't hide the import.
+      return !!file?.statements.some((s) => {
+        if (!ts.isImportDeclaration(s)) return false;
+        const named = s.importClause?.namedBindings;
+        return s.importClause?.name?.text === name || (!!named && ts.isNamedImports(named) && named.elements.some((el) => el.name.text === name));
+      });
+    },
   };
 }

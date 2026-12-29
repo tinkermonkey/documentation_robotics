@@ -4,7 +4,7 @@
  * and a test file the code graph holds no node for (#2137).
  */
 import { describe, expect, it } from "bun:test";
-import { mkdirSync, mkdtempSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { loadTypeScript } from "@/analyzers/cards/js-tests";
@@ -193,7 +193,7 @@ describe("collectJsTestCases with same-named helpers (#2755)", () => {
   it("follows none of several when the text doesn't say which, and says so on the card", async () => {
     const { of, card } = await extract();
     expect(of("a helper as a parameter > runs one passed in")).toEqual([]);
-    expect(card("a helper as a parameter > runs one passed in").notFollowed?.[0]).toEqual({ call: "check", reason: expect.stringContaining("several functions of this file have that name") });
+    expect(card("a helper as a parameter > runs one passed in").notFollowed?.[0]).toEqual({ call: "check", reason: expect.stringContaining("it is a parameter here") });
   });
 });
 
@@ -244,5 +244,181 @@ describe("collectJsTestCases with a test file the graph holds no node for (#2137
   it("reads no file outside the scope", async () => {
     const { tc } = await extract([], ["src/thing.ts"]);
     expect(tc.symbols).toEqual([]);
+  });
+});
+
+/** The collector over one small file and the rows given, for a shape on its own. */
+async function collect(text: string, calls: FakeCall[], options: { files?: string[]; modules?: Row[]; root?: string } = {}) {
+  const dir = options.root ?? mkdtempSync(join(tmpdir(), "dr-test-shape-"));
+  if (!options.root) {
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(join(dir, FILE), text);
+  }
+  const own: CardGraph = {
+    ...graph(options.modules),
+    async rows(cypher): Promise<Row[]> {
+      if (!cypher.startsWith("MATCH (a)-[r:CALLS]->(b)")) return graph(options.modules).rows(cypher);
+      return calls.map((c) => {
+        const from = c.from ?? MODULE;
+        return [from, from === MODULE ? "Module" : "Function", FILE, c.to, "Function", c.toName, c.toFile ?? "src/thing.ts", c.callee, c.line ?? null, "import_map"];
+      });
+    },
+  };
+  const tc = await collectJsTestCases(own, (qn) => qn, { sourceRoot: dir, edgeTypes: new Set(["CALLS"]), ...(options.files ? { files: new Set(options.files) } : {}) });
+  const of = (title: string) => tc.calls.filter((c) => c.title === title).map((c) => c.callee).sort();
+  return { tc, of };
+}
+
+/** A production call the module makes, by name. */
+const call = (name: string, line: number, file = `src/${name}.ts`): FakeCall => ({ to: `${P}.src.${name}`, toName: name, toFile: file, callee: name, line });
+
+describe("collectJsTestCases with shapes a reader could get wrong", () => {
+  it("ends on a fixture that returns its own calls in many branches", async () => {
+    const branches = [1, 2, 3, 4, 5, 6, 7].map((i) => `case ${i}: return fixture(${i - 1});`).join(" ");
+    const { of } = await collect(
+      `import { apply } from "./thing";\nfunction fixture(k: number): any { switch (k) { ${branches} default: return { run: () => apply() }; } }\nit("c", () => { const { run } = fixture(7); run(); });\n`,
+      [{ to: `${MODULE}.fixture`, toName: "fixture", toFile: FILE, callee: "fixture", line: 3 }]
+    );
+    expect(of("c")).toEqual([]);
+  }, 5000);
+
+  it("gives a let only what the suites around the case assign to it", async () => {
+    const { of } = await collect(
+      [
+        `import { createA, createB } from "./thing";`,
+        `let go: () => void;`,
+        `describe("A", () => { beforeEach(() => { go = createA(); }); it("uses A", () => { go(); }); });`,
+        `describe("B", () => { beforeEach(() => { go = createB(); }); it("uses B", () => { go(); }); });`,
+        `it("makes its own", () => { go = createA(); go(); });`,
+      ].join("\n"),
+      [call("createA", 3), call("createB", 4)]
+    );
+    expect(of("A > uses A")).toEqual(["createA"]);
+    expect(of("B > uses B")).toEqual(["createB"]);
+    expect(of("makes its own")).toEqual(["createA"]);
+  });
+
+  it("does not link a mock, a parameter or a factory's value to the function of its name", async () => {
+    const { of } = await collect(
+      [
+        `import { createA } from "./thing";`,
+        `import { save, load, handle } from "./other";`,
+        `it("saves for real", () => { save(); load(); handle(); });`,
+        `it("saves a mock", () => { const save = vi.fn(); save(); });`,
+        `it.each([1])("is given one", (load) => { load(); });`,
+        `it("makes one", () => { const handle = createA(); handle(); });`,
+      ].join("\n"),
+      [call("save", 3), call("load", 3), call("handle", 3), call("createA", 6)]
+    );
+    expect(of("saves a mock")).toEqual([]);
+    expect(of("is given one")).toEqual([]);
+    expect(of("makes one")).toEqual(["createA"]);
+    expect(of("saves for real")).toEqual(["handle", "load", "save"]);
+  });
+
+  it("follows a helper a fixture hands to the case's callback", async () => {
+    const { of } = await collect(
+      [
+        `import { apply } from "./thing";`,
+        `async function withFixture(body: any) { const put = () => apply(); await body({ put }); }`,
+        `it("c", () => withFixture(async ({ put }: any) => { put(); }));`,
+        `const each = (probe: () => void) => probe();`,
+        `it("d", () => { each(() => {}); });`,
+      ].join("\n"),
+      [
+        { to: `${MODULE}.put`, toName: "put", toFile: FILE, callee: "put", line: 3 },
+        { from: `${MODULE}.put`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 2 },
+        { to: `${MODULE}.each`, toName: "each", toFile: FILE, callee: "each", line: 5 },
+        { from: `${MODULE}.each`, to: `${MODULE}.probe`, toName: "probe", toFile: FILE, callee: "probe", line: 4 },
+        { from: `${MODULE}.probe`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 4 },
+      ]
+    );
+    expect(of("c")).toEqual(["apply"]);
+    expect(of("d")).toEqual([]);
+  });
+
+  it("links a factory's value to a function of the factory's module only when the file doesn't import the name", async () => {
+    const calls = (name: string, line: number) => call(name, line, "src/thing.ts");
+    const rows = [calls("createA", 2), calls("handle", 2)];
+    const body = `it("c", () => { const handle = createA(); handle(); });`;
+    const imported = await collect(`import { createA, handle } from "./thing";\n${body}\n`, rows);
+    expect(imported.of("c")).toEqual(["createA"]);
+    const returned = await collect(`import { createA } from "./thing";\n${body}\n`, rows);
+    expect(returned.of("c")).toEqual(["createA", "handle"]);
+  });
+
+  it("keeps an import's call when a function of the same name is called further in", async () => {
+    const { of } = await collect(
+      `import { load } from "./load";\nit("c", () => { load(); const inner = () => { const load = () => 1; load(); }; inner(); });\n`,
+      [call("load", 2)]
+    );
+    expect(of("c")).toEqual(["load"]);
+  });
+
+  it("matches the graph's spelling of an optional call in a merged helper", async () => {
+    const helper = (client: string) => `const check = () => ${client}?.fetchAll();`;
+    const { of } = await collect(
+      [
+        `import { client, other } from "./thing";`,
+        `describe("a", () => { ${helper("client")} it("c", () => { check(); }); });`,
+        `describe("b", () => { const check = () => other(); it("d", () => { check(); }); });`,
+      ].join("\n"),
+      [
+        { to: `${MODULE}.check`, toName: "check", toFile: FILE, callee: "check", line: 2 },
+        { from: `${MODULE}.check`, to: `${LIB}.client.fetchAll`, toName: "fetchAll", callee: "client?.fetchAll", line: 2 },
+        { from: `${MODULE}.check`, to: `${LIB}.other`, toName: "other", callee: "other", line: 3 },
+      ]
+    );
+    expect(of("a > c")).toEqual(["fetchAll"]);
+    expect(of("b > d")).toEqual(["other"]);
+  });
+
+  it("follows a member of the object in the case's own describe", async () => {
+    const block = (name: string, target: string) =>
+      `describe("${name}", () => { const f = { run: () => ${target}() }; it("c", () => { f.run(); }); });`;
+    const { of } = await collect(
+      [`import { apply, verify } from "./thing";`, block("a", "apply"), block("b", "verify")].join("\n"),
+      [
+        { to: `${MODULE}.run`, toName: "run", toFile: FILE, callee: "f.run", line: 2 },
+        { from: `${MODULE}.run`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 2 },
+        { from: `${MODULE}.run`, to: `${LIB}.verify`, toName: "verify", callee: "verify", line: 3 },
+      ]
+    );
+    expect(of("a > c")).toEqual(["apply"]);
+    expect(of("b > c")).toEqual(["verify"]);
+  });
+
+  it("takes no default from an object a later spread can override", async () => {
+    const { of } = await collect(
+      [
+        `import { apply, verify } from "./thing";`,
+        `const fixture = (over: object) => ({ step: () => apply(), ...over });`,
+        `it("c", () => { fixture({ step: () => verify() }).step(); });`,
+      ].join("\n"),
+      [
+        { to: `${MODULE}.fixture`, toName: "fixture", toFile: FILE, callee: "fixture", line: 3 },
+        { to: `${MODULE}.step`, toName: "step", toFile: FILE, callee: "step", line: 3 },
+        { from: `${MODULE}.step`, to: `${LIB}.apply`, toName: "apply", callee: "apply", line: 2 },
+      ]
+    );
+    expect(of("c")).not.toContain("apply");
+  });
+
+  it("reads no file through a link that leads out of the project", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dr-test-link-"));
+    const outside = join(mkdtempSync(join(tmpdir(), "dr-test-outside-")), "x.test.ts");
+    mkdirSync(join(dir, "src"), { recursive: true });
+    writeFileSync(outside, `it("c", () => {});\n`);
+    symlinkSync(outside, join(dir, FILE));
+    const { tc } = await collect("", [], { root: dir, modules: [], files: [FILE] });
+    expect(tc.filesRead).toEqual([]);
+  });
+
+  it("keeps two unindexed files apart that differ only by extension", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "dr-test-ext-"));
+    mkdirSync(join(dir, "src"), { recursive: true });
+    for (const ext of ["ts", "tsx"]) writeFileSync(join(dir, `src/a.test.${ext}`), `it("c", () => {});\n`);
+    const { tc } = await collect("", [], { root: dir, modules: [], files: ["src/a.test.ts", "src/a.test.tsx"] });
+    expect(new Set(tc.symbols.map((s) => s.qualifiedName)).size).toBe(2);
   });
 });

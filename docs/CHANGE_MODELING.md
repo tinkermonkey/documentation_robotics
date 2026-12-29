@@ -1064,8 +1064,9 @@ What it stages is only what differs from the model, the base plus the extraction
 - **A test case's calls are read where the case makes them.** The code graph holds a test file as one
   module node and its same-named helpers as one node, so DR reads the cases and their scopes from the
   file's text: a helper call follows the helper visible there, and a call of a value a factory made is the
-  factory's (through hooks, destructuring, local helpers and wrappers). A file the graph holds no node for
-  still gives its cases. A case's card says in `notFollowed` what could not be followed. A link says the
+  factory's (through hooks, destructuring, local helpers and wrappers). In a `since` run or one scoped to files, a
+  file the graph holds no node for still gives its cases. An open case card says in `notFollowed` what could
+  not be followed (not all of it). A link says the
   case's code makes the call, not that the call is what the case tests.
 - **A route is matched to the operation its handler already names.** A model often names an operation
   by its handler function (`list_proposals`) with `http_method` and `http_path` attributes. The route
