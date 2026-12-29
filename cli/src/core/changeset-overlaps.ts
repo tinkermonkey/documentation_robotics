@@ -5,18 +5,21 @@
  * changesets are in the same position towards each other: whichever lands first becomes the base
  * for the next. So an overlap here is what the drift report would say about the later changeset
  * once the earlier one has landed, with the same reasons and the same consequences, plus the two
- * things a drift report cannot see before a landing: a full-element update that would silently
- * replace another's text, and a link that ends on an element another changeset changes.
+ * things a drift report cannot see before a landing: how two updates of one element merge, and a
+ * link that ends on an element another changeset changes.
  *
- * It reads staged changes only, never the base, and decides nothing: nothing is merged. Where two
- * changes cannot both land as they are it says so, and lists what one combined change would carry
- * (the agent writes it). A landing order is a suggestion that satisfies the constraints it can see.
+ * It compares staged changes, asks the base only which elements and links it already holds
+ * (`baseHolds`, #2338: an add of one is skipped at landing, so it is no reason to land first), and
+ * decides nothing: nothing is merged. Where two changes cannot both land as they are it says so, and
+ * lists what one combined change would carry (the agent writes it). A landing order is a suggestion
+ * that satisfies the constraints it can see; of two adds of one element, the version with a source
+ * reference is put first, since the later add is skipped.
  */
 
 import type { Changeset, StagedChange } from "./changeset.js";
 import { countStagedChanges } from "./changeset-summary.js";
 import { sequenceOf } from "./changeset.js";
-import { contentHash, overlapConsequence, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
+import { contentHash, overlapConsequence, type BaseIndex, type ElementOverlapReason, type RelationshipOverlapReason } from "./changeset-base-index.js";
 import { elementFromRecord, relationshipKey, type GraphElement } from "./changeset-graph.js";
 
 export type OverlapReason = ElementOverlapReason | RelationshipOverlapReason | "endpoint-changed-elsewhere" | "endpoint-added-elsewhere";
@@ -173,9 +176,8 @@ function differing(a: Map<string, unknown>, b: Map<string, unknown>): string[] {
 }
 
 /**
- * What one combined update of an element would carry, given two changesets' full-element changes of
- * it. Each staged update carries the whole element, so whichever lands last restores the base's value
- * of every field the earlier one changed: the fields are compared with the element as both found it.
+ * What each of two changesets changed of one element, field by field, compared with the element as
+ * they found it: what landing merges, and the fields it refuses (both changed them differently).
  */
 function combine(
   name: Record<"a" | "b", string>,
@@ -196,12 +198,17 @@ function combine(
     ...changedByA.filter((f) => !changedByB.includes(f)).map((field) => ({ field, ...(base.has(field) ? { base: base.get(field) } : {}), values: { [name.a]: fa.get(field) } })),
     ...changedByB.filter((f) => !changedByA.includes(f)).map((field) => ({ field, ...(base.has(field) ? { base: base.get(field) } : {}), values: { [name.b]: fb.get(field) } })),
   ];
+  // Without the element a side's change was staged on, nothing can be merged field by field.
+  const unmergeable =
+    (a.op === "add" && b.op === "add") || (a.op === "update" && !a.before) || (b.op === "update" && !b.before);
   const needs =
     conflicts.length > 0
       ? `Both change ${conflicts.map((c) => c.field).join(", ")} to different values: decide each, and stage one update carrying them` +
         (keeps.length > 0 ? ` along with the fields only one changes (${keeps.map((k) => k.field).join(", ")})` : "") +
         ". Then unstage the element from the other."
-      : `They change different fields (${keeps.map((k) => k.field).join(", ") || "none that differ"}), but each stages the whole element, so the one that lands last puts back the base's value of what the first changed: stage one update carrying both changes in one of them, and unstage the element from the other.`;
+      : unmergeable
+        ? "They can't be merged field by field: stage one change carrying both, and unstage the element from the other."
+        : `They change different fields (${keeps.map((k) => k.field).join(", ") || "none that differ"}): landing merges them field by field.`;
   return { changedBy: { [name.a]: changedByA, [name.b]: changedByB }, conflicts, keeps, needs };
 }
 
@@ -221,6 +228,8 @@ interface RawOverlap {
   endpoint?: string;
   kind:
     | "same-add"
+    | "both-add-held"
+    | "add-held"
     | "both-full-change"
     | "delete-vs-change"
     | "both-delete"
@@ -229,13 +238,23 @@ interface RawOverlap {
     | "link-add-delete"
     | "link-to-deleted"
     | "link-to-added"
+    | "link-to-held"
     | "link-to-changed";
   /** The changeset that must land before the other, when the pair has such a constraint. */
   before?: "a" | "b";
   /** The changeset that must land last (a delete), when it is not an ordering of necessity. */
   last?: "a" | "b";
   combined?: CombinedChange;
+  /** Of two differing adds, the one whose version alone has a source reference: it should land first. */
+  sourced?: "a" | "b";
+  /** Each side's update records the element it was staged on, so landing it later merges field by field. */
+  merges?: { a: boolean; b: boolean };
 }
+
+/** What the base already has, as `captureBaseIndex` reads it. */
+export type BaseHolds = Pick<BaseIndex, "elements" | "relationships">;
+
+const hasSourceReference = (element: GraphElement | undefined): boolean => (element?.sourceReference?.locations?.length ?? 0) > 0;
 
 function endpointsOf(key: string): [string, string] {
   const [source, , target] = key.split("::");
@@ -247,7 +266,7 @@ const tripleOf = (key: string): string => {
   return `${source} --${predicate}--> ${target}`;
 };
 
-function comparePair(fa: Footprint, fb: Footprint): RawOverlap[] {
+function comparePair(fa: Footprint, fb: Footprint, held: (id: string) => boolean): RawOverlap[] {
   const out: RawOverlap[] = [];
   const a = fa.changeset.name;
   const b = fb.changeset.name;
@@ -264,11 +283,19 @@ function comparePair(fa: Footprint, fb: Footprint): RawOverlap[] {
       // would have nothing to apply to.
       out.push({ ...base, kind: "delete-vs-change", last: ta.op === "delete" ? "a" : "b" });
     } else if (ta.op === "add" && tb.op === "add") {
-      out.push({ ...base, kind: sameContent(ta.after, tb.after) ? "same-add" : "both-full-change", ...(sameContent(ta.after, tb.after) ? {} : { combined: combine(names, ta, tb) }) });
+      if (held(id)) out.push({ ...base, kind: "both-add-held" });
+      else if (sameContent(ta.after, tb.after)) out.push({ ...base, kind: "same-add" });
+      else {
+        const [sa, sb] = [hasSourceReference(ta.after), hasSourceReference(tb.after)];
+        out.push({ ...base, kind: "both-full-change", combined: combine(names, ta, tb), ...(sa !== sb ? { sourced: sa ? "a" : "b" } : {}) });
+      }
+    } else if ((ta.op === "add" || tb.op === "add") && held(id)) {
+      // The add is skipped wherever it lands: only the update touches the base's element.
+      out.push({ ...base, kind: "add-held" });
     } else if (sameContent(ta.after, tb.after)) {
       out.push({ ...base, kind: "same-add" });
     } else {
-      const raw: RawOverlap = { ...base, kind: "both-full-change", combined: combine(names, ta, tb) };
+      const raw: RawOverlap = { ...base, kind: "both-full-change", combined: combine(names, ta, tb), merges: { a: !!ta.before, b: !!tb.before } };
       // An update of an element the other adds can only land after that add.
       if (ta.op === "add" && tb.op === "update") raw.before = "a";
       if (ta.op === "update" && tb.op === "add") raw.before = "b";
@@ -300,14 +327,14 @@ function comparePair(fa: Footprint, fb: Footprint): RawOverlap[] {
           opA: "",
           opB: "",
           endpoint: end,
-          kind: touched.op === "delete" ? "link-to-deleted" : touched.op === "add" ? "link-to-added" : "link-to-changed",
+          kind: touched.op === "delete" ? "link-to-deleted" : touched.op === "add" ? (held(end) ? "link-to-held" : "link-to-added") : "link-to-changed",
         };
         const otherName = other.changeset.name;
         raw.opA = holderIsA ? `${op} link` : `${touched.op} ${end}`;
         raw.opB = holderIsA ? `${touched.op} ${end}` : `${op} link`;
         // Which of the two the constraint names: the adder before the holder; the delete last.
         const side = (name: string): "a" | "b" => (name === raw.a ? "a" : "b");
-        if (touched.op === "add" && op === "add") raw.before = side(otherName);
+        if (raw.kind === "link-to-added" && op === "add") raw.before = side(otherName);
         if (touched.op === "delete" && op === "add") raw.last = side(otherName);
         // Both removing the link and its end: whichever lands second has nothing to remove.
         if (touched.op === "delete" && op === "delete") continue;
@@ -321,8 +348,32 @@ function comparePair(fa: Footprint, fb: Footprint): RawOverlap[] {
 }
 
 /**
+ * Of each pair, which should land first so that fewer versions with a source reference are lost to a
+ * skipped add: a preference, as `[first, then, why]`.
+ */
+function sourcedFirst(raws: RawOverlap[]): Array<[string, string, string]> {
+  const pairs = new Map<string, { a: string; b: string; a_ids: string[]; b_ids: string[] }>();
+  for (const raw of raws) {
+    if (!raw.sourced) continue;
+    const key = `${raw.a}\u0000${raw.b}`;
+    const pair = pairs.get(key) ?? { a: raw.a, b: raw.b, a_ids: [], b_ids: [] };
+    (raw.sourced === "a" ? pair.a_ids : pair.b_ids).push(raw.id);
+    pairs.set(key, pair);
+  }
+  const preferred: Array<[string, string, string]> = [];
+  for (const { a, b, a_ids, b_ids } of pairs.values()) {
+    if (a_ids.length === b_ids.length) continue;
+    const [first, then, ids] = a_ids.length > b_ids.length ? [a, b, a_ids] : [b, a, b_ids];
+    const what = ids.length === 1 ? ids[0] : `${ids.length} elements (${ids[0]}, ...)`;
+    preferred.push([first, then, `both add ${what}, only '${first}' with a source reference, and the later add is skipped`]);
+  }
+  return preferred;
+}
+
+/**
  * The order the constraints allow: dependencies first, an adder before what links to its element,
- * a delete last, otherwise the given order. Names the constraints it could not satisfy.
+ * a delete last, then the version with a source reference first where that breaks none of those,
+ * otherwise the given order. Names the constraints it could not satisfy.
  */
 function orderChangesets(
   footprints: Footprint[],
@@ -353,6 +404,12 @@ function orderChangesets(
   const unique = new Map<string, [string, string, string]>();
   for (const e of edges) if (!unique.has(`${e[0]}\u0000${e[1]}`)) unique.set(`${e[0]}\u0000${e[1]}`, e);
   const constraints = [...unique.values()].filter(([x, y]) => x !== y);
+  const reaches = (from: string, to: string, seen = new Set<string>()): boolean =>
+    from === to || (!seen.has(from) && !!seen.add(from) && constraints.some(([x, y]) => x === from && reaches(y, to, seen)));
+  for (const [first, then, why] of sourcedFirst(raws)) {
+    if (!reaches(then, first)) constraints.push([first, then, why]);
+    else if (!reaches(first, then)) notes.push(`'${first}' would go before '${then}' (${why}), but '${then}' has to land first.`);
+  }
   while (remaining.length > 0) {
     const ready = remaining.find((n) => !constraints.some(([first, then]) => then === n && remaining.includes(first)));
     if (ready === undefined) {
@@ -375,6 +432,7 @@ function orderChangesets(
 
 /** The overlap as the later changeset meets it once the earlier one has landed. */
 function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string; later: string }): Pick<ChangesetOverlap, "reason" | "severity" | "consequence" | "resolve"> {
+  const later: "a" | "b" = earlier === "a" ? "b" : "a";
   const laterOp = earlier === "a" ? raw.opB : raw.opA;
   const prefix = `After '${names.earlier}' lands, '${names.later}' overlaps it. `;
   const ofDrift = (kind: "element" | "relationship", reason: ElementOverlapReason | RelationshipOverlapReason, op?: string) => {
@@ -392,21 +450,64 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
         };
       }
       return { reason: "already-in-base", severity: "agrees", ...ofDrift("element", "already-in-base", "add") };
-    case "both-full-change":
-      // The later one's whole-element change replaces what the earlier one landed.
+    case "both-add-held":
       return {
-        reason: raw.opA === "add" && raw.opB === "add" ? "already-in-base" : "changed-in-base",
-        severity: "conflict",
-        ...(raw.opA === "add" && raw.opB === "add"
-          ? {
-              consequence: `${prefix}Both add this element with different content: '${names.later}''s add is skipped, so '${names.earlier}''s version stands and '${names.later}''s text is lost.`,
-              resolve: "Stage one add that carries what both need, and unstage it from the other.",
-            }
-          : {
-              consequence: `${prefix}Each stages the whole element, so '${names.later}' replaces what '${names.earlier}' landed, silently, including the fields only '${names.earlier}' changed.`,
-              resolve: "Stage one update that carries both changes (see combined), and unstage the element from the other.",
-            }),
+        reason: "already-in-base",
+        severity: "agrees",
+        consequence: `The base already holds this element: both adds are skipped, whichever lands first, and the base's version stands.`,
+        resolve: "Nothing to order. For text of either to land, stage it as an update (model_update).",
       };
+    case "add-held": {
+      const [adder, updater] = raw.opA === "add" ? [raw.a, raw.b] : [raw.b, raw.a];
+      return {
+        reason: "already-in-base",
+        severity: "info",
+        consequence: `The base already holds this element: '${adder}''s add is skipped, and '${updater}''s update lands on the base's version, whichever lands first.`,
+        resolve: "Nothing to order.",
+      };
+    }
+    case "both-full-change": {
+      if (raw.opA === "add" && raw.opB === "add") {
+        const skipped = `${prefix}Both add this element with different content: '${names.later}''s add is skipped, so '${names.earlier}''s version stands and '${names.later}''s text is lost.`;
+        if (raw.sourced === earlier) {
+          return {
+            reason: "already-in-base",
+            severity: "ordered",
+            consequence: `${skipped} '${names.earlier}''s is the version with a source reference.`,
+            resolve: `Land them in this order. For text of '${names.later}' to stand too, stage it as an update (model_update).`,
+          };
+        }
+        return {
+          reason: "already-in-base",
+          severity: "conflict",
+          consequence: `${skipped}${raw.sourced ? ` The version with a source reference is '${names.later}''s, so it is lost.` : ""}`,
+          resolve: raw.sourced ? `Land '${names.later}' first, or stage one add that carries what both need.` : "Stage one add that carries what both need, and unstage it from the other.",
+        };
+      }
+      if (!raw.merges?.[later]) {
+        return {
+          reason: "changed-in-base",
+          severity: "conflict",
+          consequence: `${prefix}'${names.later}' records no element its change was staged on, so it lands whole and replaces what '${names.earlier}' landed, silently.`,
+          resolve: "Stage one update that carries both changes (see combined), and unstage the element from the other.",
+        };
+      }
+      const fields = raw.combined?.conflicts.map((c) => c.field) ?? [];
+      if (fields.length === 0) {
+        return {
+          reason: "changed-in-base",
+          severity: "info",
+          consequence: `${prefix}Landing merges them field by field: '${names.later}' lands what it changed on '${names.earlier}''s version, and neither loses a field.`,
+          resolve: "Nothing to do.",
+        };
+      }
+      return {
+        reason: "changed-in-base",
+        severity: "conflict",
+        consequence: `${prefix}Both change ${fields.join(", ")} to different values: landing '${names.later}' is refused, unless it keeps the base's (onConflict: "keep-base"), which leaves '${names.earlier}''s and lands the rest of '${names.later}'.`,
+        resolve: `If '${names.later}' is a plan and '${names.earlier}' was built from it, land it with onConflict: "keep-base". Otherwise stage one update with the values that should stand (see combined), and unstage the element from the other.`,
+      };
+    }
     case "delete-vs-change": {
       const deleterIsLater = laterOp === "delete";
       return deleterIsLater
@@ -430,6 +531,7 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
         : { reason: "already-removed", severity: "conflict", ...ofDrift("relationship", "already-removed", "add") };
     case "link-to-deleted":
     case "link-to-added":
+    case "link-to-held":
     case "link-to-changed":
       return describeLink(raw, earlier, names, prefix);
   }
@@ -442,6 +544,14 @@ function describeLink(
   prefix: string
 ): Pick<ChangesetOverlap, "reason" | "severity" | "consequence" | "resolve"> {
   const end = raw.endpoint!;
+  if (raw.kind === "link-to-held") {
+    return {
+      reason: "endpoint-added-elsewhere",
+      severity: "info",
+      consequence: `The link ends on ${end}, which the other changeset adds and the base already holds: the add is skipped, and the link ends on the base's element whichever lands first.`,
+      resolve: "Nothing to order.",
+    };
+  }
   if (raw.kind === "link-to-added") {
     return earlier === (raw.before ?? earlier)
       ? {
@@ -510,6 +620,8 @@ export interface OverlapOptions {
    * landing will actually use, so what is said about each overlap is what that landing does.
    */
   landOrder?: string[];
+  /** What the base already holds: adds of those are skipped at landing (#2338). Without it, none is. */
+  baseHolds?: BaseHolds;
 }
 
 /**
@@ -529,9 +641,11 @@ export function computeChangesetOverlaps(changesets: Changeset[], options: Overl
   }
   const resolve = (id: string): string => uuidToPath.get(id) ?? id;
   const footprints = changesets.map((c) => footprintOf(c, resolve));
+  const holds = options.baseHolds?.elements ?? {};
+  const held = (id: string): boolean => Object.prototype.hasOwnProperty.call(holds, id);
   const raws: RawOverlap[] = [];
   for (let i = 0; i < footprints.length; i++) {
-    for (let j = i + 1; j < footprints.length; j++) raws.push(...comparePair(footprints[i], footprints[j]));
+    for (let j = i + 1; j < footprints.length; j++) raws.push(...comparePair(footprints[i], footprints[j], held));
   }
   const { order: suggested, notes } = orderChangesets(footprints, raws);
   const landing = options.landOrder?.length ? options.landOrder : suggested;
@@ -621,7 +735,7 @@ export function computeChangesetOverlaps(changesets: Changeset[], options: Overl
     suggestedOrder: order,
     orderNotes: notes,
     notChecked: [
-      "Only the staged changes are compared. What each changeset would do to the base is the drift report's (changeset_brief with sections: [\"drift\"]).",
+      "The staged changes are compared with each other; of the base, only which elements and links it already holds is read. What each changeset would do to the base is the drift report's (changeset_brief with sections: [\"drift\"]).",
       "Elements are matched by id: two changesets that stage the same thing under different names are not seen as overlapping.",
     ],
   };

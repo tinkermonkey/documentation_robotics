@@ -326,6 +326,26 @@ components:
                           Each field that stays the base's, with both values. To land the
                           plan's, send the field again in the changeset before
                           it is committed
+                      conflicting:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                            base:
+                              type:
+                                - string
+                                - "null"
+                            plan:
+                              type:
+                                - string
+                                - "null"
+                          required:
+                            - field
+                            - base
+                            - plan
+                        description: Each field of conflicts with both values, shortened, null when none
                     required:
                       - plan
                       - base
@@ -5840,6 +5860,26 @@ paths:
                                         Each field that stays the base's, with both values. To land the
                                         plan's, send the field again in the
                                         changeset before it is committed
+                                    conflicting:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description: Each field of conflicts with both values, shortened, null when none
                                   required:
                                     - plan
                                     - base
@@ -6262,6 +6302,26 @@ paths:
                                         Each field that stays the base's, with both values. To land the
                                         plan's, send the field again in the
                                         changeset before it is committed
+                                    conflicting:
+                                      type: array
+                                      items:
+                                        type: object
+                                        properties:
+                                          field:
+                                            type: string
+                                          base:
+                                            type:
+                                              - string
+                                              - "null"
+                                          plan:
+                                            type:
+                                              - string
+                                              - "null"
+                                        required:
+                                          - field
+                                          - base
+                                          - plan
+                                      description: Each field of conflicts with both values, shortened, null when none
                                   required:
                                     - plan
                                     - base

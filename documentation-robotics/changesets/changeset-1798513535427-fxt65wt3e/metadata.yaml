@@ -1,0 +1,17 @@
+id: changeset-1798513535427-fxt65wt3e
+name: plans-land-after-their-slices
+description: |-
+  A milestone plan can be landed after the slices built from it, keeping what they landed, and the order suggested for several changesets is right for that workflow (#2337, #2338).
+
+  **In scope:**
+  - `onConflict: "keep-base"` on `changeset_commit` and its preview (`--on-conflict` on `dr changeset commit`), off by default: a field both the plan and the base changed keeps the base's value; the plan's other fields still land. The preview and the refusal name what it would keep, and the landing says what it kept.
+  - The suggested order for several changesets reads what the base already holds, and puts the version with a source reference first when two changesets add the same id.
+  - `changeset_overlaps` says two updates of one element merge field by field.
+
+  **Done when:** a plan staged, its slices staged under the same ids and landed, then the plan landed, leaves the slices' text and source references and the plan's own changes; the suggested order for slice and plan puts the slice first.
+created: 2026-12-29T03:05:35.498Z
+status: staged
+baseSnapshot: v2:sha256:e09261e55eaca5bad0ace521657803edde85a54d57da791852480fa2f8e922f7
+origin:
+  kind: plan
+purpose: plan
