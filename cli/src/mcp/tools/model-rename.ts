@@ -18,12 +18,13 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
+import { isElementRecord, landingConflicts, readLandingMerges, unsentFields } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
 import { elementIdentifiers, type Relationship } from "../../core/relationships.js";
 import { stableJson, stagedRelationshipKeys } from "../../core/relationship-staging.js";
-import { setStagedSourceReference } from "../../core/staged-source-reference.js";
+import { readStagedSourceReference, setStagedSourceReference } from "../../core/staged-source-reference.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { generateUUID } from "../../utils/id-generator.js";
@@ -86,10 +87,12 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 
 /**
  * The update that turns the model's element into `renamed`, or nothing when they say the same (a
- * rename undone with nothing else changed). `renamed` takes the model element's stored id.
+ * rename undone with nothing else changed). `renamed` takes the model element's stored id. The update
+ * is from the element as the changeset deleted it (`deleted`), so what the base changed since stays (#2732).
+ * Another element that takes the id is read the same way: a value it shares with the deleted one takes the base's edit.
  */
-function restoringUpdate(base: Element, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
-  const before = base.toJSON() as unknown as Record<string, unknown>;
+function restoringUpdate(base: Element, deleted: unknown, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
+  const before = isElementRecord(deleted) ? deleted : (base.toJSON() as unknown as Record<string, unknown>);
   const after = {
     ...(renamed.toJSON() as unknown as Record<string, unknown>),
     id: base.id,
@@ -97,8 +100,26 @@ function restoringUpdate(base: Element, renamed: Element, layerName: string): Ar
   // The rename's own timestamp is not a change.
   if (changedFields(before, after).every((field) => field === "metadata.updated_at")) return [];
   // A snapshot that says nothing about the source reference keeps the model's at landing.
-  if (before.source_reference && !("source_reference" in after)) setStagedSourceReference(after, undefined);
+  if (readStagedSourceReference(before).value && !("source_reference" in after)) setStagedSourceReference(after, undefined);
   return [{ type: "update", elementId: base.path || base.id, layerName, before, after }];
+}
+
+/**
+ * Refuses to rename an element with a field both the changeset and the base changed: the rename stages
+ * a new element, which has no base to conflict with, so the changeset's value would land unsaid (#2732).
+ */
+async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], active: Changeset, ids: ReadonlySet<string>, id: string, newId: string): Promise<void> {
+  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId));
+  if (conflicts.length === 0) return;
+  const fields = [...new Set(conflicts.flatMap((c) => c.conflicts))];
+  throw new CLIError(
+    `${id} was not renamed: the changeset and the base both changed ${fields.map((f) => `'${f}'`).join(", ")}. ` +
+      "Anything else this call set is staged.",
+    ErrorCategory.USER,
+    [
+      `Read the base's value (model_show with base: true; changeset_show, when a changeset this one depends on changed it), send the value that should stand again whole (model_update), then send newId: "${newId}".${unsentFields(fields)}`,
+    ]
+  );
 }
 
 /**
@@ -133,9 +154,12 @@ export async function renameElementId(model: Model, layerName: string, element: 
   let restored = false;
   if (active) {
     const ids = new Set(elementIdentifiers(element, oldId));
+    // The model as the landing will meet it: with the changesets this one depends on landed (#2732).
+    const base = { getBaseLayer: (name: string) => model.getVirtualProjectionEngine().projectDependencies(model, active, name) };
+    await assertNoConflict(base, active, ids, oldId, newId);
     const staged = active.changes as StagedChange[];
     const removals: string[] = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)).map((c) => c.elementId);
-    const baseLayer = await model.getBaseLayer(layerName);
+    const baseLayer = await base.getBaseLayer(layerName);
     const baseElement = baseLayer?.getElement(oldId);
     // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
     const target = baseLayer?.getElement(newId);
@@ -149,7 +173,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
       changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
     }
     const adds: typeof changes = deletedTarget
-      ? restoringUpdate(deletedTarget, renamed, layerName)
+      ? restoringUpdate(deletedTarget, deletion!.before, renamed, layerName)
       : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
       if (rel.status === "added" && !rel.alreadyInBase) {
