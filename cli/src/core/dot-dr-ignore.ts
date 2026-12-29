@@ -557,7 +557,9 @@ function decisionFor(
       {
         choice: "keep-tracked",
         ...changes["keep-tracked"],
-        effect: `Keep the ${n} file(s) tracked: .gitignore ignores the rest of .dr/ (${DOT_DR_CONTENTS_LINE}) and re-includes the tracked paths, so git add .dr stages them and nothing else. Every dr upgrade then shows up as a change to them.`,
+        effect: changes["keep-tracked"].writes?.includes(DOT_DR_IGNORE_LINE)
+          ? `Keep the ${n} file(s) tracked, with .dr/ ignored as a whole: no narrower line hides a tier1.json that may hold a key. Every dr upgrade then shows up as a change to them.`
+          : `Keep the ${n} file(s) tracked: .gitignore ignores the rest of .dr/ (${DOT_DR_CONTENTS_LINE}) and re-includes the tracked paths, so git add .dr stages them and nothing else. Every dr upgrade then shows up as a change to them.`,
       },
       {
         choice: "skip",
@@ -642,7 +644,7 @@ async function keyFileLines(projectRoot: string, gitignore: string, gitChecked: 
 }
 
 /** Said where keeping some of `.dr/` tracked had to give way to hiding a key. */
-const KEPT_UNDONE = `${DOT_DR_IGNORE_LINE} had to go last to keep a tier1.json that may hold a key hidden, because a .gitignore under .dr/ un-ignores it: git add .dr refuses the tracked files and new files there don't show (git add -u .dr stages changes to them). Remove that rule and upgrade again to keep them as asked.`;
+const KEPT_UNDONE = `${DOT_DR_IGNORE_LINE} had to go last to keep a tier1.json that may hold a key hidden, because a .gitignore under .dr/ un-ignores it: git add .dr reports the folder as ignored and new files under it don't show (git add -u .dr stages changes to the tracked ones). To keep them as asked, remove that rule, then the last ${DOT_DR_IGNORE_LINE} line of .gitignore.`;
 
 /** Why a write ends with these lines. `keeps`: the write also keeps files under `.dr/` tracked. */
 export const keyLinesReason = (lines: string[], keeps = false): string =>
@@ -880,7 +882,9 @@ export function dotDrIgnoreNotes(result: DotDrIgnoreResult): string[] {
     notes.push(`Wrote DR's lines about .dr/ through the link at ${file} (commit the change to the file it points at)`);
   } else if (result.applied === "keep-tracked" && result.added) {
     notes.push(
-      `${file} now ignores .dr/ except ${result.keptTracked?.map((line) => line.slice(1)).join(", ")} (commit the .gitignore change)`
+      result.keyLines?.includes(DOT_DR_IGNORE_LINE)
+        ? `${file} now ignores .dr/ (commit the .gitignore change); the file(s) git tracks there stay tracked`
+        : `${file} now ignores .dr/ except ${result.keptTracked?.map((line) => line.slice(1)).join(", ")} (commit the .gitignore change)`
     );
   } else if (result.added) {
     notes.push(

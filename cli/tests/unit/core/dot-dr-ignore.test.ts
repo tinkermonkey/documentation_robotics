@@ -728,10 +728,16 @@ describe("a replaced line and a tier1.json that holds a key (#2782)", () => {
     const asked = await ensureDotDrIgnored(dir);
     const option = asked.decision?.options.find((o) => o.choice === "keep-tracked");
     expect(option && "why" in option ? option.why : "").toContain("git add -u .dr");
+    expect(option?.effect).not.toContain("git add .dr stages them");
     const result = await ensureDotDrIgnored(dir, { tracked: "keep-tracked" });
     expect(result.keyLines).toEqual(["/.dr/"]);
     expect(hidden()).toBe(true);
-    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("git add -u .dr");
+    expect(dotDrIgnoreWarnings(result).join("\n")).toContain("then the last /.dr/ line");
+    expect(dotDrIgnoreNotes(result).join("\n")).not.toContain("except");
+    // What the warning says to do keeps the tracked files as asked
+    await rm(path.join(dir, ".dr/.gitignore"));
+    await write(".gitignore", (await gitignore()).replace(/\/\.dr\/\n$/, ""));
+    expect(spawnSync("git", ["add", ".dr"], { cwd: dir }).status).toBe(0);
   });
 
   it.serial("outside git, names the folder of the outermost .gitignore under .dr/", async () => {
