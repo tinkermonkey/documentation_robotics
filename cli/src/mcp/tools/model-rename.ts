@@ -41,6 +41,8 @@ export interface RenameOutcome {
   relationships: number;
   /** The new id was one the changeset deleted: that element is restored, not deleted and added. */
   restored?: true;
+  /** Fields of a restored element that take the base's value, which isn't the one the changeset deleted (#2771). */
+  keptFromBase: string[];
   /** Other elements whose attributes mention the old id: not rewritten, for the caller to check. */
   mentions: string[];
 }
@@ -88,11 +90,12 @@ async function mentionsOf(model: Model, oldId: string, own: Element): Promise<st
 /**
  * The update that turns the model's element into `renamed`, or nothing when they say the same (a
  * rename undone with nothing else changed). `renamed` takes the model element's stored id. The update
- * is from the element as the changeset deleted it (`deleted`), so what the base changed since stays (#2732).
- * Another element that takes the id is read the same way: a value it shares with the deleted one takes the base's edit.
+ * is from the element as the changeset deleted it (`deleted`), so what the base changed since stays
+ * (#2732); when another element takes the id, from the model's element as it is now, so every value
+ * the other one holds is its own (#2771).
  */
-function restoringUpdate(base: Element, deleted: unknown, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
-  const before = isElementRecord(deleted) ? deleted : (base.toJSON() as unknown as Record<string, unknown>);
+function restoringUpdate(base: Element, deleted: Record<string, unknown>, renamed: Element, layerName: string): Array<Omit<StagedChange, "sequenceNumber">> {
+  const before = deleted;
   const after = {
     ...(renamed.toJSON() as unknown as Record<string, unknown>),
     id: base.id,
@@ -102,6 +105,20 @@ function restoringUpdate(base: Element, deleted: unknown, renamed: Element, laye
   // A snapshot that says nothing about the source reference keeps the model's at landing.
   if (readStagedSourceReference(before).value && !("source_reference" in after)) setStagedSourceReference(after, undefined);
   return [{ type: "update", elementId: base.path || base.id, layerName, before, after }];
+}
+
+/**
+ * Whether a rename onto a deleted id is certainly another element taking it, not a rename undone
+ * (#2771): the changeset stages nothing at the old id (`own`), so the element there is the model's;
+ * or the creation time it staged there isn't the deleted one's, which every rename keeps (read from
+ * the staged change: the view shows the metadata of the element whose id was taken). False when the
+ * changeset can't say, as for two elements made in the same millisecond, one of them edited here.
+ */
+function isAnotherElement(own: ReadonlyArray<StagedChange>, deleted: Record<string, unknown>): boolean {
+  const last = own.filter((c) => c.after).at(-1);
+  if (!last) return true;
+  const createdAt = (snapshot: unknown) => (snapshot as { metadata?: { created_at?: unknown } }).metadata?.created_at;
+  return createdAt(last.after) !== createdAt(deleted);
 }
 
 /**
@@ -152,13 +169,15 @@ export async function renameElementId(model: Model, layerName: string, element: 
   });
 
   let restored = false;
+  let keptFromBase: string[] = [];
   if (active) {
     const ids = new Set(elementIdentifiers(element, oldId));
     // The model as the landing will meet it: with the changesets this one depends on landed (#2732).
     const base = { getBaseLayer: (name: string) => model.getVirtualProjectionEngine().projectDependencies(model, active, name) };
     await assertNoConflict(base, active, ids, oldId, newId);
     const staged = active.changes as StagedChange[];
-    const removals: string[] = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId)).map((c) => c.elementId);
+    const own = staged.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId));
+    const removals: string[] = own.map((c) => c.elementId);
     const baseLayer = await base.getBaseLayer(layerName);
     const baseElement = baseLayer?.getElement(oldId);
     // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
@@ -167,13 +186,21 @@ export async function renameElementId(model: Model, layerName: string, element: 
     const deletion = staged.find((c) => c.type === "delete" && targetIds.has(c.elementId));
     const deletedTarget = deletion ? target : undefined;
     restored = !!deletedTarget;
-    if (deletion) removals.push(deletion.elementId);
     const changes: Array<Omit<StagedChange, "sequenceNumber">> = [];
     if (baseElement) {
       changes.push({ type: "delete", elementId: oldId, layerName, before: baseElement.toJSON() as unknown as Record<string, unknown> });
     }
+    let restoredFrom: Record<string, unknown> = {};
+    if (deletedTarget) {
+      const now = deletedTarget.toJSON() as unknown as Record<string, unknown>;
+      const deleted = isElementRecord(deletion!.before) ? deletion!.before : now;
+      restoredFrom = isAnotherElement(own, deleted) ? now : deleted;
+      const changed = new Set(changedFields(restoredFrom, renamed.toJSON() as unknown as Record<string, unknown>));
+      keptFromBase = changedFields(restoredFrom, now).filter((field) => !changed.has(field) && !field.startsWith("metadata"));
+    }
+    if (deletion) removals.push(deletion.elementId);
     const adds: typeof changes = deletedTarget
-      ? restoringUpdate(deletedTarget, deletion!.before, renamed, layerName)
+      ? restoringUpdate(deletedTarget, restoredFrom, renamed, layerName)
       : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
       if (rel.status === "added" && !rel.alreadyInBase) {
@@ -224,5 +251,5 @@ export async function renameElementId(model: Model, layerName: string, element: 
       await model.saveManifest();
     }
   }
-  return { from: oldId, to: newId, changeset: active, relationships: touching.length, ...(restored ? { restored: true as const } : {}), mentions };
+  return { from: oldId, to: newId, changeset: active, relationships: touching.length, ...(restored ? { restored: true as const } : {}), keptFromBase, mentions };
 }

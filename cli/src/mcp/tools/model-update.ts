@@ -90,7 +90,8 @@ const updateFields = {
         "(the old add is unstaged when the changeset itself adds the element). Other elements' attributes that " +
         "mention the old id are not rewritten: they are listed in the result. Renaming back to an id the changeset " +
         "deleted (undoing a rename) restores that element (restored: true): no delete and add is left, only an update " +
-        "where it really differs."
+        "where it really differs; what the base changed since stays, and a warning names it. Another element that takes " +
+        "such an id keeps its own values."
     ),
   renameId: z
     .boolean()
@@ -667,6 +668,12 @@ export async function updateElement(
   let renamed: RenameOutcome | undefined;
   if (rename) {
     renamed = await renameElementId(model, layerName, element, rename);
+    if (renamed.keptFromBase.length > 0) {
+      warnings.push(
+        `${renamed.to} takes the base's value of ${renamed.keptFromBase.join(", ")}, which is not the one this changeset deleted: ` +
+          "right for a rename undone; to land another value, send it (model_update)"
+      );
+    }
     if (renamed.mentions.length > 0) {
       warnings.push(
         `${renamed.mentions.join(", ")}${renamed.mentions.length >= 10 ? " and maybe more" : ""} mention${renamed.mentions.length === 1 ? "s" : ""} ` +
