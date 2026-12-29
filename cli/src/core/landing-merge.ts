@@ -422,7 +422,7 @@ export function landingMerges(
 }
 
 /** An element's `toJSON()` as the base has it now, or undefined when it has none. */
-type BaseElement = (layer: string, elementId: string) => Record<string, unknown> | undefined;
+export type BaseElement = (layer: string, elementId: string) => Record<string, unknown> | undefined;
 
 /**
  * The plan's changes as a landing that keeps the base makes them (#2337): for each field both the plan
@@ -630,7 +630,7 @@ export function keptHint(merges: ReadonlyArray<FieldMerge>, when: "before" | "af
 type BaseModel = { getBaseLayer(name: string): Promise<{ getElement(id: string): { toJSON(): unknown } | undefined } | undefined> };
 
 /** The base's element by layer and id, for the layers the changeset updates, or undefined when it updates none. */
-async function baseElements(model: BaseModel, changes: ReadonlyArray<Staged>): Promise<BaseElement | undefined> {
+export async function baseElements(model: BaseModel, changes: ReadonlyArray<Staged>): Promise<BaseElement | undefined> {
   const updated = changes.filter((change) => change.type === "update" && change.after && recordedBefore(change));
   if (updated.length === 0) return undefined;
   const layers = new Map<string, Awaited<ReturnType<BaseModel["getBaseLayer"]>>>();

@@ -1091,7 +1091,10 @@ export async function changesetCommitPreviewHandler(
           }
         : {}),
       next: isChangesetOnly()
-        ? "This session can't commit (changeset-only mode). Tell the user it is ready; they land it in the viewer with Apply."
+        ? "This session can't commit (changeset-only mode). Tell the user it is ready; they land it in the viewer with Apply." +
+          (args.onConflict === "keep-base"
+            ? " Apply has no keep-base, so it refuses a plan with a field both changed: that one lands from a session that can commit."
+            : "")
         : `When the user asks to land it, call changeset_commit${args.onConflict === "keep-base" ? ' with onConflict: "keep-base"' : ""}.`,
     });
   });

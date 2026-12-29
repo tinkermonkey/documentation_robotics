@@ -177,6 +177,7 @@ describe("a plan landing after its slices keeps what they landed (#2337)", () =>
     expect(suggestions.join("\n")).not.toContain("milestone-landed-");
     const preview = await ok("changeset_commit_preview", { changeset: "milestone", ids: [THING], onConflict: "keep-base" });
     expect(preview.summary).toContain('"built text"');
+    expect(preview.next).toContain('onConflict: "keep-base"');
     const result = await ok("changeset_commit", { changeset: "milestone", ids: [THING], onConflict: "keep-base" });
     expect(result.status).toBe("committed");
     expect(await base(THING)).toEqual({ description: "built text", size: "m", files: ["src/thing.ts"] });
@@ -273,9 +274,51 @@ describe("the suggested order for a plan and its slices (#2338)", () => {
       await ok("model_add", feature("thing", "replaced text"));
     });
 
-    const [overlap] = (await ok("changeset_overlaps", { changesets: ["size", "replace"] })).overlaps;
-    expect(overlap.severity).toBe("conflict");
-    expect(overlap.consequence).toContain("replaces what 'size' landed");
+    const report = await ok("changeset_overlaps", { changesets: ["size", "replace"] });
+    expect(report.suggestedOrder).toEqual(["replace", "size"]);
+    const landed = await ok("changeset_commit", { changesets: ["size", "replace"] });
+    expect(landed.overlaps.conflicts[0].consequence).toContain("replaces what 'size' landed");
+  });
+
+  it("reads each landing order against the base: only the refused one is a conflict", async () => {
+    await stage("plan", async () => {
+      await ok("model_update", { id: THING, description: "planned text" });
+    });
+    await stage("one", async () => {
+      await ok("model_update", { id: THING, description: "planned text" });
+    });
+    await ok("changeset_commit", { changeset: "one" });
+    await stage("two", async () => {
+      await ok("model_update", { id: THING, description: "built differently" });
+    });
+
+    for (const changesets of [["plan", "two"], ["two", "plan"]]) {
+      const report = await ok("changeset_overlaps", { changesets });
+      expect(report.suggestedOrder).toEqual(["plan", "two"]);
+      expect(report.overlaps[0].severity).toBe("info");
+    }
+    const other = await call("changeset_commit", { changesets: ["two", "plan"] });
+    expect(other.content[0].text).toContain("'description' was changed by the plan and by the base");
+  });
+
+  it("puts the changeset that adds an element again first, so the other's change and link stay", async () => {
+    await stage("size", async () => {
+      await ok("model_update", { id: THING, attributePatch: { size: "l" } });
+      await ok("model_add", feature("new-thing", "planned new"));
+      await ok("relationship_add", { source: NEW, predicate: "depends-on", target: THING });
+    });
+    await stage("replace", async () => {
+      await ok("model_delete", { id: THING });
+      await ok("model_add", feature("thing", "replaced text"));
+    });
+
+    const report = await ok("changeset_overlaps", { changesets: ["size", "replace"] });
+    expect(report.suggestedOrder).toEqual(["replace", "size"]);
+    expect(report.overlaps.map((o: any) => o.severity)).not.toContain("conflict");
+    await ok("changeset_commit", { changesets: report.suggestedOrder });
+    expect((await base(THING))?.size).toBe("l");
+    const links = (await Model.load(rootPath)).relationships.getAll().map((r: any) => `${r.source} ${r.target}`);
+    expect(links).toContain(`${NEW} ${THING}`);
   });
 
   it("sees accepted gaps, which landing refuses when both changesets accept one", async () => {

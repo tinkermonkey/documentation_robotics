@@ -9,6 +9,7 @@ import type { Changeset } from "../../core/changeset.js";
 import { captureBaseIndex } from "../../core/changeset-base-index.js";
 import type { Model } from "../../core/model.js";
 import { SharedChangesetNameError, withDistinctNames } from "../../core/changeset-lookup.js";
+import { baseElements } from "../../core/landing-merge.js";
 import { computeChangesetOverlaps, type ChangesetOverlap, type OverlapReport } from "../../core/changeset-overlaps.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
@@ -70,7 +71,11 @@ export async function overlapsForLanding(manager: StagingAreaManager, names: str
   const staged = withDistinctNames(await loadStaged(manager, names));
   if (staged.length < 2) return undefined;
   // Read in the order the call lands them: that is what each consequence describes.
-  const report = computeChangesetOverlaps(staged, { landOrder: staged.map((c) => c.name), baseHolds: await captureBaseIndex(model) });
+  const report = computeChangesetOverlaps(staged, {
+    landOrder: staged.map((c) => c.name),
+    baseHolds: await captureBaseIndex(model),
+    baseElement: await baseElements(model, staged.flatMap((c) => c.changes)),
+  });
   if (report.counts.total === 0) return undefined;
   const conflicts = report.overlaps.filter((o) => o.severity === "conflict");
   const requestedOrder = staged.map((c) => c.name);

@@ -29,6 +29,7 @@ import {
 import { captureBaseIndex, describeDrift } from "../../core/changeset-base-index.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { milestoneLabel, milestoneScope, scopeViewOfGraph } from "../../core/milestone-scope.js";
+import { baseElements } from "../../core/landing-merge.js";
 import { computeChangesetOverlaps, plansInOverlaps, type ChangesetOverlap } from "../../core/changeset-overlaps.js";
 import { withDistinctNames } from "../../core/changeset-lookup.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
@@ -752,7 +753,10 @@ export async function changesetOverlapsHandler(args: ChangesetOverlapsArgs): Pro
     // Two plans of this checkout can share a name (#2738): the report tells plans apart by name.
     const compared = withDistinctNames(loaded);
     for (const entry of elsewhere) entry.name = compared.find((c) => c.id === entry.id)?.name ?? entry.name;
-    const report = computeChangesetOverlaps(compared, { baseHolds: await captureBaseIndex(model) });
+    const report = computeChangesetOverlaps(compared, {
+      baseHolds: await captureBaseIndex(model),
+      baseElement: await baseElements(model, compared.flatMap((c) => c.changes)),
+    });
     const involved = full ? undefined : plansInOverlaps(report);
     const listed = (name: string) => !involved || involved.has(name);
     const unlisted = full ? 0 : report.changesets.filter((c) => !listed(c.name)).length;
@@ -860,8 +864,8 @@ export const changesetOverlapsTool: McpToolDefinition<typeof overlapsInputSchema
     "conflict only where both change a field to different values (the later landing is refused unless it asks for " +
     "onConflict: \"keep-base\"), with a combined entry saying which fields each changed. Each overlap has a severity " +
     "(conflict: cannot both land as they are; ordered; agrees; info). It suggests a landing order (dependsOn, an element's " +
-    "adder before what links to it, a delete last, and where two add one element or change one field of it, the one that " +
-    "alone sets a source reference first); " +
+    "adder before what links to it, a delete last; then one that lands an element whole, the order in which two updates " +
+    "merge, and where both would be refused or both add one element, the one that alone sets a source reference); " +
     "an element or link the base already holds is no reason to put its changeset first, since its add is skipped. " +
     "It never merges anything: the agent decides. The counts are whole; limit and offset page the list, conflicts first, " +
     "and by default a page is as many overlaps as keep the answer within 15 KB, each page naming the call for the next. " +

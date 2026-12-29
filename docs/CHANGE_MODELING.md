@@ -339,9 +339,10 @@ supposed to confirm it, and git already shows everything that changed.
 - The order suggested for several changesets (`changeset_overlaps`, and the landing's `overlaps` when
   it differs from the order asked) puts dependencies first, an element's adder before what links to it
   and a delete last. It reads the base too (#2338): an element the base already holds is no reason to
-  land its adder first, since that add is skipped. Where two changesets add one element differently, or
-  both change one field of it, the one that alone sets a source reference goes first (what lands first
-  stands), where no harder constraint says otherwise.
+  land its adder first, since that add is skipped. Where either order lands, it prefers, strongest first:
+  the changeset that lands an element whole (deletes and adds it again); the only one with a source
+  reference for an element both add differently; the order in which two updates merge, when the other is
+  refused; and, when both orders are refused, the one that alone sets a source reference.
 - The result names the paths to commit (#1367): `filesToCommit` lists the model files the landing
   wrote, `manifest.yaml`, and each changeset's own folder under `documentation-robotics/changesets/`,
   which git doesn't track yet. `landedOn` names the branch. `project_status` warns
