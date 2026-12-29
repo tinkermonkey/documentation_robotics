@@ -10,6 +10,7 @@ import path from "node:path";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { SOURCE_EXTENSIONS } from "./cards/build.js";
 import type { CodeChanges, LineRanges } from "./extraction-plan.js";
+import { GIT_READ_CONFIG } from "../core/git-read-config.js";
 
 export interface CodeChangesResult extends CodeChanges {
   /** The commit the range starts from: the merge base of `since` and HEAD. */
@@ -50,7 +51,7 @@ export function inDirs(file: string, dirs: readonly string[]): boolean {
 const MAX_BUFFER = 64 * 1024 * 1024;
 
 function git(args: string[], cwd: string): { ok: true; out: string } | { ok: false; error: string } {
-  const r = spawnSync("git", ["-c", "core.quotepath=false", ...args], { cwd, encoding: "utf-8", stdio: "pipe", timeout: 30_000, maxBuffer: MAX_BUFFER });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd, encoding: "utf-8", stdio: "pipe", timeout: 30_000, maxBuffer: MAX_BUFFER });
   if (r.error) return { ok: false, error: r.error.message };
   if (r.status !== 0) return { ok: false, error: (r.stderr || r.stdout || `git exited ${r.status}`).trim() };
   return { ok: true, out: r.stdout };
@@ -178,7 +179,7 @@ export async function codeChangesSince(codeRoot: string, since: string): Promise
     ...SOURCE_EXTENSIONS.map((ext) => `:(glob,icase)**/*.${ext}`),
     ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`),
   ];
-  const diff = git(["diff", "-U0", "-M", "--no-color", "--no-ext-diff", base, "--", ...pathspecs], codebaseRoot);
+  const diff = git(["diff", "-U0", "-M", "--no-color", "--no-ext-diff", "--no-textconv", base, "--", ...pathspecs], codebaseRoot);
   const repoHunks = diff.ok ? parseHunks(diff.out) : new Map<string, LineRanges>();
   const hunksError = diff.ok ? undefined : diff.error.split("\n")[0];
   for (const f of untrackedFiles) repoHunks.set(f, "all");

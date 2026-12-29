@@ -5,6 +5,7 @@
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { GIT_READ_CONFIG } from "../../../src/core/git-read-config.js";
 
 export interface SpecRevision {
   repo: string | null;
@@ -14,7 +15,7 @@ export interface SpecRevision {
 
 /** Run git in `repo`; trimmed output and whether it succeeded. */
 export function git(repo: string, ...args: string[]): { ok: boolean; out: string; err: string } {
-  const r = spawnSync("git", args, { cwd: repo, encoding: "utf8" });
+  const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: repo, encoding: "utf8" });
   return { ok: r.status === 0, out: (r.stdout ?? "").trim(), err: (r.stderr ?? "").trim() };
 }
 
@@ -40,7 +41,7 @@ export function originUrl(repo: string): string | null {
  */
 export function currentSpecRevision(repo: string): SpecRevision & { dirty: string[] } {
   const head = git(repo, "rev-parse", "HEAD");
-  const status = spawnSync("git", ["status", "--porcelain", "--", "spec/schemas", "spec/layers"], { cwd: repo, encoding: "utf8" });
+  const status = spawnSync("git", [...GIT_READ_CONFIG, "status", "--porcelain", "--", "spec/schemas", "spec/layers"], { cwd: repo, encoding: "utf8" });
   return {
     repo: originUrl(repo),
     commit: head.ok ? head.out : null,
