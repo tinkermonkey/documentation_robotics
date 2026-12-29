@@ -408,6 +408,28 @@ describe("a helper's calls beyond the ones that link (#2387)", () => {
     expect(r.helperCallsLeftOut).toMatchObject([{ callers: fns.slice(1).map(id), reaches: [id(fns[0])] }]);
   });
 
+  it("say nothing of another element that names a caller the helper calls back", () => {
+    const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationfunction.${f.name}`;
+    const FEAT = "application.applicationservice.feat";
+    const at = [...fns.map((f) => ({ id: id(f), file: A, symbol: f.name })), { id: FEAT, file: A, symbol: "u1" }];
+    const r = plan([...fns, h(1)], [...fns.map((f) => call(f, h(1))), call(h(1), fns[0])], at, Object.fromEntries(fns.map((f) => [f.name, id(f)])), { notElements: new Set([`${A}#h1`]) });
+    expect(r.helperCallsLeftOut).toMatchObject([{ callers: fns.slice(1).map(id), reaches: [id(fns[0])] }]);
+  });
+
+  it("find the model's link for a component a helper renders, which is no plain call", () => {
+    const comps = [1, 2, 3, 4, 5].map((i): Fn => ({ name: `c${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
+    const id = (f: Fn) => `application.applicationcomponent.${f.name}`;
+    const [part, users] = [comps[4], comps.slice(0, 4)];
+    const live = new Map(comps.map((f) => [id(f), { ...typeOf(id(f)), id: id(f), status: "unchanged", attributes: {}, sourceReference: { locations: [{ file: f.file, symbol: f.name }] } }]));
+    const edges = [...users.map((f) => call(f, h(1))), call(h(1), part, { strategy: "lsp_ts_jsx", confidence: 0.95, candidates: 1 })];
+    const extraction = { analyzer: "cbm", project: "p", config: CONFIG, symbols: [...comps, h(1)].map(symbol), edges, fileSymbols: {}, routes: [], summary: {} } as unknown as ExtractionGraph;
+    const of = (held: boolean) =>
+      planRelationships(extraction, { elements: live, getRelationship: (a: string, p: string, b: string) => (held && p === "composes" && b === id(part) && a !== b ? { status: "unchanged" } : undefined) } as any, new Map(comps.map((f) => [qn(f), id(f)])), new Map(comps.map((f) => [id(f), typeOf(id(f))])), hasTriple, undefined, { notElements: new Set([`${A}#h1`]) }).helperCallsLeftOut;
+    expect(of(false)).toMatchObject([{ callers: users.map(id), reaches: [id(part)] }]);
+    expect(of(true)).toEqual([]);
+  });
+
   it("leave out a name of one or two letters matched by name", () => {
     const fns = [1, 2, 3, 4].map((i): Fn => ({ name: `u${i}`, file: A, lines: [i * 10, i * 10 + 5] }));
     const id = (f: Fn) => `application.applicationfunction.${f.name}`;

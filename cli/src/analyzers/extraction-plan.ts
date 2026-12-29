@@ -3437,14 +3437,18 @@ export function planRelationships(
   const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers: all, calls }) => {
     const own = calls.filter((c) => !outsideCalls.has(c));
     const unmodelled = [...new Set(own.filter((c) => usesOtherFile(c) && !isNamesake(c) && !resolve(c.to, false).length).map((c) => shortQualifiedName(c.to.qualifiedName, project)))];
-    // The callee's elements a caller could be linked to and has no link with, suggested or in the model.
+    // The callee's element a caller could be linked to, when it has no link with any of them, suggested or in the model (one the
+    // changeset deletes included). A call into the caller's own code says nothing of the others that name it.
     const missing = (id: string, c: ExtractedEdge): string[] => {
-      const could = resolve(c.to, false).flatMap(({ id: to }) => {
+      const ends = resolve(c.to, false);
+      if (ends.some((r) => r.id === id)) return [];
+      const strategy = c.evidence?.strategy ? { strategy: c.evidence.strategy } : undefined;
+      const could = ends.flatMap(({ id: to }) => {
         const [a, b] = [elements.get(id), elements.get(to)];
-        const rel = a && b && id !== to ? relationshipFor(mappings.get("CALLS")!, `${a.layer}.${a.type}`, `${b.layer}.${b.type}`, hasTriple) : null;
+        const rel = a && b ? relationshipFor(mappings.get("CALLS")!, `${a.layer}.${a.type}`, `${b.layer}.${b.type}`, hasTriple, strategy) : null;
         return rel ? [{ to, held: rel.inverted ? existing.getRelationship(to, rel.predicate, id) : existing.getRelationship(id, rel.predicate, to) }] : [];
       });
-      return could.some((x) => linkedEnds.has(`${id}|${x.to}`) || (x.held && x.held.status !== "deleted")) ? [] : could.slice(0, 1).map((x) => x.to);
+      return could.some((x) => linkedEnds.has(`${id}|${x.to}`) || x.held) ? [] : could.slice(0, 1).map((x) => x.to);
     };
     const reaches = [...new Set(all.flatMap((id) => own.flatMap((c) => missing(id, c))))];
     const callers = unmodelled.length ? all : all.filter((id) => own.some((c) => missing(id, c).length));

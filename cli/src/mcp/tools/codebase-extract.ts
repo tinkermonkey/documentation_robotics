@@ -7440,7 +7440,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                             'with decide: [{where: {files, symbol or label...}, as: "suggestion", reason}] (a where item covers the symbols the element names too; suggestedBy needs a type suggestion, which these may not have), or leave them.',
                         }
                       : { total: 0, items: [], note: 'No updates to elements the model already has are suggested: the code says nothing the elements lack. list: "suggestedUpdates" answers with this empty list.' },
-                    ...(linksOutsideRange > 0 ? { linksOutsideRange: { count: linksOutsideRange, note: "Links whose calls, usages and imports the range did not touch (both ends untouched symbols that share a changed file): left out of a since run, not rejected. A run without since lists them." } } : {}),
+                    ...(linksOutsideRange > 0 ? { linksOutsideRange: { count: linksOutsideRange, note: "Links whose calls, usages and imports the range did not touch (both ends untouched symbols that share a changed file), and calls from a file's top level, where the analyzer has no symbol to say what changed: left out of a since run, not rejected. A run without since lists them." } } : {}),
                     ...(suggestedLinks.length
                       ? {
                           links: {
