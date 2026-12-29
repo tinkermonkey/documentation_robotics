@@ -1024,9 +1024,9 @@ export interface VerifyOptions {
    */
   suggested?: { links: ReadonlySet<string>; deletes: ReadonlySet<string> };
   /** Match elements of the same layer and type that share a source file (default true). */
+  matchBySource?: boolean;
   /** The files an as-built record was limited to (#2444): what it can't place in them is unverifiable, before anything counts it. */
   limitedTo?: readonly string[];
-  matchBySource?: boolean;
   /**
    * When the built side came from extraction: the as-built elements the agent staged (extraction's share `agentAdded`). A
    * planned link between two of them the build lacks is unverifiable, not missing: extraction never read those ends (#2398).
@@ -3171,7 +3171,8 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   }
 
   const matchedAll = [...report.elements.matched, ...report.elements.divergent];
-  const lifecycleMoves = matchedAll.flatMap((m) => (m.lifecycle ?? []).map((f) => `${m.planned} ${f.field} ${String(f.planned)} → ${String(f.built)}`));
+  const lifecycleOf = new Map(matchedAll.map((m) => [m.planned, m.lifecycle ?? []]));
+  const lifecycleMoves = live.flatMap((p) => (lifecycleOf.get(p.id) ?? []).map((f) => `${p.id} ${f.field} ${String(f.planned)} → ${String(f.built)}`));
   if (lifecycleMoves.length > 0) {
     notes.push(
       `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
@@ -3775,8 +3776,6 @@ export async function verifyChangesetInModel(
   let changes: BuildFiles["changes"];
   /** Why the build's files were not all searched, when they were not. */
   let unsearched: string | undefined;
-  /** The build's files a symbol or a name is looked for in: those the record read. */
-  const recordFiles = () => (limitedFiles ? buildFiles.filter((f) => limitedFiles.has(f.file)) : buildFiles);
   /** Planned elements reported unverifiable only because a file's text may register them by name. */
   const mayBeRegistered = new Map<string, RegisteredByName>();
   const descriptionOnly = isDescriptionOnlyPlan(plan);
@@ -3799,12 +3798,13 @@ export async function verifyChangesetInModel(
       unsearched = read.note;
     }
     const builtIds = new Set(built.elements.map((e) => e.id));
-    // A limited record can only call an element missing when it names files and the record read them all.
+    // A limited record can only call an element missing when it names files and the record read them all, so only those are
+    // looked for by name, in all of the build: a name found anywhere speaks against "missing".
     const judged = (e: VerifyElement) => !limitedFiles || (sourceFiles(e).length > 0 && sourceFiles(e).every((f) => limitedFiles.has(f)));
     const byName = new Map(
       adds
         .filter((e) => !builtIds.has(e.id) && judged(e))
-        .map((e) => [e.id, registeredByName(e, recordFiles())] as const)
+        .map((e) => [e.id, registeredByName(e, buildFiles)] as const)
         .filter((entry): entry is readonly [string, NonNullable<ReturnType<typeof registeredByName>>] => entry[1] !== null)
     );
     if (byName.size > 0 && observability) {
@@ -3900,7 +3900,7 @@ export async function verifyChangesetInModel(
     defaultedFields,
     ...(suggested ? { suggested } : {}),
     ...(handStaged ? { handStaged } : {}),
-    ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, recordFiles(), changedBuildFiles) } : {}),
+    ...(observability ? { declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles, changedBuildFiles) } : {}),
     ...(limitedTo ? { limitedTo } : {}),
     // The base can't hold a staged plan's adds: a symbol its source reference names, found in the code, is for the agent to confirm (#1719).
     ...(againstBase && !observability ? { againstBase: true, declaredSymbol: (planned: VerifyElement) => declaredSymbol(planned, buildFiles) } : {}),

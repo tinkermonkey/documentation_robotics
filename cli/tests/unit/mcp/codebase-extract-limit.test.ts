@@ -483,6 +483,27 @@ describe("codebase_extract limited by files (#2444)", () => {
     expect(notes).not.toContain("most of the plan reads as missing");
   });
 
+  it("still finds a name registered outside its files for an element whose files it read", async () => {
+    write(OWNER_FILE, source("owner") + 'void x() { register("pet-sync"); }\n');
+    commit("register by name");
+    await indexed();
+    const plan = ok(await changesetCreateHandler({ name: "plan", rootPath }));
+    ok(
+      await modelAddHandler({
+        rootPath,
+        elements: [
+          { layer: "application", type: "applicationfunction", name: "Pet Sync", description: "Syncs pets.", sourceFile: SERVICE_FILE, sourceSymbol: "petSync", sourceProvenance: "manual" },
+        ],
+      })
+    );
+    clearModelCache();
+    const limited = await stageLimited(handler(), SERVICE_FILE, "Owner Service");
+    clearModelCache();
+
+    const report = ok(await changesetVerifyHandler({ rootPath, changeset: plan.id ?? "plan", against: { changeset: limited.changeset.id }, detail: "full" } as any));
+    expect(report.summary.elements).toMatchObject({ planned: 1, missing: 0, unverifiable: 1, missingUnlessRegisteredByName: 1 });
+  });
+
   it("leaves a link delete with an end outside its files unverifiable, though the range removed the call", async () => {
     write("src/a.ts", 'import { bee } from "./b.js";\nexport function ay() {\n  return bee();\n}\n');
     write("src/b.ts", "export function bee() {\n  return 1;\n}\n");
