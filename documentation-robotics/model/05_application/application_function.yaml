@@ -1950,6 +1950,23 @@ application.applicationfunction.assert-no-symlink:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.assert-repository-readable:
+  id: 57d57c8b-9e18-49c8-89c4-b2bcef9bf88e
+  path: application.applicationfunction.assert-repository-readable
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: assertRepositoryReadable
+  description: "Stops an upgrade, before it writes, where a .git at or above the project is one git can't read (or GIT_DIR names one): what git tracks under .dr/ is unknown there. The error says what to do."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: assertRepositoryReadable
+  metadata:
+    created_at: 2026-12-28T23:52:21.760Z
+    updated_at: 2026-12-28T23:52:21.760Z
+    version: 1
 application.applicationfunction.assert-running-code-installed:
   id: dd3408c1-f5e9-4dc9-ae18-aa2352715d7e
   path: application.applicationfunction.assert-running-code-installed
@@ -12211,7 +12228,7 @@ application.applicationfunction.dot-dr-ignore-warnings:
   type: applicationfunction
   layer_id: application
   name: dotDrIgnoreWarnings
-  description: Notes for the user about the result, one per problem (empty when `.dr/` is ignored and nothing under it is tracked).
+  description: 'Warnings about what the call could not settle or check, one per problem: .dr/ un-ignored by a "!" line, or still not ignored after the write; a linked .gitignore, which git doesn''t read, where its lines about .dr/ would matter; git not installed where there is a .git. A choice still open is not a warning.'
   source_reference:
     provenance: extracted
     locations:
@@ -12219,8 +12236,8 @@ application.applicationfunction.dot-dr-ignore-warnings:
         symbol: dotDrIgnoreWarnings
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-29T02:57:19.662Z
+    version: 2
 application.applicationfunction.dotted-id-of:
   id: 2dd828cf-bea7-4ba6-88d8-dd4673cc141d
   path: application.applicationfunction.dotted-id-of
@@ -13751,7 +13768,7 @@ application.applicationfunction.ensure-dot-dr-ignored:
   type: applicationfunction
   layer_id: application
   name: ensureDotDrIgnored
-  description: Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip).
+  description: "Make sure the project's `.dr/` is git-ignored; when git tracks files there, change nothing until the caller passes the user's choice (untrack, keep-tracked, skip). Git doesn't read a `.gitignore` that is a link: it reports one where nothing git does read ignores what is in `.dr/`, and for keep-tracked's lines written through it in any case."
   source_reference:
     provenance: extracted
     locations:
@@ -13759,8 +13776,8 @@ application.applicationfunction.ensure-dot-dr-ignored:
         symbol: ensureDotDrIgnored
   metadata:
     created_at: 2026-11-20T15:08:21.758Z
-    updated_at: 2026-11-20T15:08:21.758Z
-    version: 1
+    updated_at: 2026-12-29T02:57:19.691Z
+    version: 2
 application.applicationfunction.ensure-merge-rules-for-write:
   id: ddc04d24-d415-4321-a66f-ae8c4f3029da
   path: application.applicationfunction.ensure-merge-rules-for-write
@@ -17660,22 +17677,22 @@ application.applicationfunction.git-head-at:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
     version: 1
-application.applicationfunction.git-ignored-among:
-  id: 1dfb7b88-99bc-4647-8c44-2e0474d1dda1
-  path: application.applicationfunction.git-ignored-among
+application.applicationfunction.git-ignores:
+  id: e4ee1b58-6e40-4e38-927f-7d7848dda9a2
+  path: application.applicationfunction.git-ignores
   spec_node_id: application.applicationfunction
   type: applicationfunction
   layer_id: application
-  name: gitIgnoredAmong
-  description: "Which of these untracked paths git status won't show after a run that installs the spec reference and applies the given gitignore choice: what the rule it writes ignores (keep-tracked re-includes some, which other rules can still ignore) and what git already ignores. A linked .dr/ hides everything; a linked .dr/spec is replaced by the install."
+  name: gitIgnores
+  description: Whether git ignores a path, by its rules alone (check-ignore without the index); false too where git couldn't say. `dr analyzer tier1 enable` asks it about tier1.json itself, not about .dr/, which a rule can leave ignored while the file is re-included, and writes no key where git doesn't ignore the file; the .dr/ rules ask it about a file under .dr/ before reporting a linked .gitignore.
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/core/dot-dr-ignore.ts
-        symbol: gitIgnoredAmong
+        symbol: gitIgnores
   metadata:
-    created_at: 2026-12-28T20:10:39.827Z
-    updated_at: 2026-12-28T20:10:39.827Z
+    created_at: 2026-12-29T01:15:26.536Z
+    updated_at: 2026-12-29T01:15:26.536Z
     version: 1
 application.applicationfunction.git-last-change:
   id: af401d88-32b9-48bb-8915-b036e4d522bc
@@ -17693,6 +17710,25 @@ application.applicationfunction.git-last-change:
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
     updated_at: 2026-11-20T15:04:09.981Z
+    version: 1
+application.applicationfunction.git-newly-shows:
+  id: 06f128e9-a680-4be8-abf0-86d24e4a077c
+  path: application.applicationfunction.git-newly-shows
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitNewlyShows
+  description: Of paths under .dr/ that git doesn't track, the ones `git status` doesn't show now and will once the run has written its ignore rules (where the run installs the spec reference, ignore files in the replaced .dr/spec don't count). git answers, with the repository's own exclude files, in a scratch work tree holding only the ignore files and an empty folder for each nested repository asked about. What a run writes through a linked .gitignore counts for nothing, since git doesn't read one, and a linked .dr/ shows nothing.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: gitNewlyShows
+      - file: cli/src/core/dot-dr-ignore.ts
+        symbol: newlyShown
+  metadata:
+    created_at: 2026-12-28T20:10:39.827Z
+    updated_at: 2026-12-28T23:52:37.626Z
     version: 1
 application.applicationfunction.git-origin-url:
   id: 38ef9324-96c2-4267-ac51-e997cd6b4b2f
@@ -35757,7 +35793,7 @@ application.applicationfunction.scan-outside-model:
   type: applicationfunction
   layer_id: application
   name: scanOutsideModel
-  description: "What an upgrade would touch outside the model, apart from integrations: spec reference (with the files git tracks under .dr/ that installing it rewrites, removes or adds), reports, .gitignore and git's index, .prettierignore, commit hook notes, and the active-changeset marker left in its old place. Reads only."
+  description: "What an upgrade would touch outside the model, apart from integrations: spec reference (with the files git tracks under .dr/ that installing it rewrites, removes or adds), reports, .gitignore (with the files already there that its new lines un-ignore) and git's index, .prettierignore, commit hook notes, the active-changeset marker left in its old place and the model's merge driver. What it couldn't check comes back as errors, as do git not installed where there is a .git and a linked .gitignore whose lines about .dr/ would matter. Writes nothing in the project."
   source_reference:
     provenance: extracted
     locations:
@@ -35765,8 +35801,8 @@ application.applicationfunction.scan-outside-model:
         symbol: scanOutsideModel
   metadata:
     created_at: 2026-11-20T18:10:42.351Z
-    updated_at: 2026-12-28T21:59:53.116Z
-    version: 2
+    updated_at: 2026-12-29T02:57:19.662Z
+    version: 3
 application.applicationfunction.scan-upgrades:
   id: 6cf220e6-a41c-4e05-a069-acc91966f2c6
   path: application.applicationfunction.scan-upgrades
@@ -38296,7 +38332,7 @@ application.applicationfunction.spec-reference-writes:
   type: applicationfunction
   layer_id: application
   name: specReferenceWrites
-  description: Given the files git tracks under .dr/, says which of them installing the spec reference rewrites or removes and which untracked files it adds. Reads only; derived from the same file list the installer writes. The files listed as added are those git status will show after the run's gitignore choice. A linked .dr/spec is listed as removed and its files as added, since the install puts a folder in its place.
+  description: Given the files git tracks under .dr/, says which of them installing the spec reference rewrites or removes and which of the untracked files it writes `git status` newly shows after the run's gitignore choice. Writes nothing in the project; derived from the same file list the installer writes. A linked .dr/spec is listed as removed and its files as added, since the install puts a folder in its place.
   source_reference:
     provenance: extracted
     locations:
@@ -38304,8 +38340,8 @@ application.applicationfunction.spec-reference-writes:
         symbol: specReferenceWrites
   metadata:
     created_at: 2026-12-28T19:08:48.225Z
-    updated_at: 2026-12-28T19:08:48.225Z
-    version: 1
+    updated_at: 2026-12-29T02:57:19.662Z
+    version: 2
 application.applicationfunction.spec-state-drop-node:
   id: d1ad1177-fc99-4c26-8260-c41e785011fc
   path: application.applicationfunction.spec-state-drop-node

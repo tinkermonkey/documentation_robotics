@@ -40,6 +40,7 @@ import {
   specReferenceLines,
   type IntegrationPlan,
   type OutsideModel,
+  unignoredBesidesSpec,
 } from "../core/upgrade-outside-model.js";
 import type { UpgradeFills } from "../core/upgrade-fills.js";
 import { commitHookNotes } from "../core/commit-hooks.js";
@@ -50,8 +51,9 @@ import {
   type RelationshipRewriteChange,
   type StagedRelationshipRewriteChange,
 } from "../core/relationship-migration.js";
-import { installSpecReference } from "../utils/spec-installer.js";
+import { installSpecReference, type SpecReferenceWrites } from "../utils/spec-installer.js";
 import {
+  assertRepositoryReadable,
   ensureDotDrIgnored,
   dotDrDecisionLines,
   dotDrIgnoreNotes,
@@ -225,6 +227,9 @@ export async function upgradeCommand(given: UpgradeOptions = {}): Promise<void> 
       console.error(ansis.dim('Run "dr init" to create a new project'));
       throw error;
     }
+
+    // Before anything is read into a plan or written: what git tracks under .dr/ would be unknown
+    if (!options.relayoutOnly) assertRepositoryReadable(projectRoot);
 
     const bundledSpecVersion = getCliBundledSpecVersion();
     const cliVersion = getCliVersion();
@@ -683,7 +688,7 @@ async function applyOutsideModel(
   options: UpgradeOptions,
   context: OutsideContext
 ): Promise<void> {
-  await keepDotDrOutOfGit(projectRoot, options);
+  await keepDotDrOutOfGit(projectRoot, options, context.outside.specReference?.inGit);
   await keepPrettierOffDrFiles(projectRoot);
   // The active-changeset marker in its old place, which git tracked (#1273)
   const retired = await retireLegacyActiveMarker(projectRoot).catch((error) => {
@@ -702,7 +707,11 @@ async function applyOutsideModel(
  * files there, an ignore rule alone leaves a half state (#1185), so that is the user's decision:
  * --dot-dr, a prompt in a terminal, or nothing changes and the choices are printed.
  */
-async function keepDotDrOutOfGit(projectRoot: string, options: UpgradeOptions): Promise<void> {
+async function keepDotDrOutOfGit(
+  projectRoot: string,
+  options: UpgradeOptions,
+  installed?: SpecReferenceWrites | null
+): Promise<void> {
   try {
     let ignore = await ensureDotDrIgnored(projectRoot, { tracked: options.dotDr });
     if (ignore.decision) {
@@ -733,7 +742,9 @@ async function keepDotDrOutOfGit(projectRoot: string, options: UpgradeOptions): 
         return;
       }
     }
-    for (const note of dotDrIgnoreNotes(ignore)) console.log(ansis.dim(note));
+    // What the spec reference install put there is named with it, not as a file the rule hid
+    const unignored = unignoredBesidesSpec(ignore.unignored, installed);
+    for (const note of dotDrIgnoreNotes({ ...ignore, unignored })) console.log(ansis.dim(note));
     for (const warning of dotDrIgnoreWarnings(ignore)) console.warn(ansis.yellow(`⚠ Warning: ${warning}`));
   } catch (error) {
     console.warn(
