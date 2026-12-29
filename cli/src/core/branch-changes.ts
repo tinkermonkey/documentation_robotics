@@ -7,11 +7,12 @@
 import { spawnSync } from "node:child_process";
 import { DR_OWN_DIRS } from "../analyzers/code-changes.js";
 import { baseRef, gitOut } from "./reconciliation.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /** git's output lines, or null when it failed. */
 function lines(dir: string, args: string[]): string[] | null {
   try {
-    const r = spawnSync("git", ["-c", "core.quotePath=false", ...args], {
+    const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
       cwd: dir,
       stdio: "pipe",
       encoding: "utf-8",

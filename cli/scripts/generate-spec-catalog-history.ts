@@ -28,13 +28,14 @@ import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareSpecVersions } from "../src/utils/spec-version.js";
+import { GIT_READ_CONFIG } from "../src/core/git-read-config.js";
 
 const cliDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repoRoot = path.resolve(cliDir, "..");
 const outputPath = path.join(cliDir, "src", "core", "spec-catalog-history.ts");
 
 function git(...args: string[]): string {
-  return execFileSync("git", args, {
+  return execFileSync("git", [...GIT_READ_CONFIG, ...args], {
     cwd: repoRoot,
     encoding: "utf-8",
     maxBuffer: 256 * 1024 * 1024,

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798580479622-8gjsc44sx",
+  "changesetName": "extract-ae186b9..402d5fb",
+  "gitHead": "402d5fb17738efdc4bdcf8388f9ba86197d5b2a2",
+  "since": "origin/main",
+  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "layers": null,
+  "writtenAt": "2026-12-29T21:41:24.264Z",
+  "staged": [
+    {
+      "id": "application.applicationcomponent.git-read-config",
+      "file": "cli/src/core/git-read-config.ts",
+      "symbol": "GIT_READ_CONFIG",
+      "name": "GIT_READ_CONFIG",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-memory-mcp-deletes-the-index-of-a-temporary-5d9d4eb7",
+      "file": "cli/tests/integration/test-index-cleanup.test.ts",
+      "symbol": "a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up",
+      "name": "a test's code index goes with its folder (needs codebase-memory-mcp) > deletes the index of a temporary project when the project is cleaned up",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627",
+      "file": "cli/tests/unit/core/git-read-config.test.ts",
+      "symbol": "a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none",
+      "name": "a developer's git settings and what DR reads (#2777) > reads the same with every display setting on as with none",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-finds-a-call-that-doesnt",
+      "file": "cli/tests/unit/core/git-read-config.test.ts",
+      "symbol": "every git call that reads pins the settings (#2777) > finds a call that doesn't",
+      "name": "every git call that reads pins the settings (#2777) > finds a call that doesn't",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.every-git-call-that-reads-pins-the-settings-2777-leaves-none-in-the-clis-source-or-the-ci-model-7b5bd4cf",
+      "file": "cli/tests/unit/core/git-read-config.test.ts",
+      "symbol": "every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check",
+      "name": "every git call that reads pins the settings (#2777) > leaves none in the CLI's source or the CI model check",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-settings-through-any-way-of-starting-git",
+      "file": "cli/tests/unit/core/test-git-config.test.ts",
+      "symbol": "the tests' git config (#2778) > has no global or system settings, through any way of starting git",
+      "name": "the tests' git config (#2778) > has no global or system settings, through any way of starting git",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.current-spec-revision::accesses::data-model.objectschema.spec-revision",
+    "application.applicationfunction.git::realizes::application.applicationservice.land-context-studio-proposals",
+    "testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627::tests::application.applicationfunction.code-changes-since",
+    "testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627::tests::application.applicationfunction.git-commit-time",
+    "testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627::tests::application.applicationfunction.git-head-at",
+    "testing.testcasesketch.a-developers-git-settings-and-what-dr-reads-2777-reads-the-same-with-every-display-setting-on-as-a0d70627::tests::application.applicationfunction.run-git"
+  ],
+  "suggestedDeletes": []
+}

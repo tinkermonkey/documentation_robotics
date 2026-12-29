@@ -36,6 +36,7 @@ import { baseRef, gitOut } from "./reconciliation.js";
 import { landedByBranch, landedByRecord, RECORD_PURPOSES, staleCheckoutNotes, type BranchFactsCache, type EmptyCheckout, type GoneCheckout, type LandedSource } from "./sibling-plans.js";
 import { getErrorMessage } from "../utils/errors.js";
 import { findFarmRoot, resolveModelDirectory } from "../utils/project-paths.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -140,7 +141,7 @@ function userFarmName(): string {
 // ---------------------------------------------------------------------------------------------
 
 async function git(cwd: string, args: string[]): Promise<string> {
-  const { stdout } = await execFileAsync("git", args, { cwd, maxBuffer: 16 * 1024 * 1024 });
+  const { stdout } = await execFileAsync("git", [...GIT_READ_CONFIG, ...args], { cwd, maxBuffer: 16 * 1024 * 1024 });
   return stdout;
 }
 
