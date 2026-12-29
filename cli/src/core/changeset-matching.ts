@@ -14,7 +14,9 @@
  * 5. the same file and symbol, built as another type: probable;
  * 6. the same layer and type, and a shared source file: probable. When several elements share the
  *    file, the one whose description and name are most like the plan's is taken if it stands alone
- *    (#1348);
+ *    (#1348). Two that name different symbols there are two things unless they read alike and the
+ *    planned symbol is gone: a large file alone says nothing (#2693). A test sketch names a title,
+ *    not a symbol, so the file is enough for it;
  * 7. the same layer and type, and a similar description, when the plan names no source file at all:
  *    probable.
  *
@@ -73,6 +75,11 @@ export interface ElementMatching {
 export interface MatchingOptions {
   /** Pair by shared source file, with or without the symbol (default true). */
   matchBySource?: boolean;
+  /**
+   * Whether a planned element's own symbol is still declared in the code the build changed: then it
+   * was not renamed, and no element with another symbol is its build (#2693). Unknown when absent.
+   */
+  stillDeclared?: (planned: VerifyElement) => boolean;
 }
 
 // ---------------------------------------------------------------------------
@@ -147,6 +154,27 @@ export function sharedSourceSymbols(a: VerifyElement, b: VerifyElement): string[
       .map((l) => ({ key: `${l.file}#${routeKey(l.symbol!) ?? l.symbol}`, spelled: `${l.file}#${l.symbol}` }));
   const theirs = new Set(keyed(b).map((k) => k.key));
   return [...new Set(keyed(a).filter((k) => theirs.has(k.key)).map((k) => k.spelled))];
+}
+
+/**
+ * Whether the two name symbols in a file they share and none is the same one (by its last segment, so
+ * `Order.cancel` and `cancel` are one). A route and a handler's name are two spellings of one thing,
+ * so only like is compared with like; a side that names no symbol there says nothing.
+ */
+export function namesDifferentSymbols(planned: VerifyElement, candidate: VerifyElement): boolean {
+  const shared = new Set(sharedSourceFiles(planned, candidate));
+  const named = (element: VerifyElement) => elementLocations(element).flatMap((l) => (l.symbol && shared.has(l.file) ? [l.symbol] : []));
+  const key = (symbol: string) => routeKey(symbol) ?? normalizeName(symbol.split(/[.#:/]+/).filter(Boolean).pop() ?? symbol);
+  const theirs = named(candidate);
+  let compared = false;
+  for (const mine of named(planned)) {
+    for (const other of theirs) {
+      if ((routeKey(mine) === null) !== (routeKey(other) === null)) continue;
+      if (key(mine) === key(other)) return false;
+      compared = true;
+    }
+  }
+  return compared;
 }
 
 // ---------------------------------------------------------------------------
@@ -269,7 +297,11 @@ export function matchPlannedElements(plan: Plan, built: BuiltSide, options: Matc
         bySource: true,
       },
       {
-        test: (p, c) => p.layer === c.layer && sameType(p, c) && sharesSourceFile(p, c),
+        test: (p, c) =>
+          p.layer === c.layer &&
+          sameType(p, c) &&
+          sharesSourceFile(p, c) &&
+          (isSketch(p) || !namesDifferentSymbols(p, c) || (likeness(p, c) >= FILE_PICK_MIN && !options.stillDeclared?.(p))),
         reason: (p, c) =>
           `same layer and type, shares source file ${sharedSourceFiles(p, c).join(", ")}` +
           (isSketch(p) ? "; a test sketch may span several cases, so neither its name nor its reference is offered to change" : ""),

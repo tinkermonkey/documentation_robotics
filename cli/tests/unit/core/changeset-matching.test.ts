@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from "bun:test";
 import { matchPlannedElements } from "../../../src/core/changeset-matching.js";
-import type { BuiltSide, Plan, PlannedElementChange, VerifyElement } from "../../../src/core/changeset-verify.js";
+import { verifyChangeset, type BuiltSide, type Plan, type PlannedElementChange, type VerifyElement } from "../../../src/core/changeset-verify.js";
 
 const el = (id: string, extra: Partial<VerifyElement> & { file?: string; symbol?: string } = {}): VerifyElement => {
   const [layer, type, ...rest] = id.split(".");
@@ -243,5 +243,50 @@ describe("matchPlannedElements, planned JS/TS test sketches (#2245)", () => {
       built(sketch("testing.testcasesketch.only-case", FILE, "one block > the one case"))
     );
     expect(pairs.get("testing.testcasesketch.whole-file-behaviour")).toMatchObject({ match: "probable", fileOnly: true });
+  });
+});
+
+describe("matchPlannedElements, a shared file and different symbols (#2693)", () => {
+  const FILE = "src/tools/extract.ts";
+  const fn = (name: string, symbol?: string, description?: string) =>
+    el(`application.applicationfunction.${name}`, { file: FILE, symbol, ...(description ? { description } : {}) });
+  const id = (name: string) => `application.applicationfunction.${name}`;
+
+  it("does not pair two functions that share a file and nothing else", () => {
+    const planned = plan(fn("cards-to-reject", "cardsToReject", "The cards a reject call names."));
+    const side = built(fn("short-range-read", "shortRangeRead", "Whether the range read stops short of the branch."));
+    expect(matchPlannedElements(planned, side).pairs.size).toBe(0);
+    // The agent's to read, with the candidate: not divergent, not missing, and no reference offered.
+    const report = verifyChangeset(planned, side);
+    expect(report.elements.divergent).toEqual([]);
+    expect(report.elements.matched).toEqual([]);
+    expect(report.elements.missing).toEqual([]);
+    expect(report.elements.unverifiable[0].reason).toContain(id("short-range-read"));
+    expect(report.sourceReferences?.missing ?? []).toEqual([]);
+  });
+
+  it("pairs a rename within a file that reads alike", () => {
+    const byName = matchPlannedElements(plan(fn("format-rows", "formatRows")), built(fn("format-table-rows", "formatTableRows")));
+    expect(byName.pairs.get(id("format-rows"))).toMatchObject({ built: id("format-table-rows"), match: "probable" });
+    const byText = matchPlannedElements(
+      plan(fn("load-settings", "loadSettings", "Reads the project configuration file and validates it.")),
+      built(fn("parse-config", "parseConfig", "Reads and validates the project configuration file."))
+    );
+    expect(byText.pairs.get(id("load-settings"))).toMatchObject({ built: id("parse-config"), match: "probable" });
+  });
+
+  it("pairs as before when a side names no symbol, or both name one method", () => {
+    expect(matchPlannedElements(plan(fn("exporter")), built(fn("run-export", "runExport"))).pairs.size).toBe(1);
+    expect(matchPlannedElements(plan(fn("exporter", "Exporter.run")), built(fn("go", "run"))).pairs.size).toBe(1);
+  });
+
+  it("does not pair by file while the planned symbol is still declared", () => {
+    const planned = plan(fn("format-rows", "formatRows"));
+    const side = built(fn("format-table-rows", "formatTableRows"));
+    expect(matchPlannedElements(planned, side, { stillDeclared: () => true }).pairs.size).toBe(0);
+    // Verify reads it from the file: found, and the other function is not its build.
+    const report = verifyChangeset(planned, side, { declaredSymbol: () => ({ file: FILE, symbol: "formatRows", line: 3 }) });
+    expect(report.elements.divergent).toEqual([]);
+    expect(report.elements.unverifiable[0].declaredSymbol).toMatchObject({ symbol: "formatRows" });
   });
 });

@@ -1,0 +1,18 @@
+id: changeset-1798578244683-tb77wty6b
+name: verify-pairs-and-advice-that-works
+description: |-
+  `changeset_verify` pairs the right things and gives advice that can work (#2693, #2727, #2831).
+
+  **In scope:**
+  - A shared file alone no longer pairs two elements that name different symbols in it: they pair only when they also read alike, and never while the planned symbol is still declared in a file the build changed. Those left unpaired stay unverifiable with the built elements as candidates. The matcher is shared, so `codebase_extract`'s plan coverage follows the read-alike rule too.
+  - One planned link already in the base is said as that, not as the plan having been applied before it was built.
+  - The note about as-built elements copied from the plan no longer says to extract again for a type extraction can't produce.
+  - A match whose lifecycle field (`attributes.status`) the build moved forward carries a ready `takeBuilt` call, on any element type. Offered, never applied; the MCP tool names the plan on it like the others.
+
+  **Done when:** each of the three is covered by a test that fails on main, and a real rename within a file still pairs.
+created: 2026-12-29T21:04:04.756Z
+status: staged
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: plan
+purpose: plan

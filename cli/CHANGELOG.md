@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **`changeset_verify`: a lifecycle move carries `takeBuilt`.** A match whose `status` the build moved forward (a test sketch `draft` in the plan, `automated` as built) offers the `model_update` for the built status, on `elements.matched` too, on any element type (for a test file's sketch built as one per case, when every case has that status; not for one paired on a shared file alone). It is offered, never applied; without it the plan lands with its own status (#2831).
+
+### Fixed
+
+- **`changeset_verify`: a shared file alone no longer pairs two elements that name different symbols in it.** They pair only when their descriptions and names also read alike and the planned symbol is no longer declared, so a rename within a file still pairs. Otherwise the planned element is unverifiable, with the built elements in the file as candidates. `codebase_extract`'s plan coverage uses the same matcher (#2693).
+- **`changeset_verify`: one planned link already in the base is no longer reported as the plan having been applied before it was built.** `confidence` and the reasons say what the base already holds; only a committed plan's matches are called possibly the plan matching itself (#2693).
+- **`changeset_verify` no longer says to extract again for a hand-added element of a type extraction can't produce.** The note on as-built elements that share an id with the plan's adds says to confirm those in the code (#2727).
+
 ## [0.25.0] - 2026-12-29
 
 A change planned in the model lands as the changeset shows it, and verify separates what it found missing from what it could not check. Edits keep what they don't change, a rename leaves no copy under the old id, a plan can land after the slices built from it, and a part of a plan can leave chosen links staged. `changeset_verify` calls something missing or absent only on evidence, and lists the rest to check. `codebase_verify` says how much of each layer it compared and, with `since`, which drift was there before the branch. `codebase_extract` accounts for every file of a range, keeps the decisions already made when the branch moves on, and can be limited to some of the files.

@@ -1525,7 +1525,9 @@ writes itself proves little: a copy of the plan matches by definition.
 - Elements match by id; then by layer, type and name, ignoring case and separators; then by layer
   and name with a different type; then by a shared source file. Anything but an exact id is
   `probable`, with a reason. An ambiguous match is not guessed: it is reported missing, with the
-  candidates.
+  candidates. A shared file alone pairs no two elements that name different symbols in it: they
+  must also read alike (description and name), and the planned symbol must no longer be declared
+  (#2693). Test sketches name titles, not symbols, and pair on the file as before.
 - Relationships match through the element matches. A different predicate or a reversed direction
   is a divergence, not a missing relationship plus an unplanned one.
 - An element that existed before the plan (in its base index) is never a candidate for a planned
@@ -1560,11 +1562,12 @@ writes itself proves little: a copy of the plan matches by definition.
   a slice of a big plan is complete when its own elements are. `wholePlan` holds the whole plan's
   counts beside them, and `subset` says what the numbers cover. Ids that name no
   planned change say so, not "the plan is empty".
-- **A plan applied before its build.** A planned add already in the base, unchanged by the as-built
+- **A plan, or part of it, already in the base.** A planned add already in the base, unchanged by the as-built
   changeset, would match itself. It is matched among the as-built changeset's new elements instead
   (by source symbol, name or file); when none names it, it is unverifiable with the reason, and so
-  is a planned relationship already in the base. A committed plan, or any such element
-  (`alreadyInBase`), is said first in the report's `notes`, and `confidence` is never `high`.
+  is a planned relationship already in the base. A committed plan, or any such element or link
+  (`alreadyInBase`), is said first in the report's `notes`, and `confidence` is never `high`: only a
+  committed plan's matches are called possibly the plan matching itself.
   `changeset_adopt_source_references` counts the planned adds with no source reference anywhere
   (none on the plan, none on an as-built match to copy) as `unreferenced`, with a `next` step.
 - **A plan that changes only descriptions** can't be checked against code: every element is
@@ -1718,7 +1721,10 @@ writes itself proves little: a copy of the plan matches by definition.
 - A `status` moved to a later lifecycle stage (planned → delivered, draft → automated; see
   `LIFECYCLE_FIELDS` and `LIFECYCLE_STAGES` in `cli/src/core/changeset-verify.ts`) is listed on the
   match as `lifecycle` and in the notes, not as a divergence. A move back, or to `deprecated`,
-  `abandoned` or `cancelled`, is a divergence.
+  `abandoned` or `cancelled`, is a divergence. The plan would still land with its own value, so the
+  match carries `takeBuilt`, a ready `model_update` for the built status, on any element type;
+  it is offered, never applied (#2831). A test file's sketch built as one per case gets it when every
+  case has the later status; a sketch paired on a shared file alone (`fileOnly`) gets none.
 - Against the base, verify can't know what the build changed, so "unplanned" covers only new
   relationships on the elements the plan adds. The report says so.
 - **Accepted gaps.** An accepted gap on a planned element whose built counterpart has a relationship

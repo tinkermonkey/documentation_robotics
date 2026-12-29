@@ -153,7 +153,7 @@ const inputSchema = {
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
         '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
-        'that take the built value; ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
+        'that take the built value (as does a match in ["matched"] whose status the build moved forward); ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
         "relationship_add per link to the plan or the model), a ready relationship_add for a link no element the build added carries (one an added element carries has takeBuiltWith naming it, and no takeBuilt of its own), or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
         "judge each first. Each call names the plan as its changeset while the plan is staged; to send several in one list, put changeset once on the call, not on its items.", VERIFY_SECTIONS_NOT_TAKEN),
   layers: z
@@ -562,7 +562,7 @@ export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise
     if (defaulted?.note) report.notes.unshift(defaulted.note);
     // Another changeset can be the active one here: the ready calls say they are for the plan (#2249).
     const { elements: e, relationships: r } = report;
-    const offered = [...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
+    const offered = [...e.matched, ...e.divergent, ...e.unplanned, ...r.divergent, ...r.unplanned].filter((item) => item.takeBuilt?.length);
     for (const item of offered) item.takeBuilt = callsInto(planned, item.takeBuilt!);
     if (offered.length > 0 && planned.status !== "staged") report.notes.push(`takeBuilt: ${closedPlanNote(planned)}`);
     const milestone = await milestoneFilter(model, planned, args.milestone);
@@ -614,9 +614,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so). ` +
     "An as-built record read at another commit, or from another base, than the branch has now (a review fix committed, a rebase over a newer main) is said first in the notes, with both commits: " +
     "its cards and what it staged describe the older build. It is a note, not a refusal: whether to run codebase_extract again is yours. " +
-    "A plan applied before its build (committed, or its adds already in the base unchanged) is said first in the notes: those " +
-    "elements are not matched with themselves (alreadyInBase) but looked for among the as-built changeset's new elements and source " +
-    "references, and are unverifiable when none names them. A plan that changes only descriptions is never a clean pass: the notes " +
+    "A committed plan, and adds or links the base already holds unchanged, are said first in the notes: those " +
+    "are not matched with themselves (alreadyInBase); an element is looked for among the as-built changeset's new elements and source " +
+    "references, and is unverifiable when none names it. A plan that changes only descriptions is never a clean pass: the notes " +
     "say \"Not checked\" and descriptionOnly lists what could be checked (source files changed in the range, symbols still in their files). " +
     "With ids, layers or milestone (the elements scheduled for it and what the plan has that realizes, serves or composes them), the counts cover that subset, labelled, and wholePlan holds the whole plan's. " +
     "A missing planned element whose source symbol a built element of the same type names in another file carries movedCandidates (same symbol, same type, moved from X to Y): " +
