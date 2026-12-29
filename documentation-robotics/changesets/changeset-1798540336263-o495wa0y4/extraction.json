@@ -1,0 +1,1281 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798540336263-o495wa0y4",
+  "changesetName": "extract-3fe0850..026f04b",
+  "gitHead": "026f04b7cc631425277b4f23bf5edf71b39219d8",
+  "since": "3fe0850aa4912b32129e8faf79e50f2820df823d",
+  "base": "3fe0850aa4912b32129e8faf79e50f2820df823d",
+  "layers": null,
+  "writtenAt": "2026-12-29T11:17:55.298Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.require-type-script",
+      "file": "cli/src/analyzers/cards/js-tests.ts",
+      "symbol": "requireTypeScript",
+      "name": "requireTypeScript",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.as-check-again",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "asCheckAgain",
+      "name": "asCheckAgain",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.standing",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "standing",
+      "name": "standing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.walk",
+      "file": "cli/src/analyzers/moved-symbols.ts",
+      "symbol": "walk",
+      "name": "walk",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.in-pile",
+      "file": "cli/src/analyzers/triage.ts",
+      "symbol": "inPile",
+      "name": "inPile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.base-conflicts-warning",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "baseConflictsWarning",
+      "name": "baseConflictsWarning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.merged-after-landing-note",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "mergedAfterLandingNote",
+      "name": "mergedAfterLandingNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.doc-comments",
+      "file": "cli/src/core/build-evidence.ts",
+      "symbol": "docComments",
+      "name": "docComments",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.none-when-shared",
+      "file": "cli/src/core/changeset-lookup.ts",
+      "symbol": "noneWhenShared",
+      "name": "noneWhenShared",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.tests-lines",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "testsLines",
+      "name": "testsLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.refuse-delete-while-landing",
+      "file": "cli/src/core/changeset-write-refusal.ts",
+      "symbol": "refuseDeleteWhileLanding",
+      "name": "refuseDeleteWhileLanding",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.source-key",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "sourceKey",
+      "name": "sourceKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.yaml-value",
+      "file": "cli/src/core/drift-rule.ts",
+      "symbol": "yamlValue",
+      "name": "yamlValue",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.base-elements",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "baseElements",
+      "name": "baseElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-changes-keeping-base",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "readChangesKeepingBase",
+      "name": "readChangesKeepingBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-before",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "recordedBefore",
+      "name": "recordedBefore",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resolved-warning",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "resolvedWarning",
+      "name": "resolvedWarning",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mutation-handler-restated-conflicts",
+      "file": "cli/src/core/mutation-handler.ts",
+      "symbol": "MutationHandler.restatedConflicts",
+      "name": "MutationHandler.restatedConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-changeset-storage-list-ids",
+      "file": "cli/src/core/staged-changeset-storage.ts",
+      "symbol": "StagedChangesetStorage.listIds",
+      "name": "StagedChangesetStorage.listIds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-declare-depends-on",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.declareDependsOn",
+      "name": "StagingAreaManager.declareDependsOn",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-dependency-refusal",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.dependencyRefusal",
+      "name": "StagingAreaManager.dependencyRefusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staging-area-manager-part-of",
+      "file": "cli/src/core/staging-area.ts",
+      "symbol": "StagingAreaManager.partOf",
+      "name": "StagingAreaManager.partOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.test-file-text",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "testFileText",
+      "name": "testFileText",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unignored-besides-spec",
+      "file": "cli/src/core/upgrade-outside-model.ts",
+      "symbol": "unignoredBesidesSpec",
+      "name": "unignoredBesidesSpec",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.copy-verify-note",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "copyVerifyNote",
+      "name": "copyVerifyNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.counts-of-code-evidence",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "countsOfCodeEvidence",
+      "name": "countsOfCodeEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.counts-of-report",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "countsOfReport",
+      "name": "countsOfReport",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-verify-note",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "readVerifyNote",
+      "name": "readVerifyNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verified-with",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "verifiedWith",
+      "name": "verifiedWith",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.accept-shortened-ids-in-file",
+      "file": "cli/src/mcp/shortened-ids.ts",
+      "symbol": "acceptShortenedIdsInFile",
+      "name": "acceptShortenedIdsInFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.landing-writes",
+      "file": "cli/src/mcp/tools/changeset-landed.ts",
+      "symbol": "landingWrites",
+      "name": "landingWrites",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.added-for-no-code",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "addedForNoCode",
+      "name": "addedForNoCode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.carried-items",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "carriedItems",
+      "name": "carriedItems",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.carried-links",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "carriedLinks",
+      "name": "carriedLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.count-confirmed",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "countConfirmed",
+      "name": "countConfirmed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.file-names-symbol",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "fileNamesSymbol",
+      "name": "fileNamesSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mark-carried",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "markCarried",
+      "name": "markCarried",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.codebase-extract-carry-unstaged-since",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "unstagedSince",
+      "name": "codebase-extract-carry unstagedSince",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-as-built-record",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "isAsBuiltRecord",
+      "name": "isAsBuiltRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.named-plan-id",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "namedPlanId",
+      "name": "namedPlanId",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.of-another-plan",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "ofAnotherPlan",
+      "name": "ofAnotherPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.runs-at",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "runsAt",
+      "name": "runsAt",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.decision-needs-attention",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "decisionNeedsAttention",
+      "name": "decisionNeedsAttention",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.overrode-none-note",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "overrodeNoneNote",
+      "name": "overrodeNoneNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.clear-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "clearDecisions",
+      "name": "clearDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.prune-orphaned-relationship-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "pruneOrphanedRelationshipDecisions",
+      "name": "pruneOrphanedRelationshipDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.read-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "readDecisions",
+      "name": "readDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.record-landed-unstages",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "recordLandedUnstages",
+      "name": "recordLandedUnstages",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.resolved-triple",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "resolvedTriple",
+      "name": "resolvedTriple",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.staged-relationship-adds",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "stagedRelationshipAdds",
+      "name": "stagedRelationshipAdds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unstaged-elements",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "unstagedElements",
+      "name": "unstagedElements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unstaged-relationships",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "unstagedRelationships",
+      "name": "unstagedRelationships",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.write-decisions",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "writeDecisions",
+      "name": "writeDecisions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changeset-rejectables",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "changesetRejectables",
+      "name": "changesetRejectables",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.code-reference",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "codeReference",
+      "name": "codeReference",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.files-reject",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "filesReject",
+      "name": "filesReject",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.left-out-note",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "leftOutNote",
+      "name": "leftOutNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.modelled-keys",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "modelledKeys",
+      "name": "modelledKeys",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-element-record",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notElementRecord",
+      "name": "notElementRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-elements-result",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notElementsResult",
+      "name": "notElementsResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.not-relationships-result",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "notRelationshipsResult",
+      "name": "notRelationshipsResult",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.owners-of-symbols",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "ownersOfSymbols",
+      "name": "ownersOfSymbols",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.planned-keys",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "plannedKeys",
+      "name": "plannedKeys",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.recorded-summary",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "recordedSummary",
+      "name": "recordedSummary",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.relationships-in-files",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "relationshipsInFiles",
+      "name": "relationshipsInFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.relationships-to-reject",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "relationshipsToReject",
+      "name": "relationshipsToReject",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.split-rejects",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "splitRejects",
+      "name": "splitRejects",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unkeepable",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "unkeepable",
+      "name": "unkeepable",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.changes-of",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "changesOf",
+      "name": "changesOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationcomponent.file-reader",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "FileReader",
+      "name": "FileReader",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.files-held-by",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "filesHeldBy",
+      "name": "filesHeldBy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.graph-of-files",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "graphOfFiles",
+      "name": "graphOfFiles",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.pack-graph",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "packGraph",
+      "name": "packGraph",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.pack-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "packRun",
+      "name": "packRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unpack-run",
+      "file": "cli/src/mcp/tools/codebase-extract-run.ts",
+      "symbol": "unpackRun",
+      "name": "unpackRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.uncommitted-file-hashes",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "uncommittedFileHashes",
+      "name": "uncommittedFileHashes",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.resolve-context",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "ResolveContext",
+      "name": "ResolveContext",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.skip-reason",
+      "file": "cli/src/analyzers/decision-rules.ts",
+      "symbol": "SkipReason",
+      "name": "SkipReason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.at-base",
+      "file": "cli/src/analyzers/difference-at-base.ts",
+      "symbol": "AtBase",
+      "name": "AtBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.declared-symbol",
+      "file": "cli/src/analyzers/link-ends.ts",
+      "symbol": "DeclaredSymbol",
+      "name": "DeclaredSymbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.range-file-status",
+      "file": "cli/src/analyzers/range-coverage.ts",
+      "symbol": "RangeFileStatus",
+      "name": "RangeFileStatus",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.base-conflicts",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "BaseConflicts",
+      "name": "BaseConflicts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.deleted-mention",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "DeletedMention",
+      "name": "DeletedMention",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.merged-after-landing",
+      "file": "cli/src/core/branch-model-changes.ts",
+      "symbol": "MergedAfterLanding",
+      "name": "MergedAfterLanding",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.overlap-options",
+      "file": "cli/src/core/changeset-overlaps.ts",
+      "symbol": "OverlapOptions",
+      "name": "OverlapOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.on-conflict",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "OnConflict",
+      "name": "OnConflict",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.rebased-field",
+      "file": "cli/src/core/landing-merge.ts",
+      "symbol": "RebasedField",
+      "name": "RebasedField",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.landing-tests-args",
+      "file": "cli/src/core/landing-tests-without-sketch.ts",
+      "symbol": "LandingTestsArgs",
+      "name": "LandingTestsArgs",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.code-ref",
+      "file": "cli/src/core/link-evidence.ts",
+      "symbol": "CodeRef",
+      "name": "CodeRef",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.link-name",
+      "file": "cli/src/core/partial-landing.ts",
+      "symbol": "LinkName",
+      "name": "LinkName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.part-link",
+      "file": "cli/src/core/partial-landing.ts",
+      "symbol": "PartLink",
+      "name": "PartLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.part-plan",
+      "file": "cli/src/core/partial-landing.ts",
+      "symbol": "PartPlan",
+      "name": "PartPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.part-selection",
+      "file": "cli/src/core/partial-landing.ts",
+      "symbol": "PartSelection",
+      "name": "PartSelection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.not-taken",
+      "file": "cli/src/core/record-updates.ts",
+      "symbol": "NotTaken",
+      "name": "NotTaken",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.record-update",
+      "file": "cli/src/core/record-updates.ts",
+      "symbol": "RecordUpdate",
+      "name": "RecordUpdate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.record-updates",
+      "file": "cli/src/core/record-updates.ts",
+      "symbol": "RecordUpdates",
+      "name": "RecordUpdates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.remedy-call",
+      "file": "cli/src/core/record-updates.ts",
+      "symbol": "RemedyCall",
+      "name": "RemedyCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.removed-links-input",
+      "file": "cli/src/core/removed-links.ts",
+      "symbol": "RemovedLinksInput",
+      "name": "RemovedLinksInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.stale-reason",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "StaleReason",
+      "name": "StaleReason",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.declaration-options",
+      "file": "cli/src/core/symbol-declaration.ts",
+      "symbol": "DeclarationOptions",
+      "name": "DeclarationOptions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-link",
+      "file": "cli/src/core/tests-link-evidence.ts",
+      "symbol": "TestsLink",
+      "name": "TestsLink",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.tests-link-reading",
+      "file": "cli/src/core/tests-link-evidence.ts",
+      "symbol": "TestsLinkReading",
+      "name": "TestsLinkReading",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.tests-without-sketch-input",
+      "file": "cli/src/core/tests-without-sketch.ts",
+      "symbol": "TestsWithoutSketchInput",
+      "name": "TestsWithoutSketchInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.unseen-kind",
+      "file": "cli/src/core/unverifiable-classification.ts",
+      "symbol": "UnseenKind",
+      "name": "UnseenKind",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verified-against",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "VerifiedAgainst",
+      "name": "VerifiedAgainst",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.verify-counts",
+      "file": "cli/src/core/verify-note.ts",
+      "symbol": "VerifyCounts",
+      "name": "VerifyCounts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.compared-with-base",
+      "file": "cli/src/mcp/tools/changeset-landed.ts",
+      "symbol": "ComparedWithBase",
+      "name": "ComparedWithBase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.carry-input",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "CarryInput",
+      "name": "CarryInput",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.not-replaced",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "NotReplaced",
+      "name": "NotReplaced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.decide-outcome",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "DecideOutcome",
+      "name": "DecideOutcome",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.files-ref",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "FilesRef",
+      "name": "FilesRef",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.schemadefinition.files-skip",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "FilesSkip",
+      "name": "FilesSkip",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.found-reject",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "FoundReject",
+      "name": "FoundReject",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.left-out-of-range",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "LeftOutOfRange",
+      "name": "LeftOutOfRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.reject-evidence",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "RejectEvidence",
+      "name": "RejectEvidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.reject-problem",
+      "file": "cli/src/mcp/tools/codebase-extract-reject.ts",
+      "symbol": "RejectProblem",
+      "name": "RejectProblem",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.skipped-hand-off",
+      "file": "cli/src/mcp/tools/workflow-step-insert.ts",
+      "symbol": "SkippedHandOff",
+      "name": "SkippedHandOff",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.workflow-step-insert-outcome",
+      "file": "cli/src/mcp/tools/workflow-step-insert.ts",
+      "symbol": "WorkflowStepInsertOutcome",
+      "name": "WorkflowStepInsertOutcome",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.file-lock-with-lock-should-handle-concurrent-operations-with-timeout",
+      "file": "cli/tests/unit/file-lock.test.ts",
+      "symbol": "FileLock > withLock() > should handle concurrent operations with timeout",
+      "name": "FileLock > withLock() > should handle concurrent operations with timeout",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-a-symbol-the-index-doesnt-hold-2371-reads-the-plans-file-under-51981196",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, a symbol the index doesn't hold (#2371) > reads the plan's file under the project: a declared constant is not checked, a name the file lacks is absent",
+      "name": "changeset_verify against the code, a symbol the index doesn't hold (#2371) > reads the plan's file under the project: a declared constant is not checked, a name the file lacks is absent",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-add-after-before-for-a-workflow-step-1396-refuses-a-sequence-sent-with-it-an-anchor-that-is-dd70c288",
+      "file": "cli/tests/unit/mcp/workflow-step-insert.test.ts",
+      "symbol": "model_add after / before for a workflow step (#1396) > refuses a sequence sent with it, an anchor that is not a step, and ends that are not one hand-off",
+      "name": "model_add after / before for a workflow step (#1396) > refuses a sequence sent with it, an anchor that is not a step, and ends that are not one hand-off",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.model-layer-report-generator-inter-layer-relationships-table-should-populate-cardinality-and-496532d6",
+      "file": "cli/tests/unit/reports/model-layer-report-generator.test.ts",
+      "symbol": "ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec",
+      "name": "ModelLayerReportGenerator > Inter-layer relationships table > should populate cardinality and strength with real values from spec",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-adopt-source-references-handler",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-import-command",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.relationship-add-handler",
+    "application.applicationfunction.assert-changesets-exist::realizes::application.applicationservice.changeset-adopt-source-references-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-index-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.changeset-arg::realizes::application.applicationservice.changeset-adopt-source-references-handler",
+    "application.applicationfunction.changeset-arg::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.relationship-add-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.annotation-create-handler",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.model-delete-handler",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.find-element-layer::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.get-error-message::realizes::application.applicationservice.model-delete-handler",
+    "application.applicationfunction.get-error-message::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.get-error-message::realizes::application.applicationservice.project-upgrade-handler",
+    "application.applicationfunction.is-json::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-index-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.project-upgrade-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-index-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.model-get-layer::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.model-get-layer::realizes::application.applicationservice.model-delete-handler",
+    "application.applicationfunction.model-get-layer::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.model-load::realizes::application.applicationservice.farm-sync-command",
+    "application.applicationfunction.next-page-call::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.next-page-call::realizes::application.applicationservice.model-trace-handler",
+    "application.applicationfunction.page-of::realizes::application.applicationservice.changeset-overlaps-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.project-upgrade-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.relationship-add-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-adopt-source-references-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-commit-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-show-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.resolve-changeset::realizes::application.applicationservice.create-review-open-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-commit-preview-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.changeset-update-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-index-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-verify-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.project-upgrade-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.changeset-show-command",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.update-command",
+    "application.applicationfunction.with-project-write-lock::realizes::application.applicationservice.project-upgrade-handler",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-clients-roots-are-in-two-00982818::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-roots-name-the-main-worktree-and-7d6fe50a::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-above-the-7fbaa7d1::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-is-refused-when-the-server-started-in-the-main-2cb23e5f::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-leaves-reads-answering-with-a-note-naming-the-027f379a::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-names-the-folder-that-holds-the-model-when-it-sits-cc9ca29f::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-runs-with-no-refusal-and-no-note-when-the-sessions-aee3ba73::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-call-that-writes-and-names-no-root-path-2341-starts-no-automatic-index-from-a-read-when-the-3905a8eb::tests::application.applicationfunction.set-auto-index-defaults",
+    "testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-a-landed-recorded-or-discarded-changeset-saying-what-to-do-23a1024c::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-changeset-a-write-cant-go-to-refuses-an-unknown-or-empty-name-with-the-staged-choices::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-changeset-being-removed-2791-is-not-there-to-any-reader-while-its-files-are-deleted::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-is-refused-while-the-changeset-is-being-landed-before-anything-else-192e6299::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-is-still-read-when-a-side-file-goes-as-it-is-read-as-a-revert-ff2ecf79::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-leaves-a-plan-that-landed-while-its-discard-waited::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-and-is-not-reported-when-it-goes-as-file-is-read::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-reads-as-not-there-when-it-goes-between-the-look-for-its-folder-and-bec0a0ae::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-refuses-to-discard-a-landed-plan-with-the-refusal-the-viewer-answers-2976bcdd::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-being-removed-2791-waits-for-a-write-under-way-which-would-otherwise-leave-half-a-504b5700::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-a-gone-files-location-that-nothing-stands-in-for-and-c973449e::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-keeps-what-it-just-copied-when-it-removes-a-gone-files-ba04dc0e::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-calls-a-file-of-a-named-repository-gone::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-never-removes-what-this-checkout-cant-see::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-removes-a-gone-files-location-when-another-resolves-and-5582ca3b::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-replaces-one-whose-file-is-gone-and-lists-one-whose-file-18623a60::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-location-the-code-no-longer-holds-2440-with-only-the-plan-lists-them-and-writes-nothing::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.a-new-decision-on-a-check-again-card-is-the-agents-to-send-a-kept-rule-that-says-otherwise-is-only-2a49955c::tests::application.applicationfunction.read-decisions-text",
+    "testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.a-staged-update-whose-before-is-not-an-element-2732-lands-since-it-has-nothing-to-merge-against::tests::application.applicationfunction.staged-changeset-storage-save",
+    "testing.testcasesketch.a-worktree-of-a-registered-checkout-2457-is-named-for-a-call-with-no-root-path-once-the-sessions-068750d3::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.a-write-that-names-its-changeset-changeset-adopt-unplanneds-calls-for-an-accepted-gap-write-to-the-6b38ef1f::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-changeset-briefs-call-to-reopen-a-gap-names-the-plan-it-is-about::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-leaves-the-active-changeset-as-it-was-when-the-call-fails-partway::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-needs-no-active-changeset-and-writes-nothing-to-the-base-model::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-places-a-workflow-step-in-the-named-changeset::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-stages-into-the-named-changeset-with-every-tool-says-so-and-leaves-aedfbe32::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-write-that-names-its-changeset-verifys-ready-calls-write-to-the-plan-whichever-changeset-is-5bdedfa6::tests::application.applicationfunction.read-active-marker-sync",
+    "testing.testcasesketch.a-writes-lock-beside-the-changesets-2791-is-not-listed-as-a-changeset-that-may-be-corrupted::tests::application.applicationfunction.staged-changeset-storage-create",
+    "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-the-base-models-locations-when-the-083af00f::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.adopting-adds-to-what-an-element-already-references-2335-keeps-them-when-it-copies-the-as-built-c154db9c::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.an-element-the-plan-adds-and-updates-2732-lands-an-update-of-an-element-the-plan-deletes-and-adds-1ef94254::tests::application.applicationfunction.staged-changeset-storage-save",
+    "testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b::tests::application.applicationfunction.finish-index-job",
+    "testing.testcasesketch.an-update-staged-by-another-tool-than-model-update-2732-lands-a-value-set-back-over-the-plans-own-f09a88d5::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-a-checkout-with-no-git-head-fails-visibly-1bfd7206::tests::application.applicationfunction.read-index-job",
+    "testing.testcasesketch.automatic-indexing-of-a-checkout-with-no-code-index-1982-starts-the-index-job-once-when-there-is-no-b034e8a4::tests::application.applicationfunction.read-index-job",
+    "testing.testcasesketch.base-snapshot-manager-should-capture-snapshot-hash::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-detect-drift-after-model-changes::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-detect-no-drift-for-identical-models::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.base-snapshot-manager-should-produce-consistent-snapshot-hash::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-sets-the-references-the-agent-5bd11cd2::tests::application.applicationfunction.staged-source-reference",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-refuses-naming-the-records-when-the-plan-has-several::tests::application.applicationfunction.load-model",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-uses-the-plans-only-staged-as-built-record-and-says-so::tests::application.applicationfunction.load-model",
+    "testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145::tests::application.applicationfunction.load-model",
+    "testing.testcasesketch.codebase-extract-since-detect-changes-1084-resumable-a-long-detect-changes-runs-in-the-background-026d900d::tests::application.applicationfunction.reset-detect-jobs",
+    "testing.testcasesketch.codebase-extract-the-rules-hold-at-the-edges-2660-keeps-every-rule-when-one-call-swaps-two-kept-6d6ca30c::tests::application.applicationfunction.load-project-rules",
+    "testing.testcasesketch.decisions-sent-at-the-same-time-2692-from-separate-processes-are-all-in-the-record-too::tests::application.applicationfunction.read-decisions-text",
+    "testing.testcasesketch.decisions-sent-at-the-same-time-are-all-recorded::tests::application.applicationfunction.read-decisions-text",
+    "testing.testcasesketch.decisions-through-later-runs-2454-a-run-that-leaves-such-a-decision-unread-keeps-the-commit-it-94e316d7::tests::application.applicationfunction.read-decisions-text",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-answers-a-read-says-which-checkout-it-read-and-8e19cca3::tests::application.applicationfunction.set-auto-index-defaults",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-counts-a-bare-repositorys-worktrees-not-the-1b653b74::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-is-one-checkout-when-every-linked-worktrees-folder-02a2303b::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-lists-a-worktree-with-no-model-or-a-detached-one-83f40661::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-names-a-bounded-number-of-worktrees-and-counts-the-89f2834a::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-offers-as-root-path-the-git-folder-that-git-6aa9d602::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-never-refuses-a-pinned-session::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-a-write-with-no-root-path-though-the-1f34f602::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.in-a-repository-with-more-than-one-worktree-2701-refuses-when-git-cant-list-the-worktrees-saying-70a3e8d6::tests::application.applicationfunction.registry-checkout-resolver",
+    "testing.testcasesketch.migration-0-16-writes-no-file-where-interfaces-are-only-listed-for-review::tests::application.applicationcomponent.model",
+    "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-keeps-what-really-changed-as-one-update-which-52b37045::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-leaves-no-change-at-all-and-the-element-keeps-2c72bb9a::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-a-rename-undone-in-the-same-plan-2563-restores-after-a-chain-of-renames-keeping-18a7904b::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-new-id-1594-refuses-a-new-id-in-another-layer-or-type-taken-or-malformed-before-de3ddef2::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-new-id-1594-renames-an-element-the-changeset-itself-adds-the-old-add-is-unstaged-de55a6a9::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-new-id-1594-stages-a-model-elements-rename-as-delete-add-moving-its-relationship-and-8eeaa1f6::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.model-update-type-change-moves-the-id-1663-gives-a-staged-element-its-new-types-id-and-moves-its-219314ad::tests::application.applicationfunction.staging-area-manager-get-active",
+    "testing.testcasesketch.project-naming-registers-a-second-clone-under-a-derived-name-only-when-asked-to-and-tells-what-it-e45541e9::tests::application.applicationfunction.farm-manifest-create",
+    "testing.testcasesketch.project-naming-registers-a-second-clone-under-a-derived-name-only-when-asked-to-and-tells-what-it-e45541e9::tests::application.applicationfunction.farm-manifest-load",
+    "testing.testcasesketch.project-status-an-active-as-built-changeset-final-review-sends-an-active-plan-with-a-staged-as-96ff47c2::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-18a4ff62::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-8c0a6392::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-in-a-git-repository-with-drift-a-session-that-says-what-it-is-for-task-1301-the-9b2e2dfd::tests::application.applicationfunction.staging-area-manager-commit",
+    "testing.testcasesketch.project-status-reports-the-viewer::tests::application.applicationfunction.install-spec-reference",
+    "testing.testcasesketch.project-status-reports-whether-dr-spec-is-installed-and-gives-the-line-model-validate-gives-when-it-9f3df370::tests::application.applicationfunction.install-spec-reference",
+    "testing.testcasesketch.project-status-says-a-landing-is-refused-when-the-plan-and-the-base-changed-the-same-field-of-an-99b8d591::tests::application.applicationfunction.get-cli-bundled-spec-version",
+    "testing.testcasesketch.read-test-scopes-reads-what-made-a-value-a-case-calls-through-a-helpers-return::tests::application.applicationfunction.load-type-script",
+    "testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-where-the-case-calls-it::tests::application.applicationfunction.load-type-script",
+    "testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again::tests::application.applicationfunction.farm-manifest-create",
+    "testing.testcasesketch.registering-at-once-2457-keeps-every-project-though-each-registration-reads-farm-yaml-again::tests::application.applicationfunction.farm-manifest-load",
+    "testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50::tests::application.applicationfunction.alternatives-from",
+    "testing.testcasesketch.shared-use-on-a-card-2362-2430-says-the-graph-cant-tell-and-claims-no-shared-use-when-other-files-e162fc50::tests::application.applicationfunction.load-spec-criteria",
+    "testing.testcasesketch.shared-use-on-a-card-2362-is-not-claimed-for-a-function-declared-inside-another-the-other-files-295b8397::tests::application.applicationfunction.alternatives-from",
+    "testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-leaves-a-followed-rename-in-the-record-when-the-567da0dd::tests::application.applicationfunction.read-decisions-text",
+    "testing.testcasesketch.the-reject-hint-for-a-route-in-the-code-only-is-a-call-that-works-2189-names-a-route-that-the-d5d06941::tests::application.applicationfunction.decision-key",
+    "testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.updates-an-older-version-stacked-2732-land-the-bases-newer-value-for-a-field-a-later-one-only-saw-26dec622::tests::application.applicationfunction.staged-changeset-storage-save",
+    "testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer::tests::application.applicationfunction.staged-changeset-storage-list",
+    "testing.testcasesketch.updates-an-older-version-stacked-2732-read-the-same-as-one-element-and-as-part-of-its-layer::tests::application.applicationfunction.staged-changeset-storage-save"
+  ],
+  "suggestedDeletes": []
+}
