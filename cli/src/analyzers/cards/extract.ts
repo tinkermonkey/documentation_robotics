@@ -39,7 +39,7 @@ import { buildEdgeIndex } from "./edge-index.js";
 import { buildFactsIndex, factsFor } from "./facts.js";
 import { collectHandRoutes, definitionFor, readRouteDefinitions, type RouteDefinition } from "./hand-routes.js";
 import { TEST_PATH, namedRoutePath, normRoutePath, routeReach, routesCalledIn, type RouteReach } from "./routes.js";
-import { TEST_CASE_LABEL, collectJsTestCases, type TestCaseStats } from "./test-cases.js";
+import { TEST_CASE_LABEL, collectJsTestCases, testCaseLinesIn, type TestCaseStats } from "./test-cases.js";
 import { symbolLinesIn, type SymbolLines } from "../call-path.js";
 import { isDeclaredVariable, declarationShapesOf } from "./shapes.js";
 import { tier0ForCard } from "./tier0.js";
@@ -1068,15 +1068,14 @@ export async function collectExtraction(
   if (options.changedFiles?.size) {
     checkDeadline("reading the changed files' symbol lines");
     symbolLines = await symbolLinesIn(graph, [...options.changedFiles]);
-    // A test case has no node: its lines are the ones the test reader gave it. A run over some of the files reads the
-    // changed test files it leaves out too, for their lines alone (#2721).
-    const leftOut = new Set([...options.changedFiles].filter((f) => scope && !scope.has(f)));
-    const outside =
-      testCases && leftOut.size ? await collectJsTestCases(graph, (qn) => cardId(graph.project, qn), { sourceRoot: options.sourceRoot!, files: leftOut, edgeTypes: mappedEdges }) : null;
-    for (const { qualifiedName, card } of [...(testCases?.symbols ?? []), ...(outside?.symbols ?? [])]) {
+    // A test case has no node: its lines are the ones the test reader gave it.
+    for (const { qualifiedName, card } of testCases?.symbols ?? []) {
       if (card.label !== TEST_CASE_LABEL || !card.file_path) continue;
       symbolLines.get(card.file_path)?.push({ qualifiedName, name: card.name, start: card.start_line, end: card.end_line });
     }
+    // A run over some of the files places the cases of the changed test files it leaves out too (#2721).
+    const leftOut = [...options.changedFiles].filter((f) => scope && !scope.has(f));
+    if (testCases && leftOut.length) for (const [file, cases] of await testCaseLinesIn(graph, leftOut, options.sourceRoot!)) symbolLines.get(file)?.push(...cases);
   }
   const callerCounts = new Map([...calledByChanged].map((qn) => [qn, callersOf.get(qn)?.size ?? 0]));
 
