@@ -291,10 +291,11 @@ describe("changeset_verify and the source references extraction found (#1096)", 
     const plan = (await m.load("add-helpers"))!;
     const add = plan.changes.find((c) => c.type === "add" && String(c.elementId).includes("format-strings"))!;
     expect(stagedSourceReference(add.after as any)).toEqual({ provenance: "manual", locations: [{ file: HELPERS_FILE, symbol: "Helpers.format" }] });
-    // Once it has a reference it is no longer listed as unreferenced.
+    // Once it has a reference it is no longer listed as unreferenced. The class has no `format`, so the location the agent gave is named as stale (#2744).
     clearModelCache();
     const after = ok(await changesetVerifyHandler({ detail: "full", changeset: "add-helpers", against: { changeset: "add-helpers-as-built" }, rootPath }));
-    expect(after.sourceReferences).toBeUndefined();
+    expect(after.sourceReferences.unreferenced).toBeUndefined();
+    expect(after.sourceReferences.stale.map((l: any) => [l.planned, l.location.symbol, l.why])).toEqual([["product.feature.format-strings", "Helpers.format", "the file does not hold the symbol"]]);
   }, 120_000);
 
   it("lists the build's files that may hold an unreferenced planned add, from the range the as-built changeset read (#1159)", async () => {
