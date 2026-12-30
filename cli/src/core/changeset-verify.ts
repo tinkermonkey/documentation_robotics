@@ -1163,6 +1163,18 @@ export const VERIFY_LIST_LIMIT = BRIEF_LIST_LIMIT;
 
 /** Ids listed per line where several items share one (an unverifiable reason, a missing element's candidates). */
 const IDS_PER_LINE = 5;
+const LIFECYCLE_NOTE_START = "Lifecycle progress, not counted as divergence";
+const LIFECYCLE_NOTE_ADVICE = "The plan would land with its own value";
+
+/** The note on lifecycle moves as a brief answer carries it: the first few moves, the rest counted. It grows with the plan. */
+function briefNote(note: string): string {
+  if (!note.startsWith(LIFECYCLE_NOTE_START)) return note;
+  const from = note.indexOf("): ") + 3;
+  const to = note.indexOf(`. ${LIFECYCLE_NOTE_ADVICE}`);
+  const moves = note.slice(from, to).split("; ");
+  if (moves.length <= IDS_PER_LINE) return note;
+  return `${note.slice(0, from)}${moves.slice(0, IDS_PER_LINE).join("; ")}; +${moves.length - IDS_PER_LINE} more (sections: ["notes"] has them all)${note.slice(to)}`;
+}
 
 /** A field value in a one-line divergence longer than this is cut. */
 const VALUE_LIMIT = 60;
@@ -1462,6 +1474,8 @@ export interface CompactVerifyOptions {
   offset?: number;
   /** The call's own arguments, so the next page is named as an exact call (the same arguments with the next offset). */
   callArgs?: Record<string, unknown>;
+  /** The compact report short of room: the headers' leads are counted, with the call that lists them. */
+  brief?: boolean;
 }
 
 const relLine = (r: VerifyRelationship) => `${r.source} --${r.predicate}--> ${r.target}`;
@@ -1605,13 +1619,16 @@ function headerOf(
   report: VerifyReport & { plannedChangeset?: { id: string; name: string } },
   callArgs?: Record<string, unknown>,
   /** The sections of a follow-up call: the header keeps the counts, without the explanation and the leads the first answer carried (#2739). */
-  sections?: readonly VerifySection[]
+  sections?: readonly VerifySection[],
+  /** A first answer short of room: the leads are counted here too. */
+  brief = false
 ): VerifyHeader {
-  /** A header of leads: in a sections answer the counts, never the leads again, with the call unless it is this one. */
+  /** A header of leads: in a sections or brief answer the counts, not the leads, with the call unless it is this one. */
   const lead = <H extends { first?: unknown; next?: string }>(header: H, section: VerifySection): H => {
-    if (!sections) return header;
+    // Three leads or fewer cost less than the call that would name them.
+    if (!sections && (!brief || !Array.isArray(header.first) || header.first.length <= 3)) return header;
     const { first: _first, next: _next, ...counts } = header;
-    return { ...counts, ...(sections.includes(section) ? {} : { next: sectionCall(section, callArgs) }) } as unknown as H;
+    return { ...counts, ...(sections?.includes(section) ? {} : { next: sectionCall(section, callArgs) }) } as unknown as H;
   };
   return {
     ...(report.plannedChangeset ? { plannedChangeset: report.plannedChangeset } : {}),
@@ -1867,6 +1884,8 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
   }
 
+  // A later page follows the first answer: the leads and the explanation are not said again (#2739).
+  const later = (options.offset ?? 0) > 0;
   const counts: Record<string, number> = {};
   const pager = new PagedLists({ limit: options.limit, offset: options.offset }, VERIFY_LIST_LIMIT);
   const missing = [
@@ -1948,7 +1967,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
 
   const out: CompactVerifyReport = {
     detail: "compact",
-    ...headerOf(report, options.callArgs),
+    ...headerOf(report, options.callArgs, later ? [] : undefined, options.brief),
     ...(report.warning ? { warning: report.warning } : {}),
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
@@ -2031,6 +2050,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
   };
   if (Object.keys(counts).length > 0) out.counts = counts;
   out.page = pager.page();
+  if (options.brief || later) return briefened(out, report, pager, options.callArgs);
   out.more =
     "Unplanned changes are counted per type (sections: [\"unplanned\"] lists them, layers or ids narrow it); " +
     'matches are counted in summary (sections: ["matched"] lists them with their notes and unverifiable fields). ' +
@@ -2055,6 +2075,27 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     (report.relationships.deletionsToCheck?.length ? 'sections: ["deletionsToCheck"] lists the planned relationship deletes to check, with the files to read. ' : "") +
     `Pass detail: "full" for the whole report, or sections: [...] for only some sections, in full (${VERIFY_SECTIONS.join(", ")}).`;
   return out;
+}
+
+/**
+ * A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the
+ * lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it.
+ */
+function briefened(out: CompactVerifyReport, report: VerifyReport, pager: PagedLists, callArgs: Record<string, unknown> | undefined): CompactVerifyReport {
+  const counted = (["onChangedFiles", "unreferencedChangedFiles", "testsWithoutSketch"] as const).filter((section) => out[section] && !out[section].first);
+  const unplanned = report.elements.unplanned.length + report.relationships.unplanned.length;
+  return {
+    ...out,
+    interpret: { ...out.interpret, evidence: out.interpret.evidence.filter((e) => e.count !== 0) },
+    notes: out.notes.map(briefNote),
+    more:
+      (counted.length ? `Counted here, not listed: the leads of ${counted.join(", ")}; sections: ${JSON.stringify(counted)} lists them. ` : "") +
+      nextPageSentence(pager, callArgs) +
+      (unplanned ? 'sections: ["unplanned"] lists the unplanned changes, each with takeBuilt calls to judge before sending. ' : "") +
+      (report.elements.divergent.length + report.relationships.divergent.length ? 'sections: ["divergent"] items carry takeBuilt too. ' : "") +
+      (report.elements.matched.some((m) => m.takeBuilt) ? 'A match whose lifecycle moved carries takeBuilt in sections: ["matched"]. ' : "") +
+      `Pass detail: "full" for the whole report, or sections: [...] for some in full (${VERIFY_SECTIONS.join(", ")}).`,
+  };
 }
 
 /**
@@ -3277,9 +3318,9 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   const lifecycleMoves = live.flatMap((p) => (lifecycleOf.get(p.id) ?? []).map((f) => `${p.id} ${f.field} ${String(f.planned)} → ${String(f.built)}`));
   if (lifecycleMoves.length > 0) {
     notes.push(
-      `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
+      `${LIFECYCLE_NOTE_START} (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
         `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}. ` +
-        "The plan would land with its own value: a match carries takeBuilt, a ready model_update for the built one (offered, never applied), " +
+        `${LIFECYCLE_NOTE_ADVICE}: a match carries takeBuilt, a ready model_update for the built one (offered, never applied), ` +
         "unless it is a test sketch paired on a shared file alone (fileOnly): read the test first."
     );
   }

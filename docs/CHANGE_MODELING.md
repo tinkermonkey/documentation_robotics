@@ -1591,7 +1591,9 @@ writes itself proves little: a copy of the plan matches by definition.
   (default 30) from `offset`, with every list's true length in `page.totals`, the next offset in
   `page.nextOffset` (absent on the last page), and `more` naming the exact call for the next page (the call's own
   arguments with the next offset). Without a `limit`, a page holds fewer lines than that when 30 would take
-  the answer past 15 KB, the compact budget (`sized` says so; `detail: "full"` is not paged). The summary
+  the answer past 15 KB, the compact budget (`sized` says so; `detail: "full"` is not paged); where that
+  would leave under 5 lines, the leads of the changed files and of tests without a sketch are counted
+  instead of listed, and `more` says so. The summary
   counts are always over everything, unless `layers` or `ids` narrow them. `sections: [...]` returns only the named
   sections, each item in full, paged the same way (default 50 items per list), with the counts but not the explanation and leads the first answer carried; `detail: "full"` returns the whole report. `dr changeset verify --json` prints
   the whole report.

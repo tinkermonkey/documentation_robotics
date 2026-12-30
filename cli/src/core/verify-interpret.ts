@@ -125,8 +125,8 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
     });
   }
   const notFoundStart = notFound ? [`Read the ${notFound} link(s) marked notFoundInBuild first: a planned link the build doesn't show is a gap unless the code has it.`] : [];
-  if (followUp?.sections?.length) {
-    const sections = followUp.sections;
+  if (followUp) {
+    const sections = followUp.sections ?? [];
     const has = (...names: string[]) => names.some((n) => sections.includes(n));
     const wanted = new Set([
       ...(has("matched", "probable") ? ["matched / probable"] : []),
@@ -136,7 +136,11 @@ export function changesetVerifyInterpret(report: ChangesetVerifyInterpretInput, 
     ]);
     return {
       rule: "You judge whether the build matches the plan; DR reports evidence, and there is no one-word verdict.",
-      evidence: wanted.size ? evidenceFor(evidence, wanted) : [{ what: sections.join(", "), from: "leads and records to read, each with its own note: evidence, not a ruling" }],
+      evidence: wanted.size
+        ? evidenceFor(evidence, wanted)
+        : sections.length
+          ? [{ what: sections.join(", "), from: "leads and records to read, each with its own note: evidence, not a ruling" }]
+          : evidence,
       start: [
         ...(has("unverifiable") ? notFoundStart : []),
         "Read the code behind each item before you act on it. What the tools can't see is not missing and not drift.",

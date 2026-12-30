@@ -41,7 +41,7 @@ import {
 } from "../../analyzers/consumed-api-check.js";
 import type { LayerVerifyEntry, LayerVerifyReport, VerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
-import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageCall } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageCall, USEFUL_PAGE } from "../../core/paging.js";
 import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
 import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
@@ -127,7 +127,7 @@ export const GIVES_WAY: ReadonlyArray<readonly string[]> = [
   ["matched", "relationships.matched", "ignored", "not_checked"],
   ["relationships.tests_to_check", "relationships.inferred_to_check", "test_files"],
 ];
-export const USEFUL_PAGE = 5;
+export { USEFUL_PAGE };
 /**
  * In brief, the recorded rejections and the kept rules when none of them held anything out of this
  * report: their counts alone, without the file and the sentence about it.
