@@ -1,0 +1,15 @@
+id: changeset-1798587131003-g20xd4cm3
+name: write-tools-take-read-shapes
+description: |-
+  Write tools take what the read tools return (#2533, #2630): one call settles a group of accepted gaps, and an element's `source_reference` block can be written back.
+
+  **In scope:** a `gaps: [...]` list on `gap_accept` and `gap_reopen`, answered per item like the other batch writes; `source_reference` (with every location) on `model_add` and `model_update`, refused when a flat source field beside it says something else.
+
+  **Done when:** four elements' eight gaps are accepted in one call with a bad item reported and the rest staged; a block copied from `model_show` writes the same reference.
+created: 2026-12-29T23:32:11.104Z
+modified: 2026-12-30T00:40:51.994Z
+status: committed
+baseSnapshot: v2:sha256:1e477d15022ca78a250d927d1cb786c84213d5bd9823a105e89fe47fe44909ee
+origin:
+  kind: plan
+purpose: plan
