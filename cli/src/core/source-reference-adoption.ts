@@ -24,7 +24,8 @@
  * Adoption adds to what an element already references (the staged reference, else the base model's)
  * and then reads every location of the plan's elements in the current code (`settleStaleLocations`):
  * one whose file is gone is removed when another of the element's locations resolves, and whatever
- * else the code does not hold is listed for the agent to check.
+ * else the code does not hold is listed for the agent to check. changeset_verify lists the same
+ * locations, writing nothing (`staleLocationsOnPlan`, #2744).
  *
  * `adoptVerifiedSourceReferences` is the whole flow from a verify report, shared by
  * `changeset_adopt_source_references` and `dr changeset verify --adopt-source-references`.
@@ -34,13 +35,19 @@ import type { Changeset, StagedChange } from "./changeset.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import { asItLands, sameField, takerOf } from "./landing-merge.js";
 import type { Model } from "./model.js";
-import type { StagingAreaManager } from "./staging-area.js";
+import { StagingAreaManager } from "./staging-area.js";
+import { JS_SOURCE } from "../analyzers/cards/js-tests.js";
+import { TEST_PATH } from "../analyzers/cards/routes.js";
+import { TITLE_SEPARATOR } from "../analyzers/cards/test-cases.js";
+import { cbmIgnored } from "../analyzers/range-coverage.js";
+import { routeKey } from "./code-matcher.js";
+import { readSymbolInFile } from "./symbol-in-file.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { extractionRecordBehind, fileHoldsSymbol, withLocations, type SourceReferenceGap, type VerifyReport } from "./changeset-verify.js";
 import { filesChangedSince } from "./extraction-staleness.js";
 import type { SourceLocation, SourceReference } from "../types/source-reference.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
-import { existsSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
 import { LANDED_PLAN_NEXT_STEP } from "./changeset-write-refusal.js";
 
@@ -402,15 +409,49 @@ export async function adoptConfirmedReferences(
   return { confirmed, alreadyPresent, skipped };
 }
 
-/** Why the current code does not confirm a source location. */
-export type StaleReason =
-  | "the file is gone"
-  | "the file does not hold the symbol"
-  | "not checked: the path is outside the codebase root"
-  | "not checked: not found here, and the reference names a repository";
+/** Why the current code does not confirm a source location. Only the first two say it is dead: the rest could not be told. */
+export type StaleReason = "the file is gone" | "the file does not hold the symbol" | `not checked: ${string}`;
 
-/** Why the location is not confirmed in this checkout, or no `why` when it is. */
-function readLocation(root: string, location: SourceLocation, inRepository: boolean): { why?: StaleReason } {
+/** Whether a symbol is its file's own module path (`src.utils.graph` in `src/utils/graph.ts`), or for a component its file's name. */
+function namesItsFile(file: string, symbol: string, component: boolean): boolean {
+  const stem = file.replace(/\.[^./]+$/, "").replace(/\/(?:__init__|index)$/, "").split("/");
+  const parts = symbol.split(/[./]/).filter(Boolean);
+  if (parts.length === 1 && !component) return false;
+  return parts.length > 0 && parts.length <= stem.length && stem.slice(-parts.length).join("/") === parts.join("/");
+}
+
+/** Test files {@link TEST_PATH} doesn't name. */
+const MORE_TEST_PATHS = /(^|\/)([Ss]pecs?|Tests)\/|(^|\/)tests\.py$|_test\.[a-z]+$|Test\.php$|\.feature$/;
+
+/** Whether the file gives a default export this name: its own (an `index` file, its folder's), however either is spelled. */
+function isDefaultExport(root: string, file: string, symbol: string): boolean {
+  const own = path.posix.parse(file);
+  const stem = own.name === "index" ? path.posix.basename(own.dir) : own.name;
+  const spelled = (name: string) => name.toLowerCase().replace(/[-_]/g, "");
+  if (spelled(stem) !== spelled(symbol)) return false;
+  if (own.ext === ".vue" || own.ext === ".svelte") return true;
+  return JS_SOURCE.test(file) && /\bexport\s+default\b|\bmodule\.exports\s*=/.test(readFileSync(path.join(root, file), "utf8"));
+}
+
+/** Why a file that doesn't write a symbol may still be where its code is, or nothing when its text would have to. */
+function mayBeUnwritten(root: string, file: string, symbol: string): string | undefined {
+  // A router's prefix, a resource declaration or the file's own place (`app/users/route.ts`) can give a path.
+  if (routeKey(symbol)) return "the route's path may be set elsewhere (a prefix, a resource, where the file is)";
+  // Test titles are read as test cases in JavaScript only: elsewhere the code writes them apart (`t.Run`, `describe`).
+  const testFile = TEST_PATH.test(file) || MORE_TEST_PATHS.test(file);
+  const title = /[\s>[]/.test(symbol) || symbol.includes(TITLE_SEPARATOR) || (file.endsWith("_test.go") && symbol.includes("/"));
+  if (testFile && title && !JS_SOURCE.test(file)) return "a test's title or case is not read in this language";
+  // A default export takes its name from the file (`use-auth.ts`, `useAuth`).
+  if (isDefaultExport(root, file, symbol)) return "the name may come from the file";
+  return undefined;
+}
+
+/**
+ * Why the location is not confirmed in this checkout, or no `why` when it is. The file's own text is read
+ * (`readSymbolInFile`: whole words, comments left out), not the code index, which holds no node for many
+ * declarations (#2708).
+ */
+function readLocation(root: string, location: SourceLocation, inRepository: boolean, component: boolean): { why?: StaleReason } {
   const abs = path.resolve(root, location.file);
   const relative = path.relative(root, abs);
   // What this checkout can't see is never called gone, and never removed.
@@ -419,18 +460,63 @@ function readLocation(root: string, location: SourceLocation, inRepository: bool
   }
   const gone = !existsSync(abs);
   // A folder with no symbol is there, though it is no file.
-  if (!gone && (!location.symbol || sourceLocationResolves(root, location))) return {};
+  if (!gone && !location.symbol) return {};
+  const read = gone ? ({ state: "gone" } as const) : readSymbolInFile(root, location.file, location.symbol!);
+  if (read.state === "names") return {};
+  if (read.state === "unread") return { why: `not checked: ${read.why}` };
+  if (read.state === "lacks" && namesItsFile(relative.split(path.sep).join("/"), location.symbol!, component)) return {};
   if (inRepository) return { why: "not checked: not found here, and the reference names a repository" };
-  return { why: gone ? "the file is gone" : "the file does not hold the symbol" };
+  if (read.state === "gone") return { why: "the file is gone" };
+  if (read.unowned) return { why: "not checked: the file names the symbol's last part, not what qualifies it" };
+  const unwritten = mayBeUnwritten(root, relative.split(path.sep).join("/"), location.symbol!);
+  if (unwritten) return { why: `not checked: ${unwritten}` };
+  if (cbmIgnored(root, [location.file]).size > 0) return { why: "not checked: the index leaves the file out" };
+  return { why: "the file does not hold the symbol" };
 }
 
-/** A planned element's source location the current code does not confirm (#2440). */
+/** A planned element's source location the current code does not confirm (#2440, #2744). */
 export interface StaleLocation {
   planned: string;
   location: SourceLocation;
   why: StaleReason;
-  /** Removes it from the plan: a call that names the plan, sent once the agent has read the code. */
-  call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation; changeset: string } };
+  /** Removes it, sent once the agent has read the code. A staged plan's call names the plan; a landed one names no changeset. */
+  call: { tool: "model_update"; arguments: { id: string; removeSourceLocation: SourceLocation; changeset?: string } };
+}
+
+/** The element's reference as read location by location, and the entry for one the code does not confirm. */
+function readReference(root: string, id: string, reference: SourceReference | undefined) {
+  const component = id.startsWith("application.applicationcomponent.");
+  return (reference?.locations ?? [])
+    .filter((location) => typeof location?.file === "string")
+    .map((location) => ({ location, ...readLocation(root, location, !!reference?.repository, component) }));
+}
+
+function staleEntry(planned: string, location: SourceLocation, why: StaleReason, changeset?: string): StaleLocation {
+  return { planned, location, why, call: { tool: "model_update", arguments: { id: planned, removeSourceLocation: location, ...(changeset ? { changeset } : {}) } } };
+}
+
+/**
+ * Each source location, of an element the plan adds or updates, that the current code does not confirm
+ * (#2744): per location, so one gone beside one that resolves is named. A staged plan's elements are read
+ * with the reference they will have once landed; a landed plan's as the base holds them. Writes nothing.
+ */
+export async function staleLocationsOnPlan(model: Model, planned: Changeset): Promise<StaleLocation[]> {
+  if (planned.status === "staged") return (await settleStaleLocations(model, new StagingAreaManager(model.rootPath, model), planned)).stale;
+  const root = path.resolve(model.codebaseRoot);
+  const layers = new Map<string, string>();
+  for (const change of planned.changes as StagedChange[]) {
+    if (change.type === "delete") layers.delete(change.elementId);
+    else if (change.type === "add" || change.type === "update") layers.set(change.elementId, change.layerName);
+  }
+  const stale: StaleLocation[] = [];
+  for (const [id, layerName] of layers) {
+    const element = (await model.getLayer(layerName))?.getElement(id);
+    if (!element) continue;
+    for (const r of readReference(root, id, readStagedSourceReference(element.toJSON() as unknown as Record<string, unknown>).value)) {
+      if (r.why) stale.push(staleEntry(id, r.location, r.why));
+    }
+  }
+  return stale;
 }
 
 /** The locations adoption removed from a planned element because their file is gone. */
@@ -466,21 +552,19 @@ export async function settleStaleLocations(
     // A redundant add of an element the base holds is skipped on landing: its reference is the base's.
     if (!element || element.alreadyInBase || (options.only && !options.only.has(id))) continue;
     const { change, reference } = planReference;
-    const read = (reference?.locations ?? [])
-      .filter((location) => typeof location?.file === "string")
-      .map((location) => ({ location, ...readLocation(root, location, !!reference?.repository) }));
+    const read = readReference(root, id, reference);
     const replaceable = !!options.write && !reference?.repository && read.some((r) => !r.why);
     const removed = replaceable ? read.filter((r) => r.why === "the file is gone").map((r) => r.location) : [];
     for (const r of read) {
       if (!r.why || removed.includes(r.location)) continue;
-      stale.push({ planned: id, location: r.location, why: r.why, call: { tool: "model_update", arguments: { id, removeSourceLocation: r.location, changeset: planned.id } } });
+      stale.push(staleEntry(id, r.location, r.why, planned.id));
     }
     if (removed.length === 0) continue;
     const locations = read.map((r) => r.location).filter((location) => !removed.includes(location));
     amendments.push(referenceAmendment(changes, planReference, structuredClone(change.after!), { ...structuredClone(reference!), locations }));
     replaced.push({ planned: id, removed, locations });
   }
-  const amended = new Set(await manager.amendInPlace(planned.id!, amendments));
+  const amended = new Set(amendments.length > 0 ? await manager.amendInPlace(planned.id!, amendments) : []);
   return { replaced: replaced.filter((_, i) => amended.has(amendments[i].index)), stale };
 }
 
@@ -573,6 +657,22 @@ export interface VerifiedAdoptionInputs {
 function afterSettle(confirmed: ConfirmedAdoptionResult["confirmed"], replaced: readonly ReplacedLocations[]): ConfirmedAdoptionResult["confirmed"] {
   const locations = new Map(replaced.map((r) => [r.planned, r.locations]));
   return confirmed.map((c) => (locations.has(c.planned) ? { ...c, reference: { ...c.reference, locations: locations.get(c.planned)! } } : c));
+}
+
+/** A stale location as one line, for a list. */
+export function staleLine(l: StaleLocation): string {
+  return `${l.planned}: ${where(l.location)} (${l.why})`;
+}
+
+/** What changeset_verify says to do about the locations it lists under `sourceReferences.stale` (#2744). */
+export function staleOnPlanText(stale: StaleLocation[]): string {
+  return (
+    `${stale.length} source location(s) of the elements the plan adds or updates are not confirmed in the current code ` +
+    '(sourceReferences.stale, each with why; one "not checked" is not known to be dead). Read where the element\'s code is ' +
+    'now, and only for a location you find dead or moved send its model_update call (sections: ["sourceReferences"] has them): ' +
+    "it removes the location with removeSourceLocation, and adding addSourceLocation to it points it at the new place instead." +
+    (stale.some((l) => !l.call.arguments.changeset) ? " A call that names no changeset writes into the active one, else the model: check which is active." : "")
+  );
 }
 
 /** What to do about the locations listed under `stale`. */

@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { changesetCreateHandler, changesetDeactivateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { changesetVerifyHandler, codeEvidenceAnswer } from "../../../src/mcp/tools/changeset-verify.js";
 import { createCodebaseQueryHandler } from "../../../src/mcp/tools/codebase-query.js";
@@ -171,6 +172,29 @@ describe("changeset_verify against the code, a symbol the index doesn't hold (#2
     const answer: any = await codeEvidenceAnswer({ ...callArgs(), detail: "full" }, staleDeps([]));
     expect(answer.elementsNotChecked).toEqual([expect.objectContaining({ planned: "application.applicationfunction.max-retries", kind: "notIndexed" })]);
     expect(answer.elements).toEqual([expect.objectContaining({ planned: "application.applicationfunction.max-delay", found: "absent" })]);
+  }, 120_000);
+});
+
+describe("changeset_verify against the code, an element with a second location that is dead (#2744)", () => {
+  beforeEach(() => newProject({ indexed: true }));
+
+  it("lists the dead location with its call, though the element is found at the other", async () => {
+    await mkdir(join(rootPath, "src"), { recursive: true });
+    await writeFile(join(rootPath, "src/limits.ts"), "export const MAX_RETRIES = 3;\n");
+    ok(await changesetCreateHandler({ name: "plan", description: "One constant.", rootPath }));
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name: "max-retries", sourceFile: "src/limits.ts", sourceSymbol: "MAX_RETRIES", sourceProvenance: "extracted", rootPath } as any));
+    ok(await modelUpdateHandler({ id: "application.applicationfunction.max-retries", addSourceLocation: { file: "src/limits.ts", symbol: "MAX_DELAY" }, rootPath } as any));
+    ok(await changesetDeactivateHandler({ rootPath }));
+    clearModelCache();
+    const call = { tool: "model_update", arguments: { id: "application.applicationfunction.max-retries", removeSourceLocation: { file: "src/limits.ts", symbol: "MAX_DELAY" }, changeset: expect.any(String) } };
+    const compact: any = await codeEvidenceAnswer(callArgs(), staleDeps([]));
+    expect(compact.sourceReferences.stale).toEqual(["application.applicationfunction.max-retries: src/limits.ts#MAX_DELAY (the file does not hold the symbol)"]);
+    const section: any = await codeEvidenceAnswer({ ...callArgs(), sections: ["sourceReferences"] }, staleDeps([]));
+    expect(section.sourceReferences.stale).toEqual([expect.objectContaining({ call })]);
+    const whole: any = await codeEvidenceAnswer({ ...callArgs(), detail: "full" }, staleDeps([]));
+    expect(whole.sourceReferences.stale).toEqual([expect.objectContaining({ call })]);
+    const other: any = await codeEvidenceAnswer({ ...callArgs(), ids: ["api.operation.nothing"] }, staleDeps([]));
+    expect(other.sourceReferences).toBeUndefined();
   }, 120_000);
 });
 

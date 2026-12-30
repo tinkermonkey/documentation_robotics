@@ -169,6 +169,6 @@ describe("changeset_verify against the code, when most elements can't be checked
   });
 
   it("takes every section it lists", () => {
-    expect([...CODE_EVIDENCE_SECTIONS]).toEqual(["elements", "elementsNotChecked", "relationships", "relationshipsNotChecked", "toRead"]);
+    expect([...CODE_EVIDENCE_SECTIONS]).toEqual(["elements", "elementsNotChecked", "relationships", "relationshipsNotChecked", "toRead", "sourceReferences"]);
   });
 });

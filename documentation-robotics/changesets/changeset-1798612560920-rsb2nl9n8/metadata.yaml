@@ -1,0 +1,19 @@
+id: changeset-1798612560920-rsb2nl9n8
+name: verify-names-dead-locations-and-fits
+description: |-
+  Verify names what is wrong in the model, does not lower its confidence for the wrong reason, and stays in its size budget (#2744, #2822, #2886).
+
+  **In scope:**
+  - `changeset_verify` lists each source location of an element the plan adds or updates whose file is gone or no longer names the symbol (`sourceReferences.stale`), against an as-built changeset, the base and the code. Same shape and reader as `changeset_adopt_source_references`' `stale`.
+  - A hand add that extraction can't suggest (a new module's component), in a file new in the range that holds modelled symbols, counts neither against confidence nor toward the hand-added warning.
+  - `codebase_verify` pages `acceptedGaps.contradicted`.
+  - Remove `application.applicationfunction.model-report-orchestrator-regenerate`: the method is gone from the code.
+
+  **Done when:** each of the three is covered by a test that failed before; the answers stay in their size budget.
+created: 2026-12-30T06:36:01.001Z
+modified: 2026-12-30T07:52:18.991Z
+status: committed
+baseSnapshot: v2:sha256:a7aca08fd32d965c90807c356a6f2a650aed3bbb5a0e968ccafe572c98cde694
+origin:
+  kind: plan
+purpose: plan

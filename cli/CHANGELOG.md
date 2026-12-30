@@ -40,6 +40,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A `decide` name an element of the type already has is said (#2832).** The second element is still staged; its result warns, with the calls that make the two one. `list: "suggestedLinks"` drops links of an element unstaged since the run.
 - **A moved function stays its element's (#2797).** An element staged for it follows it unchanged into another file once the old one no longer has the name. A symbol that left a file the range added is `symbol-missing` with `movedTo`, not "never matched". A card whose code moved unchanged is tied to the element even when the suggested type differs, and a rule's add for it is held.
 - **Every pointer in a `codebase_extract` preview reads the preview's record (#2870).** `list: "planCoverage"` and others written outside a call lacked `preview: true`.
+- **`changeset_verify` names each dead source location of the plan's elements (#2744),** under
+  `sourceReferences.stale`, against an as-built changeset, the base or the code: an element with one
+  location that resolves and one that does not was flagged by nothing. Each entry says why and carries
+  the `model_update` call that removes it. What a file can't settle is `not checked`, never dead.
+  `changeset_adopt_source_references` reads its `stale` list the same way, by whole words with comments
+  left out, so a name the file holds only inside a longer one or in a comment is now listed.
+- **A new module's hand-added component no longer lowers `changeset_verify`'s confidence (#2822).**
+  Extraction makes cards only for symbols. A component that names no symbol, whose files the range
+  added and hold extracted symbols, is marked `notCounted`; its match still asks for your confirmation before a
+  source reference is copied.
+- **`codebase_verify` pages `acceptedGaps.contradicted` (#2886),** with its true total in `page.totals`:
+  a long one crowded every other list out of the answer.
 - **`codebase_verify` applies the project's kept relationship rules (#2821).** A tests link the code shows that a kept rule or a recorded rejection covers is listed under `relationships.ignored`, each with why, and counted in `summary.relationships.ignored_count` and the layer's status sentence. It is no longer drift (a rule's link read as a difference) and no longer dropped unseen (a recorded rejection's link). `codebase_extract` no longer reports a rule that only left links out as `decidedNothing`.
 - **`files` and `since` reach every list of `codebase_verify` (#2817).** `consumedApis` (its counts too), `acceptedGaps.contradicted` and the `suggestionDrift` lists were left whole. A finding about an element is scoped by that element's own files, not every caller of the same host or variable; `since` only orders `acceptedGaps.contradicted`, since a change to the model alone can bring one. A modelled client is found in any file that calls the API, not only the five the card samples (it read as a client the model lacks). `relationships.accepted_gaps`, which the report held and the MCP answer left out, is listed. `changeset_verify`'s `layers` and `ids` now narrow `onChangedFiles` in the default answer, as they did with `sections`.
 - **A small default `codebase_verify` page counts the suggestion groups** before it shows fewer than 5 differences a list.

@@ -92,7 +92,8 @@ describe("a symbol the code graph does not hold (#2371)", () => {
     expect(readSymbolInFile(root, "src", "send")).toMatchObject({ state: "unread" });
     expect(readSymbolInFile(root, "src/a.ts", "LIMIT")).toMatchObject({ state: "names", declares: true });
     expect(readSymbolInFile(root, "src/a.ts", "Order.cancel")).toMatchObject({ state: "names", line: 3 });
-    expect(readSymbolInFile(root, "src/a.ts", "Invoice.cancel")).toEqual({ state: "lacks" });
+    // The last name is there, its owner is not: still lacks, and said apart (#2744).
+    expect(readSymbolInFile(root, "src/a.ts", "Invoice.cancel")).toEqual({ state: "lacks", unowned: true });
     expect(readSymbolInFile(root, "src/a.ts", "GET /api/orders/{id}")).toMatchObject({ state: "names", line: 5 });
     expect(readSymbolInFile(root, "src/a.ts", "GET /invoices")).toEqual({ state: "lacks" });
     expect(readSymbolInFile(root, "src/a.ts", "GET /{id}")).toMatchObject({ state: "unread" });

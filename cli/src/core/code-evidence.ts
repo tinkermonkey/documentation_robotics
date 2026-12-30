@@ -13,6 +13,7 @@ import type { Plan, PlannedElementChange, VerifyElement } from "./changeset-veri
 import { elementLocations, renamedTitleCandidates, testTitleFound, testTitleMatches } from "./code-matcher.js";
 import type { ExtractionCoverage } from "./extraction-observability.js";
 import type { SymbolInFile } from "./symbol-in-file.js";
+import type { StaleLocation } from "./source-reference-adoption.js";
 import { codeEvidenceInterpret, type VerifyInterpret } from "./verify-interpret.js";
 
 export interface CodeSite {
@@ -90,6 +91,8 @@ export interface CodeEvidenceReport {
   relationships: CodeLinkEvidence[];
   /** Planned links with an end the code can't be asked about. */
   relationshipsNotChecked: Array<{ planned: { source: string; predicate: string; target: string; op: "add" | "delete" }; /** Why it can't be looked up, as a kind the compact answer groups by (#2458); `variant` tells apart reasons one kind has several of. */ kind: LinkNotCheckedKind; variant?: string; reason: string }>;
+  /** Source locations of the plan's elements the code does not confirm, one per location (#2744): an element found at another of its locations still has them. */
+  sourceReferences?: { stale: StaleLocation[]; next: string };
   summary: {
     elements: { found: number; elsewhere: number; absent: number; notChecked: number };
     relationships: { direct: number; throughCalls: number; none: number; notChecked: number };
