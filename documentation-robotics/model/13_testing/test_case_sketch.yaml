@@ -4042,6 +4042,24 @@ testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387
     created_at: 2026-12-29T05:18:24.524Z
     updated_at: 2026-12-29T05:18:24.524Z
     version: 1
+testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9:
+  id: bdfef187-be27-4b7f-a044-812a6fceff86
+  path: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/export/verify-formatters.test.ts
+        symbol: a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown
+  metadata:
+    created_at: 2026-12-30T14:04:24.719Z
+    updated_at: 2026-12-30T14:04:24.719Z
+    version: 1
 testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194:
   id: 0fe761bf-6de4-40a4-83e4-d41704fb3ad3
   path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
@@ -6440,6 +6458,25 @@ testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-is
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
     updated_at: 2026-12-03T19:22:58.804Z
+    version: 1
+testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-2823-suggests-nothing-e75166a4:
+  id: c6830eb0-99b0-4463-960d-6b4040767ac9
+  path: testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-2823-suggests-nothing-e75166a4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a member of a class the caller's file never refers to (Python, cabinet-sheets) > #2823: suggests nothing for an assignment to a local variable, from a module that does import Xform"
+  description: "Unit test: #2823: suggests nothing for an assignment to a local variable, from a module that does import Xform."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-collisions.test.ts
+        symbol: "a member of a class the caller's file never refers to (Python, cabinet-sheets) > #2823: suggests nothing for an assignment to a local variable, from a module that does import Xform"
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
     version: 1
 testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-believes-a-call-the-9d494bbf:
   id: 2c227e81-ae08-48b5-ad4f-6a2ea0f19786
@@ -15148,6 +15185,44 @@ testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-g
   metadata:
     created_at: 2026-12-29T01:04:57.794Z
     updated_at: 2026-12-29T01:04:57.794Z
+    version: 1
+testing.testcasesketch.an-assignment-to-a-bare-name-2823-is-one-where-the-code-never-names-the-member-on-its-owner-in-a-9f6517ab:
+  id: eb1f4192-761a-4bbf-a928-65ca1a86dd32
+  path: testing.testcasesketch.an-assignment-to-a-bare-name-2823-is-one-where-the-code-never-names-the-member-on-its-owner-in-a-9f6517ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an assignment to a bare name (#2823) > is one where the code never names the member on its owner, in a language where a member needs one
+  description: A bare assignment in Python, JS and TS code that never names the member on its owner is one; `.name`, `?.name`, `#name` and a quoted name are not, nor is a bare field name in Java.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: an assignment to a bare name (#2823) > is one where the code never names the member on its owner, in a language where a member needs one
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.an-assignment-to-a-bare-name-2823-tells-a-member-from-a-top-level-symbol-by-the-qualified-name:
+  id: c6b1e7e7-bd02-4ea0-aa2e-c93941361481
+  path: testing.testcasesketch.an-assignment-to-a-bare-name-2823-tells-a-member-from-a-top-level-symbol-by-the-qualified-name
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: an assignment to a bare name (#2823) > tells a member from a top-level symbol by the qualified name
+  description: A class's member has more than one part after its module in the qualified name; a top-level symbol, also of an index file, has one.
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: an assignment to a bare name (#2823) > tells a member from a top-level symbol by the qualified name
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
     version: 1
 testing.testcasesketch.an-element-claims-every-symbol-its-locations-name-2156-leaves-no-card-ambiguous-for-the-second-9600fbf2:
   id: 35fc170b-e374-459a-a532-221a52de7de3
@@ -41339,6 +41414,42 @@ testing.testcasesketch.codebase-verify-lists-layers-it-cant-verify:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5:
+  id: b62ef678-540e-46d5-8a70-03f737245637
+  path: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates
+  metadata:
+    created_at: 2026-12-30T13:49:25.150Z
+    updated_at: 2026-12-30T13:49:25.150Z
+    version: 1
+testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b:
+  id: 684849e6-5329-4779-a15a-d6085204ff6e
+  path: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other
+  metadata:
+    created_at: 2026-12-30T13:49:25.150Z
+    updated_at: 2026-12-30T13:49:25.150Z
+    version: 1
 testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5:
   id: 872a41d0-379a-4e8e-99ab-8c3acfd872cb
   path: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5
@@ -60444,6 +60555,272 @@ testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-
     created_at: 2026-12-28T19:30:13.621Z
     updated_at: 2026-12-28T19:30:13.621Z
     version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-asked-for-the-imported-name-alone-leaves-out-an-import-that-04efa01b:
+  id: db104306-7e93-4148-96fc-ed2e1fb0d4e3
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-asked-for-the-imported-name-alone-leaves-out-an-import-that-04efa01b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > asked for the imported name alone, leaves out an import that may bring any name
+  description: "Unit test: asked for the imported name alone, leaves out an import that may bring any name."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > asked for the imported name alone, leaves out an import that may bring any name
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-past-a-file-that-defines-the-name-itself-or-11a2cc90:
+  id: 670cce29-a7b8-4088-b682-dc661cfc54d5
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-past-a-file-that-defines-the-name-itself-or-11a2cc90
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > does not follow past a file that defines the name itself, or one that imports the name for its own use
+  description: "Unit test: does not follow past a file that defines the name itself, or one that imports the name for its own use."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > does not follow past a file that defines the name itself, or one that imports the name for its own use
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-them-when-each-component-is-a-folder-with-an-043db43d:
+  id: db585d5d-e9f6-4787-884d-d3596511e9e0
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-them-when-each-component-is-a-folder-with-an-043db43d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > does not follow them when each component is a folder with an index file either
+  description: "Unit test: does not follow them when each component is a folder with an index file either."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > does not follow them when each component is a folder with an index file either
+  metadata:
+    created_at: 2026-12-30T14:32:53.030Z
+    updated_at: 2026-12-30T14:32:53.030Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-what-each-component-on-the-way-imports-for-its-e84b58ff:
+  id: 3d16d5f3-3d18-4c95-a84e-2f009d452933
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-what-each-component-on-the-way-imports-for-its-e84b58ff
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > does not follow what each component on the way imports for its own use
+  description: "Unit test: does not follow what each component on the way imports for its own use."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > does not follow what each component on the way imports for its own use
+  metadata:
+    created_at: 2026-12-30T14:26:45.838Z
+    updated_at: 2026-12-30T14:26:45.838Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-falls-back-to-the-file-where-the-graph-cant-say-which-name-e1d5fab1:
+  id: 0a17257f-9086-4f0f-80af-8a6faa0f04a9
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-falls-back-to-the-file-where-the-graph-cant-say-which-name-e1d5fab1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach by the imported name (#2714) > falls back to the file where the graph can't say which name comes in: default, namespace, renamed, require and bare imports"
+  description: "Unit test: falls back to the file where the graph can't say which name comes in: default, namespace, renamed, require and bare imports."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach by the imported name (#2714) > falls back to the file where the graph can't say which name comes in: default, namespace, renamed, require and bare imports"
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-namespace-a-file-imports-and-exports-again-by-the-5313975e:
+  id: ca3fb1d8-2df3-41bd-a090-9f2a7b7c219e
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-namespace-a-file-imports-and-exports-again-by-the-5313975e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > follows a namespace a file imports and exports again, by the name it is asked for
+  description: "Unit test: follows a namespace a file imports and exports again, by the name it is asked for."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > follows a namespace a file imports and exports again, by the name it is asked for
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-re-export-through-a-file-of-any-name-export-from-73414d9e:
+  id: 4abd5b05-1982-4dc7-8599-bde9dee55dfc
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-re-export-through-a-file-of-any-name-export-from-73414d9e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach by the imported name (#2714) > follows a re-export through a file of any name: export from, export *, and an import exported again"
+  description: "Unit test: follows a re-export through a file of any name: export from, export *, and an import exported again."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach by the imported name (#2714) > follows a re-export through a file of any name: export from, export *, and an import exported again"
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-index-files-by-name-to-any-depth-and-through-a-folder:
+  id: 233b287e-4568-4635-9104-f339a3afe4f6
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-index-files-by-name-to-any-depth-and-through-a-folder
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > follows index files by name, to any depth and through a folder
+  description: "Unit test: follows index files by name, to any depth and through a folder."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > follows index files by name, to any depth and through a folder
+  metadata:
+    created_at: 2026-12-30T13:58:10.456Z
+    updated_at: 2026-12-30T13:58:10.456Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-goes-to-a-file-directly-in-an-imported-folder-that-has-no-56e5115a:
+  id: c3c15b20-6786-4fdb-b9ed-ea22623476b1
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-goes-to-a-file-directly-in-an-imported-folder-that-has-no-56e5115a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > goes to a file directly in an imported folder that has no index file
+  description: "Unit test: goes to a file directly in an imported folder that has no index file."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > goes to a file directly in an imported folder that has no index file
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-has-no-tie-for-what-the-graph-gives-no-import-for-a-dynamic-5c59f769:
+  id: 02a02257-4ca2-4167-a874-4b0c6ad40896
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-has-no-tie-for-what-the-graph-gives-no-import-for-a-dynamic-5c59f769
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach by the imported name (#2714) > has no tie for what the graph gives no import for: a dynamic import, or a package it doesn't resolve"
+  description: "Unit test: has no tie for what the graph gives no import for: a dynamic import, or a package it doesn't resolve."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach by the imported name (#2714) > has no tie for what the graph gives no import for: a dynamic import, or a package it doesn't resolve"
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-reads-through-an-index-files-exports-with-no-extension-another-cc70b0ab:
+  id: ad30ddd3-87f8-4ad5-ab8f-dabcee35fffe
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-reads-through-an-index-files-exports-with-no-extension-another-cc70b0ab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "fileReach by the imported name (#2714) > reads through an index file's exports with no extension: another name of a file, and a sibling's name"
+  description: "Unit test: reads through an index file's exports with no extension: another name of a file, and a sibling's name."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: "fileReach by the imported name (#2714) > reads through an index file's exports with no extension: another name of a file, and a sibling's name"
+  metadata:
+    created_at: 2026-12-30T14:32:53.030Z
+    updated_at: 2026-12-30T14:32:53.030Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-a-member-by-its-file-or-its-classs-name-and-another-7b90465a:
+  id: 24736b6c-f608-45d6-8b25-6d4979399fc7
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-a-member-by-its-file-or-its-classs-name-and-another-7b90465a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > ties a member by its file or its class's name, and another language by the file
+  description: "Unit test: ties a member by its file or its class's name, and another language by the file."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > ties a member by its file or its class's name, and another language by the file
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-file-for-an-import-named-like-it-which-may-be-its-98e6c9aa:
+  id: 2b9bb55a-c672-486a-8f45-cc8fafaad8ea
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-file-for-an-import-named-like-it-which-may-be-its-98e6c9aa
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name
+  description: "Unit test: ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > ties the file for an import named like it, which may be its default or the whole module, whether or not the file defines that name
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-name-a-file-imports-and-not-another-name-of-the-same-8feaa5ed:
+  id: b76d888e-8198-49f1-ba14-f355a50e8811
+  path: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-name-a-file-imports-and-not-another-name-of-the-same-8feaa5ed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file
+  description: "Unit test: ties the name a file imports, and not another name of the same file."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/call-evidence-reach.test.ts
+        symbol: fileReach by the imported name (#2714) > ties the name a file imports, and not another name of the same file
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
+    version: 1
 testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth:
   id: f75944d0-e131-451c-8d86-ecb6d9f591cc
   path: testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth
@@ -68429,6 +68806,24 @@ testing.testcasesketch.layer-verify-1082-checks-test-cases-and-the-tests-relatio
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73:
+  id: 25a342f9-ead9-46d4-81d0-ca7f77209320
+  path: testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)"
+  metadata:
+    created_at: 2026-12-30T14:04:24.719Z
+    updated_at: 2026-12-30T14:04:24.719Z
+    version: 1
 testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api:
   id: 93780c48-8565-4255-b275-4b70e65d4b1d
   path: testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api
@@ -68482,6 +68877,24 @@ testing.testcasesketch.layer-verify-1082-lists-a-test-sketch-the-file-still-name
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34:
+  id: ee660c74-5d8a-4f78-89fa-1049ba3ba12c
+  path: testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)
+  metadata:
+    created_at: 2026-12-30T14:13:39.732Z
+    updated_at: 2026-12-30T14:13:39.732Z
     version: 1
 testing.testcasesketch.layer-verify-1082-reports-a-layer-whose-check-fails-as-not-verified-and-keeps-the-other-layers-a24d49be:
   id: 2f429abb-4eb5-4894-ac0e-7bfeb0937071
@@ -104732,6 +105145,82 @@ testing.testcasesketch.the-tests-git-config-2778-has-no-global-or-system-setting
   metadata:
     created_at: 2026-12-29T21:43:26.632Z
     updated_at: 2026-12-29T21:43:26.632Z
+    version: 1
+testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-call-is-tied-to-a-function-its-file-imports-through-a-re-50590354:
+  id: b0b263d0-2f23-466f-9b4a-d121717ca17b
+  path: testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-call-is-tied-to-a-function-its-file-imports-through-a-re-50590354
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the ties of an extraction's edges > #2714: a call is tied to a function its file imports through a re-export, and not to another one of that file"
+  description: "Unit test: #2714: a call is tied to a function its file imports through a re-export, and not to another one of that file."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-ties.test.ts
+        symbol: "the ties of an extraction's edges > #2714: a call is tied to a function its file imports through a re-export, and not to another one of that file"
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
+    version: 1
+testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-name-imported-from-one-file-is-no-evidence-for-a-call-07d84e04:
+  id: 7403e351-8104-4337-b18b-72fa7432e7bb
+  path: testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-name-imported-from-one-file-is-no-evidence-for-a-call-07d84e04
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole"
+  description: "Unit test: #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-ties.test.ts
+        symbol: "the ties of an extraction's edges > #2714: a name imported from one file is no evidence for a call matched to another file the caller imports whole"
+  metadata:
+    created_at: 2026-12-30T14:17:31.654Z
+    updated_at: 2026-12-30T14:17:31.654Z
+    version: 1
+testing.testcasesketch.the-ties-of-an-extractions-edges-2823-an-assignment-to-a-local-variable-is-marked-and-one-to-the-28dc9904:
+  id: e51c5d38-e842-4ed7-bb36-ed9cd0eb461a
+  path: testing.testcasesketch.the-ties-of-an-extractions-edges-2823-an-assignment-to-a-local-variable-is-marked-and-one-to-the-28dc9904
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the ties of an extraction's edges > #2823: an assignment to a local variable is marked, and one to the member itself is not"
+  description: "Unit test: #2823: an assignment to a local variable is marked, and one to the member itself is not."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-ties.test.ts
+        symbol: "the ties of an extraction's edges > #2823: an assignment to a local variable is marked, and one to the member itself is not"
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
+    version: 1
+testing.testcasesketch.the-ties-of-an-extractions-edges-2823-marks-nothing-when-the-source-cant-be-read:
+  id: c98df265-558a-4c7d-9097-6c6a7409633e
+  path: testing.testcasesketch.the-ties-of-an-extractions-edges-2823-marks-nothing-when-the-source-cant-be-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "the ties of an extraction's edges > #2823: marks nothing when the source can't be read"
+  description: "Unit test: #2823: marks nothing when the source can't be read."
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-ties.test.ts
+        symbol: "the ties of an extraction's edges > #2823: marks nothing when the source can't be read"
+  metadata:
+    created_at: 2026-12-30T13:58:10.457Z
+    updated_at: 2026-12-30T13:58:10.457Z
     version: 1
 testing.testcasesketch.the-unit-suites-blocks-are-listed-nowhere-else-not-in-package-jsons-test-scripts-not-in-the-ci-f96bd7d5:
   id: c6d8e659-fdc1-41ad-9af9-d5b72610ffeb

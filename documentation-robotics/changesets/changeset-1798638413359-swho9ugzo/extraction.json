@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798638413359-swho9ugzo",
+  "changesetName": "one-not-checked-group-as-built",
+  "gitHead": "4bc108ba05ec63fd6f7924cb3a72d512f773fb08",
+  "since": "origin/main",
+  "base": "5f4773082cfb68913fc19bbde8790f8acb700e32",
+  "layers": null,
+  "writtenAt": "2026-12-30T14:13:27.338Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.group-page",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "groupPage",
+      "name": "groupPage",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates",
+      "name": "codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other",
+      "name": "codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)",
+      "name": "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9",
+      "file": "cli/tests/unit/export/verify-formatters.test.ts",
+      "symbol": "a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown",
+      "name": "a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)",
+      "name": "layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

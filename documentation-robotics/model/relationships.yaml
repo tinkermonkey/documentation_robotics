@@ -11071,6 +11071,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.assigns-bare-name
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.assigns-bare-name
+  target: motivation.requirement.extraction-ties-code-by-the-name-it-uses
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.atomic-copy
   target: application.applicationfunction.replace-file
   predicate: depends-on
@@ -18545,6 +18556,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.assigns-bare-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.bare-callee
   predicate: depends-on
   layer: application
@@ -18650,17 +18666,17 @@
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
-  target: application.applicationfunction.file-reach
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.is-candidate
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.collect-extraction
   target: application.applicationfunction.is-declared-variable
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-extraction
+  target: application.applicationfunction.is-member
   predicate: depends-on
   layer: application
   category: structural
@@ -26349,6 +26365,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.file-reach
+  target: motivation.requirement.extraction-ties-code-by-the-name-it-uses
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.files-argument
   target: application.applicationfunction.argument-vocabulary
   predicate: depends-on
@@ -29037,6 +29059,23 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.group-page
+  target: data-model.objectschema.not-checked-group
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-page
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.group-page
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.group-planned-test-file-sketch
   target: data-model.objectschema.planned-element-change
   predicate: accesses
@@ -31042,6 +31081,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.is-member
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
   category: structural
 - source: application.applicationfunction.is-older-viewer
   target: application.applicationfunction.spec-version-get-cli-version
@@ -39630,6 +39674,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: application.applicationfunction.group-page
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.page-layer-report
   target: application.applicationfunction.group-suggestions
@@ -57520,6 +57569,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.test-sketch-still-there
+  target: data-model.objectschema.not-checked-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.test-sketch-still-there
   target: application.applicationfunction.test-title-matches
   predicate: depends-on
   layer: application
@@ -59336,6 +59391,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.used-by-changed
+  target: application.applicationfunction.changed-in-range
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.used-by-changed
   target: application.applicationfunction.index-existing
@@ -67339,6 +67399,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.extraction-ties-code-by-the-name-it-uses
+  target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.extraction-writes-the-as-built-side
   target: motivation.outcome.verified-plan-to-build-difference-is-small
   predicate: realizes
@@ -68495,6 +68560,12 @@
   category: structural
 - source: product.feature.extraction-to-a-changeset
   target: motivation.requirement.extraction-stages-only-what-an-agent-decided
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.extraction-to-a-changeset
+  target: motivation.requirement.extraction-ties-code-by-the-name-it-uses
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -73118,6 +73189,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  target: application.applicationfunction.format-layers-markdown
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  target: application.applicationfunction.format-layers-text
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
   target: application.applicationfunction.project-registry-held-within
   predicate: tests
@@ -74056,6 +74139,12 @@
   category: structural
 - source: testing.testcasesketch.a-mapping-the-other-way-round-a-taxonomy-onto-the-spec-is-a-valid-mapping-whose-source-rules-name-ce2e7ea7
   target: application.applicationfunction.check-mapping-conformance
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-member-of-a-class-the-callers-file-never-refers-to-python-cabinet-sheets-2823-suggests-nothing-e75166a4
+  target: application.applicationfunction.plan-relationships
   predicate: tests
   layer: testing
   targetLayer: application
@@ -79054,6 +79143,18 @@
   category: structural
 - source: testing.testcasesketch.an-as-built-record-whose-name-a-second-changeset-shares-goes-on-by-id-when-the-call-names-none
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-assignment-to-a-bare-name-2823-is-one-where-the-code-never-names-the-member-on-its-owner-in-a-9f6517ab
+  target: application.applicationfunction.assigns-bare-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.an-assignment-to-a-bare-name-2823-tells-a-member-from-a-top-level-symbol-by-the-qualified-name
+  target: application.applicationfunction.is-member
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100118,6 +100219,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
@@ -109850,6 +109975,90 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-asked-for-the-imported-name-alone-leaves-out-an-import-that-04efa01b
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-past-a-file-that-defines-the-name-itself-or-11a2cc90
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-them-when-each-component-is-a-folder-with-an-043db43d
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-does-not-follow-what-each-component-on-the-way-imports-for-its-e84b58ff
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-falls-back-to-the-file-where-the-graph-cant-say-which-name-e1d5fab1
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-namespace-a-file-imports-and-exports-again-by-the-5313975e
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-a-re-export-through-a-file-of-any-name-export-from-73414d9e
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-follows-index-files-by-name-to-any-depth-and-through-a-folder
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-goes-to-a-file-directly-in-an-imported-folder-that-has-no-56e5115a
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-has-no-tie-for-what-the-graph-gives-no-import-for-a-dynamic-5c59f769
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-reads-through-an-index-files-exports-with-no-extension-another-cc70b0ab
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-a-member-by-its-file-or-its-classs-name-and-another-7b90465a
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-file-for-an-import-named-like-it-which-may-be-its-98e6c9aa
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-reach-by-the-imported-name-2714-ties-the-name-a-file-imports-and-not-another-name-of-the-same-8feaa5ed
+  target: application.applicationfunction.file-reach
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.file-reach-follows-an-imported-file-a-folder-and-what-index-files-pass-on-to-any-depth
   target: application.applicationfunction.file-reach
   predicate: tests
@@ -114452,6 +114661,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api
   target: application.applicationfunction.verify-layers
   predicate: tests
@@ -114501,6 +114716,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.layer-verify-1082-lists-a-test-sketch-the-file-still-names-and-one-that-names-only-a-file-as-not-4cde2d6e
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34
   target: application.applicationfunction.verify-layers
   predicate: tests
   layer: testing
@@ -134374,6 +134595,30 @@
   category: structural
 - source: testing.testcasesketch.the-testing-layers-findings-per-test-file-2449-names-test-files-as-a-section
   target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-call-is-tied-to-a-function-its-file-imports-through-a-re-50590354
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-ties-of-an-extractions-edges-2714-a-name-imported-from-one-file-is-no-evidence-for-a-call-07d84e04
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-ties-of-an-extractions-edges-2823-an-assignment-to-a-local-variable-is-marked-and-one-to-the-28dc9904
+  target: application.applicationfunction.collect-extraction
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-ties-of-an-extractions-edges-2823-marks-nothing-when-the-source-cant-be-read
+  target: application.applicationfunction.collect-extraction
   predicate: tests
   layer: testing
   targetLayer: application

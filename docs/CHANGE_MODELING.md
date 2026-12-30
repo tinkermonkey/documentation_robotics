@@ -897,7 +897,14 @@ An element that cites a file through a secondary source location holds a helper 
 location names what encloses the helper, and never a test
 ([#2233](https://github.com/tinkermonkey/documentation_robotics/issues/2233)). A card says `sharedUse`
 only when at least two other files use the symbol and the graph ties each to that definition (an
-import of its file, the same package, or a resolved call; imports tie files, not names). Where name
+import of it, the same package, or a resolved call). In JavaScript and TypeScript the import is matched
+by name and followed through any file that passes the name on
+([#2714](https://github.com/tinkermonkey/documentation_robotics/issues/2714)). The graph gives only the
+local name of an import, so a default, namespace or renamed import, a `require`, a bare import and an
+import named like its file (`./format` for `format`) still tie the file, and in other languages every import
+does. A function nested in an imported one, or a key of an imported object, reads as a name of its own: it
+is tied only where the file is. The graph gives no import for `import()`, an inline
+`import("...")` type or a package it can't resolve. Where name
 matches would make the difference, a card that is not nested, local or private lists them apart as
 `unconfirmedUse` ([#2430](https://github.com/tinkermonkey/documentation_robotics/issues/2430)).
 Freshness is the shared

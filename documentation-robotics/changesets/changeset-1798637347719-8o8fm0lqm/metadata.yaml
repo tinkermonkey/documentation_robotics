@@ -1,0 +1,18 @@
+id: changeset-1798637347719-8o8fm0lqm
+name: one-not-checked-group-for-duplicate-sketches
+description: |-
+  A `codebase_verify` page of the testing layer must hold as many entries as fit on a large model (#2912). Each duplicate test case sketch had a not-checked group of its own, because the reason named the sketch it duplicates, so repeated group text crowded the entries out.
+
+  **In scope:**
+  - `application.applicationfunction.test-sketch-still-there`: one reason for every duplicate.
+  - `application.applicationfunction.group-not-checked`: keeps which sketch each duplicate is of, on the group (`duplicate_of`).
+  - `data-model.objectschema.not-checked-element` and `data-model.objectschema.not-checked-group`: the new field.
+
+  **Done when:** the number of not-checked groups no longer grows with the number of duplicate sketches, and each duplicate listed on a page still says which sketch it duplicates.
+created: 2026-12-30T13:29:07.816Z
+modified: 2026-12-30T14:14:55.611Z
+status: committed
+baseSnapshot: v2:sha256:e4fe52d5c107db78a97ce1438102a424ba84d9a0b678d147e96a5d240a1af9a4
+origin:
+  kind: plan
+purpose: plan

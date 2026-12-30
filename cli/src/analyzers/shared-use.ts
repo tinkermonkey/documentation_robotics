@@ -98,6 +98,6 @@ export function unconfirmedUseOf(
     usedBy: shortSymbols(facts.name_only_by, project),
     note:
       `${named} other file${named === 1 ? " uses" : "s use"} this name with no import or resolved call tying ${named === 1 ? "it" : "them"} to this definition, ` +
-      "so not counted as shared use: namesakes, or uses the index can't tie. Read them if it matters.",
+      "so not counted as shared use: namesakes, or uses the index can't tie (it records no import for `import()` or for a package it can't resolve). Read them if it matters.",
   };
 }
