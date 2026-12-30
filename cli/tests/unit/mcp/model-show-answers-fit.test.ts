@@ -28,6 +28,9 @@ const HUGE_DESCRIPTION = "Nearly a whole answer on its own. ".repeat(1150);
 /** An element whose description alone is past the budget. */
 const OVERSIZE = fn("oversize");
 const OVERSIZE_DESCRIPTION = "More than a whole answer on its own. ".repeat(1300);
+/** An element whose own text fits, with next to no room left for a relationship. */
+const BRIM = fn("brim");
+const BRIM_DESCRIPTION = "x".repeat(40_200);
 /** Elements with many relationships each, for cards. */
 const CARDED = Array.from({ length: 25 }, (_, i) => fn(`carded-${i}-with-a-long-name-that-says-what-it-does-in-detail`));
 
@@ -53,6 +56,7 @@ beforeAll(async () => {
       element(HUB, "The hub."),
       element(HUGE, HUGE_DESCRIPTION),
       element(OVERSIZE, OVERSIZE_DESCRIPTION),
+      element(BRIM, BRIM_DESCRIPTION),
       ...WORDY.map((id) => element(id, WORDS)),
       ...CARDED.map((id) => element(id, "Carded. ".repeat(40))),
       ...Array.from({ length: TESTS }, (_, i) => ({
@@ -65,7 +69,8 @@ beforeAll(async () => {
     relationships: [
       ...Array.from({ length: TESTS }, (_, i) => ({ source: testId(i), predicate: "tests", target: HUB })),
       ...Array.from({ length: 30 }, (_, i) => ({ source: testId(i), predicate: "tests", target: HUGE })),
-      ...Array.from({ length: 3 }, (_, i) => ({ source: testId(i), predicate: "tests", target: OVERSIZE })),
+      ...Array.from({ length: 30 }, (_, i) => ({ source: testId(i), predicate: "tests", target: OVERSIZE })),
+      ...Array.from({ length: 30 }, (_, i) => ({ source: testId(i), predicate: "tests", target: BRIM })),
       ...CARDED.flatMap((target) => Array.from({ length: 5 }, (_, i) => ({ source: testId(i), predicate: "tests", target }))),
     ],
   });
@@ -169,7 +174,26 @@ describe("model_show with one id (#2795)", () => {
   it("keeps a default read's relationships when the element's own text is past the budget anyway", async () => {
     const { answer } = await show({ id: OVERSIZE });
     expect(answer.element.description).toBe(OVERSIZE_DESCRIPTION);
-    expect(answer.relationships.incoming).toHaveLength(3);
+    expect(answer.relationships.incoming).toHaveLength(25);
+
+    const paged = await show({ id: OVERSIZE, limit: 100 });
+    expect(paged.answer.relationships.incoming).toHaveLength(25);
+    expect(paged.answer.relationships.limitReduced).toBeUndefined();
+    expect(paged.answer.limitReduced).toContain("own text is past");
+  });
+
+  it("lists no relationship next to text that fits with no room for one, and names the call", async () => {
+    const { bytes, answer } = await show({ id: BRIM });
+    expect(answer.relationships.incoming).toHaveLength(0);
+    expect(bytes).toBeLessThan(DEFAULT_ANSWER_BYTES + 1500);
+    expect(namedCall(answer.relationships.message).id).toBe(BRIM);
+  });
+
+  it("names the call for the connections a card read with id only counts", async () => {
+    const { answer } = await show({ id: HUB, detail: "compact" });
+    expect(answer.connectionCounts).toBeDefined();
+    const { sources } = await readPages(namedCall(answer.message), (a) => a.relationships);
+    expect([...sources].sort()).toEqual(everyTest);
   });
 
   it("says when a limit was lowered to fit", async () => {

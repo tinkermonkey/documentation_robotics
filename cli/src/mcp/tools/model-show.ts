@@ -17,7 +17,8 @@
  * default `id` read lowers its per-predicate cap, and the rest (`detail: "full"`, a relationships
  * section, `maxConnections`) is paged, each cut naming its total and the call for what is left out.
  * With `id`, `limit` and `offset` page those lists. An element's own text (its description,
- * attributes, sources, accepted gaps) is never cut.
+ * attributes, sources, accepted gaps) is never cut, so an element whose own text is past the budget
+ * answers past it, with a page of its relationships.
  */
 
 import { z } from "zod";
@@ -250,6 +251,8 @@ interface Asked {
   /** A page of the relationship lists the caller asked for (`id` only). */
   limit?: number;
   offset?: number;
+  /** Whether a card names the call for the connections it only counts (a card read with `id`; `ids` says it once). */
+  namesRest?: boolean;
   /** The call that reads this element's relationships: `model_show {…}`, from `offset` when given. */
   restCall(id: string, options?: { offset?: number; limit?: number; maxConnections?: number }): string;
 }
@@ -344,14 +347,15 @@ function relationshipPage(read: ReadElement, asked: Asked, perList: number) {
 /** An element whose answer holds its relationships: `body` puts them in it. */
 function withRelationships(read: ReadElement, asked: Asked, body: (relationships: unknown) => Record<string, unknown>): Shown {
   return (fits) => {
+    // An element whose own text is past the budget: listing none of its relationships would not help.
+    const oversized = !!fits && !fits(body({ outgoing: [], incoming: [] }));
     if (asked.limit === undefined && asked.offset === undefined) {
       const whole = body(relationshipsOf(read, asked, asked.cap));
       if (!fits || fits(whole)) return whole;
       if (asked.lowerCap && asked.cap !== undefined) {
         const lowered = (max: number) => body(relationshipsOf(read, asked, max));
-        // An element whose own text is past the budget keeps the default: cutting its relationships would not help.
-        if (!fits(lowered(0))) return whole;
-        return lowered(largestFitting(0, asked.cap - 1, (max) => fits(lowered(max))));
+        if (oversized) return whole;
+        return lowered(fits(lowered(0)) ? largestFitting(0, asked.cap - 1, (max) => fits(lowered(max))) : 0);
       }
     }
     const longest = Math.max(read.outgoing.length, read.incoming.length) - (asked.offset ?? 0);
@@ -365,14 +369,19 @@ function withRelationships(read: ReadElement, asked: Asked, body: (relationships
           ? {
               limitAsked: asked.limit,
               limitReduced:
-                `limit ${asked.limit} would have made this answer larger than ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, ` +
+                (oversized
+                  ? `This element's own text is past ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, `
+                  : `limit ${asked.limit} would have made this answer larger than ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, `) +
                 `so each direction holds ${perList}, not ${asked.limit}; relationships.more names the next page.`,
             }
           : {}),
       };
     };
-    // At least one a direction, so reading on always moves on.
-    return paged(fits ? largestFitting(1, wanted, (perList) => fits(paged(perList))) : Math.max(wanted, 1));
+    // At least one a direction, so reading on always moves on. Next to an element past the budget by
+    // itself, as many as a default read lists.
+    if (!fits) return paged(Math.max(wanted, 1));
+    if (oversized) return paged(Math.max(Math.min(wanted, ID_CONNECTIONS), 1));
+    return paged(largestFitting(1, wanted, (perList) => fits(paged(perList))));
   };
 }
 
@@ -443,7 +452,14 @@ async function cardOf(view: ShowView, id: string, asked: Asked): Promise<Shown |
   const cap = asked.cap ?? CARD_CONNECTIONS;
   return (fits) => {
     const whole = card(cap);
-    if (!fits || fits(whole)) return whole;
+    const listed = (answer: ReturnType<typeof card>) =>
+      asked.namesRest && answer.connectionCounts
+        ? {
+            ...answer,
+            message: `connectionCounts counts the connections not listed; ${asked.restCall(elementId)} lists every relationship.`,
+          }
+        : answer;
+    if (!fits || fits(listed(whole))) return listed(whole);
     // A card has no pages: it lists fewer and counts the rest.
     const lowered = (max: number) => ({
       ...card(max),
@@ -493,6 +509,7 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
         lowerCap: byDefault && !paging,
         limit: args.limit,
         offset: args.offset,
+        namesRest: card,
         restCall,
       };
       const shown = sections
@@ -527,8 +544,8 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
         notes.push(`Only the parts named in sections: ${sections.join(", ")}.`);
       } else if (card) {
         notes.push(
-          'A card per element: connectionCounts counts the connections not listed. detail: "full" (or id) gives the ' +
-            'element whole with every relationship; sections: ["description"] gives its whole description alone.'
+          'A card per element: connectionCounts counts the connections not listed. detail: "full" gives each element ' +
+            'whole with every relationship; sections: ["description"] gives its whole description alone.'
         );
       }
       const short = returned < wanted.length;
