@@ -1644,8 +1644,8 @@ export class StagingAreaManager {
         planned.length === sortedChanges.length
           ? () => 1
           : (one: StagedChange) => (updatesOf(sortedChanges, one) === 1 ? updatesOf(planned, one) : 1);
-      // Elements that took another's id, with the stored id each brings.
-      const taken = new Map<Layer, Map<string, string>>();
+      // Elements the plan moved, with the stored ids each may have where it is now (`settleStoredIds`).
+      const taken = new Map<Layer, Map<string, [string, ...string[]]>>();
       // Set when applying an element delete removed rows from relationships.yaml
       let relationshipsPurged = false;
 
@@ -1749,7 +1749,7 @@ export class StagingAreaManager {
                   // An element the plan moved here keeps its own stored id (#2775).
                   if (change.madeOn?.id) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
-                    taken.get(layer)!.set(element.path, landedId(change.madeOn, element.path));
+                    taken.get(layer)!.set(element.path, [landedId(change.madeOn, element.path), element.id]);
                   }
                   result.committed++;
                 } else {
@@ -1804,7 +1804,7 @@ export class StagingAreaManager {
                   layer.updateElement(element);
                   if (taker) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
-                    taken.get(layer)!.set(element.path || change.elementId, String(record.id));
+                    taken.get(layer)!.set(element.path || change.elementId, [String(record.id)]);
                   }
                   result.committed += entriesOf(change);
                 } else {

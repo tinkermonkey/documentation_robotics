@@ -415,11 +415,18 @@ export function plannedMoves<T extends Staged>(changes: ReadonlyArray<T>): Array
   const first = firstChanges(foldStackedUpdates(changes));
   return [...first].flatMap(([path, change]) => {
     if (!change.after) return [];
-    const from = change.type === "add" ? (change.madeOn ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? movedUnnamed(change, first)) : undefined;
+    const from = change.type === "add" ? (change.madeOn ?? movedUnnamed(change, first)) : change.type === "update" ? (takerOf(change) ?? (replacesUnnamed(change) ? movedUnnamed(change, first) : undefined)) : undefined;
     if (!from?.id || !from.path || from.path === path) return [];
     const old = first.get(String(from.path));
     return [{ change, from, ...(old && (old.type === "delete" || takerOf(old)) ? { leaves: old } : {}) }];
   });
+}
+
+/** Whether two snapshots of an element say the same, wherever each is. */
+function sameContent(one: Record<string, unknown>, other: Record<string, unknown>): boolean {
+  const [a, b] = [fieldsOf(one), fieldsOf(other)];
+  const { plan, base } = mergeFields(a, a, b);
+  return [...plan, ...base].every((field) => IDENTITY.has(field));
 }
 
 /**
@@ -449,6 +456,8 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     const elsewhere = place && place !== path;
     const renamed = now.name !== found.name;
     if (!elsewhere && madeAgain(change, found, now)) continue;
+    // The base has already what the update leaves: it moved the elements as the plan does.
+    if (change.type === "update" && sameContent(change.after!, now)) continue;
     refuse(change, path, unclearMerge(
       `the plan ${change.type === "delete" ? "deletes" : "edits"} ${called({ ...found, path })}, and the base now has ${renamed ? called({ name: now.name }) : "another element of that name"} there${elsewhere ? `, and ${called({ name: found.name })} at ${place}` : ""}`,
       [renamed ? { field: "name", base: excerpt(now.name), plan: excerpt(found.name) } : { field: "id", base: excerpt(now.id), plan: excerpt(found.id) }]
@@ -508,11 +517,10 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
 
 /**
  * The element an add or update with no `madeOn` moves from another id of the plan's, as its delete found it: of
- * the same name, and made at the same time. An update is one only where it changes the name or the creation time.
+ * the same name, and made at the same time.
  */
 function movedUnnamed(add: Staged, first: ReadonlyMap<string, Staged>): Record<string, unknown> | undefined {
   if (!createdAt(add.after)) return undefined;
-  if (add.type === "update" && !replacesUnnamed(add) && recordedBefore(add)?.name === add.after!.name) return undefined;
   for (const change of first.values()) {
     const found = change.layerName === add.layerName && change.type !== "add" ? recordedBefore(change) : undefined;
     const gone = change.type === "delete" || !!takerOf(change);

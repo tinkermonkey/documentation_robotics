@@ -256,7 +256,7 @@ export class VirtualProjectionEngine {
 
   /** Applies one changeset's element changes, in sequence order. */
   private applyPlan(projectedLayer: Layer, plan: StagedChange[]): void {
-    const taken = new Map<string, string>();
+    const taken = new Map<string, [string, ...string[]]>();
     for (const change of plan) {
       switch (change.type) {
         case "add":
@@ -283,7 +283,7 @@ export class VirtualProjectionEngine {
               layer: projectedLayer.name,
             });
             projectedLayer.addElement(newElement);
-            if (change.madeOn?.id) taken.set(newElement.path, landedId(change.madeOn, newElement.path));
+            if (change.madeOn?.id) taken.set(newElement.path, [landedId(change.madeOn, newElement.path), newElement.id]);
           }
           break;
 
@@ -294,7 +294,7 @@ export class VirtualProjectionEngine {
             if (existing) {
               const updated = updatedElement(existing, change);
               projectedLayer.updateElement(updated);
-              if (updated.id !== existing.id) taken.set(existing.path, updated.id);
+              if (updated.id !== existing.id) taken.set(existing.path, [updated.id]);
             }
           }
           break;

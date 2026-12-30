@@ -1238,7 +1238,7 @@ describe("a base edit made after another element took a deleted element's id (#2
       // As a version that didn't move stored ids landed it.
       const model = await Model.load(rootPath);
       const layer = (await model.getBaseLayer("product"))!;
-      layer.settleStoredIds(new Map([[THING, replaced]]));
+      layer.settleStoredIds(new Map([[THING, [replaced]]]));
       await model.saveLayer("product");
       clearModelCache();
       await inBase("edits", () => ok("model_update", { id: THING, description: "the base's" }));
@@ -1375,7 +1375,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     const layer = (await model.getBaseLayer("product"))!;
     thing.description = "the base's";
     layer.updateElement(thing);
-    layer.settleStoredIds(new Map([[THING, thing.id]]));
+    layer.settleStoredIds(new Map([[THING, [thing.id]]]));
     layer.addElement(other);
     await model.saveLayer("product");
     clearModelCache();
@@ -1458,7 +1458,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     const layer = (await model.getBaseLayer("product"))!;
     Object.assign(thing, { description: "the base's", attributes: { ...thing.attributes, status: "developing" } });
     layer.updateElement(thing);
-    layer.settleStoredIds(new Map([[THING, thing.id]]));
+    layer.settleStoredIds(new Map([[THING, [thing.id]]]));
     await model.saveLayer("product");
     clearModelCache();
     expect(await refusedUntilStagedAgain("the base's", takeId, true)).toMatchObject({ name: "thing", description: "the base's" });
@@ -1560,18 +1560,58 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect(await features()).toMatchObject({ [THING]: { description: "third's" }, [OTHER]: { description: "the base's" }, [THIRD]: { description: "other's" } });
     });
 
-    it.each([["at the same moment", false], ["at different times", true]])("refuses to lose an edit to the element that takes the id in a plan an older version staged, with the two created %s", async (_, later) => {
+    /** Two features created at different times, the second described apart. */
+    async function apart(): Promise<void> {
       await twins({ description: "other's" });
-      if (later) {
-        await inBase("later", async () => {
-          await ok("model_delete", { id: THING });
-          await add("thing", "thing's");
-        });
-      }
+      await inBase("later", async () => {
+        await ok("model_delete", { id: THING });
+        await add("thing", "thing's");
+      });
+    }
+
+    it("refuses to lose an edit to the element that takes the id in a plan an older version staged", async () => {
+      await apart();
       await takeId();
       await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
       await inBase("edits", () => ok("model_update", { id: OTHER, description: "the base's" }));
       await refused('moves "other" (product.feature.other) to product.feature.thing', "the base's");
+    });
+
+    it("lands a plan an older version staged where the base gave the id to the same element", async () => {
+      await apart();
+      await takeId();
+      await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
+      await inBase("takes", takeId);
+      expect((await landsAsShown()).description).toBe("other's");
+    });
+
+    it.each([
+      ["whole, over a base edit to the deleted one", {}, undefined],
+      ["the edit alone", { ids: [THING] }, "other's"],
+      ["the edit alone, with what its links cross to", { ids: [THING], crossing: "include" }, "other's"],
+    ])("lands a plan that gives one element the name of another it deletes as the edit and the delete it is: %s", async (_, part, left) => {
+      await twins({ description: "other's" });
+      await ok("model_update", { id: THING, name: "other" });
+      await ok("model_delete", { id: OTHER });
+      if (left === undefined) await inBase("edits", () => ok("model_update", { id: OTHER, description: "the base's" }));
+      await ok("changeset_commit", { changeset: "plan", ...part });
+      const layer = (await (await Model.load(rootPath)).getBaseLayer("product"))!;
+      expect(layer.getElement(THING)!.name).toBe("other");
+      expect(layer.getElement(OTHER)?.description).toBe(left as string);
+    });
+
+    it("refuses an edit to a replaced element once the plan landed the other there and left it at its old id too", async () => {
+      await twins({ description: "other's" });
+      await ok("changeset_create", { name: "edits", description: "Edits it" });
+      await ok("model_update", { id: THING, description: "for thing" });
+      await ok("changeset_activate", { changeset: "plan" });
+      await takeId();
+      await ok("changeset_unstage", { changeset: "plan", ids: [OTHER] });
+      await ok("changeset_commit", { changeset: "plan" });
+      const answer = await call("changeset_commit", { changeset: "edits" });
+      expect(answer.isError).toBe(true);
+      expect(answer.content[0].text).toContain("the plan edits");
+      expect((await landed()).description).toBe("other's");
     });
 
     it("refuses an edit where another element took the id and the name, and nothing says when either was created", async () => {

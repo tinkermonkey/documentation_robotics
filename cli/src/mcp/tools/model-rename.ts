@@ -285,7 +285,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
     const own = landedId(element.toJSON() as unknown as Record<string, unknown>, newId);
     await new MutationHandler(model, oldId, layerName).executeDelete(element);
     // As a landed rename does: the element keeps its own stored id (#2775).
-    (await model.getLayer(layerName))!.settleStoredIds(new Map([[newId, own]]));
+    (await model.getLayer(layerName))!.settleStoredIds(new Map([[newId, [own]]]));
     await model.saveLayer(layerName);
     for (const rel of touching) {
       model.relationships.add({ ...row(rel, moved(rel.source), moved(rel.target)), category: "structural" } as unknown as Relationship);
