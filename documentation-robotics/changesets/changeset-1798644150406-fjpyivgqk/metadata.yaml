@@ -4,15 +4,17 @@ description: |-
   When the code plainly calls something the model has, extraction suggests the link, so nobody adds it by hand (#2774).
 
   **In scope**
-  - `application.applicationfunction.plan-relationships`: a call made in a private method or function that is no element of its own (decided `none`, or not modelled) counts as its modelled caller's, also when the method's class is modelled. A shared handler that a test case's title names stays that case's subject.
+  - `application.applicationfunction.plan-relationships`: a call made in a private method or function that is no element of its own (rejected, or undecided with no element suggested on its card) counts as its modelled caller's, also when the method's class is modelled. A shared handler that a test case's title names stays that case's subject, in `application.applicationfunction.suggest-tests` too. A `tests` link the model holds is confirmed when a call shows it.
   - `application.applicationfunction.read-test-scopes` and `application.applicationfunction.collect-js-test-cases`: a method called on an instance (`storage.statusesOf()`) is read as a call of that class's method, when the text says which class the value is.
-  - `testLinks.inferredFromFileName` counts the links the answer lists.
+  - `application.applicationfunction.card-builder-build`: of two doc comments stacked above a declaration, a card reads the nearest.
+  - `testLinks.inferredFromFileName` counts the links the run suggests.
 
   **Left out:** a tool called by name through a client, type references, and imports of a constants module: one follow-up issue.
 
   **Done when:** tests cover found, missed and false links; two merged ranges are measured before and after; and a default `codebase_verify` takes no longer.
 created: 2026-12-30T15:22:30.527Z
-status: staged
+modified: 2026-12-30T16:29:48.206Z
+status: committed
 baseSnapshot: v2:sha256:cae63ff9ff58a189bb3fa0a239ae038896b32dc423887f4d7dfea91afaeaee0a
 origin:
   kind: plan

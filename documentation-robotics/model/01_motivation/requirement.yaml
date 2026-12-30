@@ -1172,6 +1172,21 @@ motivation.requirement.extraction-stages-only-what-an-agent-decided:
     created_at: 2026-11-28T14:18:12.390Z
     updated_at: 2026-11-28T14:18:12.390Z
     version: 1
+motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes:
+  id: 51094100-78d3-4b8e-87b4-080e91584f54
+  path: motivation.requirement.extraction-suggests-the-links-the-code-plainly-makes
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: Extraction suggests the links the code plainly makes
+  description: "When code plainly calls something the model has, the link is a suggestion the agent can accept, not one it has to find and add by hand: a call made in a private method counts as the modelled method's that calls it, and a test's call on an instance counts as a call of its class's method (#2774). A link that can't be read from the code is missed rather than guessed."
+  attributes:
+    requirementType: functional
+    priority: high
+  metadata:
+    created_at: 2026-12-30T15:22:47.657Z
+    updated_at: 2026-12-30T15:22:47.657Z
+    version: 1
 motivation.requirement.extraction-ties-code-by-the-name-it-uses:
   id: a8dbbdfa-b174-4f3f-a721-4053f83c444c
   path: motivation.requirement.extraction-ties-code-by-the-name-it-uses
