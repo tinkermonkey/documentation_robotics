@@ -910,18 +910,23 @@ const PREVIEW_POINTER = new RegExp(
   "gi"
 );
 
+/** The keys of an answer whose text is quoted from the code, the model or the call, never a pointer the answer writes. */
+const QUOTED_KEYS: ReadonlySet<string> = new Set(["signature", "docstring", "description", "name", "symbol", "symbols", "title", "qualifiedName", "intent", "label", "file", "files", "before", "after"]);
+
 /**
  * A preview's response, with every call it names for the rest (a `more`, a `next` step's view or
  * list call) made a read of the preview's own record: `preview: true` added.
  */
 export function asPreviewReads<T>(preview: boolean, value: T): T {
   if (!preview) return value;
-  const fix = (v: unknown): unknown => {
+  const fix = (v: unknown, key?: string): unknown => {
+    // Text the code or the model holds, or that the agent sent, is evidence: it is passed on as it is.
+    if (key && QUOTED_KEYS.has(key) && (typeof v === "string" || (Array.isArray(v) && v.every((x) => typeof x === "string")))) return v;
     if (typeof v === "string") {
       return v.replace(PREVIEW_POINTER, (_, call) => `${call ?? ""}preview: true, `);
     }
-    if (Array.isArray(v)) return v.map(fix);
-    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]));
+    if (Array.isArray(v)) return v.map((x) => fix(x));
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x, k)]));
     return v;
   };
   return fix(value) as T;
@@ -6486,6 +6491,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         }
         // What the call records beside the changeset, as it is now: a changeset write that fails takes it back (#2761).
         const putBackRecords = !preview && !heldForWarming ? await markRecords(projectRoot) : null;
+        // The write's own error is the one to answer with.
+        const restoreFailed = (error: unknown) => console.error(`[mcp] codebase_extract: could not put the decision records back: ${error}`);
         // What this call's decide items settle beyond staging. A kept rule goes in the project's
         // rules file; one not kept records each symbol or relationship it ruled out, as reject does,
         // so later runs in this checkout leave them out.
@@ -7122,7 +7129,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               args.intent ?? `As-built extraction of the code at ${head.slice(0, 7)}${limit ? ", limited by files" : ""}${since ? `, files changed since ${since}` : ""}. Staged by codebase_extract.`,
               { kind: "extract" },
               purposeDecision?.declaration ?? extractionPurpose({ since, gitHead: head, previousActive: recordedPrevious })
-            );
+            ).catch(async (error) => {
+              await putBackRecords?.().catch(restoreFailed);
+              throw error;
+            });
             created = true;
           }
           const changesNow = async () => JSON.stringify((await manager.load(changeset!.id!).catch(() => null))?.changes ?? null);
@@ -7148,7 +7158,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             }
           } catch (error) {
             // An error can come after the changeset was saved: what it holds then stays recorded.
-            if (created || changesBefore === undefined || (await changesNow()) === changesBefore) await putBackRecords?.();
+            if (created || changesBefore === undefined || (await changesNow()) === changesBefore) await putBackRecords?.().catch(restoreFailed);
             // A changeset this run made and couldn't fill is not left behind.
             if (created) await manager.delete(changeset.id!).catch(() => undefined);
             throw error;

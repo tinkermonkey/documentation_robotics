@@ -236,7 +236,7 @@ export interface CandidateDelete {
   file: string;
   symbol?: string;
   /**
-   * `symbol-missing`: the file no longer has the symbol (with `since`, it had it at the base).
+   * `symbol-missing`: the file no longer has the symbol (with `since`, it had it at the base, or the range added the file and another declares it now).
    * `reference-never-matched`: with `since`, the file didn't have it at the base either, so the
    * range didn't remove it; the model's reference was wrong before the range.
    */
@@ -1287,6 +1287,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const owner = cut > 0 ? plan.elementOf.get(s.qualifiedName.slice(0, cut)) : undefined;
     return cardOf(s, kind, reason, { ...(owner ? { owner } : {}), ...extra }, hunks, options.changes ?? undefined);
   };
+  const unchanged = unchangedFrom(options);
   const notElements = options.notElements ?? new Set<string>();
   // The candidate deletes before the adds are known, for a rule's add to check against (matching is settled before the cards are made).
   let early: CandidateDelete[] | undefined;
@@ -1705,14 +1706,13 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
     const ownElement = isCardDecision(tier0) && !tier0.element;
     if (file && (!isCardDecision(tier0) || (ownElement && !tier0.separate))) {
       const types = [`${tier0.layer}.${tier0.type}`];
-      const moved = movedFromOf(file, symbol, ownElement ? [...types, `${tier0.layer}.*`] : types, goneEarly());
+      const gone = goneEarly();
+      const card = cardFor(s, "suggested", `Rule ${tier0.rule} decides ${types[0]}.`, { candidates: types, rule: tier0.rule });
+      let moved = movedFromOf(file, symbol, ownElement ? [...types, `${tier0.layer}.*`] : types, gone);
+      // Of another type too when the code moved unchanged: a rule's type says nothing about whose code it is (#2797).
+      if (!moved.length) moved = movedFromOf(file, symbol, gone.map((d) => `${d.layer}.${d.type}`), gone).filter((m) => unchanged(card, m.from.file));
       if (moved.length) {
-        plan.undecided.push(
-          movedCard(
-            cardFor(s, "suggested", `Rule ${tier0.rule} decides ${types[0]}.`, { candidates: types, rule: tier0.rule }),
-            moved
-          )
-        );
+        plan.undecided.push(movedCard(card, moved));
         tally("open");
         continue;
       }
@@ -1804,7 +1804,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   plan.sketchesToCheck = outside.toCheck;
   plan.unjudged = outside.unjudged;
   const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
-  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes, unchangedFrom(options)), plan.candidateDeletes).map((card) => {
+  plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes, unchanged), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
     const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card), renames);
     // A card that may be a moved element says which: a note on its new neighbours would point somewhere else (#2797).
@@ -2606,8 +2606,8 @@ function judgeLocation(
     }
     const before = changes.fileAtBase(oldPath ?? loc.file);
     // A file that only names the symbol now moved it when it declared it at the base (#2381).
-    // The range added the file, so the start of the range says nothing about the reference: the symbol left it within the range (#2797).
-    if (before === null) {
+    // The range added the file, so its start can't show the reference was wrong: a symbol another file declares now left this one within the range (#2797).
+    if (before === null && movedTo?.(loc.symbol, loc.file).length) {
       return {
         ...base,
         evidence: "symbol-missing",
@@ -2621,11 +2621,13 @@ function judgeLocation(
     if (before === undefined) {
       return { ...base, evidence: "symbol-missing", detail: `${loc.file} has no ${loc.symbol} (not among its symbols, and the name is not in the file); its text at the start of the range couldn't be read` };
     }
-    if (!names(before)) {
+    if (before === null || !names(before)) {
       return {
         ...base,
         evidence: "reference-never-matched",
-        detail: `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, and the file didn't have it either at the start of the range: the range didn't remove it, the reference was wrong before it`,
+        detail: `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, and ${
+          before === null ? "the file didn't exist" : "the file didn't have it either"
+        } at the start of the range: the range didn't remove it, the reference was wrong before it`,
       };
     }
     return { ...base, evidence: "symbol-missing", baseChecked: true, ...movedOn(`${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)`) };

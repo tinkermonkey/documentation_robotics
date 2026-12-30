@@ -124,7 +124,7 @@ const into = (changeset: DecideOutcome["changeset"]) => (changeset.exists ? `, c
 export function changeCalls(id: string, graph: ChangesetGraph, changeset: DecideOutcome["changeset"]): string {
   const element = graph.getElement(id);
   const unstage = element?.status === "added" && !element.alreadyInBase && changeset.exists;
-  if (!changeset.exists) return `Change it with model_update {id: "${id}"} (the as-built '${changeset.name}' does not exist yet: this stages into the active changeset, if any).`;
+  if (!changeset.exists) return `Change it with model_update {id: "${id}"} (no as-built '${changeset.name}' exists yet, so this stages into the active changeset, or writes the model when none is active).`;
   return `Change it with model_update {id: "${id}"${into(changeset)}}${unstage ? `, or take it out with changeset_unstage {elementId: "${id}"${into(changeset)}}` : ""}.`;
 }
 
@@ -134,8 +134,14 @@ export function modelledNote(ref: string, graph: ChangesetGraph, changeset: Deci
     .filter((e) => e.status !== "deleted" && e.sourceReference?.locations?.some((l) => l.symbol === ref || `${normFile(l.file)}#${l.symbol}` === ref))
     .map((e) => e.id)
     .sort();
-  return ids.length ? `'${ref}' has no card to decide: ${ids.join(", ")} already names it. ${changeCalls(ids[0], graph, changeset)}` : null;
+  return ids.length ? `'${ref}' has no card to decide: ${namedBy(ids)} it. ${changeThem(ids, graph, changeset)}` : null;
 }
+
+const namedBy = (ids: readonly string[]) => `${ids.join(", ")} already name${ids.length > 1 ? "" : "s"}`;
+
+/** The calls for a symbol's element; of several, which one is meant is not this answer's to pick. */
+const changeThem = (ids: readonly string[], graph: ChangesetGraph, changeset: DecideOutcome["changeset"]) =>
+  ids.length > 1 ? "Change the one you mean with model_update." : changeCalls(ids[0], graph, changeset);
 
 /**
  * Says a staged add was given a name an element of its type already has, in the model, the changeset or this call, and how to make
@@ -151,7 +157,13 @@ function sameNameNote(add: PlannedElement, sent: string, outcome: DecideOutcome,
   const there = locationOf(twin);
   const here = locationOf(add);
   const said = `${twin.id}${there ? ` (${there.file}${there.symbol ? `#${there.symbol}` : ""})` : ""} already has the name '${twin.name}'`;
-  if (outcome.preview) return `${said}, and this would stage a second element of its type, ${add.id}. If this code is that element, send {card, element: "${twin.id}"} instead of as and name; send the item as it is when they are two.`;
+  if (outcome.preview) {
+    // An element only this call would add can't be named until it is staged.
+    const how = outcome.graph.getElement(twin.id)
+      ? `send {card, element: "${twin.id}"} instead of as and name`
+      : `stage the other item first, then send {card, element: "${twin.id}"}`;
+    return `${said}, and this would stage a second element of its type, ${add.id}. If this code is that element, ${how}; send the item as it is when they are two.`;
+  }
   const target = into({ ...outcome.changeset, exists: true });
   return (
     `${said}, and this staged a second element of its type, ${add.id}. If they are one element: changeset_unstage {elementId: "${add.id}"${target}}, then model_update {id: "${twin.id}"${target}` +
@@ -406,13 +418,15 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
     // One that also covers changed cards it passed over says that, not that all it matched was unchanged (#2761).
     const idle = !matchedNow && !report?.relationships && (report?.untouched ?? 0) > 0 && !needs && !retired;
-    const passedOver = idle && skipped.some((x) => !QUIET_SKIPS.has(x.reason));
-    const onlyUntouched = idle && !passedOver;
+    const waits = idle && waitingCards.length > 0;
+    const passedOver = idle && !waits && skipped.some((x) => !QUIET_SKIPS.has(x.reason));
+    const onlyUntouched = idle && !waits && !passedOver;
     decideResults.push({
       index: d.index,
-      status: passedOver ? "no-match" : onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
+      status: waits ? "waiting" : passedOver ? "no-match" : onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
       rule: r.name,
       as: r.as,
+      ...(waits ? { reason: `${waitingCards.length} card(s) it covers wait: their files changed since the run they are cards of was read` } : {}),
       ...(passedOver ? { reason: "decided none of the cards it covers: skipped says why" } : {}),
       ...(onlyUntouched
         ? {
@@ -436,12 +450,13 @@ export function decideResultsOf(outcome: DecideOutcome) {
       ...(retired ? { retired } : {}),
       sample: report?.sample ?? [],
       ...(skipped.length ? { skipped } : {}),
-      ...(needs || overrodeKept || nameNote
+      ...(needs || overrodeKept || nameNote || took.length
         ? {
             warnings: [
               ...(needs ? [NEEDS(needs, r.as)] : []),
               ...(overrodeKept ? [overrodeKept] : []),
               ...(nameNote ? [nameNote] : []),
+              ...(took.length ? [unstagedNote(took)] : []),
             ],
           }
         : {}),
@@ -502,7 +517,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
               ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                 "(requiredAttributes says what the type requires and the values each takes)"
               : holders.length && !stillUndecided.has(d.card.cardId)
-              ? `${d.card.symbol} has no card to decide: ${holders.join(", ")} already names it, so this item changed nothing. ${changeCalls(holders[0], outcome.graph, outcome.changeset)}`
+              ? `${d.card.symbol} has no card to decide: ${namedBy(holders)} it, so this item changed nothing. ${changeThem(holders, outcome.graph, outcome.changeset)}`
               : d.decision.kind === "suggestion" && !takesSuggestion(d.card.cardId)
               ? `${d.card.symbol} carries no single suggestion to take: decide it with a layer.type, or none`
               : stillUndecided.has(d.card.cardId)

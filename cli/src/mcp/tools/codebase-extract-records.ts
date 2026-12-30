@@ -505,7 +505,11 @@ export function unstagedIds(changeset: Changeset | null | undefined, model: Mode
 /** Notes the decisions and rules files as they are; the function it answers with puts them back. */
 export async function markRecords(projectRoot: string): Promise<() => Promise<void>> {
   const files = [(await readDecisionsText(projectRoot)).file, projectRulesPath(projectRoot)];
-  const read = (file: string) => readFile(file, "utf-8").catch(() => null);
+  const read = (file: string) =>
+    readFile(file, "utf-8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
   const was = await Promise.all(files.map(read));
   return async () => {
     for (const [i, file] of files.entries()) {

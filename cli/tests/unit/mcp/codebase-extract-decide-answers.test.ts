@@ -112,6 +112,16 @@ describe("decide on a symbol that has an element (#2756)", () => {
     expect(byName.reason).toContain(`${id("alpha")} already names it`);
   });
 
+  it("offers no call for one of several elements a bare symbol names", async () => {
+    await deactivate();
+    await add("alpha-two", "src/a.ts", "alpha");
+    await commit("two");
+    await run();
+    const [result] = results(await run({ decide: [{ card: "alpha", as: FUNCTION }] }));
+    expect(result.reason).toMatch(/alpha-two already name it,.*Change the one you mean/);
+    expect(result.reason).not.toContain("model_update {");
+  });
+
   it("names it for the cards a where item skips as modelled", async () => {
     await run();
     const [result] = results(await run({ decide: [{ where: { name: "alpha" }, as: FUNCTION, reason: "a step" }] }));
@@ -153,6 +163,42 @@ describe("answers for cards that share an element (#2761)", () => {
     expect(result.warnings[0]).toContain(`${id("beta-two")} also names beta`);
   });
 
+  it("says what a where item unstaged when it decided other cards too", async () => {
+    await betaNamedTwice();
+    const [result] = results(await run({ decide: [{ where: { files: "src/a.ts" }, as: "none", reason: "helpers" }] }));
+    expect(result).toMatchObject({ status: "applied", notElements: 1 });
+    expect(result.warnings[0]).toContain(`Unstaged ${id("beta")}`);
+  });
+
+  it("answers waiting, not matched-untouched, when the changed cards it covers wait", async () => {
+    git("tag", "-f", "base");
+    await setCode({ "src/a.ts": { alpha: "10", beta: "20", gamma: "3" } });
+    await commit("only beta");
+    await run();
+    await setCode({ "src/a.ts": { alpha: "10", beta: "200", gamma: "3" } });
+    const [result] = results(await run({ decide: [{ where: { files: "src/a.ts" }, as: FUNCTION, reason: "steps" }] }));
+    expect(result).toMatchObject({ status: "waiting", waiting: 1 });
+  });
+
+  it("holds a retitled test case a where item covers, and says why instead of matched-untouched", async () => {
+    const file = "src/a.test.ts";
+    const cases = (...titles: string[]) => writeFile(join(root, file), ['describe("plan", () => {', ...titles.map((t) => `  it("${t}", () => {});`), "});", ""].join("\n"));
+    project.modules = [{ file, qualified_name: `${P}.src.a.test`, is_test: true }];
+    const reading = { ...deps, getAnalyzer: async () => ({ ...analyzer, extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", { ...options, sourceRoot: root }) }) } as unknown as CodebaseToolDeps;
+    const read = async (args: Record<string, unknown> = {}) => (clearModelCache(), ok(await createCodebaseExtractHandler(reading)({ rootPath: root, detail: "full", verbose: true, since: "base", plan: "the-plan", ...args } as any)));
+    await deactivate();
+    await cases("builds a plan from a seed", "stays as it is");
+    ok(await modelAddHandler({ layer: "testing", type: "testcasesketch", name: "builds a plan", attributes: { status: "implemented" }, sourceFile: file, sourceSymbol: "plan > builds a plan from a seed", sourceProvenance: "extracted", rootPath: root } as any));
+    await commit("tests");
+    git("tag", "-f", "base");
+    await cases("builds a plan from a seed file", "stays as it is");
+    await commit("retitled");
+    await read();
+    const [result] = results(await read({ decide: [{ where: { label: "TestCase", files: file }, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "tests" }] }));
+    expect(result).toMatchObject({ status: "no-match", reason: "decided none of the cards it covers: skipped says why" });
+    expect(result.skipped[0]).toMatchObject({ reason: "not-staged" });
+  });
+
   it("takes a none decision back when the changeset write fails", async () => {
     await run();
     await run({ decide: [{ card: "beta", as: FUNCTION }] });
@@ -186,6 +232,12 @@ describe("a name an element already has (#2832)", () => {
   it("says in a preview to decide the card with element instead", async () => {
     const [result] = results(await run({ preview: true, decide: [{ card: "beta", as: FUNCTION, name: "alpha" }] }));
     expect(result.warnings[0]).toContain(`{card, element: "${id("alpha")}"}`);
+  });
+
+  it("says in a preview to stage one item first when the other is this call's own", async () => {
+    await run();
+    const [, second] = results(await run({ preview: true, decide: [{ card: "beta", as: FUNCTION, name: "Step" }, { card: "gamma", as: FUNCTION, name: "Step" }] }));
+    expect(second.warnings[0]).toContain("stage the other item first");
   });
 
   it("stops listing links of the element once it is unstaged", async () => {
@@ -237,6 +289,15 @@ describe("a function that moved (#2797)", () => {
     expect(answer.undecided.items.find((c: any) => c.symbol === "moved").movedFrom[0].id).toBe(id("moved"));
   });
 
+  it("still calls a reference wrong in an added file when no file declares the symbol", async () => {
+    await setCode({ "src/new.ts": { real: "1" } });
+    await deactivate();
+    await add("reel", "src/new.ts", "reel");
+    await commit("added");
+    const [gone] = (await run()).candidateDeletes.items;
+    expect(gone).toMatchObject({ evidence: "reference-never-matched" });
+  });
+
   /** An element of another type than the card's suggestion, sourced to a function the range moves to a file with another element. */
   const movedAcross = async (now: string) => {
     await setCode({ "src/status.ts": { fileKind: CODE, other: "0" }, "src/shared.ts": { boom: "1" } });
@@ -259,6 +320,13 @@ describe("a function that moved (#2797)", () => {
   it("does not tie them on the name alone", async () => {
     expect((await movedAcross("somethingElse()")).movedFrom).toBeUndefined();
   });
+
+  it("holds a rule's add for a symbol that moved unchanged from an element of another type", async () => {
+    await movedAcross(CODE);
+    const answer = await run({ decide: [{ where: { name: "fileKind" }, as: FUNCTION, reason: "a step" }] });
+    expect(results(answer)[0]).toMatchObject({ status: "no-match", skipped: [{ reason: "not-staged" }] });
+    expect(answer.changeset?.name ? await staged(answer.changeset.name) : []).toEqual([]);
+  });
 });
 
 describe("a preview's pointers (#2870)", () => {
@@ -271,6 +339,11 @@ describe("a preview's pointers (#2870)", () => {
     for (const kept of ['call codebase_extract with preview: true, list: "sameFile"', 'list: "carried" with preview: true', "call codebase_extract with the same arguments and no preview.", "render(<View view: { id }) />"]) {
       expect(read(kept)).toBe(kept);
     }
+  });
+
+  it("leaves text quoted from the code as it is", () => {
+    const card = { signature: "(view: {files: string[]})", docstring: 'the list: "rules" of a view: {} object', symbols: ['list: "rules"'] };
+    expect(asPreviewReads(true, card)).toEqual(card);
   });
 
   it("has no pointer without it in a preview's answer", async () => {

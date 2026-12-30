@@ -1119,9 +1119,9 @@ What it stages is only what differs from the model, the base plus the extraction
   was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
-  `symbol-missing` when the file had the name there, or when the range added the file (its start says
-  nothing about the reference), `reference-never-matched` when the file was there and didn't (the
-  range removed nothing; the element's reference was wrong before it). The agent stages
+  `symbol-missing` when the file had the name there, or when the range added the file and another file
+  declares the symbol now, `reference-never-matched` otherwise (the range removed nothing; the
+  element's reference was wrong before it). The agent stages
   `model_delete` for the ones that are really gone. With `since`, an element with several locations is
   also listed when the range deleted, renamed or moved one of them: the others are in `otherLocations`
   and further gone ones in `alsoGone`, and the agent removes or replaces those locations or deletes the
