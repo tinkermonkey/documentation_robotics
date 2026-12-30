@@ -26,10 +26,11 @@ import {
   writeShown,
 } from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptedDeletes } from "../../../src/analyzers/suggestions.js";
+import { analyzerProcesses } from "../../../src/analyzers/start-failure.js";
 import { registeredInputSchema } from "../../../src/mcp/tool-registry.js";
 import { compactJson } from "../../../src/mcp/tools/shared.js";
 import type { CandidateDelete } from "../../../src/analyzers/extraction-plan.js";
-import { detectionFallbackNotice } from "../../../src/mcp/tools/codebase-extract-detect.js";
+import { detectionFallbackNotice, notACommitEvidence } from "../../../src/mcp/tools/codebase-extract-detect.js";
 import { normalizeToolArguments } from "../../../src/mcp/strict-schema.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
@@ -231,6 +232,20 @@ describe("a detect_changes fallback is said first, with what to do next (#1991)"
     expect(next).toContain("run the same call again");
     expect(next).toContain("No re-index is needed");
     expect(next).not.toContain("force: true");
+  });
+
+  it("records what git resolves and which daemon ran, for a report of a commit the analyzer could not resolve (#2689)", () => {
+    const read = analyzerProcesses.read;
+    analyzerProcesses.read = () => [{ pid: 4242, age: "3h 12m", seconds: 11520, kind: "daemon" }];
+    try {
+      const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim();
+      const none = "0".repeat(40);
+      const why = detectionFallbackNotice("detect_changes failed: x", notACommitEvidence(process.cwd(), head, head))!.why;
+      expect(why).toContain(`resolved both (base ${head}, HEAD ${head}); analyzer daemon pid 4242, up 3h 12m`);
+      expect(notACommitEvidence(process.cwd(), none, head)).toContain("did not resolve base (");
+    } finally {
+      analyzerProcesses.read = read;
+    }
   });
 });
 

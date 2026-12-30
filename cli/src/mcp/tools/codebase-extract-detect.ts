@@ -14,10 +14,13 @@
  * (`.dr/analyzers/detect/`), so a status call after a restart says what was lost and what is cached.
  */
 
+import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { DetectedChanges } from "../../analyzers/types.js";
+import { analyzerProcesses } from "../../analyzers/start-failure.js";
+import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
 
 /** What a detect_changes result is valid for. */
 export interface DetectKey {
@@ -220,11 +223,29 @@ export interface DetectionFallbackNotice {
 }
 
 /**
+ * What to record when detect_changes still says a commit is "not a commit" after the retry (#2689). The cause
+ * isn't known and the analyzer drops git's own error, so this is what a report can be read against: whether
+ * git resolves both commits at that moment, what kind of checkout it is, and which daemon ran the analyzer's git.
+ */
+export function notACommitEvidence(codebaseRoot: string, base: string, head: string): string {
+  const git = (...args: string[]) => spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: codebaseRoot, encoding: "utf-8", timeout: 10_000 });
+  const resolves = (commit: string) => git("cat-file", "-e", `${commit}^{commit}`).status === 0;
+  const unresolved = [["base", base], ["HEAD", head]].filter(([, commit]) => !resolves(commit)).map(([name]) => name);
+  const [own, common] = (git("rev-parse", "--absolute-git-dir", "--path-format=absolute", "--git-common-dir").stdout ?? "").trim().split("\n");
+  const daemon = analyzerProcesses.read().find((p) => p.kind === "daemon");
+  return (
+    `Asked twice. At ${new Date().toISOString()} git in this ${common && own !== common ? "linked worktree" : "checkout"} ` +
+    `${unresolved.length ? `did not resolve ${unresolved.join(" or ")}` : "resolved both"} (base ${base}, HEAD ${head}); ` +
+    (daemon ? `analyzer daemon pid ${daemon.pid}, up ${daemon.age}` : "no analyzer daemon seen")
+  );
+}
+
+/**
  * The notice for a run that fell back to git's changed lines, or undefined when detect_changes answered. The cards are right
  * (git says which lines changed); what is lost is `impacted`, the existing elements whose code calls changed code. The next step
  * follows from the reason: a result cut short is a range too large or full of artifacts, a stale index is a re-index.
  */
-export function detectionFallbackNotice(fallback: string | undefined): DetectionFallbackNotice | undefined {
+export function detectionFallbackNotice(fallback: string | undefined, evidence?: string): DetectionFallbackNotice | undefined {
   if (!fallback) return undefined;
   const effect =
     "The cards are the symbols git's changed lines fall in, which is right for edited code; impacted (existing elements whose code calls changed code) is empty, so review the callers of what changed yourself.";
@@ -240,11 +261,13 @@ export function detectionFallbackNotice(fallback: string | undefined): Detection
   } else if (/is not a commit/i.test(fallback)) {
     // dr read both commits from git in this checkout, so it is the analyzer's own git call that failed, and it
     // has answered on a later run (#2689): a re-index changes nothing.
-    next = "dr's git resolved this range, so the analyzer's own git call failed, which a later run can pass: run the same call again. No re-index is needed, and the cards don't depend on it: if it fails again, go on with them.";
+    next =
+      "dr's git resolved this range, so the analyzer's own git call failed, which a later run can pass: run the same call again. No re-index is needed, and the cards don't depend on it: " +
+      "if it fails again, go on with them, and quote why in a report: the cause isn't known.";
   } else if (/diffed from/i.test(fallback)) {
     next = "Run codebase_index with force: true so the analyzer diffs from this range's merge base, then run again; the cards don't depend on it.";
   } else {
     next = "The cards don't depend on it. Run codebase_index with force: true and run again if you need the callers of changed code.";
   }
-  return { method: "git-hunks", why: `detect_changes did not answer: ${fallback}`, effect, next };
+  return { method: "git-hunks", why: `detect_changes did not answer: ${fallback}${evidence ? `. ${evidence}` : ""}`, effect, next };
 }
