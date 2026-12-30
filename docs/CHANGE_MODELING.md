@@ -474,7 +474,8 @@ supposed to confirm it, and git already shows everything that changed.
     replaces, which the plan does not bring along, one a rename carries that the base has removed since, or one that would go only because the plan removes another
     element's link at that id. A link both sides add stays as the base has it, and the drift
     says when the plan's properties are others; when the plan also moves an end of it, the landing is refused.
-    A link made on an element that is gone is taken to be on the one of the same id and name there now, if that was made since. If the link's end is marked `added`, it is
+    A link made on an element that is gone is taken to be on the one of the same id and name there now, if that was made since. One the plan adds again may have
+    another name that gives the id. If the link's end is marked `added`, it is
     also taken to be on one another plan landed there first, so long as nothing has been done to that element since it was made.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
   - an element would be at two ids: the plan renames it and the change that took it from its old id is unstaged, or the plan moves it

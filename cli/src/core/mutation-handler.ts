@@ -11,7 +11,7 @@
 import { LayerFileConflictError, Model } from "./model.js";
 import { Element, stampUpdatedMetadata } from "./element.js";
 import { elementIdentifiers } from "./relationships.js";
-import { linkEnds } from "./link-ends.js";
+import { endReader, linkEnds, type Row, rowsOfLink } from "./link-ends.js";
 import { stagedAddKeysOf } from "./relationship-staging.js";
 import { StagingAreaManager } from "./staging-area.js";
 import { CLIError } from "../utils/errors.js";
@@ -422,6 +422,8 @@ export class MutationHandler {
       // brought it, its add is taken off: a removal beside it would be left once the id's own element is back.
       const alreadyStaged = new Set<string>();
       const brought: StagedChange[] = [];
+      /** The base's own rows of links a rename brought too: a removal names the row as the base has it. */
+      const inBase = new Map<string, Row>();
       for (const change of activeChangeset.changes as StagedChange[]) {
         if (change.type === "relationship-delete") alreadyStaged.add(change.elementId);
         else if (change.type === "relationship-add") {
@@ -433,15 +435,22 @@ export class MutationHandler {
       }
       if (brought.length > 0) {
         const base = await this.context.model.getVirtualProjectionEngine().landingBase(this.context.model, activeChangeset);
-        const has = new Set((base.getBaseRelationships?.() ?? []).map((rel) => `${rel.source}::${rel.predicate}::${rel.target}`));
-        for (const change of brought) if (!has.has(change.elementId)) alreadyStaged.add(change.elementId);
+        const rows = base.getBaseRelationships?.() ?? [];
+        const pathOf = await endReader(base, rows);
+        for (const change of brought) {
+          const [source, predicate, target] = change.elementId.split("::");
+          const theirs = rowsOfLink(rows, { source, predicate, target }, pathOf)[0];
+          if (theirs) inBase.set(change.elementId, theirs);
+          else alreadyStaged.add(change.elementId);
+        }
       }
       const dangling = this.context.model.relationships
         .getAll()
         .filter((rel) => ids.has(rel.source) || ids.has(rel.target))
         .filter((rel) => !alreadyStaged.has(`${rel.source}::${rel.predicate}::${rel.target}`));
-      for (const rel of dangling) {
-        alreadyStaged.add(`${rel.source}::${rel.predicate}::${rel.target}`);
+      for (const shown of dangling) {
+        alreadyStaged.add(`${shown.source}::${shown.predicate}::${shown.target}`);
+        const rel = { ...shown, ...inBase.get(`${shown.source}::${shown.predicate}::${shown.target}`) };
         changes.push({
           type: "relationship-delete",
           elementId: `${rel.source}::${rel.predicate}::${rel.target}`,

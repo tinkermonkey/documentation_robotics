@@ -373,8 +373,10 @@ function selectUnstage(
     // delete were the agent's own decisions, not the cascade's, so they stay.
     const deleteSeqs = own.filter((c) => c.type === "delete").map(seq);
     const firstDelete = deleteSeqs.length > 0 ? Math.min(...deleteSeqs) : -1;
+    // Nor those of the delete before, of the element this id went from: a rename onto the id takes that delete back.
+    const replacedLinks = new Set(taken);
     const goes =
-      dependentType === "relationship-delete" ? touching.filter((c) => seq(c) > firstDelete) : [...new Set([...touching, ...taken])];
+      dependentType === "relationship-delete" ? touching.filter((c) => seq(c) > firstDelete || replacedLinks.has(c)) : [...new Set([...touching, ...taken])];
     const deliberate = touching.filter((c) => !goes.includes(c));
     // The removal of a link that a rename put at the element's new id goes only with that add: the two are one move (#2866).
     const inOrder = [...changes].sort((a, b) => seq(a) - seq(b));

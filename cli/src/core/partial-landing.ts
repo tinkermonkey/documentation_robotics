@@ -293,6 +293,9 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     if (!touches) continue;
     const pending = (id: string) => added.has(id) && !chosen.has(id);
     if (pending(link.source) || pending(link.target)) continue;
+    // One made on an element the plan puts at an id only outside the part would be made on the element there now.
+    const given = (end: "source" | "target") => !chosen.has(link[end]) && takers.has(link[end]) && takers.get(link[end]) === linkEnds(link.change)[end]?.id;
+    if (link.op === "relationship-add" && (given("source") || given("target"))) continue;
     if (link.op === "relationship-delete" && (withDeletion(link.source) || withDeletion(link.target))) continue;
     taken.push(link);
   }
@@ -303,11 +306,16 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     const [removal, add] = [byChange.get(from)!, byChange.get(to)!];
     if (taken.includes(add) === taken.includes(removal)) continue;
     const kept = [removal, add].find((link) => held.has(link));
+    const moves = (["source", "target"] as const).some((end) => linkEnds(add.change)[end]?.path && (chosen.has(add[end]) || chosen.has(removal[end])));
+    if (kept && !moves) {
+      taken.splice(taken.indexOf(kept === add ? removal : add), 1);
+      continue;
+    }
     if (kept) {
       throw new CLIError(
         `leaveStaged names ${linkName(kept)}, and the plan moves that link along with an element of the part: its removal at the old id and its add at the new one land together`,
         ErrorCategory.USER,
-        ["Take it out of leaveStaged, or name both of its changes there", "Or take the element it moves with out of the part"]
+        ["Take it out of leaveStaged, or take the element it moves with out of the part"]
       );
     }
     if (taken.includes(add)) taken.push(removal);

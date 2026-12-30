@@ -535,3 +535,47 @@ it("a part can't leave one half of a link that moves with it", async () => {
   expect(await land({ ids: [THIRD, SPARE] })).toBe("landed");
   expect(await rows()).toEqual([[SPARE, SELLER, "old"]]);
 });
+
+describe("unstaging the delete of an element that took an id", () => {
+  it.each<[string, () => Promise<unknown>]>([["", async () => {}], [", with a link made on it there", () => link(THIRD, "mine")]])("brings back the first one's links%s", async (_, more) => {
+    await base(async () => {
+      await link(THIRD, "old");
+      await link(OTHER, "other's");
+    });
+    await w.ok("model_delete", { id: THIRD });
+    await unlink(OTHER);
+    await rename(OTHER, THIRD);
+    await more();
+    await w.ok("model_delete", { id: THIRD });
+    await w.ok("changeset_unstage", { elementId: THIRD });
+    expect(await land()).toBe("landed");
+    expect((await rows()).filter(([source]) => source === THIRD)).toEqual([[THIRD, SELLER, "old"]]);
+  });
+});
+
+it("a delete at an id the element took removes the base's link there, written by stored ids", async () => {
+  await w.ok("model_delete", { id: THIRD });
+  await rename(OTHER, THIRD);
+  await link(THIRD, "mine");
+  await byId(THIRD, "theirs");
+  await w.ok("model_delete", { id: THIRD });
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([]);
+});
+
+describe("a part that takes neither of two swapped elements", () => {
+  const swapped = async () => {
+    await base(() => link(THIRD, "third's"));
+    await rename(THIRD, SPARE);
+    await rename(OTHER, THIRD);
+    await rename(SPARE, OTHER);
+    await link(THING, "mine");
+  };
+  it.each<[string, Record<string, unknown>]>([["", {}], [", one half of it named in leaveStaged", { leaveStaged: [{ source: OTHER, target: SELLER }] }]])("leaves the link that moves with one%s", async (_, args) => {
+    await swapped();
+    expect(await land({ ids: [THING, SELLER], crossing: "leave", ...args })).toBe("landed");
+    expect(await rows()).toEqual([[THING, SELLER, "mine"], [THIRD, SELLER, "third's"]]);
+    expect(await land()).toBe("landed");
+    expect(await rows()).toEqual([[OTHER, SELLER, "third's"], [THING, SELLER, "mine"]]);
+  });
+});

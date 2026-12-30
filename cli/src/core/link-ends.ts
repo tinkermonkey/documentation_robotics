@@ -94,7 +94,7 @@ function linkKeys(change: Change): string[] {
   if (!row) return [];
   const ids = (end: (typeof ENDS)[number]): string[] => {
     const made = ends[end];
-    return made?.id ? [made.id, standInId(made.id, made.path ?? row[end])] : isOtherModels(row[end]) ? [row[end]] : [];
+    return made?.id ? [...new Set([made.id, standInId(made.id, row[end]), ...(made.path ? [standInId(made.id, made.path)] : [])])] : isOtherModels(row[end]) ? [row[end]] : [];
   };
   return ids("source").flatMap((source) => ids("target").map((target) => `${source}\u0000${row.predicate}\u0000${target}`));
 }
@@ -449,7 +449,7 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     if (!made?.id) return known(held?.id ?? at);
     names.set(made.id, made.name);
     if (held && !aliases.has(made.id) && held.id !== made.id && !after.wherever(made.id) && !base(made.id)) {
-      // Gone, it is the one made under its id and name instead, by the base since or by the plan. One the base had all
+      // Gone, it is the one made under its id and name (or, where a plan adds it, a name that gives the id) instead, by the base since or by the plan. One the base had all
       // along took both from it, unless the base never had the link's own and nothing was done to the one there since
       // it was made: then another plan made it first.
       const again = held.record ? (added.has(made.id) && neverUpdated(held.record)) || madeAgain(change, { name: made.name }, held.record) : !held.path;
