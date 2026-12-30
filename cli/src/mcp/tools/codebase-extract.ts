@@ -2504,9 +2504,9 @@ function changedSections(
   limit: number | undefined,
   repeated: { onChangedFiles?: boolean; usedByChanged?: boolean; changeset?: string } = {}
 ): Record<string, unknown> {
-  const unchanged = (name: "onChangedFiles" | "usedByChanged", total: number) => `The same ${total} element(s) as the last run of '${repeated.changeset}': list: "${name}" lists them.`;
-  const reading = (of: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === of).length;
-  const onChanged = { total: leads.length, changed: reading("changed"), unplaced: reading("unplaced"), unchanged: reading("unchanged") };
+  const sameAsLastRun = (name: "onChangedFiles" | "usedByChanged", total: number) => `The same ${total} element(s) as the last run of '${repeated.changeset}': list: "${name}" lists them.`;
+  const countReading = (of: ChangedFileLead["reading"]) => leads.filter((l) => l.reading === of).length;
+  const onChanged = { total: leads.length, changed: countReading("changed"), unplaced: countReading("unplaced"), unchanged: countReading("unchanged") };
   const condition = uses.filter((u) => u.why === "condition").length;
   const common = uses.filter((u) => u.callers !== undefined).length;
   const used = { total: uses.length, condition, changedLine: uses.length - condition, ...(common ? { commonHelpers: common } : {}) };
@@ -2514,14 +2514,14 @@ function changedSections(
     ...(leads.length
       ? {
           onChangedFiles: repeated.onChangedFiles
-            ? { ...onChanged, same: unchanged("onChangedFiles", leads.length) }
+            ? { ...onChanged, same: sameAsLastRun("onChangedFiles", leads.length) }
             : { ...capped(leads, limit, "onChangedFiles"), ...onChanged, ...(why.unplacedWhy ? { unplacedWhy: why.unplacedWhy } : {}), note: ON_CHANGED_FILES_LEADS_NOTE },
         }
       : {}),
     ...(why.notComputed
       ? { usedByChanged: { notComputed: why.notComputed } }
       : uses.length
-        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: unchanged("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, note: USED_BY_CHANGED_NOTE } }
+        ? { usedByChanged: repeated.usedByChanged ? { ...used, same: sameAsLastRun("usedByChanged", uses.length) } : { ...capped(uses, limit, "usedByChanged"), ...used, note: USED_BY_CHANGED_NOTE } }
         : {}),
   };
 }
@@ -2529,10 +2529,10 @@ function changedSections(
 /** The next step for the leads a range's own changes give: read, not stage. */
 function changedStep(leads: ChangedFileLead[], uses: ChangedUse[]): string[] {
   const changed = leads.filter((l) => l.reading === "changed");
-  const some = (ids: Array<{ id: string }>) => `${ids.slice(0, 3).map((i) => i.id).join(", ")}${ids.length > 3 ? ", ..." : ""}`;
+  const firstFew = (ids: Array<{ id: string }>) => `${ids.slice(0, 3).map((i) => i.id).join(", ")}${ids.length > 3 ? ", ..." : ""}`;
   const parts = [
-    ...(changed.length ? [`${changed.length} element(s) whose own code this range changed (onChangedFiles: ${some(changed)})`] : []),
-    ...(uses.length ? [`${uses.length} that the changed code calls or runs (usedByChanged: ${some(uses)})`] : []),
+    ...(changed.length ? [`${changed.length} element(s) whose own code this range changed (onChangedFiles: ${firstFew(changed)})`] : []),
+    ...(uses.length ? [`${uses.length} that the changed code calls or runs (usedByChanged: ${firstFew(uses)})`] : []),
   ];
   return parts.length ? [`Leads to read, nothing staged: ${parts.join(" and ")}. model_update only one that no longer says what its code does.`] : [];
 }
