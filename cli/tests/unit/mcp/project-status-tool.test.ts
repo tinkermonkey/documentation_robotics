@@ -32,6 +32,7 @@ import {
   type GitRunner,
 } from "../../../src/mcp/tools/project-status-collectors.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { decideExtractionPurpose } from "../../../src/core/changeset-purpose.js";
 import { markEnvProjectRoot, resetProjectRoot } from "../../../src/mcp/project-root.js";
 import { resetServing, setServingInProcess } from "../../../src/utils/serving-mode.js";
 import { getCliBundledSpecVersion, getCliVersion } from "../../../src/utils/spec-version.js";
@@ -1561,9 +1562,9 @@ describe("project_status", () => {
         expect(data.codeDrift.unreferenced).toEqual({ files: 1, sourceFiles: 1, newSourceFiles: 1, first: ["src/lighting.ts"] });
         // The catch-up reads from the extraction's commit.
         expect(data.nextStep.tool).toBe("codebase_verify");
-        expect(data.nextStep.then).toEqual({ tool: "codebase_extract", args: { since: modelSha, rootPath } });
+        expect(data.nextStep.then).toEqual({ tool: "codebase_extract", args: { since: modelSha, purpose: "reconcile", rootPath } });
         expect(data.nextStep.summary).toContain(`since the code the as-built landing "extract-bootstrap" read (${modelSha.slice(0, 7)})`);
-        expect(data.nextStep.summary).toContain(`codebase_extract with since: "${modelSha.slice(0, 7)}", an intent (what the user confirms it is for) and no plan active`);
+        expect(data.nextStep.summary).toContain(`codebase_extract with since: "${modelSha.slice(0, 7)}" and purpose: "reconcile", an intent (what the user confirms it is for) and no plan active`);
         expect(data.nextStep.summary).not.toContain("in step");
       });
 
@@ -1593,6 +1594,23 @@ describe("project_status", () => {
         expect(data.codeDrift.countedFrom.sha).toBe(modelSha);
         expect(data.codeDrift.incompleteHistory).toBeUndefined();
         expect(data.codeDrift.status).toBe("drift");
+      });
+
+      it("suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)", async () => {
+        await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\n");
+        git(rootPath, "commit", "-q", "-am", "a change");
+        const readCommit = "deadbeef".repeat(5);
+        await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha, readCommit });
+        await writeIndex(rootPath, commitModel());
+
+        const data = await status(rootPath);
+
+        // The count starts at code_commit, while codebase_extract compares since with read_commit.
+        const { since, purpose } = data.nextStep.then.args;
+        expect(since).toBe(modelSha);
+        const run = { since, explicit: purpose, sinceCommit: since, reconciledCommit: readCommit, stagedPlans: [] };
+        expect(decideExtractionPurpose(run).declaration.purpose).toBe("reconcile");
+        expect(data.nextStep.summary).toContain(`codebase_extract with since: "${modelSha.slice(0, 7)}" and purpose: "reconcile"`);
       });
 
       it("counts the files a kept `as: none` rule decides apart, naming the rule, not as unreferenced (#2142)", async () => {
@@ -1775,7 +1793,7 @@ describe("project_status", () => {
         expect(data.codeDrift.unreferenced).toEqual({ files: 1, sourceFiles: 1, newSourceFiles: 1, first: ["src/lighting.ts"] });
         expect(data.nextStep.tool).toBe("changeset_create");
         expect(data.nextStep.summary).toContain("1 other changed source file is referenced by no element (1 new), so this check can't judge it");
-        expect(data.nextStep.also).toMatchObject({ tool: "codebase_extract", args: { since: modelSha, rootPath } });
+        expect(data.nextStep.also).toMatchObject({ tool: "codebase_extract", args: { since: modelSha, purpose: "reconcile", rootPath } });
       });
 
       it("is in step, with nothing unseen, when the model is committed right after the extraction", async () => {

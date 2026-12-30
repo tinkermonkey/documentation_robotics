@@ -13,6 +13,7 @@ import { createHash } from "node:crypto";
 import { cp, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
+import { TEMP_FILE } from "../utils/file-io.js";
 import { upgradeModel, type ModelUpgradeOptions, type ModelUpgradeResult } from "./model-upgrade.js";
 
 const PROJECT_FOLDER = "documentation-robotics";
@@ -112,7 +113,11 @@ export async function rehearseModelUpgrade(
 ): Promise<UpgradeRehearsal> {
   const copy = await mkdtemp(join(tmpdir(), "dr-upgrade-rehearsal-"));
   try {
-    await cp(join(projectRoot, PROJECT_FOLDER), join(copy, PROJECT_FOLDER), { recursive: true });
+    // A write under way elsewhere has a temporary file, which can be gone before it is copied
+    await cp(join(projectRoot, PROJECT_FOLDER), join(copy, PROJECT_FOLDER), {
+      recursive: true,
+      filter: (source) => !TEMP_FILE.test(source),
+    });
     const before = await hashFiles(copy, PROJECT_FOLDER);
     const result = await upgradeModel(copy, options);
     const changed = diffFiles(before, await hashFiles(copy, PROJECT_FOLDER));

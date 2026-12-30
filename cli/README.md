@@ -365,6 +365,7 @@ Model data and changesets are stored in the `documentation-robotics/` directory:
 ```
 your-project/
 ├── documentation-robotics/
+│   ├── .gitignore          # *.tmp: what a write cut short leaves behind
 │   ├── model/
 │   │   ├── manifest.yaml                    # Model metadata
 │   │   ├── 01_motivation/

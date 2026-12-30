@@ -1,0 +1,158 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798602039364-uq9parf1g",
+  "changesetName": "extract-0e31d02..34dc1d2",
+  "gitHead": "34dc1d259c49e215733718a2ae288dfdddb6e3a4",
+  "since": "origin/main",
+  "base": "0e31d0268d19d0a7933fb9356511e4d7d86e2f8c",
+  "layers": null,
+  "writtenAt": "2026-12-30T03:43:50.873Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.atomic-copy",
+      "file": "cli/src/utils/file-io.ts",
+      "symbol": "atomicCopy",
+      "name": "atomicCopy",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.replace-file",
+      "file": "cli/src/utils/file-io.ts",
+      "symbol": "replaceFile",
+      "name": "replaceFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.write-target",
+      "file": "cli/src/utils/file-io.ts",
+      "symbol": "writeTarget",
+      "name": "writeTarget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71",
+      "file": "cli/tests/unit/core/model-files-replaced.test.ts",
+      "symbol": "the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it",
+      "name": "the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml",
+      "file": "cli/tests/unit/core/model-files-replaced.test.ts",
+      "symbol": "the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml",
+      "name": "the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored",
+      "file": "cli/tests/unit/core/model-files-replaced.test.ts",
+      "symbol": "the writers of the model's files (#2869) > replace them when a backup is restored",
+      "name": "the writers of the model's files (#2869) > replace them when a backup is restored",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea",
+      "file": "cli/tests/unit/mcp/project-status-tool.test.ts",
+      "symbol": "project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)",
+      "name": "project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57",
+      "file": "cli/tests/unit/server/checkout-context-watch.test.ts",
+      "symbol": "watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first",
+      "name": "watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode",
+      "name": "writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one",
+      "name": "writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-knows-its-own-temporary-files-from-the-files-dr-reads",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads",
+      "name": "writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file",
+      "name": "writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does",
+      "name": "writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file",
+      "name": "writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it",
+      "file": "cli/tests/unit/utils/file-io-atomic.test.ts",
+      "symbol": "writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it",
+      "name": "writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.write-file::realizes::application.applicationservice.audit-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.audit-diff-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.export-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.repair-attribute-collision-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.report-command",
+    "application.applicationfunction.write-file::realizes::application.applicationservice.stats-command"
+  ],
+  "suggestedDeletes": []
+}
