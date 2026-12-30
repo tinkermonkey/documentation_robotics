@@ -10,7 +10,8 @@ description: |-
   - with none of that range, it is refused naming `since`, for a waiting, landed or empty run too, and nothing is recorded;
   - a preview read that also carries a reject previews the range named first.
 created: 2026-12-30T22:03:08.597Z
-status: staged
+modified: 2026-12-30T22:59:16.053Z
+status: committed
 baseSnapshot: v2:sha256:c2dbffb0410b2db6c96aae677739a761c15094357775e599bfc8d4b766f30a9b
 origin:
   kind: plan

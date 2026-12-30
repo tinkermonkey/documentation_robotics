@@ -678,7 +678,7 @@ product.feature.extraction-to-a-changeset:
   type: feature
   layer_id: product
   name: Extraction to a changeset
-  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key. An update it stages over a newer base value is named in resolvedConflicts (#2732). With since, the calls to code no element names are those a changed symbol makes or takes (by the changed lines when the analyzer names no changed symbol), with the rest counted (#2726). A view or list with no changeset, when the changeset holding the last run is not active, names it and the call that reads it. No call on the record kept after its plan landed indexes, whatever the index's state: a view, list or page reads it, and any other call is refused as recorded. Later runs keep its cards and let go of its saved run, which holds source text (#2904)."
+  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key. An update it stages over a newer base value is named in resolvedConflicts (#2732). With since, the calls to code no element names are those a changed symbol makes or takes (by the changed lines when the analyzer names no changed symbol), with the rest counted (#2726). A view, list, page or reject of cards that names since and no changeset is of a run of that range, active or not, never of another range's (#2927). A view or list that names neither, when the changeset holding the last run is not active, names it and the call that reads it. No call that names the record kept after its plan landed indexes, whatever the index's state: a view, list or page reads it, and any other call is refused as recorded. A first view that finds it by since alone, on a stale index, indexes and runs the range again (#2927). Later runs keep its cards and let go of its saved run, which holds source text (#2904)."
   attributes:
     priority: high
     status: delivered
@@ -689,8 +689,8 @@ product.feature.extraction-to-a-changeset:
       - file: cli/src/mcp/tools/codebase-extract.ts
   metadata:
     created_at: 2026-11-09T22:04:38.299Z
-    updated_at: 2026-12-30T12:54:43.309Z
-    version: 3
+    updated_at: 2026-12-30T22:59:06.886Z
+    version: 4
 product.feature.extraction-triage-by-rule:
   id: 2c5c136e-48cf-4365-b756-9b1089dd00a1
   path: product.feature.extraction-triage-by-rule

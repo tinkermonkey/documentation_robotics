@@ -10128,6 +10128,132 @@ testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-sho
     created_at: 2026-12-26T17:56:35.408Z
     updated_at: 2026-12-26T17:56:35.408Z
     version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2:
+  id: 85857708-865c-4f27-8c78-7956041401cb
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92:
+  id: 831fae23-43ed-410b-86c2-121ca9aa66d6
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged
+  metadata:
+    created_at: 2026-12-30T22:10:42.994Z
+    updated_at: 2026-12-30T22:10:42.994Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673:
+  id: a5f3a4b2-1d01-4c69-96a2-2e8381f8ed09
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e:
+  id: 31bbe19e-4d4e-4273-b1ba-1378ac969be0
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db:
+  id: 0476f5a3-6ac6-41c5-9af2-690adc6c3323
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved
+  metadata:
+    created_at: 2026-12-30T22:10:42.994Z
+    updated_at: 2026-12-30T22:10:42.994Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range:
+  id: 2fd39d91-ca59-4b19-a0a3-7ddc99cafcef
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
+    version: 1
+testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4:
+  id: d1993782-6b33-4642-815b-9b2358e0102e
+  path: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-next-call.test.ts
+        symbol: a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several
+  metadata:
+    created_at: 2026-12-30T22:03:15.290Z
+    updated_at: 2026-12-30T22:03:15.290Z
+    version: 1
 testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count:
   id: 15918c74-d46e-40c0-8c63-c7738f8bfb7d
   path: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
@@ -10397,6 +10523,96 @@ testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-
   metadata:
     created_at: 2026-12-26T23:20:01.661Z
     updated_at: 2026-12-26T23:20:01.661Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b:
+  id: 4b0726e8-cf44-49a8-8927-2647782139ad
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's
+  metadata:
+    created_at: 2026-12-30T22:51:47.404Z
+    updated_at: 2026-12-30T22:51:47.404Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504:
+  id: 5ed4e997-09c3-4fec-ab75-a5259449c974
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved
+  metadata:
+    created_at: 2026-12-30T22:46:06.587Z
+    updated_at: 2026-12-30T22:46:06.587Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51:
+  id: 69d79f80-d716-4fe2-8895-43c364b385b2
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1:
+  id: db561adb-d5fe-4299-8f90-be802c5cc390
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names
+  metadata:
+    created_at: 2026-12-30T22:46:06.587Z
+    updated_at: 2026-12-30T22:46:06.587Z
+    version: 1
+testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1:
+  id: cc1664b7-3aa7-4479-9cfb-7d7c4938dd51
+  path: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-limit.test.ts
+        symbol: a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it
+  metadata:
+    created_at: 2026-12-30T22:31:43.485Z
+    updated_at: 2026-12-30T22:31:43.485Z
     version: 1
 testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error:
   id: c8f21402-6702-46b7-9c78-7b3b817392d2
