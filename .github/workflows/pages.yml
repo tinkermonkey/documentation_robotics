@@ -6,12 +6,21 @@ name: Publish overview site
 # The page takes its fonts and design tokens from Heimdall (@tinkermonkey/heimdall-ui): this job
 # copies them from the package into heimdall/ beside the page. Bump HEIMDALL_VERSION to the latest
 # release when gardening the docs, with the hero's heimdall-ui dependency (site/hero/package.json).
+# The page names no version itself (#2825): scripts/site-versions.mjs fills in the published ones, and
+# fails the deploy, leaving the site as it was, when it can't look them up.
 on:
   push:
     branches: [main]
     paths:
       - "site/**"
+      - "scripts/site-versions.mjs"
       - ".github/workflows/pages.yml"
+  # Publishing a release changes the versions the site names. The release it creates can't start a
+  # workflow itself (it is made with GITHUB_TOKEN); this runs on main, as the environment requires,
+  # whether the run succeeded or not, since one of its releases may have been published.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -43,11 +52,13 @@ jobs:
         working-directory: site/hero
         run: npm ci && npm run build
       - name: Stage the site with Heimdall
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/heimdall" _site/heimdall
           npm pack "@tinkermonkey/heimdall-ui@$HEIMDALL_VERSION" --pack-destination "$RUNNER_TEMP/heimdall" --silent
           tar -xzf "$RUNNER_TEMP"/heimdall/*.tgz -C "$RUNNER_TEMP/heimdall"
-          cp site/index.html _site/
+          node scripts/site-versions.mjs fill site/index.html _site/index.html
           cp -r site/assets _site/
           cp "$RUNNER_TEMP/heimdall/package/dist/css/base.css" _site/heimdall/base.css
           cp -R "$RUNNER_TEMP/heimdall/package/dist/fonts" _site/heimdall/fonts

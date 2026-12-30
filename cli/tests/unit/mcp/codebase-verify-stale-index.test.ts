@@ -137,8 +137,9 @@ describe("codebase_verify on an index stale in some files (#2603)", () => {
     ]);
     // The route in the code only in the fresh file still counts; nothing in the stale one does.
     expect(api.status).toBe("drifted");
-    expect(api.status_text).toContain("3 item(s) in source files the index holds stale were held out");
-    expect(api.coverage).toMatchObject({ checked: 1, not_checked: 2 });
+    const row = answer.status.find((s: any) => s.layer === "api");
+    expect(row.text).toContain("3 item(s) in source files the index holds stale were held out");
+    expect(row.coverage).toMatchObject({ checked: 1, not_checked: 2 });
 
     const testing = layerOf(answer, "testing");
     expect(testing.buckets.matched.map((e: any) => e.id)).toEqual(["testing.testcasesketch.kept"]);

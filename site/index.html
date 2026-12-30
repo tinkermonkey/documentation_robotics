@@ -1,8 +1,9 @@
 <!doctype html>
 <!--
   Documentation Robotics overview, published with GitHub Pages from site/.
-  Edit this file directly. scripts/release-versions.ts checks and sets every
-  data-version span and release link, so keep versions in that form.
+  Edit this file directly. Write no version here: the data-version spans and release links hold
+  cli, spec and viewer placeholders in double braces, which the Pages workflow fills from the
+  published releases (scripts/site-versions.mjs), so the site names a release once it is published.
 -->
 <html lang="en">
 <head>
@@ -548,9 +549,9 @@ table.proj td.out .chip { font-size: 10px; }
       <span class="brand-crumb">overview</span>
     </div>
     <div class="topbar-meta">
-      <a class="pill" href="https://github.com/tinkermonkey/documentation_robotics/releases/tag/cli-v0.25.0" target="_blank" rel="noopener">cli <span data-version="cli">0.25.0</span></a>
-      <a class="pill" href="https://github.com/tinkermonkey/documentation_robotics/releases/tag/spec-v0.21.0" target="_blank" rel="noopener">spec <span data-version="spec">0.21.0</span></a>
-      <a class="pill ghost" href="https://github.com/tinkermonkey/documentation_robotics_viewer/releases/tag/v0.26.0" target="_blank" rel="noopener">viewer <span data-version="viewer">0.26.0</span></a>
+      <a class="pill" href="https://github.com/tinkermonkey/documentation_robotics/releases/tag/cli-v{{cli}}" target="_blank" rel="noopener">cli <span data-version="cli">{{cli}}</span></a>
+      <a class="pill" href="https://github.com/tinkermonkey/documentation_robotics/releases/tag/spec-v{{spec}}" target="_blank" rel="noopener">spec <span data-version="spec">{{spec}}</span></a>
+      <a class="pill ghost" href="https://github.com/tinkermonkey/documentation_robotics_viewer/releases/tag/v{{viewer}}" target="_blank" rel="noopener">viewer <span data-version="viewer">{{viewer}}</span></a>
     </div>
   </div>
 </header>
@@ -808,7 +809,7 @@ table.proj td.out .chip { font-size: 10px; }
           <div class="panel"><div class="panel-body">
             <div class="tier-head"><span class="eyebrow">Tier 0</span><span class="chip ok">ships</span></div>
             <h3>Mappings and rules</h3>
-            <p>Mappings and framework conventions suggest a type for the common cases: 15 node mappings, 21 edge mappings and 32 rules in spec <span data-version="spec">0.21.0</span>. Same code, same suggestion, every run.</p>
+            <p>Mappings and framework conventions suggest a type for the common cases: 15 node mappings, 21 edge mappings and 32 rules in spec <span data-version="spec">{{spec}}</span>. Same code, same suggestion, every run.</p>
           </div></div>
           <div class="panel"><div class="panel-body">
             <div class="tier-head"><span class="eyebrow">Tier 1</span><span class="chip info">opt-in</span></div>
@@ -978,7 +979,7 @@ table.proj td.out .chip { font-size: 10px; }
       <!-- capabilities -->
       <section id="capabilities">
         <div class="sec-head">
-          <span class="eyebrow">What ships today · cli <span data-version="cli">0.25.0</span></span>
+          <span class="eyebrow">What ships today · cli <span data-version="cli">{{cli}}</span></span>
           <h2>Every step runs through the dr MCP server</h2>
           <p class="sub">Install the Claude Code plugin once and <code class="id">dr mcp</code> loads in every session, serving whichever project is open. No API key, no path to configure. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/blob/main/docs/CHANGE_MODELING.md#tools" target="_blank" rel="noopener">Full tool reference</a></p>
         </div>
@@ -1098,13 +1099,13 @@ table.proj td.out .chip { font-size: 10px; }
         </div>
         <div class="status">
           <div class="panel">
-            <div class="panel-head"><span class="eyebrow">Works today</span><span class="chip ok">cli <span data-version="cli">0.25.0</span></span></div>
+            <div class="panel-head"><span class="eyebrow">Works today</span><span class="chip ok">cli <span data-version="cli">{{cli}}</span></span></div>
             <ul>
               <li><b>Extraction into a reviewable changeset</b>. The agent decides every card; mappings, rules and the opt-in decision model only suggest. <a class="lnk" href="https://github.com/tinkermonkey/documentation_robotics/issues/1492" target="_blank" rel="noopener">#1492</a></li>
               <li><b>More of the system from code:</b> tables, containers, Kubernetes and Compose resources, JavaScript and TypeScript tests, inheritance, and HTTP calls to other repositories (opt-in).</li>
               <li><b>Change modeling end to end</b>, from plan to confirmed commit, all over MCP, with accepted gaps recorded and source references carried into the model when a plan lands.</li>
-              <li><b>Live review</b> in viewer <span data-version="viewer">0.26.0</span>: comments reach the agent as you make them.</li>
-              <li><b>Spec <span data-version="spec">0.21.0</span></b>, with <code class="id">dr upgrade</code> migrations for every breaking change.</li>
+              <li><b>Live review</b> in viewer <span data-version="viewer">{{viewer}}</span>: comments reach the agent as you make them.</li>
+              <li><b>Spec <span data-version="spec">{{spec}}</span></b>, with <code class="id">dr upgrade</code> migrations for every breaking change.</li>
             </ul>
           </div>
           <div class="panel">
@@ -1130,7 +1131,7 @@ table.proj td.out .chip { font-size: 10px; }
 <footer class="statusbar">
   <div class="statusbar-inner">
     <span class="sb-item"><span class="dot" aria-hidden="true"></span>dr mcp</span>
-    <span class="sb-sep">·</span><span class="sb-item">spec <span data-version="spec">0.21.0</span></span>
+    <span class="sb-sep">·</span><span class="sb-item">spec <span data-version="spec">{{spec}}</span></span>
     <span class="sb-sep">·</span><span class="sb-item">13 layers · 198 node types · 1,092 relationship types</span>
     <a class="sb-item sb-right shell-lnk" href="https://github.com/tinkermonkey/documentation_robotics" target="_blank" rel="noopener">github.com/tinkermonkey/documentation_robotics</a>
   </div>

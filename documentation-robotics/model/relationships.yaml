@@ -6160,6 +6160,27 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.fill-site
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.live-site-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.published-versions
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationcomponent.snapshot-storage
   target: data-model.objectschema.snapshot-storage-config
   predicate: accesses
@@ -12160,6 +12181,34 @@
   target: application.applicationservice.changeset-brief-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.briefened
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.briefened
+  target: data-model.objectschema.compact-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.briefened
+  target: application.applicationfunction.next-page-sentence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.briefened
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.briefened
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.broadcast-commit-progress
   target: data-model.objectschema.commit-progress
@@ -19194,6 +19243,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.code-evidence-interpret
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
   target: application.applicationfunction.narrow-code-evidence
   predicate: depends-on
   layer: application
@@ -19205,6 +19259,11 @@
   category: structural
 - source: application.applicationfunction.compact-code-evidence
   target: application.applicationfunction.paged-lists-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.stale-items-of
   predicate: depends-on
   layer: application
   category: structural
@@ -19425,6 +19484,11 @@
   category: structural
 - source: application.applicationfunction.compact-verify-report
   target: application.applicationfunction.accepted-gap-line
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-verify-report
+  target: application.applicationfunction.briefened
   predicate: depends-on
   layer: application
   category: structural
@@ -26849,6 +26913,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.fit-verify-report
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.fitted-file-entry
   target: application.applicationfunction.entry-bytes
   predicate: depends-on
@@ -27095,6 +27165,17 @@
   target: application.applicationfunction.root-uris-to-paths
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.follow-up-answer
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.follow-up-answer
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.format-adoption-report
   target: data-model.objectschema.verified-adoption-report
@@ -28401,6 +28482,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.group-suggestions
+  target: data-model.objectschema.suggestion-group
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-suggestions
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: application
@@ -28835,6 +28922,12 @@
   category: structural
 - source: application.applicationfunction.header-of
   target: data-model.objectschema.verify-header
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.header-of
+  target: data-model.schemadefinition.verify-section
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -38604,6 +38697,12 @@
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.page-layer-report
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.page-of
   target: data-model.objectschema.page
@@ -59501,6 +59600,12 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-sections
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.verify-with-code-graph
   target: data-model.objectschema.codebase-tool-deps
   predicate: accesses
@@ -64783,6 +64888,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.suggestion-group
+  target: data-model.objectschema.layer-verify-entry
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.symbol-card
   target: data-model.objectschema.not-followed
   predicate: references
@@ -65308,6 +65418,16 @@
   category: structural
 - source: motivation.requirement.a-test-case-without-a-sketch-is-named-at-pr-time
   target: motivation.principle.agents-interpret-everything
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  target: motivation.outcome.verified-plan-to-build-difference-is-small
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  target: motivation.principle.no-unseen-limits
   predicate: realizes
   layer: motivation
   category: structural
@@ -66023,6 +66143,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-verify
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-verify
   target: motivation.requirement.verification-says-what-it-could-not-check
   predicate: satisfies
   layer: product
@@ -66073,6 +66199,12 @@
   target: product.softwarecapability.model-extraction
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.code-to-model-verification
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.code-to-model-verification
   target: motivation.requirement.developer-stays-in-the-conversation
@@ -68817,6 +68949,12 @@
   layer: technology
   targetLayer: motivation
   category: structural
+- source: technology.technologyprocess.overview-site-publication
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
+  predicate: satisfies
+  layer: technology
+  targetLayer: motivation
+  category: structural
 - source: technology.technologyservice.otlp-collector
   target: motivation.requirement.telemetry-names-its-project-and-checkout
   predicate: satisfies
@@ -70397,6 +70535,66 @@
   category: structural
 - source: testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-session-works-in-1925-serves-the-worktree-77c2a91b
   target: application.applicationcomponent.mcp-session-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-a-compact-codebase-verify-answers-09331820
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-calls-no-reason-a-headline-when-the-23fdeeec
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-lists-nobody-has-to-read-ab55de24
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
+  target: application.applicationfunction.codebase-verify-interpret
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-does-not-repeat-the-explanation-on-a-7f36168e
+  target: application.applicationfunction.follow-up-answer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-every-not-checked-group-a-ebc03a13
+  target: application.applicationfunction.follow-up-answer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-the-api-caveat-when-what-was-cdbe1b5d
+  target: application.applicationfunction.follow-up-answer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-measures-a-callers-limit-in-bytes-so-4f7083cc
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-names-one-layer-in-the-call-that-10b74fea
+  target: application.applicationfunction.limit-reduced
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-says-a-reason-is-a-headline-on-a-81c64a71
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -73265,6 +73463,12 @@
   category: structural
 - source: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3
   target: application.applicationfunction.input-refusal-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86715,6 +86919,42 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6
+  target: application.applicationfunction.briefened
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6
+  target: application.applicationfunction.fit-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6
+  target: application.applicationfunction.run-verify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f
+  target: application.applicationfunction.fit-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f
+  target: application.applicationfunction.run-verify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f
+  target: application.applicationfunction.verify-sections
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12
   target: application.applicationfunction.compact-json
   predicate: tests
@@ -96903,7 +97143,7 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a
+- source: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-e3a8f3be
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
@@ -106461,6 +106701,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-api-client-candidates-asks-which-api-a-generated-client-calls-when-no-description-can-be-chosen
   target: application.applicationfunction.find-api-client-candidates
   predicate: tests
@@ -109505,6 +109757,12 @@
   category: structural
 - source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says-when-changes-were-staged-after-the-last-f8b5e8b9
   target: application.applicationservice.changeset-commit-preview-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-the-same-result-after-head-moves-leaves-last-8ca3bb27
+  target: application.applicationfunction.note-verify
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129315,6 +129573,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only
+  target: application.applicationfunction.published-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
   target: application.applicationfunction.experiment-list
   predicate: tests
@@ -129429,6 +129693,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-live-check-finds-a-stale-version
+  target: application.applicationfunction.live-site-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
   target: application.applicationfunction.no-model-at-root-message
   predicate: tests
@@ -129437,6 +129707,12 @@
   category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
   target: application.applicationfunction.nearest-checkouts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-pages-workflow-fills-the-page-and-deploys-again-after-the-release-workflow
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129563,6 +129839,12 @@
   category: structural
 - source: testing.testcasesketch.the-pre-tool-use-hook-chat-permission-hook-decision-measures-inside-the-project-from-the-served-a69f0363
   target: application.applicationfunction.chat-project-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129951,6 +130233,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825
+  target: application.applicationcomponent.site-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-an-invalid-triple-is-explained-from-the-same-text-whatever-ded79ca0
   target: application.applicationfunction.explain-rule
   predicate: tests
@@ -130301,6 +130589,12 @@
   category: structural
 - source: testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing
   target: application.applicationfunction.assert-running-code-installed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -136781,6 +137075,12 @@
   category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application

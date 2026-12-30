@@ -71,6 +71,10 @@ or the user to decide, never applied for you.
 
 `codebase_index` with `wait: 30` (then `status: true, wait: 30` until `job.state` is `done`) if
 `project_status` says the index is missing or stale, then `codebase_verify`. Read `interpret` first.
+On a large model the first answer gives its page to the differences: `more` names the lists it only
+counted (read them with `sections`) and `not_checked` reasons are in brief: their ids and `to_check`
+come with `sections: ["not_checked"]`. A call with `sections` or
+`offset` follows the first answer and does not repeat its explanation.
 For each layer it covers (api, data-store, technology, testing) it says:
 
 - `in_step` (every element compared, nothing differs), `partial`, `drifted`, or `not_checked`.
