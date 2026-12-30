@@ -69,7 +69,7 @@ import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason, type UnreadSourceContext } from "./unverifiable-classification.js";
-import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
+import { createLinkReader, type CodeRef, type LinkReader, type TestCaseReading } from "./link-evidence.js";
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { settleRemovedLinks } from "./removed-links.js";
@@ -358,6 +358,11 @@ export interface DeletionNotDone {
 }
 
 export interface RelationshipMatch {
+  /**
+   * Only the agent's own edit of the as-built changeset holds this link (#2806): extraction didn't suggest it,
+   * and reading the code shows nothing for it. A kind of link or a language the reading can't judge counts too.
+   */
+  unbacked?: true;
   planned: VerifyRelationship;
   built: VerifyRelationship;
   op: PlannedRelationshipChange["op"];
@@ -466,6 +471,8 @@ export interface CategoryCounts {
   callPathsToCheck?: number;
   /** Relationships only: planned deletes of links the built side still has, for the agent to check (#2400), counted in none of the other categories. */
   deletionsToCheck?: number;
+  /** Relationships only: of `matched`, the links only the agent's own as-built edit holds (`unbacked`, #2806). Present only when there are some. */
+  unbacked?: number;
   /**
    * Of `unverifiable`, the planned elements a code file may register by name: missing unless it
    * does. Present only when there are some; a note leads with them.
@@ -495,14 +502,16 @@ const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
 const pairedElements = ({ matched, divergent, missing, unverifiable }: VerifyReport["elements"]) =>
   new Map([...matched, ...divergent, ...missing, ...unverifiable].flatMap((m) => (m.built === undefined ? [] : [[m.planned, m.built] as const])));
 
-/** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
-function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
+/** The planned ids the build has, a link's ends among them: each paired element, and each the plan leaves alone. */
+function presentEnds(report: VerifyReport, plan: Plan, built: BuiltSide): Set<string> {
   // An end the plan leaves alone is in the build as it was in the model (#2742).
   const inPlan = new Set(plan.elements.map((e) => e.id));
-  const present = new Set([
-    ...pairedElements(report.elements).keys(),
-    ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id)),
-  ]);
+  return new Set([...pairedElements(report.elements).keys(), ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id))]);
+}
+
+/** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
+function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
+  const present = presentEnds(report, plan, built);
   const uncompared = report.relationships.unverifiable.filter((u) => u.notFoundInBuild && present.has(u.planned.source) && present.has(u.planned.target));
   if (uncompared.length === 0) return;
   for (const entry of uncompared) {
@@ -520,8 +529,10 @@ const renamedLinkCount = (renames: VerifyReport["renames"]) => (renames ?? []).f
 function relationshipCounts(planned: number, { relationships: r, renames }: Pick<VerifyReport, "relationships" | "renames">): CategoryCounts {
   const renamed = renamedLinkCount(renames);
   const notFoundInBuild = r.unverifiable.filter((u) => u.notFoundInBuild).length;
+  const unbacked = [...r.matched, ...r.divergent].filter((m) => m.unbacked).length;
   return {
     ...countCategories(planned, r),
+    ...(unbacked ? { unbacked } : {}),
     ...(notFoundInBuild ? { notFoundInBuild } : {}),
     ...(renamed ? { renamed } : {}),
     ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
@@ -572,6 +583,11 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
   }
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
+  if (r.unbacked) {
+    because.push(
+      `${r.unbacked} matched link(s) are held only by your own edit of the as-built changeset, with nothing from extraction or the code read behind them (unbacked): check each against what it links (its reason says whether the code was read, or couldn't show it)`
+    );
+  }
   const notFound = r.notFoundInBuild ?? 0;
   if (notFound > 0) because.push(`${notFound} planned link(s) the build doesn't show, and nothing shows the code lacks (notFoundInBuild): any of them may be a gap until you read it in the code`);
   const unverifiable = Math.max(0, e.unverifiable + r.unverifiable - notFound - saidInBase);
@@ -3419,6 +3435,204 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
   };
 }
 
+/** The predicates a call shows by itself: the caller needs what it calls. */
+const SHOWN_BY_A_CALL = new Set(["depends-on", "uses"]);
+
+/** The last part of a source symbol (`Store.save` is `save`), as a call path and a closure name it. */
+const lastName = (symbol: string): string => symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
+
+/**
+ * A planned link the built side lacks, whose source's own code calls its target, is in the build: the type checker ties
+ * the call to the target's declaration (#2709). Only a call counts, only in TypeScript and JavaScript, and only in the
+ * code the built side names for each end. A call held under a name that another element names is that element's. A link
+ * outside a limited record, or one recorded as not in the code (`rejected`), stays listed: the second with the call, for
+ * the agent to settle. What else the built side holds between the two ends is said with the match.
+ */
+export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltSide, root: string, rejected: ReadonlySet<string> = new Set()): void {
+  const r = report.relationships;
+  const present = presentEnds(report, plan, built);
+  const { codeOf, builtId } = linkEnds(report, plan, built);
+  const unsettled = r.unverifiable.filter((u) => u.op === "add" && u.reason !== REL_ALREADY_IN_BASE_REASON && u.reason !== OUTSIDE_LIMIT_REASON);
+  const candidates = [...r.missing, ...unsettled, ...(r.suggestedToCheck ?? [])].flatMap((entry) => {
+    const { source, predicate, target } = entry.planned;
+    if (!SHOWN_BY_A_CALL.has(predicate) || source === target || !present.has(source) || !present.has(target)) return [];
+    const [ofSource, ofTarget] = [codeOf(source)?.refs, codeOf(target)?.refs];
+    // A call from or into code both ends name shows nothing between the two.
+    const only = (refs: CodeRef[] | undefined, others: CodeRef[] | undefined) => refs?.filter((r) => !others?.some((o) => o.file === r.file && o.symbol === r.symbol));
+    const [from, to] = [only(ofSource, ofTarget), only(ofTarget, ofSource)];
+    return from?.length && to?.length ? [{ entry, from, to }] : [];
+  });
+  if (candidates.length === 0) return;
+  const reader = createLinkReader(root, candidates.flatMap(({ from, to }) => [...from, ...to].map((ref) => ref.file)));
+  const namedBy = new Map<string, Set<string>>();
+  for (const element of [...plan.elements, ...built.elements]) {
+    for (const { file, symbol } of element.sourceReference?.locations ?? []) {
+      if (file && symbol) namedBy.set(`${file}#${lastName(symbol)}`, (namedBy.get(`${file}#${lastName(symbol)}`) ?? new Set()).add(element.id));
+    }
+  }
+  const probableEnds = new Map(
+    [...report.elements.matched, ...report.elements.divergent].flatMap((m) => (m.match === "probable" ? [[m.planned, m.reason] as const] : []))
+  );
+  const planned = new Set(plan.relationships.flatMap((p) => [relKey(p), relKey({ ...p, source: builtId(p.source), target: builtId(p.target) })]));
+  // Applied together at the end, so a failure on the way leaves every link in one list.
+  const done = new Set<object>();
+  const matches: VerifyReport["relationships"]["matched"] = [];
+  const contested: string[] = [];
+  for (const { entry, from, to } of candidates) {
+    const { source, predicate, target } = entry.planned;
+    /** A call held under a name another element names is that element's link, not this one's. */
+    const own = (file: string) => (heldIn: string[]) => heldIn.every((name) => [...(namedBy.get(`${file}#${name}`) ?? [])].every((id) => id === source || id === builtId(source)));
+    let shown: string | undefined;
+    for (const user of from) {
+      for (const used of to) {
+        const call = reader.callOf(user, used, own(user.file));
+        if (call) shown = `${user.symbol} calls ${used.symbol} (${call.file}:${call.line}, \`${call.expression}\`)`;
+        if (shown) break;
+      }
+      if (shown) break;
+    }
+    if (!shown) continue;
+    const link = { source: builtId(source), predicate, target: builtId(target) };
+    if (rejected.has(relKey(link)) || rejected.has(relKey(entry.planned))) {
+      contested.push(`${source} --${predicate}--> ${target} (${shown})`);
+      continue;
+    }
+    done.add(entry);
+    const probable = [source, target].find((id) => probableEnds.has(id));
+    // A link between the two the plan doesn't ask for may be what the model holds instead: said, not judged.
+    const others = built.relationships.filter(
+      (other) => !planned.has(relKey(other)) && ((other.source === link.source && other.target === link.target) || (other.source === link.target && other.target === link.source))
+    );
+    matches.push({
+      planned: entry.planned,
+      built: link,
+      op: "add",
+      match: probable ? "probable" : "exact",
+      reason:
+        `the built side has no such link, and the code calls it: ${shown}` +
+        (others.length ? `. The built side also holds ${others.map((o) => `${o.source} --${o.predicate}--> ${o.target}`).join(", ")}` : "") +
+        (probable ? `. ${probable} is a probable match: ${probableEnds.get(probable)}` : ""),
+    });
+  }
+  r.matched.push(...matches);
+  // A note, not the entry's reason: the passes after this one write the reasons.
+  if (contested.length) {
+    report.notes.push(`Recorded as not in the code (codebase_extract's decisions), yet the source calls the target, so not matched; read the line and settle which is right: ${contested.join("; ")}.`);
+  }
+  if (done.size === 0) return;
+  r.missing = r.missing.filter((m) => !done.has(m));
+  r.unverifiable = r.unverifiable.filter((u) => !done.has(u));
+  const suggested = r.suggestedToCheck?.filter((m) => !done.has(m));
+  if (suggested?.length) r.suggestedToCheck = suggested;
+  else delete r.suggestedToCheck;
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+  report.notes.push(
+    `${done.size} planned ${done.size === 1 ? "link the built side doesn't hold is" : "links the built side doesn't hold are"} matched from the code: ` +
+      "the source calls the target, at the line the match's reason names."
+  );
+}
+
+/** Whether an as-built change is the agent's own hand edit: no suggestion of extraction's is behind it. */
+const isHandEdit = (origin: StagedChange["origin"]) => !origin || (origin.by === "agent" && !origin.suggestedBy);
+
+/**
+ * Marks each matched link that only the agent's own edit of the as-built changeset holds (#2806): a hand-added link, or a
+ * hand-staged delete, that extraction didn't suggest and the code read doesn't show. A match that mirrors the plan by
+ * hand is the plan agreeing with itself, so it is said, never dropped.
+ */
+export function markUnbackedLinks(
+  report: VerifyReport,
+  plan: Plan,
+  built: BuiltSide,
+  changes: ReadonlyArray<Pick<StagedChange, "type" | "elementId" | "origin">>,
+  suggested: ReadonlySet<string> | undefined,
+  root: string
+): void {
+  const byHand = new Set(
+    changes.filter((c) => (c.type === "relationship-add" || c.type === "relationship-delete") && isHandEdit(c.origin)).map((c) => `${c.type} ${c.elementId}`)
+  );
+  const candidates = [...report.relationships.matched, ...report.relationships.divergent].filter(
+    // A link extraction suggested is in the code index, whoever staged it; a delete of one is no better for it.
+    (m) => byHand.has(`relationship-${m.op} ${relKey(m.built)}`) && !(m.op === "add" && suggested?.has(relKey(m.built)))
+  );
+  if (candidates.length === 0) return;
+  const { codeOf } = linkEnds(report, plan, built);
+  const ends = candidates.map((m) => ({ m, from: codeOf(m.planned.source), to: codeOf(m.planned.target) }));
+  const reader = createLinkReader(root, ends.flatMap(({ from, to }) => [...(from?.refs ?? []), ...(to?.refs ?? [])].map((ref) => ref.file)));
+  for (const { m, from, to } of ends) {
+    const predicate = m.built.predicate;
+    let backed = false;
+    // Whether there was code to read at all: a link to a goal, or between Python files, is one the read can't show.
+    // A test case is found by its title, not by a declaration: whether it was read is asked of the test cases.
+    const cases = predicate === "tests" && from && to ? from.refs.flatMap((test) => to.refs.map((target) => ({ test, target, reading: reader.testCase(test, target) }))) : [];
+    const targetRead = (target: CodeRef) => reader.useOf(target, target).use !== "unread";
+    // A case reaches its target by referring to it, or through a factory's result.
+    const reaches = (reading: TestCaseReading | null) => !!reading?.found && (!!reading.refers || reading.factories.some((f) => f.refersToTarget));
+    const readable =
+      !!from &&
+      !!to &&
+      (predicate === "tests"
+        ? cases.some(({ target, reading }) => !!reading?.found && targetRead(target))
+        : from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread")));
+    if (from && to && m.op === "delete") {
+      const [sourceGone, targetGone] = [from, to].map((end) => end.refs.every((ref) => reader.isGone(ref)));
+      backed =
+        targetGone ||
+        (predicate === "tests"
+          ? // Gone when no case of the title is in the file, or the case there, its target read, no longer reaches it.
+            cases.every(({ test, target, reading }) => reader.isGone(target) || (reading ? !reading.found || (targetRead(target) && !reaches(reading)) : reader.isGone(test)))
+          : sourceGone || readLink(reader, predicate, from, to).absent);
+    } else if (from && to && predicate === "tests") {
+      backed = cases.some(({ reading }) => reaches(reading));
+    } else if (from && to) {
+      backed = (SHOWN_BY[predicate] ?? (["source", "target"] as const)).some((end) => {
+        const [users, used] = end === "source" ? [from, to] : [to, from];
+        return users.refs.some((user) => used.refs.some((target) => ["named", "unnamed"].includes(reader.useOf(user, target).use)));
+      });
+    }
+    if (backed) continue;
+    m.unbacked = true;
+    const unshown = m.op === "delete" ? "it gone" : "it";
+    const said =
+      `only your own edit of the as-built changeset ${m.op === "delete" ? "removes" : "holds"} this link: ${suggested ? "extraction didn't suggest it" : "it was staged from no suggestion"}, and ` +
+      (readable ? `the code read doesn't show ${unshown}` : `the code read can't show ${unshown} (an end names no code, or code that isn't read here)`);
+    m.reason = m.reason ? `${m.reason}. ${said}` : said;
+  }
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+}
+
+/** How many of the suggestions nobody decided the note names. */
+const UNDECIDED_SHOWN = 5;
+
+/**
+ * Says the links extraction suggested and nobody decided that name an element the build adds and are neither planned
+ * nor built (#2813): no list of the report holds one, and it may be a link the new element needs.
+ */
+export function undecidedSuggestionsNote(report: VerifyReport, plan: Plan, built: BuiltSide, suggested: ReadonlySet<string>): void {
+  const matchedTo = pairedElements(report.elements);
+  const asBuilt = (id: string) => matchedTo.get(id) ?? id;
+  const added = new Set([
+    ...plan.elements.filter((e) => e.op === "add").map((e) => asBuilt(e.id)),
+    ...(built.changedElements ?? []).filter((e) => e.change === "added").map((e) => e.id),
+  ]);
+  const listed = new Set([
+    ...built.relationships.map(relKey),
+    ...plan.relationships.flatMap((r) => [relKey(r), relKey({ ...r, source: asBuilt(r.source), target: asBuilt(r.target) })]),
+  ]);
+  const left = [...suggested].flatMap((key) => {
+    const [source, predicate, target] = key.split("::");
+    return source && predicate && target && !listed.has(key) && (added.has(source) || added.has(target)) ? [{ source, predicate, target }] : [];
+  });
+  if (left.length === 0) return;
+  report.notes.push(
+    `${left.length} ${left.length === 1 ? "link" : "links"} extraction suggested and nobody decided ${left.length === 1 ? "names" : "name"} an element this build adds, ` +
+      `and ${left.length === 1 ? "is" : "are"} neither planned nor built, so no list here has ${left.length === 1 ? "it" : "them"}: ` +
+      left.slice(0, UNDECIDED_SHOWN).map(relLine).join("; ") +
+      (left.length > UNDECIDED_SHOWN ? `; and ${left.length - UNDECIDED_SHOWN} more (codebase_extract's suggestedLinks list has each)` : "") +
+      ". Decide each in the code: codebase_extract acceptLinks stages it, reject records it as not there."
+  );
+}
+
 /**
  * A planned link the build has no direct link for, whose ends are both matched to elements that name
  * code, may still be real: the code reaches one end from the other through symbols no element names
@@ -4093,6 +4307,13 @@ export async function verifyChangesetInModel(
     ...(dependencyElements.size > 0 ? { dependencyElements } : {}),
   });
   report.extraction = extraction;
+  // Read from the code itself, before the graph's paths: a call the source makes is a match, not a path to check (#2709).
+  try {
+    // Only of an as-built record: against the base, the question is whether the model holds the link.
+    if ("changeset" in options.against) applyDirectCalls(report, plan, built, model.codebaseRoot, await rejectedRelationshipKeys(model.rootPath));
+  } catch (error) {
+    notes.push(`The code was not read for calls between the ends of links the built side doesn't hold: ${error instanceof Error ? error.message : String(error)}`);
+  }
   let graphAnswers = !!options.callPaths;
   if (options.callPaths) {
     try {
@@ -4334,6 +4555,15 @@ export async function verifyChangesetInModel(
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // Who staged each link is in the changeset itself; which links extraction suggested is in its record, when there is one.
+  if ("changeset" in options.against) {
+    try {
+      markUnbackedLinks(report, plan, built, options.against.changeset.changes, suggested?.links, model.codebaseRoot);
+    } catch (error) {
+      report.notes.push(`The code behind links you added by hand was not read: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (suggested) undecidedSuggestionsNote(report, plan, built, suggested.links);
   }
   // Never a headline of "missing: 0" with these behind it: any of them may be a gap.
   const notFound = report.summary.relationships.notFoundInBuild ?? 0;
