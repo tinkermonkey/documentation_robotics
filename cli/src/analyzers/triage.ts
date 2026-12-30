@@ -365,6 +365,9 @@ function sharedWords(nameWords: readonly string[], descriptionWords: readonly st
   return { words: [...inName, ...inDescription], score: inName.length * 2 + inDescription.length };
 }
 
+/** Whether a symbol is the one a source location names: the name itself, or a member under it. */
+export const isNamed = (symbol: string, named: string): boolean => symbol === named || symbol.endsWith(`.${named}`);
+
 /**
  * For each element a plan adds: whether the as-built side has it, and if not, which cards could be
  * it. Whether the as-built side has it is not decided here: `paired` is what the one matcher
@@ -437,7 +440,7 @@ export function planCoverage(
     let stopped: string | undefined;
     for (const l of p.locations) {
       const inFile = cardsByFile.get(normFile(l.file)) ?? [];
-      const hits = inFile.filter((c) => !l.symbol || c.symbol === l.symbol || c.symbol.endsWith(`.${l.symbol}`));
+      const hits = inFile.filter((c) => !l.symbol || isNamed(c.symbol, l.symbol));
       // With a symbol on the location only that symbol's card; a file-only location offers the file's cards.
       for (const c of hits) found.set(c.cardId, c);
       const rejection = !hits.length && l.symbol ? rejectionOf?.(l.file, l.symbol) : undefined;
@@ -471,7 +474,10 @@ export function planCoverage(
       const ranked = byType ? [...found.values()].map((c) => ({ c, ...sharedWords(nameWords, descriptionWords, c) })) : [];
       const alike = ranked.filter((r) => r.score > 0).sort((a, b) => b.score - a.score || a.c.symbol.localeCompare(b.c.symbol));
       const narrowed = alike.length > 0 && alike.length < found.size;
-      const listed = narrowed ? alike : [...found.values()].map((c) => ({ c, words: [] as string[], score: 0 }));
+      // Symbols that hold the planned name, or are held in it, come first: a compact answer shows only the first few, and a
+      // planned `differenceAtBase` built as `readDifferenceAtBase` belongs among them (#2720).
+      const nearName = (c: UndecidedCard) => Number(nameSlug.length >= 4 && slug(c.symbol).includes(nameSlug));
+      const listed = narrowed ? alike : [...found.values()].sort((a, b) => nearName(b) - nearName(a)).map((c) => ({ c, words: [] as string[], score: 0 }));
       out.push({
         planned: p.id,
         type,

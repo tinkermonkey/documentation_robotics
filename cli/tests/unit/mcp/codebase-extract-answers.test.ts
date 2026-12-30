@@ -23,6 +23,8 @@ import {
   readShown,
   withoutReadingNotes,
   sameFileByFile,
+  sameFileSection,
+  foldForSize,
   shortSameFileRow,
   writeShown,
 } from "../../../src/mcp/tools/codebase-extract.js";
@@ -460,6 +462,25 @@ describe("codebase_extract answers keep to the one 15 KB budget (#2589)", () => 
   });
 
   const BUDGET = 15 * 1024;
+
+  it("keeps a row of same-file neighbours small however many cases one file has, and folds the rows of a large answer to their total (#2705)", () => {
+    const add = (i: number, file: string) => ({ id: `testing.testcasesketch.${"a-long-title-".repeat(6)}${i}`, sameFile: [{ id: "testing.testcasesketch.beside" }], symbol: { card: { file_path: file, name: `suite > ${"a long title ".repeat(6)}${i}` } } });
+    const adds = Array.from({ length: 301 }, (_, i) => add(i, "a.test.ts"));
+    const decided = { rules: [{ compiled: { rule: { name: "call-rule" } } }], byCard: new Map() };
+    const rows = sameFileByFile(decided as any, { adds, byRule: new Map([["call-rule", { staged: adds.map((x) => x.id) }]]) } as any);
+    expect(rows).toHaveLength(31);
+    expect(rows.reduce((n, r) => n + r.added.length, 0)).toBe(301);
+    for (const row of rows) expect(Buffer.byteLength(compactJson(row), "utf-8")).toBeLessThan(BUDGET / 2);
+
+    const section = sameFileSection(rows, { total: rows.length, returned: 31, items: rows.map(shortSameFileRow) }, false);
+    const folded = foldForSize({ decide: { counts: { applied: 301 }, ...section } }, BUDGET) as any;
+    expect(folded.decide.counts).toEqual({ applied: 301 });
+    expect(folded.decide.sameFile).toMatchObject({ elements: 301, total: 31, returned: 0, items: [], more: expect.stringContaining('list: "sameFile"') });
+    expect(Buffer.byteLength(compactJson(folded), "utf-8")).toBeLessThanOrEqual(BUDGET);
+    // A preview's list call names no range and no changeset, which would preview again without the decide items.
+    expect((sameFileSection(rows, {}, true) as any).sameFile.next).toContain('preview: true, list: "sameFile" and no since or changeset');
+    expect((sameFileSection(rows, {}, false) as any).sameFile.next).toContain('list: "sameFile" for every id');
+  });
 
   it("a list read holds as many items as keep the whole answer, header included, within the budget, and at least one", () => {
     const items = Array.from({ length: 200 }, (_, i) => ({ id: `item-${i}`, text: "x".repeat(300) }));

@@ -13,6 +13,7 @@ import { Model } from "../../../src/core/model.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { modelShowHandler } from "../../../src/mcp/tools/model-show.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
@@ -722,7 +723,7 @@ describe("codebase_extract decide: the status of test-sketch cards (#2108)", () 
         total: 1,
         items: [{ file: TEST_FILE, beside: ["testing.testcasesketch.builds-a-plan"], added }],
       });
-      expect(answer.decide.sameFile.next).toContain("model_update");
+      expect(answer.decide.sameFile.next).toContain("addSourceLocation");
       // Nothing about it is on the items, so they are not listed to be read.
       expect(answer.decide.results).toBeUndefined();
       expect(JSON.stringify(answer).split("testing.testcasesketch.builds-a-plan").length - 1).toBe(1);
@@ -730,6 +731,11 @@ describe("codebase_extract decide: the status of test-sketch cards (#2108)", () 
       const listed = ok(await handler({ rootPath, list: "sameFile", ...(preview ? { preview } : { changeset: "as-built" }) }));
       expect(listed.items).toEqual([{ file: TEST_FILE, beside: ["testing.testcasesketch.builds-a-plan"], added }]);
     }
+    // Doing what next says keeps the location the element had.
+    ok(await modelUpdateHandler({ id: "testing.testcasesketch.builds-a-plan", addSourceLocation: { file: TEST_FILE, symbol: added[0].symbol }, rootPath }));
+    const shownElement = ok(await modelShowHandler({ id: "testing.testcasesketch.builds-a-plan", detail: "full", rootPath }));
+    expect(JSON.stringify(shownElement)).toContain("plan > builds a plan");
+    expect(JSON.stringify(shownElement)).toContain(added[0].symbol);
   }, SLOW);
 
   it("a none rule counts as overridden only the cards it decides, not the symbols an element already names (#2785)", async () => {
@@ -881,7 +887,7 @@ describe("codebase_extract intent and plan coverage", () => {
     ]);
     expect(items[0].candidates.map((c: any) => c.symbol).sort()).toEqual(["PlanOptions", "applyPlan", "buildPlan", "pluralize", "tally"]);
     expect(items[1].candidates.map((c: any) => c.symbol)).toEqual(["buildPlan"]);
-    expect(run.next.find((s: string) => s.includes("planCoverage"))).toContain("3 have candidate cards and 0 have none");
+    expect(run.next.find((s: string) => s.includes("planCoverage"))).toContain("3 are candidates and 0 have none");
 
     // Staging the card that is the planned function covers it.
     const card = items[1].candidates[0].cardId;
@@ -908,7 +914,7 @@ describe("codebase_extract intent and plan coverage", () => {
 
   it("says of a planned update whether the range changed the element's code, not that it has none (#2720)", async () => {
     const h = harness();
-    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"]]) };
+    h.changes.value = { base: "abc123", changed: new Set(["src/app/plan.ts", "src/app/plan.test.ts"]), deleted: new Map(), hunks: new Map([["src/app/plan.ts", "all"], ["src/app/plan.test.ts", "all"]]) };
     const element = (name: string, sourceFile: string, sourceSymbol: string) => ({ layer: "application", type: "applicationfunction", name, attributes: {}, sourceFile, sourceSymbol, sourceProvenance: "extracted" });
     await addToBase(element("buildPlan", "src/app/plan.ts", "buildPlan"));
     await addToBase(element("loadPlan", "src/app/load.ts", "loadPlan"));
@@ -921,6 +927,10 @@ describe("codebase_extract intent and plan coverage", () => {
     expect(built).toMatchObject({ planned: "application.applicationfunction.build-plan", op: "update", status: "candidates", codeChanged: true, candidates: [] });
     expect(built.reason).toContain("the range changed its code");
     expect(loaded).toMatchObject({ planned: "application.applicationfunction.load-plan", op: "update", status: "none", reason: expect.stringContaining("did not change its code") });
+    // A narrower pass that reads another file leaves what the run that read them said.
+    clearModelCache();
+    const narrow = ok(await createCodebaseExtractHandler(h.deps)({ changeset: "planner-as-built", files: ["src/app/plan.test.ts"], detail: "full", rootPath }));
+    expect(narrow.planCoverage.items.items).toEqual(run.planCoverage.items.items);
   }, SLOW);
 
   it("does not say an update's code is unchanged when the range deleted its file, or the run didn't read it (#2720)", async () => {

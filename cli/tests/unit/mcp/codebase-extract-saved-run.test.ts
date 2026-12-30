@@ -183,6 +183,16 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     expect(waited.scope.savedRun.indexedSince).toContain("indexed again");
   }, SLOW);
 
+  it("reads the code again after a re-index though a file the run didn't read was edited (#2856)", async () => {
+    ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
+    project.nodes.push({ label: "Method", name: "audit", qualified_name: `${node("OwnerService").qualified_name}.audit`, file_path: SERVICE_FILE, parent_class: node("OwnerService").qualified_name, start_line: 10, end_line: 14, source: "public void audit() {\n}" } as any);
+    await writeFile(join(root, "README.md"), "edited\n");
+    await index();
+    const answer = ok(await run({ changeset: "as-built", decide: [{ where: { symbol: "audit" }, as: "application.applicationfunction", reason: "a function" }] }));
+    expect(answer.scope.savedRun).toBeUndefined();
+    expect(answer.decide.counts).toEqual({ applied: 1 });
+  }, SLOW);
+
   it("reads the code for a saved run that doesn't say when its index was taken (#2856)", async () => {
     ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
     const [name] = await savedRuns();

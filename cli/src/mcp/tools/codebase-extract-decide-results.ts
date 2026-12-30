@@ -23,14 +23,19 @@ export interface SameFileRow {
 /** How many ids a same-file row names on each side in an answer; `list: "sameFile"` has them all. */
 const SAME_FILE_IDS = 3;
 
+/** How many added elements one row holds, so that a page of `list: "sameFile"` has a bounded size however large the file is. */
+const SAME_FILE_ROW_ADDED = 10;
+
 /** What to do about an element this call staged beside one of its type. */
 const SAME_FILE_NEXT =
   "Of the elements this call's items stage: each added one is in a file where the model already has the beside ones, of its type (the only one there, or one whose name extends its own, or the other way round). " +
-  "If an added one is another location of a beside one, not a second element, model_update the beside one with the row's file and the added one's symbol (sourceFile, sourceSymbol) and unstage the add. Two elements in one file are legitimate.";
+  "If an added one is another location of a beside one, not a second element, model_update the beside one with addSourceLocation: {file: the row's file, symbol: the added one's symbol} and unstage the add " +
+  "(sourceFile and sourceSymbol would replace the locations it has). Two elements in one file are legitimate.";
 
 /**
  * The elements the call's items stage beside one of their type in the same file (#2089), each file said once with its neighbours
- * however many cards the call decided there (#2589, #2705): the most added first.
+ * however many cards the call decided there (#2589, #2705): the most added first. A file with more than {@link SAME_FILE_ROW_ADDED}
+ * of them has a row for each such run of them, and one with two sets of neighbours a row for each.
  */
 export function sameFileByFile(decided: CompiledDecide, plan: Pick<ElementPlan, "adds" | "byRule">): SameFileRow[] {
   const rules = [...decided.rules.map((d) => d.compiled.rule.name), ...[...decided.byCard.values()].map((d) => cardRuleName(d.index))];
@@ -43,7 +48,9 @@ export function sameFileByFile(decided: CompiledDecide, plan: Pick<ElementPlan, 
     const key = [file, ...beside].join("\n");
     (rows.get(key) ?? rows.set(key, { file, beside, added: [] }).get(key)!).added.push({ id: a.id, symbol: sourceSymbolOf(a.symbol) });
   }
-  return [...rows.values()].sort((a, b) => b.added.length - a.added.length || a.file.localeCompare(b.file));
+  return [...rows.values()]
+    .sort((a, b) => b.added.length - a.added.length || a.file.localeCompare(b.file))
+    .flatMap(({ file, beside, added }) => Array.from({ length: Math.ceil(added.length / SAME_FILE_ROW_ADDED) }, (_, i) => ({ file, beside, added: added.slice(i * SAME_FILE_ROW_ADDED, (i + 1) * SAME_FILE_ROW_ADDED) })));
 }
 
 /** A row as an answer lists it: its first ids, the rest counted. */
@@ -58,15 +65,19 @@ export function shortSameFileRow({ file, beside, added }: SameFileRow) {
 }
 
 /** The `sameFile` part of a call's decide section, given the rows as the answer's length shows them. */
-export function sameFileSection<L extends object>(rows: readonly SameFileRow[], listed: L) {
+export function sameFileSection<L extends object>(rows: readonly SameFileRow[], listed: L, preview: boolean) {
   if (!rows.length) return {};
   const cut = rows.some((r) => r.added.length > SAME_FILE_IDS || r.beside.length > SAME_FILE_IDS);
+  // A list call that names a range or a changeset previews again, without the decide items these rows are of.
+  const all = preview
+    ? ` For every id, call codebase_extract with preview: true, list: "sameFile" and no since or changeset (either one previews again, without these decide items).`
+    : ` Call codebase_extract with list: "sameFile" for every id (the list is this call's: a later run replaces it).`;
   return {
     sameFile: {
       elements: rows.reduce((n, r) => n + r.added.length, 0),
       ...listed,
       // Not a note, which a compact answer leaves out: it is what to check.
-      next: cut ? `${SAME_FILE_NEXT} Call codebase_extract with list: "sameFile" for every id.` : SAME_FILE_NEXT,
+      next: cut ? `${SAME_FILE_NEXT}${all}` : SAME_FILE_NEXT,
     },
   };
 }
