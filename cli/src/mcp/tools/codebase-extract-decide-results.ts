@@ -7,10 +7,13 @@ import { requiredAttributesFor } from "../../utils/required-attributes.js";
 import { type SkipReason } from "../../analyzers/decision-rules.js";
 import { type ExtractedSymbol } from "../../analyzers/cards/extract.js";
 import { suggestionFor } from "../../analyzers/suggestion.js";
-import { decisionKey, sourceSymbolOf, type ElementPlan } from "../../analyzers/extraction-plan.js";
+import { decisionKey, extractedElementId, sourceSymbolOf, type ElementPlan, type PlannedElement } from "../../analyzers/extraction-plan.js";
 import { PROJECT_RULES_FILE, type CompiledRule } from "../../analyzers/project-rules.js";
 import { normFile } from "../../analyzers/triage.js";
+import type { ChangesetGraph } from "../../core/changeset-graph.js";
 import { type AppliedDecisions } from "./codebase-extract-apply.js";
+import type { CarriedEdits } from "./codebase-extract-carry.js";
+import { ownersOfSymbols } from "./codebase-extract-reject.js";
 import { heldMessage, ruleNameNote, cardsBeyondView, cardRuleName, type CompiledDecide, type DecideResult, type RuleReport, type RuleSaved, type SkippedCards } from "./codebase-extract-decide.js";
 
 /** One file's added elements that sit beside the same elements of their type: `added` by this call, `beside` in the model or changeset. */
@@ -100,6 +103,12 @@ export interface DecideOutcome {
   plannedAt: ReadonlyMap<string, string>;
   notElementKeys: ReadonlySet<string>;
   liveKeys: ReadonlySet<string>;
+  /** The model with the changeset's changes, before this call's plan: the elements an item's symbol or name already has. */
+  graph: ChangesetGraph;
+  /** The changeset the call stages into, by name, and whether it is there yet. */
+  changeset: { name: string; exists: boolean };
+  /** The elements this call unstaged, as their cards were decided otherwise. */
+  replaced: CarriedEdits["replaced"];
   /** The cards the agent was shown: a where item that covers others is held for confirm (#1941). */
   shownIds: ReadonlySet<string>;
   preview: boolean;
@@ -108,8 +117,53 @@ export interface DecideOutcome {
   page: { offset: number; limit: number };
 }
 
+/** `, changeset: "x"` for a write call, so it goes into the extraction's changeset and not the active one. */
+const into = (changeset: DecideOutcome["changeset"]) => (changeset.exists ? `, changeset: "${changeset.name}"` : "");
+
+/** The calls that change an element a symbol already has (#2756). */
+export function changeCalls(id: string, graph: ChangesetGraph, changeset: DecideOutcome["changeset"]): string {
+  const element = graph.getElement(id);
+  const unstage = element?.status === "added" && !element.alreadyInBase && changeset.exists;
+  if (!changeset.exists) return `Change it with model_update {id: "${id}"} (the as-built '${changeset.name}' does not exist yet: this stages into the active changeset, if any).`;
+  return `Change it with model_update {id: "${id}"${into(changeset)}}${unstage ? `, or take it out with changeset_unstage {elementId: "${id}"${into(changeset)}}` : ""}.`;
+}
+
+/** What a `card` that is no card says when an element names it, as a bare symbol or file#symbol (#2756). */
+export function modelledNote(ref: string, graph: ChangesetGraph, changeset: DecideOutcome["changeset"]): string | null {
+  const ids = [...graph.elements.values()]
+    .filter((e) => e.status !== "deleted" && e.sourceReference?.locations?.some((l) => l.symbol === ref || `${normFile(l.file)}#${l.symbol}` === ref))
+    .map((e) => e.id)
+    .sort();
+  return ids.length ? `'${ref}' has no card to decide: ${ids.join(", ")} already names it. ${changeCalls(ids[0], graph, changeset)}` : null;
+}
+
+/**
+ * Says a staged add was given a name an element of its type already has, in the model, the changeset or this call, and how to make
+ * them one (#2832). Its id was told apart from that one's, so nothing else says there are two.
+ */
+function sameNameNote(add: PlannedElement, sent: string, outcome: DecideOutcome, besides: string | undefined): string | null {
+  const wanted = extractedElementId(add.layer, add.type, sent);
+  // Of this call's own adds, the one told apart from another is the second: the first says nothing.
+  const others = [...[...outcome.graph.elements.values()].filter((e) => e.status !== "deleted"), ...(add.id === wanted ? [] : outcome.plan.adds)];
+  const twin = others.find((e) => e.id !== add.id && e.id !== besides && e.layer === add.layer && e.type === add.type && (e.id === wanted || extractedElementId(e.layer, e.type, e.name) === wanted));
+  if (!twin) return null;
+  const locationOf = (e: { sourceReference?: PlannedElement["sourceReference"] }) => e.sourceReference?.locations?.[0];
+  const there = locationOf(twin);
+  const here = locationOf(add);
+  const said = `${twin.id}${there ? ` (${there.file}${there.symbol ? `#${there.symbol}` : ""})` : ""} already has the name '${twin.name}'`;
+  if (outcome.preview) return `${said}, and this would stage a second element of its type, ${add.id}. If this code is that element, send {card, element: "${twin.id}"} instead of as and name; send the item as it is when they are two.`;
+  const target = into({ ...outcome.changeset, exists: true });
+  return (
+    `${said}, and this staged a second element of its type, ${add.id}. If they are one element: changeset_unstage {elementId: "${add.id}"${target}}, then model_update {id: "${twin.id}"${target}` +
+    `${here ? `, addSourceLocation: {file: "${here.file}", symbol: "${here.symbol}"}` : ""}} (sourceFile and sourceSymbol instead when its code moved here). Two elements of one name are fine when the code has two.`
+  );
+}
+
 /** How many symbols a skipped entry names; the rest are counted. */
 export const SKIPPED_SHOWN = 20;
+
+/** How many modelled symbols a skipped entry names an element for. */
+const MODELLED_NAMED = 3;
 
 /** Skips that need no attention: the card already has its answer, and the item said nothing else about it. */
 export const QUIET_SKIPS: ReadonlySet<SkipReason> = new Set(["modelled", "recorded", "same-decision"]);
@@ -130,7 +184,7 @@ const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, s
   "not-typable": "They stay open: a route nothing in the graph handles takes no type from a rule. Read the code, then name it with card or model_add it.",
   "needs-attributes": "They stay open as needs-attributes cards. Send the item again with attributes.",
   "invalid-attributes": "They stay open: the schema refuses an attribute sent. Send the item again with a value it accepts.",
-  modelled: "An element already names the symbol. Change it with model_update.",
+  modelled: "An element already names each. Change it with model_update.",
   recorded: "Recorded earlier as not an element. clearRejected takes that back.",
   "not-staged": "They stay open: an element that may be the same one is on the card. Read the card, then name it with card, as a new element (separate: true when the element lost the symbol) or with element for the one it is.",
   "outside-layers": "The type is in a layer this run does not cover. Run without layers, or with its layer.",
@@ -139,6 +193,7 @@ const SKIP_NEXT: Record<Exclude<SkipReason, "waiting" | "held" | "untouched">, s
 /** For each rule of the call, the cards it matched and did not decide, grouped by why; cards that wait, are held or are outside the range are counted apart. */
 function skippedByRule(outcome: DecideOutcome): (rule: string) => SkippedCards[] {
   const { applied, plan, notElementKeys, liveKeys, invalidCards, sentInvalidByRule } = outcome;
+  const owners = ownersOfSymbols([outcome.graph]);
   const symbolOf = new Map(outcome.symbols.map((s) => [s.card.id, s] as const));
   const addIds = new Set(plan.adds.map((a) => a.id));
   const openCards = new Set(plan.undecided.map((c) => c.cardId));
@@ -152,6 +207,8 @@ function skippedByRule(outcome: DecideOutcome): (rule: string) => SkippedCards[]
     const none = new Set((got?.none ?? []).map((n) => decisionKey(n.file, n.symbol)));
     const waiting = new Set((applied.waiting.get(rule) ?? []).map((s) => s.card.id));
     const groups = new Map<string, SkippedCards>();
+    /** The first modelled symbols, each with the element that names it (#2756). */
+    const named: string[] = [];
     for (const c of candidates.get(rule) ?? []) {
       const s = symbolOf.get(c.card);
       if (!s || waiting.has(c.card) || c.reason === "untouched" || c.reason === "held") continue;
@@ -170,7 +227,14 @@ function skippedByRule(outcome: DecideOutcome): (rule: string) => SkippedCards[]
       const id = `${reason}\0${by.join("\0")}`;
       const group = groups.get(id) ?? groups.set(id, { reason, count: 0, symbols: [], ...(by.length ? { by } : {}), next: SKIP_NEXT[reason] }).get(id)!;
       group.count++;
-      if (group.symbols.length < SKIPPED_SHOWN) group.symbols.push(`${s.card.file_path ?? ""}#${sourceSymbolOf(s)}`);
+      const symbol = `${s.card.file_path ?? ""}#${sourceSymbolOf(s)}`;
+      if (group.symbols.length < SKIPPED_SHOWN) group.symbols.push(symbol);
+      if (reason === "modelled" && named.length < MODELLED_NAMED) {
+        const ids = owners(key);
+        const by = ids.length ? ids.join(", ") : element;
+        if (by) named.push(`${symbol} is ${by}`);
+        if (named.length) group.next = `${SKIP_NEXT.modelled} ${named.join("; ")}.`;
+      }
     }
     return [...groups.values()].sort((a, b) => Number(QUIET_SKIPS.has(a.reason)) - Number(QUIET_SKIPS.has(b.reason)) || b.count - a.count);
   };
@@ -189,6 +253,19 @@ export function decideResultsOf(outcome: DecideOutcome) {
   /** The decide items held, each with how many symbols it covers beyond the agent's view. */
   const heldItems = new Map<number, number>();
   const skippedOf = skippedByRule(outcome);
+  const owners = ownersOfSymbols([outcome.graph]);
+  /** The elements this call unstaged for a `none`, by the symbol: with another element naming it, nothing else records the decision. */
+  const unstaged = new Map(outcome.replaced.filter((r) => r.by === "none").map((r) => [decisionKey(normFile(r.file), r.symbol), r] as const));
+  const unstagedNote = (gone: CarriedEdits["replaced"]) => {
+    const listed = gone.slice(0, MODELLED_NAMED).map((r) => {
+      const others = owners(decisionKey(normFile(r.file), r.symbol));
+      const also = others.length
+        ? ` ${others.join(", ")} also names ${r.symbol}, so it is not recorded as not an element; if it isn't that either, take the location off with model_update {id: "${others[0]}"${into(outcome.changeset)}, removeSourceLocation: {file: "${r.file}", symbol: "${r.symbol}"}}.`
+        : "";
+      return `${preview ? "Would unstage" : "Unstaged"} ${r.id}${r.kept ? " (only this location: it names other code too)" : ""}.${also}`;
+    });
+    return `${listed.join(" ")}${gone.length > listed.length ? ` carried.replaced lists all ${gone.length}.` : ""}`;
+  };
   // What a type requires, and the item's attributes: what a needs-attributes card lacks (#1380).
   const NEEDS = (n: number, as: string) =>
     `${n} card(s) it covers need attributes the code can't give for ${as}: they are needs-attributes cards, not staged. ` +
@@ -275,6 +352,28 @@ export function decideResultsOf(outcome: DecideOutcome) {
       });
       continue;
     }
+    // A none item whose only effect was to unstage an element another also names (#2761): applied, not a miss.
+    const its = [...applied.skips.filter((x) => x.rule === r.name).map((x) => x.card), ...[...applied.resolved].filter(([, x]) => x.wonBy === r.name && !x.held).map(([card]) => card)];
+    const took = [...new Set(its)].flatMap((id) => {
+      const s = symbolAt.get(id);
+      const gone = s && r.as === "none" ? unstaged.get(decisionKey(normFile(s.card.file_path ?? null), sourceSymbolOf(s))) : undefined;
+      return gone ? [gone] : [];
+    });
+    if (!did && !needs && !retired && took.length) {
+      decideResults.push({
+        index: d.index,
+        status: preview ? "would-apply" : d.keep ? "kept" : "applied",
+        rule: r.name,
+        as: r.as,
+        matched: took.length,
+        staged: 0,
+        notElements: 0,
+        warnings: [unstagedNote(took)],
+        ...(skipped.length ? { skipped } : {}),
+        ...(d.keep && !preview ? { kept: true } : {}),
+      });
+      continue;
+    }
     // An item that beat a kept none rule lists the cards it took from it (#1896).
     const overrodeKept = overrodeNoneNote(applied.overrodeNone.get(r.name));
     if (!report && !needs && !retired) {
@@ -305,12 +404,16 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const nameNote = d.named ? ruleNameNote(d.named, found ? (plan.byRule.get(r.name)?.staged ?? []) : []) : null;
     // An item that matched only symbols the range did not touch stages and records nothing: not "applied" (#2097, #2183).
     const matchedNow = (report?.notElements ?? 0) + (report?.staged ?? 0) + (report?.updated ?? 0);
-    const onlyUntouched = !matchedNow && !report?.relationships && (report?.untouched ?? 0) > 0 && !needs && !retired;
+    // One that also covers changed cards it passed over says that, not that all it matched was unchanged (#2761).
+    const idle = !matchedNow && !report?.relationships && (report?.untouched ?? 0) > 0 && !needs && !retired;
+    const passedOver = idle && skipped.some((x) => !QUIET_SKIPS.has(x.reason));
+    const onlyUntouched = idle && !passedOver;
     decideResults.push({
       index: d.index,
-      status: onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
+      status: passedOver ? "no-match" : onlyUntouched ? "matched-untouched" : preview ? "would-apply" : d.keep ? "kept" : "applied",
       rule: r.name,
       as: r.as,
+      ...(passedOver ? { reason: "decided none of the cards it covers: skipped says why" } : {}),
       ...(onlyUntouched
         ? {
             reason:
@@ -362,6 +465,22 @@ export function decideResultsOf(outcome: DecideOutcome) {
     const planned = inPlan && got?.staged.length && got.staged[0] !== inPlan ? inPlan : undefined;
     // A card for a symbol that probably moved, decided without element: held, with the element the model has offered (#2381).
     const movedFrom = !done && !d.element && d.decision.kind !== "none" ? stillUndecided.get(d.card.cardId)?.movedFrom : undefined;
+    const key = decisionKey(normFile(d.card.file), d.card.symbol);
+    const gone = !done && d.decision.kind === "none" ? unstaged.get(key) : undefined;
+    if (gone) {
+      decideResults.push({ index: d.index, status: preview ? "would-apply" : "applied", as: d.decision.kind, warnings: [unstagedNote([gone])] });
+      continue;
+    }
+    const add = d.name && got?.staged.length ? plan.adds.find((a) => a.id === got.staged[0]) : undefined;
+    const sameName = add ? sameNameNote(add, d.name!, outcome, planned) : null;
+    const holders = done ? [] : owners(key);
+    const warnings = !done
+      ? []
+      : [
+          ...(applied.overrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(applied.overrodeNone.get(cardRuleName(d.index)))!] : []),
+          ...(planned ? [`the plan's element for ${d.card.symbol} is ${planned}, and this staged another: if it is the planned one, unstage this add and decide the card with element: "${planned}"`] : []),
+          ...(sameName ? [sameName] : []),
+        ];
     decideResults.push({
       index: d.index,
       status: done ? (preview ? "would-apply" : "applied") : movedFrom ? "held" : sentBad.length ? "invalid-attributes" : needs ? "needs-attributes" : "no-match",
@@ -369,14 +488,7 @@ export function decideResultsOf(outcome: DecideOutcome) {
       as: d.decision.kind === "type" ? `${d.decision.layer}.${d.decision.type}` : d.decision.kind,
       ...(got?.staged.length ? { id: got.staged[0], staged: 1 } : got?.updated.length ? { id: got.updated[0], updated: 1 } : {}),
       ...(got?.none.length ? { notElements: 1 } : {}),
-      ...(done && (applied.overrodeNone.get(cardRuleName(d.index)) || planned)
-        ? {
-            warnings: [
-              ...(applied.overrodeNone.get(cardRuleName(d.index)) ? [overrodeNoneNote(applied.overrodeNone.get(cardRuleName(d.index)))!] : []),
-              ...(planned ? [`the plan's element for ${d.card.symbol} is ${planned}, and this staged another: if it is the planned one, unstage this add and decide the card with element: "${planned}"`] : []),
-            ],
-          }
-        : {}),
+      ...(warnings.length ? { warnings } : {}),
       ...(done
         ? {}
         : {
@@ -389,12 +501,14 @@ export function decideResultsOf(outcome: DecideOutcome) {
               : needs
               ? `${d.card.symbol} needs attributes the code can't give for that type: it is a needs-attributes card. Send the item again with attributes ` +
                 "(requiredAttributes says what the type requires and the values each takes)"
+              : holders.length && !stillUndecided.has(d.card.cardId)
+              ? `${d.card.symbol} has no card to decide: ${holders.join(", ")} already names it, so this item changed nothing. ${changeCalls(holders[0], outcome.graph, outcome.changeset)}`
               : d.decision.kind === "suggestion" && !takesSuggestion(d.card.cardId)
               ? `${d.card.symbol} carries no single suggestion to take: decide it with a layer.type, or none`
               : stillUndecided.has(d.card.cardId)
-              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)!.kind}) but this item did not decide it: the type is in a layer this run does not cover, another element names its code, or the range did not change it. ` +
+              ? `${d.card.symbol} is still an undecided card (${stillUndecided.get(d.card.cardId)!.kind}) but this item did not decide it: the type is in a layer this run does not cover, another element names its code${holders.length ? ` (${holders.join(", ")})` : ""}, or the range did not change it. ` +
                 "Run without layers (or with its layer), or leave since out, and send the item again"
-              : `${d.card.symbol} is no longer an undecided card of this run (it has an element, or a recorded decision)`,
+              : `${d.card.symbol} is no longer an undecided card of this run: it has a recorded decision (clearRejected takes one back)`,
             ...((needs || sentBad.length) && d.decision.kind === "type" ? required(`${d.decision.layer}.${d.decision.type}`) : {}),
           }),
     });

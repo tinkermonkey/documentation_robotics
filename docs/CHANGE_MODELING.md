@@ -1112,12 +1112,15 @@ What it stages is only what differs from the model, the base plus the extraction
 - **Where moved code went is read from the range.** With `since`, `movedTo` also names the files of the
   range that declare the symbol now and did not at the base, so it is listed when the old file still
   imports or re-exports the name, and when no card asks. A declaration is read from the text: an import
-  or a re-export is not one.
+  or a re-export is not one. A card whose lines are the lost code unchanged (but for indentation and
+  `export`) is tied to the element even when its suggestion is of another type; a shared name alone
+  never ties them ([#2797](https://github.com/tinkermonkey/documentation_robotics/issues/2797)).
 - **Deletes are never staged.** An element is a candidate delete, with its evidence, when its file
   was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
-  `symbol-missing` when the file had the name there, `reference-never-matched` when it didn't (the
+  `symbol-missing` when the file had the name there, or when the range added the file (its start says
+  nothing about the reference), `reference-never-matched` when the file was there and didn't (the
   range removed nothing; the element's reference was wrong before it). The agent stages
   `model_delete` for the ones that are really gone. With `since`, an element with several locations is
   also listed when the range deleted, renamed or moved one of them: the others are in `otherLocations`
@@ -1208,7 +1211,8 @@ hash of the code it was made on, so a later run compares the symbol itself, not 
 changing only its indentation or blank lines, changes nothing. A decided card whose code changed is listed first with
 `checkAgain` (what was decided, and why), and
 stays staged until the agent decides it again. A renamed test's sketch follows the test when its body is the
-same and only one test fits. A staged item whose symbol is gone from the code is unstaged; one that can't be
+same and only one test fits. A staged item follows its symbol to a new name, or to a file that declares it
+under the same name once the old one has neither, when the body is the same. A staged item whose symbol is gone from the code is unstaged; one that can't be
 confirmed (the file still has its name, the file left the range, you added the element by hand) is listed to
 check. A file the index is behind on, and a run narrowed to some files or layers, settle nothing. `carried` in the answer
 has all of these. New cards are always offered: no decision is applied to a card it was not made on, except

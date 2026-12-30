@@ -273,6 +273,7 @@ import {
   type DecideItem,
   type RuleReport,
   RULE_SAVED_NOTE,
+  refuseSecondNames,
 } from "./codebase-extract-decide.js";
 import { loadSpecCriteria } from "../../analyzers/classifier/criteria.js";
 import { alternativesFrom } from "../../analyzers/shared-use.js";
@@ -322,6 +323,8 @@ import {
   type RelationshipRef,
   stagedRelationshipAdds,
   runCallArgs,
+  markRecords,
+  unstagedIds,
 } from "./codebase-extract-records.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
@@ -357,6 +360,7 @@ import {
   settleCarried,
   unstagedSince,
   type NotReplaced,
+  sharedElementOf,
 } from "./codebase-extract-carry.js";
 import {
   rejectItemSchema,
@@ -386,7 +390,7 @@ import {
   leftOutOfRange,
   ownersOfSymbols,
 } from "./codebase-extract-reject.js";
-import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, sameFileByFile, sameFileSection, shortSameFileRow, whatWasRecorded, type WaitingDecision } from "./codebase-extract-decide-results.js";
+import { DEFAULT_HELD_SYMBOLS, UNAPPLIED, decideResultsOf, decisionNeedsAttention, heldSection, keptRuleConflicts, sameFileByFile, sameFileSection, shortSameFileRow, whatWasRecorded, type WaitingDecision, modelledNote } from "./codebase-extract-decide-results.js";
 export { sameFileByFile, sameFileSection, shortSameFileRow } from "./codebase-extract-decide-results.js";
 import { decisionTarget, separateTests } from "./codebase-extract-target.js";
 import { applyDecisions, type AppliedDecisions } from "./codebase-extract-apply.js";
@@ -897,14 +901,24 @@ export function normalizeAcceptDeletes(value: RawCodebaseExtractArgs["acceptDele
 }
 
 /**
+ * The ways an answer names a read of its record: a call spelled out ("call codebase_extract with …"), and a `list:`, `view:` or `page:`
+ * in passing ("list: \"planCoverage\" lists them"), unless it says `preview: true` itself.
+ */
+const PREVIEW_POINTER = new RegExp(
+  "(call codebase_extract with )(?=(?:list|view|limit|offset|groupBy|groupDepth|page|the same since)\\b)" +
+    `|(?<!preview: true, )(?<!call codebase_extract with )(?=\\blist: "(?:${RUN_LISTS.join("|")}|<name>)"(?! with preview: true)|\\bview: \\{(?=\\}|changed: |planned: |files: )|(?<=\\bwith )page: )`,
+  "gi"
+);
+
+/**
  * A preview's response, with every call it names for the rest (a `more`, a `next` step's view or
  * list call) made a read of the preview's own record: `preview: true` added.
  */
-function asPreviewReads<T>(preview: boolean, value: T): T {
+export function asPreviewReads<T>(preview: boolean, value: T): T {
   if (!preview) return value;
   const fix = (v: unknown): unknown => {
     if (typeof v === "string") {
-      return v.replace(/(call codebase_extract with )(?=(?:list|view|limit|offset|groupBy|groupDepth|page)\b)/gi, "$1preview: true, ");
+      return v.replace(PREVIEW_POINTER, (_, call) => `${call ?? ""}preview: true, `);
     }
     if (Array.isArray(v)) return v.map(fix);
     if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, fix(x)]));
@@ -5075,9 +5089,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             // A rule that decided nothing in the run has an empty list too (#2460).
             const recordedItems = storedLists[listName] ?? ((RUN_LISTS as readonly string[]).includes(args.list) && (args.list !== "ruleDecided" || args.rule) ? [] : undefined);
             // suggestedLinks read by the conditions acceptLinks takes (#2476): the same rule matches them (acceptLinks stages those without a conflict or a missing end).
-            const linksInRecord = args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined) : undefined;
+            // One to or from an element unstaged since the run is no longer a suggestion (#2832).
+            const gone = previewRead ? undefined : unstagedIds(changeset, model);
+            const linksInRecord =
+              args.list === "suggestedLinks" ? (recordedItems as ListedSuggestedLink[] | undefined)?.filter((l) => !gone?.has(l.source) && !gone?.has(l.target)) : undefined;
             const linkRead = linksInRecord && args.linkFilter ? suggestedLinkMatches(args.linkFilter, linksInRecord) : undefined;
-            const items = linkRead ? linkRead.matched : recordedItems;
+            const items = linkRead ? linkRead.matched : (linksInRecord ?? recordedItems);
             if (!items) {
               if (args.list === "ruleDecided") {
                 // Without rule: the rules that decided something in the run, each a call that lists them (#2460).
@@ -5665,6 +5682,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               return checkAgain.has(key) ? [] : ownersBefore(key);
             },
             find: (id) => decisionTarget(id, before, targetPlan),
+            modelled: (ref) => modelledNote(ref, before, { name: changeset?.name ?? name, exists: !!changeset }),
             separateTests: (target, card) => separateTests(target, card, extraction.symbols, (file, symbol) => fileHoldsSymbol(codebaseRoot, file, symbol)),
           }
         );
@@ -5681,6 +5699,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             reason: `${d.card.symbol} waits: ${d.card.file} changed since the run it is a card of was read`,
           });
         }
+        refuseSecondNames(decided, sharedElementOf(carriedDecisions, extraction.symbols, before));
         // A kept item that has a kept rule's name replaces it: the old rule has no say in this run.
         const replaced = new Set(decided.rules.map((r) => r.compiled.rule.name));
         const rules: CompiledRule[] = [...decided.rules.map((r) => r.compiled), ...fileRules.filter((r) => !replaced.has(r.rule.name))];
@@ -6211,6 +6230,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           plannedAt,
           notElementKeys,
           liveKeys,
+          graph: before,
+          changeset: { name: changeset?.name ?? name, exists: !!changeset },
+          replaced: carriedDone.replaced,
           shownIds,
           preview: !!preview,
           heldForWarming,
@@ -6462,6 +6484,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ["Call codebase_extract again with the same arguments: Tier 1's answers are cached, so the rerun sends nothing and costs nothing"]
           );
         }
+        // What the call records beside the changeset, as it is now: a changeset write that fails takes it back (#2761).
+        const putBackRecords = !preview && !heldForWarming ? await markRecords(projectRoot) : null;
         // What this call's decide items settle beyond staging. A kept rule goes in the project's
         // rules file; one not kept records each symbol or relationship it ruled out, as reject does,
         // so later runs in this checkout leave them out.
@@ -7101,7 +7125,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             );
             created = true;
           }
+          const changesNow = async () => JSON.stringify((await manager.load(changeset!.id!).catch(() => null))?.changes ?? null);
+          let changesBefore: string | undefined;
           try {
+            changesBefore = await changesNow();
             // The founding rule at the write: nothing is staged without the agent's decision (#1492).
             assertAgentDecided(batch);
             const write = edits.with(batch, rewrites);
@@ -7120,6 +7147,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               throw error;
             }
           } catch (error) {
+            // An error can come after the changeset was saved: what it holds then stays recorded.
+            if (created || changesBefore === undefined || (await changesNow()) === changesBefore) await putBackRecords?.();
             // A changeset this run made and couldn't fill is not left behind.
             if (created) await manager.delete(changeset.id!).catch(() => undefined);
             throw error;
