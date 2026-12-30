@@ -50,13 +50,37 @@ export interface MergeRuleResult {
   added: string[];
 }
 
+/** The line that keeps a write's temporary file out of git (file-io.ts TEMP_FILE), should a crash leave one. */
+export const TEMP_FILE_IGNORE_RULE = "*.tmp";
+
+/** Keeps `documentation-robotics/.gitignore` naming the temporary files, beside any line already there. */
+async function ignoreTempFiles(projectRoot: string): Promise<void> {
+  const file = path.join(projectRoot, "documentation-robotics", ".gitignore");
+  let text = "";
+  try {
+    text = await readFile(file, "utf-8");
+  } catch {
+    // none yet
+  }
+  if (text.split(/\r?\n/).some((line) => line.trim() === TEMP_FILE_IGNORE_RULE)) return;
+  const head =
+    text === ""
+      ? "# Documentation Robotics: what a write cut short leaves behind\n"
+      : text.endsWith("\n")
+        ? text
+        : `${text}\n`;
+  await writeFile(file, `${head}${TEMP_FILE_IGNORE_RULE}\n`, "utf-8");
+}
+
 /**
  * Makes sure the changesets folder carries the union merge rule for `changes.yaml` and
  * `unstaged.yaml`. Creates the folder when the project has a `documentation-robotics/` folder (a
  * project with no model gets nothing), keeps any lines already in the file, and never removes one.
+ * It also keeps temporary files out of git (`documentation-robotics/.gitignore`), in the same places.
  */
 export async function ensureChangesetMergeRule(projectRoot: string): Promise<MergeRuleResult | undefined> {
   if (!existsSync(path.join(projectRoot, "documentation-robotics"))) return undefined;
+  await ignoreTempFiles(projectRoot);
   const file = changesetGitAttributesPath(projectRoot);
   let text = "";
   try {

@@ -1,0 +1,20 @@
+id: changeset-1798601191664-u0wpuentq
+name: 2869-files-read-whole-and-2876-reconcile-calls
+description: |-
+  Two fixes.
+
+  **#2869** A reader in another process sees a model file as it was or as it is, never a mix: every writer of the manifest, layer files, `relationships.yaml` and landing files replaces the file (temporary file, then rename) through `cli/src/utils/file-io.ts`.
+
+  **#2876** Every reconcile call `project_status` suggests names `purpose: "reconcile"`.
+
+  **In scope:** `application.applicationfunction.atomic-write`, `write-file`, a new `atomic-copy`, `ensure-changeset-merge-rule` (keeps `*.tmp` out of git), `reconcile-call`.
+
+  **Out of scope:** several files changing together.
+
+  **Done when:** a concurrent reader never sees a partial or mixed file; the suggested call reconciles with `read_commit` missing from the repository.
+created: 2026-12-30T03:26:31.752Z
+status: staged
+baseSnapshot: v2:sha256:06ca0c726be868925b1d776f4b62b35dcf3336ed31f372cf0f9ca1f070910497
+origin:
+  kind: plan
+purpose: plan

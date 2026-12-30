@@ -8,7 +8,7 @@ import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { readActiveMarker } from "./active-changeset-marker.js";
 import { Relationships, type Relationship } from "./relationships.js";
 import { CANONICAL_LAYER_NAMES } from "./layers.js";
-import { ensureDir, fileExists, writeFile } from "../utils/file-io.js";
+import { atomicCopy, ensureDir, fileExists, writeFile } from "../utils/file-io.js";
 import { getCliBundledSpecVersion, getCliVersion } from "../utils/spec-version.js";
 import { startSpan, endSpan, startActiveSpan } from "../telemetry/index.js";
 import { findProjectRoot } from "../utils/project-paths.js";
@@ -1269,7 +1269,7 @@ export class Model {
     const yamlContent = relationshipsFileText(data, existingHeader);
 
     await this.noteCreation(relationshipsPath);
-    await fs.writeFile(relationshipsPath, yamlContent, "utf-8");
+    await writeFile(relationshipsPath, yamlContent);
     this.relationships.markClean();
   }
 
@@ -1907,7 +1907,7 @@ export class Model {
     const manifestBackup = path.join(backupPath, "manifest.yaml");
     const manifestTarget = path.join(this.rootPath, "documentation-robotics", "model", "manifest.yaml");
     if (await this.fileExists(manifestBackup)) {
-      await fs.copyFile(manifestBackup, manifestTarget);
+      await atomicCopy(manifestBackup, manifestTarget);
     }
 
     // Reload model to refresh in-memory state
@@ -2022,7 +2022,7 @@ export class Model {
       if (entry.isDirectory()) {
         await this.copyDirectory(srcPath, destPath);
       } else {
-        await fs.copyFile(srcPath, destPath);
+        await atomicCopy(srcPath, destPath);
       }
     }
   }
