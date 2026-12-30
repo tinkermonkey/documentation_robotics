@@ -569,14 +569,17 @@ function headline(reason: string): string {
   return cut.split("(").length === cut.split(")").length ? cut : reason;
 }
 
+/** A group held out for a stale index stays whole in a brief answer: it is a warning. */
+const staysWhole = (group: { to_check?: string }): boolean => group.to_check?.includes("staleIndex.") === true;
+
 /**
  * The not-checked groups as a paged answer shows them until they are asked for (#2673): each reason's
  * headline, its count and a sample of ids. What would make a group checkable comes with
- * `sections: ["not_checked"]`. A group held out for a stale index stays whole: it is a warning.
+ * `sections: ["not_checked"]`.
  */
 function briefNotChecked<G extends { reason: string; to_check?: string }>(groups: G[]): Array<Omit<G, "to_check"> & { to_check?: string }> {
   return groups.map((group) => {
-    if (group.to_check?.includes("staleIndex.")) return group;
+    if (staysWhole(group)) return group;
     const { to_check: _toCheck, ...kept } = group;
     return { ...kept, reason: headline(group.reason) };
   });
@@ -954,7 +957,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
             : []),
           ...(counted.length > 0 ? [`Counted, not listed: call with sections: ${JSON.stringify(counted)} to read them, alone or with others.`] : []),
           // Said whenever a reason in brief is shown, so it does not read as drift. A follow-up shows only the groups with an id here.
-          ...(brief() && [buckets, ...paged.map((p) => p.layer)].some((of) => of.not_checked?.some((g) => !form.followUp || g.ids.length > 0))
+          ...(brief() && [buckets, ...paged.map((p) => p.layer)].some((of) => of.not_checked?.some((g) => !staysWhole(g) && (!form.followUp || g.ids.length > 0)))
             ? [`No not_checked entry is drift: its reasons here are headlines, without to_check; sections: ["not_checked"] has why and how to check.`]
             : []),
         ].filter(Boolean);

@@ -212,4 +212,12 @@ describe("a codebase_verify answer spends its size budget on the entries", () =>
       if (offset > 0) expect((answer.more ?? "").includes("No not_checked entry is drift")).toBe(shown);
     }
   });
+
+  it("calls no reason a headline when the only group shown is the stale index's, which is whole", async () => {
+    const layer = largeLayer();
+    layer.not_checked = [{ reason: "held out: the index is stale", to_check: "see staleIndex.files", count: 1, ids: ["testing.testcasesketch.stale"] }];
+    const answer = ok(await createCodebaseVerifyHandler(deps(layer))({ rootPath }));
+    expect(answer.layers.find((l: any) => l.layer === "testing").not_checked[0].to_check).toBe("see staleIndex.files");
+    expect(answer.more ?? "").not.toContain("No not_checked entry is drift");
+  });
 });
