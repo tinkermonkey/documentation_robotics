@@ -317,7 +317,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
      caller (`stillUsed` says what may still hold the link) and `relationship_delete` the ones that are
      no longer true. A call made under another name is not seen, so they are to check, not drift.
    - `onChangedFiles` (`reading: changed`) and `usedByChanged` name elements the model already has whose
-     code the range changed, or that the changed code calls or runs: read whether each still says what its
+     code the range changed, or that the changed code calls or runs (`list: "usedByChanged"` names these):
+     read whether each still says what its
      code does. They are leads, nothing is staged, and most need no edit.
    - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
      decisions stand and need not be sent again. A card whose code changed since you decided it comes back

@@ -165,7 +165,7 @@ It names what the range changed too, as leads to read: `onChangedFiles`, the mod
 changed file, as `changeset_verify` lists them (`reading: changed` when their own code did, `unchanged` when
 only their file did), and `usedByChanged`, elements whose code didn't change but that the changed code calls
 on a changed line or under a changed condition, calls for what it does where when may have changed, or runs
-as a program. Check what each says its code does or when, and `model_update` only one that is now wrong: most
+as a program (a run answer counts these: `list: "usedByChanged"` names them). Check what each says its code does or when, and `model_update` only one that is now wrong: most
 need no edit.
 
 ## 7. Verify and report

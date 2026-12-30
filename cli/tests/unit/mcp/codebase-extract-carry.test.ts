@@ -184,8 +184,10 @@ describe("decisions through later runs (#2454)", () => {
     node("Owner").source = "@Entity\n\n    public class Owner extends Person {\n    }";
     await commitCode();
     const again = await run();
-    expect(again.changeset).toMatchObject({ id: first.changeset.id, created: false });
-    expect(again.changesetChosen).toContain(first.changeset.name);
+    // The same record, named for the range as it is now read (#2774).
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, created: false, renamedFrom: first.changeset.name });
+    expect(again.changeset.name).not.toBe(first.changeset.name);
+    expect(again.changesetChosen).toContain(again.changeset.name);
     expect(again.carried).toBeUndefined();
     for (const s of ["Owner", "OwnerTests.testShowOwner", "Helpers.format"]) expect(cardOf(again, s)).toBeUndefined();
     expect(cardOf(again, "OwnerService")).toBeDefined();
@@ -836,5 +838,57 @@ describe("reading on after a page cut for size (#2431)", () => {
     expect(calls).toBeGreaterThan(2);
     expect(seen).toHaveLength(total);
     expect(new Set(seen).size).toBe(total);
+  }, SLOW);
+});
+
+describe("an as-built record read again is named for what it holds (#2774)", () => {
+  it("takes the new range's name, and is still found by the one it had", async () => {
+    const first = await run({ decide: [ENTITY] });
+    await commitCode();
+    const again = await run();
+    const name = `extract-${git("rev-parse", "base").slice(0, 7)}..${git("rev-parse", "HEAD").slice(0, 7)}`;
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, name, renamedFrom: first.changeset.name });
+    expect(await changesets()).toEqual([name]);
+    // The agent still holds the old name.
+    const byOld = await run({ changeset: first.changeset.name, decide: [NONE] });
+    expect(byOld.changeset).toMatchObject({ id: first.changeset.id, name });
+    expect(await changesets()).toEqual([name]);
+  }, SLOW);
+
+  it("keeps a name the agent gave it", async () => {
+    const first = await run({ changeset: "catch-up", decide: [ENTITY] });
+    await commitCode();
+    const again = await run({ changeset: "catch-up" });
+    expect(again.changeset).toMatchObject({ id: first.changeset.id, name: "catch-up" });
+    expect(again.changeset.renamedFrom).toBeUndefined();
+  }, SLOW);
+});
+
+describe("an earlier record a run leaves as it was is named (#2914)", () => {
+  it("says why a run of more layers did not update it, and the call that does", async () => {
+    const first = await run({ layers: ["data-model"], decide: [ENTITY] });
+    await commitCode();
+    const other = await run();
+    expect(other.changesetChosen).toContain(`'${first.changeset.name}' holds an earlier record of this range`);
+    expect(other.changesetChosen).toContain("this run did not update it");
+    expect(other.changesetChosen).toContain(`changeset: "${first.changeset.name}"`);
+    expect((await record(first.changeset.id)).gitHead).not.toBe(git("rev-parse", "HEAD"));
+  }, SLOW);
+
+  it("says it of a record read at a commit the branch was rebuilt over", async () => {
+    const first = await run({ decide: [ENTITY] });
+    git("commit", "--amend", "-qm", "rewritten");
+    await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 9, edge_count: 2 } as any, root, "cbm");
+    const after = await run();
+    expect(after.changesetChosen).toContain(`'${first.changeset.name}' holds an earlier record of this range`);
+    expect(after.changesetChosen).toContain("this run did not update it");
+  }, SLOW);
+
+  it("says nothing of a record of another range", async () => {
+    await run({ decide: [ENTITY] });
+    await commitCode();
+    await commitCode("more");
+    const other = await run({ since: "HEAD~1" });
+    expect(other.changesetChosen ?? "").not.toContain("earlier record");
   }, SLOW);
 });

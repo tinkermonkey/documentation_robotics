@@ -65,6 +65,19 @@ export function isAncestorCommit(dir: string, ancestor: string, commit: string):
   }
 }
 
+/** Whether `commit` was once the tip of the branch checked out at `dir` (its reflog): a commit a rebase or an amend left behind. */
+export function wasTipOfBranch(dir: string, commit: string): boolean {
+  const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, encoding: "utf-8", timeout: 10_000 });
+  try {
+    const branch = git("symbolic-ref", "--quiet", "--short", "HEAD");
+    if (branch.status !== 0) return false;
+    const log = git("reflog", "show", "--format=%H", branch.stdout.trim(), "--");
+    return log.status === 0 && log.stdout.split("\n").includes(commit);
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What an incremental run re-reads, or why it can't be one (#2565). `candidates` are the earlier runs'
  * records (the same changeset's, the waiting cards, the active extraction's, the last run's), newest
@@ -167,7 +180,7 @@ export function decidedByFile(rangeFiles: Iterable<string>, decidedKeys: Iterabl
 }
 
 /** The fields that say which item of a run's list an item is, so this pass's item replaces the earlier run's. */
-const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path"];
+const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "helper", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path"];
 /** The fields that place a list item in a file. */
 const FILE_FIELDS = ["file", "callerFile", "calleeFile", "sourceFile", "targetFile", "viaFile"];
 

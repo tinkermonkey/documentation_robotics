@@ -707,36 +707,56 @@ describe("codebase_extract decide: the status of test-sketch cards (#2108)", () 
   }, SLOW);
 
   it("says what it staged beside an element of its type once per file, not on every card (#2705)", async () => {
-    const h = await testProject();
-    await addToBase({ layer: "testing", type: "testcasesketch", name: "builds a plan", attributes: { status: "implemented" }, sourceFile: TEST_FILE, sourceSymbol: "plan > builds a plan", sourceProvenance: "extracted" });
+    const h = harness();
+    const file = "src/app/plan.ts";
+    await addToBase({ layer: "application", type: "applicationfunction", name: "build plan", sourceFile: file, sourceSymbol: "buildPlan", sourceProvenance: "extracted" });
     const handler = createRealCodebaseExtractHandler(h.deps);
     const first = ok(await handler({ rootPath }));
-    const item = (name: string) => ({ card: `${TEST_FILE}#plan > ${name}`, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "a case" });
-    const decide = [item("applies a plan"), item("tallies a plan")];
+    const item = (symbol: string) => ({ card: `${file}#${symbol}`, as: "application.applicationfunction", reason: "a step" });
+    const decide = [item("applyPlan"), item("tally")];
     expect(first.open.cards).toBeGreaterThan(1);
     // Each added one with its symbol: what model_update needs to make it a location of the one beside it.
-    const added = ["applies a plan", "tallies a plan"].map((name) => ({ id: `testing.testcasesketch.plan-${name.replaceAll(" ", "-")}`, symbol: `plan > ${name}` }));
+    const added = [{ id: "application.applicationfunction.apply-plan", symbol: "applyPlan" }, { id: "application.applicationfunction.tally", symbol: "tally" }];
+    const beside = "application.applicationfunction.build-plan";
 
     for (const preview of [true, undefined]) {
       const answer = ok(await handler({ rootPath, changeset: "as-built", decide, ...(preview ? { preview } : {}) }));
-      expect(answer.decide.sameFile).toMatchObject({
-        elements: 2,
-        total: 1,
-        items: [{ file: TEST_FILE, beside: ["testing.testcasesketch.builds-a-plan"], added }],
-      });
+      expect(answer.decide.sameFile).toMatchObject({ elements: 2, total: 1, items: [{ file, beside: [beside], added }] });
       expect(answer.decide.sameFile.next).toContain("addSourceLocation");
       // Nothing about it is on the items, so they are not listed to be read.
       expect(answer.decide.results).toBeUndefined();
-      expect(JSON.stringify(answer).split("testing.testcasesketch.builds-a-plan").length - 1).toBe(1);
+      expect(JSON.stringify(answer).split(beside).length - 1).toBe(1);
       // A preview with decide items is read without naming a changeset, which would preview again without them.
       const listed = ok(await handler({ rootPath, list: "sameFile", ...(preview ? { preview } : { changeset: "as-built" }) }));
-      expect(listed.items).toEqual([{ file: TEST_FILE, beside: ["testing.testcasesketch.builds-a-plan"], added }]);
+      expect(listed.items).toEqual([{ file, beside: [beside], added }]);
     }
     // Doing what next says keeps the location the element had.
-    ok(await modelUpdateHandler({ id: "testing.testcasesketch.builds-a-plan", addSourceLocation: { file: TEST_FILE, symbol: added[0].symbol }, rootPath }));
-    const shownElement = ok(await modelShowHandler({ id: "testing.testcasesketch.builds-a-plan", detail: "full", rootPath }));
-    expect(JSON.stringify(shownElement)).toContain("plan > builds a plan");
-    expect(JSON.stringify(shownElement)).toContain(added[0].symbol);
+    ok(await modelUpdateHandler({ id: beside, addSourceLocation: { file, symbol: "applyPlan" }, rootPath }));
+    const shownElement = ok(await modelShowHandler({ id: beside, detail: "full", rootPath }));
+    expect(JSON.stringify(shownElement)).toContain("buildPlan");
+    expect(JSON.stringify(shownElement)).toContain("applyPlan");
+  }, SLOW);
+
+  it("says no test sketch is one more location of another test's (#2774)", async () => {
+    const h = await testProject();
+    await addToBase({ layer: "testing", type: "testcasesketch", name: "builds a plan", attributes: { status: "implemented" }, sourceFile: TEST_FILE, sourceSymbol: "plan > builds a plan", sourceProvenance: "extracted" });
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await handler({ rootPath }));
+    const item = (name: string) => ({ card: `${TEST_FILE}#plan > ${name}`, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "a case" });
+    const answer = ok(await handler({ rootPath, changeset: "as-built", decide: [item("applies a plan"), item("tallies a plan")] }));
+    expect(answer.decide.counts).toEqual({ applied: 2 });
+    // Each case has a sketch of its own, so there is nothing to check.
+    expect(answer.decide.sameFile).toBeUndefined();
+  }, SLOW);
+
+  it("still says it of a sketch whose test is no longer in the file (#2774)", async () => {
+    const h = await testProject();
+    await addToBase({ layer: "testing", type: "testcasesketch", name: "drafts a plan", attributes: { status: "implemented" }, sourceFile: TEST_FILE, sourceSymbol: "plan > drafts a plan", sourceProvenance: "extracted" });
+    const handler = createRealCodebaseExtractHandler(h.deps);
+    ok(await handler({ rootPath }));
+    const answer = ok(await handler({ rootPath, changeset: "as-built", decide: [{ card: `${TEST_FILE}#plan > applies a plan`, as: "testing.testcasesketch", attributes: { status: "implemented" }, reason: "a case" }] }));
+    // It may be this case under its new title.
+    expect(answer.decide.sameFile.items).toMatchObject([{ file: TEST_FILE, beside: ["testing.testcasesketch.drafts-a-plan"] }]);
   }, SLOW);
 
   it("a none rule counts as overridden only the cards it decides, not the symbols an element already names (#2785)", async () => {

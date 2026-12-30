@@ -442,6 +442,38 @@ export function longestSharedStart(id: string, candidates: string[]): string | u
 
 const MIN_SHARED_START = 12;
 
+/** The fewest words a reference has for {@link closestByWords} to guess from them. */
+const MIN_REF_WORDS = 3;
+
+const wordsOf = (text: string): string[] => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/**
+ * The elements of the reference's layer and type whose name or source symbol holds its words: what a test case id written from the case's
+ * title names, when the element's name has its suite's too, or its id is cut (#2774). The most words held first (at least four in five),
+ * then the fewest others in the last part of the name or symbol; several that tie are all offered, three at most.
+ */
+export function closestByWords(ref: string, candidates: Iterable<{ id: string; texts: readonly string[] }>): string[] {
+  const [layer, type, ...rest] = ref.split(".");
+  const words = [...new Set(wordsOf(rest.join(".")))];
+  if (words.length < MIN_REF_WORDS) return [];
+  const prefix = `${layer}.${type}.`;
+  const scored: Array<{ id: string; held: number; extra: number }> = [];
+  for (const { id, texts } of candidates) {
+    if (!id.startsWith(prefix) || id === ref) continue;
+    let best: { held: number; extra: number } | undefined;
+    for (const text of texts) {
+      const all = new Set(wordsOf(text));
+      const held = words.filter((w) => all.has(w)).length;
+      const last = new Set(wordsOf(text.slice(text.lastIndexOf(">") + 1)));
+      const extra = [...last].filter((w) => !words.includes(w)).length;
+      if (!best || held > best.held || (held === best.held && extra < best.extra)) best = { held, extra };
+    }
+    if (best && best.held * 5 >= words.length * 4) scored.push({ id, ...best });
+  }
+  scored.sort((a, b) => b.held - a.held || a.extra - b.extra || a.id.localeCompare(b.id));
+  return scored.filter((c) => c.held === scored[0].held && c.extra === scored[0].extra).slice(0, 3).map((c) => c.id);
+}
+
 /**
  * The elements this call adds that `ref` names without their exact id: `layer.type.slug` whose type
  * and slug equal a new element's once hyphens (and case and other separators) are ignored, or the
@@ -708,14 +740,18 @@ export async function planRelationshipBatch(
       return { error: `${role} element ${rejectedId} was not added: ${rejected.get(rejectedId)!.reason}`, suggestions: [] };
     }
     const layerPrefix = `${id.split(".")[0]}.`;
-    const candidates = [...graph.elements.values()]
-      .filter((e) => e.status !== "deleted" && e.id.startsWith(layerPrefix))
-      .map((e) => e.id)
-      .concat([...pending.keys()].filter((k) => k.startsWith(layerPrefix)));
+    const inLayer = [...graph.elements.values()].filter((e) => e.status !== "deleted" && e.id.startsWith(layerPrefix));
+    const addedInLayer = [...pending.values()].filter((e) => e.id.startsWith(layerPrefix));
+    const candidates = inLayer.map((e) => e.id).concat(addedInLayer.map((e) => e.id));
     // An id cut or slugged differently from the same long name is many edits away but starts the
     // same: offer the element whose id shares the longest beginning too (#1225).
     const sameStart = longestSharedStart(id, candidates);
-    const similar = [...new Set([...(sameStart ? [sameStart] : []), ...findSimilar(id, candidates, 4)])].slice(0, 3);
+    // One written from a test case's title shares words with its element, not a start (#2774).
+    const byWords = closestByWords(id, [
+      ...inLayer.map((e) => ({ id: e.id, texts: [e.name, ...(e.sourceReference?.locations ?? []).flatMap((l) => (l.symbol ? [l.symbol] : []))] })),
+      ...addedInLayer.map((e) => ({ id: e.id, texts: e.name ? [e.name] : [] })),
+    ]);
+    const similar = [...new Set([...byWords, ...(sameStart ? [sameStart] : []), ...findSimilar(id, candidates, 4)])].slice(0, 3);
     return {
       error: `${role} element ${id} not found`,
       suggestions: similar.length

@@ -996,7 +996,10 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    call that reads all of it: `contentChanges` to counts per folder, `acceptedGaps.contradicted` to each
    reason once, `scope.read` and `scope.notRead` to their first files (`list: "rangeFiles"` has every one), then those lists to their totals and `interpret.start` to its first
    lines (`foldedForSize` names each; nothing is dropped,
-   [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). Then a page that would be larger has its cards shortened
+   [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). An answer still over
+   folds what earlier decisions did (`carried`), the helpers left out of links and the symbols of skipped
+   groups to their counts, and last cuts any other long list to its first items, with its length in
+   `listsCut` ([#2911](https://github.com/tinkermonkey/documentation_robotics/issues/2911)). Then a page that would be larger has its cards shortened
    (`undecided.detail: "shortened"`, then `"compact"`, with a note). Before a card is left off a page, the
    other lists shorten further, down to their counts and `list:` calls, and only then is the page cut
    short ([#2879](https://github.com/tinkermonkey/documentation_robotics/issues/2879)): `undecided.cut`, `next` and the next steps all give the paging call that continues right
@@ -1246,7 +1249,12 @@ names the first few.
 `extract-<base>..<head>` with `since`, or `extract-<sha>+worktree` for a range of uncommitted edits
 only) is created when absent and reused when staged. With none named, a run goes on with the staged
 as-built record of the same range and plan, whatever commit it was read at, and `changesetChosen` says
-so. Everything is staged in one write. A run never replaces the active changeset
+so. A default name says where its range ends, so a call that writes the record at another commit renames
+it (`changeset.renamedFrom`); `codebase_extract` in this checkout still takes the old name, and other
+tools take the new one or the id. A name you gave is kept. When a `since` run finds an earlier record of
+the range that it does not update (other layers or purpose, a commit no longer on the branch),
+`changesetChosen` names it, says why and gives the call that goes on with it
+([#2914](https://github.com/tinkermonkey/documentation_robotics/issues/2914)). Everything is staged in one write. A run never replaces the active changeset
 ([#2472](https://github.com/tinkermonkey/documentation_robotics/issues/2472)): `stillActive` names it,
 and only a bootstrap or a reconcile becomes active, when nothing is. A write with no
 `changeset` stages into the active one, so name the as-built one as `changeset` to add to it by hand. The run is compared with the active
@@ -1267,7 +1275,8 @@ before it changed, or a condition reads what a changed function returns. `why: "
 called, or run as a program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
 callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
 matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
-and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10
+and outside JavaScript and TypeScript only calls on changed lines are found. A run answer counts them
+(`list: "usedByChanged"` or `detail: "full"` names them). It shows up to 10
 of each list, and the counts alone when they would take room from the cards; `list:` reads them all. Both
 lists are leads to read, never staged: most need no edit.
 
