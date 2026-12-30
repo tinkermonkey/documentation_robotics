@@ -1,0 +1,13 @@
+id: changeset-1798598439432-18lozo6fi
+name: extract-02ba30a..389f53a
+description: "As-built record of the decide-answer fixes (#2756, #2761, #2832, #2797, #2870)"
+created: 2026-12-30T02:40:39.523Z
+status: staged
+baseSnapshot: v2:sha256:9ad25878c2b2ab1209bf22ce5bc9e5e2a9fe08f468249fe480c23f2565f03e1f
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798597101550-5g4ddecbh
+scope:
+  since: origin/main
+  codeCommit: 389f53a9ebaffaa7a49426f160704fed1aa9c739

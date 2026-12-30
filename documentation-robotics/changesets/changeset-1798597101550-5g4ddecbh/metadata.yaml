@@ -1,0 +1,19 @@
+id: changeset-1798597101550-5g4ddecbh
+name: decide-answers-match-what-was-recorded
+description: |-
+  A `codebase_extract` decide answer says what was recorded, and when a symbol already has an element the answer names it with the call that changes it (#2756, #2761, #2832, #2797, #2764, #2870).
+
+  **In scope:**
+  - A card with no decision left to make names the element that holds its symbol (`decideResultsOf`).
+  - One element takes one name per call; `none` that unstaged an element says so; a failed changeset write takes the call's decisions back.
+  - A card decided with a name an element of its type already has says which, and how to merge them.
+  - A symbol that moved unchanged is tied to its element: a staged one follows it, a modelled one is named on the card; a file added in the range is not called a wrong reference.
+  - Every list a preview answer names reads the preview.
+
+  **Done when:** each case in the six issues is a test that passes. No new tool, argument or status.
+created: 2026-12-30T02:18:21.650Z
+status: staged
+baseSnapshot: v2:sha256:9ad25878c2b2ab1209bf22ce5bc9e5e2a9fe08f468249fe480c23f2565f03e1f
+origin:
+  kind: plan
+purpose: plan
