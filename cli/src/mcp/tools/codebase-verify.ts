@@ -40,7 +40,7 @@ import {
   type CheckedElement,
   type ConsumedApiCheck,
 } from "../../analyzers/consumed-api-check.js";
-import type { LayerVerifyEntry, LayerVerifyReport, VerifyReport, VerifySummary } from "../../analyzers/types.js";
+import type { LayerVerifyEntry, LayerVerifyReport, NotCheckedGroup, VerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageCall, USEFUL_PAGE } from "../../core/paging.js";
 import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
@@ -439,6 +439,12 @@ export function layerTotals(layers: readonly LayerVerifyReport[], api?: VerifySu
 /** One layer's report with each list a page; `page.totals` holds every list's true length. */
 type PagedLayer = Omit<LayerVerifyReport, "buckets"> & { buckets: Record<string, unknown> } & { page: MultiListPage; model_delete?: ReturnType<typeof modelDeleteCallFor>; test_files?: ReturnType<typeof testFileSummary> & { groups: Array<Partial<TestFileRow> & { call?: ReturnType<typeof testFileCall> }>; note: string } };
 
+/** A not-checked group with a page of its ids, and `duplicate_of` for those alone. */
+function groupPage<G extends NotCheckedGroup>({ duplicate_of, ...group }: G, ids: string[]) {
+  const listed = duplicate_of ? ids.filter((id) => duplicate_of[id]) : [];
+  return { ...group, ids, ...(listed.length ? { duplicate_of: Object.fromEntries(listed.map((id) => [id, duplicate_of![id]])) } : {}) };
+}
+
 /**
  * A layer's report with every list a page of it: its buckets, the ids of its not-checked groups
  * and its relationships. The status, coverage, summary and each group's count are untouched: they
@@ -485,7 +491,7 @@ export function pageLayerReport(
     : undefined;
   const notChecked = layer.not_checked?.map((group, i) => {
     const all = scope ? scope.list(`${layer.layer}.not_checked[${i}].ids`, group.ids, (id) => scope.filesOfId(id)) : group.ids;
-    return { ...group, ids: pager.list(`not_checked[${i}].ids`, all) };
+    return groupPage(group, pager.list(`not_checked[${i}].ids`, all));
   });
   const relationships = layer.relationships
     ? {
@@ -899,7 +905,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
             ? {
                 not_checked: report.buckets.not_checked.map((group, i) => {
                   const all = scope.active ? scope.list(`api.not_checked[${i}].ids`, group.ids, (id) => scope.filesOfId(id)) : group.ids;
-                  return { ...group, ids: top.list(`not_checked[${i}].ids`, all) };
+                  return groupPage(group, top.list(`not_checked[${i}].ids`, all));
                 }),
               }
             : {}),
@@ -1170,7 +1176,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "compared: never read that as in step), with its coverage (model elements, how many were checked). Each layer under " +
     "layers has buckets: matched, in_graph_only (in the code, not the model), suggested_to_check (when a rule suggests a symbol is an element the model lacks), in_model_only (in the model, not found in the " +
     "code: read the code to confirm it is drift, each with its reason) and not_indexed (a parse gap, not drift), a not_checked list by reason with what " +
-    "would make each group checkable, and a summary; the top-level buckets are the API layer's. Every list is a page: " +
+    "would make each group checkable (duplicate_of names the sketch a duplicate one repeats), and a summary; the top-level buckets are the API layer's. Every list is a page: " +
     "limit entries (default: as many as fit the 15 KB compact budget; a limit of yours may fill one 40 KB tool result and is lowered only past that, and limitReduced says so, with limitAsked, what bounds it, the longest lists and the call that reads one of them at the limit asked) from offset. When a default answer on a large model would give each list under " + `${USEFUL_PAGE} entries, it gives the page to the differences: matched, relationships.matched, ignored and accepted_gaps (links' lists too) and the ids of not_checked are counted and not listed (then tests_to_check, inferred_to_check and test_files too, then suggested_to_check_groups), not_checked reasons are in brief without to_check, checks is left out, and rules and rejections that applied nothing keep only their counts; more names what was counted, sections lists it in full, and detail: \"full\" leaves nothing out. ` + " summary: true returns only each layer's status, coverage, counts and page.totals, no entries (read it first on a large model, then ask for one layer). Statuses, coverage and counts are always over everything; " +
     "page.totals gives every list's true length (a brief answer leaves out empty ones), page.nextOffset is the next offset (absent on the last page), and more " +
     "names the call for the next page. Symbols " +

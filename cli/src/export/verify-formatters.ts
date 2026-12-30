@@ -4,7 +4,7 @@
  */
 
 import ansis from "ansis";
-import type { VerifyReport, MatchedEntry, GraphOnlyEntry, ModelOnlyEntry, IgnoredEntry, LayerVerifyEntry } from "../analyzers/types.js";
+import type { VerifyReport, MatchedEntry, GraphOnlyEntry, ModelOnlyEntry, IgnoredEntry, LayerVerifyEntry, NotCheckedGroup } from "../analyzers/types.js";
 import { formatDate } from "../utils/date-utils.js";
 import { escapeMarkdown } from "./markdown-utils.js";
 import { codebaseVerifyInterpret } from "../core/verify-interpret.js";
@@ -184,6 +184,9 @@ const entryId = (entry: { id: string; path?: string }) => entry.path ?? entry.id
 /** Ids printed per not-checked group in the text and markdown reports; the JSON report has them all. */
 const NOT_CHECKED_IDS_SHOWN = 20;
 
+/** A not-checked id as those reports print it: a duplicate says what it duplicates. */
+const notCheckedName = (group: NotCheckedGroup, id: string) => (group.duplicate_of?.[id] ? `${id} (duplicate of ${group.duplicate_of[id]})` : id);
+
 /** A layer's status as the reports print it. */
 const STATUS_LABEL: Record<NonNullable<VerifyReport["layers"]>[number]["status"], string> = {
   in_step: "In step",
@@ -213,7 +216,7 @@ function formatLayersMarkdown(lines: string[], report: VerifyReport): void {
     lines.push(`**${STATUS_LABEL[layer.status]}:** ${escapeMarkdown(statusSentence(layer))}`);
     lines.push("");
     for (const group of layer.not_checked ?? []) {
-      const shown = group.ids.slice(0, NOT_CHECKED_IDS_SHOWN);
+      const shown = group.ids.slice(0, NOT_CHECKED_IDS_SHOWN).map((id) => notCheckedName(group, id));
       const more = group.count > shown.length ? `, ... (${group.count - shown.length} more; --json lists them all)` : "";
       lines.push(
         `- Not checked (${group.count}): ${escapeMarkdown(group.reason)}${group.to_check ? `. To check: ${escapeMarkdown(group.to_check)}` : ""}: ` +
@@ -531,7 +534,7 @@ function formatLayersText(lines: string[], report: VerifyReport): void {
     lines.push(`${paint(STATUS_LABEL[layer.status])}: ${statusSentence(layer)}`);
     for (const group of layer.not_checked ?? []) {
       lines.push(`  Not checked (${group.count}): ${group.reason}${group.to_check ? `. To check: ${group.to_check}` : ""}`);
-      const shown = group.ids.slice(0, NOT_CHECKED_IDS_SHOWN);
+      const shown = group.ids.slice(0, NOT_CHECKED_IDS_SHOWN).map((id) => notCheckedName(group, id));
       lines.push(ansis.dim(`    ${shown.join(", ")}${group.count > shown.length ? `, ... (${group.count - shown.length} more; --json lists them all)` : ""}`));
     }
     lines.push(

@@ -395,7 +395,7 @@ function names(text: string | null | undefined, symbol: string): boolean {
  * and names its title (the last segment of `suite > case`) or class, or it names only a file. Null
  * when the file no longer names it: that is drift.
  */
-function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput, matched: ReadonlyMap<string, LayerVerifyEntry>): { reason: string; to_check: string } | null {
+function testSketchStillThere(files: string[], symbol: string | undefined, input: LayerVerifyInput, matched: ReadonlyMap<string, LayerVerifyEntry>): Omit<NotCheckedElement, "id"> | null {
   if (!files.some((f) => input.fileExists(f))) return null;
   if (!symbol) {
     return {
@@ -411,8 +411,9 @@ function testSketchStillThere(files: string[], symbol: string | undefined, input
     const reads = (a: string, b: string) => ["same", "trailing"].includes(testTitleMatches(a, b) ?? "");
     if (reads(symbol, other.symbol) || reads(other.symbol, symbol) || tail(symbol) === tail(other.symbol)) {
       return {
-        reason: `another sketch (${id}) already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired`,
-        to_check: "keep one of the two sketches for the case, or give this one a title of its own if it covers a different test",
+        reason: "another sketch already pairs this case: the check pairs a case with one sketch, so this one, which names the same case, is left unpaired",
+        to_check: "keep one of the two sketches for the case (duplicate_of names the other), or give this one a title of its own if it covers a different test",
+        duplicate_of: id,
       };
     }
   }

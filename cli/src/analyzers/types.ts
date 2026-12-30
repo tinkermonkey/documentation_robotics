@@ -606,6 +606,11 @@ export interface NotCheckedGroup {
    * group's `count` is always all of them).
    */
   ids: string[];
+  /**
+   * For duplicate test case sketches: a sketch's id to the id of the sketch that already pairs its
+   * case. Holds only ids in `ids`, so it is paged with them.
+   */
+  duplicate_of?: Record<string, string>;
 }
 
 /** How much of a layer a check covered. */

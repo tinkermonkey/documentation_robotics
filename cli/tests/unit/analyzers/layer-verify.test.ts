@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { Element } from "../../../src/core/element.js";
+import { Layer } from "../../../src/core/layer.js";
 import { Changeset } from "../../../src/core/changeset.js";
 import { ChangesetGraph } from "../../../src/core/changeset-graph.js";
 import { loadExtractionCoverage } from "../../../src/core/extraction-observability.js";
@@ -23,6 +25,12 @@ import { LAYER_CHECKS, readRecordedDecisions, rejectionsApplied, rulesApplied, v
 import { compileRules } from "../../../src/analyzers/project-rules.js";
 import { getValidRelationships } from "../../../src/generated/relationship-index.js";
 import { normalizeIndexCoverage } from "../../../src/analyzers/cbm-responses.js";
+import { createCodebaseVerifyHandler, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import { VerifyEngine } from "../../../src/analyzers/verify-engine.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import type { LayerVerifyReport } from "../../../src/analyzers/types.js";
 import { VERIFIABLE_LAYERS } from "../../../src/analyzers/active-analyzer.js";
 
 const CBM = JSON.parse(readFileSync(resolve(import.meta.dir, "../../../../spec/dist/analyzers/cbm.json"), "utf-8"));
@@ -360,7 +368,8 @@ describe("layer-verify (#1082)", () => {
     const [testing] = await verify(["testing"], new Map(), { fileText: (f) => (f === TEST_FILE ? "class OwnerTests { void testShowOwner() {} }" : null) });
     expect(testing.buckets.in_model_only).toEqual([]);
     const reasons = (testing.not_checked ?? []).filter((g) => g.ids.includes("testing.testcasesketch.show-owner-again")).map((g) => g.reason);
-    expect(reasons[0]).toContain("another sketch (testing.testcasesketch.owner-tests-test-show-owner) already pairs this case");
+    expect(reasons[0]).toContain("another sketch already pairs this case");
+    expect(testing.not_checked!.find((g) => g.duplicate_of)!.duplicate_of).toEqual({ "testing.testcasesketch.show-owner-again": "testing.testcasesketch.owner-tests-test-show-owner" });
   });
 
   it("checks test cases and the tests relationships of the ones that match", async () => {
@@ -834,5 +843,123 @@ describe("a tests link a kept rule or a recorded rejection covers (#2821)", () =
     const modelled = await run({ rules });
     expect(modelled.relationships!.matched).toEqual([{ ...link, edge: "TESTS" }]);
     expect(modelled.relationships!.ignored).toBeUndefined();
+  });
+});
+
+describe("codebase_verify on a large model with many duplicate test case sketches (#2912)", () => {
+  const DUPLICATES = 120;
+  const GONE = 200;
+  const HEAD = "1111111111111111111111111111111111111111";
+  const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
+  const sketch = (name: string, symbol: string) =>
+    new Element({
+      id: `testing.testcasesketch.${name.toLowerCase()}`,
+      type: "testcasesketch",
+      name,
+      layer: "testing",
+      properties: { status: "automated" },
+      source_reference: { provenance: "extracted", locations: [{ file: TEST_FILE, symbol }] },
+    } as any);
+
+  /** 120 cases, each with a sketch that pairs it and a second that names it too, and 200 sketches of cases that are gone. */
+  async function largeTestingLayer(): Promise<LayerVerifyReport> {
+    const cases = Array.from({ length: DUPLICATES }, (_, i) => `testCase${i}`);
+    // Written straight to the layer: model_add takes seconds for a few hundred elements.
+    const model = await Model.load(rootPath);
+    const layer = new Layer("testing");
+    for (const element of [
+      ...cases.map((c) => sketch(`owner-tests-${c}`, `OwnerTests.${c}`)),
+      ...cases.map((c) => sketch(`${c}-again`, `OwnerTests > ${c}`)),
+      ...Array.from({ length: GONE }, (_, i) => sketch(`owner-tests-gone-${i}`, `OwnerTests.gone${i}`)),
+    ]) {
+      layer.addElement(element);
+    }
+    model.addLayer(layer);
+    await model.saveLayer("testing");
+    const nodes: FakeNode[] = cases.map((name) => ({
+      label: "Method",
+      name,
+      qualified_name: `${P}.src.test.OwnerTests.OwnerTests.${name}`,
+      file_path: TEST_FILE,
+      parent_class: `${P}.src.test.OwnerTests.OwnerTests`,
+      decorators: ["@Test"],
+      source: `@Test\nvoid ${name}() {\n}`,
+    }));
+    const [testing] = (await verifyResult(["testing"], new Map(), {}, fakeGraph(nodes))).reports;
+    return testing;
+  }
+
+  async function tool(layer: LayerVerifyReport) {
+    await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, rootPath);
+    await writeIndexMeta(META, rootPath, "cbm");
+    const backend = {
+      name: "cbm",
+      displayName: "codebase-memory-mcp",
+      detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+      verify: async (projectRoot: string, options: any) => ({
+        ...(await new VerifyEngine().computeReport(projectRoot, [], { ...options, layers: ["api"] }, "cbm", META)),
+        layers: [layer],
+      }),
+    } as unknown as AnalyzerBackend;
+    const handler = createCodebaseVerifyHandler({
+      getAnalyzer: async () => backend,
+      discover: async () => ({ found: [], selected: "cbm" }),
+      isAlive: () => false,
+      gitHead: () => HEAD,
+      codebaseFiles: () => ({ files: [], read: () => "" }),
+      codeChanges: async () => ({ base: HEAD, changed: new Set([TEST_FILE]), deleted: new Map() }),
+    } as unknown as CodebaseToolDeps);
+    return async (args: Record<string, unknown>) => {
+      clearModelCache();
+      const result = await handler({ rootPath, layers: ["testing"], ...args } as any);
+      const text = (result.content[0] as any).text as string;
+      if (result.isError) throw new Error(text);
+      return { answer: JSON.parse(text), bytes: Buffer.byteLength(text, "utf-8") };
+    };
+  }
+
+  it("holds as many entries as fit on a page of one section, however many sketches are duplicates", async () => {
+    const layer = await largeTestingLayer();
+    // One group for every duplicate: a group each made the fixed text of an answer grow with the model.
+    const groups = layer.not_checked!;
+    expect(groups.map((g) => g.count)).toEqual([DUPLICATES]);
+    expect(Object.keys(groups[0].duplicate_of!).sort()).toEqual([...groups[0].ids].sort());
+    const verify = await tool(layer);
+
+    for (const args of [{ since: "origin/main" }, {}]) {
+      for (const offset of [0, 40]) {
+        const { answer, bytes } = await verify({ ...args, sections: ["in_model_only"], limit: 40, offset });
+        expect(answer.limitReduced).toBeUndefined();
+        expect(answer.layers[0].buckets.in_model_only).toHaveLength(40);
+        expect(bytes).toBeLessThanOrEqual(40 * 1024);
+        expect(Object.keys(answer.page.totals).filter((k) => k.includes("not_checked"))).toEqual(["testing.not_checked[0].ids"]);
+      }
+      const { answer, bytes } = await verify({ ...args, sections: ["in_model_only"] });
+      expect(bytes).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+      expect(answer.layers[0].buckets.in_model_only.length).toBeGreaterThan(25);
+    }
+    const first = await verify({});
+    expect(first.bytes).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+    expect(first.answer.page.limit).toBeGreaterThanOrEqual(5);
+  });
+
+  it("says which sketch each duplicate on the page duplicates, and no other", async () => {
+    const layer = await largeTestingLayer();
+    const whole = layer.not_checked![0].duplicate_of!;
+    const verify = await tool(layer);
+    const pages = [];
+    for (const offset of [0, 10]) {
+      const { answer } = await verify({ sections: ["not_checked"], limit: 10, offset });
+      const [group] = answer.layers[0].not_checked;
+      expect(group.count).toBe(DUPLICATES);
+      expect(group.ids).toHaveLength(10);
+      expect(Object.keys(group.duplicate_of)).toEqual(group.ids);
+      for (const id of group.ids) expect(group.duplicate_of[id]).toBe(whole[id]);
+      pages.push(...group.ids);
+    }
+    expect(new Set(pages).size).toBe(20);
+    // Where the ids are counted and not listed, so is the pairing.
+    const { answer } = await verify({ sections: ["in_model_only"], limit: 10 });
+    expect(answer.layers[0].not_checked).toBeUndefined();
   });
 });
