@@ -158,6 +158,45 @@ describe("codebase_extract: a decision is planned from the saved run (#2670)", (
     expect(comparable(saved)).toEqual(comparable(read));
   }, SLOW);
 
+  it("reads the code again when it was indexed again at the same commit, so no symbol is missing without a word (#2856)", async () => {
+    const decide = [{ where: { files: SERVICE_FILE }, as: "none", reason: "not modelled" }];
+    const first = ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
+    expect(JSON.stringify(first.undecided)).not.toContain("audit");
+    // The index holds a symbol the run didn't read (a changed ignore list): no file changed, and the commit is the same.
+    project.nodes.push({ label: "Method", name: "audit", qualified_name: `${node("OwnerService").qualified_name}.audit`, file_path: SERVICE_FILE, parent_class: node("OwnerService").qualified_name, start_line: 10, end_line: 14, source: "public void audit() {\n}" } as any);
+    await index();
+    for (const args of [{ preview: true }, {}]) {
+      const answer = ok(await run({ since: "base", changeset: "as-built", decide: [{ where: { symbol: "audit" }, as: "application.applicationfunction", reason: "a function" }], ...args }));
+      expect(answer.scope.savedRun).toBeUndefined();
+      expect(answer.scope.savedRunNotUsed).toContain("indexed again");
+      expect(answer.decide.counts).toEqual(args.preview ? { "would-apply": 1 } : { applied: 1 });
+    }
+    expect(reads.length).toBeGreaterThan(1);
+    // The run that read the new index is planned from again.
+    const after = ok(await run({ changeset: "as-built", decide }, readsNothing()));
+    expect(after.scope.savedRun).toBeDefined();
+    expect(after.scope.savedRun.indexedSince).toBeUndefined();
+    // Indexed again with a file changed since: the run is planned from, so the decisions on the other files apply, and it says so.
+    await index();
+    await writeFile(join(root, HELPERS_FILE), `${await readFile(join(root, HELPERS_FILE), "utf-8")}\n// edited\n`);
+    const waited = ok(await run({ changeset: "as-built", decide }, readsNothing()));
+    expect(waited.scope.savedRun.indexedSince).toContain("indexed again");
+  }, SLOW);
+
+  it("reads the code for a saved run that doesn't say when its index was taken (#2856)", async () => {
+    ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
+    const [name] = await savedRuns();
+    const file = join(runsDir(), name);
+    const saved = JSON.parse(gunzipSync(await readFile(file)).toString("utf-8"));
+    delete saved.index.freshness.meta.timestamp;
+    await writeFile(file, gzipSync(JSON.stringify(saved)));
+    reads.length = 0;
+    const answer = ok(await run({ changeset: "as-built", decide: [{ where: { symbol: "^Owner$" }, as: "data-model.objectschema", reason: "an entity" }] }));
+    expect(answer.scope.savedRun).toBeUndefined();
+    expect(answer.staged.adds).toBe(1);
+    expect(reads).toHaveLength(1);
+  }, SLOW);
+
   it("reads the rules file, the plan, the model and the recorded rejections fresh", async () => {
     ok(await run({ since: "base", changeset: "as-built", purpose: "reconcile" }));
     await writeFile(join(root, "documentation-robotics", "extraction-rules.yaml"), `version: 1\nrules:\n  - name: utilities\n    where:\n      files: "${HELPERS_FILE}"\n    as: none\n    reason: utilities\n`);

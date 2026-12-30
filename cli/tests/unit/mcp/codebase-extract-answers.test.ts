@@ -22,7 +22,8 @@ import {
   normalizeAcceptDeletes,
   readShown,
   withoutReadingNotes,
-  besideWarning,
+  sameFileByFile,
+  shortSameFileRow,
   writeShown,
 } from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptedDeletes } from "../../../src/analyzers/suggestions.js";
@@ -441,16 +442,21 @@ describe("acceptDeletes never stages nothing without saying why (#2588)", () => 
 });
 
 describe("codebase_extract answers keep to the one 15 KB budget (#2589)", () => {
-  it("says a set of same-file neighbours once for every staged element beside it", () => {
+  it("says each file and its same-file neighbours once, however many elements were staged beside them (#2705)", () => {
     const beside = ["t.a", "t.b", "t.c", "t.d", "t.e"].map((id) => ({ id }));
-    const adds = [
-      ...Array.from({ length: 6 }, (_, i) => ({ id: `new.${i}`, sameFile: beside })),
-      { id: "other.x", sameFile: [{ id: "t.z" }] },
-    ];
-    const text = besideWarning(adds);
-    expect(text.match(/t\.a/g)).toHaveLength(1);
-    expect(text).toContain("new.0, new.1, new.2, new.3, new.4 and 1 more (beside t.a, t.b, t.c and 2 more)");
-    expect(text).toContain("other.x (beside t.z)");
+    const add = (id: string, file: string, sameFile: Array<{ id: string }>) => ({ id, sameFile, symbol: { card: { file_path: file, name: id } } });
+    const sym = (ids: string[]) => ids.map((id) => ({ id, symbol: id }));
+    const adds = [...Array.from({ length: 6 }, (_, i) => add(`new.${i}`, "a.ts", beside)), add("other.x", "b.ts", [{ id: "t.z" }]), add("kept.y", "b.ts", [{ id: "t.z" }])];
+    const decided = { rules: [{ compiled: { rule: { name: "call-rule" } } }], byCard: new Map() };
+    const byRule = new Map([["call-rule", { staged: adds.slice(0, 7).map((a) => a.id) }]]);
+    const rows = sameFileByFile(decided as any, { adds, byRule } as any);
+    // kept.y is not of this call's items.
+    expect(rows).toEqual([
+      { file: "a.ts", beside: ["t.a", "t.b", "t.c", "t.d", "t.e"], added: sym(["new.0", "new.1", "new.2", "new.3", "new.4", "new.5"]) },
+      { file: "b.ts", beside: ["t.z"], added: sym(["other.x"]) },
+    ]);
+    expect(shortSameFileRow(rows[0])).toEqual({ file: "a.ts", beside: ["t.a", "t.b", "t.c"], besideMore: 2, added: sym(["new.0", "new.1", "new.2"]), addedMore: 3 });
+    expect(shortSameFileRow(rows[1])).toEqual({ file: "b.ts", beside: ["t.z"], added: sym(["other.x"]) });
   });
 
   const BUDGET = 15 * 1024;

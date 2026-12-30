@@ -282,9 +282,12 @@ A changeset is for a change to the model; a change to behavior only, which leave
      its locations, not one symbol picked to stand for the file. One code file can back several elements in
      different layers (an application component and a UX sub-view), and staging one doesn't cover the
      other. `planCoverage` lists the planned elements that have no as-built element yet, with the cards
-     that could be them, and a card whose symbol a planned element names says `planned`
-     (`view: {planned: true}`): decide a card that is the planned element with
-     `decide: [{card, as, reason}]` (`card` takes the cardId or `file#symbol`).
+     that could be them (after a decide it counts them: `list: "planCoverage"`), and a card whose symbol a
+     planned element names says `planned` (`view: {planned: true}`): decide a card that is the planned
+     element with `decide: [{card, as, reason}]` (`card` takes the cardId or `file#symbol`). A planned
+     update with `codeChanged` has no card: read its change, and `model_update` it if it was built.
+     `decide.sameFile` lists, once per file, what you staged beside an element of the same type: check
+     whether an added one is another location of it.
    - Relationships: call `codebase_extract` again. It suggests the relationships the edge mapping gives
      your elements (`suggested.links`, each with its evidence: the CBM edge, call sites, resolution
      confidence) and stages none. Read a sample against the code, then accept in bulk as your own

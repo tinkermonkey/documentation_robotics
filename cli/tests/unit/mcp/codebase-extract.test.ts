@@ -6135,9 +6135,13 @@ describe("codebase_extract: a read with no changeset names the other records (#2
     };
     h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
     h.changes.value = { base: "abc123", changed: new Set(Object.keys(files)), deleted: new Map() };
-    const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", detail: "compact", rootPath }));
+    const run = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", detail: "compact", acceptSuggestions: false, rootPath }));
     expect(run.contentChanges.total).toBe(run.contentChanges.items.length);
     expect(run.contentChanges.total).toBe(2);
+    // A compact answer to a call that decides counts them, and names the list call (#2720).
+    const decided = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", detail: "compact", rootPath }));
+    expect(decided.contentChanges).toMatchObject({ total: 2, files: 3, unit: "folders", items: [] });
+    expect(JSON.stringify(decided.contentChanges)).toContain("contentChanges");
     expect(run.contentChanges.unit).toBe("folders");
     expect(run.contentChanges.files).toBe(3);
     // The message leads with the same count as the total, then the files.
