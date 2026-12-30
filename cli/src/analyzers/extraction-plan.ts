@@ -2905,6 +2905,8 @@ export interface PlanRelationshipsOptions {
   notElements?: ReadonlySet<string>;
   /** The symbols a `since` range changed: their call sites are kept first among a link's {@link MAX_LINK_SITES}. */
   seeds?: ReadonlySet<string>;
+  /** The symbols the range changed by their lines, when the analyzer gave no `seeds`: only for saying which unmodelled calls are the range's (#2726). */
+  rangeSymbols?: ReadonlySet<string>;
   /** The files a `since` range renamed: an element still sourced at a file's old path is one of the new path's. */
   renames?: RenameMap;
 }
@@ -3233,7 +3235,8 @@ export function planRelationships(
     if (!counted) seen.calls++;
     if (nameOnly && !counted) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
-    seen.inRange ||= !options.seeds || options.seeds.has(edge.from.qualifiedName) || options.seeds.has(edge.to.qualifiedName);
+    const inRange = options.seeds ?? options.rangeSymbols;
+    seen.inRange ||= !inRange || inRange.has(edge.from.qualifiedName) || inRange.has(edge.to.qualifiedName);
   };
   for (const edge of extraction.edges) {
     const m = mappings.get(edge.type);

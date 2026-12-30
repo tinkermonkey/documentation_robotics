@@ -149,6 +149,28 @@ describe("groupContentChanges", () => {
   });
 });
 
+describe("what a named path covers", () => {
+  const groups = (files: Record<string, string>, changed: string[], deleted: string[] = []) => {
+    const found = findContentFolders(sources(files), { changed: new Set(changed), deleted });
+    return groupContentChanges(changed, deleted, found.candidates, found.named);
+  };
+
+  it("reads brackets as written before it reads them as a glob", () => {
+    const files = { "app/[id]/data.json": "{}", "src/a.ts": 'readFileSync("app/[id]/data.json");' };
+    expect(groups(files, ["app/[id]/data.json"])[0].referencedBy).toEqual({ files: ["src/a.ts"], total: 1, tests: 0 });
+  });
+
+  it("takes a folder named like a property of every object", () => {
+    const files = { "constructor/a.json": "{}", "toString/b.json": "{}", "src/a.ts": 'readFileSync("constructor/a.json"); readFileSync("toString/b.json");' };
+    expect(groups(files, ["constructor/a.json"])[0].referencedBy?.total).toBe(1);
+  });
+
+  it("still names the folder of a data file beside the naming file once it is deleted, and counts the line once", () => {
+    const files = { "src/kept.json": "{}", "src/a.ts": 'load("./old.json", "src/old.json");' };
+    expect(groups(files, [], ["src/old.json"])[0].referencedBy).toEqual({ files: ["src/a.ts"], total: 1, tests: 0 });
+  });
+});
+
 describe("accessOf", () => {
   it("reads a line's verb", () => {
     expect(accessOf("fs.writeFileSync(p, d)")).toBe("writes");
@@ -238,6 +260,15 @@ describe("scanWrittenDirectories", () => {
     const log = scanWrittenDirectories(sources(CACHE_APP), { changed: new Set(["src/main/log.ts"]) });
     expect(log.unplaced[0].changedInRange).toBe(true);
     expect(log.candidates.filter(touchedByRange)).toEqual([]);
+  });
+
+  it("counts a change to the line that defines the path, and a removal from a file that writes it (#2726)", () => {
+    const file = "src/main/analysis-cache.ts";
+    const at = (hunk: [number, number] | [number, number, boolean]) => ({ changed: new Set([file]), hunks: new Map([[file, [hunk]]]) });
+    // Line 6 defines cacheDir: no writer, reader, key or eviction line, and the store's most telling change.
+    expect(scanWrittenDirectories(sources(CACHE_APP), at([6, 6])).candidates[0].changedInRange).toEqual({ files: 1, sample: [file] });
+    // Lines taken out leave none to mark.
+    expect(scanWrittenDirectories(sources(CACHE_APP), at([18, 18, true])).candidates.filter(touchedByRange)).toHaveLength(1);
   });
 
   it("says when no digest line was found near the writers", () => {

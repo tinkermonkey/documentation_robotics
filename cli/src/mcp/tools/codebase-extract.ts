@@ -1260,16 +1260,17 @@ function capped<T>(items: T[], limit = MAX_LISTED, name?: RunListName) {
  * A since run's list of what the range touched, and the count of the rest with the call that reads it (#2726). The list's record holds
  * the range's items first, so the rest start after them. A section listing none names the one `list:` call once, for both.
  */
-function rangeSection<T>(inRange: T[], all: number, limit: number | undefined, name: RunListName) {
+function rangeSection<T>(inRange: T[], all: number, limit: number | undefined, name: RunListName, apart: { limited: boolean; merged: boolean }) {
   const section = capped(inRange, limit, name);
   const count = all - inRange.length;
   if (!count) return section;
   const call = `list: "${name}"`;
+  const rest = apart.limited ? "not in this run's files or not touched by the range" : "the range did not touch";
   if (!section.items.length) {
     const first = inRange.length ? `the range's ${inRange.length}, then ` : "";
-    return { ...section, more: `None are listed here: ${call} lists ${first}the ${count} the range did not touch.`, outsideRange: { count } };
+    return { ...section, more: `None are listed here: ${call} lists ${first}the ${count} ${rest}.`, outsideRange: { count } };
   }
-  return { ...section, outsideRange: { count, more: `${count} the range did not touch: ${call} and offset: ${inRange.length} reads them.` } };
+  return { ...section, outsideRange: { count, more: `${count} ${rest}: ${call}${apart.merged ? " lists them too" : ` and offset: ${inRange.length} reads them`}.` } };
 }
 
 /** The kinds (extensions) of the changed files the run read nothing from, most files first: ` (by kind: 3 yml, 1 j2)` (#2808). */
@@ -2655,12 +2656,14 @@ function tier1Steps(
  * (or the landed extraction `against: {base: true, extracted: true}` reads) has anything to compare with
  * (#2808). What was read is verified against the code; what wasn't, by reading.
  */
-function verifyNothingSteps(plan: { id: string; name: string }, since: string, unread: boolean, nothingRead: boolean): string[] {
+function verifyNothingSteps(plan: { id: string; name: string }, since: string, unread: boolean, nothingRead: boolean, onlyDeleted: boolean): string[] {
   const changes = `changeset_brief with changeset: "${plan.id}", sections: ["changes"]`;
   const byReading =
     `say what you checked, and set the source references you confirmed with changeset_adopt_source_references, changeset: "${plan.id}" and references: [{id, sourceFile, sourceSymbol}] (no against).`;
-  const found = nothingRead
-    ? `No symbol was read from the files the range since ${since} changed, so nothing was compared with the model`
+  const found = onlyDeleted
+    ? `The range since ${since} only deleted files: there was no changed code to read`
+    : nothingRead
+    ? `Nothing was compared with the model: no symbol was read from the files the range since ${since} changed`
     : unread
       ? `Nothing this run read of the range since ${since} differs from the model (scope.notRead names the files it read nothing from)`
       : `Nothing in the range since ${since} is observable to extraction or differs from the model`;
@@ -4342,7 +4345,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (changeset) changeset = await manager.resolve(name);
         stored = (changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null) ?? pendingFor(name);
       }
-      if (changeset && changeset.status !== "staged") {
+      // A record kept after its plan landed is still read by view, list and page: nothing is read into it (#2904).
+      if (changeset && changeset.status !== "staged" && !(paging && changeset.status === "recorded" && stored)) {
         // A decided or landed changeset is kept as it was made; the code may have moved since (#2275). Name a free one to read it again into.
         const isRecord = await isAsBuiltRecord(projectRoot, changeset);
         const base = isRecord ? changeset.name : `${changeset.name}-as-built`;
@@ -5118,7 +5122,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           let stale: Record<string, unknown> | undefined;
           // The run call that reads the code as it is now: the run's own changeset, since and layers (#2538). After a new commit it is a run
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
-          const runCall = runCallArgs({ changeset: runName, since: stored.since, layers: stored.layers });
+          // A landed record takes no run: the call that reads the code now names no changeset.
+          const landedRecord = changeset?.status === "recorded";
+          const runCall = runCallArgs({ changeset: landedRecord ? undefined : runName, since: stored.since, layers: stored.layers }) || "no arguments";
           const refresh = `${runCall}, view: {}`;
           // A preview read is sent to a preview again, never to a run that stages (#2833). It says what the preview had and leaves the
           // call to the agent: a changeset may have landed or gone since, so no copy of that call is sure to run.
@@ -5169,7 +5175,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             };
           }
           const otherRecords = args.changeset ? undefined : await otherRecordsNote(projectRoot, stored, previewRead);
-          const graph = await ChangesetGraph.build(model, changeset ?? emptyChangeset());
+          // A landed record's changes are in the model already.
+          const graph = await ChangesetGraph.build(model, changeset && !landedRecord ? changeset : emptyChangeset());
           const modelledAt = new Map<string, string>();
           const referencedCount = new Map<string, number>();
           for (const e of graph.elements.values()) {
@@ -5202,7 +5209,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(previewRead
               ? { preview: true, note: previewReadNote(stored) }
               : changeset
-                ? createdHere
+                ? landedRecord
+                  ? { note: `'${changeset.name}' is the record kept after its plan landed: its cards and lists are read as they were, and nothing is decided or staged into it.` }
+                  : createdHere
                   ? { created: `Made the as-built changeset '${changeset.name}' from this call's intent, with the run's purpose${(await manager.getActiveId()) === changeset.id ? ", and made it active" : ""} (it holds the cards below, none staged).` }
                   : {}
                 : { pending: noChangesetYet(runName, stored) }),
@@ -5324,7 +5333,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // The cards this page lists are in the agent's view: a decide item covering only those needs no confirm (#1941). The whole page: one cut for size
           // says which cards it left out and the call that reads them (fitCards), so they are cards of the page the agent was told about, not held for it (#2614).
           // Not for cards of a run the code has moved on from (stale): they are read, not offered to decide.
-          if (!previewRead && !stale) await writeShown(projectRoot, runName, head, listedCards(p.items), codebaseRoot);
+          if (!previewRead && !stale && !landedRecord) await writeShown(projectRoot, runName, head, listedCards(p.items), codebaseRoot);
           return jsonResult(
             asPreviewReads(previewRead, fitCards(p.items, p, (items, fit) => ({
               ...readHeader,
@@ -6242,6 +6251,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           includePresent: true,
           notElements: new Set(Object.keys(decisions.notElements)),
           ...(seeds ? { seeds } : {}),
+          // Without the analyzer's changed symbols, the changed lines say which calls are the range's.
+          ...(!seeds && changes?.hunks && !changes.hunksError
+            ? { rangeSymbols: new Set(extraction.symbols.filter((s) => symbolChangedInRange(s, changes!.hunks, changes!)).map((s) => s.qualifiedName)) }
+            : {}),
           ...(changes ? { renames: renamesOf(changes) } : {}),
         });
         // A since run suggests the links the range's own code makes: a link between untouched symbols that
@@ -7713,13 +7726,18 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const nothingRead = !budgetSection.budget.symbols && !filesCompared;
         const filesNotRead = rangeReadCount?.notRead ?? 0;
         // An answer of no cards says how much of the range that covers, and which kinds of file it doesn't (#2808).
+        const theRange = rangeLimit ? "run's" : "range's";
         const notReadNote = filesNotRead
-          ? ` ${filesNotRead} of the ${rangeLimit ? "run's" : "range's"} ${rangeChanges!.changed.size} changed file(s) gave no symbol to compare` +
+          ? ` ${filesNotRead} of the ${theRange} ${rangeChanges!.changed.size} changed file(s) gave no symbol to compare` +
             `${kindsNotRead(rangeFiles!, rangeChanges!.changed)}, so "0 cards" does not cover them: scope.notRead names them by reason (${RANGE_FILES_CALL}). ` +
             "Check them by reading their diffs: nothing here says the model matches them."
           : "";
+        // A range that only deleted files has no changed file to read.
+        const onlyDeleted = !!rangeChanges && !rangeChanges.changed.size && rangeChanges.deleted.size > 0;
         const thisCode = filesNotRead || unseenStep ? "the code this run read" : "this code";
-        const noneRead = `no symbol was read from ${rangeChanges ? `the ${rangeLimit ? "run's" : "range's"} ${rangeChanges.changed.size} changed file(s)` : "the code"}, so nothing was compared with the model`;
+        const noneRead = onlyDeleted
+          ? `the ${theRange} changes are ${rangeChanges!.deleted.size} deleted file(s) and no changed one (${RANGE_FILES_CALL}), so no symbol was read`
+          : `no symbol was read from ${rangeChanges ? `the ${theRange} ${rangeChanges.changed.size} changed file(s)` : "the code"}, so nothing was compared with the model`;
         const baseMessage = !hasWork
           ? verifyMode && !changeset
             ? contradiction
@@ -7778,7 +7796,9 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // A since run lists the store candidates and unplaced writes the range touched, and counts the rest (#2726).
         const rangeStores = since ? storeCandidates.filter(touchedByRange) : storeCandidates;
         const rangeWrites = since ? unplacedWrites.filter((w) => w.changedInRange) : unplacedWrites;
-        const rangeUnmodelled = rangeSeeds?.seeds ? planned.unmodelledCalls.filter((u) => !planned.unmodelledUntouched.has(u.callee)) : planned.unmodelledCalls;
+        const rangeUnmodelled = planned.unmodelledCalls.filter((u) => !planned.unmodelledUntouched.has(u.callee));
+        // A run of some files says so of what it counts apart; a narrowed pass's lists are merged, so no offset is sure.
+        const apart = { limited: !!rangeLimit, merged: !!narrowing };
         const renderAnswer = (items: Array<Partial<UndecidedCard>>, fit: PageFit) => {
         // A compact answer shows the totals of the lists that are suggestions and bulk, and keeps the ones that need attention.
         const bulk = fit.compact ? 0 : fit.listLimit;
@@ -7906,12 +7926,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(storeCandidates.length || storeReadError
               ? {
                   storeCandidates: {
-                    ...rangeSection(rangeStores, storeCandidates.length, bulk, "storeCandidates"),
+                    ...rangeSection(rangeStores, storeCandidates.length, bulk, "storeCandidates", apart),
                     // Shortened with the other lists (bulk): 10 at most, none in a compact answer or a shortened one (#2589).
                     ...(unplacedWrites.length
                       ? {
                           unplacedWrites: {
-                            ...rangeSection(rangeWrites, unplacedWrites.length, Math.min(bulk ?? 10, 10), "unplacedWrites"),
+                            ...rangeSection(rangeWrites, unplacedWrites.length, Math.min(bulk ?? 10, 10), "unplacedWrites", apart),
                             note: "Write calls whose directory the reader could not place (a bare file name, an argument): listed to check, not candidates.",
                           },
                         }
@@ -8090,7 +8110,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                     unmodelledCalls: {
                       ...(planned.unmodelledNameMatches ? { nameMatchesLeftOut: planned.unmodelledNameMatches } : {}),
                       ...(planned.helperCallsLeftOut.length ? { helperCallsLeftOut: { total: planned.helperCallsLeftOut.length, first: planned.helperCallsLeftOut.slice(0, fit.compact ? 3 : 10) } } : {}),
-                      ...rangeSection(rangeUnmodelled, planned.unmodelledCalls.length, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls"),
+                      ...rangeSection(rangeUnmodelled, planned.unmodelledCalls.length, fit.compact ? 0 : Math.min(fit.listLimit ?? 20, 20), "unmodelledCalls", apart),
                       note:
                         "Calls from an element's code to code no element names and no element contains (its class or module, or an element sourced at its whole file), so no link is suggested: " +
                         "a function or class that only shares the callee's file is not what the call reaches. With since, items and total are the callees a changed symbol calls or is; outsideRange counts the rest. nameOnlyCalls counts the calls the index matched by the name alone, with no import of the callee's file that it resolved: read the caller before you believe those (callees with only such calls sort last). nameMatchesLeftOut counts the uses not listed because only a variable's name, or a name of one or two letters, matched them. helperCallsLeftOut names private helpers you rejected whose calls to elements (reaches) or to callees no element names (unmodelled) are not suggested for the callers listed, because more than three elements call the helper (shared) or these do only through more than three helpers (deep): read them, and relationship_add a link that is real. Read the callee: model it (model_add), or leave it out when it is a detail of its callers.",
@@ -8283,7 +8303,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ? verifyMode
                   ? changesetRef
                     ? nextSteps(changesetRef, recordedPrevious, 0, stepsPlan, 0, since, undefined, false, active ? undefined : activeNow)
-                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
+                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead && !onlyDeleted, onlyDeleted), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
                   : plan.sketchesToCheck.length
                     ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
                     : []

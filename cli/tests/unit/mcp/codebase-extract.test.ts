@@ -622,6 +622,46 @@ describe("codebase_extract", () => {
     expect(whole.storeCandidates.unplacedWrites.total).toBe(1);
   });
 
+  it("counts what a run of some files leaves out as outside its files or the range (#2726)", async () => {
+    await indexed();
+    const h = harness();
+    const files: Record<string, string> = { "a/one.json": "{}", "b/two.json": "{}", "src/a.ts": 'readFileSync("a/one.json");', "src/b.ts": 'readFileSync("b/two.json");' };
+    h.deps.codebaseFiles = () => ({ files: Object.keys(files), read: (f) => files[f] });
+    h.changes.value = { base: "abc123", changed: new Set(["a/one.json", "b/two.json"]), deleted: new Map() };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", files: ["b/two.json"], rootPath }));
+    // The range changed a/ too: it is not said that it did not.
+    expect(result.storeCandidates.outsideRange.more).toContain("1 not in this run's files or not touched by the range");
+  });
+
+  it("lists the unmodelled calls a changed symbol makes, by its lines when the analyzer names no changed symbols (#2726)", async () => {
+    await indexed();
+    const h = harness();
+    const fn = (name: string, start: number) => ({ label: "Function", name, qualified_name: `${P}.src.scripts.${name}`, file_path: "src/scripts/run.ts", start_line: start, end_line: start + 8, source: `export function ${name}() {}` });
+    const changed = fn("changedCaller", 1);
+    const kept = fn("keptCaller", 11);
+    const far = (name: string) => ({ ...fn(name, 1), qualified_name: `${P}.src.lib.${name}`, file_path: "src/lib.ts" });
+    h.project.nodes.push(changed, kept, far("changedHelper"), far("keptHelper"));
+    for (const [from, to] of [[changed, "changedHelper"], [kept, "keptHelper"]] as const) {
+      h.project.edges.push({ type: "CALLS", from: from.qualified_name, to: `${P}.src.lib.${to}`, evidence: { strategy: "lsp_ts_import", confidence: 0.95, candidates: 1, callee: to, importance: 4 } });
+    }
+    h.changes.value = { base: "abc123", changed: new Set(["src/scripts/run.ts"]), deleted: new Map(), hunks: new Map([["src/scripts/run.ts", [[2, 2]]]]) };
+    const handler = createCodebaseExtractHandler(h.deps);
+    ok(
+      await modelAddHandler({
+        elements: [changed, kept].map((n) => ({ layer: "application", type: "applicationfunction", name: n.name, sourceFile: n.file_path, sourceSymbol: n.name, sourceProvenance: "extracted" as const })),
+        rootPath,
+      })
+    );
+    clearModelCache();
+    const result = ok(await handler({ since: "main", changeset: "calls", intent: "calls", detail: "full", rootPath }));
+    expect(result.unchanged.unmodelledCalls.items.map((c: any) => c.callee)).toEqual([expect.stringContaining("changedHelper")]);
+    expect(result.unchanged.unmodelledCalls.outsideRange.count).toBe(1);
+    expect(ok(await handler({ list: "unmodelledCalls", changeset: "calls", rootPath })).items.map((c: any) => c.callee)).toEqual([
+      expect.stringContaining("changedHelper"),
+      expect.stringContaining("keptHelper"),
+    ]);
+  });
+
   it("puts a directory the code writes, its writer and its hashed key on a card, staging nothing (#1205)", async () => {
     await indexed();
     const h = harness();
@@ -2936,6 +2976,28 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     });
   });
 
+  it("reads the record kept after its plan landed, and names it when no changeset is named (#2904)", async () => {
+    await indexed();
+    ok(await changesetCreateHandler({ name: "owner-page", rootPath }));
+    ok(await modelAddHandler({ layer: "application", type: "applicationcomponent", name: "Planned Service", attributes: { type: "internal" }, rootPath }));
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map(), hunks: allLines(OWNER_FILE) };
+    const handler = createCodebaseExtractHandler(h.deps);
+    const run = ok(await handler({ since: "main", changeset: "as-built", intent: "what was built", rootPath }));
+    expect(run.changeset.name).toBe("as-built");
+    clearModelCache();
+    ok(await changesetCommitHandler({ changeset: "owner-page", rootPath }));
+    clearModelCache();
+    const refused = fail(await handler({ view: {}, rootPath }));
+    expect(refused.error).toContain("belongs to changeset 'as-built', which is not active");
+    const read = ok(await handler({ view: {}, changeset: "as-built", rootPath }));
+    expect(read.changeset.name).toBe("as-built");
+    expect(read.note).toContain("kept after its plan landed");
+    expect(ok(await handler({ list: "rangeFiles", changeset: "as-built", rootPath })).total).toBe(1);
+    // Read, never written into: a run there is still refused.
+    expect(fail(await handler({ since: "main", changeset: "as-built", rootPath })).error).toContain("is recorded and can't take the extraction");
+  });
+
   it("names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)", async () => {
     await indexed();
     const h = harness();
@@ -2953,6 +3015,20 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(refused.error).not.toContain("No run has been made");
     expect(JSON.stringify(refused)).toContain('changeset: \\"as-built\\" and the same view or list');
     expect(ok(await handler({ view: {}, changeset: "as-built", rootPath })).undecided.total).toBeGreaterThan(0);
+  });
+
+  it("verify mode: a range that only deleted files says so and verifies the plan against the code (#2808)", async () => {
+    await indexed();
+    const plan = ok(await changesetCreateHandler({ name: "cleanup", rootPath }));
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set(), deleted: new Map([["src/gone.ts", null]]) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", rootPath }));
+    expect(result.message).toContain("1 deleted file(s) and no changed one");
+    expect(result.message).not.toContain("0 changed file(s)");
+    const next = result.next.join(" ");
+    expect(next).toContain("only deleted files");
+    expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {code: true}`);
+    expect(next).not.toContain("scope.notRead");
   });
 
   it("verify mode: a run with nothing to stage or decide says so and gives the verify that still works", async () => {

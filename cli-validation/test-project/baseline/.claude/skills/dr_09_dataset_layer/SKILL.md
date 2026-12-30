@@ -62,7 +62,8 @@ Fixtures, sample projects and data files that tests, demos or scripts read and w
 keeps as files in a directory it owns: model that directory as a `database` with `paradigm: FILE_STORE`
 (`engine: filesystem`) and one `collection` per kind of file, and link the tests, scripts and services that
 `access` the collections. `codebase_extract` lists candidates as `storeCandidates` (each with the code that
-names the folder and a suggestion) and, with `since`, the files a range changed as `contentChanges`. Both
+names the folder and a suggestion) and, with `since`, the files a range changed as `contentChanges`; with
+`since`, `storeCandidates` holds only what the range touched, and `outsideRange` counts the rest. Both
 are evidence for you to read the code against: whether a folder is a store is your call, and a folder that
 code only happens to name is not one.
 

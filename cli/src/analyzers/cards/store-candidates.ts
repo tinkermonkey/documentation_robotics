@@ -41,6 +41,12 @@ export interface RangeLines {
 const lineChanged = (range: RangeLines | undefined, file: string, line: number): boolean =>
   !!range && range.changed.has(file) && (!range.hunks || changedInRange(range.hunks.get(file), line, line));
 
+/** Whether the range removed lines from a file: a removal leaves no line to mark, and may have taken a write, a read or an eviction. */
+const linesRemoved = (range: RangeLines | undefined, file: string): boolean => {
+  const ranges = range?.hunks?.get(file);
+  return !!ranges && ranges !== "all" && ranges.some(([, , removal]) => removal);
+};
+
 /** The site marked when the range changed its line. */
 const marked = <T extends { file: string; line: number }>(site: T, range: RangeLines | undefined): T & { changedInRange?: true } =>
   lineChanged(range, site.file, site.line) ? { ...site, changedInRange: true } : site;
@@ -86,6 +92,7 @@ export interface FolderReference {
 export interface NamedPath {
   /** The naming file, and whether it is a test. */
   file: string;
+  line: number;
   test: boolean;
   /** The path or glob the literal spells: the folder, a file in it, or a path that is not there (yet, or any more). */
   target: string;
@@ -201,9 +208,10 @@ const README = /(^|\/)readme(\.[^/]*)?$/i;
 
 /** Whether what a reference names takes in this file: the file itself, a folder above it, or a glob that matches it. */
 function covers(named: NamedPath, file: string): boolean {
-  if (/[*?[{]/.test(named.target)) return globPattern(named.target).test(file);
+  // The path as written first: "app/[id]/data.json" is a folder called "[id]", not a character class.
   if (named.target === file) return true;
-  return !README.test(file) && file.startsWith(named.target + "/");
+  if (!README.test(file) && file.startsWith(named.target + "/")) return true;
+  return /[*?[{]/.test(named.target) && globPattern(named.target).test(file);
 }
 
 /** Read access of a line: a write call wins (a script that writes also reads its own output). */
@@ -258,9 +266,11 @@ function resolveFolder(bare: string, fileDir: string, filesByDir: Map<string, st
     if (fileSet.has(target) && target.includes("/")) return { folder: target.slice(0, target.lastIndexOf("/")), base };
     if (slash) {
       let dir = target;
+      // A data file beside the naming file ("./old.json", gone now) does lead to that folder.
+      const beside = /\.[A-Za-z0-9]{1,8}$/.test(target) && !SOURCE_EXT.test(target) && target.slice(0, target.lastIndexOf("/")) === base;
       while (dir.includes("/")) {
         dir = dir.slice(0, dir.lastIndexOf("/"));
-        if (base && (base === dir || base.startsWith(dir + "/"))) break;
+        if (base && !beside && (base === dir || base.startsWith(dir + "/"))) break;
         if (filesByDir.has(dir)) return { folder: dir, base };
       }
     }
@@ -296,7 +306,8 @@ export function findContentFolders(
     }
   }
   const byFolder = new Map<string, FolderReference[]>();
-  const named: FolderNames = {};
+  // No prototype: a folder may be called "constructor" or "toString".
+  const named: FolderNames = Object.create(null);
   const unreadable: string[] = [];
   let notReached = 0;
   for (const file of sources.files) {
@@ -336,7 +347,7 @@ export function findContentFolders(
         const { folder } = found;
         for (const part of spelling.parts ?? []) consumed.add(part);
         const target = normalize(found.base ? `${found.base}/${path}` : path) ?? folder;
-        (named[folder] ??= []).push({ file, test: TEST_PATH.test(file), target });
+        (named[folder] ??= []).push({ file, line: i + 1, test: TEST_PATH.test(file), target });
         if (seen.has(folder)) continue;
         seen.add(folder);
         (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push({
@@ -432,7 +443,8 @@ export function groupContentChanges(
     if (refs.length) {
       g.referencedBy = {
         files: [...new Set(refs.map((r) => r.file))].slice(0, MAX_REFERENCES),
-        total: refs.length,
+        // Lines, however many paths a line spells.
+        total: new Set(refs.map((r) => `${r.file}:${r.line}`)).size,
         tests: new Set(refs.filter((r) => r.test).map((r) => r.file)).size,
       };
     }
@@ -551,7 +563,7 @@ const isPlainLiteral = (t: string): boolean => /^(['"])[^'"$]*\1$/.test(t);
  * The arguments of a path expression, variables of the same file followed: `join(cacheDir, key)`
  * with `cacheDir = join(app.getPath('userData'), 'cache')` is `[app.getPath('userData'), 'cache', key]`.
  */
-function pathArgs(expr: string, vars: Map<string, string>, depth = 0): string[] {
+function pathArgs(expr: string, vars: Map<string, string>, followed?: Set<string>, depth = 0): string[] {
   const e = expr.trim();
   const call = /^(?:path\.|os\.path\.|filepath\.|Paths\.)?(?:join|resolve|Join|get)\(([\s\S]*)\)$/.exec(e);
   let args: string[];
@@ -561,7 +573,9 @@ function pathArgs(expr: string, vars: Map<string, string>, depth = 0): string[] 
   if (depth >= 3) return args;
   const out: string[] = [];
   for (const [i, a] of args.entries()) {
-    const resolved = i === 0 && isIdentifier(a) && vars.has(a) ? pathArgs(vars.get(a)!, vars, depth + 1) : null;
+    const follows = i === 0 && isIdentifier(a) && vars.has(a);
+    if (follows) followed?.add(a);
+    const resolved = follows ? pathArgs(vars.get(a)!, vars, followed, depth + 1) : null;
     if (resolved) out.push(...resolved);
     else out.push(a);
   }
@@ -569,8 +583,8 @@ function pathArgs(expr: string, vars: Map<string, string>, depth = 0): string[] 
 }
 
 /** The directory a call's path argument lives in: the whole path for a directory verb, else without its last piece when that names an entry. */
-function directoryOf(firstArg: string, verb: string, vars: Map<string, string>): string[] {
-  const args = pathArgs(firstArg, vars);
+function directoryOf(firstArg: string, verb: string, vars: Map<string, string>, followed?: Set<string>): string[] {
+  const args = pathArgs(firstArg, vars, followed);
   if (DIRECTORY_VERBS.test(verb)) return args;
   const last = args[args.length - 1];
   // A literal without an extension is a folder; anything else (a variable, a template, a file name) names an entry.
@@ -615,6 +629,8 @@ interface WriteHit {
   lines: string[];
   index: number;
   firstArg: string;
+  /** The lines that define the variables the directory was followed through. */
+  defined: number[];
 }
 
 /**
@@ -649,9 +665,13 @@ export function scanWrittenDirectories(
     if (text === undefined || text.length > MAX_SOURCE_BYTES) continue;
     const lines = text.split("\n");
     const vars = new Map<string, string>();
-    for (const line of lines) {
+    const definedAt = new Map<string, number>();
+    for (const [i, line] of lines.entries()) {
       const m = ASSIGN.exec(line);
-      if (m && PATH_EXPR.test(m[2]) && m[2].length < 300) vars.set(m[1], m[2]);
+      if (m && PATH_EXPR.test(m[2]) && m[2].length < 300) {
+        vars.set(m[1], m[2]);
+        definedAt.set(m[1], i + 1);
+      }
     }
     let any = false;
     for (let i = 0; i < lines.length; i++) {
@@ -666,7 +686,9 @@ export function scanWrittenDirectories(
         const firstArg = argText === undefined ? undefined : splitTopLevel(argText)[0];
         if (!firstArg) continue;
         const site = { file, line: i + 1, text: line.trim().slice(0, 200) };
-        const directory = directoryOf(firstArg, verb, vars);
+        const followed = new Set<string>();
+        const directory = directoryOf(firstArg, verb, vars, followed);
+        const defined = [...followed].map((v) => definedAt.get(v)!);
         if (kind === "read") {
           if (directory.length) reads.push({ site, directory: norm(directory.join(" / ")) });
           continue;
@@ -678,7 +700,7 @@ export function scanWrittenDirectories(
         }
         const key = norm(directory.join(" / "));
         const g = writes.get(key) ?? writes.set(key, { hits: [], file: new Map() }).get(key)!;
-        g.hits.push({ site, directory, lines, index: i, firstArg });
+        g.hits.push({ site, directory, lines, index: i, firstArg, defined });
         any = true;
       }
     }
@@ -713,7 +735,15 @@ export function scanWrittenDirectories(
     const os = OS_DIRECTORY.exec(key)?.[0];
     const ranged = <T extends CodeSite>(sites: T[]): T[] => rangeFirst(sites.map((s) => marked(s, range)), (s) => !!s.changedInRange);
     const [writing, reading, keys, evicting] = [ranged(writers), ranged(readers), ranged([...keyDerivation.values()]), ranged([...eviction.values()])];
-    const changed = [...new Set([...writing, ...reading, ...keys, ...evicting].filter((s) => s.changedInRange).map((s) => s.file))];
+    // The range touched the directory's code by a line listed, a line that defines its path, or a removal from a file holding one.
+    const all = [...writing, ...reading, ...keys, ...evicting];
+    const changed = [
+      ...new Set([
+        ...all.filter((s) => s.changedInRange).map((s) => s.file),
+        ...g.hits.filter((h) => h.defined.some((line) => lineChanged(range, h.site.file, line))).map((h) => h.site.file),
+        ...all.filter((s) => linesRemoved(range, s.file)).map((s) => s.file),
+      ]),
+    ];
     const last = g.hits[0].directory[g.hits[0].directory.length - 1];
     candidates.push({
       kind: "written-directory",

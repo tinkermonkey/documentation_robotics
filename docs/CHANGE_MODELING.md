@@ -1391,7 +1391,8 @@ decide, that nothing in the range is observable or differs from the model, that 
 active, and, since no as-built changeset exists, to verify with `against: {code: true}`, which reads
 the plan against the code. When no symbol was read from the changed files (Ansible tasks, templates,
 other configuration), no verify is offered, since one would have nothing to compare: the steps are to
-read those files against the plan and to set the source references confirmed with
+read those files against the plan (`against: {code: true}` still lists the files to read per element,
+if a list helps) and to set the source references confirmed with
 `changeset_adopt_source_references`. An answer of no cards says how many of the range's files it
 did not read and their kinds ([#2808](https://github.com/tinkermonkey/documentation_robotics/issues/2808)).
 
