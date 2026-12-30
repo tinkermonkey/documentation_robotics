@@ -43,6 +43,13 @@ describe("checkConsumedApis", () => {
     expect(viaExternal?.findings.some((f) => f.kind === "unlinked-client")).toBeFalsy();
   });
 
+  it("gives an element sourced to the generated folder every file in it, a trailing slash or not", () => {
+    for (const folder of ["src/api", "src/api/"]) {
+      const r = checkConsumedApis(candidates, [{ ...client, files: [folder] }, op("api.operation.a")], [])!;
+      expect(r.findings.find((f) => f.kind === "unlinked-client")!.files).toContain("src/api/schema.ts");
+    }
+  });
+
   it("flags an operation of the code's API description that nothing reaches", () => {
     const r = checkConsumedApis(candidates, [client, op("api.operation.a"), op("api.operation.b")], [{ source: client.id, predicate: "uses", target: "api.operation.a" }])!;
     const f = r.findings.filter((x) => x.kind === "unreached-operation");

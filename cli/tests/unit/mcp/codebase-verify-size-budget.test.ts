@@ -215,7 +215,8 @@ describe("codebase_verify's consumed-APIs block (#2056, #2422)", () => {
     expect(block.elements).toBe(1);
     expect(block.byKind).toEqual({ "unlinked-client": 5 });
     expect(block.items).toBeUndefined();
-    expect(block.more).toContain('codebase_verify {"sections":["consumedApis"]}');
+    // The call keeps the caller's own checkout, as the other follow-up calls do.
+    expect(block.more).toContain(`codebase_verify {"sections":["consumedApis"],"rootPath":${JSON.stringify(rootPath)}}`);
     expect(Buffer.byteLength(JSON.stringify(block), "utf-8")).toBeLessThan(700);
     expect(answer.limitReduced).toBeUndefined();
     expect(answer.page.limit).toBe(5);

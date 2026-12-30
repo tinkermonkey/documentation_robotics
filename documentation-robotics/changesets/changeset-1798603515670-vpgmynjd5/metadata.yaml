@@ -1,0 +1,21 @@
+id: changeset-1798603515670-vpgmynjd5
+name: verify-lists-match-filters-and-kept-rules
+description: |-
+  `codebase_verify` and `changeset_verify` list what the call's filters and the project's kept rules say (#2817, #2821; #2816 was already fixed).
+
+  **In scope:**
+  - A tests link a kept relationship rule or a recorded rejection leaves out is listed under `relationships.ignored`, counted, and no longer drift.
+  - Links an accepted gap answers are listed under `relationships.accepted_gaps` in the MCP answer.
+  - `files` and `since` scope `consumedApis`, `acceptedGaps.contradicted` and the `suggestionDrift` lists.
+  - `changeset_verify`'s `layers` and `ids` scope `onChangedFiles` in every form of the answer.
+  - A small default page gives up the suggestion groups before it shows too few differences.
+  - A kept rule that only left links out is not reported as deciding nothing.
+
+  **Done when:** each has a test, and the two tool descriptions say it.
+created: 2026-12-30T04:05:15.750Z
+modified: 2026-12-30T05:48:12.660Z
+status: committed
+baseSnapshot: v2:sha256:7d9e6ec272872aa3b8333ded6454e9214764770f96faedbdf8c1fc5f90d340b0
+origin:
+  kind: plan
+purpose: plan
