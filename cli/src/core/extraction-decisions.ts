@@ -125,23 +125,17 @@ export async function readDecisionsText(projectRoot: string): Promise<{ text: st
 }
 
 /**
- * The changesets the recorded unstage decisions name (`how: "unstaged"`): the only ones whose status a reader
- * of the decisions needs. Empty when there is no file, or it can't be read or parsed: the reader of the
- * decisions says which.
+ * The changesets the recorded unstage decisions name (`how: "unstaged"`), in the parsed decisions file: the only
+ * ones whose status a reader of the decisions needs.
  */
-export async function changesetsOfUnstagedDecisions(projectRoot: string): Promise<Set<string>> {
+export function changesetsOfUnstagedDecisions(stored: unknown): Set<string> {
   const ids = new Set<string>();
-  try {
-    const { text } = await readDecisionsText(projectRoot);
-    const stored = (text === null ? null : JSON.parse(text)) as DecisionMaps | null;
-    for (const map of [stored?.notElements, stored?.notRelationships]) {
-      if (!map || typeof map !== "object") continue;
-      for (const decision of Object.values(map) as Array<{ how?: string; changesetId?: unknown } | null>) {
-        if (decision?.how === "unstaged" && typeof decision.changesetId === "string") ids.add(decision.changesetId);
-      }
+  const maps = stored as DecisionMaps | null | undefined;
+  for (const map of [maps?.notElements, maps?.notRelationships]) {
+    if (!map || typeof map !== "object") continue;
+    for (const decision of Object.values(map) as Array<{ how?: string; changesetId?: unknown } | null>) {
+      if (decision?.how === "unstaged" && typeof decision.changesetId === "string") ids.add(decision.changesetId);
     }
-  } catch {
-    // Said by whoever reads the decisions themselves.
   }
   return ids;
 }

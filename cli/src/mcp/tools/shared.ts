@@ -163,7 +163,20 @@ export function clearModelCache(): void {
   modelCache.clear();
 }
 
+/** The Models that have written to disk in this process. */
+const writtenModels = new WeakSet<object>();
+
+/**
+ * `model` when it is still as it was read, else undefined. A cached model that made its own writes stays in the
+ * cache and holds what they wrote, but not in the order a fresh read gives it: a reader whose answer depends on
+ * that order reads the files.
+ */
+export function modelAsRead(model: Model): Model | undefined {
+  return writtenModels.has(model) ? undefined : model;
+}
+
 onModelWrite(({ root, writer, phase, inFlight, failed }) => {
+  if (writer !== undefined) writtenModels.add(writer);
   for (const entry of modelCache.values()) {
     if (entry.root !== root) continue;
     if (phase === "begin") {
@@ -242,7 +255,13 @@ function dependenciesOf(changesetDir: string): string[] {
   }
   // Most changesets name none: the file is only parsed when it does.
   if (!text.includes("dependsOn")) return [];
-  const dependsOn = (yaml.parse(text) as { dependsOn?: unknown } | null)?.dependsOn;
+  let dependsOn: unknown;
+  try {
+    dependsOn = (yaml.parse(text) as { dependsOn?: unknown } | null)?.dependsOn;
+  } catch {
+    // Damaged metadata names none. The file is in the fingerprint, so mending it rereads.
+    return [];
+  }
   return Array.isArray(dependsOn) ? dependsOn.filter((id): id is string => typeof id === "string") : [];
 }
 

@@ -15,6 +15,7 @@ import {
   clearModelCache,
   runTool,
   jsonResult,
+  modelAsRead,
 } from "../../../src/mcp/tools/shared.js";
 import { CLIError, ModelNotFoundError, ErrorCategory } from "../../../src/utils/errors.js";
 import { Model } from "../../../src/core/model.js";
@@ -196,6 +197,46 @@ describe("MCP shared tool helpers", () => {
         // And one that was missing appears.
         await write("gone-plan", []);
         expect(await loadModel(workdir.path)).not.toBe(second);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("stops giving a model as read once it has written, and gives a fresh read again (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      try {
+        const model = await loadModel(workdir.path);
+        expect(modelAsRead(model)).toBe(model);
+
+        const added = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Written Here", attributes: { priority: "low" } });
+        expect(added.isError).toBeUndefined();
+        // Its own write keeps it in the cache; it holds the change, but not as a read of the files would.
+        expect(await loadModel(workdir.path)).toBe(model);
+        expect(modelAsRead(model)).toBeUndefined();
+
+        const reread = await reloadModel(workdir.path);
+        expect(modelAsRead(reread)).toBe(reread);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("keeps a model whose active changeset depends on one with damaged metadata (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      const changesets = join(workdir.path, "documentation-robotics", "changesets");
+      try {
+        for (const id of ["top-plan", "torn-plan"]) {
+          await mkdir(join(changesets, id), { recursive: true });
+          await writeFile(join(changesets, id, "changes.yaml"), "[]\n");
+        }
+        await writeFile(
+          join(changesets, "top-plan", "metadata.yaml"),
+          stringifyYaml({ id: "top-plan", name: "top-plan", created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", dependsOn: ["torn-plan"] })
+        );
+        await writeFile(join(changesets, "torn-plan", "metadata.yaml"), "<<<<<<< HEAD\ndependsOn: [\n=======\n");
+        await writeFile(join(changesets, ".active"), "top-plan\n");
+        const first = await loadModel(workdir.path);
+        expect(await loadModel(workdir.path)).toBe(first);
       } finally {
         await workdir.cleanup();
       }

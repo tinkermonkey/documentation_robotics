@@ -341,24 +341,39 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
     expect(asked).toEqual(["index_status", "list_projects", "query_graph"]);
   });
 
+  it("keeps index_status's own reason when the analyzer dies on it, and doesn't wait twice for one that hangs (#2893)", async () => {
+    const asked: string[] = [];
+    const failing = (first: string, then?: string) => {
+      asked.length = 0;
+      StdioClient.prototype.invokeTool = async function (tool: string) {
+        asked.push(tool);
+        throw new Error(asked.length === 1 || !then ? first : then);
+      };
+    };
+    failing("Process exited with code 3: store is corrupt", "Process not spawned");
+    await expect(analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n")).rejects.toThrow("store is corrupt");
+    expect(asked).toEqual(["index_status", "list_projects"]);
+
+    failing("Tool call 'index_status' timed out after 30000ms");
+    await expect(analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n")).rejects.toThrow("timed out");
+    expect(asked).toEqual(["index_status"]);
+  });
+
   it("verify(): reads the caller's model, and loads none of its own (#2893)", async () => {
     const projectRoot = await realpath(await mkdtemp(join(tmpdir(), "dr-cbm-verify-model-")));
-    const computeReport = VerifyEngine.prototype.computeReport;
     try {
       await Model.init(projectRoot, { name: "verify model", version: "0.1.0" });
       const model = await Model.load(projectRoot);
-      let handed: unknown;
-      VerifyEngine.prototype.computeReport = async function (...args: any[]) {
-        handed = args[2].model;
-        return {} as any;
-      } as any;
+      const held = async () => JSON.stringify([model.getLayerNames(), await Promise.all(model.getLayerNames().map(async (n) => (await model.getLayer(n))!.listElements())), model.relationships.getAll()]);
+      const before = await held();
+      // The engine runs as it is: it is one of the readers that must not load a model of its own.
       const layers = spyOn(layerVerify, "verifyLayers").mockImplementation(async () => ({ reports: [], notVerified: [] }));
       const load = spyOn(Model, "load");
       try {
         await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"], model });
-        expect(handed).toBe(model);
         expect(load).not.toHaveBeenCalled();
         expect(layers).toHaveBeenCalledTimes(1);
+        expect(await held()).toBe(before);
 
         // Without one, it reads the model once for all of it.
         await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"] });
@@ -368,7 +383,6 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
         layers.mockRestore();
       }
     } finally {
-      VerifyEngine.prototype.computeReport = computeReport;
       await rm(projectRoot, { recursive: true, force: true });
     }
   });

@@ -93,16 +93,20 @@ export function cbmCardGraph(tools: CbmTools, project: string): CardGraph {
             return copy as unknown as GraphNode;
           });
       }
+      let cut = false;
       const nodes = (
-        await tools.searchGraph({
-          project,
-          label,
-          ...(filePattern ? { file_pattern: filePattern } : {}),
-          ...(fields.length ? { fields } : {}),
-        })
+        await tools.searchGraph(
+          {
+            project,
+            label,
+            ...(filePattern ? { file_pattern: filePattern } : {}),
+            ...(fields.length ? { fields } : {}),
+          },
+          () => (cut = true)
+        )
       ).map(graphNodeOf);
-      // Copies, so what a reader does to its nodes never reaches a later answer.
-      if (!filePattern) wholeSearches.set(label, { fields: [...fields], nodes: nodes.map((node) => ({ ...node })) });
+      // A read cut short is not the whole label. Copies, so what a reader does to its nodes never reaches a later answer.
+      if (!filePattern && !cut) wholeSearches.set(label, { fields: [...fields], nodes: nodes.map((node) => ({ ...node })) });
       return nodes;
     },
     async rows(cypher) {

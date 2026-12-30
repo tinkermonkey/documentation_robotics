@@ -351,7 +351,9 @@ describe("cbm-responses", () => {
         next_offset: more ? offset + 1 : undefined,
       });
       const { client, calls } = fakeClient((_t, args) => page(Number(args.offset), Number(args.offset) < 2));
-      const nodes = await new CbmTools(client).searchGraph({ label: "Function", project: "p" });
+      let cut = false;
+      const nodes = await new CbmTools(client).searchGraph({ label: "Function", project: "p" }, () => (cut = true));
+      expect(cut).toBe(false);
       expect(nodes.map((n) => n.qualified_name)).toEqual(["m.f0", "m.f1", "m.f2"]);
       expect(calls.map((c) => c.args.offset)).toEqual([0, 1, 2]);
       expect(calls[0].args).toMatchObject({ label: "Function", project: "p", format: "json", limit: 500 });
@@ -359,8 +361,11 @@ describe("cbm-responses", () => {
 
     it("stops when has_more is set without a next offset", async () => {
       const { client, calls } = fakeClient(() => ({ cols: ["name", "label"], groups: [], has_more: true }));
-      expect(await new CbmTools(client).searchGraph({ label: "X", project: "p" })).toEqual([]);
+      let cut = false;
+      expect(await new CbmTools(client).searchGraph({ label: "X", project: "p" }, () => (cut = true))).toEqual([]);
       expect(calls).toHaveLength(1);
+      // There are more than it read, and it says so (#2893).
+      expect(cut).toBe(true);
     });
 
     it("follows query_graph cursors (0.12.1 HANDLES query)", async () => {

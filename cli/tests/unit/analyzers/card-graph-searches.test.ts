@@ -77,6 +77,20 @@ describe("cbmCardGraph's searches of a label already read whole", () => {
     expect(asked).toHaveLength(4);
   });
 
+  it("does not take a whole read that was cut short as the label", async () => {
+    let asked = 0;
+    const tools = {
+      searchGraph: async (_args: Record<string, unknown>, onCut: () => void) => {
+        if (++asked === 1) onCut();
+        return [node("src/c.ts", "two", {})];
+      },
+    } as any;
+    const graph = cbmCardGraph(tools, "p");
+    await graph.search("Function", undefined, []);
+    await graph.search("Function", "src/b.ts", []);
+    expect(asked).toBe(2);
+  });
+
   it("asks per file until the label has been read whole", async () => {
     const { graph, asked } = recording();
     await graph.search("Function", "src/c.ts", ["start_line"]);

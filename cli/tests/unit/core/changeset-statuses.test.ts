@@ -163,26 +163,16 @@ describe("StagedChangesetStorage.statusesOf (#2893)", () => {
 });
 
 describe("changesetsOfUnstagedDecisions (#2893)", () => {
-  it("names the changesets of unstage decisions, in either map, and nothing else", async () => {
-    const root = await scratch();
-    const dir = path.join(root, ".dr", "analyzers", "extract");
-    await mkdir(dir, { recursive: true });
-    await writeFile(
-      path.join(dir, "decisions.json"),
-      JSON.stringify({
-        version: 1,
-        notElements: { a: { how: "unstaged", changesetId: "one" }, b: { how: "rejected", changesetId: "two" }, c: null },
-        notRelationships: { d: { how: "unstaged", changesetId: "three" }, e: { how: "unstaged" } },
-      })
-    );
-    expect([...(await changesetsOfUnstagedDecisions(root))].sort()).toEqual(["one", "three"]);
+  it("names the changesets of unstage decisions, in either map, and nothing else", () => {
+    const stored = {
+      version: 1,
+      notElements: { a: { how: "unstaged", changesetId: "one" }, b: { how: "rejected", changesetId: "two" }, c: null },
+      notRelationships: { d: { how: "unstaged", changesetId: "three" }, e: { how: "unstaged" } },
+    };
+    expect([...changesetsOfUnstagedDecisions(stored)].sort()).toEqual(["one", "three"]);
   });
 
-  it("names none when there is no decisions file, or it is not JSON", async () => {
-    const root = await scratch();
-    expect([...(await changesetsOfUnstagedDecisions(root))]).toEqual([]);
-    await mkdir(path.join(root, ".dr", "analyzers", "extract"), { recursive: true });
-    await writeFile(path.join(root, ".dr", "analyzers", "extract", "decisions.json"), "{ not json");
-    expect([...(await changesetsOfUnstagedDecisions(root))]).toEqual([]);
+  it("names none for a file that holds no decisions", () => {
+    for (const stored of [null, undefined, "text", {}, { notElements: "no" }]) expect([...changesetsOfUnstagedDecisions(stored)]).toEqual([]);
   });
 });

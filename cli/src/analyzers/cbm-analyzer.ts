@@ -42,7 +42,6 @@ import type { MappingLoader } from "./mapping-loader.js";
 import { analyzerChanged, binaryVersion, getCliVersion, parseVersion } from "./version.js";
 import { StagingAreaManager } from "../core/staging-area.js";
 import { StagedChangesetStorage } from "../core/staged-changeset-storage.js";
-import { changesetsOfUnstagedDecisions } from "../core/extraction-decisions.js";
 import { DR_OWN_DIRS } from "./code-changes.js";
 import { collectHandRoutes } from "./cards/hand-routes.js";
 import { isRoutePath, normRoutePath } from "./cards/routes.js";
@@ -760,10 +759,19 @@ export class CbmAnalyzer implements AnalyzerBackend {
     codebaseRoot: string
   ): Promise<string> {
     const tools = client instanceof CbmTools ? client : new CbmTools(client);
-    // An error here is left to the listing and the check below, which answer for every case.
-    const named = await tools.indexStatus(codebaseRoot).catch(() => null);
+    // An error here is left to the listing and the check below, which answer for every case, except a timeout:
+    // an analyzer that didn't answer is not waited for twice.
+    let unanswered: unknown;
+    const named = await tools.indexStatus(codebaseRoot).catch((error: unknown) => {
+      if (error instanceof Error && error.message.includes("timed out after")) throw error;
+      if (!(error instanceof CbmToolError)) unanswered = error;
+      return null;
+    });
     if (named && named.root_path === codebaseRoot && typeof named.project === "string" && named.project) return named.project;
-    const projects = await tools.listProjects();
+    // A process that died during index_status fails the listing too, with less to say: its own reason is kept.
+    const projects = await tools.listProjects().catch((error: unknown) => {
+      throw unanswered ?? error;
+    });
     const match = projects.find((p) => p.root_path === codebaseRoot);
     if (!match) {
       // The analyzer also takes a directory as the project (a root spelled through a symlink, say): ask it
@@ -2701,8 +2709,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
       try {
         model ??= await Model.load(projectRoot);
         // A decision's changeset is read only when an unstage recorded it: no other status is looked at.
-        const unstagedBy = await changesetsOfUnstagedDecisions(projectRoot);
-        recorded = await readRecordedDecisions(projectRoot, await new StagedChangesetStorage(model.rootPath).statusesOf(unstagedBy));
+        const storage = new StagedChangesetStorage(model.rootPath);
+        recorded = await readRecordedDecisions(projectRoot, (unstagedBy) => storage.statusesOf(unstagedBy));
       } catch (error) {
         recorded = {
           notElements: new Set(),

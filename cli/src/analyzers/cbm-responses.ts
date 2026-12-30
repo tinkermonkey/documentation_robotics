@@ -732,7 +732,7 @@ export class CbmTools {
   }
 
   /** search_graph across every page. */
-  async searchGraph(args: Record<string, unknown>): Promise<CbmGraphNode[]> {
+  async searchGraph(args: Record<string, unknown>, onCut?: () => void): Promise<CbmGraphNode[]> {
     const nodes: CbmGraphNode[] = [];
     let offset = 0;
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -745,9 +745,12 @@ export class CbmTools {
         })
       );
       nodes.push(...res.nodes);
-      if (!res.hasMore || res.nextOffset === undefined || res.nextOffset <= offset) break;
+      if (!res.hasMore) return nodes;
+      if (res.nextOffset === undefined || res.nextOffset <= offset) break;
       offset = res.nextOffset;
     }
+    // There are more than these, and no page to read them from: the caller must not take them as all.
+    onCut?.();
     return nodes;
   }
 

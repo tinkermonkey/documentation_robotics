@@ -735,6 +735,14 @@ describe("readRecordedDecisions (#1107 review)", () => {
       expect([...pruned.notRelationships].sort()).toEqual(["x::uses::landed", "x::uses::staged", "x::uses::y"]);
       // Without the changesets, every recorded decision is kept.
       expect((await readRecordedDecisions(dir)).notElements.size).toBe(4);
+      // A caller can be asked for the statuses instead: of the changesets the unstage decisions name, once (#2893).
+      const asked: string[][] = [];
+      const byName = await readRecordedDecisions(dir, async (named) => {
+        asked.push([...named].sort());
+        return changesets;
+      });
+      expect(asked).toEqual([["cs-gone", "cs-landed", "cs-staged"]]);
+      expect(byName).toEqual(pruned);
       expect(pruned).toMatchObject({ file: join(".dr", "analyzers", "extract", "decisions.json"), found: true });
       expect(pruned.error).toBeUndefined();
 
