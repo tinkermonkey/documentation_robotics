@@ -89,7 +89,7 @@ const inputSchema = {
     ),
   limit: limitArgument(
       `With ids: the most elements in one call (default ${SHOW_IDS_LIMITS.compact} compact, ${SHOW_IDS_LIMITS.full} full). ` +
-        "With id: the most relationships per direction, a page at a time. A page size, not a cut-off: fewer come when " +
+        "With id: the most relationships per direction, a page at a time (a compact card has no pages). A page size, not a cut-off: fewer come when " +
         "that many would not fit one answer (limitReduced), and page has the total and nextOffset."
     ),
   offset: z
@@ -562,6 +562,8 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
           ? await cardOf(view, id, asked)
           : await showOne(view, id, asked);
       if (!shown) {
+        // Unknown ids are listed back, so they take room too.
+        if (returned > 0 && answerBytes(answerOf(elements, [...notFound, id], returned + 1), compact) > budget) break;
         notFound.push(id);
         returned++;
         continue;

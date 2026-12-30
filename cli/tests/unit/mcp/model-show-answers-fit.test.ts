@@ -212,6 +212,15 @@ describe("model_show with several ids (#2795)", () => {
     expect(answer.more).toContain(`call model_show again with the same arguments and offset: ${answer.page.nextOffset}`);
   });
 
+  it("pages unknown ids too, which the answer lists back", async () => {
+    const unknown = Array.from({ length: 600 }, (_, i) => fn(`no-such-element-with-a-long-name-${i}`));
+    const { bytes, answer } = await show({ ids: unknown, limit: unknown.length });
+    expect(bytes).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(answer.notFound).toHaveLength(answer.page.returned);
+    expect(answer.page.nextOffset).toBe(answer.page.returned);
+    expect(answer.limitAsked).toBe(unknown.length);
+  });
+
   it("counts ids that are not in the model in the page it took them from", async () => {
     const { answer } = await show({ ids: [fn("nope"), ...WORDY], detail: "full" });
     expect(answer.notFound).toEqual([fn("nope")]);
