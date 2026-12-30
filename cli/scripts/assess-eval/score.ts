@@ -33,6 +33,7 @@ import { parse } from "yaml";
 import { HARNESS_DIR } from "./catalog.js";
 import { loadModel, relKey, type Model } from "./model.js";
 import { dataDir, num, parseFlags } from "./run.js";
+import { GIT_READ_CONFIG } from "../../src/core/git-read-config.js";
 
 const MODEL_DIR = "documentation-robotics/model";
 const CHANGESETS_DIR = "documentation-robotics/changesets";
@@ -115,7 +116,7 @@ interface SpecGapMap {
 }
 
 function git(repo: string, args: string[]): string {
-  const r = spawnSync("git", ["-C", repo, ...args], {
+  const r = spawnSync("git", ["-C", repo, ...GIT_READ_CONFIG, ...args], {
     encoding: "utf8",
     maxBuffer: 1 << 30
   });

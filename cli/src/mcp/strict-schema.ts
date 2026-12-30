@@ -102,11 +102,62 @@ const VERBOSE_AS_DETAIL: Synonym = {
       : undefined,
 };
 
-/** A single update sent as the `changes` object (or a list of them): the batch form is a list. */
+/**
+ * Updates sent as `changes`: a list of objects, or one object with its id, when the call has no id beside them. A list is
+ * read whatever its items hold, so a bad item is refused as that item. Anything else (a description of the change, a single
+ * update's fields wrapped in `changes`) is refused with both forms (#2474).
+ */
 const CHANGES_AS_UPDATES: Synonym = {
   to: "updates",
-  convert: (value) => ({ to: "updates", value: Array.isArray(value) ? value : value !== null && typeof value === "object" ? [value] : value }),
+  convert: (value, sent) => {
+    if ("id" in sent || "path" in sent) return undefined;
+    const items: unknown[] | undefined = Array.isArray(value) ? value : isPlainObject(value) && "id" in value ? [value] : undefined;
+    return items?.every(isPlainObject) ? { to: "updates", value: items } : undefined;
+  },
 };
+
+/**
+ * The write tools that take one thing or a list of them (#2474): the list arguments, and both forms as a refusal says them.
+ * A tool that gains a list form adds its entry here.
+ */
+export const ONE_OR_SEVERAL: Record<string, { lists: readonly string[]; forms: string }> = {
+  model_add: {
+    lists: ["elements", "relationships"],
+    forms: "one element as layer, type and name, or several as elements: [{layer, type, name}] (links in relationships: [{source, predicate, target}])",
+  },
+  model_update: {
+    lists: ["updates"],
+    forms: "one update as id with the fields to change beside it (description, attributePatch, ...), or several as updates: [{id, and its fields}]",
+  },
+  model_delete: { lists: ["ids"], forms: 'one element as id, or several as ids: ["..."]' },
+  relationship_add: {
+    lists: ["relationships"],
+    forms: "one relationship as source, predicate and target, or several as relationships: [{source, predicate, target}]",
+  },
+  relationship_delete: {
+    lists: ["relationships"],
+    forms: "one relationship as source and target (predicate optional), or several as relationships: [{source, target, predicate}]",
+  },
+  changeset_unstage: {
+    lists: ["changes"],
+    forms: "one unstage as elementId, or as source and/or target (predicate optional), or several as changes: [{elementId}, {source, predicate, target}]",
+  },
+};
+
+/** Names a list is sent under, on one of these tools or its neighbours: `changes` on model_add is not `changeset`. */
+const LIST_NAMES = new Set(["batch", "items", ...Object.values(ONE_OR_SEVERAL).flatMap((entry) => entry.lists)]);
+
+/** `relationships` on a tool that writes elements: links are another tool's, so its own forms are not the answer (#2474). */
+const LINKS_ARE_ELSEWHERE: Record<string, string> = {
+  model_update: "links are changed with relationship_add and relationship_delete",
+  model_delete: "links are removed with relationship_delete",
+};
+
+/** "send one ..., or several as ..." for a tool that takes both forms; undefined for another. */
+function formsHint(toolName: string | undefined): string | undefined {
+  const entry = toolName ? ONE_OR_SEVERAL[toolName] : undefined;
+  return entry ? `send ${entry.forms}` : undefined;
+}
 
 const ARGUMENT_SYNONYMS: Record<string, Record<string, Synonym | typeof NOT_READ>> = {
   changeset_commit: CHANGESET_TARGET,
@@ -300,14 +351,20 @@ function hintText(accepted: string[], unknown: string[], toolName?: string, shap
   if (form) return `'${form}' is not an argument of its own: ${formOf![form]}`;
   const other = toolName ? OTHER_TOOLS_ARGUMENTS[toolName] : undefined;
   if (other && unknown.some((key) => other.keys.includes(key))) return other.hint;
-  const hints = unknown
+  // Each of these answers for its own names; another wrong key in the call still gets its nearest match.
+  const links = unknown.includes("relationships") && toolName ? LINKS_ARE_ELSEWHERE[toolName] : undefined;
+  const rest = links ? unknown.filter((key) => key !== "relationships") : unknown;
+  const forms = rest.some((key) => LIST_NAMES.has(key)) ? formsHint(toolName) : undefined;
+  const hints = rest
+    .filter((key) => !forms || !LIST_NAMES.has(key))
     .map((key) => {
       const meant = synonymTarget(toolName, key, accepted) ?? meantName(key, accepted);
       if (!meant) return undefined;
       return shape?.[meant] ? `'${meant}' (${describeShape(shape[meant] as z.ZodType)}) for '${key}'` : `'${meant}' for '${key}'`;
     })
     .filter((hint): hint is string => hint !== undefined);
-  return hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
+  const meant = hints.length > 0 ? `did you mean ${hints.join(", ")}?` : undefined;
+  return [links, forms, meant].filter(Boolean).join("; ") || undefined;
 }
 
 /** hintText as the parenthesis a refusal's sentence carries, or "". */
@@ -448,6 +505,14 @@ export function argumentRefusal(toolName: string, shape: ZodRawShape, issues: re
     }
   });
   if (found.length > MAX_ISSUES_SAID) sentences.push(`And ${found.length - MAX_ISSUES_SAID} more.`);
+  // A list argument, or an item of it, that isn't one: say both forms, since a single one may be what was meant (#2474).
+  const lists = ONE_OR_SEVERAL[toolName]?.lists ?? [];
+  if (found.some((issue) => issue.code !== "unrecognized_keys" && issue.path.length <= 2 && lists.includes(String(issue.path[0])))) {
+    const forms = formsHint(toolName)!;
+    const sentence = forms.charAt(0).toUpperCase() + forms.slice(1);
+    sentences.push(`${sentence}.`);
+    nearest.push(sentence);
+  }
   const suggestions = [...nearest, `${toolName} takes: ${acceptedWithRequired(shape)}`, ...shapes];
   return { message: sentences.join(" "), suggestions: [...new Set(suggestions)] };
 }

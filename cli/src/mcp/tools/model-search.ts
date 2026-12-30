@@ -29,7 +29,8 @@ import { StagingAreaManager } from "../../core/staging-area.js";
 import { fileMatches } from "../../analyzers/suggestions.js";
 import { activeStagedChangeset, milestoneArgs, milestoneField } from "./changeset-shared.js";
 import { milestoneScope, scopeViewOfGraph, scopeViewOfModel } from "../../core/milestone-scope.js";
-import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import { isValidLayer } from "../../generated/layer-registry.js";
+import { layerSuggestions } from "../../core/layers.js";
 import { NODE_TYPES } from "../../generated/node-types.js";
 import { CLIError, ErrorCategory, findSimilar, formatValidOptions } from "../../utils/errors.js";
 import { baseArgument } from "../argument-vocabulary.js";
@@ -126,11 +127,7 @@ function fold(text: string): string {
 /** Refuses a layer name that is not one, with the names that are. */
 function checkLayer(layer: string): void {
   if (isValidLayer(layer)) return;
-  const validLayers = getAllLayerIds();
-  const similar = findSimilar(layer, validLayers, 3);
-  const suggestions: string[] = [`Use a valid layer name: ${formatValidOptions(validLayers)}`];
-  if (similar.length > 0) suggestions.unshift(`Did you mean: ${similar.join(" or ")}?`);
-  throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, suggestions);
+  throw new CLIError(`Unknown layer "${layer}"`, ErrorCategory.USER, layerSuggestions(layer));
 }
 
 /** Refuses a type that no layer (or not `layer`) has; `layer.type` names its layer itself. */

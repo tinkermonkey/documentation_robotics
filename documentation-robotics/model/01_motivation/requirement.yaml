@@ -154,6 +154,30 @@ motivation.requirement.a-decision-reads-no-code:
     created_at: 2026-12-28T14:52:58.072Z
     updated_at: 2026-12-28T14:52:58.072Z
     version: 1
+motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads:
+  id: 9788740b-0125-496a-b355-734bfe96de84
+  path: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A developer's git settings don't change what DR reads
+  description: "What DR reads from git is the same whatever the developer's git settings say: a setting that changes how git prints (log.showSignature, log.follow, log.showRoot, the diff prefixes, diff.relative, diff.renames, diff.interHunkContext, diff.orderFile, status.showUntrackedFiles, status.branch and the like) is pinned on each call whose output DR parses, and a call that reads or searches patches takes no textconv driver. Settings that decide what git counts as changed or ignored are the developer's and are left alone."
+  attributes:
+    requirementType: non-functional
+    priority: medium
+    obligation: must
+  accepted_gaps:
+    - direction: outgoing
+      predicate: realizes
+      other_spec_node_id: motivation.outcome
+      reason: A robustness property of how DR reads git; no product outcome is measured by it.
+      decided_by: agent
+      decided_at: 2026-12-29T21:02:43.236Z
+      changeset: changeset-1798578147443-8lbtxqjzd
+  metadata:
+    created_at: 2026-12-29T21:02:30.408Z
+    updated_at: 2026-12-29T21:02:30.408Z
+    version: 1
 motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process:
   id: b7c3216d-b6fa-4f80-adbc-f5c98c13e4a7
   path: motivation.requirement.a-dr-mcp-started-from-a-binary-other-than-the-installed-dr-serves-in-process
@@ -413,6 +437,21 @@ motivation.requirement.a-refused-argument-is-answered-in-the-shared-error-shape:
   metadata:
     created_at: 2026-12-25T01:57:08.679Z
     updated_at: 2026-12-25T01:57:08.679Z
+    version: 1
+motivation.requirement.a-refused-call-says-which-shapes-it-accepts:
+  id: 52e53eb1-698f-4a60-aa4b-50f58aec86bb
+  path: motivation.requirement.a-refused-call-says-which-shapes-it-accepts
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A refused call says which shapes it accepts
+  description: 'A dr MCP write tool that takes one thing or a list of them says both forms when a refusal is about which form to send, and a value that is a form of an argument (against: "code") is answered with the object that carries it.'
+  attributes:
+    priority: medium
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-29T20:59:56.929Z
+    updated_at: 2026-12-29T20:59:56.929Z
     version: 1
 motivation.requirement.a-refused-landing-says-why:
   id: 829c1e18-29ab-4838-b6e0-9eab0ebf0a22
@@ -963,15 +1002,15 @@ motivation.requirement.index-state-is-read-as-it-is:
   type: requirement
   layer_id: motivation
   name: Index state is read as it is
-  description: "Every tool reads the code index's state (job, freshness, head commit, ignore rules) from the one freshness rule, and says what is true now: a change the index leaves out on purpose (.cbmignore) doesn't make it stale, content the index already read isn't called stale or uncommitted, an analyzer version mismatch names the binary dr resolves, a run that joined another process's says the index is still stale with the next call, and an old failed run isn't reported as the index's state when a later index replaced it. Where a tool can't tell, it says so and names the call that settles it."
+  description: "Every tool reads the code index's state (job, freshness, head commit, ignore rules) from the one freshness rule, and says what is true now: an index is fresh only when the analyzer still holds it and it holds the committed code, a change the index leaves out on purpose (.cbmignore) doesn't make it stale, content the index already read isn't called stale or uncommitted, an analyzer version mismatch names the binary dr resolves, a run that joined another process's says the index is still stale with the next call, and an old failed run isn't reported as the index's state when a later index replaced it. Where a tool can't tell, it says so and names the call that settles it."
   attributes:
     requirementType: functional
     priority: high
     obligation: must
   metadata:
     created_at: 2026-12-23T11:15:27.213Z
-    updated_at: 2026-12-23T11:15:27.213Z
-    version: 1
+    updated_at: 2026-12-29T23:12:11.492Z
+    version: 2
 motivation.requirement.landing-a-change-needs-a-humans-confirmation:
   id: de220664-6286-46c8-9741-94ab45f0c3c9
   path: motivation.requirement.landing-a-change-needs-a-humans-confirmation

@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { GIT_READ_CONFIG } from "../src/core/git-read-config.js";
 
 const REPO = resolve(import.meta.dir, "..", "..");
 const OUT = join(REPO, "cli", "src", "integrations", "shipped-entries.ts");
@@ -38,7 +39,7 @@ const TARGETS: Record<string, string> = {
 };
 
 function git(args: string[], input?: string): string {
-  const result = spawnSync("git", args, { cwd: REPO, encoding: "utf-8", input, maxBuffer: 1 << 30 });
+  const result = spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: REPO, encoding: "utf-8", input, maxBuffer: 1 << 30 });
   if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
   return result.stdout;
 }

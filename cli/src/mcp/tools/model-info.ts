@@ -4,8 +4,7 @@
 
 import { z } from "zod";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { jsonResult, layerElements, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 const inputSchema = {
   layer: z.string().optional().describe("Show details for a single layer instead of the whole-model summary."),
@@ -30,14 +29,7 @@ export async function modelInfoHandler(args: ModelInfoArgs): Promise<CallToolRes
     };
 
     if (args.layer) {
-      const layer = await model.getLayer(args.layer);
-      if (!layer) {
-        throw new CLIError(`Layer ${args.layer} not found`, ErrorCategory.NOT_FOUND, [
-          'Use "model_info" (without a layer) to see all available layers',
-        ]);
-      }
-
-      const elements = layer.listElements();
+      const elements = await layerElements(model, args.layer);
       const elementsByType: Record<string, number> = {};
       for (const element of elements) {
         elementsByType[element.type] = (elementsByType[element.type] || 0) + 1;

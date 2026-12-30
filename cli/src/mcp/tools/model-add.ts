@@ -28,7 +28,8 @@ import {
   type RejectedElement,
 } from "../../core/relationship-staging.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
-import { getAllLayerIds, isValidLayer } from "../../generated/layer-registry.js";
+import { isValidLayer } from "../../generated/layer-registry.js";
+import { layerSuggestions } from "../../core/layers.js";
 import { getNodeTypesForLayer, isValidNodeType, normalizeNodeType } from "../../generated/node-types.js";
 import { specAheadNote, typeNotInDeclaredSpec, type DeclaredSpec } from "../../core/declared-spec.js";
 import { requiredAttributesLine, requiredAttributesOf } from "../../utils/required-attributes.js";
@@ -199,11 +200,7 @@ class AttributeRefusal extends CLIError {
  */
 export async function prepareElement(spec: ElementSpec, specVersion?: DeclaredSpec): Promise<PreparedElement> {
   if (!isValidLayer(spec.layer)) {
-    const validLayers = getAllLayerIds();
-    const similar = findSimilar(spec.layer, validLayers, 3);
-    const suggestions: string[] = [`Use a valid layer name: ${formatValidOptions(validLayers)}`];
-    if (similar.length > 0) suggestions.unshift(`Did you mean: ${similar.join(" or ")}?`);
-    throw new CLIError(`Unknown layer "${spec.layer}"`, ErrorCategory.USER, suggestions);
+    throw new CLIError(`Unknown layer "${spec.layer}"`, ErrorCategory.USER, layerSuggestions(spec.layer));
   }
 
   if (!isValidNodeType(spec.layer, spec.type)) {

@@ -1,0 +1,14 @@
+id: changeset-1798589399593-jjkga0sgl
+name: extract-c252be0..44a3a58
+description: "As built: verify link lists say what the code shows (#2709, #2813, #2806), after main was taken in"
+created: 2026-12-30T00:09:59.706Z
+modified: 2026-12-30T00:15:16.421Z
+status: recorded
+baseSnapshot: v2:sha256:40c74767604e7cb217b39cb46d860d5110c117f019286452c79a43ac2de3a43e
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798583898017-tn0y4lkn4
+scope:
+  since: origin/main
+  codeCommit: 44a3a589ee51a8b5557716fb23aee1051d774248

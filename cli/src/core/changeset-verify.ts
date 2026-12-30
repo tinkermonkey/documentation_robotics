@@ -69,7 +69,7 @@ import { fileDeclares } from "../analyzers/moved-symbols.js";
 import type { LineRanges } from "../analyzers/code-changes.js";
 import { symbolsNamed, type SymbolLines } from "../analyzers/call-path.js";
 import { classifyUnseenElements, softwareWithoutCode, unreadSourceReason, type UnreadSourceContext } from "./unverifiable-classification.js";
-import { createLinkReader, type CodeRef, type LinkReader } from "./link-evidence.js";
+import { createLinkReader, type CodeRef, type LinkReader, type TestCaseReading } from "./link-evidence.js";
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { settleRemovedLinks } from "./removed-links.js";
@@ -226,6 +226,8 @@ export interface ElementMatch {
   fileOnly?: true;
   /** Expected lifecycle progress (see LIFECYCLE_FIELDS): reported, not counted as divergence. */
   lifecycle?: FieldDifference[];
+  /** One call per divergent or lifecycle field the built value can be taken for (a built side with no value offers none). */
+  takeBuilt?: TakeBuiltCall[];
   /**
    * Differences reported for information only, not divergence: the description (prose against a
    * docstring, or extraction's placeholder text), for an update too. A planned description update
@@ -244,7 +246,7 @@ export interface ElementMatch {
 }
 
 /**
- * A ready call that takes the built value for one divergence, for the agent to make once it has
+ * A ready call that takes the built value for one divergence or lifecycle move, for the agent to make once it has
  * judged that the build is right (#1325). Offered, never applied: verify stays read-only. The
  * changeset_verify tool adds the plan to each as its `changeset`.
  */
@@ -259,8 +261,6 @@ export interface TakeBuiltCall {
 
 export interface DivergentElement extends ElementMatch {
   fields: FieldDifference[];
-  /** One call per field the built value can be taken for (a built side with no value offers none). */
-  takeBuilt?: TakeBuiltCall[];
 }
 
 export interface MissingElement {
@@ -358,6 +358,11 @@ export interface DeletionNotDone {
 }
 
 export interface RelationshipMatch {
+  /**
+   * Only the agent's own edit of the as-built changeset holds this link (#2806): extraction didn't suggest it,
+   * and reading the code shows nothing for it. A kind of link or a language the reading can't judge counts too.
+   */
+  unbacked?: true;
   planned: VerifyRelationship;
   built: VerifyRelationship;
   op: PlannedRelationshipChange["op"];
@@ -466,6 +471,8 @@ export interface CategoryCounts {
   callPathsToCheck?: number;
   /** Relationships only: planned deletes of links the built side still has, for the agent to check (#2400), counted in none of the other categories. */
   deletionsToCheck?: number;
+  /** Relationships only: of `matched`, the links only the agent's own as-built edit holds (`unbacked`, #2806). Present only when there are some. */
+  unbacked?: number;
   /**
    * Of `unverifiable`, the planned elements a code file may register by name: missing unless it
    * does. Present only when there are some; a note leads with them.
@@ -495,14 +502,16 @@ const UPDATE_NOT_STAGED_REASON = "an update extraction did not stage";
 const pairedElements = ({ matched, divergent, missing, unverifiable }: VerifyReport["elements"]) =>
   new Map([...matched, ...divergent, ...missing, ...unverifiable].flatMap((m) => (m.built === undefined ? [] : [[m.planned, m.built] as const])));
 
-/** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
-function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
+/** The planned ids the build has, a link's ends among them: each paired element, and each the plan leaves alone. */
+function presentEnds(report: VerifyReport, plan: Plan, built: BuiltSide): Set<string> {
   // An end the plan leaves alone is in the build as it was in the model (#2742).
   const inPlan = new Set(plan.elements.map((e) => e.id));
-  const present = new Set([
-    ...pairedElements(report.elements).keys(),
-    ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id)),
-  ]);
+  return new Set([...pairedElements(report.elements).keys(), ...built.elements.map((e) => e.id).filter((id) => !inPlan.has(id))]);
+}
+
+/** Says of the links between two elements the build has that nothing was there to compare them with, for an as-built side that holds no relationship. */
+function moveUncomparedLinks(report: VerifyReport, plan: Plan, built: BuiltSide): void {
+  const present = presentEnds(report, plan, built);
   const uncompared = report.relationships.unverifiable.filter((u) => u.notFoundInBuild && present.has(u.planned.source) && present.has(u.planned.target));
   if (uncompared.length === 0) return;
   for (const entry of uncompared) {
@@ -520,8 +529,10 @@ const renamedLinkCount = (renames: VerifyReport["renames"]) => (renames ?? []).f
 function relationshipCounts(planned: number, { relationships: r, renames }: Pick<VerifyReport, "relationships" | "renames">): CategoryCounts {
   const renamed = renamedLinkCount(renames);
   const notFoundInBuild = r.unverifiable.filter((u) => u.notFoundInBuild).length;
+  const unbacked = [...r.matched, ...r.divergent].filter((m) => m.unbacked).length;
   return {
     ...countCategories(planned, r),
+    ...(unbacked ? { unbacked } : {}),
     ...(notFoundInBuild ? { notFoundInBuild } : {}),
     ...(renamed ? { renamed } : {}),
     ...(r.testsToCheck?.length ? { testsToCheck: r.testsToCheck.length } : {}),
@@ -558,12 +569,28 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
     low = true;
     because.push("the as-built record changes nothing over the base (its plan landed), so nothing of the plan was compared with the code: run changeset_verify with against: {code: true}");
   }
-  if (report.alreadyInBase) because.push("the plan was applied before it was built (alreadyInBase): its matches may be the plan matching itself");
+  // Only a committed plan's matches may be the plan itself. What the base holds of a staged one was left unmatched, and is said as that (#2693).
+  const inBase = report.alreadyInBase;
+  let saidInBase = 0;
+  if (inBase?.planCommitted) {
+    because.push("the plan is committed to the base (alreadyInBase): its matches may be the plan matching itself");
+  } else if (inBase && inBase.elements + inBase.relationships > 0) {
+    saidInBase = inBase.elements + inBase.relationships;
+    const what = [inBase.elements > 0 ? `${inBase.elements} planned element(s)` : "", inBase.relationships > 0 ? `${inBase.relationships} planned link(s)` : ""]
+      .filter(Boolean)
+      .join(" and ");
+    because.push(`${what} already in the base unchanged by the build (alreadyInBase): not matched with what the base holds, so read ${saidInBase === 1 ? "it" : "them"} in the code`);
+  }
   const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
+  if (r.unbacked) {
+    because.push(
+      `${r.unbacked} matched link(s) are held only by your own edit of the as-built changeset, with nothing from extraction or the code read behind them (unbacked): check each against what it links (its reason says whether the code was read, or couldn't show it)`
+    );
+  }
   const notFound = r.notFoundInBuild ?? 0;
   if (notFound > 0) because.push(`${notFound} planned link(s) the build doesn't show, and nothing shows the code lacks (notFoundInBuild): any of them may be a gap until you read it in the code`);
-  const unverifiable = e.unverifiable + r.unverifiable - notFound;
+  const unverifiable = Math.max(0, e.unverifiable + r.unverifiable - notFound - saidInBase);
   if (unverifiable > 0) because.push(`${unverifiable} planned change(s) extraction can't see: read them in the code`);
   const probable = e.probable + r.probable;
   if (probable > 0) because.push(`${probable} probable (not exact) match(es): confirm them in the code`);
@@ -923,8 +950,8 @@ export interface VerifyReport {
   /** Whether extraction's blind spots were taken into account, and where the as-built side came from. */
   extraction?: VerifyExtraction;
   /**
-   * Planned adds already in the base model, unchanged by the build: the plan was applied before it
-   * was built (#1307). They are not matched with themselves; one the as-built changeset's new
+   * Planned adds and links already in the base model, unchanged by the build, as they are when a plan
+   * was applied before it was built (#1307). They are not matched with themselves; one the as-built changeset's new
    * elements and source references don't name is unverifiable, with the reason. Present only when
    * there are some, or when the plan is already committed.
    */
@@ -2006,6 +2033,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
       ? 'Each divergent item in sections: ["divergent"] carries takeBuilt: ready calls that take the built value. ' +
         "Judge each first (the build may be what is wrong); they are offered, never applied. Description notes are never offered. "
       : "") +
+    (report.elements.matched.some((m) => m.takeBuilt) ? 'A match whose lifecycle moved carries takeBuilt in sections: ["matched"]. ' : "") +
     (report.elements.unplanned.length + report.relationships.unplanned.length > 0
       ? 'Each unplanned item in sections: ["unplanned"] carries takeBuilt too: a ready model_add for an element the build added (with a relationship_add for each of its links to the plan or the model), a ready relationship_add for a link (once: a link to an element the build added is sent with that element, and its takeBuiltWith names it), and a ready model_delete for an element the build deleted that the plan does not (several can go in one ids list). Send the ones you agree belong in the plan; nothing is copied for you. '
       : "") +
@@ -2550,10 +2578,10 @@ function descriptionOnlyText(check: DescriptionOnlyCheck): string {
 }
 
 const REL_ALREADY_IN_BASE_REASON =
-  "it is already in the base model, unchanged by the build (the plan was applied before it was built): a match would be the plan matching itself";
+  "it is already in the base model, unchanged by the build, so a match would be the plan matching itself: read it in the code";
 const ALREADY_IN_BASE_REASON =
-  "it is already in the base model, unchanged by the build (the plan was applied before it was built), so an id match would " +
-  "be the plan matching itself, and none of the as-built changeset's new elements or source references names it: check it in the code";
+  "it is already in the base model, unchanged by the build, so an id match would be the plan matching itself, and none of the as-built " +
+  "changeset's new elements or source references names it: check it in the code";
 
 export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOptions = {}): VerifyReport {
   const matchBySource = options.matchBySource ?? true;
@@ -2647,7 +2675,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     const reason =
       `no as-built element matched it, but the build has ${inFile.length} unplanned element(s) in ${files.join(", ")} ` +
       `(${shown.join(", ")}${inFile.length > shown.length ? ", ..." : ""}). The plan may describe that file as one element (a module) where extraction ` +
-      "stages one per symbol, or a test sketch may be named differently: read the file and confirm one of them, or the file as a whole, is " +
+      "stages one per symbol, or one of them may be it under another name: read the file and confirm one of them, or the file as a whole, is " +
       `${planned.id}. It is missing only if the code lacks it`;
     unverifiableIds.set(planned.id, reason);
     report.elements.unverifiable.push({ planned: planned.id, layer: planned.layer, type: planned.type, name: planned.name, op: planned.op, reason, candidates: inFile.map((e) => e.id) });
@@ -2747,7 +2775,7 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     return true;
   };
 
-  const matching = matchPlannedElements(plan, built, { matchBySource });
+  const matching = matchPlannedElements(plan, built, { matchBySource, stillDeclared: (p) => !!options.declaredSymbol?.(p) });
   const ambiguous = matching.ambiguous;
   for (const [id, pairing] of matching.pairs) {
     elementMap.set(id, pairing);
@@ -2809,9 +2837,12 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
     }
 
     // A planned sketch of a test file, built as one sketch per test: the group is the match, and one
-    // member's fields say nothing about the plan's.
+    // member's fields say nothing about the plan's, but a later status every member has is the sketch's too (#2831).
     if (mapping.group) {
-      report.elements.matched.push({ planned: planned.id, built: mapping.built, op: planned.op, match: mapping.match, ...(mapping.reason ? { reason: mapping.reason } : {}) });
+      const statuses = mapping.group.map((id) => builtById.get(id)?.attributes?.status);
+      const move: FieldDifference = { field: "attributes.status", planned: planned.attributes?.status, built: statuses[0] };
+      const moved = statuses.every((status) => status === move.built) && isLifecycleMove(move) ? { lifecycle: [move], takeBuilt: takeBuiltForElement(planned.id, [move]) } : {};
+      report.elements.matched.push({ planned: planned.id, built: mapping.built, op: planned.op, match: mapping.match, ...(mapping.reason ? { reason: mapping.reason } : {}), ...moved });
       continue;
     }
 
@@ -2894,10 +2925,11 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
       match.lifecycle = lifecycle;
     }
     if (informational.length > 0) match.notes = informational;
-    if (differences.length > 0) {
-      const takeBuilt = takeBuiltForElement(planned.id, differences);
-      report.elements.divergent.push({ ...match, fields: differences, ...(takeBuilt.length > 0 ? { takeBuilt } : {}) });
-    }
+    // A lifecycle move is progress, not divergence, but the plan would land with its own value: the built one is offered too (#2831).
+    // Not for a sketch paired on a shared test file alone, as its reference is not: the case it describes may not be written.
+    const takeBuilt = takeBuiltForElement(planned.id, mapping.fileOnly ? differences : [...differences, ...lifecycle]);
+    if (takeBuilt.length > 0) match.takeBuilt = takeBuilt;
+    if (differences.length > 0) report.elements.divergent.push({ ...match, fields: differences });
     else report.elements.matched.push(match);
   }
 
@@ -3237,7 +3269,9 @@ export function verifyChangeset(plan: Plan, built: BuiltSide, options: VerifyOpt
   if (lifecycleMoves.length > 0) {
     notes.push(
       `Lifecycle progress, not counted as divergence (${LIFECYCLE_FIELDS.join(", ")} moving to a later stage of ` +
-        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}.`
+        `${LIFECYCLE_STAGES.map((stage) => stage.join("/")).join(" → ")}): ${lifecycleMoves.join("; ")}. ` +
+        "The plan would land with its own value: a match carries takeBuilt, a ready model_update for the built one (offered, never applied), " +
+        "unless it is a test sketch paired on a shared file alone (fileOnly): read the test first."
     );
   }
 
@@ -3399,6 +3433,204 @@ function linkEnds(report: VerifyReport, plan: Plan, built: BuiltSide) {
     builtId: (id: string) => matchedTo.get(id) ?? id,
     typeOf: (id: string) => (asBuilt(id) ?? plannedById.get(id))?.type,
   };
+}
+
+/** The predicates a call shows by itself: the caller needs what it calls. */
+const SHOWN_BY_A_CALL = new Set(["depends-on", "uses"]);
+
+/** The last part of a source symbol (`Store.save` is `save`), as a call path and a closure name it. */
+const lastName = (symbol: string): string => symbol.split(/[.#:/]/).filter(Boolean).pop() ?? symbol;
+
+/**
+ * A planned link the built side lacks, whose source's own code calls its target, is in the build: the type checker ties
+ * the call to the target's declaration (#2709). Only a call counts, only in TypeScript and JavaScript, and only in the
+ * code the built side names for each end. A call held under a name that another element names is that element's. A link
+ * outside a limited record, or one recorded as not in the code (`rejected`), stays listed: the second with the call, for
+ * the agent to settle. What else the built side holds between the two ends is said with the match.
+ */
+export function applyDirectCalls(report: VerifyReport, plan: Plan, built: BuiltSide, root: string, rejected: ReadonlySet<string> = new Set()): void {
+  const r = report.relationships;
+  const present = presentEnds(report, plan, built);
+  const { codeOf, builtId } = linkEnds(report, plan, built);
+  const unsettled = r.unverifiable.filter((u) => u.op === "add" && u.reason !== REL_ALREADY_IN_BASE_REASON && u.reason !== OUTSIDE_LIMIT_REASON);
+  const candidates = [...r.missing, ...unsettled, ...(r.suggestedToCheck ?? [])].flatMap((entry) => {
+    const { source, predicate, target } = entry.planned;
+    if (!SHOWN_BY_A_CALL.has(predicate) || source === target || !present.has(source) || !present.has(target)) return [];
+    const [ofSource, ofTarget] = [codeOf(source)?.refs, codeOf(target)?.refs];
+    // A call from or into code both ends name shows nothing between the two.
+    const only = (refs: CodeRef[] | undefined, others: CodeRef[] | undefined) => refs?.filter((r) => !others?.some((o) => o.file === r.file && o.symbol === r.symbol));
+    const [from, to] = [only(ofSource, ofTarget), only(ofTarget, ofSource)];
+    return from?.length && to?.length ? [{ entry, from, to }] : [];
+  });
+  if (candidates.length === 0) return;
+  const reader = createLinkReader(root, candidates.flatMap(({ from, to }) => [...from, ...to].map((ref) => ref.file)));
+  const namedBy = new Map<string, Set<string>>();
+  for (const element of [...plan.elements, ...built.elements]) {
+    for (const { file, symbol } of element.sourceReference?.locations ?? []) {
+      if (file && symbol) namedBy.set(`${file}#${lastName(symbol)}`, (namedBy.get(`${file}#${lastName(symbol)}`) ?? new Set()).add(element.id));
+    }
+  }
+  const probableEnds = new Map(
+    [...report.elements.matched, ...report.elements.divergent].flatMap((m) => (m.match === "probable" ? [[m.planned, m.reason] as const] : []))
+  );
+  const planned = new Set(plan.relationships.flatMap((p) => [relKey(p), relKey({ ...p, source: builtId(p.source), target: builtId(p.target) })]));
+  // Applied together at the end, so a failure on the way leaves every link in one list.
+  const done = new Set<object>();
+  const matches: VerifyReport["relationships"]["matched"] = [];
+  const contested: string[] = [];
+  for (const { entry, from, to } of candidates) {
+    const { source, predicate, target } = entry.planned;
+    /** A call held under a name another element names is that element's link, not this one's. */
+    const own = (file: string) => (heldIn: string[]) => heldIn.every((name) => [...(namedBy.get(`${file}#${name}`) ?? [])].every((id) => id === source || id === builtId(source)));
+    let shown: string | undefined;
+    for (const user of from) {
+      for (const used of to) {
+        const call = reader.callOf(user, used, own(user.file));
+        if (call) shown = `${user.symbol} calls ${used.symbol} (${call.file}:${call.line}, \`${call.expression}\`)`;
+        if (shown) break;
+      }
+      if (shown) break;
+    }
+    if (!shown) continue;
+    const link = { source: builtId(source), predicate, target: builtId(target) };
+    if (rejected.has(relKey(link)) || rejected.has(relKey(entry.planned))) {
+      contested.push(`${source} --${predicate}--> ${target} (${shown})`);
+      continue;
+    }
+    done.add(entry);
+    const probable = [source, target].find((id) => probableEnds.has(id));
+    // A link between the two the plan doesn't ask for may be what the model holds instead: said, not judged.
+    const others = built.relationships.filter(
+      (other) => !planned.has(relKey(other)) && ((other.source === link.source && other.target === link.target) || (other.source === link.target && other.target === link.source))
+    );
+    matches.push({
+      planned: entry.planned,
+      built: link,
+      op: "add",
+      match: probable ? "probable" : "exact",
+      reason:
+        `the built side has no such link, and the code calls it: ${shown}` +
+        (others.length ? `. The built side also holds ${others.map((o) => `${o.source} --${o.predicate}--> ${o.target}`).join(", ")}` : "") +
+        (probable ? `. ${probable} is a probable match: ${probableEnds.get(probable)}` : ""),
+    });
+  }
+  r.matched.push(...matches);
+  // A note, not the entry's reason: the passes after this one write the reasons.
+  if (contested.length) {
+    report.notes.push(`Recorded as not in the code (codebase_extract's decisions), yet the source calls the target, so not matched; read the line and settle which is right: ${contested.join("; ")}.`);
+  }
+  if (done.size === 0) return;
+  r.missing = r.missing.filter((m) => !done.has(m));
+  r.unverifiable = r.unverifiable.filter((u) => !done.has(u));
+  const suggested = r.suggestedToCheck?.filter((m) => !done.has(m));
+  if (suggested?.length) r.suggestedToCheck = suggested;
+  else delete r.suggestedToCheck;
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+  report.notes.push(
+    `${done.size} planned ${done.size === 1 ? "link the built side doesn't hold is" : "links the built side doesn't hold are"} matched from the code: ` +
+      "the source calls the target, at the line the match's reason names."
+  );
+}
+
+/** Whether an as-built change is the agent's own hand edit: no suggestion of extraction's is behind it. */
+const isHandEdit = (origin: StagedChange["origin"]) => !origin || (origin.by === "agent" && !origin.suggestedBy);
+
+/**
+ * Marks each matched link that only the agent's own edit of the as-built changeset holds (#2806): a hand-added link, or a
+ * hand-staged delete, that extraction didn't suggest and the code read doesn't show. A match that mirrors the plan by
+ * hand is the plan agreeing with itself, so it is said, never dropped.
+ */
+export function markUnbackedLinks(
+  report: VerifyReport,
+  plan: Plan,
+  built: BuiltSide,
+  changes: ReadonlyArray<Pick<StagedChange, "type" | "elementId" | "origin">>,
+  suggested: ReadonlySet<string> | undefined,
+  root: string
+): void {
+  const byHand = new Set(
+    changes.filter((c) => (c.type === "relationship-add" || c.type === "relationship-delete") && isHandEdit(c.origin)).map((c) => `${c.type} ${c.elementId}`)
+  );
+  const candidates = [...report.relationships.matched, ...report.relationships.divergent].filter(
+    // A link extraction suggested is in the code index, whoever staged it; a delete of one is no better for it.
+    (m) => byHand.has(`relationship-${m.op} ${relKey(m.built)}`) && !(m.op === "add" && suggested?.has(relKey(m.built)))
+  );
+  if (candidates.length === 0) return;
+  const { codeOf } = linkEnds(report, plan, built);
+  const ends = candidates.map((m) => ({ m, from: codeOf(m.planned.source), to: codeOf(m.planned.target) }));
+  const reader = createLinkReader(root, ends.flatMap(({ from, to }) => [...(from?.refs ?? []), ...(to?.refs ?? [])].map((ref) => ref.file)));
+  for (const { m, from, to } of ends) {
+    const predicate = m.built.predicate;
+    let backed = false;
+    // Whether there was code to read at all: a link to a goal, or between Python files, is one the read can't show.
+    // A test case is found by its title, not by a declaration: whether it was read is asked of the test cases.
+    const cases = predicate === "tests" && from && to ? from.refs.flatMap((test) => to.refs.map((target) => ({ test, target, reading: reader.testCase(test, target) }))) : [];
+    const targetRead = (target: CodeRef) => reader.useOf(target, target).use !== "unread";
+    // A case reaches its target by referring to it, or through a factory's result.
+    const reaches = (reading: TestCaseReading | null) => !!reading?.found && (!!reading.refers || reading.factories.some((f) => f.refersToTarget));
+    const readable =
+      !!from &&
+      !!to &&
+      (predicate === "tests"
+        ? cases.some(({ target, reading }) => !!reading?.found && targetRead(target))
+        : from.refs.some((user) => to.refs.some((target) => reader.useOf(user, target).use !== "unread")));
+    if (from && to && m.op === "delete") {
+      const [sourceGone, targetGone] = [from, to].map((end) => end.refs.every((ref) => reader.isGone(ref)));
+      backed =
+        targetGone ||
+        (predicate === "tests"
+          ? // Gone when no case of the title is in the file, or the case there, its target read, no longer reaches it.
+            cases.every(({ test, target, reading }) => reader.isGone(target) || (reading ? !reading.found || (targetRead(target) && !reaches(reading)) : reader.isGone(test)))
+          : sourceGone || readLink(reader, predicate, from, to).absent);
+    } else if (from && to && predicate === "tests") {
+      backed = cases.some(({ reading }) => reaches(reading));
+    } else if (from && to) {
+      backed = (SHOWN_BY[predicate] ?? (["source", "target"] as const)).some((end) => {
+        const [users, used] = end === "source" ? [from, to] : [to, from];
+        return users.refs.some((user) => used.refs.some((target) => ["named", "unnamed"].includes(reader.useOf(user, target).use)));
+      });
+    }
+    if (backed) continue;
+    m.unbacked = true;
+    const unshown = m.op === "delete" ? "it gone" : "it";
+    const said =
+      `only your own edit of the as-built changeset ${m.op === "delete" ? "removes" : "holds"} this link: ${suggested ? "extraction didn't suggest it" : "it was staged from no suggestion"}, and ` +
+      (readable ? `the code read doesn't show ${unshown}` : `the code read can't show ${unshown} (an end names no code, or code that isn't read here)`);
+    m.reason = m.reason ? `${m.reason}. ${said}` : said;
+  }
+  report.summary.relationships = relationshipCounts(plan.relationships.length, report);
+}
+
+/** How many of the suggestions nobody decided the note names. */
+const UNDECIDED_SHOWN = 5;
+
+/**
+ * Says the links extraction suggested and nobody decided that name an element the build adds and are neither planned
+ * nor built (#2813): no list of the report holds one, and it may be a link the new element needs.
+ */
+export function undecidedSuggestionsNote(report: VerifyReport, plan: Plan, built: BuiltSide, suggested: ReadonlySet<string>): void {
+  const matchedTo = pairedElements(report.elements);
+  const asBuilt = (id: string) => matchedTo.get(id) ?? id;
+  const added = new Set([
+    ...plan.elements.filter((e) => e.op === "add").map((e) => asBuilt(e.id)),
+    ...(built.changedElements ?? []).filter((e) => e.change === "added").map((e) => e.id),
+  ]);
+  const listed = new Set([
+    ...built.relationships.map(relKey),
+    ...plan.relationships.flatMap((r) => [relKey(r), relKey({ ...r, source: asBuilt(r.source), target: asBuilt(r.target) })]),
+  ]);
+  const left = [...suggested].flatMap((key) => {
+    const [source, predicate, target] = key.split("::");
+    return source && predicate && target && !listed.has(key) && (added.has(source) || added.has(target)) ? [{ source, predicate, target }] : [];
+  });
+  if (left.length === 0) return;
+  report.notes.push(
+    `${left.length} ${left.length === 1 ? "link" : "links"} extraction suggested and nobody decided ${left.length === 1 ? "names" : "name"} an element this build adds, ` +
+      `and ${left.length === 1 ? "is" : "are"} neither planned nor built, so no list here has ${left.length === 1 ? "it" : "them"}: ` +
+      left.slice(0, UNDECIDED_SHOWN).map(relLine).join("; ") +
+      (left.length > UNDECIDED_SHOWN ? `; and ${left.length - UNDECIDED_SHOWN} more (codebase_extract's suggestedLinks list has each)` : "") +
+      ". Decide each in the code: codebase_extract acceptLinks stages it, reject records it as not there."
+  );
 }
 
 /**
@@ -3825,6 +4057,8 @@ export async function verifyChangesetInModel(
   let handStaged: ReadonlySet<string> | undefined;
   /** The files the as-built record staged or offered something from: extraction read them, whatever their kind. */
   let readFiles: ReadonlySet<string> | undefined;
+  /** The plan's adds the as-built record holds by hand, noted once what extraction read is known. */
+  let copied: readonly string[] = [];
   let warning: string | undefined;
   // Said first in the report's notes, once they are all in (#2090).
   let recordBehindNote: string | undefined;
@@ -3864,6 +4098,7 @@ export async function verifyChangesetInModel(
       const share = asBuiltShare(built, plan, { record, symbolInFile: (file, symbol) => fileHoldsSymbol(model.codebaseRoot, file, symbol), ...(observability ? { observe: (e) => observability!.element(e) } : {}) });
       extraction.asBuilt = share;
       handStaged = new Set((share.agentAdded ?? []).map((a) => a.id));
+      copied = share.copiedFromPlan ?? [];
       // The record was read at another commit or base than the branch has now (#2090): the first note, so it is not read as the final build.
       // A record from a run that staged nothing says it its own way (readAt, below).
       const behind = record.source === "pending" ? null : recordBehind(record.read, model.codebaseRoot);
@@ -3884,13 +4119,6 @@ export async function verifyChangesetInModel(
           `The extraction record is from a run that staged nothing, at ${record.readAt.slice(0, 7)}; the code has moved ` +
             "since (a commit after the extract). Its cards still name what extraction offered then; run codebase_extract " +
             "on this changeset again if the code changed since."
-        );
-      }
-      if (share.copiedFromPlan?.length) {
-        notes.push(
-          `${share.copiedFromPlan.length} as-built element(s) share an id with the plan's adds but did not come from ` +
-            `extraction (${share.copiedFromPlan.join(", ")}). If they were copied from the plan, their match says ` +
-            "nothing about the code; extract again with codebase_extract and leave them out."
         );
       }
     }
@@ -4064,6 +4292,7 @@ export async function verifyChangesetInModel(
     ignoredFiles: offersUnread ? cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]) : undefined,
     keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
   };
+  if (copied.length) notes.push(copiedFromPlanNote(copied, built, observability, unreadContext));
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
@@ -4078,6 +4307,13 @@ export async function verifyChangesetInModel(
     ...(dependencyElements.size > 0 ? { dependencyElements } : {}),
   });
   report.extraction = extraction;
+  // Read from the code itself, before the graph's paths: a call the source makes is a match, not a path to check (#2709).
+  try {
+    // Only of an as-built record: against the base, the question is whether the model holds the link.
+    if ("changeset" in options.against) applyDirectCalls(report, plan, built, model.codebaseRoot, await rejectedRelationshipKeys(model.rootPath));
+  } catch (error) {
+    notes.push(`The code was not read for calls between the ends of links the built side doesn't hold: ${error instanceof Error ? error.message : String(error)}`);
+  }
   let graphAnswers = !!options.callPaths;
   if (options.callPaths) {
     try {
@@ -4319,6 +4555,15 @@ export async function verifyChangesetInModel(
   } catch (error) {
     // Evidence is optional: without it the links stay as they were listed, and the report says why.
     report.notes.push(`The code behind links the code graph can't settle was not read: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // Who staged each link is in the changeset itself; which links extraction suggested is in its record, when there is one.
+  if ("changeset" in options.against) {
+    try {
+      markUnbackedLinks(report, plan, built, options.against.changeset.changes, suggested?.links, model.codebaseRoot);
+    } catch (error) {
+      report.notes.push(`The code behind links you added by hand was not read: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    if (suggested) undecidedSuggestionsNote(report, plan, built, suggested.links);
   }
   // Never a headline of "missing: 0" with these behind it: any of them may be a gap.
   const notFound = report.summary.relationships.notFoundInBuild ?? 0;
@@ -4938,6 +5183,34 @@ export function handStagedNote(report: VerifyReport, built: BuiltSide, share: As
   );
 }
 
+/**
+ * The note on as-built adds that carry a planned add's id and did not come from extraction. Extracting
+ * again is advised only for what extraction could stage: a type no rule produces gets in by hand
+ * (#2727). An operation that only lacks a route or source reference can still be extracted.
+ */
+function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observability: ObservabilityCheck | undefined, unread: UnreadSourceContext): string {
+  const cannot = copied.filter((id) => {
+    const element = built.changedElements?.find((e) => e.id === id);
+    if (!element) return false;
+    // A producible type whose files extraction makes no cards from (#2819) is hand-added too.
+    if (unreadSourceReason({ ...element, op: "add" }, unread) !== undefined) return true;
+    const verdict = observability?.element(element);
+    return !!verdict && !verdict.observable && !verdict.unlocated;
+  });
+  const can = copied.filter((id) => !cannot.includes(id));
+  return (
+    `${copied.length} as-built element(s) share an id with the plan's adds but did not come from extraction (${copied.join(", ")}).` +
+    (can.length > 0
+      ? `${cannot.length > 0 ? ` For ${can.join(", ")}: if copied from the plan,` : " If they were copied from the plan,"} their match says ` +
+        "nothing about the code; extract again with codebase_extract and leave them out."
+      : "") +
+    (cannot.length > 0
+      ? ` Extraction can't produce ${cannot.join(", ")}, so extracting again won't: a hand add is how it gets into the as-built side, ` +
+        `and its match is your reading of the code, so confirm ${cannot.length === 1 ? "it" : "each"} in the code.`
+      : "")
+  );
+}
+
 /** The warning for an as-built side mostly not from extraction: more than half its elements. */
 export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): string | undefined {
   const { total, agentAdded } = share.elements;
@@ -4974,7 +5247,7 @@ export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): s
 
 /** Lowercase with every non-alphanumeric removed: "Export Orders", "export-orders", "exportOrders" → "exportorders". */
 /**
- * The calls that take the built value for each divergent field of a planned element. Only a value
+ * The calls that take the built value for each divergent or lifecycle field of a planned element. Only a value
  * the build has can be taken: a name, description or type the build lacks offers nothing, and an
  * attribute the build lacks is removed (a null in attributePatch). Description notes are never
  * here: they are not divergences.

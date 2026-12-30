@@ -1,0 +1,14 @@
+id: changeset-1798585116903-7j7ytx1fn
+name: extract-1706f23..d299c5c
+description: "As-built record of CLI 0.26.0 verify link lists (#2709, #2813, #2806), to verify the plan verify-link-lists-match-code."
+created: 2026-12-29T22:58:36.992Z
+modified: 2026-12-30T00:15:16.398Z
+status: recorded
+baseSnapshot: v2:sha256:837c1dfc93f8a1a50bdb7bbe2ae9d97d9d142c078bb921dcf2b7b08cdb8ca1a5
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798583898017-tn0y4lkn4
+scope:
+  since: origin/main
+  codeCommit: d299c5c46c7dfc60b21133bdfc35a67e05b96fea

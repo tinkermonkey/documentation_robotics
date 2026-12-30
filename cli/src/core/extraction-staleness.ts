@@ -11,6 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { currentGitHead } from "../analyzers/active-analyzer.js";
 import { DR_OWN_DIRS } from "../analyzers/code-changes.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 
 /** What an extraction run read: the commit, the `since` it was given and the merge base it resolved. */
 export interface RecordRead {
@@ -39,7 +40,7 @@ export function currentBase(
   if (since.startsWith("-")) return null;
   const git = (args: string[]) => {
     try {
-      const r = spawnSync("git", args, {
+      const r = spawnSync("git", [...GIT_READ_CONFIG, ...args], {
         cwd: codebaseRoot,
         stdio: "pipe",
         encoding: "utf-8",
@@ -64,7 +65,7 @@ function codeDiffers(codebaseRoot: string, from: string, to: string): boolean {
   try {
     const r = spawnSync(
       "git",
-      ["diff", "--quiet", from, to, "--", ".", ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`)],
+      [...GIT_READ_CONFIG, "diff", "--quiet", from, to, "--", ".", ...DR_OWN_DIRS.map((d) => `:(exclude)${d}`)],
       { cwd: codebaseRoot, stdio: "pipe", timeout: 10_000 }
     );
     return r.status !== 0;
@@ -86,7 +87,7 @@ export function filesChangedSince(
   const unique = [...new Set(files)].filter((f) => f && !f.startsWith("-"));
   if (!commit || commit.startsWith("-") || unique.length === 0) return new Set();
   try {
-    const r = spawnSync("git", ["diff", "--name-only", "--relative", commit, "--", ...unique], {
+    const r = spawnSync("git", [...GIT_READ_CONFIG, "diff", "--name-only", "--relative", commit, "--", ...unique], {
       cwd: codebaseRoot,
       stdio: "pipe",
       encoding: "utf-8",
