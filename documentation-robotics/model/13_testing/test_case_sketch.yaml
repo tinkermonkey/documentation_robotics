@@ -106769,6 +106769,204 @@ testing.testcasesketch.upgrade-model-re-baselines-staged-changesets-stamps-cli-v
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function:
+  id: b0dd6772-f1dc-479f-ac75-595db6a3fec3
+  path: testing.testcasesketch.used-by-changed-2721-does-not-take-a-built-in-method-of-the-same-name-for-a-changed-function
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > does not take a built-in method of the same name for a changed function
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > does not take a built-in method of the same name for a changed function
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for:
+  id: 84dbdea5-a6bc-4a91-b6f5-90ba19d28dde
+  path: testing.testcasesketch.used-by-changed-2721-finds-a-call-on-a-changed-line-by-name-in-a-language-it-has-no-syntax-tree-for
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > finds a call on a changed line by name in a language it has no syntax tree for
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone:
+  id: 2d16a891-2589-4c73-8c5d-b1cc6e409412
+  path: testing.testcasesketch.used-by-changed-2721-leaves-a-reworded-comment-and-a-call-handed-a-function-whose-body-changed-alone
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > leaves a reworded comment, and a call handed a function whose body changed, alone
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe:
+  id: 39334131-1c7a-4ec6-b07b-05f30b8de17c
+  path: testing.testcasesketch.used-by-changed-2721-leaves-out-a-callee-whose-own-code-changed-an-element-the-run-excludes-a-test-d3e4bbfe
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > leaves out a callee whose own code changed, an element the run excludes, a test file's calls and a weak call
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14:
+  id: ae6b09e1-3bc2-4ab3-b42a-d8fb8635d1a9
+  path: testing.testcasesketch.used-by-changed-2721-names-a-call-made-for-what-it-does-under-a-guard-that-reads-what-a-changed-4bf85c14
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a call made for what it does, under a guard that reads what a changed function returns (#2719)
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines:
+  id: a9c99d55-7048-4595-a567-c64b1d905cc5
+  path: testing.testcasesketch.used-by-changed-2721-names-a-call-the-graph-holds-on-the-file-itself-whose-node-has-no-lines
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a call the graph holds on the file itself, whose node has no lines
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7:
+  id: 3812b963-bcb4-491d-bae6-15262b96756e
+  path: testing.testcasesketch.used-by-changed-2721-names-a-callee-called-on-a-changed-line-and-not-one-called-elsewhere-in-the-928101b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a callee called on a changed line, and not one called elsewhere in the file
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52:
+  id: f2a5e28b-7a1d-44b4-9ca5-bcfeda8cf707
+  path: testing.testcasesketch.used-by-changed-2721-names-a-callee-under-a-condition-the-range-changed-though-its-own-call-line-8ddc6f52
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names a callee under a condition the range changed, though its own call line didn't change
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once:
+  id: 37b14af1-da71-4f65-8ad6-d48942d86c95
+  path: testing.testcasesketch.used-by-changed-2721-names-the-system-software-element-of-a-program-run-on-a-changed-line-once
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > names the system software element of a program run on a changed line, once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > names the system software element of a program run on a changed line, once
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e:
+  id: b25778e7-0cbf-4017-865a-bac534778d67
+  path: testing.testcasesketch.used-by-changed-2721-puts-conditions-first-calls-made-for-what-they-do-next-and-common-helpers-last-efc4031e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > puts conditions first, calls made for what they do next, and common helpers last with their callers
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
+testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines:
+  id: a63383d0-fe37-491b-9ecf-ff6d04090af3
+  path: testing.testcasesketch.used-by-changed-2721-says-it-has-no-reading-when-git-could-not-give-the-changed-lines
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: usedByChanged (#2721) > says it has no reading when git could not give the changed lines
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/changed-uses.test.ts
+        symbol: usedByChanged (#2721) > says it has no reading when git could not give the changed lines
+  metadata:
+    created_at: 2026-12-30T06:27:02.758Z
+    updated_at: 2026-12-30T06:27:02.758Z
+    version: 1
 testing.testcasesketch.validate-base-model-1880-does-not-ask-a-motivation-element-for-a-source-reference-as-model-validate-6455dbd5:
   id: d8649d53-e5c0-4b00-a33a-e2b953387e57
   path: testing.testcasesketch.validate-base-model-1880-does-not-ask-a-motivation-element-for-a-source-reference-as-model-validate-6455dbd5
@@ -114656,6 +114854,60 @@ testing.testcasesketch.what-a-session-without-the-dr-tools-is-told-the-plugin-re
   metadata:
     created_at: 2026-12-13T20:57:21.820Z
     updated_at: 2026-12-13T20:57:21.820Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer:
+  id: 3d2c81ab-a223-4490-abc3-d14dd242e3d9
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-answers-counts-and-the-list-calls-in-a-compact-answer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > answers counts and the list calls in a compact answer"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf:
+  id: 97d30e09-aada-488b-97e6-9ff56529859c
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-counts-a-list-the-run-already-gave-reads-it-with-list-d6af6fdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
+    version: 1
+testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5:
+  id: 66af23c1-e080-4365-80ce-dbd243155162
+  path: testing.testcasesketch.what-a-since-run-names-of-its-range-2835-2721-names-the-elements-whose-code-changed-apart-from-d8ea04e5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-extract-changed-leads.test.ts
+        symbol: "what a since run names of its range (#2835, #2721) > names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs"
+  metadata:
+    created_at: 2026-12-30T06:27:02.759Z
+    updated_at: 2026-12-30T06:27:02.759Z
     version: 1
 testing.testcasesketch.what-a-verifys-counts-hold-counts-a-planned-delete-the-code-still-has-as-missing-not-built:
   id: a5ac7f68-1c8c-4bfe-9b6f-f2371ab7f475

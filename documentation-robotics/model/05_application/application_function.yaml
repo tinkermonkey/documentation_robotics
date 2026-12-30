@@ -8666,7 +8666,7 @@ application.applicationfunction.collect-extraction:
   type: applicationfunction
   layer_id: application
   name: collectExtraction
-  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387)."
+  description: "Read a project for extraction: every candidate symbol's card with its Tier-0 outcome, each Route card with its reach (#2062), and every graph route's served evidence. With a small file scope (a narrowed or incremental re-run), the symbols of labels that need a file are searched file by file instead of across the project (#2565). An incremental re-run also gives it the unchanged files' symbols from the saved run (carried): the edges are read for all of them, so the graph it returns is the whole range's (#2670). A run over some of the files also reads the files outside it that call into it (callerFiles), and keeps the calls the index leaves on a file or a variable in scope, each with its line, so planRelationships can tell whose a call is (#2387). Given the files a range changed, it also reads their symbols' lines and how many symbols outside test files call what they call, for the leads a since run names (#2835, #2721)."
   source_reference:
     provenance: extracted
     locations:
@@ -8674,8 +8674,8 @@ application.applicationfunction.collect-extraction:
         symbol: collectExtraction
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T05:27:25.159Z
-    version: 4
+    updated_at: 2026-12-30T08:58:03.274Z
+    version: 5
 application.applicationfunction.collect-hand-routes:
   id: 648374cf-a186-402a-a086-8df00cd5dde5
   path: application.applicationfunction.collect-hand-routes
@@ -23267,6 +23267,23 @@ application.applicationfunction.layout-of:
   metadata:
     created_at: 2026-12-13T14:02:34.388Z
     updated_at: 2026-12-13T14:02:34.388Z
+    version: 1
+application.applicationfunction.leads-on-changed-files:
+  id: 9d0fdd26-51a4-4be1-852b-0b7cc493a04d
+  path: application.applicationfunction.leads-on-changed-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: leadsOnChangedFiles
+  description: "The model elements sourced to a range's changed files, placed against its changed lines with the symbols' lines: the one reading changeset_verify and codebase_extract both answer as onChangedFiles (#2835). Says why nothing was placed when the lines can't be read."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changed-file-leads.ts
+        symbol: leadsOnChangedFiles
+  metadata:
+    created_at: 2026-12-30T05:19:44.121Z
+    updated_at: 2026-12-30T05:19:44.121Z
     version: 1
 application.applicationfunction.leads-text:
   id: 46675931-85ee-4a26-a13b-add9de1e1896
@@ -44950,7 +44967,7 @@ application.applicationfunction.symbol-lines-in:
   type: applicationfunction
   layer_id: application
   name: symbolLinesIn
-  description: "Reads the start and end line of every symbol the code graph holds for some files, once per file: how a lead is placed against the lines a range changed (#2605)."
+  description: "Reads the start and end line of every symbol the code graph holds for some files, each file once per graph and the unread ones a batch per query (#2835): how a lead is placed against the lines a range changed (#2605)."
   source_reference:
     provenance: extracted
     locations:
@@ -44958,8 +44975,8 @@ application.applicationfunction.symbol-lines-in:
         symbol: symbolLinesIn
   metadata:
     created_at: 2026-12-25T10:00:20.402Z
-    updated_at: 2026-12-25T10:00:20.402Z
-    version: 1
+    updated_at: 2026-12-30T08:58:03.274Z
+    version: 2
 application.applicationfunction.symbol-spellings:
   id: 3572c7ab-4309-4482-8f2b-d2d04b69328f
   path: application.applicationfunction.symbol-spellings
@@ -47014,6 +47031,23 @@ application.applicationfunction.url-path-only:
   metadata:
     created_at: 2026-11-20T15:04:09.982Z
     updated_at: 2026-11-20T15:04:09.982Z
+    version: 1
+application.applicationfunction.used-by-changed:
+  id: fcae63c1-72c8-4e29-af40-f31cad8b6318
+  path: application.applicationfunction.used-by-changed
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: usedByChanged
+  description: "Elements whose own code a range left alone but that its changed code uses (#2721): called from a changed line, under a condition that changed, or run as an external program on a changed line; and, for a call made for what it does, after an earlier exit whose condition changed or under a condition that reads what a changed function returns. Every element naming a callee's symbol is named. Outside TypeScript and JavaScript only calls on changed lines are found, and a removed condition leaves nothing to read. Helpers that more than 8 symbols call are listed last with that count. Leads to read, never staged."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/changed-uses.ts
+        symbol: usedByChanged
+  metadata:
+    created_at: 2026-12-30T05:19:44.121Z
+    updated_at: 2026-12-30T05:19:44.121Z
     version: 1
 application.applicationfunction.user-farm-file:
   id: ce614b76-2cfd-4e4b-a4f4-3e077138d77f

@@ -2,7 +2,8 @@ id: changeset-1798612391722-gonjm22pl
 name: model-check-2835
 description: "Model check of PR #2895: what the range since origin/main built, to verify the plan extraction-names-what-the-range-changed. A record only, never landed."
 created: 2026-12-30T06:33:11.809Z
-status: staged
+modified: 2026-12-30T08:58:19.093Z
+status: recorded
 baseSnapshot: v2:sha256:a7aca08fd32d965c90807c356a6f2a650aed3bbb5a0e968ccafe572c98cde694
 origin:
   kind: extract

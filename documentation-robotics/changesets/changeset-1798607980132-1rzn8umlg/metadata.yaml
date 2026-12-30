@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** an extraction over a range answers both lists, paged, within the compact budget, and the #2719 range names `autoIndexIfMissing`.
 created: 2026-12-30T05:19:40.269Z
-status: staged
+modified: 2026-12-30T08:58:15.555Z
+status: committed
 baseSnapshot: v2:sha256:eff5f014d356b13d71c5f63535c014e594847024013772eda1411bd969c643b9
 origin:
   kind: plan
