@@ -832,6 +832,35 @@ export class StagedChangesetStorage {
   }
 
   /**
+   * The status of each changeset among `ids`, as {@link list} gives it: only a folder whose metadata names
+   * one of them is loaded whole, so changes.yaml is read for those alone (#2893). One that can't be loaded
+   * is left out, as the full listing leaves it out.
+   */
+  async statusesOf(ids: ReadonlySet<string>): Promise<Array<{ id: string; status: string }>> {
+    const statuses: Array<{ id: string; status: string }> = [];
+    if (ids.size === 0) return statuses;
+    let entries;
+    try {
+      entries = await readdir(this.changesetsDir, { withFileTypes: true });
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return statuses;
+      throw new Error(`Failed to list changesets: ${getErrorMessage(error)}`);
+    }
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !isChangesetFolder(entry.name)) continue;
+      try {
+        const metadata = (await readMetadata(path.join(this.changesetsDir, entry.name, "metadata.yaml"))) as { id?: unknown } | null;
+        if (typeof metadata?.id !== "string" || !ids.has(metadata.id)) continue;
+        const changeset = await this.load(entry.name);
+        if (changeset?.id) statuses.push({ id: changeset.id, status: changeset.status });
+      } catch {
+        // A folder that can't be read is no changeset to the full listing either.
+      }
+    }
+    return statuses;
+  }
+
+  /**
    * Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never
    * changes.yaml, which runs to megabytes). A folder whose metadata can't be read is not dropped
    * silently: it is counted in `unreadable`, with why, so a caller can say it could not look. A folder

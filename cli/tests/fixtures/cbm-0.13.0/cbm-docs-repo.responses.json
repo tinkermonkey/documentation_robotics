@@ -717,7 +717,7 @@
       "args": {
         "query": "MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, b.qualified_name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -745,7 +745,7 @@
       "args": {
         "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, b.qualified_name, b.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -764,7 +764,7 @@
       "args": {
         "query": "MATCH (a)-[r:CONFIGURES]->(e:EnvVar) RETURN a.qualified_name, e.env_key",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -784,7 +784,7 @@
       "args": {
         "query": "MATCH (a)-[r:HANDLES]->(x:Route) RETURN a.qualified_name, x.qualified_name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -804,7 +804,7 @@
       "args": {
         "query": "MATCH (a)-[r]->(x:Route) RETURN a.qualified_name, a.file_path, x.qualified_name, type(r)",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -829,7 +829,7 @@
       "args": {
         "query": "MATCH (a:Function) RETURN a.qualified_name, a.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -849,7 +849,7 @@
       "args": {
         "query": "MATCH (a)-[r:HTTP_CALLS]->(x:Route) RETURN a.qualified_name, x.name, r.url_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -869,7 +869,7 @@
       "args": {
         "query": "MATCH (a)-[r:INHERITS|IMPLEMENTS]->(b) RETURN a.qualified_name, type(r), b.qualified_name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -889,7 +889,7 @@
       "args": {
         "query": "MATCH (b) WHERE b.decorators IS NOT NULL RETURN b.qualified_name, b.decorators",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -909,7 +909,7 @@
       "args": {
         "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.file_path, b.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -928,7 +928,7 @@
       "args": {
         "query": "MATCH (a)-[r:DEFINES_METHOD]->(m) RETURN a.qualified_name, m.qualified_name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -968,7 +968,7 @@
       "args": {
         "query": "MATCH (a)-[r:USAGE]->(b) RETURN a.file_path, b.qualified_name, b.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -991,7 +991,7 @@
       "args": {
         "query": "MATCH (s:Section)-[r:MENTIONS]->(b) RETURN s.file_path, s.name, s.start_line, s.end_line, s.docstring, b.qualified_name, b.file_path, labels(b)",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1080,7 +1080,7 @@
       "args": {
         "query": "MATCH (a:ADR) RETURN a.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1104,7 +1104,7 @@
       "args": {
         "query": "MATCH (a:File)-[r:REFERENCES_FILE]->(b:File) RETURN a.file_path, b.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1134,7 +1134,7 @@
       "args": {
         "query": "MATCH (s:Section) WHERE s.file_path IN ['README.md'] RETURN s.file_path, s.name, s.start_line, s.end_line, s.docstring",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1181,7 +1181,7 @@
       "args": {
         "query": "MATCH (a:ADR) RETURN a.qualified_name, a.file_path, a.adr_id, a.title, a.status, a.status_text, a.date, a.deciders, a.docstring, a.superseded_by, a.start_line, a.end_line",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1270,7 +1270,7 @@
       "args": {
         "query": "MATCH (a:ADR)-[r:SUPERSEDES]->(b:ADR) RETURN a.qualified_name, b.qualified_name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1294,7 +1294,7 @@
       "args": {
         "query": "MATCH (s:Section) WHERE s.file_path IN ['docs/adr/0002-store-orders-in-sqlite.md', 'docs/adr/0001-record-architecture-decisions.md', 'docs/adr/0004-order-totals-must-be-positive.md', 'docs/adr/0003-store-orders-in-postgresql.md'] RETURN s.file_path, s.name, s.start_line, s.end_line, s.docstring",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1460,7 +1460,7 @@
       "args": {
         "query": "MATCH (s:Section) WHERE s.name IN ['decision', 'Decision', 'DECISION', 'decisions', 'Decisions', 'DECISIONS', 'status', 'Status', 'STATUS', 'context', 'Context', 'CONTEXT', 'consequences', 'Consequences', 'CONSEQUENCES', 'alternatives considered', 'Alternatives Considered', 'Alternatives considered', 'ALTERNATIVES CONSIDERED', 'alternatives', 'Alternatives', 'ALTERNATIVES', 'rationale', 'Rationale', 'RATIONALE', 'options considered', 'Options Considered', 'Options considered', 'OPTIONS CONSIDERED'] RETURN s.file_path, s.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1496,7 +1496,7 @@
       "args": {
         "query": "MATCH (f:File) RETURN f.file_path",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1523,7 +1523,7 @@
       "args": {
         "query": "MATCH (a)-[r:CALLS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1566,7 +1566,7 @@
       "args": {
         "query": "MATCH (a)-[r:HANDLES]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1593,7 +1593,7 @@
       "args": {
         "query": "MATCH (a)-[r:DEFINES_METHOD]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1660,7 +1660,7 @@
       "args": {
         "query": "MATCH (a)-[r:IMPORTS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1695,7 +1695,7 @@
       "args": {
         "query": "MATCH (a)-[r:CALL_REFERENCE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1722,7 +1722,7 @@
       "args": {
         "query": "MATCH (a)-[r:DATA_FLOWS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1749,7 +1749,7 @@
       "args": {
         "query": "MATCH (a)-[r:USAGE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1800,7 +1800,7 @@
       "args": {
         "query": "MATCH (a)-[r:WRITES]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1827,7 +1827,7 @@
       "args": {
         "query": "MATCH (a)-[r:IMPLEMENTS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1854,7 +1854,7 @@
       "args": {
         "query": "MATCH (a)-[r:TESTS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1881,7 +1881,7 @@
       "args": {
         "query": "MATCH (a)-[r:TESTS_FILE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1908,7 +1908,7 @@
       "args": {
         "query": "MATCH (a)-[r:SPAWNS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1935,7 +1935,7 @@
       "args": {
         "query": "MATCH (a)-[r:DEPENDS_ON]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1962,7 +1962,7 @@
       "args": {
         "query": "MATCH (a)-[r:INFRA_MAPS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -1989,7 +1989,7 @@
       "args": {
         "query": "MATCH (a)-[r:DEPLOYS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2016,7 +2016,7 @@
       "args": {
         "query": "MATCH (a)-[r:HTTP_CALLS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2043,7 +2043,7 @@
       "args": {
         "query": "MATCH (a)-[r:INHERITS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2070,7 +2070,7 @@
       "args": {
         "query": "MATCH (a)-[r:OVERRIDE]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2097,7 +2097,7 @@
       "args": {
         "query": "MATCH (a)-[r:EMITS]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2124,7 +2124,7 @@
       "args": {
         "query": "MATCH (a)-[r:CONTAINS_FOLDER]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2167,7 +2167,7 @@
       "args": {
         "query": "MATCH (a)-[r:CONNECTS_TO]->(b) RETURN a.qualified_name, a.file_path, a.name, b.qualified_name, b.file_path, b.name",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2194,7 +2194,7 @@
       "args": {
         "query": "MATCH (m:Module) RETURN m.file_path, m.qualified_name, m.is_test",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },
@@ -2237,7 +2237,7 @@
       "args": {
         "query": "MATCH (n) WHERE n.file_path IN ['src/orders.ts'] RETURN n.file_path, n.qualified_name, n.name, n.label, n.start_line, n.end_line",
         "project": "docs-repo",
-        "max_rows": 5000,
+        "max_rows": 99998,
         "max_output_tokens": 1000000,
         "format": "json"
       },

@@ -4,7 +4,7 @@
  * unconditional stderr logging.
  */
 
-import { describe, it, expect, vi, beforeEach } from "bun:test";
+import { describe, it, expect, vi, beforeEach, spyOn } from "bun:test";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { tmpdir } from "node:os";
@@ -21,6 +21,8 @@ import { Model } from "../../../src/core/model.js";
 import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { McpSessionRoot, runInMcpSession } from "../../../src/mcp/project-root.js";
 import { createTestWorkdir } from "../../helpers/golden-copy.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
@@ -162,6 +164,98 @@ describe("MCP shared tool helpers", () => {
         const first = await loadModel(workdir.path);
         const second = await loadModel(workdir.path);
         expect(second).toBe(first);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("rereads when a changeset the active one depends on changes, however far down (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      const write = async (id: string, dependsOn: string[], note = "") => {
+        const dir = join(workdir.path, "documentation-robotics", "changesets", id);
+        await mkdir(dir, { recursive: true });
+        await writeFile(
+          join(dir, "metadata.yaml"),
+          stringifyYaml({ id, name: id, description: note, created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", ...(dependsOn.length ? { dependsOn } : {}) })
+        );
+        await writeFile(join(dir, "changes.yaml"), "[]\n");
+      };
+      try {
+        await write("base-plan", []);
+        await write("middle-plan", ["base-plan"]);
+        await write("top-plan", ["middle-plan", "gone-plan"]);
+        await writeFile(join(workdir.path, "documentation-robotics", "changesets", ".active"), "top-plan\n");
+        const first = await loadModel(workdir.path);
+        expect(first.getActiveChangesetId()).toBe("top-plan");
+        expect(await loadModel(workdir.path)).toBe(first);
+
+        // Another process stages into the changeset at the bottom of the chain.
+        await write("base-plan", [], "changed elsewhere");
+        const second = await loadModel(workdir.path);
+        expect(second).not.toBe(first);
+        expect(await loadModel(workdir.path)).toBe(second);
+
+        // And one that was missing appears.
+        await write("gone-plan", []);
+        expect(await loadModel(workdir.path)).not.toBe(second);
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("reads again after a write that is refused, so the retry is not taken as already there (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      const goal = "motivation.goal.refused-write";
+      const description = async () => (await (await loadModel(workdir.path)).getLayer("motivation"))?.getElement(goal)?.description;
+      try {
+        const added = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Refused Write", description: "stored", attributes: { priority: "low" } });
+        expect(added.isError).toBeUndefined();
+        const plan = await changesetCreateHandler({ rootPath: workdir.path, name: "refused-write-plan" });
+        expect(plan.isError).toBeUndefined();
+
+        for (const [form, args] of [
+          ["one", (text: string) => ({ rootPath: workdir.path, id: goal, description: text })],
+          ["list", (text: string) => ({ rootPath: workdir.path, updates: [{ id: goal, description: text }] })],
+        ] as const) {
+          const before = await description();
+          // As when another process holds the changeset's lock: the element is changed in memory, nothing is stored.
+          const stage = spyOn(StagingAreaManager.prototype, "stage").mockRejectedValue(new Error("Lock acquisition failed"));
+          const restage = spyOn(StagingAreaManager.prototype, "restage").mockRejectedValue(new Error("Lock acquisition failed"));
+          let answer;
+          try {
+            answer = await modelUpdateHandler(args(`sent as ${form}`));
+          } finally {
+            stage.mockRestore();
+            restage.mockRestore();
+          }
+          expect(JSON.stringify(answer.content)).toContain("Lock acquisition failed");
+          expect(await description()).toBe(before);
+
+          const retried = await modelUpdateHandler(args(`sent as ${form}`));
+          expect(retried.isError).toBeUndefined();
+          expect(await description()).toBe(`sent as ${form}`);
+        }
+      } finally {
+        await workdir.cleanup();
+      }
+    });
+
+    it("keeps a model whose active changeset depends on one with damaged metadata (#2893)", async () => {
+      const workdir = await createTestWorkdir();
+      const changesets = join(workdir.path, "documentation-robotics", "changesets");
+      try {
+        for (const id of ["top-plan", "torn-plan"]) {
+          await mkdir(join(changesets, id), { recursive: true });
+          await writeFile(join(changesets, id, "changes.yaml"), "[]\n");
+        }
+        await writeFile(
+          join(changesets, "top-plan", "metadata.yaml"),
+          stringifyYaml({ id: "top-plan", name: "top-plan", created: "2026-01-01T00:00:00.000Z", status: "staged", baseSnapshot: "", dependsOn: ["torn-plan", "???"] })
+        );
+        await writeFile(join(changesets, "torn-plan", "metadata.yaml"), "<<<<<<< HEAD\ndependsOn: [\n=======\n");
+        await writeFile(join(changesets, ".active"), "top-plan\n");
+        const first = await loadModel(workdir.path);
+        expect(await loadModel(workdir.path)).toBe(first);
       } finally {
         await workdir.cleanup();
       }

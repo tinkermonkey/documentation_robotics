@@ -20267,6 +20267,42 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-endpoints-attaches
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-keeps-index-statuss-own-reason-when-the-analyzer-dies-on-it-9d56ff53:
+  id: ac9a7b16-a07e-4a50-ba9d-7716f5a5a630
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-keeps-index-statuss-own-reason-when-the-analyzer-dies-on-it-9d56ff53
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CbmAnalyzer with CBM 0.12.1 responses > keeps index_status's own reason when the analyzer dies on it, and doesn't wait twice for one that hangs (#2893)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: CbmAnalyzer with CBM 0.12.1 responses > keeps index_status's own reason when the analyzer dies on it, and doesn't wait twice for one that hangs (#2893)
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
+    version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-names-the-project-by-index-status-and-lists-projects-only-074e7e86:
+  id: 53e0b1e5-99e1-4bd1-876f-7fd00d2130d4
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-names-the-project-by-index-status-and-lists-projects-only-074e7e86
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: CbmAnalyzer with CBM 0.12.1 responses > names the project by index_status, and lists projects only when that names another root (#2893)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: CbmAnalyzer with CBM 0.12.1 responses > names the project by index_status, and lists projects only when that names another root (#2893)
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
+    version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40:
   id: d0278b8c-7e08-4c40-a8e9-79a79241be37
   path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
@@ -20375,6 +20411,24 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-routes-that-arent-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-reads-the-model-once-for-all-of-it-and-leaves-it-as-ba7f23b5:
+  id: 3a093314-b6b8-4e29-8443-54275fb3f749
+  path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-reads-the-model-once-for-all-of-it-and-leaves-it-as-ba7f23b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CbmAnalyzer with CBM 0.12.1 responses > verify(): reads the model once for all of it, and leaves it as read (#2893)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-analyzer-cbm012.test.ts
+        symbol: "CbmAnalyzer with CBM 0.12.1 responses > verify(): reads the model once for all of it, and leaves it as read (#2893)"
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T11:01:45.528Z
+    version: 1
 testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shaping-routes-carry-handler-symbols:
   id: 4f462e1b-633c-43d2-874b-eb68950c5a4a
   path: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shaping-routes-carry-handler-symbols
@@ -20392,6 +20446,78 @@ testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shapi
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-answers-one-files-search-from-it-in-its-2a1dad1a:
+  id: 88c8a2eb-0576-4758-a6eb-6d60ed10b522
+  path: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-answers-one-files-search-from-it-in-its-2a1dad1a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's searches of a label already read whole > answers one file's search from it, in its order and without the columns not asked for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: cbmCardGraph's searches of a label already read whole > answers one file's search from it, in its order and without the columns not asked for
+  metadata:
+    created_at: 2026-12-30T09:01:15.058Z
+    updated_at: 2026-12-30T09:01:15.058Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-per-file-until-the-label-has-been-read-26fcb832:
+  id: 0fec1568-1a8d-4d32-81a9-5024d943c2d2
+  path: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-per-file-until-the-label-has-been-read-26fcb832
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's searches of a label already read whole > asks per file until the label has been read whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: cbmCardGraph's searches of a label already read whole > asks per file until the label has been read whole
+  metadata:
+    created_at: 2026-12-30T09:01:15.058Z
+    updated_at: 2026-12-30T09:01:15.058Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-the-analyzer-for-a-column-the-whole-df38d32e:
+  id: 91313608-10e4-4bf8-83c1-70902f66a629
+  path: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-the-analyzer-for-a-column-the-whole-df38d32e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's searches of a label already read whole > asks the analyzer for a column the whole read did not have, another label, or a pattern it can't match
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: cbmCardGraph's searches of a label already read whole > asks the analyzer for a column the whole read did not have, another label, or a pattern it can't match
+  metadata:
+    created_at: 2026-12-30T09:01:15.058Z
+    updated_at: 2026-12-30T09:01:15.058Z
+    version: 1
+testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-does-not-take-a-whole-read-that-was-cut-eabd4efb:
+  id: 021e40c7-fbce-45e5-a7f5-ecdb24aeda1f
+  path: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-does-not-take-a-whole-read-that-was-cut-eabd4efb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbmCardGraph's searches of a label already read whole > does not take a whole read that was cut short as the label
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: cbmCardGraph's searches of a label already read whole > does not take a whole read that was cut short as the label
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
     version: 1
 testing.testcasesketch.cbm-card-graphs-shared-edge-reads-asks-again-after-a-failed-read:
   id: 1405366a-357a-4134-9005-95304cd77659
@@ -20860,6 +20986,78 @@ testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-re
   metadata:
     created_at: 2026-12-14T15:39:42.150Z
     updated_at: 2026-12-14T15:39:42.150Z
+    version: 1
+testing.testcasesketch.cbm-responses-cbm-tools-pager-fails-rather-than-give-part-of-a-cut-query-graph-result:
+  id: 70dce79f-352f-4845-b026-c3d8a2e39b78
+  path: testing.testcasesketch.cbm-responses-cbm-tools-pager-fails-rather-than-give-part-of-a-cut-query-graph-result
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm-responses > CbmTools pager > fails rather than give part of a cut query_graph result
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: cbm-responses > CbmTools pager > fails rather than give part of a cut query_graph result
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
+    version: 1
+testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-query-graph-cursors-0-12-1-handles-query:
+  id: fb2e3e00-c0a3-4ddb-b7c3-0be157907aef
+  path: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-query-graph-cursors-0-12-1-handles-query
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm-responses > CbmTools pager > follows query_graph cursors (0.12.1 HANDLES query)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: cbm-responses > CbmTools pager > follows query_graph cursors (0.12.1 HANDLES query)
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
+    version: 1
+testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-search-graph-next-offset-until-has-more-is-false:
+  id: 50854379-6099-4920-aaa6-8a90e97d93f3
+  path: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-search-graph-next-offset-until-has-more-is-false
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm-responses > CbmTools pager > follows search_graph next_offset until has_more is false
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: cbm-responses > CbmTools pager > follows search_graph next_offset until has_more is false
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
+    version: 1
+testing.testcasesketch.cbm-responses-cbm-tools-pager-stops-when-has-more-is-set-without-a-next-offset:
+  id: a3789fa3-ffbd-4323-b494-23b8ab950e6d
+  path: testing.testcasesketch.cbm-responses-cbm-tools-pager-stops-when-has-more-is-set-without-a-next-offset
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: cbm-responses > CbmTools pager > stops when has_more is set without a next offset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/cbm-responses.test.ts
+        symbol: cbm-responses > CbmTools pager > stops when has_more is set without a next offset
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
     version: 1
 testing.testcasesketch.cbm-responses-stale-cursor-2111-restarts-when-the-stale-answer-comes-on-a-detect-changes-list-other-50696319:
   id: 5321efdf-e7a2-4ed9-b6dd-c9b87a3f2278
@@ -29407,6 +29605,42 @@ testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-r
   metadata:
     created_at: 2026-12-23T15:31:10.363Z
     updated_at: 2026-12-23T15:31:10.363Z
+    version: 1
+testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-none-for-a-file-that-holds-no-decisions:
+  id: 9df50b46-fc9c-45b8-ad90-16aca3a99734
+  path: testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-none-for-a-file-that-holds-no-decisions
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changesetsOfUnstagedDecisions (#2893) > names none for a file that holds no decisions
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-statuses.test.ts
+        symbol: changesetsOfUnstagedDecisions (#2893) > names none for a file that holds no decisions
+  metadata:
+    created_at: 2026-12-30T09:01:15.060Z
+    updated_at: 2026-12-30T11:01:45.735Z
+    version: 1
+testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-the-changesets-of-unstage-decisions-in-either-map-and-2c976b6e:
+  id: ff29e2b8-ca1a-46f6-a78b-2fc3d7629955
+  path: testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-the-changesets-of-unstage-decisions-in-either-map-and-2c976b6e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changesetsOfUnstagedDecisions (#2893) > names the changesets of unstage decisions, in either map, and nothing else
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-statuses.test.ts
+        symbol: changesetsOfUnstagedDecisions (#2893) > names the changesets of unstage decisions, in either map, and nothing else
+  metadata:
+    created_at: 2026-12-30T09:01:15.060Z
+    updated_at: 2026-12-30T09:01:15.060Z
     version: 1
 testing.testcasesketch.changesets-updated-broadcast-broadcasts-when-the-base-model-changes-under-a-staged-changeset-whose-458546ef:
   id: 4b688771-b942-4ec5-b757-63d3ce63287e
@@ -42456,6 +42690,24 @@ testing.testcasesketch.command-lines-recognises-the-launchers-shape-however-the-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.common-js-exports-are-read-from-the-files-text-s-exports-s-s:
+  id: d7bbc13a-0ee5-495d-940d-dac314d4f54d
+  path: testing.testcasesketch.common-js-exports-are-read-from-the-files-text-s-exports-s-s
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "CommonJS exports are read from the file's text > %s exports %s: %s"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/commonjs-electron.test.ts
+        symbol: "CommonJS exports are read from the file's text > %s exports %s: %s"
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
     version: 1
 testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84:
   id: a8d4403c-cd95-4625-8646-3352071b0bde
@@ -59690,6 +59942,42 @@ testing.testcasesketch.file-lock-with-lock-should-handle-concurrent-operations-w
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+testing.testcasesketch.file-pattern-matcher-leaves-every-other-pattern-to-the-analyzer:
+  id: 63c20e6d-58f6-4dec-abea-be55d352905d
+  path: testing.testcasesketch.file-pattern-matcher-leaves-every-other-pattern-to-the-analyzer
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: filePatternMatcher > leaves every other pattern to the analyzer
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: filePatternMatcher > leaves every other pattern to the analyzer
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
+    version: 1
+testing.testcasesketch.file-pattern-matcher-s-takes-s-s:
+  id: 7b6cc47e-ace0-4611-a1a2-cd0a48dbe3c3
+  path: testing.testcasesketch.file-pattern-matcher-s-takes-s-s
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "filePatternMatcher > %s takes %s: %s"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: "filePatternMatcher > %s takes %s: %s"
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
+    version: 1
 testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3:
   id: d93b0c5c-9f02-4f40-b253-27945b2735a0
   path: testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3
@@ -70771,6 +71059,42 @@ testing.testcasesketch.mcp-shared-tool-helpers-a-session-root-with-no-model-1723
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.mcp-shared-tool-helpers-model-cache-keeps-a-model-whose-active-changeset-depends-on-one-with-84d2819b:
+  id: 3c4b2a7f-9088-4f41-a08c-05494bbf7800
+  path: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-keeps-a-model-whose-active-changeset-depends-on-one-with-84d2819b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP shared tool helpers > model cache > keeps a model whose active changeset depends on one with damaged metadata (#2893)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared.test.ts
+        symbol: MCP shared tool helpers > model cache > keeps a model whose active changeset depends on one with damaged metadata (#2893)
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
+    version: 1
+testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886:
+  id: 825854ff-0b6d-4866-bd8e-5c7c511e1999
+  path: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP shared tool helpers > model cache > reads again after a write that is refused, so the retry is not taken as already there (#2893)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared.test.ts
+        symbol: MCP shared tool helpers > model cache > reads again after a write that is refused, so the retry is not taken as already there (#2893)
+  metadata:
+    created_at: 2026-12-30T11:02:04.405Z
+    updated_at: 2026-12-30T11:02:04.405Z
+    version: 1
 testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0:
   id: 7f1c30b7-1b66-4ecf-a4b6-493332440610
   path: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0
@@ -70788,6 +71112,24 @@ testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-whe
   metadata:
     created_at: 2026-12-15T18:14:14.418Z
     updated_at: 2026-12-15T18:14:14.418Z
+    version: 1
+testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-when-a-changeset-the-active-one-depends-on-changes-d56bf66c:
+  id: fcc0d50c-973c-46b8-8ee0-6b6896027821
+  path: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-when-a-changeset-the-active-one-depends-on-changes-d56bf66c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: MCP shared tool helpers > model cache > rereads when a changeset the active one depends on changes, however far down (#2893)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/shared.test.ts
+        symbol: MCP shared tool helpers > model cache > rereads when a changeset the active one depends on changes, however far down (#2893)
+  metadata:
+    created_at: 2026-12-30T09:01:15.061Z
+    updated_at: 2026-12-30T09:01:15.061Z
     version: 1
 testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6:
   id: ea83f19d-49ca-4360-bd77-96454d288e05
@@ -94768,6 +95110,42 @@ testing.testcasesketch.staged-changeset-storage-should-throw-error-when-deleting
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.staged-changeset-storage-statuses-of-2893-gives-the-named-changesets-the-statuses-the-full-listing-2e80733c:
+  id: e1055831-ecea-4efa-88a4-913e6eaa65d1
+  path: testing.testcasesketch.staged-changeset-storage-statuses-of-2893-gives-the-named-changesets-the-statuses-the-full-listing-2e80733c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage.statusesOf (#2893) > gives the named changesets the statuses the full listing gives them, and no others
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-statuses.test.ts
+        symbol: StagedChangesetStorage.statusesOf (#2893) > gives the named changesets the statuses the full listing gives them, and no others
+  metadata:
+    created_at: 2026-12-30T09:01:15.060Z
+    updated_at: 2026-12-30T09:01:15.060Z
+    version: 1
+testing.testcasesketch.staged-changeset-storage-statuses-of-2893-reads-nothing-when-no-changeset-is-named-and-finds-none-151a688c:
+  id: 1aa0198d-ad43-44a3-bc4c-9c0fa3abe56d
+  path: testing.testcasesketch.staged-changeset-storage-statuses-of-2893-reads-nothing-when-no-changeset-is-named-and-finds-none-151a688c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagedChangesetStorage.statusesOf (#2893) > reads nothing when no changeset is named, and finds none where there is no folder
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-statuses.test.ts
+        symbol: StagedChangesetStorage.statusesOf (#2893) > reads nothing when no changeset is named, and finds none where there is no folder
+  metadata:
+    created_at: 2026-12-30T09:01:15.060Z
+    updated_at: 2026-12-30T09:01:15.060Z
+    version: 1
 testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3:
   id: 2de09386-d95e-4548-b6e5-8346a59c1ba2
   path: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3
@@ -95441,6 +95819,24 @@ testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-pa
   metadata:
     created_at: 2026-12-29T23:58:13.636Z
     updated_at: 2026-12-29T23:58:13.636Z
+    version: 1
+testing.testcasesketch.stdio-client-reads-a-response-that-arrives-in-pieces-2893-joins-the-pieces-of-a-line-and-reads-two-5df27339:
+  id: 9f8fa5f5-5252-402c-a894-2c42ecefc7cb
+  path: testing.testcasesketch.stdio-client-reads-a-response-that-arrives-in-pieces-2893-joins-the-pieces-of-a-line-and-reads-two-5df27339
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StdioClient reads a response that arrives in pieces (#2893) > joins the pieces of a line, and reads two lines that end in one piece
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/stdio-client.test.ts
+        symbol: StdioClient reads a response that arrives in pieces (#2893) > joins the pieces of a line, and reads two lines that end in one piece
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
     version: 1
 testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-gives-the-analyzer-a-start-deadline-inside-its-own-25b439ed:
   id: 3d957912-0658-4870-8853-508d950c4281
@@ -99387,6 +99783,24 @@ testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-ca
   metadata:
     created_at: 2026-12-30T07:52:59.311Z
     updated_at: 2026-12-30T07:52:59.311Z
+    version: 1
+testing.testcasesketch.the-calls-read-answers-the-gated-call-reader-too-so-calls-is-read-once:
+  id: 9c191090-d428-407a-b086-7bd55dda3473
+  path: testing.testcasesketch.the-calls-read-answers-the-gated-call-reader-too-so-calls-is-read-once
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the CALLS read > answers the gated call reader too, so CALLS is read once
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/card-graph-searches.test.ts
+        symbol: the CALLS read > answers the gated call reader too, so CALLS is read once
+  metadata:
+    created_at: 2026-12-30T09:01:15.059Z
+    updated_at: 2026-12-30T09:01:15.059Z
     version: 1
 testing.testcasesketch.the-cards-the-agent-was-shown-outlive-a-commit-that-leaves-their-files-alone-and-writes-are-not-2432c5dd:
   id: 7fe690ea-87a8-4402-9712-cf99e759e13c
