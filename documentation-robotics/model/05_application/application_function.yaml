@@ -3130,7 +3130,7 @@ application.applicationfunction.batch-causes:
   type: applicationfunction
   layer_id: application
   name: batchCauses
-  description: Groups a batch's items that need attention by cause (status, reason and suggestions, one group per distinct cause such as one missing target), with true counts, listing items up to limit across the groups (#1295).
+  description: Groups a batch's items that need attention by cause (status, reason and suggestions, one group per distinct cause such as one missing target), with true counts, listing items up to limit across the groups (#1295). An item whose write settled a landing conflict is always listed (#2863).
   source_reference:
     provenance: extracted
     locations:
@@ -3138,8 +3138,8 @@ application.applicationfunction.batch-causes:
         symbol: batchCauses
   metadata:
     created_at: 2026-11-25T16:10:59.333Z
-    updated_at: 2026-11-25T16:10:59.333Z
-    version: 1
+    updated_at: 2026-12-30T03:12:34.070Z
+    version: 2
 application.applicationfunction.batch-report:
   id: f12ba987-ebf6-4d4e-881b-9e18ba0560d2
   path: application.applicationfunction.batch-report
@@ -3147,7 +3147,7 @@ application.applicationfunction.batch-report:
   type: applicationfunction
   layer_id: application
   name: batchReport
-  description: "Builds a batch's report summary first: counts by status, then the items that need attention: with byCause, grouped by cause with true counts (items listed up to limit); without it, in full up to limit and the rest grouped by reason (attentionNotListed); or every item with verbose"
+  description: "Builds a batch's report summary first: counts by status, then the items that need attention: with byCause, grouped by cause with true counts (items listed up to limit, and one that settled a landing conflict whatever the limit, with what the base held, #2863); without it, in full up to limit and the rest grouped by reason (attentionNotListed); or every item with verbose"
   source_reference:
     provenance: extracted
     locations:
@@ -3155,8 +3155,8 @@ application.applicationfunction.batch-report:
         symbol: batchReport
   metadata:
     created_at: 2026-11-20T16:36:37.954Z
-    updated_at: 2026-11-20T16:36:37.954Z
-    version: 1
+    updated_at: 2026-12-30T03:12:34.106Z
+    version: 2
 application.applicationfunction.batch-report-options:
   id: 774e0f55-44db-48d6-bfdf-bfb62873007d
   path: application.applicationfunction.batch-report-options
@@ -4633,6 +4633,23 @@ application.applicationfunction.carry-decisions:
   metadata:
     created_at: 2026-12-28T14:52:58.077Z
     updated_at: 2026-12-28T14:52:58.077Z
+    version: 1
+application.applicationfunction.carry-resolved-conflicts:
+  id: bb1f15ec-6e2a-4f61-aec6-012b10eae1e1
+  path: application.applicationfunction.carry-resolved-conflicts
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: carryResolvedConflicts
+  description: "Holds the base values that a batch's listed items carry for the landing conflicts they settled to the answer's room: short values stay, longer ones are kept shortest first while they fit, and one left out that model_show can read is given as its size, with the call that reads it (#2863)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/batch-result.ts
+        symbol: carryResolvedConflicts
+  metadata:
+    created_at: 2026-12-30T01:07:53.909Z
+    updated_at: 2026-12-30T01:07:53.909Z
     version: 1
 application.applicationfunction.cascade-drops:
   id: 11c6beb6-2658-4a03-82ff-f10e5bde2b6b
@@ -35381,6 +35398,23 @@ application.applicationfunction.relationship-not-in-declared-spec:
     created_at: 2026-11-25T16:42:35.476Z
     updated_at: 2026-11-25T16:42:35.476Z
     version: 1
+application.applicationfunction.relationship-page:
+  id: 72c6994b-200b-4ca2-8514-102a1885722c
+  path: application.applicationfunction.relationship-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: relationshipPage
+  description: "One page of an element's relationships: at most a given number in each direction from an offset, staged ones first, with each list's true length and the model_show call for the next page (#2795)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-show.ts
+        symbol: relationshipPage
+  metadata:
+    created_at: 2026-12-30T01:33:04.167Z
+    updated_at: 2026-12-30T01:33:04.167Z
+    version: 1
 application.applicationfunction.relationship-ref-of:
   id: c7eb9bba-2019-4a91-a291-65337ff17a4f
   path: application.applicationfunction.relationship-ref-of
@@ -48697,6 +48731,23 @@ application.applicationfunction.with-registry-lock:
   metadata:
     created_at: 2026-12-13T17:25:37.539Z
     updated_at: 2026-12-13T17:25:37.539Z
+    version: 1
+application.applicationfunction.with-relationships:
+  id: 6b46588d-948c-46f9-a2e3-8f512134fcdb
+  path: application.applicationfunction.with-relationships
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: withRelationships
+  description: "Puts one element's relationships into a model_show answer: whole when the answer fits its budget, else a default id read lowers its per-predicate cap and any other read pages the lists; limit or offset pages them from the start (#2795)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/model-show.ts
+        symbol: withRelationships
+  metadata:
+    created_at: 2026-12-30T01:07:53.909Z
+    updated_at: 2026-12-30T01:32:59.349Z
     version: 1
 application.applicationfunction.with-result-checkout:
   id: f0aab181-fad2-4535-99c7-325d2cb894fb

@@ -13,6 +13,10 @@
  * The older shape below (attention in full, then attentionNotListed) is what codebase_extract's
  * decide and reject lists still return.
  *
+ * What a write tells only once stays in that answer (#2863): an item that settled a landing conflict
+ * is listed whatever the limit, with what the base held (`resolvedConflicts`), for sending it again
+ * reads it as unchanged. A long base value is given as its size, with the model_show call that reads it.
+ *
  * A batch used to echo every item: 300 elements came back as 300 `{index, name, id, status}`
  * objects that all said "staged", the largest single cost in a model sync (#1182). The default
  * result is now the counts by status and the items that need attention: the ones that were not
@@ -38,8 +42,10 @@
  */
 
 import { z } from "zod";
+import type { RebasedField } from "../../core/landing-merge.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES } from "../../core/paging.js";
 import { countLimitArgument } from "../argument-vocabulary.js";
-import { detailField } from "./shared.js";
+import { compactJson, detailField } from "./shared.js";
 
 /**
  * The line width batch results are written at (jsonResult's compact form): wide enough that an
@@ -49,6 +55,22 @@ export const BATCH_RESULT_LINE_WIDTH = 400;
 
 /** How many attention items a batch lists in full unless `limit` says otherwise. */
 export const DEFAULT_ATTENTION_LIMIT = 50;
+
+/** A base value of a settled conflict up to this many bytes is carried, unless the answer would pass the client's limit. */
+const SHORT_BASE_BYTES = 256;
+
+/** What the server adds around a report: the changeset's name and the project, checkout and branch. */
+const ANSWER_WRAPPER_BYTES = 1024;
+
+/** The room longer base values have at least, however long the rest of the report is. */
+const MIN_BASE_VALUES_BYTES = 4 * 1024;
+
+/** The fields model_show can read back from the committed model, by the section that holds each. */
+const BASE_SECTIONS: Record<string, string> = {
+  description: "description",
+  source_reference: "sources",
+  accepted_gaps: "acceptedGaps",
+};
 
 /**
  * `detail` for a batch write (model_add, model_update, model_delete, relationship_add, relationship_delete): `compact` (the default)
@@ -77,7 +99,8 @@ export const verboseSchema = z
 export const limitSchema = countLimitArgument(
     `Batch form only. How many of the items that need attention are listed by position under their cause (default ` +
       `${DEFAULT_ATTENTION_LIMIT}), across the causes: one of every cause first. It caps the causes listed too (at ` +
-      "least one); causesTotal and notListed count what is left out. Pass a larger number to list more."
+      "least one); causesTotal and notListed count what is left out. An item that settled a landing conflict is listed " +
+      "whatever it is. Pass a larger number to list more."
   );
 
 /** How a write tool's list answers, for its description. */
@@ -85,7 +108,8 @@ export const BATCH_RESULT_DESCRIPTION =
   "A list answers summary first: total and counts by status, then causes, every item that needs attention grouped " +
   "by what is wrong (one missing element named by many items is one cause), each with its true count and its items " +
   `by position (index), up to limit items across the causes (default ${DEFAULT_ATTENTION_LIMIT}; limit caps the ` +
-  "causes too, and causesTotal says how many there are); notListed counts the rest. An item already as sent is " +
+  "causes too, and causesTotal says how many there are); notListed counts the rest. An item that settled a " +
+  "landing conflict is always listed, with resolvedConflicts. An item already as sent is " +
   "unchanged: counted, not listed, so a list can be sent again after a partial failure and writes nothing twice " +
   "(an item written with a warning comes back unchanged too, so its warning is in the first answer only). " +
   'detail: "full" returns every item as results (verbose: true is read as it).';
@@ -100,7 +124,14 @@ export interface BatchItemResult {
   suggestions?: string[];
   warnings?: string[];
   notes?: string[];
+  /** The landing conflicts this write settled, with what the base held (#2711). */
+  resolvedConflicts?: RebasedField[];
+  /** The id the element had before this item renamed it: the one the base still has. */
+  renamedFrom?: string;
 }
+
+/** A settled conflict as a batch's listed item carries it: the base's value, or its size when it was too long. */
+export type CarriedConflict = RebasedField | { field: string; baseBytes: number };
 
 /** One item of a {@link BatchAttentionGroup}. */
 export interface BatchAttentionGroupItem {
@@ -110,6 +141,8 @@ export interface BatchAttentionGroupItem {
   id?: string;
   /** What each `<id>`, `"<name>"` and `[n]` of the group's reason and suggestions stands for in this item, in order. */
   values?: Array<string | number>;
+  /** What the base held for each landing conflict this item's write settled (#2863). */
+  resolvedConflicts?: CarriedConflict[];
 }
 
 /** Attention items past the limit that share a status, a reason and suggestions. Together the groups hold every such item. */
@@ -166,7 +199,7 @@ export interface BatchReport<T extends BatchItemResult> {
   notListed?: number;
   /** With byCause, when the limit leaves causes out: how many causes there are in all. */
   causesTotal?: number;
-  /** With byCause, when items are not listed: how to list them. */
+  /** With byCause, when items are not listed or a base value is left out: how to list or read them. */
   more?: string;
 }
 
@@ -264,6 +297,8 @@ function splitItem(item: BatchItemResult): {
  * items' order of need (not written first), the largest first, and list items up to `limit` across
  * them: one item of every cause before a second of any. `limit` caps the causes listed too (at least
  * one is): `causesTotal` is how many there are, and the items of causes left out count as notListed.
+ * An item that settled a landing conflict is listed whatever the limit, and its cause with it: only
+ * this answer says what the base held (#2863).
  */
 export function batchCauses<T extends BatchItemResult>(
   flagged: T[],
@@ -308,10 +343,12 @@ export function batchCauses<T extends BatchItemResult>(
   );
 
   const causesTotal = drafts.length;
-  const shown = drafts.slice(0, Math.max(1, options.limit));
+  const settledConflict = (m: Member) => m.item.resolvedConflicts !== undefined;
+  const capped = Math.max(1, options.limit);
+  const shown = drafts.filter((draft, i) => i < capped || draft.members.some(settledConflict));
   let notListed = 0;
   let notListedWritten = 0;
-  for (const draft of drafts.slice(shown.length)) {
+  for (const draft of drafts.filter((draft) => !shown.includes(draft))) {
     notListed += draft.members.length;
     if (draft.written) notListedWritten += draft.members.length;
   }
@@ -339,6 +376,7 @@ export function batchCauses<T extends BatchItemResult>(
       index: m.item.index,
       ...(options.isWritten(m.item) && m.item.id ? { id: m.item.id } : {}),
       ...(values && m.parts.values.length ? { values: m.parts.values } : {}),
+      ...(m.item.resolvedConflicts ? { resolvedConflicts: [...m.item.resolvedConflicts] } : {}),
     });
     let group: BatchAttentionGroup;
     if (kind === "shared" || members.length === 1) {
@@ -363,7 +401,7 @@ export function batchCauses<T extends BatchItemResult>(
       };
       foldSharedValues(group);
     }
-    const items = group.items.slice(0, listed[i]);
+    const items = group.items.filter((entry, j) => j < listed[i] || entry.resolvedConflicts !== undefined);
     notListed += members.length - items.length;
     if (draft.written) notListedWritten += members.length - items.length;
     return {
@@ -377,6 +415,84 @@ export function batchCauses<T extends BatchItemResult>(
     };
   });
   return { causes, causesTotal, notListed, notListedWritten };
+}
+
+/**
+ * Holds the base values the listed items carry to the room the report has (#2863): short ones stay,
+ * longer ones are kept shortest first while they fit, and each left out is given as its size. An answer
+ * still past the client's limit then gives up more, the longest first, wherever that makes it smaller.
+ * `besides` is the rest of the answer's `more`. Returns the sentence naming the model_show call that
+ * reads what was left out, when anything was.
+ */
+function carryResolvedConflicts(
+  report: unknown,
+  causes: BatchCause[],
+  results: BatchItemResult[],
+  read: { rootPath?: string },
+  besides: string
+): string | undefined {
+  type Value = { conflicts: CarriedConflict[]; at: number; bytes: number; id: string; section: string; carried: CarriedConflict };
+  const byIndex = new Map(results.map((result) => [result.index, result]));
+  const values: Value[] = [];
+  for (const item of causes.flatMap((cause) => cause.items)) {
+    for (const [at, conflict] of (item.resolvedConflicts ?? []).entries()) {
+      const { field } = conflict;
+      const section = field.startsWith("attributes.") ? "attributes" : BASE_SECTIONS[field];
+      const written = byIndex.get(item.index);
+      const id = written?.renamedFrom ?? written?.id;
+      if (!section || !id || !("base" in conflict)) continue;
+      const bytes = Buffer.byteLength(JSON.stringify(conflict.base), "utf-8");
+      values.push({ conflicts: item.resolvedConflicts!, at, bytes, id, section, carried: conflict });
+    }
+  }
+
+  const cut: Value[] = [];
+  const named = new Set<string>();
+  const leaveOut = (entry: Value) => {
+    cut.push(entry);
+    named.add(entry.id);
+    entry.conflicts[entry.at] = { field: entry.conflicts[entry.at].field, baseBytes: entry.bytes };
+  };
+  const sentence = () => {
+    if (cut.length === 0) return undefined;
+    const call = { ids: [...named], base: true, sections: [...new Set(cut.map(({ section }) => section))], rootPath: read.rootPath };
+    return (
+      `resolvedConflicts gives ${cut.length} base value${cut.length === 1 ? "" : "s"} as baseBytes; before the plan ` +
+      `lands, read ${cut.length === 1 ? "it" : "them"} with model_show ${JSON.stringify(call)}.`
+    );
+  };
+
+  const long = values.filter(({ bytes }) => bytes > SHORT_BASE_BYTES).sort((a, b) => a.bytes - b.bytes);
+  const rest = Buffer.byteLength(JSON.stringify(report), "utf-8") - long.reduce((total, { bytes }) => total + bytes, 0);
+  let room = Math.max(MIN_BASE_VALUES_BYTES, COMPACT_ANSWER_BYTES - rest);
+  for (const entry of long) {
+    if (entry.bytes <= room) room -= entry.bytes;
+    else leaveOut(entry);
+  }
+
+  // The answer as it is sent, with the sentence that would name what is left out.
+  const size = () =>
+    Buffer.byteLength(compactJson(report, BATCH_RESULT_LINE_WIDTH), "utf-8") +
+    Buffer.byteLength(JSON.stringify(`${besides} ${sentence() ?? ""}`), "utf-8") +
+    ANSWER_WRAPPER_BYTES;
+  // `"base": <value>` becomes `"baseBytes": <n>`, and an id the call does not name yet joins it: a short
+  // value would only make the answer longer.
+  const saved = ({ bytes, id }: Value) => bytes - String(bytes).length - 5 - (named.has(id) ? 0 : id.length + 3);
+  const kept = values.filter((entry) => "base" in entry.conflicts[entry.at]).sort((a, b) => b.bytes - a.bytes);
+  const before = size();
+  const already = cut.length;
+  for (const entry of kept) {
+    if (saved(entry) <= 0) continue;
+    if (size() <= DEFAULT_ANSWER_BYTES) break;
+    leaveOut(entry);
+  }
+  // The first value left out brings the sentence with it: when that outweighs what the pass saved, keep them.
+  if (cut.length > already && size() >= before) {
+    for (const entry of cut.splice(already)) entry.conflicts[entry.at] = entry.carried;
+    named.clear();
+    for (const { id } of cut) named.add(id);
+  }
+  return sentence();
 }
 
 /**
@@ -399,6 +515,12 @@ export function batchReport<T extends BatchItemResult>(
     settled?: readonly string[];
     /** Answer summary first, by cause (causes), instead of attention and attentionNotListed. */
     byCause?: boolean;
+    /**
+     * With byCause: model_show with `base: true` reads what the items' settled conflicts were against,
+     * so a long value, or any in a very large list, may be left out and read there. Without it every value is carried whole (a plan
+     * with dependsOn: the committed model may not hold what the base had).
+     */
+    readBase?: { rootPath?: string };
   }
 ): BatchReport<T> {
   const counts: Record<string, number> = {};
@@ -418,7 +540,7 @@ export function batchReport<T extends BatchItemResult>(
   if (options.byCause) {
     const { causes, causesTotal, notListed, notListedWritten } = batchCauses(flagged, { limit, isWritten });
     const notWrittenLeft = notListed - notListedWritten;
-    const more = [
+    const unlisted = [
       `${flagged.length - notListed} of ${flagged.length} items that need attention are listed by position (index)` +
         (causesTotal > causes.length ? `, under ${causes.length} of ${causesTotal} causes, the largest first` : "") +
         `; notListed counts the rest (${notListed}).`,
@@ -436,15 +558,20 @@ export function batchReport<T extends BatchItemResult>(
               'list with detail: "full", or a larger limit, to have every one.',
           ]
         : []),
-    ].join(" ");
-    return {
+    ];
+    const report: BatchReport<T> = {
       total: results.length,
       counts,
       attentionTotal: flagged.length,
       causes,
       ...(causesTotal > causes.length ? { causesTotal } : {}),
-      ...(notListed > 0 ? { notListed, more } : {}),
+      ...(notListed > 0 ? { notListed } : {}),
     };
+    const read =
+      options.readBase &&
+      carryResolvedConflicts(report, causes, flagged, options.readBase, notListed > 0 ? unlisted.join(" ") : "");
+    const more = [...(notListed > 0 ? unlisted : []), ...(read ? [read] : [])].join(" ");
+    return { ...report, ...(more ? { more } : {}) };
   }
 
   // The same suggestions on many items (a type's valid predicates, its required attributes) are
