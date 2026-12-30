@@ -128,6 +128,9 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const back = !whoOf(link).every((who) => had.includes(who));
         const [was, to] = [back ? noteOf(base, link) : noteOf(seen, link), noteOf(shown, link)];
         if (was === to && !back) continue;
+        // At the element's new id the view can show the plan's link for one that is gone instead: nothing changed this one.
+        const goneAt = link.split(" ").map((end) => (placeOf(now, end) ? `gone:${placeOf(now, end)}` : end));
+        if ([[goneAt[0], link.split(" ")[2]], [link.split(" ")[0], goneAt[2]]].some(([source, target]) => to !== null && noteOf(seen, `${source} ${goneAt[1]} ${target}`) === to) && was !== null) continue;
         // Changed as the base has it now, that is what the plan found. A note of the plan's own is none it found.
         const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: isOwn(link, was) ? noteOf(base, link) : was }).from;
         if (from === to) mine.delete(link);
