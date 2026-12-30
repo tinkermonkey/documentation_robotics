@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798623926317-ijnofetzl",
   "changesetName": "as-built-cli-named-calls",
-  "gitHead": "b54ffc4aafce079f165a980825a10d7456cfbcb5",
+  "gitHead": "5f5da9e9f2c6c4d35297b615b824f66429e1f7f9",
   "since": "origin/main",
   "base": "477ea30bcd8a95b2bddc20d7de1e4bbbc4247fd5",
   "layers": null,
-  "writtenAt": "2026-12-30T10:45:02.348Z",
+  "writtenAt": "2026-12-30T11:12:51.159Z",
   "staged": [
     {
       "id": "application.applicationfunction.command-for-call",
@@ -310,6 +310,60 @@
       "file": "cli/tests/unit/commands/cli-call.test.ts",
       "symbol": "inCliTerms on a named call > runs a command with no --model from the project's folder",
       "name": "inCliTerms on a named call > runs a command with no --model from the project's folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > names the plan and the project in every keep-base command the refusal prints",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4",
+      "file": "cli/tests/integration/changeset-conflict-remedy-cli.test.ts",
+      "symbol": "dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is",
+      "name": "dr changeset commit --on-conflict keep-base (#2337) > writes a plan's name with a $ in it into the command as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-in-parentheses-that-a-quoted-name-hides-the-end-of-rather-4f0f2de0",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it",
+      "name": "inCliTerms on a named call > keeps a call in parentheses that a quoted name hides the end of, rather than dropping it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-projects-path-as-it-is-though-a-folder-of-it-is-named-as-a-ca09a989",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is",
+      "name": "inCliTerms on a named call > leaves the project's path as it is, though a folder of it is named as a tool is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-quotes-the-folder-of-the-farms-register-call-for-a-shell",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > quotes the folder of the farm's register call for a shell",
+      "name": "inCliTerms on a named call > quotes the folder of the farm's register call for a shell",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-relayout-a-sentence-writes-out-bare-from-the-projects-folder",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
+      "name": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
       "origin": {
         "by": "agent"
       }
