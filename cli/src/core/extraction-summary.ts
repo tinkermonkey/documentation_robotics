@@ -8,12 +8,15 @@
  * (`documentation-robotics/changesets/<id>/extraction.json`, committed with `metadata.yaml`): the
  * elements extraction staged, the updates it staged, what it left for the agent to check (candidate
  * deletes, suggested links and deletes), the commit it read (`gitHead`) and `since`. It leaves out the
- * cards, which are most of the record's size.
+ * cards, which are most of the record's size, but names the symbols of the ones still open and the files the run read
+ * nothing from (`files`, #2695), which drift reads once the record's plan has landed (core/drift-rule.ts).
  */
 
 import { access, readFile } from "node:fs/promises";
 import path from "node:path";
+import type { RangeFile } from "../analyzers/range-coverage.js";
 import { atomicWrite } from "../utils/file-io.js";
+import type { RecordedFiles } from "./drift-rule.js";
 
 export const EXTRACTION_SUMMARY_FILE = "extraction.json";
 
@@ -46,6 +49,12 @@ export interface ExtractionSummary {
   candidateDeletes: string[];
   suggestedLinks: string[];
   suggestedDeletes: string[];
+  /**
+   * What became of the files of a `since` run's range (#2695): both lists always there, so empty ones say that every file
+   * was read and decided. Absent when the record doesn't say: written by dr 0.25.0 or earlier, a run without `since` or of
+   * some layers only, waiting cards no run has staged for yet, or a decision cleared since the run.
+   */
+  files?: Pick<RecordedFiles, "undecided" | "notRead">;
 }
 
 /** The fields of codebase_extract's stored record the summary is made from. */
@@ -61,10 +70,31 @@ export interface SummarySource {
   candidateDeletes?: string[];
   suggestedLinks?: Array<{ key: string }>;
   suggestedDeletes?: string[];
+  limitedTo?: unknown;
+  cards?: Array<{ file: string | null; symbol: string; changedInRange?: boolean; checkAgain?: unknown }>;
+  rangeOnly?: boolean;
+  lists?: Record<string, unknown[]>;
+}
+
+/** What became of the files of the range a run read, from its record; undefined when the run can't say it of every one. */
+function filesOfRun(record: SummarySource): ExtractionSummary["files"] {
+  const range = record.lists?.rangeFiles as RangeFile[] | undefined;
+  if (!record.since || record.layers || !range) return undefined;
+  const undecided = new Map<string, Set<string>>();
+  for (const card of record.cards ?? []) {
+    // A symbol the range did not touch is not this run's to decide (analyzers/triage.ts inPile).
+    if (!card.file || (record.rangeOnly && !card.changedInRange && !card.checkAgain)) continue;
+    undecided.set(card.file, (undecided.get(card.file) ?? new Set()).add(card.symbol));
+  }
+  const read = new Set(["carded", "read", "deleted", ...(record.limitedTo ? ["outsidePass"] : [])]);
+  return {
+    undecided: [...undecided].sort(([a], [b]) => (a < b ? -1 : 1)).map(([file, symbols]) => ({ file, symbols: [...symbols].sort() })),
+    notRead: range.filter((f) => !read.has(f.status)).map((f) => f.file).sort(),
+  };
 }
 
 /** The summary of a stored record: its staged elements without their full attributes. */
-export function summarize(record: SummarySource, now: string = new Date().toISOString()): ExtractionSummary {
+export function summarize(record: SummarySource, now: string = new Date().toISOString(), files?: ExtractionSummary["files"]): ExtractionSummary {
   return {
     version: 1,
     changesetId: record.changesetId,
@@ -92,6 +122,7 @@ export function summarize(record: SummarySource, now: string = new Date().toISOS
     candidateDeletes: record.candidateDeletes ?? [],
     suggestedLinks: (record.suggestedLinks ?? []).map((l) => l.key),
     suggestedDeletes: record.suggestedDeletes ?? [],
+    ...(files ? { files } : {}),
   };
 }
 
@@ -101,9 +132,10 @@ function summaryPath(rootPath: string, changesetId: string): string {
 
 /**
  * Write the summary into the changeset's folder. A changeset with no folder yet (a record kept for
- * cards that wait) gets none: the folder is the changeset's, and is made with it.
+ * cards that wait) gets none: the folder is the changeset's, and is made with it. Only a run (`ran`) says what became of
+ * its range's files; any other write of the record keeps what the summary says of them.
  */
-export async function writeExtractionSummary(rootPath: string, record: SummarySource): Promise<void> {
+export async function writeExtractionSummary(rootPath: string, record: SummarySource, { ran = false }: { ran?: boolean } = {}): Promise<void> {
   if (!record.changesetId) return;
   const file = summaryPath(rootPath, record.changesetId);
   try {
@@ -111,7 +143,23 @@ export async function writeExtractionSummary(rootPath: string, record: SummarySo
   } catch {
     return;
   }
-  await atomicWrite(file, JSON.stringify(summarize(record), null, 2) + "\n");
+  const files = ran ? filesOfRun(record) : (await readExtractionSummary(rootPath, record.changesetId))?.files;
+  await atomicWrite(file, JSON.stringify(summarize(record, undefined, files), null, 2) + "\n");
+}
+
+/**
+ * Takes symbols decided without a run (a `reject` alone) out of the undecided ones in a staged changeset's summary. With
+ * null, forgets what it says of its files (a decision was cleared): unknown until the next run, never all decided.
+ */
+export async function settleUndecided(rootPath: string, changesetId: string, decided: Array<{ file: string | null; symbol: string }> | null): Promise<void> {
+  const summary = await readExtractionSummary(rootPath, changesetId);
+  if (!summary?.files) return;
+  const { files, ...rest } = summary;
+  const gone = new Set(decided?.map((d) => `${d.file}#${d.symbol}`));
+  const undecided = files.undecided
+    .map((entry) => ({ ...entry, symbols: entry.symbols.filter((symbol) => !gone.has(`${entry.file}#${symbol}`)) }))
+    .filter((entry) => entry.symbols.length > 0);
+  await atomicWrite(summaryPath(rootPath, changesetId), JSON.stringify({ ...rest, ...(decided ? { files: { ...files, undecided } } : {}) }, null, 2) + "\n");
 }
 
 /** The summary committed with a changeset; null when it has none or it can't be read. */

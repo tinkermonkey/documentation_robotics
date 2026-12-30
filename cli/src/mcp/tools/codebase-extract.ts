@@ -315,6 +315,7 @@ import {
   SHOWN_FILE,
   KEEP_FILES,
   extractDir,
+  symbolsOfLandedRecords,
   writeCardsRecord,
   cardsPath,
   emptyChangeset,
@@ -331,6 +332,7 @@ import {
   markRecords,
   unstagedIds,
 } from "./codebase-extract-records.js";
+import { settleUndecided } from "../../core/extraction-summary.js";
 import { askedEntries, limitBlock, limitDetection, limitHeld, limitRange, limitSentence, readBefore, sameLimit, type RangeLimit } from "./codebase-extract-limit.js";
 import {
   changesetForRun,
@@ -4817,6 +4819,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         const symbolKeptFor = new Map<number, string[]>();
         /** Reject items that name code no run showed as a card, by index, and whether its file has the symbol (#2378). */
         const outsideCards = new Map<number, { key: string; found: boolean }>();
+        /** The symbols this call's rejects decide, for the changeset's committed summary (#2695). */
+        const settledNow: Array<{ file: string | null; symbol: string }> = [];
         const inBase: string[] = [];
         const keptElements: Array<{ id: string; alsoNames: string[] }> = [];
         const relationshipsToUnstage: Array<RelationshipRef & { key: string }> = [];
@@ -4998,10 +5002,13 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             decideKeys.add(d.card);
           }
           const cardRefs = [...rejects.cards, ...inFiles.refs];
+          // Read only for a kept item, whose rule is what drift reads.
+          const recorded = rejects.cards.some((c) => keepAt(c.index)) ? await symbolsOfLandedRecords(projectRoot) : undefined;
           const fromCards = cardRefs.length
             ? cardsToReject(stored, changesetRejectables(extractionChangeset, graph), changesetLabel, cardRefs, {
                 owners: await symbolOwners(graph),
                 read: (file, symbol) => (path.relative(codebaseRoot, path.resolve(codebaseRoot, file)).startsWith("..") || !existsSync(path.resolve(codebaseRoot, file)) ? "no-file" : fileHoldsSymbol(codebaseRoot, file, symbol) ? "in-file" : "not-found"),
+                recorded: (file, symbol) => !!recorded?.has(decisionKey(file, symbol)),
               })
             : { found: [], problems: [] };
           const decidedHere: RejectProblem[] = [];
@@ -5107,9 +5114,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
               continue;
             }
             rejectedKeys.set(key, card.symbol);
+            settledNow.push({ file: card.file, symbol: card.symbol });
             if (card.outsideCards) outsideCards.set(card.index, { key, found: card.outsideCards === "in-file" });
             if (keepAt(card.index)) {
-              const why = card.outsideCards === "not-found" ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
+              const why = card.outsideCards === "not-found" && !card.recorded ? "its file does not have the symbol's text, so a rule on it may hold nothing" : unkeepable(card);
               if (!why && filesItems.has(card.index) && ruledFiles.has(card.index)) continue;
               if (!why && !filesItems.has(card.index)) {
                 // A card kept is a rule on its file and symbol. It was named one at a time, as a recorded
@@ -5216,6 +5224,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           };
           await writeCardsRecord(projectRoot, changeset.id!, stored);
           if (wasPending) await rm(path.join(extractDir(projectRoot), PENDING_FILE), { force: true });
+        }
+        if (!preview && changeset?.status === "staged") {
+          if (cleared) await settleUndecided(projectRoot, changeset.id!, null);
+          else if (settledNow.length) await settleUndecided(projectRoot, changeset.id!, settledNow);
         }
         if (unstaged.length || unstagedRels.length) await reloadModel(args.rootPath);
         // Each reject item's result, in the shape of the other batch writes (batch-result.ts): counts
@@ -7958,7 +7970,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(Object.keys(runLists).length || narrowedRun ? { lists: narrowedRun ? carriedLists() : runLists } : {}),
             ...(stagedRelationships.length ? { stagedRelationships } : {}),
           };
-          await writeCardsRecord(projectRoot, changeset.id!, record);
+          await writeCardsRecord(projectRoot, changeset.id!, record, { ran: true });
           // The record makes a changeset this run didn't create extraction's: it declares so.
           await declareExtractionPurpose(projectRoot, manager, changeset, record);
           // Waiting cards this changeset now holds.

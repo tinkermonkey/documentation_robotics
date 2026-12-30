@@ -1735,7 +1735,7 @@ describe("project_status", () => {
           );
           commitModel();
 
-          const element = { id: "application.applicationservice.refund", file: "src/checkout.ts", plan: "changeset-plan-1", record: "extract-a..b" };
+          const element = { id: "application.applicationservice.refund", file: "src/checkout.ts", symbols: ["checkout"], plan: "changeset-plan-1", record: "extract-a..b" };
           const data = await status(rootPath);
           expect(data.codeDrift.status).toBe("drift");
           // The landing still reconciles its own commits: the file is what counts.
@@ -1743,6 +1743,32 @@ describe("project_status", () => {
           expect(data.codeDrift.coveredByVerifiedPlans).toEqual({ files: 0, commits: 1 });
           expect(data.codeDrift.recordedNotInModel).toEqual({ elements: 1, files: 1, filesNotCredited: 1, first: [element] });
           expect(JSON.stringify(data)).toContain("1 element that landed plans' as-built records add is not in the model");
+        });
+
+        it("lists the symbols a landed record left undecided, says how to settle them, and counts files nobody read (#2695)", async () => {
+          await writeFile(join(rootPath, "src", "checkout.ts"), "export const checkout = 2;\nexport const refund = 1;\n");
+          git(rootPath, "commit", "-q", "-am", "the plan's build");
+          const built = git(rootPath, "rev-parse", "HEAD");
+          await stampReconciled(rootPath, { changeset: "extract-bootstrap", codeCommit: modelSha });
+          await recordVerification(built, "src/checkout.ts");
+          const summary = join(rootPath, "documentation-robotics", "changesets", "changeset-verified-1", "extraction.json");
+          const says = (files: unknown) => writeFile(summary, JSON.stringify({ version: 1, changesetId: "changeset-verified-1", base: modelSha, files }));
+          await says({ undecided: [{ file: "src/checkout.ts", symbols: ["refund"] }], notRead: [] });
+          commitModel();
+
+          const left = { file: "src/checkout.ts", symbol: "refund", plan: "changeset-plan-1", record: "extract-a..b" };
+          const data = await status(rootPath);
+          expect(data.codeDrift.status).toBe("drift");
+          expect(data.codeDrift.commitsSince).toBe(0);
+          expect(data.codeDrift.leftUndecided).toEqual({ symbols: 1, files: 1, first: [left] });
+          expect(JSON.stringify(data.nextStep)).toContain("left 1 symbol undecided");
+          expect(JSON.stringify(data.nextStep)).toContain("keep: true");
+          expect((await page(rootPath, "leftUndecided")).items).toEqual([left]);
+
+          await says({ undecided: [], notRead: ["src/checkout.ts"] });
+          const unread = (await status(rootPath)).codeDrift;
+          expect(unread.leftUndecided).toBeUndefined();
+          expect(unread.coveredByVerifiedPlans).toMatchObject({ files: 1, notRead: 1, first: [{ file: "src/checkout.ts", read: false }] });
         });
 
         it("leaves a version-only bump of a manifest out of the drift, committed or not (#2624)", async () => {

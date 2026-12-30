@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A kept as-built record says what became of each file, and a later "not an element" is kept (#2695).**
+  - The record's `extraction.json` names the symbols a `since` run left undecided and the files it read nothing from (`files`). Once its plan lands, `project_status` (`codeDrift.leftUndecided`, `list: "leftUndecided"`) and the CI model check list those symbols and count their files as drift. `coveredByVerifiedPlans.notRead` counts the covered files nobody read, and `read` on a listed file tells "read, adds nothing" from "not read". The CI check only reports them: its limit counts commits. Records written before read as they did.
+  - After the landing, `codebase_extract` with only `reject: [{card: "<file>#<symbol>", keep: true, reason}]` settles a symbol or a recorded element that is not one, also when its code is gone. The judgement is a rule in `extraction-rules.yaml`: commit it. A later record that names the symbol is listed again.
+  - `recordedNotInModel` entries name their `symbols`.
 - **A `codebase_extract` run says what it left out and why (#2800, #2789, #2790).**
   - `list: "notElementsInRange"` names each symbol of a `since` range that was decided not to be an element and whose code the range changed, with the recorded reason and what changed: `now exported` (committed or not), `added` or `edited`. `notElements.inRange` counts them and names the newly exported ones (`nowExported`), which before were only part of a count, or, exported by an `export { name }` line, not counted at all. No record is cleared.
   - `list: "notFollowed"` reads the calls that test case cards could not follow, after the case is decided or modelled. A case whose helpers nest deeper than four now says so too.
@@ -51,6 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two branches can each keep a rule on a symbol (#2695).** The generated name could be the same for two files' symbols, and the merged `extraction-rules.yaml` was refused. A rule on one symbol of one file now has a name of its own, the same rule twice is read as one, and two different rules under one name are refused, by name. dr 0.25.0 refuses a file that holds the same rule twice: remove one of them where it is still in use.
 - **A `codebase_extract` read or reject that names `since` is of that range (#2927).** `view`, `list`, `page` and a `reject` of cards with `since` and no `changeset` now take the latest run of that range in the checkout (the plan in force's first), whichever changeset is active: before, they were refused when several runs were read at the commit. When no run is of that range, or the changeset named holds another, the call is refused, naming `since` and the call that reads the range first. Before, a `reject` was recorded against the other run's cards, and a record kept after its plan landed, or of a run with no cards, was read whatever `since` said. A `reject` sent beside a preview's `view` or `list` is checked against the cards of that preview.
 - **`codebase_extract` says so when `files` or `view` doesn't filter the list asked for (#2922).** `list: "notRelationships"` returned every record whatever `files` said, `view` was echoed beside lists it never filtered, and other lists refused `files` with a message about something else. Each is now refused, naming what does filter.
 - **`codebase_extract` suggests more of the links the code plainly makes (#2774).**

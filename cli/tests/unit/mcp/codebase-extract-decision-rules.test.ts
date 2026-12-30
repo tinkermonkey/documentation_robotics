@@ -8,6 +8,8 @@ import { mkdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { notElementRules } from "../../../src/core/drift-rule.js";
+import { readExtractionSummary } from "../../../src/core/extraction-summary.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
@@ -143,6 +145,11 @@ const write = async (file: string, text: string) => {
   await mkdir(join(rootPath, file, ".."), { recursive: true });
   await writeFile(join(rootPath, file), text);
 };
+/** The since run's own changeset. */
+async function asBuilt() {
+  clearModelCache();
+  return (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).find((c) => c.name === "as-built")!;
+}
 /** A staged plan with one element, left active. */
 async function planWith(element: Record<string, unknown>): Promise<void> {
   ok(await changesetCreateHandler({ name: "the-plan", description: "A change.", rootPath }));
@@ -413,6 +420,32 @@ describe("codebase_extract: rejecting code no run showed (#2378)", () => {
     expect(await notElements()).toEqual(["src/lib/date.ts#formatDate"]);
   }, SLOW);
 
+  it("keeps the rule for a symbol a landed record names, though its code or its file is gone (#2695)", async () => {
+    await write("src/lib/date.ts", "export class Dates { format() {} }\n");
+    const handler = await since();
+    ok(await handler({ since: "main", changeset: "as-built", decide: [{ card: `${PLAN}#buildPlan`, as: FUNCTION, reason: "it plans" }], rootPath } as any));
+    const id = (await asBuilt()).id!;
+    const dir = join(rootPath, "documentation-robotics", "changesets", id);
+    const reject = ["src/lib/date.ts#formatDate", "src/lib/gone.ts#parseDate", "src/lib/gone.ts#other"].map((card) => ({ card, reason: "a helper", keep: true }));
+    const judge = async () => ok(await handler({ verbose: true, reject, rootPath } as any)).reject.results.map((r: any) => [r.status, r.notKept !== undefined]);
+    const summary = JSON.parse(await readFile(join(dir, "extraction.json"), "utf-8"));
+    summary.files.undecided = [{ file: "src/lib/date.ts", symbols: ["formatDate"] }, { file: "src/lib/gone.ts", symbols: ["parseDate"] }];
+    const leave = () => writeFile(join(dir, "extraction.json"), JSON.stringify(summary));
+    await leave();
+    // Not landed: only this run knows of them.
+    expect(await judge()).toEqual([["recorded", true], ["unknown", false], ["unknown", false]]);
+    await leave();
+    const metadata = join(dir, "metadata.yaml");
+    await writeFile(metadata, (await readFile(metadata, "utf-8")).replace(/^status: .*$/m, "status: recorded"));
+    clearModelCache();
+    ok(await handler({ clearRejected: ["src/lib/date.ts#formatDate"], rootPath } as any));
+    expect(await judge()).toEqual([["kept", false], ["kept", false], ["unknown", false]]);
+    expect(notElementRules(await readFile(join(rootPath, "documentation-robotics", "extraction-rules.yaml"), "utf-8")).map((r) => `${r.file}#${r.symbol}`)).toEqual([
+      "src/lib/date.ts#formatDate",
+      "src/lib/gone.ts#parseDate",
+    ]);
+  }, SLOW);
+
   it("records nothing for code an element of the model or of the plan names", async () => {
     ok(await modelAddHandler({ rootPath, layer: "application", type: "applicationfunction", name: "Format Date", sourceFile: "src/lib/date.ts", sourceSymbol: "formatDate", sourceProvenance: "extracted" } as any));
     clearModelCache();
@@ -433,6 +466,54 @@ describe("codebase_extract: rejecting code no run showed (#2378)", () => {
     expect(again.notElements.inRange).toEqual({ total: 5, rejected: 5, unstaged: 0, more: expect.stringContaining('list: "notElementsInRange"') });
     expect(again.message).toContain("5 symbol(s) the range changed are left out");
     expect(again.message).toContain("clearRejected");
+  }, SLOW);
+});
+
+describe("codebase_extract: what the committed record says became of the range's files (#2695)", () => {
+  const filesOf = async () => {
+    const id = (await asBuilt()).id!;
+    return (await readExtractionSummary(rootPath, id))?.files;
+  };
+  const OPEN = [{ file: PLAN, symbols: ["PlanOptions", "applyPlan", "pluralize", "tally"] }];
+  const range = (h = harness()) => {
+    h.changes.value = inRange(PLAN, "src/app/empty.ts");
+    return handlerOf(h);
+  };
+  // A run that stages nothing makes no changeset, so nothing is committed for it.
+  const RUN = { since: "main", changeset: "as-built", intent: "as built", decide: [{ card: `${PLAN}#buildPlan`, as: FUNCTION, reason: "it plans" }] };
+
+  it("names the symbols left open and the files not read, and follows a decision made without a run", async () => {
+    const handler = range();
+    ok(await handler({ ...RUN, rootPath } as any));
+    expect(await filesOf()).toEqual({ undecided: OPEN, notRead: ["src/app/empty.ts"] });
+    const reject = [{ card: `${PLAN}#tally`, reason: "a helper" }, { card: `${PLAN}#pluralize`, reason: "a helper", keep: true }];
+    ok(await handler({ preview: true, reject, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual(OPEN);
+    ok(await handler({ reject, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual([{ file: PLAN, symbols: ["PlanOptions", "applyPlan"] }]);
+    ok(await handler({ ...RUN, confirm: true, decide: [{ where: { files: PLAN }, as: "none", reason: "helpers" }], rootPath } as any));
+    // Both lists are there when nothing is left: decided is not the same as unknown.
+    expect(await filesOf()).toEqual({ undecided: [], notRead: ["src/app/empty.ts"] });
+  }, SLOW);
+
+  it("says nothing once a decision is cleared, until the next run", async () => {
+    const handler = range();
+    ok(await handler({ ...RUN, rootPath } as any));
+    ok(await handler({ reject: [{ card: `${PLAN}#tally`, reason: "a helper" }], rootPath } as any));
+    ok(await handler({ clearRejected: [`${PLAN}#tally`], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handler({ ...RUN, rootPath } as any));
+    expect((await filesOf())?.undecided).toEqual(OPEN);
+  }, SLOW);
+
+  it("says nothing for a run of some layers, or without since", async () => {
+    ok(await range()({ ...RUN, layers: ["application"], rootPath } as any));
+    expect(await filesOf()).toBeUndefined();
+    ok(await handlerOf()({ changeset: "whole", intent: "all", decide: [{ card: `${REPORT}#renderReport`, as: FUNCTION, reason: "it renders" }], rootPath } as any));
+    clearModelCache();
+    const whole = (await new StagingAreaManager(rootPath, await Model.load(rootPath)).list()).find((c) => c.name === "whole");
+    expect(whole).toBeDefined();
+    expect((await readExtractionSummary(rootPath, whole!.id!))?.files).toBeUndefined();
   }, SLOW);
 });
 

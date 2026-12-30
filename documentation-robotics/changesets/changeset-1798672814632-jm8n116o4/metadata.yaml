@@ -1,0 +1,19 @@
+id: changeset-1798672814632-jm8n116o4
+name: record-says-what-became-of-each-file
+description: |-
+  A kept as-built record says which files of its range were left undecided and which were not read, and an agent can say after the landing that a listed element is not one (#2695).
+
+  **In scope:** the drift rule project_status and the CI check share, `extraction.json`, and the kept rules in `extraction-rules.yaml`.
+
+  **Done when:**
+  - drift counts a file whose cards were left undecided, and names its symbols and the call that settles them;
+  - a covered file says whether the run read it;
+  - a kept `none` rule on exactly the file and symbol of a listed element stops drift listing it, unless a later record adds the element again;
+  - project_status and the CI check agree;
+  - older records read as before, and dr 0.25.0 opens a project holding a new one.
+created: 2026-12-30T23:20:14.744Z
+status: staged
+baseSnapshot: v2:sha256:80d9331eaa268becd1297d8459a3540c0b7f24b6480b091a8794143a24db8edb
+origin:
+  kind: plan
+purpose: plan

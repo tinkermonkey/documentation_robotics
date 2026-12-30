@@ -537,6 +537,24 @@ commit` and the viewer's `POST /api/changesets/:id/commit` run, on a fresh read 
   generation time and the README's "Last Updated" row don't count. The CLI, `changeset_commit` and
   the viewer's Apply share this path.
 
+### Settling what a landed record left
+
+A landed plan's as-built record is fixed. What it lists in `recordedNotInModel` and `leftUndecided` is
+settled in one of two ways, after reading the code:
+
+- It is an element: add it in a new plan and land that.
+- It is not: call `codebase_extract` with only
+  `reject: [{card: "<file>#<symbol>", keep: true, reason: "..."}]` and commit
+  `documentation-robotics/extraction-rules.yaml`. The judgement is kept there, as a rule on exactly that
+  file and symbol, also when a landed record names a symbol whose code or file is gone.
+
+Drift reads only such a rule: `as: none`, one `file`, one exact `symbol` and `decided.at`. A broader rule, or
+one written by hand without a date, stops cards but settles nothing here. The rule holds against records
+written before it was decided. An element in the model always wins over it, and a later record that adds
+the symbol, or leaves it undecided, is listed again: judge it again if it still isn't one. The rule also
+keeps later runs from showing the symbol as a card; a `decide` item that names the card overrides it. An
+element recorded with no symbol can't be settled this way and stays listed until the next reconcile.
+
 ### Which landings reconcile the model with the code
 
 Code drift is reconciled only by an as-built landing: a changeset whose purpose is `bootstrap` or
@@ -613,7 +631,8 @@ drifted changeset. `sections` (`checkout`, `model`, `spec`, `server`, `changeset
 says compact, with `project` and `nextStep`; `sectionsLeftOut` names the rest. These are defaults,
 not cut-offs. `project_status` with `list` returns any list in full: `stagedChangesets`,
 `changedSourceFiles`, `uncommittedSourceFiles`, `unreferencedFiles`, `landedSince`,
-`changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans`, `siblingPlansNotRead` or `recordedNotInModel`,
+`changedSinceIndex`, `uncommittedEdits`, `otherCheckouts`, `siblingPlans`, `siblingPlansNotRead`, `recordedNotInModel` or
+`leftUndecided`,
 paged by bytes: a page holds as many entries as fit 15 KB unless `limit` says otherwise (no upper bound), and
 `offset` reads on. The answer is `items` and `page: {total, returned, offset, nextOffset}`, the shape every
 paged dr tool uses, with `nextOffset` absent on the last page, and `more` naming the exact call for the next
@@ -734,9 +753,18 @@ says how to ask for the other.
   `recordedNotInModel` counts those elements and the files that count for them (`filesNotCredited`),
   and `list: "recordedNotInModel"` names each with its file, plan and record; `symbolNotFound` marks
   one whose symbol the file's text no longer has, which is listed and holds nothing back, as does one git could not trace in time (`historyNotRead`). Read them
-  in the code and land the ones that are elements in a new plan; the rest stay listed until the next
-  reconcile. Before a plan lands, `changeset_unstage` takes an element you decide against
-  out of its as-built record. A `package.json` or `plugin.json` change that only moves `version` is
+  in the code and land the ones that are elements in a new plan. Before a plan lands, `changeset_unstage`
+  takes an element you decide against out of its as-built record; after, see
+  [Settling what a landed record left](#settling-what-a-landed-record-left).
+  An as-built record also says what became of its range's files (#2695): `files` in its
+  `extraction.json` names the symbols left `undecided`, by file, and the files the run read nothing
+  from (`notRead`); the range's other files were read and decided. A file with a symbol left undecided
+  gets no credit from any plan, and `leftUndecided` counts those symbols and files, with
+  `list: "leftUndecided"` naming each. In `coveredByVerifiedPlans`, `notRead` counts the covered files
+  the run didn't read, and a listed file's `read` says which: a `rangeOnly` file with `read: true` was
+  read and adds nothing. A record without `files` (from dr 0.25.0 or earlier, a run with no `since` or
+  of some layers, or one whose rejection was cleared since) says neither, and is credited as before.
+  The CI check lists the same, and only reports it: its limit counts commits, which this doesn't change. A `package.json` or `plugin.json` change that only moves `version` is
   not drift (`versionOnly`, #2624). An
   as-built landing that isn't committed yet shows as `uncommittedReconciliation`, and
   drift counts from it once `documentation-robotics/` is committed. A model with no stamp (from
@@ -1064,6 +1092,10 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    rejects apply. An item that lacks an attribute its type requires is refused in the call as in its
    preview (`needs-attributes`, with `requiredAttributes`). `recorded` and `keptRules` say what a decision
    leaves behind for later runs, what it covers and how to undo it.
+
+   Rules kept on two branches usually meet in a git conflict at the end of `extraction-rules.yaml`: keep
+   both. The name `keep: true` gives a rule on one symbol of one file is that symbol's own, and the same
+   rule twice is read as one, as decided last. Two different rules under one name are refused, by name.
 
    A decision stays in the range its run read. One that names no `since` and no `changeset`, after a run
    that read a range, is refused with the arguments to pass: it would cover the whole repository.

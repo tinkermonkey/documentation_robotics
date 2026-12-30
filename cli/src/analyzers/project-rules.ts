@@ -19,6 +19,7 @@
  * Tier 0, the node mapping, route recognition and Tier 1 only suggest (#1492): a card carries their
  * suggestion, and a rule or a decide item is the agent's decision about it.
  */
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -357,12 +358,22 @@ export function compileRule(raw: unknown, position?: number): CompiledRule {
 /** Compile a list of rules; a duplicate name or a malformed rule throws, naming it. */
 export function compileRules(raw: unknown[]): CompiledRule[] {
   const out: CompiledRule[] = [];
-  const seen = new Set<string>();
+  const seen = new Map<string, number>();
   raw.forEach((r, i) => {
     const compiled = compileRule(r, i);
-    if (seen.has(compiled.rule.name)) throw new Error(`rule '${compiled.rule.name}' is in the file twice: rule names are unique`);
-    seen.add(compiled.rule.name);
-    out.push(compiled);
+    const { name, decided } = compiled.rule;
+    const at = seen.get(name);
+    if (at === undefined) {
+      seen.set(name, out.length);
+      out.push(compiled);
+      return;
+    }
+    // The same decision kept on two branches, both kept in the merge (#2695): one rule, as it was decided last.
+    const first = out[at].rule;
+    if (ruleDecides(first) !== ruleDecides(compiled.rule)) {
+      throw new Error(`rule '${name}' is in the file twice, and the two decide differently: rule names are unique, so rename one or remove the one that is wrong`);
+    }
+    if ((decided?.at ?? "") > (first.decided?.at ?? "")) out[at] = compiled;
   });
   return out;
 }
@@ -439,14 +450,24 @@ export async function saveProjectRule(
   const existing = (await loadProjectRules(projectRoot)).map((c) => c.rule);
   const same = existing.find((r) => r.name !== rule.name && !replacedNext.has(r.name) && ruleDecides(r) === ruleDecides(rule));
   const at = existing.findIndex((r) => r.name === rule.name);
-  if (same && at < 0) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
+  // A symbol judged again is judged now: drift reads when (core/drift-rule.ts notElementRules, #2695).
+  const again = !!same && isOneSymbol(rule) && rule.as === "none";
+  if (same && at < 0 && !again) return { replaced: false, file: projectRulesPath(projectRoot), duplicateOf: same.name };
   // The rule it replaces goes, whether this one takes its place or another already says the same.
-  const rules = same ? existing.filter((_, i) => i !== at) : at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
+  const rules = same
+    ? existing.filter((_, i) => i !== at).map((r) => (again && r === same ? { ...r, reason: rule.reason, ...(rule.decided ? { decided: rule.decided } : {}) } : r))
+    : at >= 0 ? existing.map((r, i) => (i === at ? rule : r)) : [...existing, rule];
   const file = projectRulesPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
   const body: ProjectRulesFile = { version: 1, rules };
   await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`);
   return { replaced: at >= 0, file, ...(same ? { duplicateOf: same.name } : {}) };
+}
+
+/** Whether a rule is on one symbol pattern of one file and nothing else. */
+function isOneSymbol(rule: Pick<ProjectRule, "where">): boolean {
+  const { file, symbol, ...others } = rule.where ?? {};
+  return typeof file === "string" && !!symbol && Object.values(others).every((v) => v === undefined);
 }
 
 /** A name for a rule nobody named: what it decides and which symbols, short and stable. */
@@ -467,7 +488,10 @@ export function ruleNameFor(rule: Pick<ProjectRule, "where" | "relationship" | "
     parts.push(rule.relationship.predicate, (rule.relationship.source ?? rule.relationship.target ?? "").split(".").pop() ?? "");
   }
   const decision = rule.as === "none" ? "not" : (rule.as.split(".").pop() ?? rule.as);
-  const base = slug([decision, ...parts].join(" ")).slice(0, 60) || "rule";
+  const words = slug([decision, ...parts].join(" ")).slice(0, 60) || "rule";
+  // Many files have a symbol of one name, and two branches can each keep a rule without seeing the other's: the name of a
+  // rule on one symbol of one file is its own (#2695), so both can stay in a merge.
+  const base = isOneSymbol(rule) ? `${words.slice(0, 51)}-${createHash("sha256").update(`${w!.file}#${w!.symbol}`).digest("hex").slice(0, 8)}` : words;
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}-${i}`)) return `${base}-${i}`;
 }
