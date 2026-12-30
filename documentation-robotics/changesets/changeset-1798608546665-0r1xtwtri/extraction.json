@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798608546665-0r1xtwtri",
   "changesetName": "extract-3415e45..1d03143",
-  "gitHead": "4be16d9ebd0ecf7c32e10601079eb5b814f04276",
+  "gitHead": "be6341059bb052af29f607f4c4e8484385dd5f44",
   "since": "origin/main",
   "base": "4eabbab07b6799a688ab78a2fd55cbbdd0f98f7b",
   "layers": null,
-  "writtenAt": "2026-12-30T05:55:33.035Z",
+  "writtenAt": "2026-12-30T06:04:14.980Z",
   "staged": [
     {
       "id": "application.applicationfunction.symbols-by-file",
@@ -148,6 +148,15 @@
       "file": "cli/tests/unit/core/git-batch.test.ts",
       "symbol": "reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern",
       "name": "reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89",
+      "file": "cli/tests/unit/core/git-batch.test.ts",
+      "symbol": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
+      "name": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
       "origin": {
         "by": "agent"
       }
