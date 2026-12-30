@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798668763979-llzqneoi4",
   "changesetName": "as-built-extract-reads-the-range-asked-for",
-  "gitHead": "0309175d69f541fc4dbd39a54ae715dd538b95a5",
+  "gitHead": "5471f107d41e012bbd1d0d214300a693c69a8ed4",
   "since": "origin/main",
-  "base": "f6c23fc072f382bc5dd27d2213ec3e94547f9c4c",
+  "base": "515cdc25792b36c11ff8dfa3055ce22cc8bb1c1e",
   "layers": null,
-  "writtenAt": "2026-12-30T22:35:09.608Z",
+  "writtenAt": "2026-12-30T22:53:58.894Z",
   "staged": [
     {
       "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2",
@@ -58,6 +58,69 @@
       "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
       "symbol": "a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several",
       "name": "a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-of-range",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "runOfRange",
+      "name": "runOfRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's",
+      "name": "a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved",
+      "name": "a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing",
+      "name": "a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names",
+      "name": "a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it",
+      "name": "a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range",
+      "name": "a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range",
       "origin": {
         "by": "agent"
       }
