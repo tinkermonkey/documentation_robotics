@@ -21,7 +21,8 @@ import {
   VERIFY_SECTIONS,
   type VerifySection,
 } from "../../core/changeset-verify.js";
-import { CODE_EVIDENCE_SECTIONS, compactCodeEvidence, type CodeEvidenceSection } from "../../core/code-evidence-compact.js";
+import { CODE_EVIDENCE_SECTIONS, CODE_GRAPH_SECTIONS, compactCodeEvidence, type CodeEvidenceSection } from "../../core/code-evidence-compact.js";
+import { staleLocationsOnPlan, staleOnPlanText } from "../../core/source-reference-adoption.js";
 import type { CodeEvidenceReport } from "../../core/code-evidence.js";
 import type { Model } from "../../core/model.js";
 import { countsOfCodeEvidence, countsOfReport, noteVerify, type VerifyOutcome } from "../../core/verify-note.js";
@@ -167,11 +168,11 @@ const inputSchema = {
         "references; the warning; unverifiable items one line per reason; unplanned changes counted per type. full: " +
         "the whole report (every match with its notes and unverifiable fields, every unplanned item)."
     ),
-  sections: sectionsArgument([...VERIFY_SECTIONS, ...CODE_EVIDENCE_SECTIONS] as const, "Return only these sections, each in full (elements and relationships), under the counts, a page of limit entries each; " +
+  sections: sectionsArgument([...VERIFY_SECTIONS, ...CODE_GRAPH_SECTIONS] as const, "Return only these sections, each in full (elements and relationships), under the counts, a page of limit entries each; " +
         "with detail: \"full\" they come whole, as changeset_brief gives them. Against an as-built changeset or the base: " +
         VERIFY_SECTIONS.join(", ") + ". Against the code ({code: true}): " + CODE_EVIDENCE_SECTIONS.join(", ") + ' (elementsNotChecked and relationshipsNotChecked list what the graph could not look up, each with its reason; toRead the files to read). ' +
         '["unplanned"] lists the unplanned items the compact report counts; ["matched"] every match with its notes; ' +
-        '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt. ' +
+        '["probable"] the probable matches with their reasons; ["sourceReferences"] each gap with the reference to adopt, and each stale location with the call that removes it. ' +
         '["divergent"] carries takeBuilt on each item: ready model_update, relationship_delete and relationship_add calls ' +
         'that take the built value (as does a match in ["matched"] whose status the build moved forward); ["unplanned"] carries takeBuilt on each item the build added: a ready model_add (and a ' +
         "relationship_add per link to the plan or the model), a ready relationship_add for a link no element the build added carries (one an added element carries has takeBuiltWith naming it, and no takeBuilt of its own), or a ready model_delete for an element the build deleted that the plan keeps. They are offered, never applied: " +
@@ -500,6 +501,9 @@ async function reportAgainstCode(args: ChangesetVerifyArgs, deps: CodebaseToolDe
       }),
     { codebaseRoot }
   );
+  // Per location, from the files themselves: an element found at one of its locations still names the others that are dead (#2744).
+  const stale = await staleLocationsOnPlan(model, planned);
+  if (stale.length > 0) report.sourceReferences = { stale, next: staleOnPlanText(stale.length) };
   return report;
 }
 
@@ -639,12 +643,12 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "don't edit the plan to match extracted text. By default the result is compact: the counts and confidence; missing, " +
     "divergent and probable matches one line each (confirm probable ones in the code); links marked notFoundInBuild one line each, other unverifiable items one line " +
     "per reason; unplanned changes counted per type; the warning (set when most of the as-built side was not staged " +
-    "by extraction, from its own record); extraction's as-built share in counts; and sourceReferences. " +
+    "by extraction, from its own record; a hand add extraction can't produce, such as a new module's component, in a file the range added beside extracted symbols, is notCounted and lowers nothing); extraction's as-built share in counts; and sourceReferences. " +
     "sourceReferences.missing lists matched plan elements whose as-built match has a source file and symbol the plan " +
     "lacks (a location the plan's own update removes is not one, so it is never offered back): changeset_adopt_source_references copies them onto the plan before it lands. sourceReferences.unreferenced " +
     "lists planned adds with no source reference and no as-built match, with the build's files that may hold their code " +
     "as candidates: confirm those the build has code for and pass them to changeset_adopt_source_references in " +
-    "references. For more, pass sections: [...] for only some sections in full (unplanned " +
+    "references. sourceReferences.stale (against the code too) lists each location of the plan's elements the code does not confirm, a second location included, with the model_update call that removes it. For more, pass sections: [...] for only some sections in full (unplanned " +
     "lists the unplanned items; matched every match with its notes), narrowed with layers or ids; detail: \"full\" with sections gives those " +
     "sections whole, unpaged, and detail: \"full\" alone the whole report (large for a big build). Every list is a page (limit, offset): page.totals gives every list's " +
     `true length, page.nextOffset the next offset (absent on the last page), and more the call for it; without limit a page is smaller than the default when that keeps the answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB (sized says so). ` +

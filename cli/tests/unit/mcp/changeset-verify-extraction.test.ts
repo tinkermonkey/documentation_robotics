@@ -1695,3 +1695,62 @@ describe("an accesses link to a shape the function never names, through the hand
     expect(report.notes.filter((n: string) => n.includes("was not read"))).toEqual([]);
   });
 });
+
+describe("a new module's hand-added component does not lower confidence (#2822)", () => {
+  const git = (...args: string[]) => Bun.spawnSync(["git", "-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: rootPath, stdout: "pipe", stderr: "pipe" });
+  const code = "export function computeNodeDegrees() {}\n";
+
+  /** A plan for a module and its function; the module's file is committed before the range, or written inside it. */
+  async function build(options: { newFile: boolean }): Promise<void> {
+    await mkdir(join(rootPath, "src", "utils"), { recursive: true });
+    if (!options.newFile) await writeFile(join(rootPath, GRAPH_DEGREE), "// before\n");
+    git("init", "-q");
+    git("add", "-A");
+    git("commit", "-q", "--allow-empty", "-m", "base");
+    await writeFile(join(rootPath, GRAPH_DEGREE), code);
+    await ok(await changesetCreateHandler({ name: "module-plan", rootPath }));
+    await add({ layer: "application", type: "applicationfunction", name: "compute-node-degrees", sourceFile: GRAPH_DEGREE, sourceSymbol: "computeNodeDegrees", sourceProvenance: "manual" });
+    await add({ layer: "application", type: "applicationcomponent", name: "graph-degree", attributes: { type: "internal" }, sourceFile: GRAPH_DEGREE, sourceProvenance: "manual" });
+    await ok(await changesetDeactivateHandler({ rootPath }));
+  }
+
+  /** The as-built side: the function staged by extraction when `extracted`, the component always by hand. */
+  async function asBuilt(options: { extracted: boolean }): Promise<any> {
+    const created = await ok(await changesetCreateHandler({ name: "module-as-built", rootPath }));
+    await writeExtractionRecord(created.id, { staged: options.extracted ? [STAGED[0]] : [] });
+    await add({ layer: "application", type: "applicationfunction", name: "compute-node-degrees", sourceFile: GRAPH_DEGREE, sourceSymbol: "computeNodeDegrees", sourceProvenance: options.extracted ? "extracted" : "manual" });
+    await add({ layer: "application", type: "applicationcomponent", name: "graph-degree", attributes: { type: "internal" }, sourceFile: GRAPH_DEGREE, sourceProvenance: "manual" });
+    await ok(await changesetDeactivateHandler({ rootPath }));
+    const manager = new StagingAreaManager(rootPath, await Model.load(rootPath));
+    await manager.declarePurpose("module-as-built", { purpose: "verification", verifies: (await manager.load("module-plan"))!.id!, scope: { since: "HEAD" } });
+    clearModelCache();
+    return ok(await changesetVerifyHandler({ changeset: "module-plan", against: { changeset: "module-as-built" }, detail: "full", rootPath }));
+  }
+
+  it("does not count the component of a file the range added, which holds an extracted symbol; its match stays the agent's", async () => {
+    await build({ newFile: true });
+    const report = await asBuilt({ extracted: true });
+    expect(report.extraction.asBuilt.elements).toMatchObject({ total: 2, agentAdded: 1, notCounted: 1 });
+    expect(report.extraction.asBuilt.agentAdded).toEqual([expect.objectContaining({ id: COMPONENT, notCounted: true })]);
+    expect(report.elements.matched.find((m: any) => m.planned === COMPONENT).builtByAgent).toBe(true);
+    expect(report.confidence).toEqual({ level: "high", because: [] });
+    // It shares the plan's id: the note says a hand add is how it gets in, not to leave it out.
+    expect(report.notes.join(" ")).toContain("a hand add is how it gets into the as-built side");
+    expect(report.notes.join(" ")).not.toContain("leave them out");
+  }, 30_000);
+
+  it("counts it when the file was there before the range", async () => {
+    await build({ newFile: false });
+    const report = await asBuilt({ extracted: true });
+    expect(report.extraction.asBuilt.elements.notCounted).toBeUndefined();
+    expect(report.confidence.level).toBe("medium");
+  }, 30_000);
+
+  it("keeps the warning for an as-built copied from the plan: nothing extracted holds the file", async () => {
+    await build({ newFile: true });
+    const report = await asBuilt({ extracted: false });
+    expect(report.extraction.asBuilt.elements.notCounted).toBeUndefined();
+    expect(report.warning).toContain("2 of the 2 as-built elements were not staged by extraction");
+    expect(report.confidence.level).toBe("low");
+  }, 30_000);
+});

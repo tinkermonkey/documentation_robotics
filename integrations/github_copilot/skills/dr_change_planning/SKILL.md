@@ -321,7 +321,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    _Compare._ The run is compared with the active plan; `plan: "<plan id or name>"` names another. Then `changeset_verify` with `changeset: <name>` and
    `against: {"changeset": "<name>-as-built"}`. It returns a compact report: counts and a `confidence`;
    missing, divergent and probable matches one line each; unverifiable items one line per reason;
-   unplanned changes counted per type; and `sourceReferences`. `sections: [...]` returns only some
+   unplanned changes counted per type; and `sourceReferences`, whose `stale` names each source location of the
+   plan's elements the code no longer holds, a second location included (against the code too): read where the
+   code is now, then send its call, adding `addSourceLocation` to it when the code moved. `sections: [...]` returns only some
    sections in full (`["unplanned"]` lists the unplanned items, `["matched"]` every match with its notes),
    narrowed with `layers` or `ids`; `detail: "full"` returns the whole report. Settle each missing,
    unplanned or divergent item by reading the code: fix it in the code or in the plan, or correct the

@@ -1820,6 +1820,12 @@ writes itself proves little: a copy of the plan matches by definition.
     extraction rule still applies then: turning it off would report what extraction can't see as
     missing and push the agent to add even more by hand. Without a record, the rule does not apply
     and nothing is confirmed.
+  - Extraction makes cards only for symbols, so a new module's component gets in by hand. An added
+    element extraction can't produce (that component, naming a file and no symbol, or a type the
+    coverage rule says it can't see), each of whose files the range added and holds a symbol of an
+    element the record confirms, is marked `notCounted` (`elements.notCounted`): it doesn't count
+    toward the warning or the confidence, and its match is still `builtByAgent` (#2822). An as-built
+    copied from the plan has no confirmed element to hold the file, so the warning stands.
 - A `status` moved to a later lifecycle stage (planned → delivered, draft → automated; see
   `LIFECYCLE_FIELDS` and `LIFECYCLE_STAGES` in `cli/src/core/changeset-verify.ts`) is listed on the
   match as `lifecycle` and in the notes, not as a divergence. A move back, or to `deprecated`,
@@ -1874,15 +1880,21 @@ writes itself proves little: a copy of the plan matches by definition.
 
   Adoption adds to what an element already references: the staged reference, or the base model's when
   the plan's update says nothing about it, and `references` beside an as-built copy (#2335). It then
-  reads every location of the plan's elements in the current code (with `milestone`, those in scope).
-  A file holds a symbol when it has its last segment as text; a test sketch's title path
-  (`suite > case`) is looked up among the file's test calls instead (#2380). A location whose file is
-  gone is removed when another of the element's locations resolves (`replaced`). What the checkout
+  reads every location of the plan's elements in the current code (with `milestone`, those in scope),
+  from the file's own text: whole words, comments left out, and a test sketch's title path
+  (`suite > case`) among the file's test calls (#2380). What the file can't settle is `not checked`,
+  never dead: a name whose qualifier the file doesn't have (`public.users`), a route whose path may
+  come from where the file is, a file the index leaves out. A location naming the file's own dotted
+  module path (`src.utils.graph`) is held. A location whose file is gone is removed when another of the element's locations resolves (`replaced`). What the checkout
   can't see is never removed: a path outside the codebase root, or a reference that names a repository.
   Every other location the code does not hold, and those, are listed under `stale` with why and a
   ready `model_update` call that removes it, for the agent to check (#2440);
   the call names the plan as its `changeset`, so the plan need not be active. The plan alone lists
   `stale` and writes nothing.
+
+  `changeset_verify` names the same locations itself, under `sourceReferences.stale`, against the code
+  too, one entry per location, so a dead one beside one that resolves is named (#2744).
+  `codebase_verify` does not list them for the whole model.
 
   Its result gives `total` and `counts` over
   everything, then each list in full up to `limit` (default 50): past it a copied reference is
@@ -1977,7 +1989,8 @@ otherType, reason, disposition?, decidedBy?}]` instead of the single fields, and
   a `match` becomes `diverges`. Only a gap the plan staged, or one a relationship the build added
   contradicts, counts; an inherited gap an older relationship contradicts is `acceptedGaps.preexisting`. `codebase_verify` reports one on a matched API operation whose route
   handler (its file and symbol) the model holds as an application function, for the gap
-  `--realizes--> application.applicationfunction` (the triple a route's handler maps to).
+  `--realizes--> application.applicationfunction` (the triple a route's handler maps to); that list is
+  paged with its true total in `page.totals` (#2886).
 - **Flagged gaps (#1713).** An entry's optional `disposition` is `not-applicable` (the default: the
   connection doesn't apply) or `flagged`: the connection applies and is missing, a known open gap.
   `gap_accept` takes `disposition: "flagged"`. A flagged gap is not hidden: `changeset_brief` lists it

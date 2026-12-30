@@ -89,7 +89,8 @@ const NAMED_SHORT_LISTS = 4;
 /**
  * The lists of a result, by the name `page.totals` gives them under a layer (`testing.relationships.tests_to_check`
  * is `relationships.tests_to_check` of the testing layer; `api.matched` is the top-level `matched`). `sections` takes
- * these names: the same list of every layer asked for. `consumedApis` is the consumed-APIs block's findings, grouped.
+ * these names: the same list of every layer asked for. `consumedApis` is the consumed-APIs block's findings, grouped;
+ * `acceptedGaps.contradicted` the top-level accepted gaps the code contradicts.
  */
 export const VERIFY_SECTIONS = [
   "matched",
@@ -106,6 +107,7 @@ export const VERIFY_SECTIONS = [
   "relationships.inferred_to_check",
   "relationships.accepted_gaps",
   "relationships.ignored",
+  "acceptedGaps.contradicted",
   "consumedApis",
 ] as const;
 
@@ -565,7 +567,8 @@ export function summaryOf(result: Record<string, any>): Record<string, unknown> 
         }
       : {}),
     ...(consumedApis ? { consumedApis: (({ items: _items, ...counts }) => counts)(consumedApis) } : {}),
-    ...(acceptedGaps ? { acceptedGaps: { contradictedCount: acceptedGaps.contradicted.length, note: acceptedGaps.note } } : {}),
+    // The list is paged, so its length is page.totals' one, not this page's.
+    ...(acceptedGaps ? { acceptedGaps: { contradictedCount: page.totals["api.acceptedGaps.contradicted"], note: acceptedGaps.note } } : {}),
     more:
       range || filter
         ? "This is the summary: page.totals counts each list as since and files left it (the entries kept); range.lists and filter.lists count what each set aside, and statuses, coverage and summary are over everything. For entries call codebase_verify again without summary, with layers: [one layer] and limit."
@@ -602,7 +605,7 @@ function briefNotChecked<G extends { reason: string; to_check?: string }>(groups
  * their lists are asked for) the decisions and suggestion drift. Warnings all stay.
  */
 export function followUpAnswer(result: Record<string, any>, sections: readonly string[] | undefined): Record<string, unknown> {
-  const { status, layers, buckets, scope: _scope, hints: _hints, note, suggestionDrift, rejections, rules, range, filter, ...rest } = result;
+  const { status, layers, buckets, scope: _scope, hints: _hints, note, suggestionDrift, rejections, rules, range, filter, acceptedGaps, ...rest } = result;
   const asks = (section: string) => sections?.includes(section) ?? false;
   // A status text and the note carry caveats about the API lists (routes a description only declares, no
   // routes read at all): they stay when those lists, or what was not checked, are asked for, and on a later
@@ -620,6 +623,7 @@ export function followUpAnswer(result: Record<string, any>, sections: readonly s
   return {
     status: status.map(({ text, ...row }: Record<string, unknown>) => (routes && row.layer === "api" ? { ...row, text } : row)),
     ...rest,
+    ...(acceptedGaps?.contradicted.length ? { acceptedGaps } : {}),
     ...(note && routes ? { note } : {}),
     buckets: { ...topBuckets, ...groups(topNotChecked) },
     ...(layers
@@ -939,12 +943,18 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         const gaps = acceptedGaps && {
           ...acceptedGaps,
           // `since` only orders these: a model change alone can bring one, in a file the range left alone.
-          contradicted: scope.list("api.acceptedGaps.contradicted", acceptedGaps.contradicted, (c) => [c.evidence.file, ...scope.filesOfId(c.element)], { keepOutOfRange: true }),
+          contradicted: top.list(
+            "acceptedGaps.contradicted",
+            scope.list("api.acceptedGaps.contradicted", acceptedGaps.contradicted, (c) => [c.evidence.file, ...scope.filesOfId(c.element)], { keepOutOfRange: true })
+          ),
         };
+        const gapsShort = top.pages["acceptedGaps.contradicted"];
+        // The top-level lists of the API layer that have their own pages.
+        const topUnfinished = [consumedShort, gapsShort].some((p) => p?.nextOffset !== undefined);
         const apiDelete = modelDeleteCallFor(buckets.in_model_only);
         const apiReject = rejectRoutesCallFor(buckets.in_graph_only as Array<{ http_method?: string; http_path?: string; source_file: string }>);
         const shortened = paged.filter((p) => Object.keys(p.pager.pages).length > 0);
-        const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) || consumedShort?.nextOffset !== undefined ? top.offset + top.limit : undefined;
+        const nextOffset = shortened.some((p) => p.pager.nextOffset !== undefined) || topUnfinished ? top.offset + top.limit : undefined;
         // The multi-list page: one offset pages every list, and totals holds each list's true length
         // (the top-level buckets as `api.<list>`, each layer's as `<layer>.<list>`).
         const totals: Record<string, number> = {};
@@ -961,9 +971,10 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         const short = [
           ...shortened.flatMap((p) => Object.entries(p.pager.pages).map(([name, g]) => ({ text: `${p.layer.layer}.${name} ${g.returned} of ${g.total}`, ...g }))),
           ...(consumedShort ? [{ text: `consumedApis (${consumedShort.returned} of ${consumedShort.total} groups)`, ...consumedShort }] : []),
+          ...(gapsShort ? [{ text: `api.acceptedGaps.contradicted ${gapsShort.returned} of ${gapsShort.total}`, ...gapsShort }] : []),
         ].sort((a, b) => b.total - a.total);
         // The layers a next page still has something of, when not all of them do.
-        const unfinished = shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer);
+        const unfinished = [...new Set([...shortened.filter((p) => p.pager.nextOffset !== undefined).map((p) => p.layer.layer), ...(topUnfinished ? ["api"] : [])])];
         const counted =
           include && !args.sections?.length
             ? VERIFY_SECTIONS.filter((section) => !include!(section) && Object.entries(totals).some(([key, n]) => n > 0 && sectionOfList(key.slice(key.indexOf(".") + 1)) === section))
@@ -1040,7 +1051,7 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
           ...(report.layers_verified
             ? { layers_verified: report.layers_verified.filter((l) => !failed.has(l) && !layers.some((x) => x.layer === l && x.status === "not_checked")) }
             : {}),
-          ...(gaps?.contradicted.length ? { acceptedGaps: gaps } : {}),
+          ...(gaps && top.totals["acceptedGaps.contradicted"] ? { acceptedGaps: gaps } : {}),
           ...(consumedApis ? { consumedApis } : {}),
           suggestionDrift,
           ...(notVerifiedAll.length > 0 ? { layers_not_verified: notVerifiedAll } : {}),
@@ -1167,7 +1178,7 @@ export const codebaseVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "says where those decisions were read from, how many, and how many each layer applied (they are local to a checkout). " +
     "The project's kept rules (documentation-robotics/extraction-rules.yaml) are applied as codebase_extract applies them: what a rule " +
     "says is not an element is listed under ignored with the rule, and rules says how many rules were read and applied. " +
-    "A tests link the code shows that a kept rule or a recorded rejection covers is under relationships.ignored, counted and no difference, and one an accepted gap (gap_accept) covers is under relationships.accepted_gaps. It doesn't check other layers. Needs an index: with none, while a run is in flight, or when the index is stale as a whole (no git HEAD, another analyzer's), it says so and names the codebase_index call. " +
+    "A tests link the code shows that a kept rule or a recorded rejection covers is under relationships.ignored, counted and no difference, and one an accepted gap (gap_accept) covers is under relationships.accepted_gaps. The top-level acceptedGaps.contradicted is the reverse (a decision the code contradicts), paged with the other lists. It doesn't check other layers. Needs an index: with none, while a run is in flight, or when the index is stale as a whole (no git HEAD, another analyzer's), it says so and names the codebase_index call. " +
     "An index stale in only some source files still answers: what the graph holds of those files is left out of the comparison (staleIndex names them and counts what each layer held out), the model's elements in them are listed under not_checked (kind staleIndex, never missing or drift) with the exact codebase_index call that refreshes it, and everything else is compared as always. Read-only.",
   inputSchema,
   writes: () => false,
