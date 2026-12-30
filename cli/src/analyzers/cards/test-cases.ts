@@ -37,6 +37,7 @@
  *
  * Card labels `TestCase` and `TestSuite` are DR's, not CBM's: CBM has no node for either.
  */
+import { existsSync } from "node:fs";
 import { readFile, realpath } from "node:fs/promises";
 import path from "node:path";
 import type { SymbolLines } from "../call-path.js";
@@ -130,6 +131,8 @@ export interface TestCaseExtraction {
   edges: ExtractedEdge[];
   /** The test files read: every suite and case in them is in {@link fileSymbols}. */
   filesRead: string[];
+  /** Test files that are there and could not be read: none of their cases is here. */
+  unread: string[];
   /** For each file with tests: the source symbols of its suites and cases. */
   fileSymbols: Record<string, string[]>;
   /** For each file with tests: the titles of its cases alone (an `it` / `test`), not its suites (#1589). */
@@ -148,6 +151,8 @@ export interface TestCaseOptions {
   sourceRoot: string;
   /** Only test files in this set (paths relative to the root). */
   files?: ReadonlySet<string>;
+  /** Without `files`: the codebase's JS/TS test files, so one the graph holds no node for is read too (#2790). */
+  alsoRead?: readonly string[];
   /** Edge types to produce (those the edge mapping maps). */
   edgeTypes: ReadonlySet<string>;
 }
@@ -395,7 +400,7 @@ export async function collectJsTestCases(
     misbound: 0,
     edges: 0,
   };
-  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), stats };
+  const result: TestCaseExtraction = { symbols: [], edges: [], filesRead: [], fileSymbols: {}, fileCases: {}, fileSuites: {}, calls: [], methodTestFiles: new Map(), unread: [], stats };
   const root = path.resolve(options.sourceRoot);
 
   // Test modules, and every test file (a call into one is never production code).
@@ -411,7 +416,7 @@ export async function collectJsTestCases(
   }
   // A test file in scope that the graph holds no node for is read from its text all the same (#2137).
   const unindexed = new Set<string>();
-  for (const file of wanted ?? []) {
+  for (const file of wanted ?? options.alsoRead ?? []) {
     if (moduleOf.has(file) || !isJsTestFile(file, false)) continue;
     // The extension stays: `a.test.ts` and `a.test.tsx` are two files.
     moduleOf.set(file, `${graph.project}.${file.split("/").join(".")}`);
@@ -434,7 +439,10 @@ export async function collectJsTestCases(
   const parsed = new Map<string, { scopes: TestScopes; lines: string[]; aliases: Map<string, string> }>();
   for (const file of [...moduleOf.keys()].sort()) {
     const text = await textOf(file);
-    if (text === undefined) continue;
+    if (text === undefined) {
+      if (existsSync(path.join(root, file))) result.unread.push(file);
+      continue;
+    }
     stats.files++;
     result.filesRead.push(file);
     const source = parseSource(ts, file, text);
@@ -565,7 +573,7 @@ export async function collectJsTestCases(
       const name = r.type === "CALLS" && r.callee && !r.callee.includes(".") ? r.callee : null;
       const meaning = name ? body?.means(name) : undefined;
       if (r.type === "CALLS" && r.calleeFile === file) {
-        if (depth >= HELPER_DEPTH) return;
+        if (depth >= HELPER_DEPTH) return unsure?.(name ?? r.calleeName, `it is a helper more than ${HELPER_DEPTH} helpers deep from the case, so what it calls is not followed`);
         const spelled = r.callee ? calledName(r.callee) : "";
         // Called on an object: the graph drops a receiver it can't name, and then writes the bare name.
         const onObject = !name || (!!body && !meaning);

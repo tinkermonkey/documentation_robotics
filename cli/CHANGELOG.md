@@ -16,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A `codebase_extract` run says what it left out and why (#2800, #2789, #2790).**
+  - `list: "notElementsInRange"` names each symbol of a `since` range that was decided not to be an element and whose code the range changed, with the recorded reason and what changed: `now exported`, `added` or `edited`. `notElements.inRange` counts them and names the newly exported ones (`nowExported`), which before were only part of a count, or, exported by an `export { name }` line, not counted at all. No record is cleared.
+  - `list: "notFollowed"` reads the calls that test case cards could not follow, after the case is decided or modelled. A case whose helpers nest deeper than four now says so too.
+  - A full run reads every JS/TS test file of the codebase, those the code graph holds no node for too, and `testFilesNotRead` names one that is there and can't be read.
+  - A pytest test's call through an import of its own (`from tools import docker as d` inside the test, or a module's function whose name another file also defines) is now suggested as a `tests` link.
 - **A `codebase_extract` `since` run names the elements its range changed (#2835, #2721).** `onChangedFiles` lists the model's elements sourced to a changed file, read against the changed lines as `changeset_verify` reads them and counted by `reading` (`changed`, `unplaced`, `unchanged`): before, an element whose behaviour alone changed was only counted. `usedByChanged` lists elements whose own code didn't change but that the changed code calls on a changed line, calls under a condition that changed, calls for what it does after a changed early exit or under a condition that reads what a changed function returns, or runs as a program (the `technology.systemsoftware` element), with helpers that more than 8 symbols call listed last. Both are leads to read, never staged. A run answer shows up to 10 `onChangedFiles` and only the counts when the names would take room from the cards, and counts `usedByChanged`; `list:` reads them all, and `detail: "full"` names both. Reading a range's symbol lines now takes one query a batch of files, not one a file, which `changeset_verify` gains too.
 
 ### Changed
@@ -44,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`codebase_extract` says so when `files` or `view` doesn't filter the list asked for (#2922).** `list: "notRelationships"` returned every record whatever `files` said, `view` was echoed beside lists it never filtered, and other lists refused `files` with a message about something else. Each is now refused, naming what does filter.
 - **`codebase_extract` suggests more of the links the code plainly makes (#2774).**
   - A call made in a private function or method is suggested for the modelled function that calls it (`CALL_VIA_HELPER`) when the helper has no element, not only once you have rejected it, and also when it is a method of a modelled class: `Model.saveManifest` through `writeManifest` to `writeFile`. A helper whose card suggests an element is still left alone.
   - A JavaScript or TypeScript test case that calls a method on an instance is linked to the method, not only to its class, when the test says what the instance is: `new Storage()`, or a project function whose declared return type is one class, also through a hook or a helper of the file. A parameter, a class the test declares, a mocked module or method, or a value that can be two things links nothing.
