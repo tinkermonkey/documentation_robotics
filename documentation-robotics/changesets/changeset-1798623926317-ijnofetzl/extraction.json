@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798623926317-ijnofetzl",
   "changesetName": "as-built-cli-named-calls",
-  "gitHead": "5f5da9e9f2c6c4d35297b615b824f66429e1f7f9",
+  "gitHead": "1a8031995674224176adfe2616d116ce4e77cdd0",
   "since": "origin/main",
   "base": "477ea30bcd8a95b2bddc20d7de1e4bbbc4247fd5",
   "layers": null,
-  "writtenAt": "2026-12-30T11:12:51.159Z",
+  "writtenAt": "2026-12-30T11:23:52.720Z",
   "staged": [
     {
       "id": "application.applicationfunction.command-for-call",
@@ -364,6 +364,24 @@
       "file": "cli/tests/unit/commands/cli-call.test.ts",
       "symbol": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
       "name": "inCliTerms on a named call > runs a relayout a sentence writes out bare from the project's folder",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.quoted-name",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "quotedName",
+      "name": "quotedName",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shell-word",
+      "file": "cli/src/commands/cli-call.ts",
+      "symbol": "shellWord",
+      "name": "shellWord",
       "origin": {
         "by": "agent"
       }
