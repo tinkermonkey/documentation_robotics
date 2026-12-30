@@ -629,6 +629,22 @@ describe("a reject is of the since it names, over a repository (#2927)", () => {
     expect(await stagedIn(early.changeset.id)).toBe(1);
   });
 
+  it("keeps to the plan named when a later run of the range is another plan's", async () => {
+    git("tag", "start", base);
+    const run = handler();
+    for (const name of ["p1", "p2"]) ok(await changesetCreateHandler({ rootPath, name, description: name } as any));
+    const staged: string[] = [];
+    for (const [plan, since] of [["p1", "start"], ["p2", base]]) {
+      ok(await run({ rootPath, since, plan, changeset: `built-${plan}` }));
+      const [card] = await cards(run, { since, plan, changeset: `built-${plan}` });
+      staged.push(ok(await run({ rootPath, since, plan, changeset: `built-${plan}`, decide: [asService(card, "Same")] })).changeset.id);
+    }
+    expect(ok(await run({ rootPath, since: base, plan: "p1", view: {} })).changeset.id).toBe(staged[0]);
+    ok(await run({ rootPath, since: base, plan: "p1", reject: [{ card: "application.applicationservice.same", reason: "not an element" }] }));
+    expect(await stagedIn(staged[0])).toBe(0);
+    expect(await stagedIn(staged[1])).toBe(1);
+  });
+
   it("previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved", async () => {
     const run = handler();
     const made = await stageLimited(run, SERVICE_FILE, "Service");

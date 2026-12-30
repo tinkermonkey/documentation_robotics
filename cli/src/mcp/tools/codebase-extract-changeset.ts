@@ -147,7 +147,7 @@ export async function runOfRange(call: {
   named: boolean;
 }> {
   const { projectRoot, manager, head, plan, since, layers, purpose, rejects } = call;
-  type Run = Omit<AsBuiltRun, "id"> & { id?: string };
+  type Run = Omit<AsBuiltRun, "id"> & { id?: string; last?: boolean };
   const activeId = await manager.getActiveId();
   const landed = new Set((await manager.listMetadata()).filter((c) => c.status === "recorded").map((c) => c.id));
   const kept = (run: Run) => !!run.id && landed.has(run.id);
@@ -156,7 +156,7 @@ export async function runOfRange(call: {
     const record = await readJson<StoredCards>(path.join(extractDir(projectRoot), file));
     if (!record || (file === PENDING_FILE && !record.pending)) continue;
     const of = planOf(record, {});
-    runs.push({ name: record.changesetName, record, ...(record.purpose ? { purpose: record.purpose } : {}), ...(of ? { plan: of } : {}) });
+    runs.push({ name: record.changesetName, record, last: file === LAST_RUN_FILE, ...(record.purpose ? { purpose: record.purpose } : {}), ...(of ? { plan: of } : {}) });
   }
   // Work of another branch has the same words for its range: a run of it counts only when it is active or of the plan in force.
   const elsewhere = (run: Run) => {
@@ -167,9 +167,8 @@ export async function runOfRange(call: {
   // A record kept after its plan landed takes no reject.
   const open = runs.filter((r) => !(rejects && kept(r)));
   const byWords = open.filter((r) => r.record.since === since && !moved(r) && !elsewhere(r));
-  // A run that names its range in other words is of this one when it starts at the same merge base: looked up only when it could be the one.
-  const best = byWords.filter((r) => !kept(r)).map((r) => r.record.createdAt).sort().at(-1);
-  const others = open.filter((r) => r.record.base && !byWords.includes(r) && (!best || (!kept(r) && r.record.createdAt > best)));
+  // A run that names its range in other words is of this one when it starts at the same merge base.
+  const others = open.filter((r) => r.record.base && !byWords.includes(r));
   const base = others.length ? await call.baseOf() : undefined;
   let fits = [...byWords, ...(base ? others.filter((r) => r.record.base === base && !elsewhere(r)) : [])];
   if (!fits.length) {
@@ -184,6 +183,8 @@ export async function runOfRange(call: {
   if (purpose) prefer((r) => r.purpose === purpose);
   if (layers?.length) prefer(({ record }) => !record.layers || layers.every((l) => record.layers!.includes(l)));
   const latest = fits.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt))[0];
+  // A run that left nothing, whose name a changeset without its cards has since taken: the default choice reads the run itself.
+  if (latest?.last && (await manager.resolve(latest.name).catch(noneWhenShared))) return { others: [], named: true };
   if (latest) return { changeset: !latest.id || (await manager.resolve(latest.name).catch(noneWhenShared)) ? latest.name : latest.id, others: [], named: true };
   const said = runs.map((run) => {
     const why = kept(run) ? ", kept after its plan landed" : moved(run) ? `, when ${since} was another commit` : elsewhere(run) ? ", a commit this branch does not have" : "";

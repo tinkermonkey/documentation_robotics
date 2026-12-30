@@ -700,6 +700,15 @@ describe("a read or reject is of the since it names (#2927)", () => {
       "this call names since: other"
     );
 
+    // A plan made under the empty run's name since holds none of its cards.
+    await new StagingAreaManager(rootPath, await Model.load(rootPath)).create(
+      "extract-0000000..1111111"
+    );
+    clearModelCache();
+    expect((await empty({ since: "third", list: "groups" })).scope.since).toBe(
+      "third"
+    );
+
     const extract = extractor(project(3));
     const made = await extract({ since: "main", decide: [asFunction(0)] });
     const metadata = join(
