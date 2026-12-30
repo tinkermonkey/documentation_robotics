@@ -2705,8 +2705,8 @@ export class CbmAnalyzer implements AnalyzerBackend {
       // swallowed: without it a checkout with no decisions and one that could not read its
       // decisions would look the same, and both differ from a checkout that applied them.
       let recorded: RecordedDecisions;
-      // The model is read once for the whole call (#2893), by whoever needs it first.
-      let model = options?.model;
+      // The model is read once for the whole call (#2893), by whoever needs it first, and never changed.
+      let model: Model | undefined;
       try {
         model ??= await Model.load(projectRoot);
         // A decision's changeset is read only when an unstage recorded it: no other status is looked at.

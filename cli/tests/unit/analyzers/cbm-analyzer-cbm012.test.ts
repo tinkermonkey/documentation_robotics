@@ -370,30 +370,35 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
     expect(asked).toEqual(["index_status"]);
   });
 
-  it("verify(): reads the caller's model, and loads none of its own (#2893)", async () => {
+  it("verify(): reads the model once for all of it, and leaves it as read (#2893)", async () => {
     const projectRoot = await realpath(await mkdtemp(join(tmpdir(), "dr-cbm-verify-model-")));
+    const computeReport = VerifyEngine.prototype.computeReport;
     try {
       await Model.init(projectRoot, { name: "verify model", version: "0.1.0" });
-      const model = await Model.load(projectRoot);
-      const held = async () => JSON.stringify([model.getLayerNames(), await Promise.all(model.getLayerNames().map(async (n) => (await model.getLayer(n))!.listElements())), model.relationships.getAll()]);
-      const before = await held();
+      const held = async (model: Model) =>
+        JSON.stringify([model.getLayerNames(), await Promise.all(model.getLayerNames().map(async (n) => (await model.getLayer(n))!.listElements())), model.relationships.getAll()]);
+      let handed: Model | undefined;
+      let before = "";
       // The engine runs as it is: it is one of the readers that must not load a model of its own.
+      VerifyEngine.prototype.computeReport = async function (this: VerifyEngine, ...args: Parameters<typeof computeReport>) {
+        handed = args[2].model;
+        before = handed ? await held(handed) : "";
+        return computeReport.apply(this, args);
+      };
       const layers = spyOn(layerVerify, "verifyLayers").mockImplementation(async () => ({ reports: [], notVerified: [] }));
       const load = spyOn(Model, "load");
       try {
-        await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"], model });
-        expect(load).not.toHaveBeenCalled();
-        expect(layers).toHaveBeenCalledTimes(1);
-        expect(await held()).toBe(before);
-
-        // Without one, it reads the model once for all of it.
         await analyzer.verify(projectRoot, { codebaseRoot: CODEBASE_ROOT, layers: ["api", "technology"] });
         expect(load).toHaveBeenCalledTimes(1);
+        expect(layers).toHaveBeenCalledTimes(1);
+        expect(handed).toBeDefined();
+        expect(await held(handed!)).toBe(before);
       } finally {
         load.mockRestore();
         layers.mockRestore();
       }
     } finally {
+      VerifyEngine.prototype.computeReport = computeReport;
       await rm(projectRoot, { recursive: true, force: true });
     }
   });

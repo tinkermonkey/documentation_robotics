@@ -457,7 +457,7 @@ export interface VerifyOptions {
   changesetAware?: boolean;
   /** Optional path to custom ignore file */
   ignoreFilePath?: string;
-  /** The project's model, when the caller has it loaded as `Model.load(projectRoot)` reads it: verify reads it and never changes it. */
+  /** The model the analyzer has already read for this call, as `Model.load(projectRoot)` reads it, for the engine to use. */
   model?: Model;
 }
 
