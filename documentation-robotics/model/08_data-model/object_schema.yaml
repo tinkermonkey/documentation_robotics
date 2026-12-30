@@ -17014,7 +17014,7 @@ data-model.objectschema.not-checked-element:
   type: objectschema
   layer_id: data-model
   name: NotCheckedElement
-  description: A model element a check could not compare, with why and what would make it checkable.
+  description: A model element a check could not compare, with why, what would make it checkable and, for a duplicate, the element it duplicates (duplicate_of).
   attributes:
     type: object
   source_reference:
@@ -17024,8 +17024,8 @@ data-model.objectschema.not-checked-element:
         symbol: NotCheckedElement
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
 data-model.objectschema.not-checked-group:
   id: 4671349e-92c7-4b7f-8548-36e497ebd7e9
   path: data-model.objectschema.not-checked-group
@@ -17033,7 +17033,7 @@ data-model.objectschema.not-checked-group:
   type: objectschema
   layer_id: data-model
   name: NotCheckedGroup
-  description: Model elements a check could not compare, for one reason, with what would make them checkable.
+  description: Model elements a check could not compare, for one reason, with what would make them checkable. duplicate_of maps a duplicate test case sketch's id to the sketch that already pairs its case, for the ids listed.
   attributes:
     type: object
   source_reference:
@@ -17043,8 +17043,8 @@ data-model.objectschema.not-checked-group:
         symbol: NotCheckedGroup
   metadata:
     created_at: 2026-11-20T18:09:54.576Z
-    updated_at: 2026-11-20T18:09:54.576Z
-    version: 1
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
 data-model.objectschema.not-element-decision:
   id: 4ca419a8-c68a-4d95-8a2e-acea87f62597
   path: data-model.objectschema.not-element-decision

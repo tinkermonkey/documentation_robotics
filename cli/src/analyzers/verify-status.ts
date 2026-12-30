@@ -28,6 +28,8 @@ export interface NotCheckedElement {
   id: string;
   reason: string;
   to_check?: string;
+  /** The element this one duplicates. It goes beside the reason, never in it: a reason that names an element is a group of its own. */
+  duplicate_of?: string;
 }
 
 /** Elements that could not be checked, grouped by reason, the largest group first. Every id is kept. */
@@ -41,6 +43,7 @@ export function groupNotChecked(elements: NotCheckedElement[]): NotCheckedGroup[
     }
     group.count++;
     group.ids.push(e.id);
+    if (e.duplicate_of) (group.duplicate_of ??= {})[e.id] = e.duplicate_of;
   }
   return [...groups.values()].sort((a, b) => b.count - a.count);
 }

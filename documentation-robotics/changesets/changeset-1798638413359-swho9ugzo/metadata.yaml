@@ -1,0 +1,14 @@
+id: changeset-1798638413359-swho9ugzo
+name: one-not-checked-group-as-built
+description: "As-built record of #2912 for verifying the plan one-not-checked-group-for-duplicate-sketches: what the branch changed, read from the code."
+created: 2026-12-30T13:46:53.477Z
+modified: 2026-12-30T14:14:55.735Z
+status: recorded
+baseSnapshot: v2:sha256:e4fe52d5c107db78a97ce1438102a424ba84d9a0b678d147e96a5d240a1af9a4
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798637347719-8o8fm0lqm
+scope:
+  since: origin/main
+  codeCommit: 4bc108ba05ec63fd6f7924cb3a72d512f773fb08

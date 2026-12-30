@@ -4042,6 +4042,24 @@ testing.testcasesketch.a-direct-call-into-modelled-code-is-a-suggested-link-2387
     created_at: 2026-12-29T05:18:24.524Z
     updated_at: 2026-12-29T05:18:24.524Z
     version: 1
+testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9:
+  id: bdfef187-be27-4b7f-a044-812a6fceff86
+  path: testing.testcasesketch.a-duplicate-test-case-sketch-that-was-not-checked-2912-is-printed-with-the-sketch-it-duplicates-in-f58810d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/export/verify-formatters.test.ts
+        symbol: a duplicate test case sketch that was not checked (#2912) > is printed with the sketch it duplicates, in text and markdown
+  metadata:
+    created_at: 2026-12-30T14:04:24.719Z
+    updated_at: 2026-12-30T14:04:24.719Z
+    version: 1
 testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194:
   id: 0fe761bf-6de4-40a4-83e4-d41704fb3ad3
   path: testing.testcasesketch.a-farm-entry-inside-another-projects-checkout-2093-flags-nothing-for-a-project-whose-worktrees-sit-70e92194
@@ -41339,6 +41357,42 @@ testing.testcasesketch.codebase-verify-lists-layers-it-cant-verify:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5:
+  id: b62ef678-540e-46d5-8a70-03f737245637
+  path: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-holds-as-many-entries-4fa42ff5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: codebase_verify on a large model with many duplicate test case sketches (#2912) > holds as many entries as fit on a page of one section, however many sketches are duplicates
+  metadata:
+    created_at: 2026-12-30T13:49:25.150Z
+    updated_at: 2026-12-30T13:49:25.150Z
+    version: 1
+testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b:
+  id: 684849e6-5329-4779-a15a-d6085204ff6e
+  path: testing.testcasesketch.codebase-verify-on-a-large-model-with-many-duplicate-test-case-sketches-2912-says-which-sketch-each-280e042b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: codebase_verify on a large model with many duplicate test case sketches (#2912) > says which sketch each duplicate on the page duplicates, and no other
+  metadata:
+    created_at: 2026-12-30T13:49:25.150Z
+    updated_at: 2026-12-30T13:49:25.150Z
+    version: 1
 testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5:
   id: 872a41d0-379a-4e8e-99ab-8c3acfd872cb
   path: testing.testcasesketch.codebase-verify-on-an-index-stale-in-some-files-2603-answers-holds-the-entries-in-stale-files-out-154de5d5
@@ -68429,6 +68483,24 @@ testing.testcasesketch.layer-verify-1082-checks-test-cases-and-the-tests-relatio
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73:
+  id: 25a342f9-ead9-46d4-81d0-ca7f77209320
+  path: testing.testcasesketch.layer-verify-1082-does-not-take-a-titles-last-dot-as-the-start-of-its-name-a-deleted-test-stays-ed2c0c73
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: "layer-verify (#1082) > does not take a title's last dot as the start of its name: a deleted test stays drift (#2912)"
+  metadata:
+    created_at: 2026-12-30T14:04:24.719Z
+    updated_at: 2026-12-30T14:04:24.719Z
+    version: 1
 testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api:
   id: 93780c48-8565-4255-b275-4b70e65d4b1d
   path: testing.testcasesketch.layer-verify-1082-has-a-check-for-every-verifiable-layer-but-api
@@ -68482,6 +68554,24 @@ testing.testcasesketch.layer-verify-1082-lists-a-test-sketch-the-file-still-name
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34:
+  id: ee660c74-5d8a-4f78-89fa-1049ba3ba12c
+  path: testing.testcasesketch.layer-verify-1082-reads-a-duplicate-class-method-sketch-as-one-when-the-methods-name-holds-spaces-cfd45f34
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: layer-verify (#1082) > reads a duplicate Class.method sketch as one, when the method's name holds spaces (#2912)
+  metadata:
+    created_at: 2026-12-30T14:13:39.732Z
+    updated_at: 2026-12-30T14:13:39.732Z
     version: 1
 testing.testcasesketch.layer-verify-1082-reports-a-layer-whose-check-fails-as-not-verified-and-keeps-the-other-layers-a24d49be:
   id: 2f429abb-4eb5-4894-ac0e-7bfeb0937071

@@ -18001,7 +18001,7 @@ application.applicationfunction.format-layers-markdown:
   type: applicationfunction
   layer_id: application
   name: formatLayersMarkdown
-  description: Formats the per-layer verify checks beyond the API layer, the API layer's parse gaps and the layers whose check failed, as markdown.
+  description: Formats the per-layer verify checks beyond the API layer, the API layer's parse gaps and the layers whose check failed, as markdown. A not-checked duplicate test case sketch is printed with the sketch it duplicates.
   source_reference:
     provenance: extracted
     locations:
@@ -18009,8 +18009,8 @@ application.applicationfunction.format-layers-markdown:
         symbol: formatLayersMarkdown
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
 application.applicationfunction.format-layers-text:
   id: 30e3c300-25a7-4664-9cd1-fbfdbf547c91
   path: application.applicationfunction.format-layers-text
@@ -18018,7 +18018,7 @@ application.applicationfunction.format-layers-text:
   type: applicationfunction
   layer_id: application
   name: formatLayersText
-  description: Formats the per-layer verify checks beyond the API layer's buckets, and every layer's not-indexed elements, as text.
+  description: Formats the per-layer verify checks beyond the API layer's buckets, and every layer's not-indexed elements, as text. A not-checked duplicate test case sketch is printed with the sketch it duplicates.
   source_reference:
     provenance: extracted
     locations:
@@ -18026,8 +18026,8 @@ application.applicationfunction.format-layers-text:
         symbol: formatLayersText
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-01T21:03:01.112Z
-    version: 1
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
 application.applicationfunction.format-markdown-table:
   id: 1fe8504b-bf2b-4966-9f37-74d1d396985b
   path: application.applicationfunction.format-markdown-table
@@ -19462,7 +19462,7 @@ application.applicationfunction.group-not-checked:
   type: applicationfunction
   layer_id: application
   name: groupNotChecked
-  description: Elements a check could not compare, grouped by reason with what would make each group checkable; every id kept.
+  description: Elements a check could not compare, grouped by reason with what would make each group checkable; every id kept. Which element a duplicate duplicates is kept on the group (duplicate_of), so a reason never names one element and the number of groups does not grow with the model.
   source_reference:
     provenance: extracted
     locations:
@@ -19478,7 +19478,24 @@ application.applicationfunction.group-not-checked:
       changeset: changeset-1795198126148-0yezre21m
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-11-20T18:09:28.172Z
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
+application.applicationfunction.group-page:
+  id: 3bf1f881-5247-423c-8d3c-a422893e224b
+  path: application.applicationfunction.group-page
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: groupPage
+  description: A not-checked group with a page of its ids, and duplicate_of for those ids alone. Used for the layers' groups and the API layer's.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: groupPage
+  metadata:
+    created_at: 2026-12-30T13:48:43.064Z
+    updated_at: 2026-12-30T13:48:43.064Z
     version: 1
 application.applicationfunction.group-planned-test-file-sketch:
   id: e4b9815a-984f-430f-b0cf-3a6742d4a101
@@ -29662,7 +29679,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, its relationships lists (ignored and accepted_gaps included) too, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
+  description: A layer's report with every list a page of it, its relationships lists (ignored and accepted_gaps included) too, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; a not-checked group's duplicate_of holds the ids on its page alone; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -29670,8 +29687,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-30T05:47:58.412Z
-    version: 5
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 6
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -45490,7 +45507,7 @@ application.applicationfunction.test-sketch-still-there:
   type: applicationfunction
   layer_id: application
   name: testSketchStillThere
-  description: "Says a test case sketch the testing check could not pair with a case is still not drift: its file is there and names its title or class, or it names only a file. Returns why and what to check, or null when the file no longer names it."
+  description: "Says a test case sketch the testing check could not pair with a case is still not drift: its file is there and names its title or class, or it names only a file. Returns why, what to check and, for a sketch of a case another sketch already pairs, that sketch's id, beside a reason that is the same for every duplicate; or null when the file no longer names it. Two sketches name one case when their titles read as the same, or their names match: the last segment of suite > case, split on dots only for a symbol that is one code name, so a title ending in a file extension is not another's duplicate."
   source_reference:
     provenance: manual
     locations:
@@ -45498,8 +45515,8 @@ application.applicationfunction.test-sketch-still-there:
         symbol: testSketchStillThere
   metadata:
     created_at: 2026-12-04T19:08:23.394Z
-    updated_at: 2026-12-04T19:08:23.394Z
-    version: 1
+    updated_at: 2026-12-30T14:14:40.912Z
+    version: 2
 application.applicationfunction.test-title-found:
   id: 916de3fb-d86e-4a79-8ee0-d7c582b2eeb6
   path: application.applicationfunction.test-title-found
