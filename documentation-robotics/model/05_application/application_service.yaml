@@ -282,7 +282,7 @@ application.applicationservice.changeset-brief-command:
   type: applicationservice
   layer_id: application
   name: changesetBriefCommand
-  description: "`dr changeset brief [changeset]`: the CLI face of changeset_brief. Calls changesetBriefHandler with the options as its arguments and prints the answer, so the review step needs no MCP connection (#2016)."
+  description: "`dr changeset brief [changeset]`: the CLI face of changeset_brief. Calls changesetBriefHandler with the options as its arguments and prints the answer, so the review step needs no MCP connection (#2016). `--detail full` prints the whole brief unless a size or a page is asked for: a shell has no one-result limit."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -300,8 +300,8 @@ application.applicationservice.changeset-brief-command:
       changeset: changeset-1797190727959-4wtjf3597
   metadata:
     created_at: 2026-12-13T19:38:54.660Z
-    updated_at: 2026-12-13T19:38:54.660Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 application.applicationservice.changeset-brief-handler:
   id: 403bf2a2-5349-4ed5-8033-9e08297aee25
   path: application.applicationservice.changeset-brief-handler
@@ -309,6 +309,7 @@ application.applicationservice.changeset-brief-handler:
   type: applicationservice
   layer_id: application
   name: changesetBriefHandler
+  description: "changeset_brief: what a planner or builder reads of one changeset, compact by default, by named sections, or in full. Every answer keeps to a size budget (15 KB compact, targetBytes when given, 40 KB full), gives the true totals of what it leaves out, and names the call that reads it."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -318,8 +319,8 @@ application.applicationservice.changeset-brief-handler:
         symbol: changesetBriefHandler
   metadata:
     created_at: 2026-11-20T15:05:23.845Z
-    updated_at: 2026-11-20T15:05:23.845Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 application.applicationservice.changeset-commit-command:
   id: d874e7eb-e805-4e43-bf83-579530aa6df5
   path: application.applicationservice.changeset-commit-command
@@ -598,6 +599,7 @@ application.applicationservice.changeset-impact-handler:
   type: applicationservice
   layer_id: application
   name: changesetImpactHandler
+  description: 'changeset_impact: what a changeset''s changes reach, hop by hop, without walking through hubs. The reached elements are listed a page at a time, sized to the answer''s budget; a long hubs list is cut too (hubTotal) and a long from is counted. list: "hubs" or "unknownFrom" reads one of those lists alone.'
   attributes:
     serviceType: synchronous
   source_reference:
@@ -607,8 +609,8 @@ application.applicationservice.changeset-impact-handler:
         symbol: changesetImpactHandler
   metadata:
     created_at: 2026-11-20T15:05:23.845Z
-    updated_at: 2026-11-20T15:05:23.845Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 application.applicationservice.changeset-import-command:
   id: 5d2b1e46-6f2f-457c-bcf1-9883a393cc4c
   path: application.applicationservice.changeset-import-command
@@ -748,7 +750,7 @@ application.applicationservice.changeset-show-handler:
   type: applicationservice
   layer_id: application
   name: changesetShowHandler
-  description: "changeset_show: shows one changeset, its totals and its changes a page at a time. With no changeset named it shows the active one, and with none active is refused naming changeset_list and changeset_activate (#2071)."
+  description: "changeset_show: shows one changeset, its totals and its changes a page at a time, sized by bytes when no limit is given. With no changeset named it shows the active one, and with none active is refused naming changeset_list and changeset_activate (#2071)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -758,8 +760,8 @@ application.applicationservice.changeset-show-handler:
         symbol: changesetShowHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-23T11:51:31.384Z
-    version: 2
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 3
 application.applicationservice.changeset-staged-command:
   id: 3e4c0e4f-5ed8-4b14-8a7f-31ff9ac03fce
   path: application.applicationservice.changeset-staged-command
@@ -1030,7 +1032,7 @@ application.applicationservice.create-codebase-extract-handler:
   type: applicationservice
   layer_id: application
   name: createCodebaseExtractHandler
-  description: 'codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run''s cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope''s true totals and the exact narrower calls. With since, files limits the run to those files of the range (#2444): its cards, counts, suggestions and verification record cover only them, the answer says what was left out, and the whole range''s record is left as it is. A call''s files are resolved once, into the run''s limit (its record''s, else what a new run names) and what this pass alone narrows to: beside a run with no limit, or naming part of one, files narrows that pass; a call that repeats the run''s files, a reject included, goes on in it. Beside list: "notElements" with nothing to apply, files filters that list and limits no run (#2473). A longer list extends a named record''s limit, keeping its decisions, when it keeps every old entry or matches every file read, and only on a call that reads the whole record: no decision, accept, reject, acceptTier1, preview, page, forAdded or fewer layers. Any other list naming files outside the limit is refused, as is a different list for a record this checkout has no run record of. A pass over part of a limited record records no file the run had not read. A staged update whose value lands over a newer one of the base''s is named in resolvedConflicts (#2732). A since run also lists the planned deletes it does not suggest, with why, and the model''s links whose calls the range removed (#2317, #2712). A run answered in groups (#2757), and a preview that would leave cards (#2833), name the call that reads the cards first in next; the preview''s call stages nothing, every list a preview answer names reads the preview (#2870), and preview calls take turns so a preview read is of the preview it made (#2826). A compact answer to a call that decides or accepts counts the plan coverage and the content changes and names the list for the rest (#2720), and says same-file neighbours once (#2705). Its recorded plan coverage is this pass''s, with an earlier one''s rows only for planned elements outside its layers, so an element taken out of the plan leaves the list; of a planned update a narrower pass did not read, it keeps the candidates the run that read it gave (#2720). A call whose changeset write fails takes back the decisions and rules it recorded, unless the changeset was saved (#2761).'
+  description: 'codebase_extract. Reads the range and saves what it read or, when a saved run fits, plans from it: a call that decides, accepts, rejects or previews then reads no code (#2670). Calls take turns on a project (#2692), and a later run into a changeset keeps its decisions and leaves the active plan active (#2653). A narrower re-run keeps the run''s cards, candidate deletes and suggested links it did not read; a run past its budget stages nothing and says how far it got, the scope''s true totals and the exact narrower calls. With since, files limits the run to those files of the range (#2444): its cards, counts, suggestions and verification record cover only them, the answer says what was left out, and the whole range''s record is left as it is. A call''s files are resolved once, into the run''s limit (its record''s, else what a new run names) and what this pass alone narrows to: beside a run with no limit, or naming part of one, files narrows that pass; a call that repeats the run''s files, a reject included, goes on in it. Beside list: "notElements" with nothing to apply, files filters that list and limits no run (#2473). A longer list extends a named record''s limit, keeping its decisions, when it keeps every old entry or matches every file read, and only on a call that reads the whole record: no decision, accept, reject, acceptTier1, preview, page, forAdded or fewer layers. Any other list naming files outside the limit is refused, as is a different list for a record this checkout has no run record of. A pass over part of a limited record records no file the run had not read. A staged update whose value lands over a newer one of the base''s is named in resolvedConflicts (#2732). A since run also lists the planned deletes it does not suggest, with why, and the model''s links whose calls the range removed (#2317, #2712). It names the elements the range changed as leads, counted and listed, never staged: onChangedFiles, those sourced to changed files, and usedByChanged, unchanged ones the changed code calls or runs (#2835, #2721). A run answered in groups (#2757), and a preview that would leave cards (#2833), name the call that reads the cards first in next; the preview''s call stages nothing, every list a preview answer names reads the preview (#2870), and preview calls take turns so a preview read is of the preview it made (#2826). A compact answer to a call that decides or accepts counts the plan coverage and the content changes and names the list for the rest (#2720), and says same-file neighbours once (#2705). Its recorded plan coverage is this pass''s, with an earlier one''s rows only for planned elements outside its layers, so an element taken out of the plan leaves the list; of a planned update a narrower pass did not read, it keeps the candidates the run that read it gave (#2720). A call whose changeset write fails takes back the decisions and rules it recorded, unless the changeset was saved (#2761).'
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1040,8 +1042,8 @@ application.applicationservice.create-codebase-extract-handler:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-30T04:24:03.659Z
-    version: 9
+    updated_at: 2026-12-30T08:58:03.274Z
+    version: 10
 application.applicationservice.create-codebase-index-handler:
   id: d02bdb3a-d137-446e-ab03-46cde916335d
   path: application.applicationservice.create-codebase-index-handler

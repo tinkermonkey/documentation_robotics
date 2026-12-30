@@ -995,7 +995,7 @@ export function findBySymbol(index: ExistingIndex, file: string | null, spelling
 }
 
 /** Every element naming a symbol in a file, by the first of its spellings any names. */
-function allBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement[] {
+export function allBySymbol(index: ExistingIndex, file: string | null, spellings: string[]): GraphElement[] {
   if (!file) return [];
   for (const s of spellings) {
     const hit = index.matcher.bySymbol(file, s);
@@ -2884,7 +2884,7 @@ function callsNestedFromOutside(e: ExtractedEdge, nested: ReadonlySet<string>): 
 }
 
 /** The language family a source file is in (`ts`, `tsx` and `js` are one), or undefined for a file of no known one. */
-function languageFamily(file: string | null | undefined): string | undefined {
+export function languageFamily(file: string | null | undefined): string | undefined {
   if (!file) return undefined;
   const ext = file.slice(file.lastIndexOf(".") + 1).toLowerCase();
   return LANGUAGE_FAMILIES[ext];

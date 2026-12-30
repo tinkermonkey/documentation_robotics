@@ -2269,7 +2269,7 @@ data-model.objectschema.build-change:
   type: objectschema
   layer_id: data-model
   name: BuildChange
-  description: A changed element as `sections
+  description: 'A changed element as `sections: ["changes"]` returns it: the build view. What the build needs to write the element (its name, description in full, attributes, the fields an update changes with both values, its files) and its connections as `predicate → id` lines, without the full brief''s names and layers per connection. An element with more connections than a page holds has them a page at a time (`connectionTotal`, `connectionPage`).'
   attributes:
     type: object
   source_reference:
@@ -2279,8 +2279,8 @@ data-model.objectschema.build-change:
         symbol: BuildChange
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-11-20T15:07:38.103Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 data-model.objectschema.build-cost:
   id: e24e8921-3da2-4336-b72f-69f86d037675
   path: data-model.objectschema.build-cost
@@ -3746,6 +3746,25 @@ data-model.objectschema.changed-symbol:
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
     updated_at: 2026-11-20T15:05:52.456Z
+    version: 1
+data-model.objectschema.changed-use:
+  id: 88203e2e-4645-4991-b666-9f317fc125f6
+  path: data-model.objectschema.changed-use
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: ChangedUse
+  description: "One lead of usedByChanged: the element, the symbol or program used, where the changed code uses it, and why."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/changed-uses.ts
+        symbol: ChangedUse
+  metadata:
+    created_at: 2026-12-30T05:19:50.842Z
+    updated_at: 2026-12-30T05:19:50.842Z
     version: 1
 data-model.objectschema.changes-by-type:
   id: a36a316f-4cf1-437d-aa8d-0a1604d10a72
@@ -6153,7 +6172,7 @@ data-model.objectschema.compact-change:
   type: objectschema
   layer_id: data-model
   name: CompactChange
-  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192). sourceFiles are the stored repo-relative paths of its source reference, as model_show gives them, never a shortened name (#2231)."
+  description: "A changed element in the compact brief: changedFields as names, and for an update that changes the source reference, sourceLocations (a BriefFieldChange without its name: location counts before and after, the locations added and removed) (#2192). sourceFiles are the stored repo-relative paths of its source reference, as model_show gives them, never a shortened name (#2231). When the connection lines are cut to keep the answer in budget, connectionTotal says how many the element has (#2699)."
   attributes:
     type: object
   source_reference:
@@ -6163,8 +6182,8 @@ data-model.objectschema.compact-change:
         symbol: CompactChange
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-12-23T14:55:34.414Z
-    version: 2
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 3
 data-model.objectschema.compact-code-evidence:
   id: 447054c4-f310-48e3-b44a-562987c8182c
   path: data-model.objectschema.compact-code-evidence
@@ -6340,7 +6359,7 @@ data-model.objectschema.compact-layer-change:
   type: objectschema
   layer_id: data-model
   name: CompactLayerChange
-  description: "A changed element in the compact layers section: its type, name, description, attributes and changed fields, with changed connections as lines and every other connection counted per direction, predicate and other layer."
+  description: "A changed element in the compact layers section: its type, name, description, attributes and changed fields, with changed connections as lines and every other connection counted per direction, predicate and other layer. An element with more connections than a page holds has them a page at a time (connectionTotal, connectionPage)."
   attributes:
     type: object
   source_reference:
@@ -6350,8 +6369,8 @@ data-model.objectschema.compact-layer-change:
         symbol: CompactLayerChange
   metadata:
     created_at: 2026-11-20T16:31:14.138Z
-    updated_at: 2026-11-20T16:31:14.138Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 data-model.objectschema.compact-options:
   id: 7ebcc685-5bb7-4caf-b85d-4b026ed18282
   path: data-model.objectschema.compact-options
@@ -22334,7 +22353,7 @@ data-model.objectschema.sections-brief:
   type: objectschema
   layer_id: data-model
   name: SectionsBrief
-  description: "A brief of named sections only: a small header, then each section in its compact form (or in full, when asked), with a page giving each list's total, how many items were returned and the next offset."
+  description: "A brief of named sections, or the full brief a page at a time: a small header, then each section in its compact form (or in full, when asked), with the reviewer's verdicts and a page giving each list's total, how many items were returned and the next offset."
   attributes:
     type: object
   source_reference:
@@ -22344,8 +22363,8 @@ data-model.objectschema.sections-brief:
         symbol: SectionsBrief
   metadata:
     created_at: 2026-11-20T15:07:38.103Z
-    updated_at: 2026-11-20T15:07:38.103Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.468Z
+    version: 2
 data-model.objectschema.sections-options:
   id: 48c2d87c-7262-4b11-ad33-cdbc0e88131a
   path: data-model.objectschema.sections-options
@@ -22353,7 +22372,7 @@ data-model.objectschema.sections-options:
   type: objectschema
   layer_id: data-model
   name: SectionsOptions
-  description: "How briefSections renders: the delta, the filter, full or compact, the offset into changes and layers, the size budget and how bytes are measured."
+  description: "How briefSections renders: the delta, the filter, full or compact, the offset into changes and layers and into one element's connections, the size budget and how bytes are measured."
   attributes:
     type: object
   source_reference:
@@ -22363,8 +22382,8 @@ data-model.objectschema.sections-options:
         symbol: SectionsOptions
   metadata:
     created_at: 2026-11-20T16:47:09.780Z
-    updated_at: 2026-11-20T16:47:09.780Z
-    version: 1
+    updated_at: 2026-12-30T08:32:50.467Z
+    version: 2
 data-model.objectschema.sections-page:
   id: e3104aa9-d990-4d4d-960f-27ca8fd7cd0e
   path: data-model.objectschema.sections-page

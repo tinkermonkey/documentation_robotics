@@ -181,7 +181,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    every staged connection at that end), not by staging the reverse. To drop several, send them as
    `changes: [...]`: one call, one write, a result per item.
 4. **Pressure-test.** `changeset_brief`, then `changeset_impact` for anything the brief questions.
-   The brief is compact by default; pass `detail: "full"` only when you need every section in full.
+   The brief is compact by default and keeps to 15 KB: a list it cuts is in `page`, and `more` names
+   the call that reads it, so follow those before you judge the plan. Pass `detail: "full"` only when
+   you need every section in full.
    Steps 3 and 4 are a loop: a plan comes into focus over many passes. Each pass, stage a little,
    then:
    - Pass the last brief's `revisionToken` as `since`; read the `delta` first. It covers unstages
@@ -242,7 +244,8 @@ A changeset is for a change to the model; a change to behavior only, which leave
    connections as `predicate → id` lines. A big plan comes a page at a time (about 15 KB, the compact
    budget): `page` gives each list's total (`totals`) and how many items the answer holds (`returned`),
    so while `page` has a `nextOffset`, make the exact call `more` names (the same arguments with
-   `offset`) until it has none. To read it one layer at a time instead, add `layers: ["<layer>"]`
+   `offset`) until it has none. An element with `connectionPage` lists part of its connections; `more`
+   names the call for the rest. To read it one layer at a time instead, add `layers: ["<layer>"]`
    (the first page names the layers with their counts, and the default brief has `byLayer`); each layer's
    pages follow their own next-page calls. The default brief's "code touched" list is what you will edit or must not
    break. Keep the changeset staged and commit only the plan's own directory
@@ -312,6 +315,9 @@ A changeset is for a change to the model; a change to behavior only, which leave
    - `linksToCheck` are the model's links that a call supported at `since` and none does now: read each
      caller (`stillUsed` says what may still hold the link) and `relationship_delete` the ones that are
      no longer true. A call made under another name is not seen, so they are to check, not drift.
+   - `onChangedFiles` (`reading: changed`) and `usedByChanged` name elements the model already has whose
+     code the range changed, or that the changed code calls or runs: read whether each still says what its
+     code does. They are leads, nothing is staged, and most need no edit.
    - After a later commit (a review fix, a merge), call `codebase_extract` again with the same `since`. Your
      decisions stand and need not be sent again. A card whose code changed since you decided it comes back
      first, with `checkAgain`: read it and decide it again. `carried` names the test sketches that followed a
