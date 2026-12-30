@@ -526,9 +526,12 @@ export const changesetBriefTool: McpToolDefinition<typeof briefInputSchema> = {
     "Render a changeset as the spec for its change. By default a compact summary: counts by layer and operation; " +
     "which layers the change reaches and which it does not; gaps, one line each (unconnected additions, except ones whose every expected connection is an accepted gap, " +
     "which say they answer it under acceptedGaps; missing " +
-    "required relationships, connections its peers have except for external elements and ones the type's own accepted gaps cover, " +
+    "required relationships, connections its peers (elements of its type wired like it, or from its source file) have, except " +
+    "for external elements and ones the type's own accepted gaps cover, " +
     "and accepted gaps the plan contradicts, each with its gap_reopen call); accepted gaps (connections an element decided against with " +
-    "gap_accept, with the reason: not open, and contradicted when the plan wires one anyway); intent, which covers the " +
+    "gap_accept, with the reason: not open, and contradicted when the plan wires one anyway); descriptionMentions, the " +
+    "element ids the description names that the plan changes nothing for (context is expected there), with notInModel ones " +
+    "apart; intent, which covers the " +
     "added and updated elements outside motivation, business and product (those layers are what the others trace to, " +
     "so a plan made only of them has nothing to trace and says so): counts of traced, untraced and unanchored (changes " +
     "that reach no goal, requirement or feature, or only an added one that itself traces to nothing; an added " +

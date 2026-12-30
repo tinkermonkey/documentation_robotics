@@ -990,7 +990,8 @@ function codeDriftSentence(codeDrift: CodeDrift): string {
 
 /**
  * On a branch (#2379): which part of the drift is the branch's own, which its PR's verify covers, and
- * which came before its base, which only one reconcile on the base branch clears, with its size.
+ * which came before its base, which only one reconcile on the base branch clears, with its size. A
+ * change the model doesn't have to follow has no plan to land, so it says how those files clear (#2828).
  */
 function branchSentence(codeDrift: CodeDrift): string {
   const branch = codeDrift.branch;
@@ -1004,7 +1005,10 @@ function branchSentence(codeDrift: CodeDrift): string {
     own.referencedFilesChanged + own.referencedFilesUncommitted > 0
       ? `This branch's own part (since it left ${branch.base} at ${at}) is ${files(own.referencedFilesChanged)} in ${commits(own.commits)}` +
         `${own.referencedFilesUncommitted > 0 ? `, plus ${own.referencedFilesUncommitted} with uncommitted edits` : ""}: ` +
-        `its PR clears that (codebase_extract since "${at}", read the cards, changeset_verify, land the plan).`
+        `its PR clears that (codebase_extract since "${at}", read the cards, changeset_verify, land the plan). ` +
+        "With no plan, when that extract gives 0 cards and the diff changes no element, no model change may be needed and there " +
+        `is nothing to land: the files then stay counted as drift until a reconcile on ${branch.base} ` +
+        `(codebase_extract there with since "${from}", an intent and no plan active; an empty one lands too).`
       : `None of it is this branch's own (it left ${branch.base} at ${at}).`;
   const before = branch.beforeBase;
   const beforePart =

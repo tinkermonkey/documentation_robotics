@@ -1342,6 +1342,9 @@ It holds:
 - the changeset's description in full (decisions are recorded there);
 - counts by layer and operation (`byLayer`, `summary`) and the reach;
 - gaps, one line each (`element: kind: detail`);
+- `descriptionMentions`, when the description names elements the plan changes nothing for, as two
+  lists: `unchanged` (the model has them) and `notInModel` (a missed add, or a mistyped id). Only
+  full ids of spec types are read, never loose words, and an element named as context is expected there;
 - accepted gaps on the changed elements, one line each (`element: accepted: triple: reason`, marked
   `staged here` or `contradicted by` a relationship the plan wires anyway);
 - intent: `counts` of the traced, untraced, unanchored and `noCatalogRoute` elements, the first 30
@@ -1463,11 +1466,13 @@ The full brief:
   - `unconnected`: an added element with no relationships at all.
   - `missing-required`: an added element lacks a relationship the catalog marks `required`. Which
     relationships are `required` is the spec's decision; none are marked today.
-  - `peer-pattern`: the model's own convention. Peers are existing elements of the same type that
-    relate to one of the added element's neighbours the same way (another layout function that
-    also realizes the layout service). A connection at least half the peers have (and at least
-    two), that the added element lacks, and that the catalog still allows, is reported with up to
-    three examples. Elements marked `external` or `headless` (`type`, `kind` or `role`) are skipped, as
+  - `peer-pattern`: the model's own convention. Peers are existing elements of the same type, in
+    two groups judged apart, so that neither dilutes the other: those that relate to one of the
+    added element's neighbours the same way (another layout function that also realizes the layout
+    service), and those sourced from one of its files (the other sketches of its test file, which a
+    coverage target composes). A connection at least half a group has (and at least two), that the
+    added element lacks, and that the catalog still allows, is reported with up to three
+    examples. Elements marked `external` or `headless` (`type`, `kind` or `role`) are skipped, as
     is a connection that two or more elements of the type have already accepted as absent. On a copy of heimdall, planning a new layout function this way reports that its sibling
     functions each have an API operation realizing them and a test sketch testing them.
   - `contradicted-accepted`: an accepted gap the plan wires anyway. It is a gap to resolve, with the
