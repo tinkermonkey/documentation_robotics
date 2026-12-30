@@ -953,8 +953,8 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
               ]
             : []),
           ...(counted.length > 0 ? [`Counted, not listed: call with sections: ${JSON.stringify(counted)} to read them, alone or with others.`] : []),
-          // Said whenever it applies: a reason in brief must not read as drift.
-          ...(brief() && !form.followUp && (buckets.not_checked?.length || paged.some((p) => p.layer.not_checked?.length))
+          // Said whenever a reason in brief is shown, so it does not read as drift. A follow-up shows only the groups with an id here.
+          ...(brief() && [buckets, ...paged.map((p) => p.layer)].some((of) => of.not_checked?.some((g) => !form.followUp || g.ids.length > 0))
             ? [`No not_checked entry is drift: its reasons here are headlines, without to_check; sections: ["not_checked"] has why and how to check.`]
             : []),
         ].filter(Boolean);

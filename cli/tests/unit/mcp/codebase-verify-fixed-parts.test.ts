@@ -204,4 +204,12 @@ describe("a codebase_verify answer spends its size budget on the entries", () =>
     for (const sections of [["not_checked"], undefined]) expect(followUpAnswer(whole, sections)).toMatchObject({ note: "no routes read", status: [{ text: "caveat" }] });
     expect(followUpAnswer(whole, ["relationships.tests_to_check"]).note).toBeUndefined();
   });
+
+  it("says a reason is a headline on a later page exactly when the page shows one", async () => {
+    for (const offset of [0, 10, 40, 200]) {
+      const answer = ok(await verify({ offset }));
+      const shown = answer.layers.some((l: any) => l.not_checked?.length);
+      if (offset > 0) expect((answer.more ?? "").includes("No not_checked entry is drift")).toBe(shown);
+    }
+  });
 });
