@@ -116,21 +116,36 @@ test("this checkout's viewer pin is one the site deploy can read", () => {
     /^\d+\.\d+\.\d+$/
   );
   assert.equal(viewerPin('VIEWER_VERSION="${PIN:-1.2.3}"'), undefined);
+  assert.equal(
+    viewerPin('# VIEWER_VERSION="0.1.0"\nVIEWER_VERSION="0.2.0"\n'),
+    "0.2.0"
+  );
 });
 
 test("the Pages workflow fills the page, and deploys again after the Release workflow", () => {
-  const pages = readFileSync(path("../.github/workflows/pages.yml"), "utf-8");
+  // Without the comment lines, so a step or trigger that is commented out doesn't count.
+  const pages = readFileSync(path("../.github/workflows/pages.yml"), "utf-8")
+    .split(/\r?\n/)
+    .filter((line) => !/^\s*#/.test(line))
+    .join("\n");
   const release = readFileSync(
     path("../.github/workflows/release.yml"),
     "utf-8"
   );
-  const name = release.match(/^name: (.+)$/m)?.[1];
-  assert.ok(pages.includes(`workflows: [${name}]`), `workflow_run on ${name}`);
+  const name = release.match(/^name: (.+?)\s*$/m)?.[1];
   assert.match(
     pages,
-    /node scripts\/site-versions\.mjs fill site\/index\.html _site\/index\.html/
+    new RegExp(`workflow_run:\\n\\s+workflows: \\[${name}\\]`)
   );
-  assert.doesNotMatch(pages, /cp site\/index\.html/);
+  assert.match(
+    pages,
+    /^\s+node scripts\/site-versions\.mjs fill site\/index\.html _site\/index\.html$/m
+  );
+  // Nothing else copies from site/: it would put the placeholders back over the filled page.
+  assert.deepEqual(
+    pages.match(/^\s*cp .*\bsite\/.*$/gm)?.map((line) => line.trim()),
+    ["cp -r site/assets _site/"]
+  );
 });
 
 test("the live check finds a stale version", () => {

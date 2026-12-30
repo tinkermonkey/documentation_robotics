@@ -12,7 +12,7 @@
  * site keeps what it showed: it never shows an empty version.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const REPO = "tinkermonkey/documentation_robotics";
@@ -161,6 +161,7 @@ async function main([command, ...args]) {
 // Run as a script, not imported. Node gives import.meta.url the real path, so compare with that.
 if (
   process.argv[1] &&
+  existsSync(process.argv[1]) &&
   import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   main(process.argv.slice(2)).catch((error) => {

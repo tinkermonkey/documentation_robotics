@@ -313,7 +313,7 @@ function checkRemote(cli: string, spec: string): void {
     })
   );
 
-  const viewer = match(PATHS.viewerScript, /VIEWER_VERSION="([^"]+)"/);
+  const viewer = viewerPin(read(PATHS.viewerScript));
   const latestViewer = run("gh", ["release", "view", "--repo", "tinkermonkey/documentation_robotics_viewer", "--json", "tagName", "-q", ".tagName"]);
   notes.push(
     `Bundled viewer ${viewer ?? "(unknown)"}; latest viewer release ${latestViewer ?? "(could not read)"}.` +
