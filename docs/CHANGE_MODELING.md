@@ -1873,9 +1873,9 @@ travels with the element and every later plan, extraction and verification reads
 otherType, reason, disposition?, decidedBy?}]` instead of the single fields, and `gap_reopen` takes
   `gaps: [{element, direction, predicate, otherType}]`. Each item is checked on its own: a refused one
   is reported under `causes` and the rest are staged, one staged change per element. An item already
-  as sent is `unchanged`, so a list can be sent again (except a `gap_reopen` of a gap the same
-  changeset had accepted: that leaves nothing to compare with, and is refused as not there).
-  `detail: "full"` returns every item.
+  as sent is `unchanged`, so a list can be sent again. A `gap_reopen` sent again is `unchanged` only
+  while the changeset still shows what it took back: a gap it had both accepted and reopened, or one
+  the base has reopened too, is refused as not there. `detail: "full"` returns every item.
 - **Planning.** `changeset_brief` lists an unwired connection or peer-pattern gap that matches an
   accepted gap as accepted, with the reason, not as open (see the brief's accepted gaps above). The
   delta lists gaps accepted and reopened since (`acceptedGaps.accepted`, `.reopened`), and doesn't

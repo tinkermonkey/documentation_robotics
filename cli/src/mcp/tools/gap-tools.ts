@@ -397,15 +397,13 @@ async function reopenBatch(items: ReopenItem[], args: GapReopenArgs): Promise<Ca
       if (!existing) {
         // Sent again after this changeset already took it back: nothing to do (#1296).
         // The change must hold the gap before and not after: another field's change holds it in both.
-        const reopened = plan.changeset.changes?.some((change) => {
-          const after = change.after?.accepted_gaps as AcceptedGap[] | undefined;
-          return (
-            change.elementId === target.elementId &&
-            after !== undefined &&
-            indexOfGap(after, key) === -1 &&
-            indexOfGap((change.before?.accepted_gaps as AcceptedGap[] | undefined) ?? [], key) !== -1
-          );
-        });
+        // A change carried in by changeset_merge leaves an emptied list off `after`.
+        const holds = (side: Record<string, unknown>) =>
+          indexOfGap((side.accepted_gaps as AcceptedGap[] | undefined) ?? [], key) !== -1;
+        const reopened = plan.changeset.changes?.some(
+          (change) =>
+            change.elementId === target.elementId && !!change.before && holds(change.before) && !!change.after && !holds(change.after)
+        );
         if (!reopened) throw noSuchGap(target, group.next, item);
         results.push({ ...result, status: "unchanged", reason: "This changeset already reopens it" });
         continue;

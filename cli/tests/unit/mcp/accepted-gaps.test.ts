@@ -7,7 +7,8 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import yaml from "yaml";
@@ -38,6 +39,7 @@ import { changesetCreateHandler, changesetActivateHandler } from "../../../src/m
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
+import { changesetMergeHandler } from "../../../src/mcp/tools/changeset-merge.js";
 import { specTypeHandler } from "../../../src/mcp/tools/spec-type.js";
 import { gapAcceptHandler, gapReopenHandler } from "../../../src/mcp/tools/gap-tools.js";
 import { validateCommand } from "../../../src/commands/validate.js";
@@ -882,6 +884,38 @@ describe("gap_accept and gap_reopen with a gaps list (#2533)", () => {
     const answer = await reopenList([gap], { detail: "full" });
     expect(answer.results[0].status).toBe("invalid");
     expect(answer.results[0].reason).toContain("no accepted gap");
+  }, 180_000);
+
+  it("reads a reopen that changeset_merge carried in as already reopened", async () => {
+    const git = (...args: string[]) => {
+      const run = spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: rootPath, encoding: "utf-8" });
+      if (run.status !== 0) throw new Error(run.stderr);
+    };
+    await planFour();
+    const gap = { element: idOf("export-orders"), ...NO_OPERATION };
+    await acceptList([{ ...gap, reason: "A nightly job" }]);
+    await commit("exports");
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("checkout", "-qb", "other");
+    await changesetCreateHandler({ name: "reopen", rootPath });
+    await reopenList([gap]);
+    await commit("reopen");
+    git("add", "-A");
+    git("commit", "-qm", "reopen");
+    git("checkout", "-q", "main");
+    clearModelCache();
+    // Through a symlink, which the merge has to resolve to read the other branch's model.
+    const link = `${rootPath}-link`;
+    await symlink(rootPath, link);
+    const merged = await changesetMergeHandler({ from: "other", stage: true, changeset: "carry", rootPath: link } as any);
+    await rm(link);
+    expect(merged.isError).toBeFalsy();
+    clearModelCache();
+    await changesetActivateHandler({ changesetId: "carry", rootPath });
+
+    expect((await reopenList([gap])).counts).toEqual({ unchanged: 1 });
   }, 180_000);
 
   it("refuses an element's items, their duplicates too, when its write fails, and stages the rest", async () => {

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`changeset_merge` works when the project is reached through a symlink.** It failed with git's `is outside repository`, as for any project under macOS's `/tmp` or `/var`.
 - **`changeset_verify`: a shared file alone no longer pairs two elements that name different symbols in it.** `Order.cancel` and `Invoice.cancel` are different symbols, and so are two paths that only end alike. Such a pair is made only when the descriptions and names also read alike and the planned element's own symbol isn't found declared, so a rename within a file still pairs. Otherwise the planned element is unverifiable, with the declaration found or the built elements in the file as candidates. `codebase_extract`'s plan coverage follows the same rule (#2693).
 - **`changeset_adopt_unplanned` doesn't take a built element that may be a planned one under another name.** It is listed in `notTaken` with the planned element it may be and the call that takes it by id, so a bulk call doesn't land both (#2693).
 - **`changeset_verify`: one planned link already in the base is no longer reported as the plan having been applied before it was built.** `confidence` and the reasons say what the base already holds; only a committed plan's matches are called possibly the plan matching itself (#2693).
