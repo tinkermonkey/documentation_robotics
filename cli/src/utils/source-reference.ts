@@ -189,12 +189,13 @@ export function settleSourceBlock<T extends SourceReferenceOptions & { source_re
 
   const url = repository?.url || flat.sourceRepoRemote;
   const commit = repository?.commit || flat.sourceRepoCommit;
-  if (!url !== !commit) {
+  // Without a repository on the block, the flat fields are checked, and named, as ever.
+  if (repository && !url !== !commit) {
     throw new CLIError(`source_reference.repository needs both url and commit: ${url ? "commit" : "url"} is missing`, 1, [
       "Send both, or leave repository out",
     ]);
   }
-  if (commit && !/^[0-9a-f]{40}$/.test(commit)) {
+  if (repository?.commit && !/^[0-9a-f]{40}$/.test(repository.commit)) {
     throw new CLIError(`Invalid source_reference.repository.commit value: "${commit}"`, 1, [
       "Must be exactly 40 hexadecimal characters (full Git commit SHA)",
     ]);
@@ -204,6 +205,11 @@ export function settleSourceBlock<T extends SourceReferenceOptions & { source_re
     ...(url ? { sourceRepoRemote: url, sourceRepoCommit: commit } : {}),
     ...(provenance ? { sourceProvenance: provenance } : {}),
   } as T;
+  if (repository && !locations && !merged.sourceFile && !merged.sourceProvenance) {
+    throw new CLIError("source_reference.repository needs source_reference.locations or provenance beside it", 1, [
+      "Send the reference whole, as model_show returns it",
+    ]);
+  }
   if (!locations) return merged;
 
   const held = referenceFiles(existing);

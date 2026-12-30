@@ -211,7 +211,7 @@ function validateUpdateSourceReferenceOptions(args: UpdateSpec): void {
 
   if (args.source_reference && (args.addSourceLocation || args.removeSourceLocation)) {
     throw new CLIError(
-      "source_reference names every location, so addSourceLocation and removeSourceLocation have nothing to add to it",
+      "source_reference can't be sent with addSourceLocation or removeSourceLocation",
       ErrorCategory.USER,
       ["Put the location in source_reference.locations (or take it out), or send the location fields without the block"]
     );

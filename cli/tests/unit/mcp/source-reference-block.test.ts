@@ -150,8 +150,11 @@ describe("a source_reference block", () => {
       [{ source_reference: {} }, "source_reference is empty"],
       [{ source_reference: { ...BLOCK, repository: { url: REPOSITORY.url } } }, "commit is missing"],
       [{ source_reference: { ...BLOCK, repository: { ...REPOSITORY, commit: "abc" } } }, "repository.commit value"],
-      [{ source_reference: BLOCK, addSourceLocation: { file: "src/a.ts" } }, "names every location"],
-      [{ source_reference: BLOCK, removeSourceLocation: { file: "src/orders/format.ts" } }, "names every location"],
+      [{ source_reference: BLOCK, addSourceLocation: { file: "src/a.ts" } }, "can't be sent with"],
+      [{ source_reference: BLOCK, removeSourceLocation: { file: "src/orders/format.ts" } }, "can't be sent with"],
+      // The refusal names what was sent: the block's repository with nothing to go on, or the flat field alone.
+      [{ source_reference: { repository: REPOSITORY } }, "needs source_reference.locations or provenance"],
+      [{ source_reference: { provenance: "extracted" }, sourceRepoRemote: REPOSITORY.url }, "sourceRepoCommit is required"],
       [{ source_reference: BLOCK, clearSourceReference: true }, "Cannot use clearSourceReference"],
     ] as const) {
       expect(errorText(await update({ id: EXPORT, ...args }))).toContain(named);

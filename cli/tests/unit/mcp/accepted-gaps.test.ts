@@ -6,7 +6,7 @@
  * connection; validation is informational only. See docs/CHANGE_MODELING.md.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
+import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,6 +14,7 @@ import yaml from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { Element } from "../../../src/core/element.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { MutationHandler } from "../../../src/core/mutation-handler.js";
 import {
   acceptedGapNotices,
   acceptedGapProblem,
@@ -865,4 +866,43 @@ describe("gap_accept and gap_reopen with a gaps list (#2533)", () => {
     expect(layer.getElement(idOf("export-orders"))!.acceptedGaps()).toHaveLength(0);
     expect(layer.getElement(idOf("export-credits"))!.acceptedGaps()).toHaveLength(2);
   }, 180_000);
+
+  it("doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged", async () => {
+    await planFour();
+    const gap = { element: idOf("export-orders"), ...NO_OPERATION };
+    await acceptList([{ ...gap, reason: "A nightly job" }]);
+    await commit("exports");
+    await changesetCreateHandler({ name: "describe", rootPath });
+    await modelUpdateHandler({ id: idOf("export-orders"), description: "Exports orders", rootPath });
+    await changesetCreateHandler({ name: "reopen", rootPath });
+    await reopenList([gap]);
+    await commit("reopen");
+    await changesetActivateHandler({ changesetId: "describe", rootPath });
+
+    const answer = await reopenList([gap], { detail: "full" });
+    expect(answer.results[0].status).toBe("invalid");
+    expect(answer.results[0].reason).toContain("no accepted gap");
+  }, 180_000);
+
+  it("refuses an element's items, their duplicates too, when its write fails, and stages the rest", async () => {
+    await planFour();
+    const item = (name: string, reason = "A nightly job") => ({ element: idOf(name), ...NO_OPERATION, reason });
+    await acceptList([item("export-orders", "Old")]);
+    const write = MutationHandler.prototype.executeUpdate;
+    const spy = spyOn(MutationHandler.prototype, "executeUpdate").mockImplementationOnce(async () => {
+      throw new Error("disk full");
+    });
+    let answer: any;
+    try {
+      answer = await acceptList([item("export-orders"), item("export-orders"), item("export-returns")], { detail: "full" });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(MutationHandler.prototype.executeUpdate).toBe(write);
+    expect(answer.results.map((r: any) => r.status)).toEqual(["invalid", "invalid", "staged"]);
+    expect(answer.results.slice(0, 2).map((r: any) => r.reason)).toEqual(["disk full", "disk full"]);
+    expect(answer.results[0]).not.toHaveProperty("notes");
+    expect((await gapsOf("export-orders")).map((g: any) => g.reason)).toEqual(["Old"]);
+    expect(await gapsOf("export-returns")).toHaveLength(1);
+  }, 120_000);
 });

@@ -268,6 +268,8 @@ interface ElementGaps {
   target: Target;
   next: AcceptedGap[];
   staged: GapBatchResult[];
+  /** Duplicates of a staged item: they are refused with it if its write fails. */
+  repeats: GapBatchResult[];
 }
 
 function refusedItem(index: number, id: string, error: unknown): GapBatchResult {
@@ -288,7 +290,7 @@ async function stageBatch(
   args: { rootPath?: string; detail?: string; limit?: number }
 ): Promise<CallToolResult> {
   let wrote = false;
-  for (const { target, next, staged } of elements) {
+  for (const { target, next, staged, repeats } of elements) {
     if (staged.length === 0) continue;
     // Reread also after a failed write: it may have changed the cached element before it failed.
     wrote = true;
@@ -301,7 +303,10 @@ async function stageBatch(
       }
     } catch (error) {
       // The write failed, so none of this element's items is staged; the other elements' go on.
-      for (const result of staged) Object.assign(result, refusedItem(result.index, result.id, error));
+      for (const result of [...staged, ...repeats]) {
+        delete result.notes;
+        Object.assign(result, refusedItem(result.index, result.id, error));
+      }
     }
   }
   if (wrote) await reloadModel(args.rootPath);
@@ -324,7 +329,7 @@ async function acceptBatch(items: AcceptItem[], args: GapAcceptArgs): Promise<Ca
   const graph = await ChangesetGraph.build(plan.model, plan.changeset);
   const results: GapBatchResult[] = [];
   const elements = new Map<string, ElementGaps>();
-  const listed = new Map<string, AcceptedGap>();
+  const listed = new Map<string, { gap: AcceptedGap; staged?: true }>();
   for (const [index, item] of items.entries()) {
     try {
       checkAcceptText(item);
@@ -334,17 +339,20 @@ async function acceptBatch(items: AcceptItem[], args: GapAcceptArgs): Promise<Ca
 
       const earlier = listed.get(`${target.elementId} ${key}`);
       if (earlier) {
-        if (!saysTheSame(earlier, gap)) {
+        if (!saysTheSame(earlier.gap, gap)) {
           throw new CLIError(`An earlier item of this list accepts ${described} on ${target.elementId} and says otherwise`, ErrorCategory.USER, [
             "Send one item for each gap",
           ]);
         }
-        results.push({ ...result, status: "duplicate", reason: "Accepted by an earlier item of this list" });
+        const repeat: GapBatchResult = { ...result, status: "duplicate", reason: "Accepted by an earlier item of this list" };
+        if (earlier.staged) elements.get(target.elementId)!.repeats.push(repeat);
+        results.push(repeat);
         continue;
       }
-      listed.set(`${target.elementId} ${key}`, gap);
+      const first: { gap: AcceptedGap; staged?: true } = { gap };
+      listed.set(`${target.elementId} ${key}`, first);
 
-      const group = elements.get(target.elementId) ?? { target, next: target.gaps, staged: [] };
+      const group = elements.get(target.elementId) ?? { target, next: target.gaps, staged: [], repeats: [] };
       elements.set(target.elementId, group);
       const existing = group.next[indexOfGap(group.next, key)] as AcceptedGap | undefined;
       if (existing && saysTheSame(existing, gap)) {
@@ -357,6 +365,7 @@ async function acceptBatch(items: AcceptItem[], args: GapAcceptArgs): Promise<Ca
         status: "staged",
         ...(existing ? { notes: [`Replaced the acceptance it had: "${existing.reason}"`] } : {}),
       };
+      first.staged = true;
       group.staged.push(staged);
       results.push(staged);
     } catch (error) {
@@ -377,19 +386,26 @@ async function reopenBatch(items: ReopenItem[], args: GapReopenArgs): Promise<Ca
       const key = gapTripleKey(item.direction as GapDirection, item.predicate, item.otherType);
       const result = { index, id: target.elementId };
       if (listed.has(`${target.elementId} ${key}`)) {
-        results.push({ ...result, status: "duplicate", reason: "Reopened by an earlier item of this list" });
+        const repeat: GapBatchResult = { ...result, status: "duplicate", reason: "Reopened by an earlier item of this list" };
+        elements.get(target.elementId)!.repeats.push(repeat);
+        results.push(repeat);
         continue;
       }
-      const group = elements.get(target.elementId) ?? { target, next: target.gaps, staged: [] };
+      const group = elements.get(target.elementId) ?? { target, next: target.gaps, staged: [], repeats: [] };
       elements.set(target.elementId, group);
       const existing = group.next[indexOfGap(group.next, key)] as AcceptedGap | undefined;
       if (!existing) {
         // Sent again after this changeset already took it back: nothing to do (#1296).
-        const reopened = plan.changeset.changes?.some(
-          (change) =>
+        // The change must hold the gap before and not after: another field's change holds it in both.
+        const reopened = plan.changeset.changes?.some((change) => {
+          const after = change.after?.accepted_gaps as AcceptedGap[] | undefined;
+          return (
             change.elementId === target.elementId &&
+            after !== undefined &&
+            indexOfGap(after, key) === -1 &&
             indexOfGap((change.before?.accepted_gaps as AcceptedGap[] | undefined) ?? [], key) !== -1
-        );
+          );
+        });
         if (!reopened) throw noSuchGap(target, group.next, item);
         results.push({ ...result, status: "unchanged", reason: "This changeset already reopens it" });
         continue;
