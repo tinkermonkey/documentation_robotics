@@ -1870,7 +1870,7 @@ application.applicationfunction.as-built-warning:
   type: applicationfunction
   layer_id: application
   name: asBuiltWarning
-  description: The warning for an as-built side mostly not from extraction; for hand-staged updates it says why the confidence is low and what raises it (codebase_extract's suggested updates, or confirming each in the code).
+  description: The warning for an as-built side mostly not from extraction, leaving the hand adds marked notCounted out of both sides of its count (#2822); for hand-staged updates it says why the confidence is low and what raises it (codebase_extract's suggested updates, or confirming each in the code).
   source_reference:
     provenance: extracted
     locations:
@@ -1878,8 +1878,8 @@ application.applicationfunction.as-built-warning:
         symbol: asBuiltWarning
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-12-21T19:33:34.788Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 3
 application.applicationfunction.as-check-again:
   id: 48cc8c44-010c-4b68-846f-21d2b311e8f2
   path: application.applicationfunction.as-check-again
@@ -6541,7 +6541,7 @@ application.applicationfunction.changeset-verify-format-verify-report:
   type: applicationfunction
   layer_id: application
   name: changeset-verify formatVerifyReport
-  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, links with a call path between their ends, renames, and test cases without a sketch. A matched link shows the reason it matched or is unbacked."
+  description: "Human-readable rendering of a verify report, including what is listed to check: tests links, links and deletions extraction suggested and nobody decided, links with a call path between their ends, renames, test cases without a sketch, and the plan's source locations the code does not confirm (#2744). A matched link shows the reason it matched or is unbacked."
   source_reference:
     provenance: extracted
     locations:
@@ -6549,8 +6549,8 @@ application.applicationfunction.changeset-verify-format-verify-report:
         symbol: formatVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:32.643Z
-    updated_at: 2026-12-30T00:15:04.731Z
-    version: 4
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 5
 application.applicationfunction.changeset-verify-interpret:
   id: 293ed6ef-1ec9-4f1f-bf99-8c4e92799460
   path: application.applicationfunction.changeset-verify-interpret
@@ -8397,7 +8397,7 @@ application.applicationfunction.code-evidence-answer:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceAnswer
-  description: "changeset_verify against the code: reads the plan against the code graph, notes what it found (or that the read failed) on the plan, and answers compact, by sections or whole, narrowed and fitted to the budget."
+  description: "changeset_verify against the code: reads the plan against the code graph, lists the plan's source locations the code does not confirm (#2744), notes what it found (or that the read failed) on the plan, and answers compact, by sections or whole, narrowed and fitted to the budget."
   source_reference:
     provenance: extracted
     locations:
@@ -8405,8 +8405,8 @@ application.applicationfunction.code-evidence-answer:
         symbol: codeEvidenceAnswer
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-28T16:59:34.974Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 3
 application.applicationfunction.code-evidence-interpret:
   id: cb8bccc0-b17e-4d34-a26b-4b48d97f9bde
   path: application.applicationfunction.code-evidence-interpret
@@ -9004,7 +9004,7 @@ application.applicationfunction.compact-code-evidence:
   type: applicationfunction
   layer_id: application
   name: compactCodeEvidence
-  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
+  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, the plan's source locations the code does not confirm (#2744), and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
   source_reference:
     provenance: manual
     locations:
@@ -9012,8 +9012,8 @@ application.applicationfunction.compact-code-evidence:
         symbol: compactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:15.890Z
-    updated_at: 2026-12-30T03:39:07.711Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 3
 application.applicationfunction.compact-coverage:
   id: ca868b0d-0a76-4e03-9d83-9d78349f8869
   path: application.applicationfunction.compact-coverage
@@ -9191,7 +9191,7 @@ application.applicationfunction.compact-verify-report:
   type: applicationfunction
   layer_id: application
   name: compactVerifyReport
-  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
+  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, and of the plan's source locations the code does not confirm (#2744), with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -9199,8 +9199,8 @@ application.applicationfunction.compact-verify-report:
         symbol: compactVerifyReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-12-30T03:39:07.711Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.635Z
+    version: 3
 application.applicationfunction.comparable-to:
   id: 685262d4-226b-4fb8-bb00-39aa22e92a54
   path: application.applicationfunction.comparable-to
@@ -9579,7 +9579,7 @@ application.applicationfunction.confidence-of:
   type: applicationfunction
   layer_id: application
   name: confidenceOf
-  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, a committed plan, what of a staged plan the base already holds (said as that, not as the plan having been applied, #2693), an as-built record limited by files (low, #2444), hand-staged matches, matched links only the agent's edit holds (#2806), planned links never compared because the as-built side has no relationships, planned links the build doesn't show and nothing shows absent (#2803), and items left for the agent."
+  description: "How much weight a verify report's evidence can bear and why (high, medium, low with the reasons): extraction blind spots not applied, a committed plan, what of a staged plan the base already holds (said as that, not as the plan having been applied, #2693), an as-built record limited by files (low, #2444), hand-staged matches (not the hand adds marked notCounted, #2822), matched links only the agent's edit holds (#2806), planned links never compared because the as-built side has no relationships, planned links the build doesn't show and nothing shows absent (#2803), and items left for the agent."
   source_reference:
     provenance: extracted
     locations:
@@ -9587,8 +9587,8 @@ application.applicationfunction.confidence-of:
         symbol: confidenceOf
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-30T00:15:04.697Z
-    version: 6
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 7
 application.applicationfunction.config-key:
   id: 7cb8752e-797f-4c30-93b6-a6862b156c48
   path: application.applicationfunction.config-key
@@ -9951,7 +9951,7 @@ application.applicationfunction.copied-from-plan-note:
   type: applicationfunction
   layer_id: application
   name: copiedFromPlanNote
-  description: "The note on as-built adds that carry a planned add's id and did not come from extraction. Extracting again is advised only for what extraction could stage: a type no rule produces, or an element in files extraction makes no cards from, gets in by hand (#2727)."
+  description: "The note on as-built adds that carry a planned add's id and did not come from extraction. Extracting again is advised only for what extraction could stage: a type no rule produces, an element in files extraction makes no cards from, or a hand add marked notCounted (#2822), gets in by hand (#2727)."
   source_reference:
     provenance: extracted
     locations:
@@ -9959,8 +9959,8 @@ application.applicationfunction.copied-from-plan-note:
         symbol: copiedFromPlanNote
   metadata:
     created_at: 2026-12-29T21:23:53.539Z
-    updated_at: 2026-12-29T21:23:53.539Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 application.applicationfunction.copilot-client-is-available:
   id: 7d83ae4a-7176-4dd9-a1dc-5da7fa379130
   path: application.applicationfunction.copilot-client-is-available
@@ -17628,7 +17628,7 @@ application.applicationfunction.follow-up-answer:
   type: applicationfunction
   layer_id: application
   name: followUpAnswer
-  description: "A codebase_verify follow-up call (sections or offset): the composed result without the explanation the first answer carried, keeping statuses, counts, the lists and every warning."
+  description: "A codebase_verify follow-up call (sections or offset): the composed result without the explanation the first answer carried, keeping statuses, counts, the lists and every warning. The accepted-gap contradictions come only when this page holds some of them (#2886)."
   source_reference:
     provenance: manual
     locations:
@@ -17636,8 +17636,8 @@ application.applicationfunction.follow-up-answer:
         symbol: followUpAnswer
   metadata:
     created_at: 2026-12-30T00:56:11.768Z
-    updated_at: 2026-12-30T00:56:11.768Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.635Z
+    version: 2
 application.applicationfunction.format-adoption-report:
   id: 8ffab224-1518-4dc7-a3ff-283fd4de9f0d
   path: application.applicationfunction.format-adoption-report
@@ -26506,23 +26506,6 @@ application.applicationfunction.model-report-data-collector-collect-model-data:
     created_at: 2026-11-20T15:07:06.101Z
     updated_at: 2026-11-20T15:07:06.101Z
     version: 1
-application.applicationfunction.model-report-orchestrator-regenerate:
-  id: 7b439dfb-6415-4cf1-8d4f-94b507145977
-  path: application.applicationfunction.model-report-orchestrator-regenerate
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: ModelReportOrchestrator regenerate
-  description: Regenerate reports for a specific set of affected layers.
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/reports/model-report-orchestrator.ts
-        symbol: ModelReportOrchestrator.regenerate
-  metadata:
-    created_at: 2026-11-20T15:07:06.101Z
-    updated_at: 2026-11-20T15:07:06.101Z
-    version: 1
 application.applicationfunction.model-report-orchestrator-regenerate-all:
   id: c29c2e8c-5847-4379-b38d-02dec014af31
   path: application.applicationfunction.model-report-orchestrator-regenerate-all
@@ -33427,7 +33410,7 @@ application.applicationfunction.read-location:
   type: applicationfunction
   layer_id: application
   name: readLocation
-  description: "Why a source location is not confirmed in this checkout: its file is gone, it does not hold the symbol, or the checkout can't see it (outside the codebase root, or in a named repository), which is never removed (#2440)."
+  description: 'Why a source location is not confirmed in this checkout, or nothing when it is. It reads the file''s own text (readSymbolInFile: whole words, comments left out), not the code index. Only a gone file or a file that lacks the symbol says it is dead; what can''t be told is "not checked" (outside the codebase root, a named repository, an unreadable file, a qualifier the file does not name, a route the file does not write, a test title or case in a test file of a language whose titles are not read, the name of a default export taken from its file, a file the index leaves out). A symbol that is the file''s own module path is held (#2440, #2744).'
   source_reference:
     provenance: extracted
     locations:
@@ -33435,8 +33418,8 @@ application.applicationfunction.read-location:
         symbol: readLocation
   metadata:
     created_at: 2026-12-28T16:19:16.512Z
-    updated_at: 2026-12-28T16:19:16.512Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 application.applicationfunction.read-manifest:
   id: ecc984f7-4978-483a-ae00-c173efb60b6d
   path: application.applicationfunction.read-manifest
@@ -33815,7 +33798,7 @@ application.applicationfunction.read-symbol-in-file:
   type: applicationfunction
   layer_id: application
   name: readSymbolInFile
-  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except a JavaScript type's doc comment (@typedef, @callback), which declares types there. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. Only a read or gone file is evidence of absence."
+  description: "Reads a source file for a symbol the code graph does not hold: the file names it (and whether it declares it, at which line), was read and lacks it, is gone, or could not be read. A comment is not a mention, except a JavaScript type's doc comment (@typedef, @callback), which declares types there. A route is looked for by its last fixed path segment, which it says is not necessarily that method's route. A member whose last name is there without what qualifies it lacks, marked unowned (#2744). Only a read or gone file is evidence of absence."
   source_reference:
     provenance: manual
     locations:
@@ -33823,8 +33806,8 @@ application.applicationfunction.read-symbol-in-file:
         symbol: readSymbolInFile
   metadata:
     created_at: 2026-12-28T18:11:01.216Z
-    updated_at: 2026-12-28T23:10:34.066Z
-    version: 2
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 3
 application.applicationfunction.read-test-scopes:
   id: 77a3efe8-4f44-4a24-89c8-30d5e5d1c153
   path: application.applicationfunction.read-test-scopes
@@ -39959,7 +39942,7 @@ application.applicationfunction.settle-stale-locations:
   type: applicationfunction
   layer_id: application
   name: settleStaleLocations
-  description: "After adoption, reads every source location of the plan's elements (with milestone, those in scope) in the current code: one whose file is gone is removed when another location of the element resolves, and reported; any other that is not confirmed is listed for the agent to check, with a ready model_update call that removes it. What the checkout can't see is never removed (#2440)."
+  description: Reads every source location of a staged plan's elements (with milestone, those in scope) in the current code. After adoption, one whose file is gone is removed when another location of the element resolves, and reported; any other that is not confirmed is listed for the agent to check, with a ready model_update call that removes it. What the checkout can't see is never removed (#2440). changeset_verify reads the same list through it, writing nothing (#2744).
   source_reference:
     provenance: extracted
     locations:
@@ -39967,8 +39950,8 @@ application.applicationfunction.settle-stale-locations:
         symbol: settleStaleLocations
   metadata:
     created_at: 2026-12-28T15:02:53.657Z
-    updated_at: 2026-12-28T15:02:53.657Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 application.applicationfunction.settled-within:
   id: 8c906455-dbda-4d79-b444-b78fee983c65
   path: application.applicationfunction.settled-within
@@ -43519,6 +43502,23 @@ application.applicationfunction.stale-kept-notice:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.stale-locations-on-plan:
+  id: ab4d2ba7-4d5d-44e8-a7f6-91bcf351deb1
+  path: application.applicationfunction.stale-locations-on-plan
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: staleLocationsOnPlan
+  description: Each source location, of an element the plan adds or updates, that the current code does not confirm, with why and the model_update call that removes it. Writes nothing.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/source-reference-adoption.ts
+        symbol: staleLocationsOnPlan
+  metadata:
+    created_at: 2026-12-30T06:36:03.796Z
+    updated_at: 2026-12-30T06:36:03.796Z
+    version: 1
 application.applicationfunction.stale-server:
   id: 979f550d-89e4-4187-a146-ce44f5ee3ee8
   path: application.applicationfunction.stale-server
@@ -46267,6 +46267,23 @@ application.applicationfunction.unconfirmed-use-of:
     created_at: 2026-12-28T18:21:41.766Z
     updated_at: 2026-12-28T18:21:41.766Z
     version: 1
+application.applicationfunction.uncounted-new-file-adds:
+  id: b78d2687-9228-479d-b5f5-c45c5114f116
+  path: application.applicationfunction.uncounted-new-file-adds
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: uncountedNewFileAdds
+  description: "Marks the hand adds that do not count against confidence: a new module's application component that names no symbol, each of whose files the range added and holds a symbol of an element extraction's record confirms. No other hand add is (#2822)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: uncountedNewFileAdds
+  metadata:
+    created_at: 2026-12-30T06:36:03.796Z
+    updated_at: 2026-12-30T06:36:03.796Z
+    version: 1
 application.applicationfunction.undecided-section:
   id: f28306df-6edc-4210-8522-72587d283edf
   path: application.applicationfunction.undecided-section
@@ -47447,7 +47464,7 @@ application.applicationfunction.verify-changeset-in-model:
   type: applicationfunction
   layer_id: application
   name: verifyChangesetInModel
-  description: Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built changeset it also matches the planned links the source's code calls (#2709), and marks the matched links only the agent's edit holds (#2806). Against an as-built record limited by files, its changed-file leads and changed-line readings cover only those files, and it passes the limit to verifyChangeset. A name an element may be registered by, and a source-reference candidate, are still looked for in the whole range's build (#2444).
+  description: "Verifies a planned changeset against an as-built changeset or the base model of `model`. Against an as-built changeset it also matches the planned links the source's code calls (#2709), marks the matched links only the agent's edit holds (#2806), and marks a new module's hand-added component, which doesn't count against the record (#2822). It names each source location of the plan's elements the code does not confirm (sourceReferences.stale, #2744). Against an as-built record limited by files, its changed-file leads and changed-line readings cover only those files, and it passes the limit to verifyChangeset. A name an element may be registered by, and a source-reference candidate, are still looked for in the whole range's build (#2444)."
   source_reference:
     provenance: extracted
     locations:
@@ -47455,8 +47472,8 @@ application.applicationfunction.verify-changeset-in-model:
         symbol: verifyChangesetInModel
   metadata:
     created_at: 2026-11-20T15:07:43.623Z
-    updated_at: 2026-12-30T00:15:04.763Z
-    version: 4
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 5
 application.applicationfunction.verify-engine-compute-report:
   id: 96f8f05f-dc22-47af-a776-269a14794515
   path: application.applicationfunction.verify-engine-compute-report

@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798614010064-c43eenssn",
   "changesetName": "extract-3bad8ba..6a06fa1",
-  "gitHead": "6a06fa13d04381a65ac2134d575e521597c1d747",
+  "gitHead": "a22d7f4d5b84ddd10a9cf1d04ba48d41d6e5af2e",
   "since": "origin/main",
   "base": "3bad8ba24a1c6642c8019f14923733e972aef90a",
   "layers": null,
-  "writtenAt": "2026-12-30T07:02:19.031Z",
+  "writtenAt": "2026-12-30T07:49:32.222Z",
   "staged": [
     {
       "id": "application.applicationfunction.uncounted-new-file-adds",
@@ -103,6 +103,42 @@
       "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
       "symbol": "codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)",
       "name": "codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-a-file-neednt-write-a-2e3e2fa6",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export",
+      "name": "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-still-calls-dead-a-spaced-or-generic-name-gone-25bc0fdb",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file",
+      "name": "changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-every-other-hand-add-2d2b4ec5",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count",
       "origin": {
         "by": "agent"
       }

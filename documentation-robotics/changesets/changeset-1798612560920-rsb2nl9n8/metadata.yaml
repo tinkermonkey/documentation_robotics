@@ -11,7 +11,8 @@ description: |-
 
   **Done when:** each of the three is covered by a test that failed before; the answers stay in their size budget.
 created: 2026-12-30T06:36:01.001Z
-status: staged
+modified: 2026-12-30T07:52:18.991Z
+status: committed
 baseSnapshot: v2:sha256:a7aca08fd32d965c90807c356a6f2a650aed3bbb5a0e968ccafe572c98cde694
 origin:
   kind: plan

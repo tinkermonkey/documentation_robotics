@@ -5021,11 +5021,6 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationcomponent.model-report-orchestrator
-  target: application.applicationfunction.model-report-orchestrator-regenerate
-  predicate: assigned-to
-  layer: application
-  category: structural
-- source: application.applicationcomponent.model-report-orchestrator
   target: application.applicationfunction.model-report-orchestrator-regenerate-all
   predicate: assigned-to
   layer: application
@@ -8635,11 +8630,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.add-relationship
-  target: application.applicationfunction.model-report-orchestrator-regenerate
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.add-relationship
   target: application.applicationfunction.model-save-manifest
   predicate: depends-on
   layer: application
@@ -10397,11 +10387,6 @@
   category: structural
 - source: application.applicationfunction.apply-relationship-plan
   target: application.applicationfunction.is-valid-layer-name
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.apply-relationship-plan
-  target: application.applicationfunction.model-report-orchestrator-regenerate
   predicate: depends-on
   layer: application
   category: structural
@@ -17813,6 +17798,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.code-evidence-answer
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-evidence-answer
   target: application.applicationfunction.verify-against-code
   predicate: depends-on
   layer: application
@@ -22562,11 +22552,6 @@
   category: structural
 - source: application.applicationfunction.delete-relationship-handler
   target: application.applicationfunction.live-relationships-between
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.delete-relationship-handler
-  target: application.applicationfunction.model-report-orchestrator-regenerate
   predicate: depends-on
   layer: application
   category: structural
@@ -36785,16 +36770,6 @@
   predicate: depends-on
   layer: application
   category: structural
-- source: application.applicationfunction.model-report-orchestrator-regenerate
-  target: application.applicationfunction.is-valid-layer-name
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.model-report-orchestrator-regenerate
-  target: application.applicationfunction.model-report-orchestrator-regenerate-all
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.model-reports-handler
   target: application.applicationfunction.json-result
   predicate: depends-on
@@ -44177,7 +44152,17 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.read-location
-  target: application.applicationfunction.source-location-resolves
+  target: application.applicationfunction.cbm-ignored
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-location
+  target: application.applicationfunction.read-symbol-in-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-location
+  target: application.applicationfunction.route-key
   predicate: depends-on
   layer: application
   category: structural
@@ -51360,11 +51345,6 @@
   layer: application
   category: structural
 - source: application.applicationfunction.settle-stale-locations
-  target: application.applicationfunction.file-holds-symbol
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.settle-stale-locations
   target: application.applicationfunction.latest-staged
   predicate: depends-on
   layer: application
@@ -51386,11 +51366,6 @@
   category: structural
 - source: application.applicationfunction.settle-stale-locations
   target: application.applicationfunction.set-staged-source-reference
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.settle-stale-locations
-  target: application.applicationfunction.source-location-resolves
   predicate: depends-on
   layer: application
   category: structural
@@ -55387,6 +55362,44 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: data-model.objectschema.staged-change
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: data-model.objectschema.stale-location
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: application.applicationfunction.model-get-layer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: application.applicationfunction.read-location
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: application.applicationfunction.read-staged-source-reference
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: application.applicationfunction.settle-stale-locations
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.stale-locations-on-plan
+  target: motivation.requirement.verify-names-each-dead-source-location-of-the-elements-a-plan-touches
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.stale-server
   target: data-model.objectschema.error-section
   predicate: accesses
@@ -58098,6 +58111,36 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.uncounted-new-file-adds
+  target: data-model.objectschema.as-built-share
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.uncounted-new-file-adds
+  target: data-model.objectschema.build-files
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.uncounted-new-file-adds
+  target: data-model.objectschema.built-side
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.uncounted-new-file-adds
+  target: data-model.objectschema.verify-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.uncounted-new-file-adds
+  target: motivation.requirement.a-hand-add-extraction-cant-suggest-does-not-lower-verify-confidence
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.undecided-section
   target: data-model.objectschema.card-page
   predicate: accesses
@@ -59579,6 +59622,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-against-code-graph
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-against-code-graph
   target: application.applicationfunction.verify-against-code
   predicate: depends-on
   layer: application
@@ -59783,6 +59831,12 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: data-model.objectschema.registered-by-name
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: data-model.objectschema.source-reference-gaps
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -60033,6 +60087,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.tests-without-sketch
   predicate: depends-on
   layer: application
@@ -60044,6 +60103,11 @@
   category: structural
 - source: application.applicationfunction.verify-changeset-in-model
   target: application.applicationfunction.try-read-base-index
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.verify-changeset-in-model
+  target: application.applicationfunction.uncounted-new-file-adds
   predicate: depends-on
   layer: application
   category: structural
@@ -63849,6 +63913,12 @@
   targetLayer: product
   category: structural
 - source: application.applicationservice.create-codebase-verify-handler
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
+- source: application.applicationservice.create-codebase-verify-handler
   target: application.applicationfunction.group-suggestions
   predicate: serves
   layer: application
@@ -66389,6 +66459,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-hand-add-extraction-cant-suggest-does-not-lower-verify-confidence
+  target: motivation.outcome.verified-plan-to-build-difference-is-small
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-landing-says-what-it-was-checked-against
   target: motivation.outcome.changesets-land-with-the-code
   predicate: realizes
@@ -66864,6 +66939,16 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.verify-names-each-dead-source-location-of-the-elements-a-plan-touches
+  target: motivation.outcome.verified-plan-to-build-difference-is-small
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.verify-names-each-dead-source-location-of-the-elements-a-plan-touches
+  target: motivation.principle.base-model-is-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: product.feature.accepted-gaps
   target: product.feature.changeset-brief
   predicate: depends-on
@@ -67270,6 +67355,12 @@
   layer: product
   category: structural
 - source: product.feature.changeset-verify
+  target: motivation.requirement.a-hand-add-extraction-cant-suggest-does-not-lower-verify-confidence
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-verify
   target: motivation.requirement.a-landing-says-what-it-was-checked-against
   predicate: satisfies
   layer: product
@@ -67289,6 +67380,12 @@
   category: structural
 - source: product.feature.changeset-verify
   target: motivation.requirement.verification-says-what-it-could-not-check
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-verify
+  target: motivation.requirement.verify-names-each-dead-source-location-of-the-elements-a-plan-touches
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -73798,6 +73895,54 @@
   category: structural
 - source: testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-element-of-two-symbols-takes-the-others-99ded29c
   target: application.applicationfunction.settle-carried
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-every-other-hand-add-2d2b4ec5
+  target: application.applicationfunction.uncounted-new-file-adds
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-it-when-the-file-was-there-fdfc3466
+  target: application.applicationfunction.uncounted-new-file-adds
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-it-when-the-file-was-there-fdfc3466
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-does-not-count-the-component-of-a-2de3b031
+  target: application.applicationfunction.uncounted-new-file-adds
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-does-not-count-the-component-of-a-2de3b031
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-keeps-the-warning-for-an-as-built-7efe13b3
+  target: application.applicationfunction.uncounted-new-file-adds
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-keeps-the-warning-for-an-as-built-7efe13b3
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2
+  target: application.applicationfunction.as-built-warning
   predicate: tests
   layer: testing
   targetLayer: application
@@ -86192,6 +86337,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-an-element-with-a-second-location-that-is-dead-2744-lists-the-95c8fc34
+  target: application.applicationfunction.code-evidence-answer
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-an-element-with-a-second-location-that-is-dead-2744-lists-the-95c8fc34
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328
   target: application.applicationfunction.code-evidence-answer
   predicate: tests
@@ -88060,6 +88217,66 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-changes-case-and-separators
   target: application.applicationservice.relationship-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-a-location-whose-file-is-gone-and-a-member-82e148b3
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-a-location-whose-file-is-gone-and-a-member-82e148b3
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-the-location-whose-symbol-is-gone-beside-09c70b6b
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-the-location-whose-symbol-is-gone-beside-09c70b6b
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-them-against-the-base-for-a-plan-that-184eb333
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-them-against-the-base-for-a-plan-that-184eb333
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-a-file-neednt-write-a-2e3e2fa6
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-the-file-cant-settle
+  target: application.applicationfunction.stale-locations-on-plan
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-the-file-cant-settle
+  target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-still-calls-dead-a-spaced-or-generic-name-gone-25bc0fdb
+  target: application.applicationfunction.stale-locations-on-plan
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98738,6 +98955,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
@@ -98746,6 +98969,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
   target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98774,6 +99003,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
   target: application.applicationfunction.compare-snapshots
   predicate: tests
@@ -98792,8 +99027,26 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
   target: application.applicationfunction.consumed-apis-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-accepted-gap-contradictions-with-cb0e0f0a
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98804,8 +99057,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
   target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
@@ -98948,6 +99213,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-verify-reads-a-real-stale-local-main-2268-names-origin-main-when-the-local-main-is-behind-02c3339b
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-verify-review-fixes-2545-places-a-link-by-the-active-plans-elements-too-a-planned-sketch-265ee206
   target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
@@ -99070,6 +99341,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58
   target: application.applicationfunction.since-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-says-when-since-names-a-base-that-is-behind-its-upstream-2268-answers-since-warning-adc72b58
+  target: application.applicationservice.create-codebase-verify-handler
   predicate: tests
   layer: testing
   targetLayer: application
