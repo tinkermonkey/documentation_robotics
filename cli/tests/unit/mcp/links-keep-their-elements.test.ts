@@ -231,10 +231,19 @@ describe("a landing puts a link between its own elements, or names them", () => 
     });
   });
 
+  it("refuses a link whose element another replaced under its id and its name", async () => {
+    await w.ok("relationship_add", { source: THIRD, predicate: "serves", target: SELLER });
+    await base(async () => {
+      await w.ok("model_delete", { id: THIRD });
+      await w.ok("model_update", { id: OTHER, newId: THIRD, name: "third" });
+    });
+    expect(await refusal()).toContain("would be that of another element");
+  });
+
   describe("on an element made again under its id and name", () => {
     const EXTRA = "product.feature.extra";
-    const feature = (description: string) =>
-      w.ok("model_add", { layer: "product", type: "feature", name: "extra", description, attributes: { priority: "high", status: "planned", size: "xl" } });
+    const feature = (description: string, name = "extra") =>
+      w.ok("model_add", { layer: "product", type: "feature", name, description, attributes: { priority: "high", status: "planned", size: "xl" } });
     const link = () => w.ok("relationship_add", { source: EXTRA, predicate: "serves", target: SELLER });
     const lands = async () => {
       expect((await land()).isError).toBeFalsy();
@@ -250,21 +259,53 @@ describe("a landing puts a link between its own elements, or names them", () => 
       await lands();
     });
 
+    /** Another plan has staged the element before this one does. */
+    const elsewhere = async () => {
+      await w.ok("changeset_deactivate");
+      await w.ok("changeset_create", { name: "built", description: "Makes it too" });
+      await feature("built");
+      await w.ok("changeset_activate", { changeset: "plan" });
+    };
+    const built = async () => {
+      await w.ok("changeset_commit", { changeset: "built" });
+      await w.ok("changeset_activate", { changeset: "plan" });
+    };
+
     it("lands when another plan landed the element first", async () => {
+      await elsewhere();
       await feature("planned");
       await link();
-      await base(() => feature("built"));
+      expect(((await links())[0].madeOn as any).source).toMatchObject({ name: "extra", added: true });
+      expect(((await links())[0].madeOn as any).target).not.toHaveProperty("added");
+      await built();
       await w.ok("changeset_unstage", { changeset: "plan", elementId: EXTRA, keepRelationships: true });
       await lands();
     });
 
-    it("lands the rest after the part with the element was skipped", async () => {
+    it("lands in a plan that depends on the one that makes it", async () => {
+      await elsewhere();
       await feature("planned");
+      await w.ok("changeset_create", { name: "next", description: "Builds on it", dependsOn: ["plan"] });
       await link();
-      await base(() => feature("built"));
+      await built();
+      expect((await land()).isError).toBeFalsy();
+      expect((await w.call("changeset_commit", { changeset: "next" })).isError).toBeFalsy();
+      clearModelCache();
+      expect((await Model.load(w.rootPath)).getBaseRelationships().some((r) => r.source === EXTRA && r.target === SELLER)).toBe(true);
+    });
+
+    it("lands the rest after the part with the element was skipped", async () => {
+      await elsewhere();
+      await feature("planned");
+      await feature("planned", "user");
+      await w.ok("relationship_add", { source: "product.feature.user", predicate: "depends-on", target: EXTRA });
+      await built();
       expect((await land({ ids: [EXTRA], crossing: "leave" })).isError).toBeFalsy();
-      await w.call("changeset_activate", { changeset: "plan" });
-      if ((await plan())?.status === "staged" && (await links()).length > 0) await lands();
+      await w.ok("changeset_activate", { changeset: "plan" });
+      expect(await links()).toHaveLength(1);
+      expect((await land()).isError).toBeFalsy();
+      clearModelCache();
+      expect((await Model.load(w.rootPath)).getBaseRelationships().some((r) => r.source === "product.feature.user" && r.target === EXTRA)).toBe(true);
     });
   });
 

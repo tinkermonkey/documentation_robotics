@@ -443,7 +443,7 @@ supposed to confirm it, and git already shows everything that changed.
   `(another element takes this id)`. Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
   reads a changeset with `madeOn` without it, and one that writes to the changeset drops it from every change: the update then merges as an edit there.
 - A link names its ends by id, so a staged link says which elements it was made on: its `madeOn` holds, for each end (`source`, `target`) that is an
-  element, the stored id, the name and, where the plan moves the element, the `path` it had (#2866). An added link has the elements the plan has at its
+  element, the stored id, the name, where the plan moves the element the `path` it had, and `added` where the base didn't have it (#2866). An added link has the elements the plan has at its
   ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
   element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from, and
   only with the properties it had: with others, both changes are staged too, which is how a link's properties change. The
@@ -467,7 +467,8 @@ supposed to confirm it, and git already shows everything that changed.
   - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
     base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
     So is a link the plan carries or removes whose properties the base has changed since. A link both sides add stays as the base has it, and the drift
-    says when the plan's properties are others. One made on an element that is gone is taken to be on the element of the same id and name there now.
+    says when the plan's properties are others. A link made on an element that is gone
+    is taken to be on the one of the same id and name there now, if that was made since, or the link's own was one the plan adds.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
   - an element would be at two ids: the plan renames it and the change that took it from its old id is unstaged, or the plan moves it
     from both the id it had and the one the base has moved it to. For a copy, add a new element (`model_add`).

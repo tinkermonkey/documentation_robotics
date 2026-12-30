@@ -9,7 +9,7 @@
 
 import { sameStoredId } from "../utils/id-generator.js";
 import { type Change, isLinkChange, type StagedChange } from "./changeset.js";
-import { asItLands, landedId, type LandingMerge, sameField, takerOf } from "./landing-merge.js";
+import { asItLands, landedId, type LandingMerge, madeAgain, sameField, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 
 /** The element at one end of a staged link, as the plan had it. */
@@ -19,6 +19,8 @@ export interface LinkEnd {
   name: string;
   /** The dotted id it had when it had that stored id, where that is another than the link's end: the plan moves it. */
   path?: string;
+  /** The base didn't have it: this plan, or one it depends on, makes it. Another may land it first, with another stored id. */
+  added?: true;
 }
 
 /** `Change.madeOn` of a link: each end that is an element of this model. */
@@ -200,19 +202,24 @@ const asEnd = (held: Held | undefined): LinkEnd | undefined => (held ? { id: hel
  * The changes with the elements at each link's ends recorded: for a link added, those the plan has there once the
  * changes are staged; for one deleted, those it had before (or, where a delete staged first took one away, that
  * one). An end that is no element of this model is left out. `staged` is the plan before the changes, `left` what
- * stays of it, `model` the base as the landing will meet it. An end the change says already is left as it is.
+ * stays of it, `model` the base as the landing will meet it, and `now` as it is. An end the change says already is
+ * left as it is.
  */
-export async function stampLinkEnds<T extends Change>(changes: ReadonlyArray<T>, staged: ReadonlyArray<Change>, left: ReadonlyArray<Change>, model: LayerSource): Promise<T[]> {
+export async function stampLinkEnds<T extends Change>(changes: ReadonlyArray<T>, staged: ReadonlyArray<Change>, left: ReadonlyArray<Change>, model: LayerSource, now: LayerSource = model): Promise<T[]> {
   const rows = changes.filter(isLinkChange).flatMap((change) => rowOf(change) ?? []);
   if (rows.length === 0) return [...changes];
   const base = await lookupFor(model, rows);
+  const has = now === model ? base : await lookupFor(now, rows);
   const [before, after] = [new ElementsById(base), new ElementsById(base)];
   for (const change of staged) before.apply(change);
   for (const change of [...left, ...changes]) after.apply(change);
   return changes.map((change) => {
     const row = isLinkChange(change) ? rowOf(change) : undefined;
     if (!row) return change;
-    const held = (end: string) => asEnd(change.type === "relationship-add" ? after.at(end) : before.lastAt(end));
+    const held = (end: string): LinkEnd | undefined => {
+      const found = asEnd(change.type === "relationship-add" ? after.at(end) : before.lastAt(end));
+      return found && !has(found.id) ? { ...found, added: true } : found;
+    };
     const said = linkEnds(change);
     const [source, target] = [said.source ?? held(row.source), said.target ?? held(row.target)];
     return source || target ? { ...change, madeOn: { ...(source ? { source } : {}), ...(target ? { target } : {}) } } : change;
@@ -304,10 +311,11 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     const held = (change.type === "relationship-add" ? after : before).at(at);
     if (!made?.id) return known(held?.id ?? at);
     names.set(made.id, made.name);
-    // Gone from the base and the plan, it is the one made under its id and name instead, by the base or by the plan:
-    // there is no other the link could be of.
     if (held && !aliases.has(made.id) && held.id !== made.id && !after.wherever(made.id) && !base(made.id)) {
-      if (sameEnd(made, held, at) || held.name === made.name) aliases.set(made.id, held.id);
+      // Gone, it is the one made under its id and name instead, by the base since or by the plan. One the base had all
+      // along took both from it, unless the base never had the link's own: then another plan made it first.
+      const again = held.record ? made.added || madeAgain(change, { name: made.name }, held.record) : !held.path;
+      if (sameEnd(made, held, at) || (again && held.name === made.name)) aliases.set(made.id, held.id);
     }
     return known(made.id);
   };

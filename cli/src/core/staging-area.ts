@@ -742,7 +742,7 @@ export class StagingAreaManager {
     const model = this.model;
     if (!model || !changes.some(isLinkChange) || typeof model.getBaseLayer !== "function") return changes;
     const engine = await this.getProjectionEngine();
-    return stampLinkEnds(changes, changeset.changes, left, await engine.landingBase(model, changeset));
+    return stampLinkEnds(changes, changeset.changes, left, await engine.landingBase(model, changeset), model);
   }
 
   /**
