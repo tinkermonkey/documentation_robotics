@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- **The dependencies `npm audit --omit=dev` flagged are updated (#2824),** and the lowest versions in `package.json` rule out the flagged releases: `@modelcontextprotocol/sdk` 1.32, `zod` 4.6, `hono` 4.13, `minimatch` 11, `ajv` 8.18, `@hono/node-server` 1.19.20, `@xmldom/xmldom` 0.8.15, `yaml` 2.8.3 and `glob` 14.0.9. The unused `express` dependency is removed. `npm audit` still lists `@hono/node-server`, and `@hono/node-ws` through it: 1.19.19 fixed the flagged issue (in `serveStatic`, which `dr` doesn't use), and the advisory database still names 1.19.10 to 2.1.2.
+- **The DR process refuses a tool call over 4 MiB,** and a batch of more than 100 messages over HTTP: the MCP SDK's new limits. `dr mcp` answers such a call by saying it is too large. `dr mcp` serving in process has no such limit. Either way `dr mcp` reads messages of up to 64 MiB.
+
 ### Changed
 
 - **The overview site names a release once it is published (#2825),** not when its release pull request merges. The page holds placeholders that its deploy fills from the published GitHub releases, and the release check fails on a version written into the page or a live page that is behind.

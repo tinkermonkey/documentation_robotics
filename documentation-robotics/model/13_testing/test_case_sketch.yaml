@@ -48125,6 +48125,24 @@ testing.testcasesketch.dr-mcp-starts-over-stdio-without-an-api-key-sends-its-ins
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-answers-a-call-over-the-dr-processs-request-limit-by-ddc6ab66:
+  id: e82d0b43-124f-4f09-98ee-5c2a83f8512a
+  path: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-answers-a-call-over-the-dr-processs-request-limit-by-ddc6ab66
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "dr mcp: the stdio bridge to the central process > answers a call over the DR process's request limit by saying so, and the session goes on (#2824)"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/integration/mcp-stdio-bridge.test.ts
+        symbol: "dr mcp: the stdio bridge to the central process > answers a call over the DR process's request limit by saying so, and the session goes on (#2824)"
+  metadata:
+    created_at: 2026-12-30T02:06:14.770Z
+    updated_at: 2026-12-30T02:06:14.770Z
+    version: 1
 testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-dr-mcp-http-prints-the-central-processs-endpoint-and-ff2baf94:
   id: 9d7edf4e-8cd3-4dee-a2af-2f650dd0e0e3
   path: testing.testcasesketch.dr-mcp-the-stdio-bridge-to-the-central-process-dr-mcp-http-prints-the-central-processs-endpoint-and-ff2baf94
@@ -91931,6 +91949,24 @@ testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3
   metadata:
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
+    version: 1
+testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab:
+  id: 0993bef2-ad79-4a55-af92-f1c86ab6141a
+  path: testing.testcasesketch.strict-arguments-inside-arrays-and-nested-objects-round-3-says-every-form-an-argument-takes-when-a-85a10bab
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: strict arguments inside arrays and nested objects (round 3) > says every form an argument takes when a key in its object form is refused (#2824)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/unknown-arguments.test.ts
+        symbol: strict arguments inside arrays and nested objects (round 3) > says every form an argument takes when a key in its object form is refused (#2824)
+  metadata:
+    created_at: 2026-12-30T02:06:14.770Z
+    updated_at: 2026-12-30T02:06:14.770Z
     version: 1
 testing.testcasesketch.stringify-staged-quotes-the-string-values-a-yaml-1-1-reader-would-take-for-booleans-and-nothing-else:
   id: aced6d17-747a-4d25-b166-d2a905441770

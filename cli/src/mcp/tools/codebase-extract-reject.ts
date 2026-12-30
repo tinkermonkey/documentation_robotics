@@ -53,15 +53,16 @@ export const rejectItemSchema = strictItem("A reject[] item", {
                 source: z.string().min(1).describe("The source element id."),
                 predicate: z.string().min(1).describe("The predicate, e.g. depends-on."),
                 target: z.string().min(1).describe("The target element id."),
-              }),
+              }, [], `A relationship is ${RELATIONSHIP_FORMS}.`),
               z.string().min(1),
             ],
             {
-              // Every refusal names both forms: an object with a key it doesn't take says which, and then the key form too (#2596).
+              // Every refusal names both forms (#2596). An object whose only fault is a key it doesn't take is answered by the
+              // item's own message above; this one is the union's, for everything else.
               error: (issue) => {
                 if (issue.code !== "invalid_union") return undefined;
                 const unknownKeys = (issue.errors ?? []).flat().find((e) => e.code === "unrecognized_keys" && e.message);
-                if (unknownKeys) return `${unknownKeys.message} A relationship is ${RELATIONSHIP_FORMS}.`;
+                if (unknownKeys) return unknownKeys.message;
                 return `'reject[].relationship' is not one of its forms: pass ${RELATIONSHIP_FORMS}. Got ${JSON.stringify(issue.input)}.`;
               },
             }
