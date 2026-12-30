@@ -19306,6 +19306,32 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.command-for-call
+  target: application.applicationfunction.shell-word
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.command-for-call
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.command-for-call
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.command-for-call
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.command-for-call
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.command-path
   target: data-model.objectschema.command-like
   predicate: accesses
@@ -29777,7 +29803,22 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.in-cli-terms
+  target: application.applicationfunction.command-for-call
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationfunction.tool-calls-in
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
   target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.changeset-commit-command
   predicate: realizes
   layer: application
   category: structural
@@ -29787,9 +29828,25 @@
   layer: application
   category: structural
 - source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.changeset-show-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: application.applicationservice.changeset-verify-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
   target: application.applicationservice.project-status-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.in-cli-terms
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.in-dirs
   target: application.applicationservice.create-codebase-extract-handler
@@ -32433,6 +32490,11 @@
   category: structural
 - source: application.applicationfunction.lands-over-overlaps
   target: application.applicationfunction.overlap-report
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.lands-over-overlaps
+  target: application.applicationfunction.quoted-name
   predicate: depends-on
   layer: application
   category: structural
@@ -43477,6 +43539,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.quoted-name
+  target: application.applicationfunction.shell-word
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.quotes-url
   target: application.applicationfunction.norm-route-path
@@ -58150,6 +58217,27 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.tool-calls-in
+  target: application.applicationservice.changeset-brief-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.tool-calls-in
+  target: application.applicationservice.changeset-impact-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.tool-calls-in
+  target: application.applicationservice.project-status-command
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.tool-calls-in
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.tools-dir
   target: application.applicationservice.exchange-reflection-plans-with-context-studio
   predicate: realizes
@@ -61777,6 +61865,11 @@
   category: structural
 - source: application.applicationfunction.with-card-decisions
   target: application.applicationfunction.suggestion-for
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.with-cli-commands
+  target: application.applicationfunction.command-for-call
   predicate: depends-on
   layer: application
   category: structural
@@ -66848,6 +66941,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  target: motivation.goal.one-dr-per-user
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
   predicate: realizes
@@ -67494,6 +67592,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.changeset-brief
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-brief
   target: motivation.requirement.a-plans-own-faults-show-in-its-brief
   predicate: satisfies
   layer: product
@@ -67605,6 +67709,12 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-impact
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-impact
   target: motivation.requirement.model-reads-fit-one-result-and-agree
@@ -68646,6 +68756,12 @@
   category: structural
 - source: product.feature.project-status
   target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.project-status
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
   predicate: satisfies
   layer: product
   targetLayer: motivation
@@ -74296,6 +74412,138 @@
   category: structural
 - source: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2
   target: application.applicationfunction.as-built-warning
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-a-call-that-keeps-the-callers-long-96db6c6e
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-a-call-that-keeps-the-callers-long-96db6c6e
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-calls-that-read-the-lists-a-f497fa8e
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-calls-that-read-the-lists-a-f497fa8e
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-connections-of-an-element-f887d7fd
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-connections-of-an-element-f887d7fd
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-page-of-its-lists
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-brief-the-next-page-of-its-lists
+  target: application.applicationservice.changeset-brief-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-warnings-call-that-no-command-e4f7125c
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-warnings-call-that-no-command-e4f7125c
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-impact-the-next-page-of-the-walk-of-the-a5b1638a
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-impact-the-next-page-of-the-walk-of-the-a5b1638a
+  target: application.applicationservice.changeset-impact-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f
+  target: application.applicationservice.changeset-verify-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-a-drifted-plans-next-call-has-its-0e84aafe
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-a-drifted-plans-next-call-has-its-0e84aafe
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-each-list-it-only-counts-and-each-0c7e975e
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-each-list-it-only-counts-and-each-0c7e975e
+  target: application.applicationservice.project-status-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-list-the-next-page-of-a-list
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-project-status-list-the-next-page-of-a-list
+  target: application.applicationservice.project-status-command
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100358,6 +100606,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.command-for-call-gives-no-command-where-one-would-fail-or-do-something-else
+  target: application.applicationfunction.command-for-call
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.command-for-call-gives-the-command-its-argument-and-options-with-root-path-as-model
+  target: application.applicationfunction.command-for-call
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.command-for-call-has-an-option-or-an-argument-for-every-argument-the-analysis-tools-and-project-9e094ba7
+  target: application.applicationfunction.command-for-call
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.command-lines-does-not-take-list-stop-or-other-commands-for-a-viewer
   target: application.applicationfunction.has-visualize-argument
   predicate: tests
@@ -103430,6 +103696,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-names-the-plan-and-the-project-in-every-keep-base-f900b23c
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
   target: motivation.requirement.a-plan-landing-after-its-slices-keeps-what-they-landed
   predicate: satisfies
@@ -103437,6 +103715,18 @@
   targetLayer: motivation
   category: structural
 - source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-refuses-a-value-it-doesnt-know
+  target: application.applicationservice.changeset-commit-command
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4
+  target: motivation.requirement.a-next-call-a-cli-answer-names-runs-as-printed
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.dr-changeset-commit-on-conflict-keep-base-2337-writes-a-plans-name-with-a-in-it-into-the-command-as-6c36bab4
   target: application.applicationservice.changeset-commit-command
   predicate: tests
   layer: testing
@@ -111423,6 +111713,102 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.in-cli-terms-names-the-command-for-each-mcp-tool-in-the-text-from-the-one-table
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-in-parentheses-that-a-quoted-name-hides-the-end-of-rather-4f0f2de0
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-when-a-name-with-a-quote-in-it-hides-where-its-3b763d85
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-with-what-follows-when-it-cant-read-every-argument
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-a-call-no-command-takes-whole-root-path-and-all-and-says-why
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-models-own-data-in-a-brief-as-it-is
+  target: application.applicationfunction.answer-in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-projects-path-as-it-is-though-a-folder-of-it-is-named-as-a-ca09a989
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-what-is-quoted-as-someone-wrote-it-a-name-is-not-the-answers-bdbf5cae
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-command-to-fill-in-for-a-placeholder-and-for-a-landing-that-521dbe06
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-beside-a-call-it-cant-read
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-in-a-call-that-stays-a-tool-call
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-quotes-the-folder-of-the-farms-register-call-for-a-shell
+  target: application.applicationfunction.with-cli-commands
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-reads-a-project-path-with-a-quote-in-it-and-prints-no-command-where-a-9ce88ac6
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-command-with-no-model-from-the-projects-folder
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-relayout-a-sentence-writes-out-bare-from-the-projects-folder
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-writes-out-the-calls-a-sentence-leaves-in-shorthand
+  target: application.applicationfunction.in-cli-terms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.in-cli-terms-on-a-named-call-writes-the-command-with-the-changeset-and-root-the-call-left-out
   target: application.applicationfunction.in-cli-terms
   predicate: tests
   layer: testing
@@ -123794,6 +124180,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787
+  target: application.applicationfunction.quoted-name
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.quotes-url-matches-cbms-parameters-against-a-template-substitution-or-a-literal-segment
   target: application.applicationfunction.quotes-url
   predicate: tests
@@ -128476,6 +128868,12 @@
   category: structural
 - source: testing.testcasesketch.shared-use-on-a-card-2362-says-nothing-of-a-symbol-one-file-uses
   target: application.applicationfunction.shared-use-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.shell-word-writes-a-word-a-posix-shell-reads-back-as-it-was
+  target: application.applicationfunction.shell-word
   predicate: tests
   layer: testing
   targetLayer: application
@@ -134218,6 +134616,30 @@
   category: structural
 - source: testing.testcasesketch.to-kebab-case-model-add-names-a-symbol-named-element-with-the-word-break
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.tool-calls-in-finds-a-call-with-a-placeholder-or-a-shorthand-and-reads-no-arguments-from-it
+  target: application.applicationfunction.tool-calls-in
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.tool-calls-in-reads-a-call-written-as-json-with-the-ids-or-from-it-leaves-to-the-caller
+  target: application.applicationfunction.tool-calls-in
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.tool-calls-in-reads-a-call-written-as-prose-or-in-parentheses
+  target: application.applicationfunction.tool-calls-in
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.tool-calls-in-takes-a-tool-named-alone-or-with-a-hint-about-an-argument-for-no-call
+  target: application.applicationfunction.tool-calls-in
   predicate: tests
   layer: testing
   targetLayer: application

@@ -147,8 +147,17 @@ dr merge-model %O %A %B %P  # git's merge driver for model files (git runs it; s
 it first, as one with the dr MCP tools calls the tool. It prints the tool's JSON (`--task plan|review|reconcile`
 says what the session is for, `--list <name>` with `--limit` and `--offset` pages one of its lists,
 `--model <path>` names the project). Its `nextStep` names an MCP tool; `nextStep.cli` says which command does the
-same thing (`changeset_brief` is `dr changeset brief`), or that none does. When this command or
-`dr changeset brief|impact` refuses, it says so in CLI terms: no `[mcp]` line on stderr, and the same table names
+same thing (`changeset_brief` is `dr changeset brief`), with the step's arguments where the command takes them,
+or that none does.
+
+A next call that `dr project status` or `dr changeset brief|impact|verify|commit|show` names is printed as the
+command that makes it, between backticks and quoted for a POSIX shell: a next page in `more`, a `next` (as its
+`cli`), a warning's call. A call whose tool has no command, or with an argument no option takes, stays the tool
+call, whole, with `rootPath`, and says so. When the command was given `--model`, a call an answer names,
+`nextStep.cli` and a landing refusal's commands name that project, by `--model` or, having no such option, by `cd`.
+A command written into a sentence mostly reads as written.
+
+When `dr project status` or `dr changeset brief|impact` refuses, it says so in CLI terms: no `[mcp]` line on stderr, and the same table names
 the command in its suggestions (`dr changeset list`, `--model`), or says that no command does it.
 
 ### Model Farms

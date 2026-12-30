@@ -1,0 +1,14 @@
+id: changeset-1798623926317-ijnofetzl
+name: as-built-cli-named-calls
+description: "Verification record for #2902 and #2888: the next call a dr command names is printed as a command that runs."
+created: 2026-12-30T09:45:27.090Z
+modified: 2026-12-30T11:54:47.092Z
+status: recorded
+baseSnapshot: v2:sha256:347c618b54cc089b467817c9eaeb060884668c1ba83820e17379bef8a99ffae0
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798622258875-d4wghg7j6
+scope:
+  since: origin/main
+  codeCommit: 56c1226e93ec6895e11b508a09ebd3807ee7d574

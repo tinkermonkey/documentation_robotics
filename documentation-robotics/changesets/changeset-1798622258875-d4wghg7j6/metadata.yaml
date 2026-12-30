@@ -1,0 +1,18 @@
+id: changeset-1798622258875-d4wghg7j6
+name: cli-named-calls-run-as-printed
+description: |-
+  A next call that a `dr` command's answer names can be copied and run as printed (#2902), and two tests stop reading other files' console output (#2888).
+
+  **In scope:**
+  - A reader of the tool calls a text names (`tool {…}`, `tool with key: value`, `tool (key: value)`), and the builder of the command that runs one, from the command's own option definitions.
+  - `inCliTerms`, `answerInCliTerms`, `dr project status`'s `nextStep.cli` and `next`, `dr changeset show --json` and the landing warnings of `dr changeset commit` use them.
+  - A call whose argument has no option, or whose tool has no command, stays a tool call, whole.
+
+  **Done when:** for each command that can name a next call, a test runs the printed line and gets the next page; MCP answers are unchanged.
+created: 2026-12-30T09:17:39.003Z
+modified: 2026-12-30T11:54:46.781Z
+status: committed
+baseSnapshot: v2:sha256:240722c1dd583e3523d4bfcc187d14e91f24e376d9a7bdf81deae762f0d8ba97
+origin:
+  kind: plan
+purpose: plan
