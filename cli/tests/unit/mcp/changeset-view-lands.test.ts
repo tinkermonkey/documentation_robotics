@@ -1683,6 +1683,27 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect((await (await Model.load(rootPath)).getBaseLayer("product"))!.getElement(FRESH)!.description).toBe("next's");
     });
 
+    it("is the one an older version staged on what it renamed, for the plan and one that depends on it", async () => {
+      await dependent();
+      const staged = "3c2f3a0e-6a1b-4f77-9b1c-0d6f0a1b2c3d";
+      const own = await idAt(OTHER);
+      const storage = new StagedChangesetStorage(rootPath);
+      // Up to 0.25.0 a rename to a free id gave the element a new stored id and didn't record what it was made on.
+      for (const changeset of (await storage.list()).filter(({ name }) => name === "plan" || name === "next")) {
+        for (const change of changeset.changes) {
+          delete change.madeOn;
+          for (const state of change.elementId === FRESH ? [change.before, change.after] : []) if (state) state.id = staged;
+        }
+        await storage.save(changeset);
+      }
+      clearModelCache();
+      await ok("changeset_commit", { changesets: ["plan", "next"] });
+      const layer = (await (await Model.load(rootPath)).getBaseLayer("product"))!;
+      expect(own).not.toBe(staged);
+      expect(layer.getElement(OTHER)).toBeUndefined();
+      expect(layer.getElement(FRESH)).toMatchObject({ id: staged, description: "next's" });
+    });
+
     it("lets an edit land on an element made again under its name between two edits of the plan", async () => {
       await twins();
       await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
