@@ -6575,7 +6575,17 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.is-leftover-folder
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.list-with-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.metadata-cache
   predicate: assigned-to
   layer: application
   category: structural
@@ -15205,11 +15215,6 @@
   predicate: realizes
   layer: application
   category: structural
-- source: application.applicationfunction.changeset-files-stamp
-  target: application.applicationfunction.read-file
-  predicate: depends-on
-  layer: application
-  category: structural
 - source: application.applicationfunction.changeset-for-command
   target: application.applicationfunction.staging-area-manager-load
   predicate: depends-on
@@ -21676,11 +21681,6 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.decide-results-of
-  target: application.applicationfunction.beside-warning
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.decide-results-of
   target: application.applicationfunction.card-rule-name
   predicate: depends-on
   layer: application
@@ -21707,11 +21707,6 @@
   category: structural
 - source: application.applicationfunction.decide-results-of
   target: application.applicationfunction.rule-name-note
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.decide-results-of
-  target: application.applicationfunction.same-file-note
   predicate: depends-on
   layer: application
   category: structural
@@ -30241,6 +30236,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.is-leftover-folder
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.is-lifecycle-move
   target: data-model.objectschema.field-difference
   predicate: accesses
@@ -32753,9 +32754,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.list-with-problems
+  target: application.applicationfunction.is-leftover-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.list-with-problems
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.list-with-problems
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.list-within-budget
   target: application.applicationfunction.compact-json
@@ -34572,6 +34584,12 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.metadata-cache
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.migrate-element-types
   target: application.dataobject.element
@@ -39275,6 +39293,16 @@
   layer: application
   category: structural
 - source: application.applicationfunction.plan-coverage
+  target: application.applicationfunction.source-symbol-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-coverage
+  target: application.applicationfunction.symbol-changed-in-range
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-coverage
   target: application.applicationfunction.words-of
   predicate: depends-on
   layer: application
@@ -40027,6 +40055,18 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.plan-landed-signal
+  target: data-model.objectschema.branch-facts
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: data-model.objectschema.branch-landing-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
   target: data-model.objectschema.landed-source
   predicate: accesses
   layer: application
@@ -40087,6 +40127,12 @@
   target: application.applicationfunction.stale-checkout-notes
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.plan-layer-files
   target: motivation.requirement.an-upgrade-changes-only-what-it-says
@@ -48738,6 +48784,39 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.compiled-decide
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.element-plan
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: data-model.objectschema.same-file-row
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationfunction.card-rule-name
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationfunction.source-symbol-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-by-file
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.same-file-elements-evidence
   target: data-model.objectschema.graph-element
   predicate: accesses
@@ -52137,6 +52216,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-metadata
+  target: application.applicationfunction.metadata-cache
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-metadata
   target: application.applicationfunction.parse-changeset-file
   predicate: depends-on
   layer: application
@@ -52188,9 +52272,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
-  target: application.applicationfunction.read-file
+  target: application.applicationfunction.is-leftover-folder
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: application.applicationfunction.metadata-cache
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-list-statuses
   target: data-model.objectschema.changeset-status-entry
@@ -52263,6 +52358,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-load
+  target: application.applicationfunction.is-leftover-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-load
   target: application.applicationfunction.next-sequence-number
   predicate: depends-on
   layer: application
@@ -52274,11 +52374,6 @@
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-load
   target: application.applicationfunction.purpose-fields
-  predicate: depends-on
-  layer: application
-  category: structural
-- source: application.applicationfunction.staged-changeset-storage-load
-  target: application.applicationfunction.read-file
   predicate: depends-on
   layer: application
   category: structural
@@ -52311,6 +52406,12 @@
   target: application.applicationservice.validate-command
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-load
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-remove-change
   target: application.applicationfunction.staged-changeset-storage-remove-changes
@@ -64935,6 +65036,11 @@
   predicate: realizes
   layer: motivation
   category: structural
+- source: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
 - source: motivation.requirement.a-limit-never-hides-part-of-an-answer
   target: motivation.outcome.pressure-testing-catches-what-prose-plans-miss
   predicate: realizes
@@ -64992,6 +65098,11 @@
   category: structural
 - source: motivation.requirement.a-paged-code-graph-read-comes-from-one-index
   target: motivation.outcome.every-mvp-project-has-an-as-built-model
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  target: motivation.goal.dr-is-the-spec-for-software-changes
   predicate: realizes
   layer: motivation
   category: structural
@@ -65698,6 +65809,18 @@
   target: product.softwarecapability.change-modeling
   predicate: realizes
   layer: product
+  category: structural
+- source: product.feature.changeset-lifecycle
+  target: motivation.requirement.a-leftover-changeset-folder-is-not-a-changeset
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.changeset-lifecycle
+  target: motivation.requirement.a-plan-costs-the-same-to-create-however-many-others-exist
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
   category: structural
 - source: product.feature.changeset-lifecycle
   target: product.persona.developer
@@ -70093,6 +70216,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-changeset-that-is-damaged-is-not-reported-when-its-folder-holds-no-changeset-file-which-is-what-a-46a5c318
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
   target: application.applicationcomponent.staged-changeset-storage
   predicate: tests
@@ -70106,24 +70253,6 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-file-is-missing
-  target: application.applicationfunction.staged-changeset-storage-load
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  target: application.applicationcomponent.staged-changeset-storage
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
-  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
-  predicate: tests
-  layer: testing
-  targetLayer: application
-  category: structural
-- source: testing.testcasesketch.a-changeset-that-is-damaged-is-still-reported-when-its-folder-is-empty
   target: application.applicationfunction.staged-changeset-storage-load
   predicate: tests
   layer: testing
@@ -87769,8 +87898,32 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-after-a-re-eab0ab3f
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-again-when-it-was-1a8a5af0
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-reads-the-code-for-a-saved-run-that-d6e5a920
+  target: application.applicationfunction.saved-run-for
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-says-in-plan-coverage-when-a-66d8492b
   target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-a-decision-is-planned-from-the-saved-run-2670-waits-on-an-edited-file-of-a-whole-e1388d92
+  target: application.applicationfunction.saved-run-for
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88153,8 +88306,14 @@
   layer: testing
   targetLayer: application
   category: structural
-- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-a-set-of-same-file-neighbours-once-f9ea6cbc
-  target: application.applicationfunction.beside-warning
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-keeps-a-row-of-same-file-neighbours-46a7630b
+  target: application.applicationfunction.same-file-by-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-answers-keep-to-the-one-15-kb-budget-2589-says-each-file-and-its-same-file-7cfbdf62
+  target: application.applicationfunction.same-file-by-file
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88981,8 +89140,20 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-none-rule-counts-as-overridden-only-e3e6d0d6
+  target: application.applicationfunction.apply-project-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-a-test-sketch-card-shows-the-status-4c8118f7
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1
+  target: application.applicationfunction.same-file-by-file
   predicate: tests
   layer: testing
   targetLayer: application
@@ -90025,6 +90196,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-counts-the-plan-coverage-in-a-compact-answer-to-a-call-5397a9c6
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-creates-the-changeset-with-the-confirmed-intent-even-when-a2ca1c7e
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -90055,6 +90232,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-does-not-say-an-updates-code-is-unchanged-when-the-range-a36f9a0a
+  target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-in-a-verify-run-lists-the-planned-elements-with-no-as-c53489e6
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -90079,6 +90262,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-lists-each-planned-element-once-after-a-narrower-run-2720
+  target: application.applicationfunction.plan-coverage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-compares-with-the-named-plan-and-leaves-the-active-c03d978a
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -90093,6 +90282,12 @@
   category: structural
 - source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-plan-says-the-plan-itself-is-still-active-when-it-was-1761
   target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-intent-and-plan-coverage-says-of-a-planned-update-whether-the-range-changed-the-2d3e03f5
+  target: application.applicationfunction.plan-coverage
   predicate: tests
   layer: testing
   targetLayer: application
@@ -114847,6 +115042,144 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-asks-git-the-same-number-of-times-for-two-merged-b8129eff
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-finds-a-plan-folder-the-base-has-under-a-name-git-would-65b76afb
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-keeps-the-other-branches-landings-when-one-branch-is-3c825ec4
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-reads-an-unchanged-plans-metadata-once-and-a-changed-d4cd09c0
+  target: application.applicationfunction.metadata-cache
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-says-a-plan-whose-folder-is-outside-the-repository-e3d7e32c
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  target: application.applicationfunction.collect-sibling-plans
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2549-what-listing-the-sibling-plans-costs-tells-a-merged-branch-from-one-that-was-not-in-the-same-d3903379
+  target: application.applicationfunction.plan-landed-signal
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.is-leftover-folder
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.record-landed-unstages
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-no-changeset-in-a-checkout-of-an-earlier-commit-stops-no-35fd9849
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationcomponent.staged-changeset-storage
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.list-with-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.record-landed-unstages
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-by-name-when-it-holds-staged-work-and-lost-its-059165b9
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  target: application.applicationfunction.staged-changeset-storage-list-staged-summaries
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.n-2773-a-changeset-folder-left-behind-is-refused-when-the-only-work-it-holds-is-in-a-subfolder
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.name-spellings-gives-the-name-as-code-may-spell-it-from-the-name-and-the-id
   target: application.applicationfunction.name-spellings
   predicate: tests
@@ -130149,6 +130482,12 @@
   category: structural
 - source: testing.testcasesketch.triage-views-names-a-nested-card-nested-in-the-filter-as-the-rows-and-groups-do-2261
   target: application.applicationfunction.kind-rows
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.triage-views-offers-first-the-symbol-that-holds-the-planned-name-when-the-code-doesnt-have-it-under-2d5dc9ff
+  target: application.applicationfunction.plan-coverage
   predicate: tests
   layer: testing
   targetLayer: application

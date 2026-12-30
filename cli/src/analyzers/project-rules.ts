@@ -506,6 +506,11 @@ export interface ApplyRulesContext {
    * none rule the project keeps still covers it, and the call's rules that would decide it are counted in {@link AppliedRules.waiting}.
    */
   waits?: (s: ExtractedSymbol) => boolean;
+  /**
+   * Whether a symbol is a card of the run: not one an element names, nor one recorded as not an element. What a rule decides
+   * otherwise than Tier 0 is counted on cards only, since nothing changes for the others (#2785). Absent: every symbol counts.
+   */
+  isCard?: (s: ExtractedSymbol) => boolean;
 }
 
 /** What applying the rules found, beside the outcomes it set: symbols a typed rule covers that the range didn't touch. */
@@ -516,7 +521,7 @@ export interface AppliedRules {
   /** Per rule of the call: the symbols it matched that wait to be read again ({@link ApplyRulesContext.waits}). */
   waiting: Map<string, ExtractedSymbol[]>;
   /**
-   * Per rule: symbols Tier 0 (or the node mapping) had suggested an element of another type, or
+   * Per rule: cards Tier 0 (or the node mapping) had suggested an element of another type, or
    * not an element, that the rule decided differently; `types` counts the suggested elements by
    * the `layer.type` suggested.
    */
@@ -586,8 +591,11 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
     overrodeNone.set(to, { by: prior?.by ?? kept, cards: [...(prior?.cards ?? []), `${s.card.file_path ?? ""}#${s.card.name}`] });
   };
   // What Tier 0 or the node mapping suggested is only a suggestion: a rule that decides otherwise always applies, and is counted.
-  const noteOverrode = (rule: string, prior: Tier0Outcome | null, type?: string) => {
+  const noteOverrode = (rule: string, s: ExtractedSymbol, type?: string) => {
+    const prior = s.tier0;
     if (!prior || isAgentDecision(prior) || (prior.kind !== "decide" && prior.kind !== "reject")) return;
+    // An element that names the symbol, or a decision recorded for it, stays whatever the rule says.
+    if (context.isCard && !context.isCard(s)) return;
     const suggested = prior.kind === "decide" ? `${prior.layer}.${prior.type}` : undefined;
     if (type && suggested === type) return;
     const o = overrode.get(rule) ?? overrode.set(rule, { decided: 0, rejected: 0 }).get(rule)!;
@@ -632,12 +640,12 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       return s;
     }
     if (won.decision.kind === "none") {
-      noteOverrode(name, s.tier0);
+      noteOverrode(name, s);
       return rejectedBy(won);
     }
     if (inCall(won)) {
       const beaten = decision.beat?.map((b) => byName.get(b)!).find((r) => r.decision.kind === "none" && !inCall(r));
-      if (beaten) noteOverrodeNone(beaten.rule.name, name, s);
+      if (beaten && (!context.isCard || context.isCard(s))) noteOverrodeNone(beaten.rule.name, name, s);
     }
     if (won.decision.kind === "suggestion") {
       // Accepting a suggestion is the agent's decision with the suggestion's content.
@@ -645,7 +653,7 @@ export function applyProjectRules(extraction: ExtractionGraph, rules: readonly C
       return { ...s, acceptedFrom: suggested.rule, tier0: outcomeOfAccepted(suggested, asRule(name), won.rule.attributes) };
     }
     const { layer, type } = won.decision;
-    noteOverrode(name, s.tier0, `${layer}.${type}`);
+    noteOverrode(name, s, `${layer}.${type}`);
     return {
       ...s,
       tier0: { kind: "decide", layer, type, ...(won.rule.attributes ? { attributes: won.rule.attributes } : {}), rule: asRule(name), confidence: "high" } satisfies Tier0Outcome,

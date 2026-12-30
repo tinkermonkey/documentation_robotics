@@ -22,7 +22,10 @@ import {
   normalizeAcceptDeletes,
   readShown,
   withoutReadingNotes,
-  besideWarning,
+  sameFileByFile,
+  sameFileSection,
+  foldForSize,
+  shortSameFileRow,
   writeShown,
 } from "../../../src/mcp/tools/codebase-extract.js";
 import { acceptedDeletes } from "../../../src/analyzers/suggestions.js";
@@ -471,19 +474,44 @@ describe("acceptDeletes never stages nothing without saying why (#2588)", () => 
 });
 
 describe("codebase_extract answers keep to the one 15 KB budget (#2589)", () => {
-  it("says a set of same-file neighbours once for every staged element beside it", () => {
+  it("says each file and its same-file neighbours once, however many elements were staged beside them (#2705)", () => {
     const beside = ["t.a", "t.b", "t.c", "t.d", "t.e"].map((id) => ({ id }));
-    const adds = [
-      ...Array.from({ length: 6 }, (_, i) => ({ id: `new.${i}`, sameFile: beside })),
-      { id: "other.x", sameFile: [{ id: "t.z" }] },
-    ];
-    const text = besideWarning(adds);
-    expect(text.match(/t\.a/g)).toHaveLength(1);
-    expect(text).toContain("new.0, new.1, new.2, new.3, new.4 and 1 more (beside t.a, t.b, t.c and 2 more)");
-    expect(text).toContain("other.x (beside t.z)");
+    const add = (id: string, file: string, sameFile: Array<{ id: string }>) => ({ id, sameFile, symbol: { card: { file_path: file, name: id } } });
+    const sym = (ids: string[]) => ids.map((id) => ({ id, symbol: id }));
+    const adds = [...Array.from({ length: 6 }, (_, i) => add(`new.${i}`, "a.ts", beside)), add("other.x", "b.ts", [{ id: "t.z" }]), add("kept.y", "b.ts", [{ id: "t.z" }])];
+    const decided = { rules: [{ compiled: { rule: { name: "call-rule" } } }], byCard: new Map() };
+    const byRule = new Map([["call-rule", { staged: adds.slice(0, 7).map((a) => a.id) }]]);
+    const rows = sameFileByFile(decided as any, { adds, byRule } as any);
+    // kept.y is not of this call's items.
+    expect(rows).toEqual([
+      { file: "a.ts", beside: ["t.a", "t.b", "t.c", "t.d", "t.e"], added: sym(["new.0", "new.1", "new.2", "new.3", "new.4", "new.5"]) },
+      { file: "b.ts", beside: ["t.z"], added: sym(["other.x"]) },
+    ]);
+    expect(shortSameFileRow(rows[0])).toEqual({ file: "a.ts", beside: ["t.a", "t.b", "t.c"], besideMore: 2, added: sym(["new.0", "new.1", "new.2"]), addedMore: 3 });
+    expect(shortSameFileRow(rows[1])).toEqual({ file: "b.ts", beside: ["t.z"], added: sym(["other.x"]) });
   });
 
   const BUDGET = 15 * 1024;
+
+  it("keeps a row of same-file neighbours small however many cases one file has, and folds the rows of a large answer to their total (#2705)", () => {
+    const add = (i: number, file: string) => ({ id: `testing.testcasesketch.${"a-long-title-".repeat(6)}${i}`, sameFile: [{ id: "testing.testcasesketch.beside" }], symbol: { card: { file_path: file, name: `suite > ${"a long title ".repeat(6)}${i}` } } });
+    const adds = Array.from({ length: 301 }, (_, i) => add(i, "a.test.ts"));
+    const decided = { rules: [{ compiled: { rule: { name: "call-rule" } } }], byCard: new Map() };
+    const rows = sameFileByFile(decided as any, { adds, byRule: new Map([["call-rule", { staged: adds.map((x) => x.id) }]]) } as any);
+    expect(rows).toHaveLength(31);
+    expect(rows.reduce((n, r) => n + r.added.length, 0)).toBe(301);
+    for (const row of rows) expect(Buffer.byteLength(compactJson(row), "utf-8")).toBeLessThan(BUDGET / 2);
+
+    const section = sameFileSection(rows, { total: rows.length, returned: 31, items: rows.map(shortSameFileRow) }, false);
+    const folded = foldForSize({ decide: { counts: { applied: 301 }, ...section } }, BUDGET) as any;
+    expect(folded.decide.counts).toEqual({ applied: 301 });
+    expect(folded.decide.sameFile).toMatchObject({ elements: 301, total: 31, returned: 0, items: [], more: expect.stringContaining('list: "sameFile"') });
+    expect(Buffer.byteLength(compactJson(folded), "utf-8")).toBeLessThanOrEqual(BUDGET);
+    expect((foldForSize({ preview: true, decide: { ...section } }, 100) as any).decide.sameFile.more).toContain("preview: true and no since or changeset");
+    // A preview's list call names no range and no changeset, which would preview again without the decide items.
+    expect((sameFileSection(rows, {}, true) as any).sameFile.next).toContain('preview: true, list: "sameFile" and no since or changeset');
+    expect((sameFileSection(rows, {}, false) as any).sameFile.next).toContain('list: "sameFile" for every id');
+  });
 
   it("a list read holds as many items as keep the whole answer, header included, within the budget, and at least one", () => {
     const items = Array.from({ length: 200 }, (_, i) => ({ id: `item-${i}`, text: "x".repeat(300) }));

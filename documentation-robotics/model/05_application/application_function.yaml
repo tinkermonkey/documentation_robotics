@@ -1578,7 +1578,7 @@ application.applicationfunction.apply-project-rules:
   type: applicationfunction
   layer_id: application
   name: applyProjectRules
-  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped."
+  description: "Sets each symbol's outcome from the decisions that cover it, before cards are made: resolveDecisions says which decision wins, none or typed (#2660). In a since run, every item of the call that decides symbols covers only the symbols the range changed and counts the rest as untouched (#1930, #2183); only a none rule kept in the rules file still covers every symbol. Planned from a saved run, an item of the call leaves the symbols of a file changed since waiting, and counts them (#2670). A rule's visibility condition takes none for a card with no visibility (#2182). A label's default type is taken only by a rule that asks for it (#1581), and counted as skipped otherwise. Reports what each rule decided, overrode and skipped: a Tier 0 suggestion counts as overridden only on a symbol that is a card of the run, never on one an element names or a recorded decision left out (#2785)."
   source_reference:
     provenance: extracted
     locations:
@@ -1586,8 +1586,8 @@ application.applicationfunction.apply-project-rules:
         symbol: applyProjectRules
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-28T21:28:18.941Z
-    version: 3
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 4
 application.applicationfunction.apply-record-limit:
   id: c951f007-59ef-4085-814a-ec5b574416f9
   path: application.applicationfunction.apply-record-limit
@@ -3173,23 +3173,6 @@ application.applicationfunction.behind-upstream-warning:
   metadata:
     created_at: 2026-12-15T12:54:20.575Z
     updated_at: 2026-12-23T17:47:48.124Z
-    version: 2
-application.applicationfunction.beside-warning:
-  id: d6246807-ea9a-451f-9740-3f4ad0ed4689
-  path: application.applicationfunction.beside-warning
-  spec_node_id: application.applicationfunction
-  type: applicationfunction
-  layer_id: application
-  name: besideWarning
-  description: "A decide's same-file warning with each set of neighbours said once (#2589): staged elements beside the same ones are listed together, capped."
-  source_reference:
-    provenance: extracted
-    locations:
-      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
-        symbol: besideWarning
-  metadata:
-    created_at: 2026-12-24T13:10:47.473Z
-    updated_at: 2026-12-28T21:28:19.010Z
     version: 2
 application.applicationfunction.binary-version:
   id: 6f885df3-bfb6-4230-b586-34cbf822476d
@@ -8936,7 +8919,7 @@ application.applicationfunction.compact-coverage:
   type: applicationfunction
   layer_id: application
   name: compactCoverage
-  description: "Plan coverage for a compact answer: the first items with at most three candidates each, and the total of the candidates and of the items left out, so a plan's repeated candidates stay out of the size budget."
+  description: "Plan coverage for a compact answer: the first items with at most three candidates each, and the total of the candidates and of the items left out, so a plan's repeated candidates stay out of the size budget. A compact answer of a call that decides or accepts has the counts only, with the call that lists the elements: the handler leaves this out there (#2720)."
   source_reference:
     provenance: extracted
     locations:
@@ -8944,8 +8927,8 @@ application.applicationfunction.compact-coverage:
         symbol: compactCoverage
   metadata:
     created_at: 2026-12-23T11:28:44.822Z
-    updated_at: 2026-12-23T11:28:44.822Z
-    version: 1
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 2
 application.applicationfunction.compact-delta:
   id: c1a26d85-517f-4624-952e-561c64e3ae94
   path: application.applicationfunction.compact-delta
@@ -11257,7 +11240,7 @@ application.applicationfunction.decide-results-of:
   type: applicationfunction
   layer_id: application
   name: decideResultsOf
-  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not."
+  description: "How each decide item of a call fared, from the plan its rules and card decisions made: what it staged, recorded, left waiting or skipped and why, what attributes it needs, and which items are held (#2660), including a card decided without element whose symbol an element of the model lost, answered with that element (#2381). A type that lacks a required attribute is refused in a preview and in the call alike. A held or refused item says nothing of where its rule is saved: it is not. It says nothing of same-file neighbours: sameFileByFile says them once for the whole call (#2705)."
   source_reference:
     provenance: manual
     locations:
@@ -11265,8 +11248,8 @@ application.applicationfunction.decide-results-of:
         symbol: decideResultsOf
   metadata:
     created_at: 2026-12-28T19:24:42.463Z
-    updated_at: 2026-12-29T03:25:01.533Z
-    version: 2
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 3
 application.applicationfunction.decided-by-file:
   id: 1b915b8b-2e71-423d-ab8d-0dc1c25173b7
   path: application.applicationfunction.decided-by-file
@@ -21250,6 +21233,23 @@ application.applicationfunction.is-layer-name:
     created_at: 2026-12-29T21:49:50.608Z
     updated_at: 2026-12-29T21:49:50.608Z
     version: 1
+application.applicationfunction.is-leftover-folder:
+  id: 9d425828-d013-4712-8010-fd2ff33faaf2
+  path: application.applicationfunction.is-leftover-folder
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: isLeftoverFolder
+  description: Whether a folder under changesets/ holds no file of a changeset's own, only derived or ignored ones, so it is left behind and not a changeset (#2773).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: isLeftoverFolder
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
+    version: 1
 application.applicationfunction.is-lifecycle-move:
   id: 39f55924-97f9-4e6a-a45e-2bb5838611c9
   path: application.applicationfunction.is-lifecycle-move
@@ -23511,7 +23511,7 @@ application.applicationfunction.list-with-problems:
   type: applicationfunction
   layer_id: application
   name: listWithProblems
-  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, and one removed since it was listed are not reported (#2791).
+  description: Lists the changesets that load and each folder that does not, with the error naming its file; changeset_list reports the latter under unreadable (#1929). A write's lock folder, a folder being written or removed, one removed since it was listed (#2791) and one holding no file of a changeset's own (#2773) are not reported.
   source_reference:
     provenance: manual
     locations:
@@ -23519,8 +23519,8 @@ application.applicationfunction.list-with-problems:
         symbol: StagedChangesetStorage.listWithProblems
   metadata:
     created_at: 2026-12-12T13:27:16.636Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 3
 application.applicationfunction.list-within-budget:
   id: efd5aab1-b6ff-41d7-92c1-a4a952e54528
   path: application.applicationfunction.list-within-budget
@@ -25175,6 +25175,23 @@ application.applicationfunction.message-of:
   metadata:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
+    version: 1
+application.applicationfunction.metadata-cache:
+  id: 823625f3-68a0-43f6-9e5d-4791bd3285cf
+  path: application.applicationfunction.metadata-cache
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: metadataCache
+  description: "A changeset's metadata.yaml read and derived once per version of the file, kept in the process: each look is a stat (inode, size, modify and change times), and an unchanged file is not read or parsed again (#2549)."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/staged-changeset-storage.ts
+        symbol: metadataCache
+  metadata:
+    created_at: 2026-12-29T23:03:13.832Z
+    updated_at: 2026-12-29T23:03:13.832Z
     version: 1
 application.applicationfunction.migrate-element-types:
   id: 0f124f01-fe68-4a23-8fd8-f5ab64363b53
@@ -30089,16 +30106,18 @@ application.applicationfunction.plan-coverage:
   type: applicationfunction
   layer_id: application
   name: planCoverage
-  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol, with a symbol still declared read as not renamed, #2693), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates). An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684)."
+  description: "In a verify run, lists each element the plan adds or updates that code can show: paired with the as-built side by the matcher changeset_verify uses (id, name, source file and symbol, with a symbol still declared read as not renamed, #2693), or with the cards that could be it (in its files, named for it, or changed in the range with the planned type among their candidates); cards whose symbol holds the planned name come first. An updates-only plan still gets its list; an empty one says why. A planned symbol whose card a recorded rejection or none rule stopped says so, with how to bring the card back (#2684). A planned update the run has nothing for, on an element the model already has, says whether the range changed its code (a deleted or renamed file counts), or that a run limited to other files did not read it (#2720)."
   source_reference:
     provenance: extracted
     locations:
       - file: cli/src/analyzers/triage.ts
         symbol: planCoverage
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: codeChangedIn
   metadata:
     created_at: 2026-11-20T16:56:25.765Z
-    updated_at: 2026-12-29T22:14:41.664Z
-    version: 4
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 5
 application.applicationfunction.plan-covered-files:
   id: cbd8af61-5a4e-42d4-a7cc-a279e15addf2
   path: application.applicationfunction.plan-covered-files
@@ -30343,14 +30362,12 @@ application.applicationfunction.plan-landed-signal:
   type: applicationfunction
   layer_id: application
   name: planLandedSignal
-  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base; git is asked once per branch in a listing). ProjectRegistry.siblingPlans joins them in landedReason and sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
+  description: "Whether a sibling plan has already landed (#2024), from two signals read apart: its name is in a landing record (the base branch's landings, the asking checkout's or the holder's; a landing with no readable time, or older than the plan, is not counted: it may be an earlier plan of the same name), or its branch is merged into the base (tip in the base, a commit of the branch made after the plan was staged per its reflog that the base holds, and the plan folder not in the base). The plans no record names are asked about together, in at most four git calls however many checkouts and plans there are (#2549). ProjectRegistry.siblingPlans sets SiblingPlan.landed, in words; matchSiblingPlans skips such plans. The reason names what was read; the agent judges whether the plan's work went with it."
   source_reference:
     provenance: manual
     locations:
       - file: cli/src/core/sibling-plans.ts
         symbol: landedByRecord
-      - file: cli/src/core/sibling-plans.ts
-        symbol: landedByBranch
       - file: cli/src/core/landings.ts
         symbol: readLandedNames
       - file: cli/src/core/landings.ts
@@ -30358,13 +30375,17 @@ application.applicationfunction.plan-landed-signal:
       - file: cli/src/core/landings.ts
         symbol: landingSlug
       - file: cli/src/core/project-registry.ts
-        symbol: ProjectRegistry.landedReason
-      - file: cli/src/core/project-registry.ts
         symbol: ProjectRegistry.siblingPlans
+      - file: cli/src/core/sibling-plans.ts
+        symbol: landedByBranches
+      - file: cli/src/core/sibling-plans.ts
+        symbol: mergedBranchFacts
+      - file: cli/src/core/sibling-plans.ts
+        symbol: foldersInBase
   metadata:
     created_at: 2026-12-22T21:25:55.424Z
-    updated_at: 2026-12-22T22:27:31.019Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.plan-layer-files:
   id: 4442990b-70b7-4b78-b572-966c4e7e532f
   path: application.applicationfunction.plan-layer-files
@@ -38057,6 +38078,27 @@ application.applicationfunction.same-fact:
     created_at: 2026-11-20T15:04:45.123Z
     updated_at: 2026-11-20T15:04:45.123Z
     version: 1
+application.applicationfunction.same-file-by-file:
+  id: 720ebef2-6b33-4ec0-93f2-94ce30a27f76
+  path: application.applicationfunction.same-file-by-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: sameFileByFile
+  description: 'What a decide call staged beside an element of its type in one file, as rows said once per file and set of neighbours for the whole call, of up to ten added elements each, with each added element''s symbol (#2705). The handler lists them in decide.sameFile, capped, with how to make a duplicate one more location (addSourceLocation), and every row under list: "sameFile"; an answer over its size budget keeps the counts and the list call.'
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: sameFileByFile
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: shortSameFileRow
+      - file: cli/src/mcp/tools/codebase-extract-decide-results.ts
+        symbol: sameFileSection
+  metadata:
+    created_at: 2026-12-30T00:03:56.191Z
+    updated_at: 2026-12-30T00:03:56.191Z
+    version: 1
 application.applicationfunction.same-file-elements-evidence:
   id: 27def00f-3e8e-499a-baeb-e84cdf8110fb
   path: application.applicationfunction.same-file-elements-evidence
@@ -38268,7 +38310,7 @@ application.applicationfunction.saved-run-for:
   type: applicationfunction
   layer_id: application
   name: savedRunFor
-  description: The saved run a codebase_extract call plans from, or none when the call reads the code (#2670). A call that decides, accepts, rejects or previews plans from the run of the changeset it names (or the one changesetForRun picked for it), or of the active or waiting extraction it belongs to, whatever was committed since; or of the staged extraction at this commit it belongs to (the one named for its range, or for a reject the latest record of the plan in force, else the only one); otherwise from a run of the same range, limited to the same files (#2444), at this commit with nothing changed since. A plain run, another range, acceptTier1, clusters the run didn't read, a plain preview of a run something changed since, a record that names no run and a checkout git can't list the changes of read the code. A decision or a rejected card whose named run can't be loaded is refused, with the call that reads the code again. The caller looks at the record again under the lock, and refuses when it names another run. The model, the plan, the rules and the recorded decisions are read fresh by the caller.
+  description: The saved run a codebase_extract call plans from, or none when the call reads the code (#2670). A call that decides, accepts, rejects or previews plans from the run of the changeset it names (or the one changesetForRun picked for it), or of the active or waiting extraction it belongs to, whatever was committed since; or of the staged extraction at this commit it belongs to (the one named for its range, or for a reject the latest record of the plan in force, else the only one); otherwise from a run of the same range, limited to the same files (#2444), at this commit with nothing changed since. A plain run, another range, acceptTier1, clusters the run didn't read, a plain preview of a run something changed since, a record that names no run, a checkout git can't list the changes of, and a run read from another index than the current one at the same commit with none of the files it read changed (#2856, told by the time the index was taken; a run that holds no time counts as another) read the code; that last one is reported, and a run used with a newer index because a file it read changed says so. What a run read is every file with a card, a checked element's code, a link's end or a decision record, so an edit to one is waited on. A decision or a rejected card whose named run can't be loaded is refused, with the call that reads the code again. The caller looks at the record again under the lock, and refuses when it names another run. The model, the plan, the rules and the recorded decisions are read fresh by the caller.
   source_reference:
     provenance: extracted
     locations:
@@ -38276,8 +38318,8 @@ application.applicationfunction.saved-run-for:
         symbol: savedRunFor
   metadata:
     created_at: 2026-12-28T14:52:58.075Z
-    updated_at: 2026-12-29T09:56:10.519Z
-    version: 3
+    updated_at: 2026-12-30T01:47:08.126Z
+    version: 4
 application.applicationfunction.say:
   id: 9b2e27de-b90b-44af-b5eb-fc4db8bb134a
   path: application.applicationfunction.say
@@ -41680,7 +41722,7 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage listMetadata
-  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). By-name loads and the extraction run's listings use it."
+  description: "Every changeset's metadata with no changes read: who and what each is, without parsing changes.yaml (megabytes). An unchanged metadata.yaml is answered from the cache. By-name loads and the extraction run's listings use it."
   source_reference:
     provenance: manual
     locations:
@@ -41688,8 +41730,8 @@ application.applicationfunction.staged-changeset-storage-list-metadata:
         symbol: StagedChangesetStorage.listMetadata
   metadata:
     created_at: 2026-12-21T20:10:02.068Z
-    updated_at: 2026-12-21T20:10:02.068Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   id: bc6cb961-0dde-4425-9cdd-0eedafd1232c
   path: application.applicationfunction.staged-changeset-storage-list-staged-summaries
@@ -41697,7 +41739,7 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage.listStagedSummaries
-  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes). Nothing is dropped silently: a folder whose metadata can't be read is counted in `unreadable`, with why; a folder with no metadata.yaml at all is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
+  description: "Every staged changeset's id, name, description and purpose, from metadata.yaml alone (never changes.yaml, which runs to megabytes), read again only when the file changed (#2549). Nothing is dropped silently: a folder whose metadata can't be read, or one holding staged work with no metadata.yaml, is counted in `unreadable`, with why; a folder left with no changeset file is counted in `absent` (it is not a plan); and the changesets whose metadata reads but say they are no longer staged are counted in `notStaged`, so a caller can tell a checkout in use from one holding only empty folders."
   source_reference:
     provenance: extracted
     locations:
@@ -41705,8 +41747,8 @@ application.applicationfunction.staged-changeset-storage-list-staged-summaries:
         symbol: StagedChangesetStorage.listStagedSummaries
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T03:07:21.786Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-list-statuses:
   id: fa1a5a84-5f5e-4ea4-a6b1-ab134be7f833
   path: application.applicationfunction.staged-changeset-storage-list-statuses
@@ -41731,7 +41773,7 @@ application.applicationfunction.staged-changeset-storage-load:
   type: applicationfunction
   layer_id: application
   name: StagedChangesetStorage load
-  description: Load a staged changeset from YAML files. A folder missing metadata.yaml or changes.yaml is damaged and refused; one that goes while it is read (discarded by another call) reads as not there (#2791).
+  description: Load a staged changeset from YAML files. A folder that holds staged work but lacks metadata.yaml or changes.yaml is damaged and refused, naming the folder; one holding only derived files reads as not there (#2773), as does one that goes while it is read (#2791).
   source_reference:
     provenance: extracted
     locations:
@@ -41739,8 +41781,8 @@ application.applicationfunction.staged-changeset-storage-load:
         symbol: StagedChangesetStorage.load
   metadata:
     created_at: 2026-11-20T15:04:44.846Z
-    updated_at: 2026-12-29T09:46:44.681Z
-    version: 2
+    updated_at: 2026-12-30T01:24:17.549Z
+    version: 3
 application.applicationfunction.staged-changeset-storage-remove-change:
   id: 28b00de0-0cd0-4152-8be4-41adb35c6397
   path: application.applicationfunction.staged-changeset-storage-remove-change
@@ -42770,7 +42812,7 @@ application.applicationfunction.stale-checkout-notes:
   type: applicationfunction
   layer_id: application
   name: staleCheckoutNotes
-  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders hold no metadata.yaml, each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
+  description: "The notes siblingPlans gives for checkouts it could not read plans from (#2026): checkouts whose folder is gone, and checkouts whose changeset folders are all left-over ones, holding no changeset file (#2773), each reported once as a group with how to clear it from the farm, never one line per folder. Says what was looked at; clearing is for the user."
   source_reference:
     provenance: manual
     locations:
@@ -42778,8 +42820,8 @@ application.applicationfunction.stale-checkout-notes:
         symbol: staleCheckoutNotes
   metadata:
     created_at: 2026-12-23T02:24:17.015Z
-    updated_at: 2026-12-23T02:24:17.015Z
-    version: 1
+    updated_at: 2026-12-30T01:24:17.569Z
+    version: 2
 application.applicationfunction.stale-cross-repo-targets:
   id: 3bd6cb73-4629-474d-8312-34c7d7b5cf3f
   path: application.applicationfunction.stale-cross-repo-targets
