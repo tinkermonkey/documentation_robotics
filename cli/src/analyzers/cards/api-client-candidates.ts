@@ -472,7 +472,6 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
     !wanted ||
     wanted.has(c.where) ||
     (c.description ? wanted.has(c.description.file) : false) ||
-    (c.generatedFiles?.sample ?? []).some((f) => wanted.has(f)) ||
-    (c.references ?? []).some((r) => wanted.has(r.file));
+    (allFiles.get(c) ?? []).some((f) => wanted.has(f));
   return { candidates: candidates.filter(touches), filesOf: (c) => allFiles.get(c) ?? [], notRead };
 }

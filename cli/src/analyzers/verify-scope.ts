@@ -92,9 +92,10 @@ export class VerifyScope {
 
   /**
    * One list under the scope: narrowed by `files`, its in-range entries marked and put first, the rest
-   * counted (and listed after them unless compact). `filesOf` names the files an item is in.
+   * counted (and listed after them unless compact). `filesOf` names the files an item is in. A list that
+   * `since` may only order (a conflict a change to the model alone can bring) passes `keepOutOfRange`.
    */
-  list<T>(name: string, items: readonly T[], filesOf: (item: T) => readonly string[]): T[] {
+  list<T>(name: string, items: readonly T[], filesOf: (item: T) => readonly string[], { keepOutOfRange = false } = {}): T[] {
     if (!this.active) return items as T[];
     const count: ListScopeCount = { whole: items.length };
     let kept = items.map((item) => ({ item, files: filesOf(item) }));
@@ -117,8 +118,8 @@ export class VerifyScope {
       const order = (r: (typeof rows)[number]) => (r.mark ? AT_BASE_ORDER[r.mark.difference_at_base] * 2 : 0) + (r.inRange ? 0 : 1);
       rows.sort((a, b) => order(a) - order(b));
       // An entry can be new in a file the range left alone: the model changed. An unknown with a reason of its own is listed too.
-      const listed = this.compact ? rows.filter((r) => r.inRange || r.mark?.difference_at_base === "absent" || r.mark?.difference_at_base_why) : rows;
-      if (this.compact) count.not_listed = rows.length - listed.length;
+      const listed = this.compact && !keepOutOfRange ? rows.filter((r) => r.inRange || r.mark?.difference_at_base === "absent" || r.mark?.difference_at_base_why) : rows;
+      if (this.compact && !keepOutOfRange) count.not_listed = rows.length - listed.length;
       // A string (a not-checked id) can't carry the marks: it is ordered and counted.
       result = listed.map((r) => (typeof r.item === "object" && r.item !== null ? ({ ...r.item, ...(r.inRange ? { in_range: true } : {}), ...r.mark } as T) : r.item));
     } else {

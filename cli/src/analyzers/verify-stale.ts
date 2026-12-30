@@ -133,7 +133,8 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
         tests_to_check: linkKept(rels.tests_to_check),
         ...(rels.inferred_to_check ? { inferred_to_check: linkKept(rels.inferred_to_check) } : {}),
         ...(rels.accepted_gaps ? { accepted_gaps: linkKept(rels.accepted_gaps) } : {}),
-        ...(rels.ignored ? { ignored: linkKept(rels.ignored) } : {}),
+        // Decided already, like the ignored bucket: kept, so the counts `rules` and `rejections` give still match it.
+        ...(rels.ignored ? { ignored: rels.ignored } : {}),
       }
     : undefined;
   const linkCount = (of: NonNullable<LayerVerifyReport["relationships"]>) => Object.values(of).reduce((n, list) => n + (list?.length ?? 0), 0);

@@ -23,6 +23,7 @@ import { VerifyScope, verifyScopeBlocks } from "../../../src/analyzers/verify-sc
 import { behindUpstreamWarning, sinceWarning, type CodeChangesResult } from "../../../src/analyzers/code-changes.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
+import { findApiClientCandidates } from "../../../src/analyzers/cards/api-client-candidates.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
@@ -329,6 +330,27 @@ describe("codebase_verify files and since scope every list (#2817)", () => {
     expect(answer.consumedApis.total).toBe(2);
   });
 
+  it("scopes a finding by its element's own file when several files call the same host", async () => {
+    const shared = { "src/a.ts": url("api.alpha.io"), "src/c.ts": url("api.alpha.io") };
+    const run = async (args: Record<string, unknown>) =>
+      ok(await verify({ layers: ["api"], sections: ["consumedApis"], ...args }, { ...deps(), codebaseFiles: () => ({ files: Object.keys(shared), read: (f: string) => shared[f as keyof typeof shared] }) }));
+    expect((await run({})).consumedApis.items).toHaveLength(2);
+    const one = await run({ files: "src/a.ts" });
+    expect(one.consumedApis.items.map((i: any) => i.element)).toEqual(["application.applicationfunction.fa"]);
+    expect(one.filter.lists["api.consumedApis"]).toEqual({ left_out: 1, kept: 1 });
+    const ranged = await run({ since: "origin/main" });
+    expect(ranged.consumedApis.items.map((i: any) => i.element)).toEqual(["application.applicationfunction.fa"]);
+    expect(ranged.range.lists["api.consumedApis"]).toMatchObject({ in_range: 1, outside_range: 1 });
+  });
+
+  it("finds the modelled client in any calling file, not only the sample the card lists", async () => {
+    const many = [...Array.from({ length: 6 }, (_, i) => `src/x${i}.ts`), "src/c.ts"];
+    const read = () => url("api.alpha.io");
+    const answer = ok(await verify({ layers: ["api"], sections: ["consumedApis"] }, { ...deps(), codebaseFiles: () => ({ files: many, read }) }));
+    expect(answer.consumedApis.items.map((i: any) => [i.kind, i.element])).toEqual([["unlinked-client", "application.applicationfunction.fc"]]);
+    expect(findApiClientCandidates({ files: many, read }, ["src/c.ts"]).candidates).toHaveLength(1);
+  });
+
   it("narrows the accepted-gap contradictions", async () => {
     ok(await modelAddHandler({ layer: "api", type: "operation", name: "get-things", attributes: { operationId: "getThings", summary: "Get things", tags: "things" }, sourceFile: "src/c.ts", sourceSymbol: "getThings", sourceProvenance: "extracted", rootPath }));
     ok(await changesetCreateHandler({ name: "accept-the-gap", rootPath } as any));
@@ -338,6 +360,10 @@ describe("codebase_verify files and since scope every list (#2817)", () => {
     const run = async (args: Record<string, unknown>) => ok(await verify({ layers: ["api"], ...args }, deps(testingLayer(), range(), { matched })));
     expect((await run({})).acceptedGaps.contradicted).toHaveLength(1);
     expect((await run({ files: "src/c.ts" })).acceptedGaps.contradicted).toHaveLength(1);
+    // `since` only orders it: the range left src/c.ts alone, and a model change alone can bring a contradiction.
+    const ranged = await run({ since: "origin/main" });
+    expect(ranged.acceptedGaps.contradicted).toHaveLength(1);
+    expect(ranged.range.lists["api.acceptedGaps.contradicted"]).toEqual({ in_range: 0, outside_range: 1 });
     const other = await run({ files: "src/a.ts" });
     expect(other.acceptedGaps).toBeUndefined();
     expect(other.filter.lists["api.acceptedGaps.contradicted"]).toEqual({ left_out: 1, kept: 0 });

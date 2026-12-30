@@ -51,7 +51,11 @@ export interface ConsumedApiFinding {
   evidence: string;
   /** What the agent checks before it models or leaves the gap. */
   to_check: string;
-  /** The files it is about: the client's, the element's, the description's. Read by `files` and `since`; not listed. */
+  /**
+   * The files it is about, read by `files` and `since` and not listed: for a finding about an element, that
+   * element's own (other callers of the same host are theirs, not its); for a client the model lacks, every
+   * file of the client and its API description.
+   */
   files: string[];
 }
 
@@ -95,16 +99,17 @@ export function checkConsumedApis(
   const findings: ConsumedApiFinding[] = [];
   for (const c of candidates) {
     if (c.basedOn !== "api-description") {
-      // The client side: elements sourced to the generated folder or to a file that calls the target.
-      const inClient = (file: string) => (c.generatedFiles ? file === c.where || file.startsWith(`${c.where}/`) : (c.references ?? []).some((r) => r.file === file));
+      // The client side: elements sourced to the generated folder or to a file that calls the target (any of them, not the sample listed).
+      const clientFiles = filesOf(c);
+      const calling = new Set(clientFiles);
+      const inClient = (file: string) => (c.generatedFiles ? file === c.where || file.startsWith(`${c.where}/`) : calling.has(file));
       // A test sketch sourced to the file is a test of the client, not the client (#2098).
       const clients = elements.filter((e) => e.layer !== "api" && e.layer !== "testing" && e.files.some(inClient));
-      const clientFiles = filesOf(c);
       if (clients.length === 0) {
         findings.push({
           kind: "unmodelled-client",
           where: c.where,
-          files: [...clientFiles],
+          files: [...new Set([...clientFiles, ...(c.description ? [c.description.file] : [])])],
           evidence: c.evidence,
           to_check: "Does the model need this client (an application component or interface, and the services that use it)? If it does, model it and link it to the operations it calls.",
         });
@@ -115,7 +120,8 @@ export function checkConsumedApis(
             element: shownId(e),
             ...(e.name ? { name: e.name } : {}),
             where: c.where,
-            files: [...new Set([...e.files, ...clientFiles])],
+            // An element sourced to a generated client's folder stands for every file in it.
+            files: c.generatedFiles && e.files.includes(c.where) ? [...new Set([...e.files, ...clientFiles])] : [...e.files],
             evidence: `${shownId(e)} is sourced to ${c.where}, which calls an API (${c.evidence})`,
             to_check: "Link it to the api.operation elements it calls and to an external application component for the system behind them, or say why it calls no API.",
           });
