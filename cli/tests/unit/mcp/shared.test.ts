@@ -4,7 +4,7 @@
  * unconditional stderr logging.
  */
 
-import { describe, it, expect, vi, beforeEach } from "bun:test";
+import { describe, it, expect, vi, beforeEach, spyOn } from "bun:test";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import { tmpdir } from "node:os";
@@ -15,14 +15,14 @@ import {
   clearModelCache,
   runTool,
   jsonResult,
-  withProjectWriteLock,
-  modelAsRead,
 } from "../../../src/mcp/tools/shared.js";
 import { CLIError, ModelNotFoundError, ErrorCategory } from "../../../src/utils/errors.js";
 import { Model } from "../../../src/core/model.js";
 import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
+import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { McpSessionRoot, runInMcpSession } from "../../../src/mcp/project-root.js";
 import { createTestWorkdir } from "../../helpers/golden-copy.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
@@ -203,43 +203,38 @@ describe("MCP shared tool helpers", () => {
       }
     });
 
-    it("stops giving a model as read once it has written, and gives a fresh read again (#2893)", async () => {
+    it("reads again after a write that is refused, so the retry is not taken as already there (#2893)", async () => {
       const workdir = await createTestWorkdir();
+      const goal = "motivation.goal.refused-write";
+      const description = async () => (await (await loadModel(workdir.path)).getLayer("motivation"))?.getElement(goal)?.description;
       try {
-        const model = await loadModel(workdir.path);
-        expect(modelAsRead(model)).toBe(model);
-
-        const added = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Written Here", attributes: { priority: "low" } });
+        const added = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Refused Write", description: "stored", attributes: { priority: "low" } });
         expect(added.isError).toBeUndefined();
-        // Its own write keeps it in the cache; it holds the change, but not as a read of the files would.
-        expect(await loadModel(workdir.path)).toBe(model);
-        expect(modelAsRead(model)).toBeUndefined();
+        const plan = await changesetCreateHandler({ rootPath: workdir.path, name: "refused-write-plan" });
+        expect(plan.isError).toBeUndefined();
 
-        const reread = await reloadModel(workdir.path);
-        expect(modelAsRead(reread)).toBe(reread);
-      } finally {
-        await workdir.cleanup();
-      }
-    });
+        for (const [form, args] of [
+          ["one", (text: string) => ({ rootPath: workdir.path, id: goal, description: text })],
+          ["list", (text: string) => ({ rootPath: workdir.path, updates: [{ id: goal, description: text }] })],
+        ] as const) {
+          const before = await description();
+          // As when another process holds the changeset's lock: the element is changed in memory, nothing is stored.
+          const stage = spyOn(StagingAreaManager.prototype, "stage").mockRejectedValue(new Error("Lock acquisition failed"));
+          const restage = spyOn(StagingAreaManager.prototype, "restage").mockRejectedValue(new Error("Lock acquisition failed"));
+          let answer;
+          try {
+            answer = await modelUpdateHandler(args(`sent as ${form}`));
+          } finally {
+            stage.mockRestore();
+            restage.mockRestore();
+          }
+          expect(JSON.stringify(answer.content)).toContain("Lock acquisition failed");
+          expect(await description()).toBe(before);
 
-    it("gives no model as read once a write has had it, and reads again after one that fails (#2893)", async () => {
-      const workdir = await createTestWorkdir();
-      try {
-        // A write that stores nothing still had the model.
-        const tried = await loadModel(workdir.path);
-        const dry = await modelAddHandler({ rootPath: workdir.path, layer: "motivation", type: "goal", name: "Only Tried", attributes: { priority: "low" }, dry_run: true });
-        expect(dry.isError).toBeUndefined();
-        expect(await loadModel(workdir.path)).toBe(tried);
-        expect(modelAsRead(tried)).toBeUndefined();
-
-        // One that fails may have changed it in memory: the next caller reads the files.
-        const failed = await withProjectWriteLock(workdir.path, async () => {
-          throw new Error("refused");
-        }).then(() => null, (error: Error) => error.message);
-        expect(failed).toBe("refused");
-        const reread = await loadModel(workdir.path);
-        expect(reread).not.toBe(tried);
-        expect(modelAsRead(reread)).toBe(reread);
+          const retried = await modelUpdateHandler(args(`sent as ${form}`));
+          expect(retried.isError).toBeUndefined();
+          expect(await description()).toBe(`sent as ${form}`);
+        }
       } finally {
         await workdir.cleanup();
       }

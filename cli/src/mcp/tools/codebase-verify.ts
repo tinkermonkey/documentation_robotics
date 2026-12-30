@@ -43,7 +43,7 @@ import {
 import type { LayerVerifyEntry, LayerVerifyReport, VerifyReport, VerifySummary } from "../../analyzers/types.js";
 import { PagedLists, type MultiListPage, type PageArgs } from "../../core/list-page.js";
 import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageCall, USEFUL_PAGE } from "../../core/paging.js";
-import { compactJson, detailField, jsonResult, loadModel, modelAsRead, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { codeChangesSince, sinceWarning } from "../../analyzers/code-changes.js";
 import { VerifyScope, verifyScopeBlocks } from "../../analyzers/verify-scope.js";
 import { ChangesetGraph, type GraphElement } from "../../core/changeset-graph.js";
@@ -828,9 +828,6 @@ export function createCodebaseVerifyHandler(deps: CodebaseToolDeps = defaultCode
         layers: verifiable,
         changesetAware: true,
         codebaseRoot,
-        // The model this call already has, so the check doesn't read it again (#2893), unless this server has
-        // written through it: the check's lists keep the order a read of the files gives.
-        model: modelAsRead(model),
       });
       const { report, held: staleHeld } = holdStaleFiles(verified, new Set(heldFiles));
       const staleIndex = staleIndexSection(heldFiles, {

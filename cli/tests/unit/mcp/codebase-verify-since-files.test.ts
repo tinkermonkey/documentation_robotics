@@ -10,14 +10,13 @@ import { mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { gapAcceptHandler } from "../../../src/mcp/tools/gap-tools.js";
 import { recordSnapshot, snapshotOf } from "../../../src/analyzers/suggestion-drift.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseVerifyTool, createCodebaseVerifyHandler, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
-import { clearModelCache, loadModel } from "../../../src/mcp/tools/shared.js";
-import { trackModelWrite } from "../../../src/core/model-write-tracker.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine } from "../../../src/analyzers/verify-engine.js";
 import { VerifyScope, verifyScopeBlocks } from "../../../src/analyzers/verify-scope.js";
@@ -130,27 +129,6 @@ function deps(layer: LayerVerifyReport = testingLayer(), changes: CodeChangesRes
 const verify = async (args: Record<string, unknown> = {}, d: CodebaseToolDeps = deps()) =>
   createCodebaseVerifyHandler(d)({ rootPath, layers: ["testing"], ...args } as any);
 const testing = (answer: any) => answer.layers.find((l: any) => l.layer === "testing");
-
-describe("codebase_verify hands the check the model it loaded (#2893)", () => {
-  it("passes it as read, and none once this server has written through it", async () => {
-    const handed: unknown[] = [];
-    const d = deps();
-    const backend = (await d.getAnalyzer("cbm")) as any;
-    const check = backend.verify;
-    backend.verify = async (projectRoot: string, options: any) => {
-      handed.push(options.model);
-      return check(projectRoot, options);
-    };
-    ok(await verify({}, d));
-    const model = await loadModel(rootPath);
-    expect(handed).toEqual([model]);
-
-    await trackModelWrite(rootPath, model, async () => {});
-    ok(await verify({}, d));
-    expect(handed[1]).toBeUndefined();
-    clearModelCache();
-  });
-});
 
 describe("codebase_verify since marks what the range touched (#2531)", () => {
   it("marks the in-range entries and lists them first; compact lists them and counts an old one outside the range", async () => {

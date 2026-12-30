@@ -163,25 +163,7 @@ export function clearModelCache(): void {
   modelCache.clear();
 }
 
-/** The Models that writes in this process have worked on. */
-const writtenModels = new WeakSet<object>();
-
-/** Says a write works on `model`: from here, what it holds in memory may not be what a read of its files gives. */
-export function markModelForWrite(model: Model): void {
-  writtenModels.add(model);
-}
-
-/**
- * `model` when no write has worked on it, else undefined. A cached model that made its own writes stays in the
- * cache and holds what they wrote, but not in the order a fresh read gives it, and a refused write can leave in
- * it what was never stored: a reader that must answer as the files do reads them.
- */
-export function modelAsRead(model: Model): Model | undefined {
-  return writtenModels.has(model) ? undefined : model;
-}
-
 onModelWrite(({ root, writer, phase, inFlight, failed }) => {
-  if (writer !== undefined) writtenModels.add(writer);
   for (const entry of modelCache.values()) {
     if (entry.root !== root) continue;
     if (phase === "begin") {

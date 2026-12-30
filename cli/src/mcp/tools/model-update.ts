@@ -322,12 +322,14 @@ type UpdateBatchResult = BatchItemResult & {
 
 /**
  * model_update's batch form: apply each update in order, skipping the ones that are refused. The
- * cached model is reread once, after the last one.
+ * cached model is reread once, after the last one, when any of them wrote or was refused.
  */
 async function updateElementBatch(model: Model, updates: UpdateSpec[], args: ModelUpdateArgs) {
   const results: UpdateBatchResult[] = [];
   let changeset = model.getNamedChangeset()?.name;
   let wrote = false;
+  // A refused update may have changed the cached model and stored nothing, so it is reread then too.
+  let refused = false;
   // Reading the plan per update sent again as it is would read it once for each of hundreds (#1296).
   let target: Promise<Changeset | null> | undefined;
   const writeTarget = () => (target ??= new StagingAreaManager(model.rootPath, model).getWriteTarget());
@@ -355,6 +357,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
       });
     } catch (error) {
       target = undefined;
+      refused = true;
       results.push({
         index,
         id: spec.id,
@@ -364,7 +367,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
       });
     }
   }
-  if (wrote) await reloadModel(args.rootPath);
+  if (wrote || refused) await reloadModel(args.rootPath);
   // A plan on top of others: the committed model may not hold what the base had, so nothing is left out.
   const settled = results.some((result) => result.resolvedConflicts);
   const readBase = settled && !(await writeTarget())?.dependsOn?.length ? { rootPath: args.rootPath } : undefined;

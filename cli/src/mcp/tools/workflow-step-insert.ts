@@ -31,7 +31,7 @@ import { deleteRelationshipHandler } from "../../commands/relationship.js";
 import { deriveElementId } from "../../utils/id-generator.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
 import { loadModelFor, type WriteTarget } from "./changeset-shared.js";
-import { reloadModel } from "./shared.js";
+import { loadModel, reloadModel } from "./shared.js";
 import { addOneElement, prepareElement, type ElementSpec, type SingleAddOutcome } from "./model-add.js";
 import { updateElement } from "./model-update.js";
 import { addRelationshipBatch, previewChangeset } from "./relationship-tools.js";
@@ -322,10 +322,10 @@ export async function insertWorkflowStep(
     outcome = await addOneElement(step, where);
     await reloadModel(rootPath);
     for (const move of [...renumbered].reverse()) {
-      await updateElement(await loadModelFor({ rootPath }), { id: move.id, attributePatch: { sequence: move.to } });
+      await updateElement(await loadModel(rootPath), { id: move.id, attributePatch: { sequence: move.to } });
     }
     for (const rel of replaced) {
-      await deleteRelationshipHandler(await loadModelFor({ rootPath }), rel.source, rel.target, rel.predicate, undefined, "mcp");
+      await deleteRelationshipHandler(await loadModel(rootPath), rel.source, rel.target, rel.predicate, undefined, "mcp");
     }
     await reloadModel(rootPath);
     await addRelationshipBatch(links, where);

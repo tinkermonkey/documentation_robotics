@@ -354,6 +354,17 @@ describe("CbmAnalyzer with CBM 0.12.1 responses", () => {
     await expect(analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n")).rejects.toThrow("store is corrupt");
     expect(asked).toEqual(["index_status", "list_projects"]);
 
+    // An analyzer that did answer is asked for the listing, whatever its error says.
+    asked.length = 0;
+    StdioClient.prototype.invokeTool = async function (tool: string) {
+      asked.push(tool);
+      if (tool === "index_status") return { error: "the index job timed out after 30s" };
+      if (tool === "list_projects") return { projects: [{ name: PETCLINIC, root_path: CODEBASE_ROOT }], has_more: false };
+      return { columns: ["n"], rows: [["x"]], has_more: false };
+    };
+    await analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n");
+    expect(asked).toEqual(["index_status", "list_projects", "query_graph"]);
+
     failing("Tool call 'index_status' timed out after 30000ms");
     await expect(analyzer.query(CODEBASE_ROOT, "MATCH (n) RETURN n")).rejects.toThrow("timed out");
     expect(asked).toEqual(["index_status"]);
