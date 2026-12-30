@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798589399593-jjkga0sgl",
+  "changesetName": "extract-c252be0..44a3a58",
+  "gitHead": "44a3a589ee51a8b5557716fb23aee1051d774248",
+  "since": "origin/main",
+  "base": "c252be0406522e442a7f948c95fac6bcca368601",
+  "layers": null,
+  "writtenAt": "2026-12-30T00:11:20.315Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.apply-direct-calls",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "applyDirectCalls",
+      "name": "applyDirectCalls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mark-unbacked-links",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "markUnbackedLinks",
+      "name": "markUnbackedLinks",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.undecided-suggestions-note",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "undecidedSuggestionsNote",
+      "name": "undecidedSuggestionsNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.direct-call",
+      "file": "cli/src/core/link-evidence.ts",
+      "symbol": "DirectCall",
+      "name": "DirectCall",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-a-hand-staged-delete-the-code-still-calls-e0671cf4",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > marks a hand-staged delete the code still calls, and not one it no longer has",
+      "name": "a link only the agent's own as-built edit holds (#2806) > marks a hand-staged delete the code still calls, and not one it no longer has",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-marks-only-the-hand-added-link-nothing-backs-3933f383",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > marks only the hand-added link nothing backs, counts it and lowers the confidence",
+      "name": "a link only the agent's own as-built edit holds (#2806) > marks only the hand-added link nothing backs, counts it and lowers the confidence",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-reads-a-tests-links-case-a-hand-added-one-by-a3e37df9",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > reads a tests link's case: a hand-added one by what it refers to, a hand-staged delete by whether it still does",
+      "name": "a link only the agent's own as-built edit holds (#2806) > reads a tests link's case: a hand-added one by what it refers to, a hand-staged delete by whether it still does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-nothing-of-a-build-with-no-hand-added-link",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > says nothing of a build with no hand-added link",
+      "name": "a link only the agent's own as-built edit holds (#2806) > says nothing of a build with no hand-added link",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-says-the-code-couldnt-show-a-link-to-an-element-3166451c",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > says the code couldn't show a link to an element that names no code",
+      "name": "a link only the agent's own as-built edit holds (#2806) > says the code couldn't show a link to an element that names no code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-link-only-the-agents-own-as-built-edit-holds-2806-takes-a-factorys-result-as-reaching-the-target-7d604fc3",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a link only the agent's own as-built edit holds (#2806) > takes a factory's result as reaching the target, and a target it can't read as nothing shown",
+      "name": "a link only the agent's own as-built edit holds (#2806) > takes a factory's result as reaching the target, and a target it can't read as nothing shown",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-a-hook-holds-under-another-elements-name-7ce6f874",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a call a hook holds under another element's name, and counts the source's own call beside it",
+      "name": "a planned link the source's code calls (#2709) > leaves a call a hook holds under another element's name, and counts the source's own call beside it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-of-code-that-both-ends-name",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a call of code that both ends name",
+      "name": "a planned link the source's code calls (#2709) > leaves a call of code that both ends name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-call-written-in-a-function-another-element-48b5d373",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a call written in a function another element names to that element",
+      "name": "a planned link the source's code calls (#2709) > leaves a call written in a function another element names to that element",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-between-the-same-code-or-a-class-and-its-28955d6e",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link between the same code, or a class and its own member",
+      "name": "a planned link the source's code calls (#2709) > leaves a link between the same code, or a class and its own member",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-no-call-shows-a-function-passed-or-named-27270fe8",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link no call shows: a function passed or named as a type, another type's method of the name, another predicate",
+      "name": "a planned link the source's code calls (#2709) > leaves a link no call shows: a function passed or named as a type, another type's method of the name, another predicate",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-outside-a-limited-record",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link outside a limited record",
+      "name": "a planned link the source's code calls (#2709) > leaves a link outside a limited record",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-recorded-as-not-in-the-code-and-gives-the-7dcbd0e6",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link recorded as not in the code, and gives the call to settle it by",
+      "name": "a planned link the source's code calls (#2709) > leaves a link recorded as not in the code, and gives the call to settle it by",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-the-build-changed-to-another-predicate-and-c7b7a02c",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link the build changed to another predicate, and names one the build holds beside it",
+      "name": "a planned link the source's code calls (#2709) > leaves a link the build changed to another predicate, and names one the build holds beside it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-symbol-two-declarations-share-and-a-4340d80d",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link whose symbol two declarations share, and a mapped type's member of the name",
+      "name": "a planned link the source's code calls (#2709) > leaves a link whose symbol two declarations share, and a mapped type's member of the name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-leaves-a-link-whose-target-the-build-doesnt-have",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > leaves a link whose target the build doesn't have",
+      "name": "a planned link the source's code calls (#2709) > leaves a link whose target the build doesn't have",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-matches-a-call-written-in-the-sources-own-closures-a-99a569be",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > matches a call written in the source's own closures, a method on a returned instance among them",
+      "name": "a planned link the source's code calls (#2709) > matches a call written in the source's own closures, a method on a returned instance among them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-reads-only-the-code-the-build-names-never-the-code-the-c9945186",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > reads only the code the build names, never the code the plan names for an element that moved",
+      "name": "a planned link the source's code calls (#2709) > reads only the code the build names, never the code the plan names for an element that moved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-planned-link-the-sources-code-calls-2709-takes-a-link-extraction-suggested-off-suggested-to-check-f3bad93d",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a planned link the source's code calls (#2709) > takes a link extraction suggested off suggestedToCheck, and matches a member of a generic class and its class",
+      "name": "a planned link the source's code calls (#2709) > takes a link extraction suggested off suggestedToCheck, and matches a member of a generic class and its class",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-suggested-link-nobody-decided-2813-is-said-when-it-names-an-element-the-build-adds-and-no-list-071cf4dd",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a suggested link nobody decided (#2813) > is said when it names an element the build adds and no list holds it",
+      "name": "a suggested link nobody decided (#2813) > is said when it names an element the build adds and no list holds it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-suggested-link-nobody-decided-2813-names-the-first-five-and-counts-the-rest",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "a suggested link nobody decided (#2813) > names the first five and counts the rest",
+      "name": "a suggested link nobody decided (#2813) > names the first five and counts the rest",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.through-changeset-verify-keeps-who-staged-a-link-when-model-rename-moves-it-so-an-accepted-9dbd4f46",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "through changeset_verify > keeps who staged a link when model_rename moves it, so an accepted suggestion doesn't read as a hand edit",
+      "name": "through changeset_verify > keeps who staged a link when model_rename moves it, so an accepted suggestion doesn't read as a hand edit",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.through-changeset-verify-leaves-a-link-the-repository-records-as-not-in-the-code",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "through changeset_verify > leaves a link the repository records as not in the code",
+      "name": "through changeset_verify > leaves a link the repository records as not in the code",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.through-changeset-verify-matches-a-call-against-an-as-built-changeset-and-not-against-the-base-and-f76a0829",
+      "file": "cli/tests/unit/core/verify-direct-calls.test.ts",
+      "symbol": "through changeset_verify > matches a call against an as-built changeset and not against the base, and marks a hand-added link",
+      "name": "through changeset_verify > matches a call against an as-built changeset and not against the base, and marks a hand-added link",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}
