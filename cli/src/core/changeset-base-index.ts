@@ -203,14 +203,6 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
       resolve: `First ${UNCLEAR_HINT}.`,
     };
   }
-  if (merge.dropped) {
-    return {
-      consequence: `The base edited this element after the plan replaced it: ${mergeSummary(merge)}.`,
-      resolve:
-        "Nothing, if the replaced element should go." +
-        (merge.dropped.length > 0 ? " For one of those values to stand on the element that took the id, send that field (model_update)." : ""),
-    };
-  }
   const list = (fields: string[]): string => fields.map((field) => `'${field}'`).join(", ");
   if (merge.conflicts.length > 0) {
     return {
@@ -295,7 +287,6 @@ async function readMerges(
         ...(mine.some((m) => m.conflicting)
           ? { conflicting: [...new Map(mine.flatMap((m) => m.conflicting ?? []).map((k) => [k.field, k])).values()] }
           : {}),
-        ...(mine.some((m) => m.dropped) ? { dropped: mine.flatMap((m) => m.dropped ?? []) } : {}),
         ...mine.filter(isUnclear).map(({ unclear }) => ({ unclear })).at(-1),
       };
       Object.assign(entry, { merge, ...mergeConsequence(merge) });
@@ -538,7 +529,7 @@ const UNHASHED = new Set(["accepted_gaps", "references"]);
  * So is one that is unclear, which may be refused at an id the base did not touch.
  */
 export function unhashedMerges(merges: LandingMerge[]): LandingMerge[] {
-  return merges.filter((merge) => merge.unclear || [...merge.base, ...merge.conflicts, ...(merge.dropped ?? []).map((d) => d.field)].some((field) => UNHASHED.has(field)));
+  return merges.filter((merge) => merge.unclear || [...merge.base, ...merge.conflicts].some((field) => UNHASHED.has(field)));
 }
 
 export function contentHash(element: GraphElement): string {

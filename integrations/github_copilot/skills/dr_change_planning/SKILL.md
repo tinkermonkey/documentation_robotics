@@ -405,7 +405,7 @@ A changeset is for a change to the model; a change to behavior only, which leave
    with `composes` from a `testing.testcoveragetarget`. They are warnings and hold nothing.
    Part of a plan can land while the rest stays planned (what is built, say): choose it with `ids`, `milestone`
    or `withSourceReference` on `changeset_commit_preview` (it lists the staged links that cross the boundary;
-   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged). A link to an element that
+   `crossing: "include"` brings their far ends, `"leave"` keeps those links staged). A part takes both halves of a rename or neither (`"include"` brings the other). A link to an element that
    is or will be in the model lands with the part even when what it describes isn't built: check the preview's
    `linksToBase` against the code and keep those in `leaveStaged`. Then call `changeset_commit`
    with the same arguments. The part lands as its own committed changeset; the plan stays staged with the rest. It is named

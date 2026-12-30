@@ -299,11 +299,10 @@ components:
                         description:
                           "Fields both changed to different values: a commit is refused (409)
                           until the plan's change to them is restaged on the
-                          base's. With dropped, nothing says for certain which
-                          element the base has there, and these are the fields
-                          where the two differ. Fields are the element's
-                          top-level keys, and each key of attributes as
-                          attributes.<key>"
+                          base's. With unclear, the base's edits at stake, or
+                          the fields where its element differs from the plan's.
+                          Fields are the element's top-level keys, and each key
+                          of attributes as attributes.<key>"
                       kept:
                         type: array
                         items:
@@ -351,32 +350,6 @@ components:
                             - base
                             - plan
                         description: Each field of conflicts with both values, shortened, null when none
-                      dropped:
-                        type: array
-                        items:
-                          type: object
-                          properties:
-                            field:
-                              type: string
-                            base:
-                              type:
-                                - string
-                                - "null"
-                              description: What the base changed it to; shortened, null when it cleared it
-                            plan:
-                              type:
-                                - string
-                                - "null"
-                              description:
-                                What the element that took the id has, which lands; shortened, null
-                                when none
-                          required:
-                            - field
-                            - base
-                            - plan
-                        description:
-                          "Only when the plan gave the element's id to another element: the
-                          base's edits to the one it replaced, which go with it"
                       unclear:
                         type: string
                         description:
@@ -6039,12 +6012,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. With dropped,
-                                        nothing says for certain which element
-                                        the base has there, and these are the
-                                        fields where the two differ. Fields are
-                                        the element's top-level keys, and each
-                                        key of attributes as attributes.<key>"
+                                        restaged on the base's. With unclear,
+                                        the base's edits at stake, or the fields
+                                        where its element differs from the
+                                        plan's. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6092,33 +6065,6 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
-                                    dropped:
-                                      type: array
-                                      items:
-                                        type: object
-                                        properties:
-                                          field:
-                                            type: string
-                                          base:
-                                            type:
-                                              - string
-                                              - "null"
-                                            description: What the base changed it to; shortened, null when it cleared it
-                                          plan:
-                                            type:
-                                              - string
-                                              - "null"
-                                            description:
-                                              What the element that took the id has, which lands; shortened, null
-                                              when none
-                                        required:
-                                          - field
-                                          - base
-                                          - plan
-                                      description:
-                                        "Only when the plan gave the element's id to another element: the
-                                        base's edits to the one it replaced,
-                                        which go with it"
                                     unclear:
                                       type: string
                                       description:
@@ -6216,10 +6162,7 @@ paths:
                           type: array
                           items:
                             type: string
-                          description:
-                            "The fields only the plan changed: the plan's value landed. With
-                            droppedFromBase, each field the element that took
-                            the id has otherwise than the base had"
+                          description: "The fields only the plan changed: the plan's value landed."
                         keptFromBase:
                           type: array
                           items:
@@ -6251,33 +6194,6 @@ paths:
                           description:
                             Each field that stays the base's, with both values. If the plan's
                             should stand, change the field in a new changeset
-                        droppedFromBase:
-                          type: array
-                          items:
-                            type: object
-                            properties:
-                              field:
-                                type: string
-                              base:
-                                type:
-                                  - string
-                                  - "null"
-                                description: What the base changed it to; shortened, null when it cleared it
-                              plan:
-                                type:
-                                  - string
-                                  - "null"
-                                description:
-                                  What the element that took the id has, which lands; shortened, null
-                                  when none
-                            required:
-                              - field
-                              - base
-                              - plan
-                          description:
-                            "Only when the plan gave the element's id to another element: the
-                            base's edits to the one it replaced, which go with
-                            it"
                       required:
                         - element
                         - landedFromPlan
@@ -6564,12 +6480,12 @@ paths:
                                       description:
                                         "Fields both changed to different values: a commit is refused (409)
                                         until the plan's change to them is
-                                        restaged on the base's. With dropped,
-                                        nothing says for certain which element
-                                        the base has there, and these are the
-                                        fields where the two differ. Fields are
-                                        the element's top-level keys, and each
-                                        key of attributes as attributes.<key>"
+                                        restaged on the base's. With unclear,
+                                        the base's edits at stake, or the fields
+                                        where its element differs from the
+                                        plan's. Fields are the element's
+                                        top-level keys, and each key of
+                                        attributes as attributes.<key>"
                                     kept:
                                       type: array
                                       items:
@@ -6617,33 +6533,6 @@ paths:
                                           - base
                                           - plan
                                       description: Each field of conflicts with both values, shortened, null when none
-                                    dropped:
-                                      type: array
-                                      items:
-                                        type: object
-                                        properties:
-                                          field:
-                                            type: string
-                                          base:
-                                            type:
-                                              - string
-                                              - "null"
-                                            description: What the base changed it to; shortened, null when it cleared it
-                                          plan:
-                                            type:
-                                              - string
-                                              - "null"
-                                            description:
-                                              What the element that took the id has, which lands; shortened, null
-                                              when none
-                                        required:
-                                          - field
-                                          - base
-                                          - plan
-                                      description:
-                                        "Only when the plan gave the element's id to another element: the
-                                        base's edits to the one it replaced,
-                                        which go with it"
                                     unclear:
                                       type: string
                                       description:
@@ -6741,10 +6630,7 @@ paths:
                           type: array
                           items:
                             type: string
-                          description:
-                            "The fields only the plan changed: the plan's value landed. With
-                            droppedFromBase, each field the element that took
-                            the id has otherwise than the base had"
+                          description: "The fields only the plan changed: the plan's value landed."
                         keptFromBase:
                           type: array
                           items:
@@ -6776,33 +6662,6 @@ paths:
                           description:
                             Each field that stays the base's, with both values. If the plan's
                             should stand, change the field in a new changeset
-                        droppedFromBase:
-                          type: array
-                          items:
-                            type: object
-                            properties:
-                              field:
-                                type: string
-                              base:
-                                type:
-                                  - string
-                                  - "null"
-                                description: What the base changed it to; shortened, null when it cleared it
-                              plan:
-                                type:
-                                  - string
-                                  - "null"
-                                description:
-                                  What the element that took the id has, which lands; shortened, null
-                                  when none
-                            required:
-                              - field
-                              - base
-                              - plan
-                          description:
-                            "Only when the plan gave the element's id to another element: the
-                            base's edits to the one it replaced, which go with
-                            it"
                       required:
                         - element
                         - landedFromPlan

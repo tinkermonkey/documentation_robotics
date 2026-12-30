@@ -47,7 +47,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
+import { asItLands, landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -1764,6 +1764,7 @@ export class StagingAreaManager {
                   // The plan's snapshot carries the metadata the element had when it was staged; the
                   // base element's own is the record to carry forward (#2136).
                   const baseMetadata = element.getMetadata();
+                  const taker = takerOf(asItLands(change, element.toJSON() as unknown as Record<string, unknown>));
                   // An element the base edited since the plan found it takes only the fields the plan
                   // changed (#2072); the preflight above refused any field both changed.
                   const { record, ...merge } = mergeStagedChange(
@@ -1796,8 +1797,7 @@ export class StagingAreaManager {
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.
                   layer.updateElement(element);
-                  const taker = takerOf(change);
-                  if (taker && merge.dropped) {
+                  if (taker) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
                     taken.get(layer)!.set(element.path || change.elementId, String(taker.id));
                   }

@@ -494,7 +494,7 @@ function preferredFirst(raws: RawOverlap[]): Array<[string, string, string]> {
   const kinds: Array<{ side: (raw: RawOverlap) => "a" | "b" | undefined; why: (first: string, what: string) => string }> = [
     {
       side: (raw) => (raw.taker ? (raw.taker === "a" ? "b" : "a") : undefined),
-      why: (first, what) => `'${first}' edits ${what}, whose id the other gives to another element: landing it second would put the edit on that one`,
+      why: (first, what) => `'${first}' edits ${what}, whose id the other gives to another element: landed second, the edit is refused with its element gone`,
     },
     {
       side: (raw) => raw.whole,
@@ -673,16 +673,18 @@ function describe(raw: RawOverlap, earlier: "a" | "b", names: { earlier: string;
       if (raw.taker === later) {
         return {
           reason: "changed-in-base",
-          severity: "ordered",
-          consequence: `${prefix}'${names.later}' gives this element's id to another element, which lands whole: '${names.earlier}''s edit goes with the element replaced, and the landing names it.`,
-          resolve: `Land them in this order. For the edit to stand on the element that took the id, stage it in '${names.later}' too.`,
+          severity: "conflict",
+          consequence: `${prefix}'${names.later}' gives this element's id to another element, and '${names.earlier}' edits the one it replaces: once the edit has landed, '${names.later}' is refused, naming it.`,
+          resolve:
+            `Unstage '${names.earlier}''s edit if the element should go, or stage it on the element that takes the id. ` +
+            `Or land '${names.earlier}', then stage '${names.later}''s delete and rename again, on the element as it is then.`,
         };
       }
       if (raw.taker === earlier) {
         return {
           reason: "changed-in-base",
           severity: "conflict",
-          consequence: `${prefix}'${names.earlier}' gives this element's id to another element, and '${names.later}' edits the one it replaces: what lands of the edit would be on the element that took the id.`,
+          consequence: `${prefix}'${names.earlier}' gives this element's id to another element, and '${names.later}' edits the one it replaces: once the id is given away, '${names.later}' is refused.`,
           resolve: `Land '${names.later}' first, or unstage its edit and stage it on the element it was meant for.`,
         };
       }

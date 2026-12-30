@@ -1,7 +1,7 @@
 /**
  * Whatever order a plan and the base move, replace, edit and delete elements in, a landing puts no
- * edit on another element than the one it was made to, and loses no value the base set without
- * refusing or naming it (#2775), whether the plan lands whole or in parts. The orders are generated: each
+ * edit on another element than the one it was made to, and loses no value the base set on an element
+ * the plan moves or replaces (#2775), whether the plan lands whole or in parts. The orders are generated: each
  * element has a size of its own for good (names move with ids), and each value says who set it on which
  * element, so what a landing did is read from the values alone. Links are staged and moved along, and where
  * they end up is not checked: a link names its ends by their ids alone.
@@ -22,6 +22,8 @@ import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 
 const ORDERS = Number(process.env.DR_LANDING_ORDERS ?? 12);
+/** Orders where the base edits an element whose id the plan has given away already. */
+const EDITED_ONCE_REPLACED = [15, 60, 145];
 const NAMES = ["thing", "other", "third"];
 /** The one attribute no order changes: which element it is, whatever its id and name. */
 const SIZES: Record<string, string> = { thing: "s", other: "m", third: "l" };
@@ -87,7 +89,7 @@ afterEach(async () => {
 });
 
 describe("a landing keeps each element's values its own, in any order of moves and edits (#2775)", () => {
-  it.each(Array.from({ length: ORDERS }, (_, i) => [i]))("order %i", async (seed) => {
+  it.each([...new Set([...Array(ORDERS).keys(), ...EDITED_ONCE_REPLACED])].map((seed) => [seed]))("order %i", async (seed) => {
     const next = numbers(seed * 7919 + 13);
     const pick = <T>(from: T[]): T => from[Math.floor(next() * from.length)];
     const order: string[] = [];
@@ -144,11 +146,9 @@ describe("a landing keeps each element's values its own, in any order of moves a
     const land = async (ids?: string[]): Promise<string> => {
       const part = ids ? { ids, crossing: pick(["refuse", "include"]) } : {};
       const [before, shown] = [await places("base"), await places("view")];
-      let said = "";
       for (const onConflict of ["refuse", "keep-base"]) {
         const result = await call("changeset_commit", { changeset: "plan", onConflict, ...part });
         clearModelCache();
-        said = result.content[0].text;
         if (!result.isError) break;
         expect(await places("base")).toEqual(before);
         if (onConflict === "keep-base") return "refused";
@@ -171,8 +171,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
           const now = where(after, who);
           const kept = now.some((e) => FIELDS.some((field) => e[field] === value || (values[field] === value && (set.plan.get(e[field]) ?? 0) > at)));
           if (now.length > 0 && !kept) wrong.push(`${value} is lost`);
-          // An edit of an element the plan had let go already goes with it, and is named.
-          if (now.length === 0 && after[id] && at > (gone.get(who) ?? Infinity) && !said.includes(value)) wrong.push(`${value} went unnamed`);
+          // The plan let the element go and gave its id away before the base edited it: a plain delete takes the edit with it, this must not.
+          if (now.length === 0 && after[id] && at > (gone.get(who) ?? Infinity)) wrong.push(`${value} went with the element replaced`);
         }
       }
       expect({ order, wrong }).toEqual({ order, wrong: [] });

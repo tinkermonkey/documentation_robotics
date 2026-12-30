@@ -25,7 +25,7 @@
  * always did; so does one the base did not edit.
  *
  * An update that gives the element's id to another element (`takerOf`) is not an edit: it lands
- * whole, and the base's edits to the element it replaced are named, not merged (#2775). Once that other
+ * whole, or is refused where the base has edited the element it replaces (#2775). Once that other
  * element is in the base (a slice of the plan landed it), the update is an edit of it (`elementAt`).
  *
  * Several updates of one element, as an older version stacked them, are read as the one they amount to
@@ -224,11 +224,6 @@ export interface FieldMerge {
   /** Each field of `conflicts` with both values: what a landing that keeps the base would keep (#2337). */
   conflicting?: KeptField[];
   /**
-   * There whenever another element took the id, if empty: each field the base changed on the element it replaced, with
-   * the base's value, which goes with that element, and the one that lands (#2775).
-   */
-  dropped?: KeptField[];
-  /**
    * There when the landing is refused because an edit would land on another element than the one it was made to, or
    * be lost with a move, whatever `onConflict` says (#2775): which elements, in words.
    */
@@ -274,6 +269,8 @@ export interface StagedUpdateMerge extends FieldMerge {
    * shows. A field in conflict has the plan's value; the landing refuses before it writes it.
    */
   record: Record<string, unknown>;
+  /** See `LandingMerge.moves`. */
+  moves?: true;
 }
 
 /**
@@ -365,25 +362,12 @@ function replacesUnnamed(change: Pick<Change, "before" | "after" | "madeOn">): b
   return !takerOf(change) && !!was && !!is && was !== is;
 }
 
-/**
- * A field in which the base's element, by its stored id the one the plan replaces, has a value that only the
- * element taking the id had: something that doesn't move stored ids (an older version's landing, a git merge) may
- * have put that one there, so its values could be edits to either.
- */
-function mayBeTaker(change: Pick<Change, "before" | "after" | "madeOn">, base: Fields): string | undefined {
-  const before = fieldsOf(recordedBefore(change) ?? {});
-  const taker = fieldsOf(takerOf(change) ?? {});
-  return [...base].find(
-    ([field, value]) => !IDENTITY.has(field) && !isAbsent(value) && !sameField(value, before.get(field)) && sameField(value, taker.get(field))
-  )?.[0];
-}
-
 /** An element as a refusal names it. */
 const called = (record: Record<string, unknown> | undefined): string => `"${record?.name}"${record?.path ? ` (${record.path})` : ""}`;
 
 /** A refusal, whatever `onConflict` says, over these fields of the base's element (or its place): see `FieldMerge.unclear`. */
-function unclearMerge(unclear: string, conflicting: KeptField[], dropped: KeptField[] = []): FieldMerge & { unclear: string } {
-  return { plan: [], base: [], conflicts: conflicting.map(({ field }) => field), conflicting, dropped, unclear };
+function unclearMerge(unclear: string, conflicting: KeptField[]): FieldMerge & { unclear: string } {
+  return { plan: [], base: [], conflicts: conflicting.map(({ field }) => field), conflicting, unclear };
 }
 
 /** The first change of each element of a folded plan, by its id: what its `before` says is what the plan found. */
@@ -554,15 +538,13 @@ interface UpdateSides {
 /**
  * What landing one staged update (a change with an `after`) leaves of the element as the base has it now.
  * An edit is merged field by field. An update that carries another element's content (`takerOf`)
- * replaces the element: its snapshot lands whole, a field it leaves out is cleared, and nothing conflicts,
- * whatever the landing does on a conflict. What the base changed on the replaced element is `dropped`:
- * merged, it would be one element's edit on another (#2775). It is there, if empty, for every replacement.
+ * replaces the element: its snapshot lands whole, and a field it leaves out is cleared (#2775).
  *
  * When the base already has the element that took the id, the update is an edit of it. The one rule for the
- * rest: only where the base's element is known to be the replaced one does anything land over its values.
- * Where it is not (a third element, one that `mayBeTaker`, an edited one under an older version's update that
- * says no more), the fields where it differs from the plan's are `conflicts`, whatever `onConflict` says,
- * and `unclear` names the two elements it could be.
+ * rest: an id is given away only as the plan found it. Where the base has edited the element replaced, or has a
+ * third one there, or where an older version's update doesn't say whether it replaces the one the base edited, the
+ * landing is refused whatever `onConflict` says: there is no field of one element to keep on another. `unclear`
+ * names the two, and `conflicts` the base's edits, or the fields where the base's element differs from the plan's.
  */
 export function mergeStagedChange(
   change: Pick<Change, "before" | "after" | "madeOn">,
@@ -575,37 +557,30 @@ export function mergeStagedChange(
     const merge = mergeStagedUpdate(recordedBefore(landing), landing.after!, base, onConflict);
     if (!merge.edited || !replacesUnnamed(landing)) return merge;
   }
-  const [baseFields, afterFields] = [fieldsOf(base), fieldsOf(change.after!)];
+  const [beforeFields, afterFields, baseFields] = [recordedBefore(change) ?? base, change.after!, base].map(fieldsOf);
   const record: Record<string, unknown> = { ...base };
   for (const field of new Set([...baseFields.keys(), ...afterFields.keys()])) writeField(record, field, afterFields.get(field));
-  const { edited, base: onlyBase, conflicts } = mergeFields(fieldsOf(recordedBefore(change) ?? base), afterFields, baseFields);
-  const values = (fields: string[]): KeptField[] =>
-    fields
-      .sort()
-      .filter((field) => !IDENTITY.has(field))
-      .map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) }));
-  const lands = mergeFields(baseFields, afterFields, baseFields).plan;
-  const shared = mayBeTaker(change, baseFields);
-  const known = !!taker && elementAt(change, base) === "replaced" && !shared;
-  const third = known ? [] : values(lands);
   // The element keeps its own stored id at the one it takes.
   record.id = taker?.id ?? base.id;
+  const differing = (from: Fields): KeptField[] =>
+    mergeFields(from, from, baseFields)
+      .base.filter((field) => !IDENTITY.has(field))
+      .map((field) => ({ field, base: excerpt(baseFields.get(field)), plan: excerpt(afterFields.get(field)) }));
+  const edits = differing(beforeFields);
+  const known = !!taker && elementAt(change, base) === "replaced" && base.name === recordedBefore(change)?.name;
+  // What is at stake: the edits to the one replaced, or else all that tells the base's element from the plan's.
+  const stake = known ? edits : edits.length > 0 || elementAt(change, base) !== "replaced" ? differing(afterFields) : [];
+  const [there, takes] = [called(change.before), called({ ...change.after, path: taker?.path })];
+  const refused = known
+    ? { ...unclearMerge(`the plan gives the id of ${there} to ${takes}, and the base has edited ${there} since`, stake), moves: true as const }
+    : unclearMerge(`the plan replaces ${there} with ${takes}, and the base's can be either of them or a third`, stake);
   return {
-    plan: lands,
+    ...(stake.length > 0 ? refused : { conflicts: [] }),
+    plan: mergeFields(baseFields, afterFields, baseFields).plan,
     base: [],
-    conflicts: third.map(({ field }) => field),
-    ...(third.length > 0
-      ? {
-          conflicting: third,
-          unclear:
-            `the plan replaces ${called(change.before)} with ${called({ ...change.after, path: takerOf(change)?.path })}, ` +
-            `and the base's can be either of them or a third${shared ? ` (its '${shared}' was changed to the value ${called(taker)} had)` : ""}`,
-        }
-      : {}),
     kept: [],
     settled: [],
-    dropped: values([...onlyBase, ...conflicts]),
-    edited,
+    edited: stake.length > 0,
     record,
   };
 }
@@ -872,8 +847,8 @@ function walkMerges(
         conflicts: merge.conflicts,
         ...(merge.kept.length > 0 ? { kept: merge.kept } : {}),
         ...(merge.conflicting ? { conflicting: merge.conflicting } : {}),
-        ...(merge.dropped ? { dropped: merge.dropped } : {}),
         ...(merge.unclear ? { unclear: merge.unclear } : {}),
+        ...(merge.moves ? { moves: merge.moves } : {}),
       });
     }
     // The element as this update leaves it, for the next update of the same element to be read against.
@@ -966,11 +941,6 @@ export function conflictsOfOverlaps(
 
 /** What a landing does with an element the base edited: one line per element, for the summaries. */
 export function mergeSummary(merge: FieldMerge): string {
-  if (merge.dropped) {
-    const lost = merge.dropped.map(({ field, base, plan }) => `'${field}' ${quoted(base)}, where ${quoted(plan)} lands`);
-    const took = "another element took its id in the plan and lands as the plan has it";
-    return lost.length > 0 ? `${took}; the base's edit to the element it replaced goes with that one (${lost.join("; ")})` : took;
-  }
   const parts: string[] = [];
   if (merge.plan.length > 0) parts.push(`the plan's ${fieldList(merge.plan)} land`);
   if (merge.base.length > 0) parts.push(`the base's ${fieldList(merge.base)} stay`);
@@ -988,8 +958,6 @@ export interface MergedFields {
   keptFromBase: string[];
   /** Each field of `keptFromBase`, with the base's value and the one the plan held. */
   kept?: KeptField[];
-  /** Another element took the id: the base's edits to the one it replaced, which went with it (#2775). */
-  droppedFromBase?: KeptField[];
 }
 
 export function mergedFields(merge: LandingMerge): MergedFields {
@@ -998,7 +966,6 @@ export function mergedFields(merge: LandingMerge): MergedFields {
     landedFromPlan: merge.plan,
     keptFromBase: merge.base,
     ...(merge.kept ? { kept: merge.kept } : {}),
-    ...(merge.dropped ? { droppedFromBase: merge.dropped } : {}),
   };
 }
 

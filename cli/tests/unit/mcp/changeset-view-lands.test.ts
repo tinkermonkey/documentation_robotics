@@ -71,6 +71,32 @@ async function landsAsShown(): Promise<Shown> {
   return after;
 }
 
+/**
+ * The landing would give away the id of an element the base has edited since: refused, with keep-base too, naming
+ * both elements and `edit`, and nothing is written. Unstaged and staged again (`again`), it lands as the view shows.
+ */
+async function refusedUntilStagedAgain(edit: string, again: () => Promise<unknown>, reland = false): Promise<Shown> {
+  const before = await landed();
+  for (const onConflict of ["refuse", "keep-base"]) {
+    const refused = await call("changeset_commit", { changeset: "plan", onConflict, ...(reland ? { reland } : {}) });
+    expect(refused.isError).toBe(true);
+    const said = refused.content[0].text;
+    // Renamed in the base, the element replaced can't be told from what an older version's landing left there.
+    const known = /the plan gives the id of .*\(product\.feature\.thing\) to .*\(product\.feature\.\w+\), and the base has edited/;
+    const either = /the plan replaces .*\(product\.feature\.thing\) with .*\(product\.feature\.other\), and the base's can be either/;
+    expect(said).toMatch(edit === "Thing 2" ? either : known);
+    expect(said).toContain(edit);
+    expect(said).toContain("changeset_unstage");
+    expect(said).not.toContain("To keep the base's value");
+    expect(await landed()).toEqual(before);
+  }
+  if (reland) return before;
+  await ok("changeset_unstage", { changeset: "plan", ids: [THING, "product.feature.other"] });
+  expect((await plan()).changes).toEqual([]);
+  await again();
+  return landsAsShown();
+}
+
 /** The fields the plan's brief shows as its changes to the element. */
 async function changedInBrief(): Promise<string[]> {
   const brief = await ok("changeset_brief", { changeset: "plan", sections: ["changes"], detail: "full" });
@@ -584,6 +610,11 @@ describe("renaming an element the base edited (#2732)", () => {
 describe("an element that takes a deleted element's id (#2771)", () => {
   const OTHER = "product.feature.other";
 
+  async function takeId(): Promise<void> {
+    await ok("model_delete", { id: THING });
+    await ok("model_update", { id: OTHER, newId: THING });
+  }
+
   /** The base holds `thing` and `other` with one description; the plan deletes `thing`. */
   async function deleteThing(sameMoment = false): Promise<void> {
     await start({ description: "shared" });
@@ -610,7 +641,8 @@ describe("an element that takes a deleted element's id (#2771)", () => {
     const taken = await ok("model_update", { id: OTHER, newId: THING });
     expect(taken.restored).toBe(true);
     expect(taken.warnings).toBeUndefined();
-    expect((await landsAsShown()).description).toBe("shared");
+    expect((await view()).description).toBe("shared");
+    expect((await refusedUntilStagedAgain("the base's", takeId)).description).toBe("shared");
   });
 
   it("does so when the call or the plan also edits it", async () => {
@@ -618,15 +650,20 @@ describe("an element that takes a deleted element's id (#2771)", () => {
     await baseEdits({ description: "the base's" });
     await ok("model_update", { id: OTHER, attributePatch: { status: "developing" } });
     await ok("model_update", { id: OTHER, name: "Thing", newId: THING });
-    const after = await landsAsShown();
-    expect(after).toMatchObject({ name: "Thing", description: "shared", attributes: { status: "developing" } });
+    const expected = { name: "Thing", description: "shared", attributes: { status: "developing" } };
+    expect(await view()).toMatchObject(expected);
+    const after = await refusedUntilStagedAgain("the base's", async () => {
+      await ok("model_delete", { id: THING });
+      await ok("model_update", { id: OTHER, name: "Thing", attributePatch: { status: "developing" }, newId: THING });
+    });
+    expect(after).toMatchObject(expected);
   });
 
   it("does so when the two were created at the same moment and the plan leaves the other as it is", async () => {
     await deleteThing(true);
     await baseEdits({ description: "the base's" });
     await ok("model_update", { id: OTHER, newId: THING });
-    expect((await landsAsShown()).description).toBe("shared");
+    expect((await refusedUntilStagedAgain("the base's", takeId)).description).toBe("shared");
   });
 
   it("says which values are the base's when an older version staged the element and nothing tells the two apart", async () => {
@@ -685,7 +722,7 @@ describe("an element that takes a deleted element's id (#2771)", () => {
     await baseEdits({ description: "the base's" });
     const taken = await ok("model_update", { id: "product.feature.third", newId: THING });
     expect(taken.warnings).toBeUndefined();
-    expect((await landsAsShown()).description).toBe("shared");
+    expect((await refusedUntilStagedAgain("the base's", takeId)).description).toBe("shared");
   });
 });
 
@@ -750,22 +787,22 @@ describe("a base edit made after another element took a deleted element's id (#2
     return [THING, OTHER].map((id) => model.getElementById(id)?.description);
   };
 
-  it("does not land on the element that took it, and is reported as an edit to the one replaced", async () => {
+  it("does not land on the element that took it, nor go with the one replaced: the landing is refused", async () => {
     await twins();
     await takeId();
     await baseEdits({ description: "the base's" });
     expect((await view()).description).toBe("shared");
-    const preview = await ok("changeset_commit_preview", { changeset: "plan" });
-    expect(JSON.stringify(preview)).toContain("another element took its id");
+    const preview = await call("changeset_commit_preview", { changeset: "plan", onConflict: "keep-base" });
+    expect(JSON.stringify(preview)).toContain("and the base has edited");
     expect(JSON.stringify(preview)).toContain("the base's");
-    expect((await landsAsShown()).description).toBe("shared");
+    expect((await refusedUntilStagedAgain("the base's", takeId)).description).toBe("shared");
   });
 
-  it("is not a conflict when the element that took the id has another value", async () => {
+  it("leaves none of its fields on the element that takes the id, staged again", async () => {
     await twins({ description: "other's own" });
     await takeId();
     await baseEdits({ description: "the base's", sourceFile: "src/base.ts", attributePatch: { documentation: "new" } });
-    const after = await landsAsShown();
+    const after = await refusedUntilStagedAgain("src/base.ts", takeId);
     expect(after).toMatchObject({ description: "other's own", files: [], attributes });
     expect("documentation" in after.attributes).toBe(false);
   });
@@ -776,7 +813,8 @@ describe("a base edit made after another element took a deleted element's id (#2
     await baseEdits({ description: "the base's" });
     await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
     await ok("model_update", { id: THING, name: "Renamed" });
-    expect(await landsAsShown()).toMatchObject({ name: "Renamed", description: "shared", attributes: { status: "developing" } });
+    expect(await view()).toMatchObject({ name: "Renamed", description: "shared", attributes: { status: "developing" } });
+    await refusedUntilStagedAgain("the base's", takeId);
   });
 
   it("refuses a swap that would lose it, and goes with its own element once the swap is staged again", async () => {
@@ -913,37 +951,28 @@ describe("a base edit made after another element took a deleted element's id (#2
     await ok("changeset_create", { name: "second", description: "Takes the id" });
     await takeId();
     await inBase("edits", () => ok("model_update", { id: THING, description: "the base's" }), "second");
-    const { merged } = await ok("changeset_commit", { changeset: "second" });
-    expect(merged.elements[0].droppedFromBase).toEqual([{ field: "description", base: "the base's", plan: "shared" }]);
-    expect((await landed()).description).toBe("shared");
+    const refused = await call("changeset_commit", { changeset: "second", onConflict: "keep-base" });
+    expect(refused.isError).toBe(true);
+    expect(refused.content[0].text).toContain(`'description': the base has \\"the base's\\", the plan \\"shared\\"`);
+    expect((await landed()).description).toBe("the base's");
   });
 
-  it("is reported with what the base changed only, when the plan had edited the element before deleting it", async () => {
+  it("is named without the plan's own edits, when the plan had edited the element before deleting it", async () => {
     await twins();
     await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
     await takeId();
     await baseEdits({ description: "the base's" });
-    const { merged } = await ok("changeset_commit", { changeset: "plan" });
-    expect(merged.elements[0].droppedFromBase.map((entry: { field: string }) => entry.field)).toEqual(["description"]);
+    const { drift } = await ok("changeset_brief", { changeset: "plan", sections: ["drift"] });
+    expect(drift.overlapping.elements.find((e: any) => e.id === THING).merge.conflicts).toEqual(["description"]);
+    await refusedUntilStagedAgain("the base's", takeId);
   });
 
-  it("is named in the landing's result, also when it keeps the base", async () => {
-    for (const onConflict of ["refuse", "keep-base"]) {
-      if (onConflict === "keep-base") {
-        clearModelCache();
-        rootPath = `${rootPath}-again`;
-        await mkdir(rootPath, { recursive: true });
-        await Model.init(rootPath, { name: "View Lands", version: "0.1.0" });
-      }
-      await twins();
-      await takeId();
-      await baseEdits({ description: "the base's" });
-      const { merged } = await ok("changeset_commit", { changeset: "plan", onConflict });
-      expect(merged.note).toContain("droppedFromBase");
-      expect(merged.elements).toMatchObject([{ element: THING, keptFromBase: [], droppedFromBase: [{ field: "description", base: "the base's", plan: "shared" }] }]);
-      expect((await landed()).description).toBe("shared");
-    }
-    await rm(rootPath, { recursive: true, force: true });
+  it("goes with the element, as ever, when the plan deletes it and gives its id to none", async () => {
+    await twins();
+    await ok("model_delete", { id: THING });
+    await baseEdits({ description: "the base's" });
+    await ok("changeset_commit", { changeset: "plan" });
+    expect(await descriptions()).toEqual([undefined, "shared"]);
   });
 
   it("stays off the element once it is deleted and the id taken again", async () => {
@@ -982,9 +1011,9 @@ describe("a base edit made after another element took a deleted element's id (#2
     await ok("relationship_add", { source: THING, predicate: "serves", target: "product.persona.buyer" });
     await ok("changeset_commit", { changeset: "links" });
     await ok("changeset_activate", { changeset: "plan" });
-    const { drift } = await ok("changeset_commit", { changeset: "plan" });
-    const said = JSON.stringify(drift.kinds);
-    expect(said).toContain("the base's edit to the element it replaced goes with that one");
+    const { drift } = await ok("changeset_brief", { changeset: "plan", sections: ["drift"] });
+    const said = JSON.stringify(drift.overlapping);
+    expect(said).toContain("so it is refused");
     expect(said).toContain(`${THING} --serves--> product.persona.buyer`);
   });
 
@@ -1030,22 +1059,24 @@ describe("a base edit made after another element took a deleted element's id (#2
     expect((await Model.load(rootPath)).relationships.getAll().map((r) => `${r.source} ${r.target}`)).toEqual([`${THING} product.persona.buyer`]);
   });
 
-  it("is dropped too when it leaves the element with values of the one that took the id", async () => {
+  it("is refused too when it leaves the element with values of the one that took the id", async () => {
     // Neither has a description once the base clears its own.
     await twins({ description: undefined });
     await takeId();
     await baseEdits({ name: "Thing 2", description: "", attributePatch: { priority: "low" } });
-    const { merged } = await ok("changeset_commit", { changeset: "plan", onConflict: "keep-base" });
-    expect(merged.elements[0].droppedFromBase.map((d: any) => d.field).sort()).toEqual(["attributes.priority", "name"]);
-    expect(await landed()).toMatchObject({ name: "other", attributes });
+    expect(await refusedUntilStagedAgain("Thing 2", takeId)).toMatchObject({ name: "other", attributes });
   });
 
-  it("stands on the element that took the id once it is sent, as the preview says", async () => {
+  it("stands on the element that takes the id only when it is sent there, once staged again", async () => {
     await twins();
     await takeId();
     await baseEdits({ description: "the base's" });
     await ok("model_update", { id: THING, description: "the base's" });
-    expect(await landsAsShown()).toMatchObject({ name: "other", description: "the base's" });
+    const after = await refusedUntilStagedAgain("the base's", async () => {
+      await takeId();
+      await ok("model_update", { id: THING, description: "the base's" });
+    });
+    expect(after).toMatchObject({ name: "other", description: "the base's" });
   });
 
   describe("once a slice of the plan has landed the element that takes the id", () => {
@@ -1331,7 +1362,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     expect((await landed()).description).toBe("later");
   });
 
-  it("is dropped again when a landing the base lost is landed again", async () => {
+  it("is refused when a landing the base lost is landed again", async () => {
     await twins();
     const before = await (await Model.load(rootPath)).getBaseLayer("product");
     const [thing, other] = [THING, OTHER].map((id) => before!.getElement(id)!);
@@ -1345,8 +1376,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     layer.addElement(other);
     await model.saveLayer("product");
     clearModelCache();
-    await ok("changeset_commit", { changeset: "plan", reland: true });
-    expect(await landed()).toMatchObject({ description: "shared" });
+    await refusedUntilStagedAgain("the base's", takeId, true);
   });
 
   it("is ordered before the plan that gives the id away, by changeset_overlaps", async () => {
@@ -1361,7 +1391,9 @@ describe("a base edit made after another element took a deleted element's id (#2
     const result = await ok("changeset_overlaps", { changesets: ["plan", "edit", "link"] });
     expect(result.suggestedOrder.indexOf("edit")).toBeLessThan(result.suggestedOrder.indexOf("plan"));
     // The link ends on the element that takes the id whichever lands first.
-    expect(result.overlaps.filter((o: any) => o.severity === "conflict").map((o: any) => o.of)).toEqual(["relationship"]);
+    // The edit and the plan can't both land as they are: the second of the two is refused.
+    expect(result.overlaps.filter((o: any) => o.severity === "conflict").map((o: any) => o.of).sort()).toEqual(["element", "relationship"]);
+    expect(JSON.stringify(result)).toContain("'plan' is refused, naming it");
     expect(JSON.stringify(result)).toContain("whichever lands first, the link ends on that one");
     expect(JSON.stringify(result)).toContain("gives this element's id to another element");
     expect(JSON.stringify(result)).not.toContain("adds it again");
@@ -1426,8 +1458,7 @@ describe("a base edit made after another element took a deleted element's id (#2
     layer.settleStoredIds(new Map([[THING, thing.id]]));
     await model.saveLayer("product");
     clearModelCache();
-    await ok("changeset_commit", { changeset: "plan", reland: true });
-    expect(await landed()).toMatchObject({ name: "other", description: "shared" });
+    expect(await refusedUntilStagedAgain("the base's", takeId, true)).toMatchObject({ name: "thing", description: "the base's" });
   });
 
   it("is marked in the plan as a replacement", async () => {

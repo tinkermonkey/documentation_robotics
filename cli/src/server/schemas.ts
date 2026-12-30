@@ -699,12 +699,6 @@ const keptFieldsSchema = (then: string) => z.array(z.object({
   plan: z.string().nullable().describe('The value the plan holds, the one it first found; shortened, null when none'),
 })).optional().describe('Each field that stays the base\'s, with both values. ' + then);
 
-const droppedFieldsSchema = z.array(z.object({
-  field: z.string(),
-  base: z.string().nullable().describe('What the base changed it to; shortened, null when it cleared it'),
-  plan: z.string().nullable().describe('What the element that took the id has, which lands; shortened, null when none'),
-})).optional().describe('Only when the plan gave the element\'s id to another element: the base\'s edits to the one it replaced, which go with it');
-
 const ChangesetOverlappingSchema = (description: string) => z.object({
   elements: z.array(z.object({
     id: z.string().describe('The element (dotted id)'),
@@ -714,14 +708,13 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
     merge: z.object({
       plan: z.array(z.string()).describe('Fields only the plan changed: the plan\'s value lands on the base\'s element'),
       base: z.array(z.string()).describe('Fields only the base changed: the base\'s value stays'),
-      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With dropped, nothing says for certain which element the base has there, and these are the fields where the two differ. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
+      conflicts: z.array(z.string()).describe('Fields both changed to different values: a commit is refused (409) until the plan\'s change to them is restaged on the base\'s. With unclear, the base\'s edits at stake, or the fields where its element differs from the plan\'s. Fields are the element\'s top-level keys, and each key of attributes as attributes.<key>'),
       kept: keptFieldsSchema('To land the plan\'s, send the field again in the changeset before it is committed'),
       conflicting: z.array(z.object({
         field: z.string(),
         base: z.string().nullable(),
         plan: z.string().nullable(),
       })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
-      dropped: droppedFieldsSchema,
       unclear: z.string().optional()
         .describe('Only when elements were moved or replaced and landing would put an edit on one it was not made to, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
@@ -939,10 +932,9 @@ export const ChangesetActionResultSchema = z.object({
     .describe('Commit only, when the base had drifted under the changeset: it landed all the same, and this says what the base overlapped'),
   merged: z.array(z.object({
     element: z.string().describe('The element (dotted id) the base had edited after the plan was staged'),
-    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed. With droppedFromBase, each field the element that took the id has otherwise than the base had'),
+    landedFromPlan: z.array(z.string()).describe('The fields only the plan changed: the plan\'s value landed.'),
     keptFromBase: z.array(z.string()).describe('The fields only the base changed: the base\'s value stayed'),
     kept: keptFieldsSchema('If the plan\'s should stand, change the field in a new changeset'),
-    droppedFromBase: droppedFieldsSchema,
   })).optional()
     .describe('Commit only: the updates that landed on an element the base had edited, by field (#2072). Absent when none did'),
   dropped: z.array(z.number().int()).optional()

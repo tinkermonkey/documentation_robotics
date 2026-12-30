@@ -206,7 +206,7 @@ export function driftLines(
     }
     // An update to an element the base edited lands only the fields the plan changed (#2072): which, per element.
     const merging = (drift?.overlapping.elements ?? []).filter(
-      (e) => e.merge && !e.merge.dropped && e.merge.conflicts.length === 0 && e.merge.plan.length + e.merge.base.length > 0
+      (e) => e.merge && e.merge.conflicts.length === 0 && e.merge.plan.length + e.merge.base.length > 0
     );
     if (merging.length > 0) {
       lines.push(`  Merged field by field, ${merging.length} element(s):`);
@@ -857,12 +857,8 @@ export async function landOne(
       ? {
           merged: {
             note:
-              "The base edited these elements after the plan was staged" +
-              (merged.some((one) => !one.droppedFromBase) ? ": only the fields the plan changed landed, and the base's other fields stayed." : ".") +
+              "The base edited these elements after the plan was staged: only the fields the plan changed landed, and the base's other fields stayed." +
               (keptOverPlan ? ' So did each field both changed, as onConflict: "keep-base" asks: kept marks them bothChanged.' : "") +
-              (merged.some((one) => one.droppedFromBase)
-                ? " Where the plan gave an element's id to another, that one landed whole: droppedFromBase has the base's edits to the element it replaced."
-                : "") +
               (kept ? ` ${kept}` : ""),
             elements: merged,
           },
@@ -1056,8 +1052,8 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
-    "staged lands only the fields the plan changed, on the base's edit (one that gives the element's id to another lands whole: droppedFromBase); it is refused, writing nothing, only when an edit would reach another element than its own " +
-    "(elements moved or replaced since; the refusal says how to settle it), or the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
+    "staged lands only the fields the plan changed, on the base's edit; it is refused, writing nothing, only when an edit would reach another element than its own or be lost with one that is moved or replaced " +
+    "(the refusal names both and how to settle it, with keep-base too), or the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
     "onConflict: \"keep-base\" lands it instead, keeping the base's value for those fields only and landing the plan's others, as a plan landing after " +
     "the slices built from it should. A changeset's dependsOn must have landed, or come " +
     "earlier in the same call: otherwise it is refused before anything lands. With several changesets the result also " +
