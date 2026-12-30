@@ -422,9 +422,11 @@ supposed to confirm it, and git already shows everything that changed.
   `sourceFile` or `clearSourceReference` (a location added or removed, or a symbol or provenance alone,
   is made on the plan's value and leaves the conflict). A field sent again that conflicts is read as changed from the base's present value; the
   plan's other changes and the base's other edits are untouched, and the answer's `resolvedConflicts`
-  holds the base value it now lands over. An update that recorded no `before` has nothing to merge against and lands whole;
-  the next update of that element gives it the base's element as its `before` (#2765). Several updates of one element that an
-  older version stacked are read as the one update they amount to, by the landing and by the views, before a write folds them.
+  holds the base value it now lands over (in a list's answer, on each item concerned, a long value, or any in a very
+  large list, as `baseBytes` with the `model_show` call that reads it). An update that recorded no `before` has nothing
+  to merge against and lands whole; the next update of that element gives it the base's element as its `before` (#2765).
+  Several updates of one element that an older version stacked are read as the one update they amount to, by the landing
+  and by the views, before a write folds them.
   The changeset's view (`model_show`, the brief, `changeset_show`) shows the element this same merge leaves, so what it
   shows is what lands (#2732): a field the plan never changed shows the base's present value, and the
   value the plan first found, written over a newer base value, lands (`resolvedConflicts` holds the base's). A value that is
@@ -1160,13 +1162,16 @@ What it stages is only what differs from the model, the base plus the extraction
 - **Where moved code went is read from the range.** With `since`, `movedTo` also names the files of the
   range that declare the symbol now and did not at the base, so it is listed when the old file still
   imports or re-exports the name, and when no card asks. A declaration is read from the text: an import
-  or a re-export is not one.
+  or a re-export is not one. A card whose lines are the lost code unchanged (but for indentation and
+  `export`) is tied to the element even when its suggestion is of another type; a shared name alone
+  never ties them ([#2797](https://github.com/tinkermonkey/documentation_robotics/issues/2797)).
 - **Deletes are never staged.** An element is a candidate delete, with its evidence, when its file
   was deleted or renamed in the `since` range (`replacedBy` names the element staged at the new path; for a route the code no longer has, `replacedByRoute` names the route in the code that is it with segments added, scope parameters for one, or `replacementCandidates` the equally close ones: a suggestion from the path, for the agent to move the element's relationships onto its replacement before deleting it),
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
-  `symbol-missing` when the file had the name there, `reference-never-matched` when it didn't (the
-  range removed nothing; the element's reference was wrong before it). The agent stages
+  `symbol-missing` when the file had the name there, or when the range added the file and another file
+  the range changed newly declares the symbol; `reference-never-matched` otherwise (the file lacked it at the base, so the
+  reference was wrong before the range, or the file wasn't there and the start can't show). The agent stages
   `model_delete` for the ones that are really gone. With `since`, an element with several locations is
   also listed when the range deleted, renamed or moved one of them: the others are in `otherLocations`
   and further gone ones in `alsoGone`, and the agent removes or replaces those locations or deletes the
@@ -1256,7 +1261,8 @@ hash of the code it was made on, so a later run compares the symbol itself, not 
 changing only its indentation or blank lines, changes nothing. A decided card whose code changed is listed first with
 `checkAgain` (what was decided, and why), and
 stays staged until the agent decides it again. A renamed test's sketch follows the test when its body is the
-same and only one test fits. A staged item whose symbol is gone from the code is unstaged; one that can't be
+same and only one test fits. A staged item follows its symbol to a new name, or to a file that declares it
+under the same name once the old one has neither, when the body is the same. A staged item whose symbol is gone from the code is unstaged; one that can't be
 confirmed (the file still has its name, the file left the range, you added the element by hand) is listed to
 check. A file the index is behind on, and a run narrowed to some files or layers, settle nothing. `carried` in the answer
 has all of these. New cards are always offered: no decision is applied to a card it was not made on, except

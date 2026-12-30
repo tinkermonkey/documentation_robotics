@@ -505,7 +505,7 @@ product.feature.decisions-kept-with-their-changeset:
   type: feature
   layer_id: product
   name: Decisions kept with their changeset
-  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed symbol, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
+  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed or moved symbol whose code is unchanged, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
   attributes:
     priority: high
     status: delivered
@@ -515,8 +515,8 @@ product.feature.decisions-kept-with-their-changeset:
       - file: cli/src/mcp/tools/codebase-extract-carry.ts
   metadata:
     created_at: 2026-12-28T14:52:58.073Z
-    updated_at: 2026-12-28T14:52:58.073Z
-    version: 1
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 2
 product.feature.declared-spec-check:
   id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
   path: product.feature.declared-spec-check
@@ -810,7 +810,7 @@ product.feature.model-search-and-read:
   type: feature
   layer_id: product
   name: Model search and read
-  description: 'MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware; base: true on model_list, model_show, model_search, model_trace and model_validate reads the committed model whatever changeset is active, so an element the plan deletes is still there, and the result''s view names the changeset it left out (#2069, #2164)). model_list can list orphans only, and pages its compact and full listings. model_show takes ids: [...] for several elements at once, one compact card each (name, short description, change status, connections as lines), paged; detail: "full" gives each as the one-element form does. model_search matches id and name by default, and descriptions and attribute values with fields; the query folds _, - and spaces, so project_status finds project-status elements; match: "all" or "any" matches the query''s words apart; an exact id or name ranks first, then an id or name that starts with the query, then more words matched, then name and id hits before description hits, and test sketches rank after the elements they test; sourceFile (and dr search --source-file) takes a file, a folder or a glob, as changeset_show and codebase_extract''s files do; excludeLayers and excludeTypes leave layers and types out; results are compact entries a page at a time, with the true count, and counts by layer and type when they run past one page. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals; layers and excludeLayers narrow its lists to some layers (the walk stays whole, an edge stays when both ends do, and filter says how many ids each list left out) (#2241). model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info.'
+  description: 'MCP: model_list, model_show, model_search, model_trace, model_stats, model_info (changeset-aware; base: true on model_list, model_show, model_search, model_trace and model_validate reads the committed model whatever changeset is active, so an element the plan deletes is still there, and the result''s view names the changeset it left out (#2069, #2164)). model_list can list orphans only, and pages its compact and full listings. model_show takes ids: [...] for several elements at once, one compact card each (name, short description, change status, connections as lines), paged; detail: "full" gives each as the one-element form does. An answer is sized to fit the client: fewer elements a page, and a long relationship list lowered or paged, with its total and the call for the rest (#2795). model_search matches id and name by default, and descriptions and attribute values with fields; the query folds _, - and spaces, so project_status finds project-status elements; match: "all" or "any" matches the query''s words apart; an exact id or name ranks first, then an id or name that starts with the query, then more words matched, then name and id hits before description hits, and test sketches rank after the elements they test; sourceFile (and dr search --source-file) takes a file, a folder or a glob, as changeset_show and codebase_extract''s files do; excludeLayers and excludeTypes leave layers and types out; results are compact entries a page at a time, with the true count, and counts by layer and type when they run past one page. model_trace and dr trace read which end depends on the other from the predicate, by one rule: an element depends on what serves, realizes, satisfies, delivers or supports it, as on what it uses. model_trace reports only the changeset edges it walked and pages long lists with their true totals; layers and excludeLayers narrow its lists to some layers (the walk stays whole, an edge stays when both ends do, and filter says how many ids each list left out) (#2241). model_stats validates the same view as model_validate, names it, and counts orphans by layer and type. CLI: dr list/show/search/trace/stats/info.'
   attributes:
     priority: high
     status: delivered
@@ -821,8 +821,8 @@ product.feature.model-search-and-read:
       - file: cli/src/mcp/tools/model-search.ts
   metadata:
     created_at: 2026-11-09T21:54:57.535Z
-    updated_at: 2026-12-23T14:07:53.043Z
-    version: 2
+    updated_at: 2026-12-30T03:12:34.106Z
+    version: 3
 product.feature.model-upgrade:
   id: 070a96d6-d702-43c6-8e3c-d025813127b7
   path: product.feature.model-upgrade
@@ -870,7 +870,7 @@ product.feature.moved-and-deleted-code-is-flagged:
   type: feature
   layer_id: product
   name: Moved and deleted code is flagged
-  description: "MCP: codebase_extract with since (#2658). Lists where a moved symbol is declared now, the locations of an element that are gone while others stay, why a planned delete is not suggested, and the model's links whose calls the range removed."
+  description: "MCP: codebase_extract with since (#2658). Lists where a moved symbol is declared now, the locations of an element that are gone while others stay, why a planned delete is not suggested, and the model's links whose calls the range removed. Code moved out of a file the range itself added is said to have moved, and code moved unchanged is tied to the element that names it (#2797)."
   attributes:
     priority: high
     status: delivered
@@ -881,8 +881,8 @@ product.feature.moved-and-deleted-code-is-flagged:
       - file: cli/src/mcp/tools/codebase-extract-deletes.ts
   metadata:
     created_at: 2026-12-29T01:39:45.298Z
-    updated_at: 2026-12-29T01:39:45.298Z
-    version: 1
+    updated_at: 2026-12-30T04:24:03.617Z
+    version: 2
 product.feature.one-set-of-decision-rules:
   id: be3b0e13-04dd-480c-b5c6-210eb6dd449a
   path: product.feature.one-set-of-decision-rules
@@ -1115,7 +1115,7 @@ product.feature.stage-element-changes:
   type: feature
   layer_id: product
   name: Stage element changes
-  description: "MCP: model_add, model_update (attributePatch, descriptionPatch), model_delete; stage into the active changeset, or into the staged one the call names (changeset, an id or a name), which leaves the active one as it was (#2249); the answer names that changeset, also when nothing was staged, and says to pass it again on the calls it suggests. model_add, model_update and model_delete take a list, inline or in a JSON file, and answer summary first: counts, then the items that need attention grouped by cause (one entry per cause with its true count, items listed up to limit), and, from model_add, id-derivation notes once each with a count and sample ids. A re-sent element that matches what is there is unchanged, not refused, so a batch can be retried. A name too long for an id is stored under a cut one, and the untruncated id reaches the element in later calls. model_add places a product workflow step after or before another, rewiring flows-to and renumbering sequence; a hand-off a neighbouring step's accepted gap rules out is left out and named. model_update gives a hand-set source file 'manual' and adds or removes one source location with addSourceLocation / removeSourceLocation. model_add and model_update also take the source_reference block that model_show and changeset_show return, with all its locations; one that disagrees with a flat source field is refused (#2630). An edit keeps what it does not change: descriptionPatch edits part of a description, a sourceFile the element already references keeps its symbols, and a rename undone in the same plan leaves no delete and add. A write aimed at a changeset that landed or is landing fails naming it, never falling through to the base model. A value that lands over a newer one of the base's is named in resolvedConflicts, renumbered workflow steps included (#2732). CLI: dr add/update/delete."
+  description: "MCP: model_add, model_update (attributePatch, descriptionPatch), model_delete; stage into the active changeset, or into the staged one the call names (changeset, an id or a name), which leaves the active one as it was (#2249); the answer names that changeset, also when nothing was staged, and says to pass it again on the calls it suggests. model_add, model_update and model_delete take a list, inline or in a JSON file, and answer summary first: counts, then the items that need attention grouped by cause (one entry per cause with its true count, items listed up to limit, and one that settled a landing conflict listed whatever the limit, with what the base held, #2863), and, from model_add, id-derivation notes once each with a count and sample ids. A re-sent element that matches what is there is unchanged, not refused, so a batch can be retried. A name too long for an id is stored under a cut one, and the untruncated id reaches the element in later calls. model_add places a product workflow step after or before another, rewiring flows-to and renumbering sequence; a hand-off a neighbouring step's accepted gap rules out is left out and named. model_update gives a hand-set source file 'manual' and adds or removes one source location with addSourceLocation / removeSourceLocation. model_add and model_update also take the source_reference block that model_show and changeset_show return, with all its locations; one that disagrees with a flat source field is refused (#2630). An edit keeps what it does not change: descriptionPatch edits part of a description, a sourceFile the element already references keeps its symbols, and a rename undone in the same plan leaves no delete and add. A write aimed at a changeset that landed or is landing fails naming it, never falling through to the base model. A value that lands over a newer one of the base's is named in resolvedConflicts, renumbered workflow steps included (#2732). CLI: dr add/update/delete."
   attributes:
     priority: critical
     status: delivered
@@ -1126,8 +1126,8 @@ product.feature.stage-element-changes:
       - file: cli/src/mcp/tools/model-update.ts
   metadata:
     created_at: 2026-11-09T21:54:57.057Z
-    updated_at: 2026-12-30T00:40:40.770Z
-    version: 7
+    updated_at: 2026-12-30T03:12:34.106Z
+    version: 8
 product.feature.stage-relationship-changes:
   id: a5c62b62-6de7-4435-b545-73944e15a9e7
   path: product.feature.stage-relationship-changes
