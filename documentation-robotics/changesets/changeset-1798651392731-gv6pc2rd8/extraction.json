@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798651392731-gv6pc2rd8",
+  "changesetName": "extract-90bfeee..189e9f8",
+  "gitHead": "189e9f8ccde48f2a09ac9a13b0aa5d4604a287eb",
+  "since": "origin/main",
+  "base": "90bfeee0db6c73c40ba19fc14d096a5a79c65833",
+  "layers": null,
+  "writtenAt": "2026-12-30T17:24:32.670Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.closest-by-words",
+      "file": "cli/src/core/relationship-staging.ts",
+      "symbol": "closestByWords",
+      "name": "closestByWords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.earlier-record-not-updated",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "earlierRecordNotUpdated",
+      "name": "earlierRecordNotUpdated",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.rename-record",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "renameRecord",
+      "name": "renameRecord",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.was-tip-of-branch",
+      "file": "cli/src/mcp/tools/codebase-extract-incremental.ts",
+      "symbol": "wasTipOfBranch",
+      "name": "wasTipOfBranch",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.closest-by-words-guesses-nothing-from-one-or-two-words-or-when-no-title-holds-most-of-them",
+      "file": "cli/tests/unit/core/closest-by-words.test.ts",
+      "symbol": "closestByWords > guesses nothing from one or two words, or when no title holds most of them",
+      "name": "closestByWords > guesses nothing from one or two words, or when no title holds most of them",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.closest-by-words-names-the-sketch-whose-title-holds-the-words-written-though-its-id-is-cut-and-b346ca8a",
+      "file": "cli/tests/unit/core/closest-by-words.test.ts",
+      "symbol": "closestByWords > names the sketch whose title holds the words written, though its id is cut and starts with its suite",
+      "name": "closestByWords > names the sketch whose title holds the words written, though its id is cut and starts with its suite",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.closest-by-words-prefers-the-title-with-the-fewest-other-words",
+      "file": "cli/tests/unit/core/closest-by-words.test.ts",
+      "symbol": "closestByWords > prefers the title with the fewest other words",
+      "name": "closestByWords > prefers the title with the fewest other words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > counts what earlier decisions did and the helpers left out, each with the call that lists it",
+      "name": "a large run fits 15 KB (#2911) > counts what earlier decisions did and the helpers left out, each with the call that lists it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-7a040c74",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files, skipped symbols and any other long list",
+      "name": "a large run fits 15 KB (#2911) > folds what no list length shortens: earlier decisions, helpers, files, skipped symbols and any other long list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-large-run-fits-15-kb-2911-says-once-what-an-answer-says-twice-and-counts-the-card-sections-run-ebcab0ea",
+      "file": "cli/tests/unit/mcp/codebase-extract-answer-budget.test.ts",
+      "symbol": "a large run fits 15 KB (#2911) > says once what an answer says twice, and counts the card section's run-wide rows, before it is over",
+      "name": "a large run fits 15 KB (#2911) > says once what an answer says twice, and counts the card section's run-wide rows, before it is over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an as-built record read again is named for what it holds (#2774) > keeps a name the agent gave it",
+      "name": "an as-built record read again is named for what it holds (#2774) > keeps a name the agent gave it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an as-built record read again is named for what it holds (#2774) > takes the new range's name, and is still found by the one it had",
+      "name": "an as-built record read again is named for what it holds (#2774) > takes the new range's name, and is still found by the one it had",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an earlier record a run leaves as it was is named (#2914) > says it of a record read at a commit the branch was rebuilt over",
+      "name": "an earlier record a run leaves as it was is named (#2914) > says it of a record read at a commit the branch was rebuilt over",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an earlier record a run leaves as it was is named (#2914) > says nothing of a record of another range",
+      "name": "an earlier record a run leaves as it was is named (#2914) > says nothing of a record of another range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry.test.ts",
+      "symbol": "an earlier record a run leaves as it was is named (#2914) > says why a run of more layers did not update it, and the call that does",
+      "name": "an earlier record a run leaves as it was is named (#2914) > says why a run of more layers did not update it, and the call that does",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-no-test-sketch-is-one-more-4c1c07dc",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide: the status of test-sketch cards (#2108) > says no test sketch is one more location of another test's (#2774)",
+      "name": "codebase_extract decide: the status of test-sketch cards (#2108) > says no test sketch is one more location of another test's (#2774)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-still-says-it-of-a-sketch-whose-test-5a1349b2",
+      "file": "cli/tests/unit/mcp/codebase-extract-triage.test.ts",
+      "symbol": "codebase_extract decide: the status of test-sketch cards (#2108) > still says it of a sketch whose test is no longer in the file (#2774)",
+      "name": "codebase_extract decide: the status of test-sketch cards (#2108) > still says it of a sketch whose test is no longer in the file (#2774)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.plan-elements::accesses::application.dataobject.extraction-coverage",
+    "application.applicationfunction.plan-relationship-batch::depends-on::application.applicationfunction.find-similar",
+    "application.applicationfunction.plan-relationship-batch::depends-on::application.applicationfunction.loosely-matched-pending",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationservice.create-codebase-extract-handler::accesses::application.dataobject.element",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-counts-what-earlier-decisions-did-and-the-helpers-left-out-each-with-a98f419c::tests::application.applicationfunction.decisions-file-path",
+    "testing.testcasesketch.a-large-run-fits-15-kb-2911-folds-what-no-list-length-shortens-earlier-decisions-helpers-files-7a040c74::tests::application.applicationfunction.compact-json",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-keeps-a-name-the-agent-gave-it::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.an-as-built-record-read-again-is-named-for-what-it-holds-2774-takes-the-new-ranges-name-and-is-83236d24::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-it-of-a-record-read-at-a-commit-the-eae4e2ad::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-nothing-of-a-record-of-another-range::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.an-earlier-record-a-run-leaves-as-it-was-is-named-2914-says-why-a-run-of-more-layers-did-not-update-e295784e::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-no-test-sketch-is-one-more-4c1c07dc::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-no-test-sketch-is-one-more-4c1c07dc::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1::tests::application.applicationservice.model-show-handler",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-says-what-it-staged-beside-an-element-d9b937e1::tests::application.applicationservice.model-update-handler",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-still-says-it-of-a-sketch-whose-test-5a1349b2::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.codebase-extract-decide-the-status-of-test-sketch-cards-2108-still-says-it-of-a-sketch-whose-test-5a1349b2::tests::application.applicationservice.model-add-handler",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationcomponent.staging-area-manager",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationfunction.clear-model-cache",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationfunction.model-load",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationfunction.write-index-meta",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationservice.changeset-create-handler",
+    "testing.testcasesketch.decisions-through-later-runs-2454-go-on-into-the-same-as-built-changeset-after-a-commit-without-cdd6bf7c::tests::application.applicationservice.model-add-handler"
+  ],
+  "suggestedDeletes": []
+}

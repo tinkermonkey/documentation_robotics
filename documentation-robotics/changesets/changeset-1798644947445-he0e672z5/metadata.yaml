@@ -1,0 +1,19 @@
+id: changeset-1798644947445-he0e672z5
+name: extraction-answers-fit-their-budget
+description: |-
+  A `codebase_extract` answer keeps to its 15 KB whatever the range and the decisions behind it, and says when a record it found was not brought up to date ([#2911](https://github.com/tinkermonkey/documentation_robotics/issues/2911), [#2914](https://github.com/tinkermonkey/documentation_robotics/issues/2914), [#2774](https://github.com/tinkermonkey/documentation_robotics/issues/2774)).
+
+  **In scope:**
+  - run-wide lists (what earlier decisions did, helpers left out of links, route files, skipped symbols, anything else still long) give way to counts and the call that lists them; `usedByChanged` is counted by default;
+  - a `since` run that leaves an earlier record of its range as it was names it, says why, and gives the call that goes on with it;
+  - a record with a default name is renamed when it is read again at another commit, and `codebase_extract` still takes the old name;
+  - no test case sketch is offered as one more location of another test's, on cards or in `decide`;
+  - `relationship_add` refusing an id written from a title names the closest element.
+
+  **Done when:** a made-up large run fits in 15 KB and fails without the change, and the before and after sizes on this repository are in the pull request.
+created: 2026-12-30T15:35:47.572Z
+status: staged
+baseSnapshot: v2:sha256:cae63ff9ff58a189bb3fa0a239ae038896b32dc423887f4d7dfea91afaeaee0a
+origin:
+  kind: plan
+purpose: plan
