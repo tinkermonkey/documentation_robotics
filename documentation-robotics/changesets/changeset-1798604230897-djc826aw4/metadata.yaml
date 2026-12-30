@@ -5,12 +5,13 @@ description: |-
 
   **In scope:**
   - `modelSideAtRef` takes only the base's `documentation-robotics/model/` out of git, not the whole folder with its committed changesets.
-  - The base's files are read together with `git cat-file --batch`, one call per 500 files, instead of one `git show` each (`fileAtBase` answers as before, and reads a new file named like a pattern as not there).
-  - `suiteNamedBy` reads an index of each file's symbols instead of every element per test suite card (13 to 16 s of every verify call on this repository).
+  - The base's files are read together with `git cat-file --batch` instead of one `git show` each (`fileAtBase` answers as before, and reads a new file named like a pattern as not there).
+  - `suiteNamedBy` reads one file's elements from the index of elements by file, instead of every element per test suite card.
 
   **Done when:** the full marks on a small and a large range of this repository are the same before and after, and the marking's added time is mostly the parse of the base model.
 created: 2026-12-30T04:17:11.016Z
-status: staged
+modified: 2026-12-30T06:21:08.976Z
+status: committed
 baseSnapshot: v2:sha256:7d9e6ec272872aa3b8333ded6454e9214764770f96faedbdf8c1fc5f90d340b0
 origin:
   kind: plan

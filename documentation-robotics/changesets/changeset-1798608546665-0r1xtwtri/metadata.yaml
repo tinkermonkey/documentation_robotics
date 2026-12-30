@@ -2,7 +2,8 @@ id: changeset-1798608546665-0r1xtwtri
 name: extract-3415e45..1d03143
 description: "Review check of PR #2887 (#2748): the as-built record of the range origin/main..HEAD, read independently of the PR's own record."
 created: 2026-12-30T05:29:06.784Z
-status: staged
+modified: 2026-12-30T06:21:10.245Z
+status: recorded
 baseSnapshot: v2:sha256:6bd365aaa701d94b3ad1248debda61b9983eadc33a135a4624f56323ae6c9896
 origin:
   kind: extract
