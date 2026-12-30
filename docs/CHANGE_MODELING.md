@@ -447,7 +447,8 @@ supposed to confirm it, and git already shows everything that changed.
   this plan, or one it depends on, adds it (#2866). An added link has the elements the plan has at its
   ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
   element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from, and
-  only with the properties it had: with others, both changes are staged too, which is how a link's properties change. The
+  only with the properties it had: with others, both changes are staged too, which is how a link's properties change. When the base has made a link the
+  plan adds too, removing it in the plan, or renaming an element at its end, takes the plan's own add off as well. The
   record is no part of what a landed part is recognized by. An older dr (0.25.0) reads such a plan without the record and lands links by id, in order;
   one that writes to the changeset drops the record from every link, and they then land as they did before 0.26.0.
 - A landing of element changes is refused, whatever `onConflict` says, and writes nothing, where it is seen to put an edit on an element it was not made to,
@@ -469,7 +470,8 @@ supposed to confirm it, and git already shows everything that changed.
     included: what the plan first found, what it leaves, and what the base has now. Where the plan did nothing to it the base's stands, where the base did nothing the
     plan's lands, and where both did the same there is nothing to settle. The landing is refused when both changed it (a removal is a change), and when landing the changes at
     their ids would leave anything else: a link the plan adds or removes on an id the base has given to another element, one the base made on an element the plan moves or
-    replaces, which the plan does not bring along, or one a rename carries that the base has removed since. A link both sides add stays as the base has it, and the drift
+    replaces, which the plan does not bring along, one a rename carries that the base has removed since, or one that would go only because the plan removes another
+    element's link at that id. A link both sides add stays as the base has it, and the drift
     says when the plan's properties are others; when the plan also moves an end of it, the landing is refused.
     A link made on an element that is gone is taken to be on the one of the same id and name there now, if that was made since. If the link's end is marked `added`, it is
     also taken to be on one another plan landed there first, so long as nothing has been done to that element since it was made.
@@ -480,6 +482,9 @@ supposed to confirm it, and git already shows everything that changed.
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved
   (`changeset_unstage`; in a longer chain of moves the refusal names every id, and all go together), and stage again what is still to do: deleting the element again, as the base has it now, is how its edit is let go.
+
+  When both sides have renamed an element to the same id and the plan then renames it on and back again, the delete of its first id stays staged and the landing is
+  refused for it, since it can't be told from one meant: unstage that delete, with the link removals at that id.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
