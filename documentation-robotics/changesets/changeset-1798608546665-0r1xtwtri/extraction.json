@@ -2,21 +2,12 @@
   "version": 1,
   "changesetId": "changeset-1798608546665-0r1xtwtri",
   "changesetName": "extract-3415e45..1d03143",
-  "gitHead": "be6341059bb052af29f607f4c4e8484385dd5f44",
+  "gitHead": "02428f4fb73662c165140271425113930a1d1ddb",
   "since": "origin/main",
-  "base": "4eabbab07b6799a688ab78a2fd55cbbdd0f98f7b",
+  "base": "e4a5298fd4c82e7425eb69f949fe31d97dc061d8",
   "layers": null,
-  "writtenAt": "2026-12-30T06:04:14.980Z",
+  "writtenAt": "2026-12-30T06:11:35.421Z",
   "staged": [
-    {
-      "id": "application.applicationfunction.symbols-by-file",
-      "file": "cli/src/analyzers/extraction-plan.ts",
-      "symbol": "symbolsByFile",
-      "name": "symbolsByFile",
-      "origin": {
-        "by": "agent"
-      }
-    },
     {
       "id": "application.applicationfunction.git-bytes",
       "file": "cli/src/core/git-batch.ts",
@@ -157,6 +148,15 @@
       "file": "cli/tests/unit/core/git-batch.test.ts",
       "symbol": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
       "name": "reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.elements-by-file",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "elementsByFile",
+      "name": "elementsByFile",
       "origin": {
         "by": "agent"
       }
