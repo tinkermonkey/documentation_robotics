@@ -38,6 +38,7 @@ export interface ChangesetBriefOptions {
   maxHops?: number;
   hubThreshold?: number;
   targetBytes?: number;
+  connectionOffset?: number;
   driftLimit?: number;
   driftOffset?: number;
   since?: number | string;
@@ -114,8 +115,14 @@ export async function changesetBriefCommand(changeset: string | undefined, optio
     driftOffset: options.driftOffset,
     since: options.since,
     traced: options.traced,
+    connectionOffset: options.connectionOffset,
   };
-  await runChangesetAnalysis(() => runChecked(changesetBriefTool.inputSchema, withoutUndefined(args), changesetBriefHandler), json);
+  // A terminal or a file takes any size: --detail full is the whole answer unless a size or a page is asked for.
+  const unbounded = [options.targetBytes, options.offset, options.limit, options.connectionOffset].every((value) => value === undefined);
+  await runChangesetAnalysis(
+    () => runChecked(changesetBriefTool.inputSchema, withoutUndefined(args), (checked) => changesetBriefHandler(checked, undefined, { unbounded })),
+    json
+  );
 }
 
 /** `dr changeset impact [changeset]`. */
@@ -166,7 +173,8 @@ export function registerChangesetAnalysisCommands(changesetGroup: Command): void
     .option("--max-connections <n>", "With --sections layers: connections listed per element, direction, predicate and layer", parseInteger(0))
     .option("--max-hops <n>", "How many hops the intent trace walks (default 4)", parseInteger(1))
     .option("--hub-threshold <n>", "The intent trace does not walk through an element with more relationships than this (default 15)", parseInteger(0))
-    .option("--target-bytes <n>", "With --sections: the size the answer aims for (default 15 KB, the compact budget; up to about 40 KB fits one tool result)", parseInteger(2000))
+    .option("--target-bytes <n>", "The size the answer keeps to, lists paged past it (default 15 KB; --detail full prints everything unless this, --limit or --offset is given)", parseInteger(2000))
+    .option("--connection-offset <n>", "With --sections changes or layers: skip this many connections of each element", parseInteger(0))
     .option("--drift-limit <n>", "The most entries of each of the drift's base-change lists", parseInteger(1))
     .option("--drift-offset <n>", "Skip this many entries of each drift base-change list", parseInteger(0))
     .option("--since <revision>", "A revision, or the revisionToken an earlier brief returned: adds what changed since", parseSince)

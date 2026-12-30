@@ -9,17 +9,32 @@
  * LARGE_PLAN changed elements, a bootstrap) has its elements summarised by type instead, and long id
  * lists summarised, so the default stays well under 30 KB. `sections` returns only the sections it
  * names (a small header besides), each in a compact form. A list too long for the size target
- * (SECTIONS_COMPACT_TARGET_BYTES, 15 KB, the caller's to change with targetBytes) comes a page at a time: `pages` gives each list's
+ * (SECTIONS_COMPACT_TARGET_BYTES, 15 KB, the caller's to change with targetBytes) comes a page at a time: `page` gives each list's
  * true total, how many items the answer holds, and the call that returns the next page. No limit
  * here puts anything out of reach: counts and summaries are over the whole list, and every item is
- * a page away. `detail: "full"` returns the full brief unchanged, or the named sections as it has them.
+ * a page away. `detail: "full"` returns the full brief, or the named sections as it has them, paged
+ * the same way when they pass the 40 KB one tool result holds (#2699). One element with more
+ * connections than a page holds has them a page at a time (`connectionPage`, `connectionOffset`).
+ * The default brief is held to its budget by changeset-brief-budget.ts.
  *
  * See "Iterating on a plan" in docs/CHANGE_MODELING.md.
  */
 
 import { getAllLayerIds } from "../generated/layer-registry.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
-import { COMPACT_ANSWER_BYTES, nextPageCall } from "./paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, nextPageCall, type Page } from "./paging.js";
+import {
+  arrayAt,
+  connectionWindow,
+  cutReview,
+  cutReviewNote,
+  FILE_IDS_PER_ENTRY,
+  OVERSIZED_CONNECTIONS,
+  REVIEW_SHARE,
+  sliceAt,
+  type AgentReview,
+  type CutReview,
+} from "./changeset-brief-cuts.js";
 import type { BriefDelta } from "./changeset-brief-delta.js";
 import {
   SAME_FILE_PEERS,
@@ -60,6 +75,7 @@ export const BRIEF_SECTIONS = [
   "feedback",
   "delta",
   "unreferenced",
+  "review",
 ] as const;
 
 export type BriefSection = (typeof BRIEF_SECTIONS)[number];
@@ -119,6 +135,10 @@ export interface BuildChange {
   /** Who decided it, in one line (codebase_extract's changes only; see `originLabel`). */
   origin?: string;
   connections: string[];
+  /** Set when `connections` is a page of the element's connections: how many it has. */
+  connectionTotal?: number;
+  /** Set with `connectionTotal`: where the page sits; `connectionOffset` reads on. */
+  connectionPage?: Page;
 }
 
 /** The compact change's `sourceLocations`: the source reference's field change without its name, when it changed. */
@@ -194,6 +214,8 @@ export interface CompactChange {
    * always listed. `sections: ["changes"]` with ids lists every one.
    */
   testSketches?: TestSketchCount;
+  /** Set when `connections` holds only the first of the element's lines, to keep the brief in budget: how many there are. */
+  connectionTotal?: number;
   /**
    * `predicate → id` for a relationship from this element, `predicate ← id` for one into it from an
    * element the changeset does not change, or from a changed element the answer leaves out (a filter
@@ -272,6 +294,11 @@ export interface CompactBrief {
   changes?: CompactChange[];
   /** A large plan's changed elements, counted per type with the first ids of each. */
   changesByType?: ChangesByType[];
+  /**
+   * Set when the brief was past its budget and lists were cut: each cut list's true length and how
+   * many items it holds here. `more` names the call that reads each.
+   */
+  page?: { offset: number; totals: Record<string, number>; returned: Record<string, number> };
   /** `status source --predicate--> target` for relationships between unchanged elements. */
   relationshipChanges: string[];
   alreadyInBase?: ChangesetBrief["alreadyInBase"];
@@ -676,6 +703,8 @@ export function deltaLists(delta: BriefDelta): Record<string, unknown[]> {
     "acceptedGaps.reopened": delta.acceptedGaps.reopened,
     "intent.newlyTraced": delta.intent.newlyTraced,
     "intent.newlyUntraced": delta.intent.newlyUntraced,
+    "gaps.opened": gapLines(delta.gaps.opened),
+    "gaps.closed": gapLines(delta.gaps.closed),
     // What was unstaged since: up to MAX_UNSTAGED_TOMBSTONES, paged like the rest (an unstage's recovery call reads it).
     unstaged: delta.unstaged,
   };
@@ -711,7 +740,7 @@ export function compactDelta(delta: BriefDelta, options: { limit?: number; offse
       (u) =>
         `#${u.sequence} ${u.operation} ${u.source ? rel({ source: u.source, predicate: u.predicate ?? "?", target: u.target ?? "?" }) : (u.elementId ?? "")} (unstaged at ${u.removedAt})`
     ),
-    gaps: { opened: gapLines(delta.gaps.opened), closed: gapLines(delta.gaps.closed) },
+    gaps: { opened: capped(gapLines(delta.gaps.opened), "gaps.opened"), closed: capped(gapLines(delta.gaps.closed), "gaps.closed") },
     ...(delta.acceptedGaps.accepted.length + delta.acceptedGaps.reopened.length > 0
       ? {
           acceptedGaps: {
@@ -859,6 +888,8 @@ export function compactBrief(
     limit?: number;
     /** Ids shown per type in the summaries: changesByType and grouped gaps (default 5). */
     idsPerType?: number;
+    /** Count the changed elements per type (`changesByType`) whatever their number: listed, they pass the budget. */
+    summarise?: boolean;
   } = {}
 ): CompactBrief {
   const limit = options.limit ?? LIST_LIMIT;
@@ -877,7 +908,8 @@ export function compactBrief(
   const deltaCut = options.delta ? Object.values(deltaLists(options.delta)).some((list) => list.length > limit) : false;
 
   const withDelta = !!options.delta;
-  const elementList = withDelta ? {} : large ? { changesByType: changesByType(brief, idsPerType) } : { changes };
+  const summarise = large || !!options.summarise;
+  const elementList = withDelta ? {} : summarise ? { changesByType: changesByType(brief, idsPerType) } : { changes };
   const sectionNames = `sections: [...] for only some sections (${BRIEF_SECTIONS.join(", ")}; add detail: "full" for them in full)`;
   const more =
     (withDelta
@@ -886,15 +918,15 @@ export function compactBrief(
           ? `The delta's lists hold their first ${limit} entries (delta.counts has the full lengths); ` +
             'sections: ["delta"] with since and offset pages them. '
           : "")
-      : large
-        ? `This plan changes ${changedCount} elements, so changesByType counts them per type with the first ${idsPerType} ids ` +
+      : summarise
+        ? `This plan changes ${changedCount} elements${large ? "" : ", too many to list within the size budget"}, so changesByType counts them per type with the first ${idsPerType} ids ` +
           'of each; sections: ["changes"] lists every one with its connections, a page at a time (page has the totals and nextOffset). '
         : "Each changed element is listed with a short description, its files and its connections; attributes are in the full brief. ") +
     (brief.gaps.length > limit ? 'Gaps that say the same thing share a line, every gap counted (sections: ["gaps"] lists each, a page at a time). ' : "") +
     (Object.values(brief.descriptionMentions ?? {}).some((ids) => ids.length > limit)
       ? 'descriptionMentions lists the first ids of each list (sections: ["descriptionMentions"] pages them all). '
       : "") +
-    (changes.some((c) => c.testSketches)
+    (!summarise && changes.some((c) => c.testSketches)
       ? `${changes.filter((c) => c.testSketches).length} changed elements have more test sketches than are listed (testSketches counts them): sections: ["changes"] with ids lists every connection. `
       : "") +
     (intent.more ? "intent.more says which intent lists are not whole. " : "") +
@@ -967,7 +999,27 @@ export interface CompactLayerChange {
   connections: string[];
   /** Connections not listed, per `predicate → layer` (or `←`), marked `(base)` or `(deleted)`. */
   connectionCounts?: Record<string, number>;
+  /** Set when `connections` is a page of the lines: how many there are, and where the page sits. */
+  connectionTotal?: number;
+  connectionPage?: Page;
 }
+
+/** The full brief's own fields that hold lists or text, as `briefSections` names them, in the brief's order. */
+export const WHOLE_BRIEF_SECTIONS: readonly BriefSection[] = [
+  "changeset",
+  "descriptionMentions",
+  "alreadyInBase",
+  "layers",
+  "relationshipChanges",
+  "reach",
+  "gaps",
+  "acceptedGaps",
+  "unwired",
+  "intent",
+  "codeTouched",
+  "feedback",
+  "review",
+];
 
 /** A planned code element with no source reference. */
 export interface UnreferencedElement {
@@ -1054,8 +1106,8 @@ export interface SectionsBrief {
    */
   changeset: { id: string; name: string; status: string; description?: string; drift?: BriefDrift | CompactDrift };
   summary: ChangesetBrief["summary"];
-  /** Elements the plan stages an add and a delete of (#2278): in no count, named in every answer that has any. */
-  netZero?: NetZeroElements;
+  /** Elements the plan stages an add and a delete of (#2278): in no count, named in every answer that has any; ids alone in a full brief. */
+  netZero?: NetZeroElements | string[];
   /** With `summary` or `byLayer`: changed elements per layer, in layer order (the filter's, when one is given). */
   byLayer?: CompactBrief["byLayer"];
   reach?: ChangesetBrief["reach"];
@@ -1067,8 +1119,8 @@ export interface SectionsBrief {
    * the plan leaves them), so the elements a plan links to read in the same call (#1395).
    */
   unchanged?: unknown[];
-  /** The sections returned, in the order asked. */
-  sections: BriefSection[];
+  /** The sections returned, in the order asked; absent from a full brief that comes a page at a time. */
+  sections?: BriefSection[];
   /** The filter applied to the element sections, when one was given. */
   filter?: SectionFilter;
   /** The build view of each changed element (see BuildChange). */
@@ -1077,6 +1129,8 @@ export interface SectionsBrief {
   layers?: ChangesetBrief["layers"] | Array<{ layer: string; changes: CompactLayerChange[] }>;
   relationshipChanges?: ChangesetBrief["relationshipChanges"];
   alreadyInBase?: ChangesetBrief["alreadyInBase"];
+  /** The reviewer's verdicts: cut to a share of the answer unless `review` is asked for, which pages them. */
+  review?: CutReview;
   /** One line per gap; the gaps themselves, with examples, in full. */
   gaps?: string[] | BriefGap[];
   /** A page of each list, with its total; in full, the lists whole. */
@@ -1094,8 +1148,8 @@ export interface SectionsBrief {
   /** With since: the compact delta, or in full the whole one when `delta` is named. */
   delta?: CompactDelta | BriefDelta;
   /**
-   * Compact only, whenever the answer has a list: each list's total and how many items the answer
-   * holds, and `nextOffset` when any list has more.
+   * Whenever a compact answer has a list, or a full one is cut: each list's total and how many items
+   * the answer holds, and `nextOffset` when any list has more.
    */
   page?: SectionsPage;
   more: string;
@@ -1113,8 +1167,24 @@ export interface SectionsOptions {
    * (every list whole, when they fit). When given, it is the page size whatever the bytes.
    */
   limit?: number;
-  /** The size the answer aims for when `limit` is absent (default SECTIONS_COMPACT_TARGET_BYTES, the compact budget). A target: a page holds at least one item. */
+  /**
+   * The size the answer keeps to (default SECTIONS_COMPACT_TARGET_BYTES, the compact budget; in full,
+   * DEFAULT_ANSWER_BYTES, what one tool result holds). A page holds at least one item.
+   */
   targetBytes?: number;
+  /** Full only: no budget at all, for a reader with no result limit (`dr changeset brief --detail full`). */
+  unbounded?: boolean;
+  /** Skip this many connections of each element listed (changes, layers): the previous answer's connectionPage.nextOffset. */
+  connectionOffset?: number;
+  /** The reviewer's verdicts, when there are any. */
+  review?: AgentReview;
+  /** Fields the caller adds to the answer (the empty plan's, a milestone's): measured with it. */
+  extra?: Record<string, unknown>;
+  /**
+   * The answer is the full brief a page at a time: its own fields under their own names, the
+   * changeset whole, and next-page calls that name no sections. Used with `full`.
+   */
+  wholeBrief?: boolean;
   /** Connections listed per direction, predicate and other layer in the compact `layers` section (default CONNECTIONS_PER_GROUP). */
   maxConnections?: number;
   /** The intent section also lists the traced elements, each with what it traces to, paged like the others (default: counted). */
@@ -1244,10 +1314,12 @@ function unwiredByType(elements: NonNullable<ChangesetBrief["unwired"]>["element
  * Each section comes in a compact form, and every list in the answer is the same page: `limit`
  * items from `offset`. `page` has each list's true total and how many items the answer holds, and
  * `nextOffset` while any list has more, so the same call with that offset continues them all and
- * the pages together are every item, once. Without `limit`, the page is as long as keeps the answer
- * near `targetBytes` (and at least one item); a section the answer holds only part of also gets a
- * summary counted over all of it. With `full`, each section is as the full brief has it, whatever
- * its size.
+ * the pages together are every item, once. The page is as long as keeps the answer near
+ * `targetBytes` (at least one item, at most `limit`); a section the answer holds only part of also
+ * gets a summary counted over all of it. An element whose connections alone pass the target lists a
+ * page of them (`connectionPage`), read on with `connectionOffset`. With `full`, each section is as
+ * the full brief has it: whole when that fits DEFAULT_ANSWER_BYTES (or `targetBytes`), else paged
+ * the same way; `unbounded` returns it whole whatever its size.
  */
 export function briefSections(brief: ChangesetBrief, sections: readonly BriefSection[], options: SectionsOptions = {}): SectionsBrief {
   const names = [...new Set(sections)];
@@ -1263,26 +1335,36 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
     return (ids?.has(id) ?? false) || (byKind?.keeps(id) ?? false);
   };
   const full = !!options.full;
+  const whole = !!options.wholeBrief;
+  const bounded = !(full && options.unbounded);
+  const offset = Math.max(0, options.offset ?? 0);
+  const connectionOffset = bounded ? Math.max(0, options.connectionOffset ?? 0) : 0;
+  const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
+  const target = options.targetBytes ?? (full ? DEFAULT_ANSWER_BYTES : SECTIONS_COMPACT_TARGET_BYTES);
   const netZeroHeader = compactNetZero(brief, LIST_LIMIT);
-  const out: SectionsBrief = {
-    detail: full ? "full" : "compact",
-    revision: brief.revision,
-    revisionToken: brief.revisionToken,
-    changeset: headerOf(brief),
-    summary: brief.summary,
-    ...(netZeroHeader ? { netZero: netZeroHeader } : {}),
-    sections: names,
-    ...(filter
-      ? {
-          filter: {
-            ...(filter.layers?.length ? { layers: filter.layers } : {}),
-            ...(filter.types?.length ? { types: filter.types } : {}),
-            ...(filter.ids?.length ? { ids: filter.ids } : {}),
-          },
-        }
-      : {}),
-    more: "",
-  };
+  const out: SectionsBrief = whole
+    ? // The full brief under its own names; its lists are set below.
+      ({ revision: brief.revision, revisionToken: brief.revisionToken, changeset: brief.changeset, summary: brief.summary, more: "" } as unknown as SectionsBrief)
+    : {
+        detail: full ? "full" : "compact",
+        revision: brief.revision,
+        revisionToken: brief.revisionToken,
+        changeset: headerOf(brief),
+        summary: brief.summary,
+        ...(netZeroHeader ? { netZero: netZeroHeader } : {}),
+        sections: names,
+        ...(filter
+          ? {
+              filter: {
+                ...(filter.layers?.length ? { layers: filter.layers } : {}),
+                ...(filter.types?.length ? { types: filter.types } : {}),
+                ...(filter.ids?.length ? { ids: filter.ids } : {}),
+              },
+            }
+          : {}),
+        more: "",
+      };
+  Object.assign(out, options.extra);
   const notes: string[] = [];
   /** Parts of the answer that are cut outside the paged lists (each named in a note): the answer is then never "whole". */
   const cutApart: string[] = [];
@@ -1308,18 +1390,59 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           return { ...brief.unwired, totals: unwiredTotals(kept), elements: kept };
         })()
       : brief.unwired;
-  const offset = Math.max(0, options.offset ?? 0);
   const maxConnections = options.maxConnections ?? CONNECTIONS_PER_GROUP;
   const values = out as unknown as Record<string, unknown>;
   const lists: PagedList[] = [];
   /** Each sets its section's value to the page of `n` items from the offset. */
   const renderers: Array<(n: number) => void> = [];
   /** A list section: its items, how a page of them makes the section's value, and its summary of the whole. */
-  const list = <T>(name: BriefSection, all: T[], wrap: (page: T[]) => unknown, summary?: () => Record<string, unknown>) => {
-    lists.push({ key: name, section: name, total: all.length, ...(summary ? { summary } : {}) });
+  const list = <T>(name: BriefSection, all: T[], wrap: (page: T[]) => unknown, summary?: () => Record<string, unknown>, key: string = name) => {
+    lists.push({ key, section: name, total: all.length, ...(summary ? { summary } : {}) });
     renderers.push((n) => {
-      values[name] = wrap(all.slice(offset, offset + n));
+      values[key] = wrap(all.slice(offset, offset + n));
     });
+  };
+  /** A section that is an object holding lists: each list at `paths` is one of the answer's lists, named `prefix.path`. */
+  const nested = <T extends object>(name: BriefSection, object: T, paths: string[], assign: (copy: T) => void, key = (path: string) => `${name}.${path}`) => {
+    const present = paths.filter((path) => arrayAt(object, path));
+    for (const path of present) lists.push({ key: key(path), section: name, total: arrayAt(object, path)!.length });
+    renderers.push((n) => assign(sliceAt(object, present, (all) => all.slice(offset, offset + n))));
+  };
+
+  // One element's connections: how many the answer lists of each (all, until one alone passes the
+  // target), the longest list it holds, and the elements it holds a page of.
+  let connectionCap = Number.MAX_SAFE_INTEGER;
+  let widest = 0;
+  const cutElements: Array<{ section: "changes" | "layers"; id: string; page: Page }> = [];
+  const windowOf = <C>(section: "changes" | "layers", id: string, shown: C[], all: () => C[], staged: (connection: C) => boolean) => {
+    widest = Math.max(widest, shown.length);
+    if (connectionOffset === 0 && shown.length <= connectionCap) return undefined;
+    const window = connectionWindow(all(), staged, connectionOffset, connectionCap);
+    if (window.connectionPage.nextOffset !== undefined) cutElements.push({ section, id, page: window.connectionPage });
+    return window;
+  };
+  const stagedLine = (line: string) => !line.endsWith(" (base)");
+  /** A file with more ids than one entry holds, as several entries, so that it can be paged; whole when the answer is unbounded. */
+  const chunked = <T extends { file: string }, K extends keyof T>(entries: T[], key: K, rest: (entry: T) => T): T[] =>
+    !bounded
+      ? entries
+      : entries.flatMap((entry) => {
+          const all = entry[key] as unknown as unknown[];
+          if (all.length <= FILE_IDS_PER_ENTRY) return [entry];
+          return Array.from({ length: Math.ceil(all.length / FILE_IDS_PER_ENTRY) }, (_, i) => ({
+            ...(i === 0 ? entry : rest(entry)),
+            [key]: all.slice(i * FILE_IDS_PER_ENTRY, (i + 1) * FILE_IDS_PER_ENTRY),
+          }));
+        });
+
+  /** The drift with its lists among the answer's: the overlaps, and the base-change lists when they came whole (#1373). */
+  const nestedDrift = (name: BriefSection, drift: BriefDrift, assign: (copy: BriefDrift) => void, prefix: string) => {
+    const overlapping = ["overlapping.elements", "overlapping.relationships"];
+    const key = (path: string) => `${prefix}.${path.replace("baseChanges.", "")}`;
+    if (!options.driftWhole || !drift.baseChanges) return nested(name, drift, overlapping, assign, key);
+    const { page: _page, truncated: _truncated, ...rest } = drift.baseChanges as typeof drift.baseChanges & { page?: unknown };
+    const baseLists = ["elementsAdded", "elementsRemoved", "elementsChanged", "relationshipsAdded", "relationshipsRemoved"];
+    nested(name, { ...drift, baseChanges: rest as typeof drift.baseChanges }, [...baseLists.map((l) => `baseChanges.${l}`), ...overlapping], assign, key);
   };
 
   for (const name of names) {
@@ -1328,15 +1451,20 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         const description = brief.changeset.description;
         // The drift is named once: in the drift section when that is asked for, here otherwise (#1373).
         const drift = names.includes("drift") ? undefined : brief.changeset.drift;
-        out.changeset = {
-          ...out.changeset,
-          ...(description ? { description } : {}),
-          ...(drift ? { drift: full ? drift : compactDrift(drift) } : {}),
+        if (!whole) out.changeset = { ...out.changeset, ...(description ? { description } : {}) };
+        if (!drift) break;
+        const put = (value: BriefDrift | CompactDrift) => {
+          out.changeset = { ...out.changeset, drift: value };
         };
-        const dropped = drift && !full ? driftListsNote(drift) : undefined;
-        if (dropped) {
-          notes.push(dropped);
-          cutApart.push("changeset.drift");
+        if (full) {
+          nestedDrift(name, drift, put, "changeset.drift");
+        } else {
+          nested(name, compactDrift(drift), ["overlapping"], put, (path) => `changeset.drift.${path}`);
+          const dropped = driftListsNote(drift);
+          if (dropped) {
+            notes.push(dropped);
+            cutApart.push("changeset.drift");
+          }
         }
         break;
       }
@@ -1346,37 +1474,16 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           notes.push("No drift: the changeset is not staged.");
           break;
         }
-        out.drift = drift;
         const driftPage = (drift.baseChanges as { page?: { nextOffset?: number } } | undefined)?.page;
-        const baseChanges = drift.baseChanges;
-        if (!full && options.driftWhole && baseChanges) {
-          // The base-change lists came whole: they page with the answer's other lists, under the same
-          // limit, offset and size target, and page.totals has each one's length (#1373).
-          const { page: _page, truncated: _truncated, ...rest } = baseChanges as typeof baseChanges & { page?: unknown };
-          const driftLists = {
-            elementsAdded: baseChanges.elementsAdded,
-            elementsRemoved: baseChanges.elementsRemoved,
-            elementsChanged: baseChanges.elementsChanged,
-            relationshipsAdded: baseChanges.relationshipsAdded,
-            relationshipsRemoved: baseChanges.relationshipsRemoved,
-          };
-          for (const [key, all] of Object.entries(driftLists)) lists.push({ key: `drift.${key}`, section: name, total: all.length });
-          renderers.push((n) => {
-            const cutTo = <T>(all: T[]): T[] => all.slice(offset, offset + n);
-            out.drift = {
-              ...drift,
-              baseChanges: {
-                ...rest,
-                elementsAdded: cutTo(driftLists.elementsAdded),
-                elementsRemoved: cutTo(driftLists.elementsRemoved),
-                elementsChanged: cutTo(driftLists.elementsChanged),
-                relationshipsAdded: cutTo(driftLists.relationshipsAdded),
-                relationshipsRemoved: cutTo(driftLists.relationshipsRemoved),
-              } as typeof baseChanges,
-            };
-          });
-          break;
-        }
+        nestedDrift(
+          name,
+          drift,
+          (copy) => {
+            out.drift = copy;
+          },
+          "drift"
+        );
+        if (options.driftWhole) break;
         // The drift's base-change lists page with driftLimit and driftOffset, apart from the answer's other lists.
         if (driftPage?.nextOffset !== undefined) {
           notes.push(
@@ -1386,7 +1493,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         } else if (!driftPage && drift.baseChanges?.truncated) {
           notes.push(
             "The drift's base-change lists are cut where they are built (baseChanges.truncated): baseChanges.counts has " +
-              "the true totals. driftLimit and driftOffset page them once the drift paging change (PR 1272) is on main."
+              "the true totals."
           );
         }
         break;
@@ -1404,15 +1511,24 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
             return { layer: l.layer, added: count("added"), updated: count("updated"), deleted: count("deleted") };
           })
           .filter((l) => l.added + l.updated + l.deleted > 0);
+        // The header counts the net-zero elements with the first ids: here they are all listed.
+        if (name === "summary" && netZeroHeader && netZeroHeader.count > netZeroHeader.ids.length) {
+          nested(name, { ...netZeroHeader, ids: brief.netZero! }, ["ids"], (copy) => {
+            out.netZero = copy;
+          }, () => "netZero");
+        }
         break;
       case "reach":
         out.reach = brief.reach;
         break;
       case "changesByType": {
         const kept = { ...brief, layers: brief.layers.map((l) => ({ ...l, changes: l.changes.filter((c) => keep(c.id)) })) };
-        out.changesByType = changesByType(kept, full ? Number.MAX_SAFE_INTEGER : IDS_PER_TYPE);
+        let groups = changesByType(kept, full ? Number.MAX_SAFE_INTEGER : IDS_PER_TYPE);
+        // Every id of every type, only while that leaves room for something else.
+        if (full && bounded && measure(groups) > target / 2) groups = changesByType(kept, IDS_PER_TYPE);
+        out.changesByType = groups;
         // Each type lists its first ids and counts the rest: say where every id of a type is listed.
-        const cut = out.changesByType.filter((g) => g.more);
+        const cut = groups.filter((g) => g.more);
         if (cut.length > 0) {
           notes.push(
             `changesByType lists the first ${IDS_PER_TYPE} ids of each type and counts the rest in more ` +
@@ -1424,51 +1540,59 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         }
         break;
       }
-      case "neighborFiles": {
-        const files = compactChanges(brief).neighborFiles;
-        if (full) out.neighborFiles = files;
-        else list(name, files, (page) => page);
+      case "neighborFiles":
+        list(name, compactChanges(brief).neighborFiles, (page) => page);
         break;
-      }
       case "changes": {
         const all = compactChanges(brief, keep).build.filter((c) => keep(c.id));
-        if (full) out.changes = all;
-        else list(name, all, (page) => page, () => ({ byLayer: countBy(all.map((c) => c.id.split(".")[0])), byType: countBy(all.map((c) => typeOfId(c.id))) }));
+        // An element's connections as `ids` with its id alone lists them: a page of them is the same
+        // page whatever else is shown.
+        let alone: Map<string, string[]> | undefined;
+        const linesOf = (id: string) =>
+          (alone ??= new Map(compactChanges(brief, () => false).build.map((c) => [c.id, c.connections]))).get(id)!;
+        list(
+          name,
+          all,
+          (page) =>
+            page.map((c) => {
+              const window = windowOf("changes", c.id, c.connections, () => linesOf(c.id), stagedLine);
+              return window ? { ...c, ...window } : c;
+            }),
+          () => ({ byLayer: countBy(all.map((c) => c.id.split(".")[0])), byType: countBy(all.map((c) => typeOfId(c.id))) })
+        );
         break;
       }
       case "layers": {
-        if (full) {
-          out.layers = filter
-            ? brief.layers.map((l) => ({ ...l, changes: l.changes.filter((c) => keep(c.id)) })).filter((l) => l.changes.length > 0)
-            : brief.layers;
-          break;
-        }
         const otherLayers = options.filter?.otherLayers?.length ? new Set(options.filter.otherLayers) : undefined;
         const all = brief.layers.flatMap((l) => l.changes.filter((c) => keep(c.id)).map((c) => ({ layer: l.layer, change: c })));
+        const shownAs = (change: ChangesetBrief["layers"][number]["changes"][number]) => {
+          if (full) {
+            const window = windowOf("layers", change.id, change.connections, () => change.connections, (n) => n.status !== "unchanged");
+            return window ? { ...change, ...window } : change;
+          }
+          const compact = compactLayerChange(change, maxConnections, otherLayers);
+          const window = windowOf("layers", change.id, compact.connections, () => compact.connections, () => true);
+          return window ? { ...compact, ...window } : compact;
+        };
         list(
           name,
           all,
           (page) => {
-            const grouped: Array<{ layer: string; changes: CompactLayerChange[] }> = [];
+            const grouped: Array<{ layer: string; changes: unknown[] }> = [];
             for (const { layer, change } of page) {
               if (grouped[grouped.length - 1]?.layer !== layer) grouped.push({ layer, changes: [] });
-              grouped[grouped.length - 1].changes.push(compactLayerChange(change, maxConnections, otherLayers));
+              grouped[grouped.length - 1].changes.push(shownAs(change));
             }
             return grouped;
           },
-          () => ({ byType: countBy(all.map((a) => typeOfId(a.change.id))) })
+          full ? undefined : () => ({ byType: countBy(all.map((a) => typeOfId(a.change.id))) })
         );
         break;
       }
       case "relationshipChanges":
-        if (full) out.relationshipChanges = brief.relationshipChanges;
-        else list(name, brief.relationshipChanges, (page) => page);
+        list(name, brief.relationshipChanges, (page) => page);
         break;
       case "alreadyInBase": {
-        if (full) {
-          out.alreadyInBase = brief.alreadyInBase;
-          break;
-        }
         type Entry = { element: string } | { relationship: ChangesetBrief["alreadyInBase"]["relationships"][number] };
         const entries: Entry[] = [
           ...brief.alreadyInBase.elements.map((element) => ({ element })),
@@ -1487,13 +1611,10 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       }
       case "gaps": {
         const kept = brief.gaps.filter((g) => keep(g.element));
-        if (full) out.gaps = kept;
-        else {
-          list(name, kept.map(gapSectionLine), (page) => page, () => ({
-            byKind: countBy(kept.map((g) => g.kind)),
-            byType: countBy(kept.map((g) => typeOfId(g.element))),
-          }));
-        }
+        list<BriefGap | string>(name, full ? kept : kept.map(gapSectionLine), (page) => page, () => ({
+          byKind: countBy(kept.map((g) => g.kind)),
+          byType: countBy(kept.map((g) => typeOfId(g.element))),
+        }));
         break;
       }
       case "descriptionMentions": {
@@ -1504,7 +1625,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         }
         // Never narrowed: the finding is about the plan's description, and none of these is a changed element.
         if (full) {
-          out.descriptionMentions = mentions;
+          nested(name, mentions, Object.keys(mentions), (copy) => {
+            out.descriptionMentions = copy;
+          });
           break;
         }
         for (const [key, ids] of Object.entries(mentions)) lists.push({ key: `${name}.${key}`, section: name, total: ids.length });
@@ -1513,25 +1636,20 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
         });
         break;
       }
-      case "acceptedGaps": {
-        const kept = brief.acceptedGaps.filter((g) => keep(g.element));
-        if (full) out.acceptedGaps = kept;
-        else list(name, kept, (page) => page);
+      case "acceptedGaps":
+        list(name, brief.acceptedGaps.filter((g) => keep(g.element)), (page) => page);
         break;
-      }
       case "unwired": {
         if (!unwired) break;
+        const { elements, ...head } = unwired;
         if (full) {
-          out.unwired = unwired;
+          list(name, elements, (page) => ({ ...head, elements: page }));
           break;
         }
-        const { elements, ...head } = unwired;
         // Grouped by type, once (#1671): each connection with how many elements lack it, per-layer counts alone when that would be long.
         // The elements are listed beside it, a page at a time, as a row each: the connections are not repeated on every element.
         const withEntries = unwiredByType(elements);
-        const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
-        const room = (options.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES) / 4;
-        const grouped = measure(withEntries) <= room ? withEntries : unwiredByType(elements, false);
+        const grouped = measure(withEntries) <= target / 4 ? withEntries : unwiredByType(elements, false);
         // unwired: "full" asked for every element's own entries: they stay.
         const rows = unwired.mode === "full" ? elements : elements.map(({ byLayer, ...row }) => ({ ...row, byLayer: byLayer.map(({ entries: _entries, ...layer }) => layer) }));
         list(name, rows, (page) => ({ ...head, ...grouped, elements: page, rows: "an element's connections are the ones its type lists in byType (detail: \"full\" gives them per element)" }));
@@ -1539,7 +1657,9 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       }
       case "intent": {
         if (full) {
-          out.intent = intent;
+          nested(name, intent, ["traced", "untraced", "unanchored", "noCatalogRoute", "walk.blockedByHub"], (copy) => {
+            out.intent = copy;
+          });
           break;
         }
         // The untraced, the ones the hub rule did not walk (notWalked), the unanchored and the noCatalogRoute ids, and the traced with `traced`: each the same page; the counts beside them are of all.
@@ -1557,7 +1677,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       }
       case "codeTouched": {
         if (full) {
-          out.codeTouched = brief.codeTouched;
+          list(name, chunked(brief.codeTouched, "elements", (e) => e), (page) => page);
           break;
         }
         const files: CompactCodeFile[] = [];
@@ -1568,7 +1688,7 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
           if (filter && changed.length === 0) continue;
           files.push({ file, changed, ...(neighbors > 0 ? { neighbors } : {}) });
         }
-        list(name, files, (page) => page, () => ({
+        list(name, chunked(files, "changed", ({ file }) => ({ file, changed: [] })), (page) => page, () => ({
           changedElements: files.reduce((sum, f) => sum + f.changed.length, 0),
           neighborOnlyFiles: files.filter((f) => f.changed.length === 0).length,
         }));
@@ -1576,22 +1696,30 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       }
       case "unreferenced": {
         const kept = unreferencedElements(brief).filter((u) => keep(u.id));
-        if (full) out.unreferenced = kept;
-        else
-          list(name, kept, (page) => page, () => ({
-            byLayer: countBy(kept.map((u) => u.id.split(".")[0])),
-            byType: countBy(kept.map((u) => typeOfId(u.id))),
-          }));
+        list(
+          name,
+          kept,
+          (page) => page,
+          full
+            ? undefined
+            : () => ({ byLayer: countBy(kept.map((u) => u.id.split(".")[0])), byType: countBy(kept.map((u) => typeOfId(u.id))) })
+        );
         break;
       }
-      case "feedback": {
-        const kept = brief.feedback.filter((f) => keep(f.elementId));
-        if (full) out.feedback = kept;
-        else list(name, kept, (page) => page);
+      case "feedback":
+        list(name, brief.feedback.filter((f) => keep(f.elementId)), (page) => page);
+        break;
+      case "review": {
+        const review = options.review;
+        // Never narrowed: a drop or ask verdict a filter hid would be built over.
+        if (!review) notes.push("The reviewer has given no verdict.");
+        else list(name, review.decisions, (page) => ({ ...review, decisions: page }));
         break;
       }
     }
   }
+  // The full brief lists the net-zero elements by id, and only when there are any.
+  if (whole && brief.netZero) list("summary", brief.netZero, (page) => page, undefined, "netZero");
   if (filter && ids) {
     const known = new Set(brief.layers.flatMap((l) => l.changes.map((c) => c.id)));
     const unknown = [...ids].filter((id) => !known.has(id));
@@ -1601,43 +1729,50 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       const { cards, missing } = options.cardsFor(unknown);
       if (cards.length > 0) {
         notes.push(`Not changed by this changeset, so in unchanged as the plan leaves them: ${cards.length} of the ids.`);
-        if (full) out.unchanged = cards;
-        else {
-          lists.push({ key: "unchanged", section: "changes", total: cards.length });
-          renderers.push((n) => {
-            out.unchanged = cards.slice(offset, offset + n);
-          });
-        }
+        lists.push({ key: "unchanged", section: "changes", total: cards.length });
+        renderers.push((n) => {
+          out.unchanged = cards.slice(offset, offset + n);
+        });
       }
       if (missing.length > 0) notes.push(`Not in the model or the plan: ${missing.join(", ")}.`);
     } else if (unknown.length > 0) {
       notes.push(`Not changed by this changeset: ${unknown.join(", ")}.`);
     }
   }
-  const which = `(${names.join(", ")})${filter ? ", for the elements the filter keeps" : ""}`;
-  if (full) {
-    if (options.delta) out.delta = names.includes("delta") ? options.delta : compactDelta(options.delta);
-    out.more = [...notes, `The sections asked for ${which}, in full. Call without sections for the compact brief.`].join(" ");
-    return out;
-  }
-
   // The delta's lists are lists of this answer when the delta is named; otherwise it comes from its start.
   const delta = options.delta;
   if (delta && names.includes("delta")) {
-    for (const [key, all] of Object.entries(deltaLists(delta))) lists.push({ key: `delta.${key}`, section: "delta", total: all.length });
-    renderers.push((n) => {
-      out.delta = compactDelta(delta, { limit: n, offset });
-    });
+    if (full) {
+      nested("delta", delta, Object.keys(deltaLists(delta)), (copy) => {
+        out.delta = copy;
+      });
+    } else {
+      for (const [key, all] of Object.entries(deltaLists(delta))) lists.push({ key: `delta.${key}`, section: "delta", total: all.length });
+      renderers.push((n) => {
+        out.delta = compactDelta(delta, { limit: n, offset });
+      });
+    }
   } else if (delta) {
     out.delta = compactDelta(delta);
     if (Object.keys(out.delta.counts ?? {}).length > 0) {
       notes.push("The delta's lists hold their first entries (delta.counts has the full lengths): name delta in sections to page them.");
     }
   }
+  // The reviewer's verdicts ride along with every answer, cut to a share of it when they are many.
+  const review = options.review;
+  if (review && !names.includes("review")) {
+    out.review = bounded ? cutReview(review, target * REVIEW_SHARE, measure) : review;
+    const note = cutReviewNote(out.review, `changeset_brief ${JSON.stringify({ ...ownArgs(options.callArgs), sections: ["review"] })}`);
+    if (note) {
+      notes.push(note);
+      cutApart.push("review");
+    }
+  }
 
-  const measure = options.measure ?? ((value: unknown) => Buffer.byteLength(JSON.stringify(value, null, 2) ?? ""));
-  const target = options.targetBytes ?? SECTIONS_COMPACT_TARGET_BYTES;
   const longest = Math.max(0, ...lists.map((l) => l.total - offset));
+  const which = `(${names.join(", ")})${filter ? ", for the elements the filter keeps" : ""}`;
+  /** The call's arguments as the next page repeats them. */
+  const nextArgs = whole ? { ...options.callArgs } : { ...options.callArgs, sections: names };
   /**
    * How to read a build view (`changes`) cut into pages one layer at a time (#2541): the layers it
    * has, with their counts, and the call for the first. Only while the page is cut and no layer is asked for.
@@ -1654,11 +1789,28 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       "then each other layer, each following its own next-page call."
     );
   };
+  /** The call that reads on in each element whose connections the answer holds a page of. */
+  const connectionNote = (): string[] => {
+    if (cutElements.length === 0) return [];
+    const shown = cutElements.slice(0, 3).map(
+      ({ section, id, page }) =>
+        `${id} lists ${page.returned} of its ${page.total} connections: next: changeset_brief ` +
+        JSON.stringify({ ...ownArgs(options.callArgs), sections: [section], ids: [id], connectionOffset: page.nextOffset })
+    );
+    const left = cutElements.length - shown.length;
+    return [
+      `Connections are a page (connectionPage). ${shown.join("; ")}` +
+        `${left > 0 ? `; ${left} more the same way, each with its id and connectionPage.nextOffset` : ""}.`,
+    ];
+  };
 
-  /** The answer with every list a page of `n` items from the offset. */
-  const render = (n: number) => {
+  /** The answer with every list a page of `n` items from the offset; `all` is a full answer that leaves nothing out. */
+  const render = (n: number, all = false) => {
+    cutElements.length = 0;
+    widest = 0;
     for (const renderer of renderers) renderer(n);
-    if (lists.length > 0) {
+    delete out.page;
+    if (lists.length > 0 && !all) {
       const returned = (l: PagedList) => Math.max(0, Math.min(n, l.total - offset));
       const more = lists.some((l) => l.total > offset + n);
       const partial = [...new Set(lists.filter((l) => returned(l) < l.total && l.summary).map((l) => l))];
@@ -1671,37 +1823,56 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       };
     }
     const page = out.page;
+    if (all) {
+      out.more = [...notes, `The sections asked for ${which}, in full. Call without sections for the compact brief.`].join(" ");
+      return out;
+    }
     const short = page ? lists.filter((l) => page.returned[l.key] < l.total) : [];
     const past = offset > 0 && lists.length > 0 && longest === 0;
+    const apart = [...cutApart, ...(cutElements.length > 0 ? ["the connections named above"] : [])];
+    const narrower = whole
+      ? "For less, name the sections you need, narrowed with layers, types or ids " +
+        `(changeset_brief ${JSON.stringify({ ...ownArgs(options.callArgs), detail: "compact", sections: ["changes"] })}).`
+      : "";
+    const state = !page
+      ? ""
+      : short.length === 0
+        ? apart.length === 0
+          ? " Every list is whole (page.totals)."
+          : ` The paged lists are whole (page.totals); ${apart.join(" and ")} ${apart.length === 1 ? "is" : "are"} not, as said above.`
+        : page.nextOffset === undefined
+          ? ` This is the last page (from ${offset}); page.totals has each list's length, and counts and summaries are over the whole lists.`
+          : ` Not everything is here: ${short.map((l) => `${l.key} holds ${page.returned[l.key]} of ${l.total}`).join("; ")}` +
+            `${offset > 0 ? ` (from ${offset})` : ""}; counts and summaries are over the whole lists.` +
+            ` Next page: ${nextPageCall("changeset_brief", nextArgs, page.nextOffset)}.` +
+            layerReading(short) +
+            (options.limit === undefined
+              ? ` The page is sized to keep the answer near ${Math.round(target / 1024)} KB: pass targetBytes for larger or ` +
+                `smaller pages, limit for at most that many items${whole ? "" : ", or narrow with layers, types or ids"}.`
+              : "");
     out.more = [
       ...notes,
+      ...connectionNote(),
       ...(past ? [`offset ${offset} is past the end of every list here (page.totals has their lengths).`] : []),
-      `Only the sections asked for are returned ${which}, each in its compact form.` +
-        (!page
-          ? ""
-          : short.length === 0
-            ? cutApart.length === 0
-              ? " Every list is whole (page.totals)."
-              : ` The paged lists are whole (page.totals); ${cutApart.join(" and ")} ${cutApart.length === 1 ? "is" : "are"} not, as said above.`
-            : page.nextOffset === undefined
-              ? ` This is the last page (from ${offset}); page.totals has each list's length, and counts and summaries are over the whole lists.`
-              : ` Not everything is here: ${short.map((l) => `${l.key} holds ${page.returned[l.key]} of ${l.total}`).join("; ")}` +
-                `${offset > 0 ? ` (from ${offset})` : ""}; counts and summaries are over the whole lists.` +
-                ` Next page: ${nextPageCall("changeset_brief", { ...options.callArgs, sections: names }, page.nextOffset)}.` +
-                layerReading(short) +
-                (options.limit === undefined
-                  ? ` The page is sized to keep the answer near ${Math.round(target / 1024)} KB: pass targetBytes for larger or ` +
-                    "smaller pages, limit for at most that many items, or narrow with layers, types or ids."
-                  : "")) +
-        ` Add detail: "full" for these sections in full at once, or call without sections for the compact brief.`,
+      (whole
+        ? `The full brief is past ${Math.round(target / 1024)} KB, so it comes a page at a time under its own names.`
+        : `Only the sections asked for are returned ${which}, each ${full ? "in full" : "in its compact form"}.`) +
+        state +
+        (whole ? ` ${narrower}` : full ? " Call without sections for the compact brief." : ` Add detail: "full" for these sections in full, or call without sections for the compact brief.`),
     ].join(" ");
     return out;
   };
 
+  if (!bounded) return render(Number.MAX_SAFE_INTEGER, true);
+  const fits = (n: number, all = false) => measure(render(n, all)) <= target;
+  // A full answer that fits is the whole of what was asked, with no page.
+  if (full && !whole && offset === 0 && connectionOffset === 0 && options.limit === undefined && fits(longest, true)) {
+    return render(longest, true);
+  }
+
   // The page size: the longest page, up to the caller's limit, that keeps the answer near the target
   // (at least one item). A limit is the most a page holds, not a size that overrides the target (#1334).
   const cap = options.limit === undefined ? longest : Math.min(options.limit, Math.max(longest, 0));
-  let size = options.limit ?? longest;
   const limitNote = (held: number) =>
     `limit ${options.limit} would take this answer past the ${Math.round(target / 1024)} KB target, so the page ` +
     `holds ${held}: pass a larger targetBytes for a larger page, or narrow with layers, types or ids.`;
@@ -1709,18 +1880,25 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
   // answer that carries it still fits the target. Its count only shrinks, so its length does too.
   const noteAt = notes.length;
   if (options.limit !== undefined) notes.push(limitNote(cap));
-  if (cap > 0 && measure(render(cap)) > target) {
-    let low = 1;
-    let high = cap;
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if (measure(render(middle)) <= target) low = middle;
-      else high = middle - 1;
-    }
-    size = low;
-    if (options.limit !== undefined) notes[noteAt] = limitNote(size);
-  } else if (options.limit !== undefined) {
-    notes.splice(noteAt, 1);
+  const size = cap > 0 ? largestFitting(1, cap, fits) : 0;
+  if (options.limit !== undefined) {
+    if (size < cap) notes[noteAt] = limitNote(size);
+    else notes.splice(noteAt, 1);
   }
-  return render(Math.max(0, size));
+  // One element with more connections than the answer holds: a page of them, the rest by connectionOffset.
+  if (!fits(size) && widest > 1) {
+    const most = widest;
+    const holds = (connections: number) => {
+      connectionCap = connections;
+      return fits(size);
+    };
+    connectionCap = holds(1) ? largestFitting(1, most, holds) : Math.min(most, OVERSIZED_CONNECTIONS);
+  }
+  return render(size);
+}
+
+/** A call's arguments without the ones that narrow or page it: what a call for one part repeats. */
+function ownArgs(callArgs: Record<string, unknown> = {}): Record<string, unknown> {
+  const narrowing = ["layers", "types", "ids", "milestone", "offset", "limit", "driftLimit", "driftOffset", "since", "connectionOffset"];
+  return Object.fromEntries(Object.entries(callArgs).filter(([key]) => !narrowing.includes(key)));
 }

@@ -18,9 +18,10 @@ import { changesetRevision } from "./changeset-graph.js";
 import { reviewForAgent } from "./changeset-review.js";
 import { allowedActions } from "./changeset-purpose.js";
 import { elementFilter, unknownFilterNote } from "./element-filter.js";
-import { nextPageHint, pageOf } from "./paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, largestFitting, nextPageHint, pageOf } from "./paging.js";
+import { cutReview, cutReviewNote, REVIEW_SHARE, type CutReview } from "./changeset-brief-cuts.js";
 
-/** Changes listed per page by default, per detail: about 20 KB of objects or snapshots, and compact lines within the 15 KB compact budget (#2461). */
+/** The most changes listed per page by default, per detail; a page holds fewer when that would pass its size budget (#2699). */
 export const SHOW_LIMITS = { compact: 75, summary: 100, full: 25, ids: 500 } as const;
 
 /** The files an element change's snapshot is sourced to (its source reference's locations). */
@@ -58,11 +59,16 @@ export interface ChangesetShowViewArgs {
  * counts over all its changes, and a page of them in the form `detail` asks for. `dr changeset
  * show --json` returns the same object (detail "summary", every change on one page), so the CLI
  * and the tool answer alike (#1219).
+ *
+ * Without a `limit`, the answer keeps to its budget (15 KB compact, 40 KB otherwise, as `measure`
+ * weighs it): the page holds fewer changes, and long reviewer verdicts are cut (#2699). A caller's
+ * `limit` is taken as given.
  */
 export async function changesetShowView(
   manager: StagingAreaManager,
   changeset: Changeset,
-  args: ChangesetShowViewArgs
+  args: ChangesetShowViewArgs,
+  measure: (view: unknown) => number = (view) => Buffer.byteLength(JSON.stringify(view, null, 2) ?? "")
 ): Promise<Record<string, unknown>> {
   // The reviewer's verdicts from the viewer: which changes to keep, drop, or ask about (with the
   // note), and whether each still applies to the change as staged now.
@@ -77,7 +83,6 @@ export async function changesetShowView(
     ...(verifies ? { verifies } : {}),
     ...(scope ? { scope } : {}),
     actions: allowedActions(purpose, changeset.status),
-    ...(review ? { review } : {}),
     // A plan landed in parts says which (#2167): each part's committed changeset, when, and its size.
     ...(changeset.landed?.length
       ? {
@@ -118,8 +123,19 @@ export async function changesetShowView(
   const bySource = sourceFile ? kept.filter((r) => inSourceFile(r.change)) : kept;
   const narrowed = filter.active || !!operations || !!sourceFile;
 
-  const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, SHOW_LIMITS[detail]);
+  const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
+  // The answer with a page of `size` changes; `sized` says the budget, not the default, set it.
+  const build = (size: number, shown: CutReview | undefined, sized = false): Record<string, unknown> => {
+  const { items, page } = pageOf(bySource, { limit: args.limit, offset: args.offset }, size);
   const notes: string[] = [];
+  const reviewNote = cutReviewNote(
+    shown,
+    `changeset_brief ${JSON.stringify({ changeset: changeset.id, ...(args.rootPath ? { rootPath: args.rootPath } : {}), sections: ["review"] })}`
+  );
+  if (reviewNote) notes.push(reviewNote);
+  if (sized && page.nextOffset !== undefined) {
+    notes.push(`The page is sized to keep the answer near ${Math.round(budget / 1024)} KB: pass limit for more changes at once.`);
+  }
   if (totals.stagedEntries !== undefined) {
     notes.push(
       `totals count each element and link once; changes lists the ${totals.stagedEntries} staged entries, more than that because ` +
@@ -144,6 +160,7 @@ export async function changesetShowView(
     );
   }
 
+  const fields = { ...reviewFields, ...(shown ? { review: shown } : {}) };
   const head = {
     id: changeset.id,
     name: changeset.name,
@@ -166,7 +183,7 @@ export async function changesetShowView(
       ...head,
       baseSnapshot: changeset.baseSnapshot,
       stats: changeset.stats,
-      ...reviewFields,
+      ...fields,
       ...counts,
       changes: items.map((r) => r.change),
       ...tail,
@@ -175,7 +192,7 @@ export async function changesetShowView(
   return {
     ...head,
     detail,
-    ...reviewFields,
+    ...fields,
     ...counts,
     changes:
       detail === "ids"
@@ -183,4 +200,10 @@ export async function changesetShowView(
         : detail === "summary" ? items.map((r) => r.entry) : items.map((r) => changeLine(r.entry)),
     ...tail,
   };
+  };
+  const whole = build(SHOW_LIMITS[detail], review);
+  if (args.limit !== undefined || measure(whole) <= budget) return whole;
+  const shown = review ? cutReview(review, budget * REVIEW_SHARE, measure) : undefined;
+  const size = largestFitting(1, SHOW_LIMITS[detail], (n) => measure(build(n, shown, true)) <= budget);
+  return build(size, shown, true);
 }

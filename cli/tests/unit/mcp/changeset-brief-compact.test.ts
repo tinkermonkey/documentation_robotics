@@ -313,8 +313,12 @@ describe("changeset_brief compact (D2)", () => {
     expect(compact.json.intent.counts.untraced).toBeGreaterThan(130);
     expect(compact.json.intent.untracedByType.find((g: any) => g.type === "testing.testcasesketch")).toEqual({ type: "testing.testcasesketch", count: 90 });
     expect(compact.json.intent.more).toContain(`30 of ${compact.json.intent.counts.untraced} untraced`);
-    // limit and idsPerType are the caller's: 200 lists every untraced id, 2 shows two ids per type.
-    const wide = (await brief({ limit: 200, idsPerType: 2 })).json;
+    // limit and idsPerType are the caller's: 200 lists every untraced id, 2 shows two ids per type. The
+    // answer still keeps to its budget (#2699), so a list this long needs the larger size asked for.
+    const held = await brief({ limit: 200, idsPerType: 2 });
+    expect(held.bytes).toBeLessThanOrEqual(15 * 1024);
+    expect(held.json.page.totals["intent.untraced"]).toBe(compact.json.intent.counts.untraced);
+    const wide = (await brief({ limit: 200, idsPerType: 2, targetBytes: 100_000 })).json;
     expect(wide.intent.untraced).toHaveLength(wide.intent.counts.untraced);
     expect(wide.intent.more).toBeUndefined();
     expect(wide.changesByType.find((g: any) => g.type === "testing.testcasesketch")).toMatchObject({ added: 90, more: 88 });
@@ -340,7 +344,7 @@ describe("changeset_brief compact (D2)", () => {
     }
     expect(new Set(seen.map((c: any) => c.id)).size).toBe(133);
     expect(seen).toHaveLength(133);
-    expect((await brief({ sections: ["changes"], detail: "full" })).json.changes).toHaveLength(133);
+    expect((await brief({ sections: ["changes"], detail: "full", targetBytes: 1_000_000 })).json.changes).toHaveLength(133);
 
     // A delta from the start lists at most 30 of each, with the full counts.
     const first = await brief({ since: 0 });
