@@ -260,6 +260,9 @@ export async function renameElementId(model: Model, layerName: string, element: 
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
+        // The plan's own add of a link the base has by now has nothing left to do: kept, it would make the link again
+        // once the base removes it (#2866).
+        if (rel.alreadyInBase) removals.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
         changes.push({
           type: "relationship-delete",
           elementId: `${source}::${rel.predicate}::${target}`,

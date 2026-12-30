@@ -253,6 +253,25 @@ describe("a part of a move onto an id the plan deletes and the base has emptied"
   });
 });
 
+describe("a landing refuses, naming both elements", () => {
+  it("when a link would go through the removal staged of another element's", async () => {
+    const swap = async () => {
+      await rename(OTHER, SPARE);
+      await rename(THING, OTHER);
+      await rename(SPARE, THING);
+    };
+    await base(swap);
+    await swap();
+    await w.ok("changeset_unstage", { changeset: "plan", elementId: OTHER });
+    await base(swap);
+    await w.ok("model_delete", { id: THING });
+    await rename(OTHER, THING);
+    const said = await land();
+    expect(said).toContain('from "thing"');
+    expect(said).toContain('from "other"');
+  });
+});
+
 describe("a link the base names by stored id is the same link", () => {
   it("when both add it", async () => {
     await link(THIRD, "mine");
@@ -308,5 +327,25 @@ describe("a landing goes through", () => {
     await then();
     expect(await land()).toBe("landed");
     expect(await rows()).toEqual(left);
+  });
+});
+
+describe("a link the base removes stays removed", () => {
+  it("when the plan had made the same move, and renames the element there and back before that", async () => {
+    const take = async () => {
+      await w.ok("model_delete", { id: THIRD });
+      await rename(THING, THIRD);
+    };
+    const buyers = async () => [...(await w.notes("base")).keys()].filter((link) => link.endsWith("persona.buyer"));
+    await take();
+    await base(take);
+    await rename(THIRD, SPARE);
+    await rename(SPARE, THIRD);
+    await base(() => w.ok("relationship_delete", { source: THIRD, predicate: "serves", target: "product.persona.buyer" }));
+    expect((await w.staged("plan")).filter((change) => change.type === "relationship-add")).toEqual([]);
+    expect(await buyers()).toEqual(["other serves product.persona.buyer"]);
+    // Refused for the delete left of the first move, or landed: the link is not made again.
+    await land();
+    expect(await buyers()).toEqual(["other serves product.persona.buyer"]);
   });
 });

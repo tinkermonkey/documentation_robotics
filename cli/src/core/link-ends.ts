@@ -440,7 +440,8 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
   const place = (id: string): string | undefined => placed.get(id) ?? after.wherever(id)?.path;
   const stands = (link: Link) => [link.source, link.target].every((id) => !!place(id));
 
-  const called = (id: string, path?: string) => `"${names.get(id) ?? id}"${path ? ` (${path})` : ""}`;
+  // By the name the base has for it: the plan may give one element another's.
+  const called = (id: string, path?: string) => `"${(base(id)?.name as string | undefined) ?? names.get(id) ?? id}"${path ? ` (${path})` : ""}`;
   const said = (link: Link) => `the link ${link.predicate} from ${called(link.source, link.row.source)} to ${called(link.target, link.row.target)}`;
   const refused = new Map<string, LandingMerge>();
   const refuse = (link: Link, unclear: string, values: { base: string | null; plan: string | null }, moves = false): void => {
@@ -479,6 +480,8 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
       .map((change) => known(String(change.before!.id)))
   );
 
+  const sameRow = (one: Row, other: Row): boolean => ENDS.every((side) => before.pathOf(one[side]) === before.pathOf(other[side]));
+
   /** What the plan does to a link, in words. */
   const does = ({ added, removed, carried }: PlannedLink): string =>
     carried ? `the plan moves ${said(added!)} along with an element` : added ? `the plan ${removed ? "changes" : "makes"} ${said(added)}` : `the plan removes ${said(removed!)}`;
@@ -495,7 +498,10 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
       continue;
     }
     const wanted = compareLink(plans, has);
-    if (!wanted.clash && sameLinkState(wanted.state, left)) continue;
+    // Gone as the plan wants it, but only through the removal of another element's link: the plan's own is at the id the
+    // base has moved this one from, so it may be what is left of a move the base has made since.
+    const byAnother = !!now && !link && !!plans?.removed && !plans.added && !plans.removedTwice && !sameRow(plans.removed.row, now.row);
+    if (!wanted.clash && sameLinkState(wanted.state, left) && !byAnother) continue;
     const own = plans?.added ?? plans?.removed;
 
     if (plans?.removedTwice && plans.added && link) {
@@ -509,7 +515,7 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
       refuse(own, `${does(plans)}, and ${since}`, now ? { base: properties(has), plan: plans.added ? properties(stateOf(plans.added)) : null } : { base: null, plan: triple(own) }, !!plans.carried);
     } else if (!link) {
       // The removal of another element's link, which had this one's place.
-      const hit = now && [...planned].find(([other, { removed }]) => other !== key && removed && triple(removed) === triple(now))?.[1].removed;
+      const hit = now && [...planned].find(([other, { removed }]) => other !== key && removed && removed.predicate === now.predicate && sameRow(removed.row, now.row))?.[1].removed;
       if (plans?.added) refuse(plans.added, `the plan makes ${said(plans.added)}, and ${whereabouts(plans.added) || "it would be lost"}`, { base: null, plan: triple(plans.added) });
       else if (hit) refuse(hit, `the plan removes ${said(hit)}, and in the base that is ${said(now)} now`, { base: triple(now), plan: null });
       else if (now) refuse(now, `the base has ${said(now)}, which the plan does not move along: ${whereabouts(now) || "it would be lost"}`, { base: triple(now), plan: null }, true);
