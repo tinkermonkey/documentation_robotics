@@ -9,12 +9,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache, compactJson } from "../../../src/mcp/tools/shared.js";
-import { createCodebaseVerifyHandler, USEFUL_PAGE, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
+import { createCodebaseVerifyHandler, followUpAnswer, limitReduced, USEFUL_PAGE, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine } from "../../../src/analyzers/verify-engine.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
 import type { LayerVerifyEntry, LayerVerifyReport } from "../../../src/analyzers/types.js";
+import { codebaseVerifyInterpret } from "../../../src/core/verify-interpret.js";
+import { DEFAULT_ANSWER_BYTES } from "../../../src/core/paging.js";
 
 const HEAD = "1111111111111111111111111111111111111111";
 const META = { git_head: HEAD, timestamp: "2026-11-09T12:00:00.000Z", node_count: 120, edge_count: 340 };
@@ -84,14 +86,14 @@ afterEach(async () => {
   await rm(rootPath, { recursive: true, force: true });
 });
 
-function deps(): CodebaseToolDeps {
+function deps(layer: LayerVerifyReport = largeLayer()): CodebaseToolDeps {
   const backend = {
     name: "cbm",
     displayName: "codebase-memory-mcp",
     detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
     verify: async (projectRoot: string, options: any) => {
       const report = await new VerifyEngine().computeReport(projectRoot, [], { ...options, layers: ["api"] }, "cbm", META);
-      return { ...report, layers: [largeLayer()] };
+      return { ...report, layers: [layer] };
     },
   } as unknown as AnalyzerBackend;
   return {
@@ -165,5 +167,39 @@ describe("a codebase_verify answer spends its size budget on the entries", () =>
     expect(testing.buckets.suggested_to_check_note).toBeUndefined();
     // The answer still says how to read what it holds.
     expect(answer.interpret.rule).toMatch(/^You judge/);
+  });
+
+  it("keeps every not_checked group a sections call asks for, when files left none of its ids (#2673)", async () => {
+    const answer = ok(await verify({ files: ["nowhere/x.ts"], sections: ["not_checked"] }));
+    const testing = answer.layers.find((l: any) => l.layer === "testing");
+    expect(testing.not_checked).toHaveLength(4);
+    expect(testing.not_checked[0].ids).toEqual([]);
+    expect(testing.not_checked[0].to_check).toContain("how to read them yourself");
+  });
+
+  it("measures a caller's limit in bytes, so names outside ASCII stay within one tool result", async () => {
+    const layer = largeLayer();
+    layer.relationships!.in_graph_only = many(400, (i) => ({ ...link(i), source: `testing.testcasesketch.${"テスト".repeat(30)}${i}` }));
+    const result = await createCodebaseVerifyHandler(deps(layer))({ rootPath, sections: ["relationships.in_graph_only"], limit: 400 });
+    expect(bytes(result)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    expect(ok(result).limitAsked).toBe(400);
+  });
+
+  it("names one layer in the call that reads a cut list, never the caller's own call", () => {
+    const own = { layers: ["api", "testing"], limit: 200 };
+    const said = limitReduced(200, 10, { totals: { "api.in_graph_only": 300, "testing.in_graph_only": 30 } }, own.layers, undefined, own);
+    expect(said.limitReduced).toContain('{"layers":["api"],"sections":["in_graph_only"],"limit":200}');
+  });
+
+  it("describes the links a follow-up asks for, not the elements of the same list name", () => {
+    const layer = largeLayer();
+    const { evidence } = codebaseVerifyInterpret({ layers: [layer], followUp: { sections: ["relationships.in_graph_only"] } });
+    expect(evidence).toEqual([expect.objectContaining({ what: "relationships.in_graph_only", count: 300 })]);
+  });
+
+  it("keeps the API caveat when what was not checked, or a later page, is asked for", () => {
+    const whole = { status: [{ layer: "api", text: "caveat" }], buckets: {}, note: "no routes read" };
+    for (const sections of [["not_checked"], undefined]) expect(followUpAnswer(whole, sections)).toMatchObject({ note: "no routes read", status: [{ text: "caveat" }] });
+    expect(followUpAnswer(whole, ["relationships.tests_to_check"]).note).toBeUndefined();
   });
 });

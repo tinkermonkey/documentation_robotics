@@ -266,7 +266,7 @@ export async function landingVerifyWarnings(args: {
   else if (note === "unreadable") {
     what = `${name} has a ${VERIFY_NOTE_FILE} this dr can't read (merge conflict markers, or written by a newer dr), so nothing says the build matches it.`;
   } else {
-    const last = `the last verify of ${note.of ? `"${note.of}"` : name} (against ${note.against.name}, ${note.at.slice(0, 10)})`;
+    const last = `the last verify of ${note.of ? `"${note.of}"` : name} (against ${note.against.name}, its result first found ${note.at.slice(0, 10)})`;
     const judged = new Set(note.judged);
     const since = judgedKeys(changeset).filter((key) => !judged.has(key)).length;
     if ("failed" in note) what = `${last} failed.`;

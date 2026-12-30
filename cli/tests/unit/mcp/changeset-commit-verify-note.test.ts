@@ -282,7 +282,7 @@ describe("landing a plan says what it was checked against (#2432)", () => {
     expect(failed.isError).toBe(true);
     expect(yaml.parse(await noteText(plan))).toMatchObject({ failed: true, against: { kind: "code" } });
 
-    expect((await preview()).summary).toMatch(/against the code graph, [0-9-]+\) failed/);
+    expect((await preview()).summary).toMatch(/against the code graph, its result first found [0-9-]+\) failed/);
   });
 
   it("says when changes were staged after the last verify", async () => {

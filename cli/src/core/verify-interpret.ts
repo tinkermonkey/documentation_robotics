@@ -260,7 +260,7 @@ interface VerifyBuckets {
   suggested_to_check?: Counted;
 }
 export interface CodebaseVerifyInterpretInput {
-  layers?: Array<{ layer: string; status: string; buckets: VerifyBuckets }>;
+  layers?: Array<{ layer: string; status: string; buckets: VerifyBuckets; relationships?: { matched: Counted; in_graph_only: Counted } }>;
   buckets?: VerifyBuckets;
   /** The index is stale in some source files (#2603): what was held out of the comparison for them, and the call that refreshes it. */
   stale?: { files: number; items: number };
@@ -314,14 +314,24 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
         `The index is stale in ${report.stale.files} source file(s): ${report.stale.items} item(s) in them were held out of the comparison (kind staleIndex, neither missing nor drift). Call staleIndex.refresh, then codebase_verify again, or read the files.`,
       ]
     : [];
-  const sections = report.followUp?.sections?.map((n) => n.replace(/^relationships\./, "").replace(/_groups$/, ""));
   if (report.followUp) {
+    const asked = report.followUp.sections ?? [];
+    // A link list is not the element list of the same name: it has its own entry, counted over the links.
+    const links = asked.flatMap((name) => {
+      const what = name === "relationships.matched" ? "matched" : name === "relationships.in_graph_only" ? "in_graph_only" : undefined;
+      if (!what) return [];
+      const count = layers.reduce((n, l) => n + (l.relationships?.[what].length ?? 0), 0);
+      return [{ what: name, from: what === "matched" ? "a link the model holds that the code shows too: a suggestion that they are one thing" : "a link the code shows and the model lacks (a tests link: a test case that reaches its target): read both ends, then add it or leave it", count }];
+    });
     const wanted = new Set(
-      (sections ?? []).map((n) => (["not_checked", "not_indexed", "ignored", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
+      asked
+        .filter((name) => name !== "relationships.matched" && name !== "relationships.in_graph_only")
+        .map((name) => name.replace(/^relationships\./, "").replace(/_groups$/, ""))
+        .map((n) => (["not_checked", "not_indexed", "ignored", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
     );
     return {
       rule: "You judge; DR lists differences as evidence, never a ruling. suggested_to_check is never a gap or drift.",
-      evidence: wanted.size ? evidenceFor(evidence, wanted) : evidence,
+      evidence: [...links, ...(wanted.size ? evidenceFor(evidence, wanted) : links.length ? [] : evidence)],
       start: [...stale, "Read the code behind each entry before you change the model.", FIRST_ANSWER],
     };
   }
