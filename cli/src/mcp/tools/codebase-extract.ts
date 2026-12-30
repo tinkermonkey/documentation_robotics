@@ -2656,12 +2656,14 @@ function tier1Steps(
  * (or the landed extraction `against: {base: true, extracted: true}` reads) has anything to compare with
  * (#2808). What was read is verified against the code; what wasn't, by reading.
  */
-function verifyNothingSteps(plan: { id: string; name: string }, since: string, unread: boolean, nothingRead: boolean, onlyDeleted: boolean): string[] {
+function verifyNothingSteps(plan: { id: string; name: string }, since: string, unread: boolean, nothingRead: boolean, onlyDeleted: boolean, limited: boolean): string[] {
   const changes = `changeset_brief with changeset: "${plan.id}", sections: ["changes"]`;
   const byReading =
     `say what you checked, and set the source references you confirmed with changeset_adopt_source_references, changeset: "${plan.id}" and references: [{id, sourceFile, sourceSymbol}] (no against).`;
   const found = onlyDeleted
-    ? `The range since ${since} only deleted files: there was no changed code to read`
+    ? limited
+      ? `This run's files of the range since ${since} were all deleted: there was no changed code of theirs to read, and the range's other files were not read`
+      : `The range since ${since} only deleted files: there was no changed code to read`
     : nothingRead
     ? `Nothing was compared with the model: no symbol was read from the files the range since ${since} changed`
     : unread
@@ -3179,7 +3181,7 @@ function sameLayers(a: string[] | null, b: string[] | null): boolean {
   return JSON.stringify([...(a ?? [])].sort()) === JSON.stringify([...(b ?? [])].sort());
 }
 
-/** Drop the cards files of changesets that are no longer staged. */
+/** Drop the cards files of changesets that are neither staged nor kept as a record after their plan landed (#2904). */
 async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager): Promise<void> {
   const dir = extractDir(projectRoot);
   let entries: string[];
@@ -3188,11 +3190,11 @@ async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager):
   } catch {
     return;
   }
-  const staged = new Set((await manager.listMetadata()).filter((c) => c.status === "staged").map((c) => c.id));
+  const held = new Set((await manager.listMetadata()).filter((c) => c.status === "staged" || c.status === "recorded").map((c) => c.id));
   for (const entry of entries) {
     if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
     const stored = await readJson<StoredCards>(path.join(dir, entry));
-    if (!stored || !staged.has(stored.changesetId)) await rm(path.join(dir, entry), { force: true });
+    if (!stored || !held.has(stored.changesetId)) await rm(path.join(dir, entry), { force: true });
   }
 }
 
@@ -3978,8 +3980,12 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // run, so decisions on it wait (#2670).
       const dirtyBefore = saved ? null : await uncommittedFileHashes(codebaseRoot, savedRunSees);
 
+      // A record kept after its plan landed takes no run: a call that only reads it indexes nothing and writes nothing into it (#2904).
+      const onlyReads = readsRecord && !decideItems.length && !acceptsInRun && !rejectItems.length && args.clearRejected === undefined && args.acceptTier1 !== true && args.preview !== true;
+      const landedRead = onlyReads && !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
+
       // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
-      const indexing = !saved && indexesFirst(args)
+      const indexing = !saved && !landedRead && indexesFirst(args)
         ? await indexFirst({ projectRoot, codebaseRoot }, deps, {
             tool: "codebase_extract",
             deadline: indexFirstDeadline(startedAt, deadline),
@@ -3997,7 +4003,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         // An index stale in only some source files answers (#2603): what the graph says of those files is held out and named below.
         perFile: true,
         ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
-        ...(!indexing && readsRecordOnly(args) ? { readsRecord: true } : {}),
+        ...(!indexing && (landedRead || readsRecordOnly(args)) ? { readsRecord: true } : {}),
       });
       // Planning from a saved run is planning at the commit it was read at, whatever HEAD is now.
       const head = saved ? saved.run.head : freshness.currentGitHead;
@@ -4345,8 +4351,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         if (changeset) changeset = await manager.resolve(name);
         stored = (changeset ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null) ?? pendingFor(name);
       }
-      // A record kept after its plan landed is still read by view, list and page: nothing is read into it (#2904).
-      if (changeset && changeset.status !== "staged" && !(paging && changeset.status === "recorded" && stored)) {
+      if (changeset && changeset.status !== "staged" && !(landedRead && stored)) {
         // A decided or landed changeset is kept as it was made; the code may have moved since (#2275). Name a free one to read it again into.
         const isRecord = await isAsBuiltRecord(projectRoot, changeset);
         const base = isRecord ? changeset.name : `${changeset.name}-as-built`;
@@ -5218,7 +5223,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             ...(stale ? { stale } : {}),
             ...(otherRecords ? { otherRecords } : {}),
             scope: { since: stored.since, layers: stored.layers ?? "all", ...(stored.limitedTo ? { limitedTo: limitBlock(stored.limitedTo) } : {}) },
-            ...(stored.baseModified !== baseModified
+            // Landing changed the base model, and a landed record is not refreshed.
+            ...(stored.baseModified !== baseModified && !landedRecord
               ? {
                   warning:
                     "The base model changed since these cards were read; " +
@@ -5311,7 +5317,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ...(() => {
                   // A page holds at most the limit and keeps the whole answer within the response budget (#1671, #2589): a list of heavy items (links with their call sites) comes in pages that fit one result.
                   const call = (next: number) =>
-                    `Call codebase_extract with list: "${args.list}"${extra}${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`;
+                    `Call codebase_extract with ${landedRecord ? `changeset: "${runName}", ` : ""}list: "${args.list}"${extra}${args.limit === undefined ? "" : `, limit: ${limit}`} and offset: ${next} for the next ones.`;
                   return {
                     ...pageOf(items, held, offset, call),
                     ...(held < Math.min(limit, items.length - Math.min(offset, items.length))
@@ -5348,7 +5354,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                   // total counts cards, not the groups some of them fold into: the one number of the cards left (#2160).
                   ...(readFolded.cards.length !== inLayout.length ? { total: inLayout.length } : {}),
                   ...(untouched
-                    ? { untouched: { total: untouched, more: `Symbols in the changed files that the range did not touch: call codebase_extract with view: ${JSON.stringify({ ...(args.view ?? {}), changed: false })} to list them.` } }
+                    ? { untouched: { total: untouched, more: `Symbols in the changed files that the range did not touch: call codebase_extract with ${landedRecord ? `changeset: "${runName}", ` : ""}view: ${JSON.stringify({ ...(args.view ?? {}), changed: false })} to list them.` } }
                     : {}),
                 },
                 layout
@@ -8303,7 +8309,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ? verifyMode
                   ? changesetRef
                     ? nextSteps(changesetRef, recordedPrevious, 0, stepsPlan, 0, since, undefined, false, active ? undefined : activeNow)
-                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead && !onlyDeleted, onlyDeleted), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
+                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead && !onlyDeleted, onlyDeleted, !!rangeLimit), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
                   : plan.sketchesToCheck.length
                     ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
                     : []

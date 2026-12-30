@@ -2994,8 +2994,21 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(read.changeset.name).toBe("as-built");
     expect(read.note).toContain("kept after its plan landed");
     expect(ok(await handler({ list: "rangeFiles", changeset: "as-built", rootPath })).total).toBe(1);
-    // Read, never written into: a run there is still refused.
+    // Read, never written into: a run there, and a reject beside a view, are still refused.
     expect(fail(await handler({ since: "main", changeset: "as-built", rootPath })).error).toContain("is recorded and can't take the extraction");
+    const reject = { files: OWNER_FILE, reason: "no" };
+    expect(fail(await handler({ since: "main", view: {}, changeset: "as-built", reject: [reject], rootPath })).error).toContain("is recorded");
+    // After a commit, with the index behind it: the record is still read, without indexing.
+    h.head.value = NEW_HEAD;
+    clearModelCache();
+    const later = ok(await handler({ view: {}, changeset: "as-built", rootPath }));
+    expect(later.changeset.name).toBe("as-built");
+    expect(later.warning).toBeUndefined();
+    // And another run leaves its cards in place.
+    await writeIndexMeta({ ...META, git_head: NEW_HEAD }, rootPath, "cbm");
+    ok(await handler({ changeset: "another", rootPath }));
+    clearModelCache();
+    expect(ok(await handler({ list: "rangeFiles", changeset: "as-built", rootPath })).total).toBe(1);
   });
 
   it("names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)", async () => {
@@ -3029,6 +3042,17 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     expect(next).toContain("only deleted files");
     expect(next).toContain(`changeset_verify with changeset: "${plan.id}" and against: {code: true}`);
     expect(next).not.toContain("scope.notRead");
+  });
+
+  it("verify mode: a run of some files, all deleted, does not say the range only deleted files (#2808)", async () => {
+    await indexed();
+    ok(await changesetCreateHandler({ name: "cleanup", rootPath }));
+    const h = harness();
+    h.changes.value = { base: "abc123", changed: new Set([OWNER_FILE]), deleted: new Map([["src/gone.ts", null]]), hunks: allLines(OWNER_FILE) };
+    const result = ok(await createCodebaseExtractHandler(h.deps)({ since: "main", files: ["src/gone.ts"], rootPath }));
+    const next = result.next.join(" ");
+    expect(next).toContain("This run's files of the range since main were all deleted");
+    expect(next).not.toContain("only deleted files");
   });
 
   it("verify mode: a run with nothing to stage or decide says so and gives the verify that still works", async () => {

@@ -423,13 +423,15 @@ export function groupContentChanges(
 ): ContentChangeGroup[] {
   const folders = candidates.map((c) => c.folder).sort((a, b) => b.length - a.length);
   const groups = new Map<string, ContentChangeGroup>();
+  // Own entries only: a record read back from a saved run has a prototype, and a folder may be called "constructor".
+  const namesOf = (folder: string): readonly NamedPath[] => (Object.hasOwn(named, folder) ? named[folder] : []);
   /** Per group folder, the references that cover one of its files. */
   const covering = new Map<string, Set<NamedPath>>();
   const add = (file: string, key: "changed" | "deleted") => {
     if (!isContent(file)) return;
     const own = file.includes("/") ? file.slice(0, file.lastIndexOf("/")) : "";
-    const folder = folders.find((f) => file.startsWith(f + "/") && named[f]?.some((n) => covers(n, file))) ?? own;
-    for (const n of named[folder] ?? []) if (covers(n, file)) (covering.get(folder) ?? covering.set(folder, new Set()).get(folder)!).add(n);
+    const folder = folders.find((f) => file.startsWith(f + "/") && namesOf(f).some((n) => covers(n, file))) ?? own;
+    for (const n of namesOf(folder)) if (covers(n, file)) (covering.get(folder) ?? covering.set(folder, new Set()).get(folder)!).add(n);
     const g = groups.get(folder) ?? { folder: folder || ".", changed: 0, deleted: 0, kinds: {}, sample: [] };
     g[key]++;
     g.kinds[fileKind(file)] = (g.kinds[fileKind(file)] ?? 0) + 1;
