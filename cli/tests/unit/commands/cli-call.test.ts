@@ -10,7 +10,7 @@ import { Command } from "commander";
 import { commandForCall, shellWord, toolCallsIn } from "../../../src/commands/cli-call.js";
 import { changesetCommands } from "../../../src/commands/changeset.js";
 import { registerProjectCommands } from "../../../src/commands/project.js";
-import { CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND } from "../../../src/commands/mcp-command.js";
+import { CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND, toolCallBeside } from "../../../src/commands/mcp-command.js";
 import { changesetBriefTool, changesetImpactTool } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { projectStatusTool } from "../../../src/mcp/tools/project-status.js";
 
@@ -136,6 +136,14 @@ describe("inCliTerms on a named call", () => {
     expect(inCliTerms('codebase_extract {"since":"x","rootPath":"/r"}', context)).toBe(
       `codebase_extract {"since":"x","rootPath":"/r"} (${NO_CLI_COMMAND})`
     );
+  });
+
+  it("names the command to fill in for a placeholder, and for a landing that names no plan", () => {
+    const brief = "changeset_brief (changeset: <its name>)";
+    expect(inCliTerms(`Read it with ${brief}.`, context)).toBe(`Read it with ${brief} (${toolCallBeside("dr changeset brief")}).`);
+    const commit = 'changeset_commit with onConflict: "keep-base"';
+    expect(inCliTerms(`${commit} keeps the base's.`, context)).toBe(`${commit} (${toolCallBeside("dr changeset commit")}) keeps the base's.`);
+    expect(inCliTerms(`changeset_commit with changeset: "p" and onConflict: "keep-base"`, context)).toBe("`dr changeset commit p --on-conflict keep-base --model /r`");
   });
 
   it("writes out the calls a sentence leaves in shorthand", () => {

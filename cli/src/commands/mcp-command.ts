@@ -160,19 +160,26 @@ function spellOutCalls(text: string): string {
     );
 }
 
+/** Follows a tool call no line can be printed for, though its tool has a command the reader can fill in. */
+export const toolCallBeside = (command: string) => `a dr MCP tool call; on the command line, ${command}`;
+
 /**
  * A call as a CLI user should read it: the command that runs it, in backticks so a sentence's
  * punctuation stays off it, else the call as it was written, whole, with why.
  */
 function sayCall(source: string, call: ToolCall, context: CliContext): string {
-  if (CLI_COMMAND_OF_TOOL[call.tool] === null) return `${source} (${NO_CLI_COMMAND})`;
+  const command = CLI_COMMAND_OF_TOOL[call.tool];
+  if (command === null) return `${source} (${NO_CLI_COMMAND})`;
   if (!(context.program ?? cliProgram)) return source;
   let { args } = call;
   if (args && call.sameAs) {
     const mine = context.args?.[call.sameAs];
     args = mine === undefined ? undefined : { ...args, [call.sameAs]: mine };
   }
-  const line = args && cliCommandFor(call.tool, args, context);
+  // Arguments that can't be read (a placeholder), or a landing that names no plan and so would land
+  // whichever is active: there is no line to run, only the command to fill in.
+  if (!args || (call.tool === "changeset_commit" && !("changeset" in args))) return `${source} (${toolCallBeside(command!)})`;
+  const line = cliCommandFor(call.tool, args, context);
   return line ? `\`${line}\`` : `${source} (${NO_CLI_ARGUMENTS})`;
 }
 
