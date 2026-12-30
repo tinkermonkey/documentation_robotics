@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798623926317-ijnofetzl",
   "changesetName": "as-built-cli-named-calls",
-  "gitHead": "fbc47be96de83b9d47c5d4aba19ea5bacc89b256",
+  "gitHead": "b375ab9fbd7a3096deccdfc390d23715200d3283",
   "since": "origin/main",
   "base": "477ea30bcd8a95b2bddc20d7de1e4bbbc4247fd5",
   "layers": null,
-  "writtenAt": "2026-12-30T09:51:39.265Z",
+  "writtenAt": "2026-12-30T10:25:59.680Z",
   "staged": [
     {
       "id": "application.applicationfunction.command-for-call",
@@ -214,15 +214,75 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-verify-a-call-in-the-reasons-for-its-632c5c1f",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms",
+      "name": "a next call a dr answer names runs as printed > dr changeset verify: a call in the reasons for its confidence reads in CLI terms",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-with-what-follows-when-it-cant-read-every-argument",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument",
+      "name": "inCliTerms on a named call > keeps a call whole, with what follows, when it can't read every argument",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-the-models-own-data-in-a-brief-as-it-is",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves the model's own data in a brief as it is",
+      "name": "inCliTerms on a named call > leaves the model's own data in a brief as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-leaves-what-is-quoted-as-someone-wrote-it-a-name-is-not-the-answers-bdbf5cae",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words",
+      "name": "inCliTerms on a named call > leaves what is quoted as someone wrote it: a name is not the answer's words",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-in-a-call-that-stays-a-tool-call",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > names the project in a call that stays a tool call",
+      "name": "inCliTerms on a named call > names the project in a call that stays a tool call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-reads-a-project-path-with-a-quote-in-it-and-prints-no-command-where-a-9ce88ac6",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told",
+      "name": "inCliTerms on a named call > reads a project path with a quote in it, and prints no command where a value's end can't be told",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.quoted-name-keeps-the-double-quotes-a-suggestion-shows-unless-a-shell-would-read-the-name-as-more-70131787",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
+      "name": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
   "candidateDeletes": [],
   "suggestedLinks": [
     "application.applicationfunction.end-span::realizes::application.applicationservice.changeset-show-command",
-    "application.applicationfunction.in-cli-terms::realizes::application.applicationservice.changeset-commit-command",
-    "application.applicationfunction.in-cli-terms::realizes::application.applicationservice.changeset-show-command",
-    "application.applicationfunction.in-cli-terms::realizes::application.applicationservice.changeset-verify-command",
     "application.applicationfunction.is-json::realizes::application.applicationservice.changeset-show-command",
     "application.applicationfunction.start-span::realizes::application.applicationservice.changeset-show-command"
   ],
