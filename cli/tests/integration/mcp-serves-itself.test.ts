@@ -83,6 +83,10 @@ describe.skipIf(!ready).serial("dr mcp from a binary other than the installed dr
     expect(status.server.serving).toMatchObject({ mode: "in-process" });
     expect(status.server.serving.summary).toContain("Serving in process");
 
+    // A message over the SDK's 10 MiB default for stdin is read and answered, not the end of the session (#2824).
+    const refused: any = await client.callTool({ name: "project_status", arguments: { padding: "x".repeat(11 * 1024 * 1024) } });
+    expect(refused.content[0].text).toContain("project_status doesn't take 'padding'");
+
     // Nothing was registered: the user farm was never created, and no central process was started.
     const config = path.join(scratch, "config");
     expect(existsSync(path.join(config, "dr", "farm.yaml"))).toBe(false);
