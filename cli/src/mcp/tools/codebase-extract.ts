@@ -3586,7 +3586,7 @@ function editedWhileRead(
   return [...new Set([...committed, ...edited])].sort();
 }
 
-const withoutFileAtBase = ({ fileAtBase: _asked, ...changes }: CodeChangesResult) => changes;
+const withoutFileAtBase = ({ fileAtBase: _asked, readAtBase: _ahead, ...changes }: CodeChangesResult) => changes;
 
 /** Whether a file is one whose uncommitted changes a saved run records: code, infrastructure and decision records. */
 const savedRunSees = (file: string) => isIndexedSource(file) || INFRA_FILE.test(file) || /\.mdx?$/i.test(file);

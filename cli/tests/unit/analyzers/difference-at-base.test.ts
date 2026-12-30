@@ -59,6 +59,25 @@ describe("whether an entry in the code only was there at the base", () => {
     expect(atBase.mark("in_graph_only", { id: "x", ...item })?.difference_at_base).toBe(expected as "absent");
   });
 
+  it("asks for the base's files together, before it reads one (#2748)", async () => {
+    const asked: Array<{ together: string[] } | { one: string }> = [];
+    await readDifferenceAtBase({
+      changes: {
+        base: "abc",
+        changed: new Set(["store.ts", "new.ts"]),
+        deleted: new Map([["gone.ts", null]]),
+        readAtBase: (files) => asked.push({ together: [...files] }),
+        fileAtBase: (file) => (asked.push({ one: file }), FILES[file]?.[0] ?? null),
+      },
+      codebaseRoot: root,
+      projectRoot: root,
+      elements: new Map(),
+      modelAtBase: async () => ({ elements: new Map(), relationships: new Map() }),
+    });
+    expect(asked[0]).toEqual({ together: expect.arrayContaining(["store.ts", "new.ts", "gone.ts"]) });
+    expect(asked.filter((a) => "together" in a)).toHaveLength(1);
+  });
+
   it("says unknown, with the reason for all of them, when the base's files can't be read", async () => {
     const atBase = await read();
     expect(atBase.notRead).toBe("the base's files can't be read");

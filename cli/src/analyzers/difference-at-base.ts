@@ -45,7 +45,7 @@ export interface DifferenceAtBase {
 }
 
 export interface DifferenceAtBaseInput {
-  changes: Pick<CodeChangesResult, "base" | "changed" | "deleted" | "fileAtBase">;
+  changes: Pick<CodeChangesResult, "base" | "changed" | "deleted" | "fileAtBase" | "readAtBase">;
   codebaseRoot: string;
   projectRoot: string;
   /** The elements the report compared the code with (the active changeset's view), by id. */
@@ -377,8 +377,9 @@ const covers = (e: MatchableElement): string =>
   JSON.stringify([e.name, e.attributes?.http_method, e.attributes?.http_path, elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`).sort()]);
 
 /**
- * The comparison for one codebase_verify call. The base's model is read once, here; files are read as
- * entries ask for them.
+ * The comparison for one codebase_verify call. The base's model is read once, here, and so are the
+ * files the range changed and those the model points at, then or now; any other is read when an entry
+ * asks for it.
  */
 export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promise<DifferenceAtBase> {
   const { changes, codebaseRoot, projectRoot, elements } = input;
@@ -425,6 +426,8 @@ export async function readDifferenceAtBase(input: DifferenceAtBaseInput): Promis
 
   // A kept rule decides what code is listed as in the code only, so a changed rules file can change that list by itself.
   const rules = path.relative(codebaseRoot, path.join(projectRoot, "documentation-robotics", PROJECT_RULES_FILE)).split(path.sep).join("/");
+  const modelled = [...baseElements, ...elements.values()].flatMap((element) => elementLocations(element).map((l) => l.file));
+  changes.readAtBase?.(new Set([...(rules.startsWith("..") ? [] : [rules]), ...changes.changed, ...changes.deleted.keys(), ...modelled]));
   const rulesAtBase = rules.startsWith("..") ? undefined : atBase(rules);
   const rulesChanged = rulesAtBase !== undefined && rulesAtBase !== current(rules);
 

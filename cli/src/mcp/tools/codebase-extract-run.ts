@@ -60,7 +60,7 @@ export interface SavedRun<Detection = unknown, Scans = unknown> {
   /** Whether cluster evidence was asked for. */
   clusters: boolean;
   /** Git's account of the range, before it was cut to code; null for the whole codebase. */
-  changes: Omit<CodeChangesResult, "fileAtBase"> | null;
+  changes: Omit<CodeChangesResult, "fileAtBase" | "readAtBase"> | null;
   detection: Detection | null;
   files: Record<string, FileFacts>;
   /** The texts at the range's base planning asked for: null when the file didn't exist there; `{}` when git couldn't say. */

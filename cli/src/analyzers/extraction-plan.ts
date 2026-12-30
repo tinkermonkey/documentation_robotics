@@ -1885,17 +1885,8 @@ export function sameFileElements(live: readonly GraphElement[], file: string | n
   if (!file || !types.length) return [];
   // An element that names a file the range renamed is read at the file's new path (#2391), as the matcher reads it everywhere.
   const locationsOf = (e: GraphElement) => elementLocations(e, renames ? { renames } : {});
-  let cached = fileIndexes.get(live);
-  if (!cached || cached.renames !== renames) {
-    const byFile = new Map<string, GraphElement[]>();
-    for (const e of live) {
-      for (const f of new Set(locationsOf(e).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
-    }
-    cached = { renames, byFile };
-    fileIndexes.set(live, cached);
-  }
   const out: SameFileElement[] = [];
-  for (const e of cached.byFile.get(file) ?? []) {
+  for (const e of elementsByFile(live, renames).get(file) ?? []) {
     const type = `${e.layer}.${e.type}`;
     if (!types.some((t) => t === type || t === `${e.layer}.*`)) continue;
     const here = locationsOf(e).filter((l) => l.file === file);
@@ -1915,6 +1906,19 @@ export function sameFileElements(live: readonly GraphElement[], file: string | n
 /** The live elements by the files they name (at their new path when the range renamed them), built once per model read. */
 const fileIndexes = new WeakMap<readonly GraphElement[], { renames: RenameMap | undefined; byFile: Map<string, GraphElement[]> }>();
 
+function elementsByFile(live: readonly GraphElement[], renames?: RenameMap): ReadonlyMap<string, GraphElement[]> {
+  let cached = fileIndexes.get(live);
+  if (!cached || cached.renames !== renames) {
+    const byFile = new Map<string, GraphElement[]>();
+    for (const e of live) {
+      for (const f of new Set(elementLocations(e, renames ? { renames } : {}).map((l) => l.file))) (byFile.get(f) ?? byFile.set(f, []).get(f)!).push(e);
+    }
+    cached = { renames, byFile };
+    fileIndexes.set(live, cached);
+  }
+  return cached.byFile;
+}
+
 /**
  * The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the
  * symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589).
@@ -1922,7 +1926,8 @@ const fileIndexes = new WeakMap<readonly GraphElement[], { renames: RenameMap | 
 function suiteNamedBy(live: readonly GraphElement[], file: string | null, title: string, renames?: RenameMap): Array<{ id: string; symbols: string[] }> {
   if (!file) return [];
   const out: Array<{ id: string; symbols: string[] }> = [];
-  for (const e of live) {
+  // Only the file's own elements: there is a suite card for every test suite, and many elements (#2748).
+  for (const e of elementsByFile(live, renames).get(file) ?? []) {
     const symbols = elementLocations(e, renames ? { renames } : {})
       .filter((l) => l.file === file && l.symbol && (l.symbol === title || l.symbol.startsWith(`${title} > `)))
       .map((l) => l.symbol!);
