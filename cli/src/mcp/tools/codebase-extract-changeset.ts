@@ -55,11 +55,11 @@ function planOf(record: StoredCards | null, changeset: Pick<Changeset, "verifies
   return record?.verifies ?? changeset.verifies ?? record?.previousActive?.id;
 }
 
-/** The staged as-built records this worktree has a run of, the latest run first. */
-async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager): Promise<AsBuiltRun[]> {
+/** The staged as-built records this worktree has a run of, the latest run first; with `landed`, those kept after their plan landed too. */
+async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager, landed = false): Promise<AsBuiltRun[]> {
   const out: AsBuiltRun[] = [];
   for (const c of await manager.listMetadata()) {
-    if (c.status !== "staged" || !c.id) continue;
+    if (!c.id || (c.status !== "staged" && !(landed && c.status === "recorded"))) continue;
     const record = await readJson<StoredCards>(cardsPath(projectRoot, c.id));
     if (!record || record.pending) continue;
     const purpose = record.purpose ?? c.purpose;
@@ -67,6 +67,11 @@ async function asBuiltRuns(projectRoot: string, manager: StagingAreaManager): Pr
     out.push({ id: c.id, name: c.name, record, ...(purpose ? { purpose } : {}), ...(plan ? { plan } : {}) });
   }
   return out.sort((a, b) => b.record.createdAt.localeCompare(a.record.createdAt));
+}
+
+/** The as-built record this worktree read last, at whatever commit: staged, or kept after its plan landed (#2904). */
+export async function latestRun(projectRoot: string, manager: StagingAreaManager): Promise<AsBuiltRun | null> {
+  return (await asBuiltRuns(projectRoot, manager, true))[0] ?? null;
 }
 
 /** A ref that names another commit once HEAD moves (`HEAD~1`, `@^`): the same words are then another range. */

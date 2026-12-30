@@ -7381,7 +7381,17 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.range-first
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.store-candidate-reader
   target: application.applicationfunction.scan-written-directories
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.store-candidate-reader
+  target: application.applicationfunction.touched-by-range
   predicate: assigned-to
   layer: application
   category: structural
@@ -26794,7 +26804,25 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.find-content-folders
+  target: data-model.objectschema.folder-names
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-content-folders
   target: data-model.objectschema.folder-reference
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-content-folders
+  target: data-model.objectschema.named-path
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.find-content-folders
+  target: data-model.objectschema.range-lines
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -26807,6 +26835,11 @@
   category: structural
 - source: application.applicationfunction.find-content-folders
   target: application.applicationfunction.access-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.find-content-folders
+  target: application.applicationfunction.range-first
   predicate: depends-on
   layer: application
   category: structural
@@ -28960,6 +28993,18 @@
   category: structural
 - source: application.applicationfunction.group-content-changes
   target: data-model.objectschema.content-folder-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-content-changes
+  target: data-model.objectschema.folder-names
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.group-content-changes
+  target: data-model.objectschema.named-path
   predicate: accesses
   layer: application
   targetLayer: data-model
@@ -31739,6 +31784,22 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.kinds-not-read
+  target: data-model.objectschema.range-file
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.kinds-not-read
+  target: application.applicationfunction.file-kind
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.kinds-not-read
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.label-default-suggestion
   target: data-model.objectschema.suggestion
   predicate: accesses
@@ -32593,6 +32654,17 @@
 - source: application.applicationfunction.last-reconciling-commit
   target: application.applicationfunction.read-reconciled-stamp
   predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.latest-run
+  target: data-model.objectschema.as-built-run
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.latest-run
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.latest-run-at
@@ -43584,6 +43656,11 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.range-first
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.range-left-out
   target: data-model.objectschema.stored-cards
   predicate: accesses
@@ -43624,6 +43701,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.range-read-counts
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.range-section
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
   layer: application
@@ -50688,6 +50770,41 @@
   category: structural
 - source: application.applicationfunction.scan-viewer-processes
   target: application.applicationfunction.is-server-command
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: data-model.objectschema.code-site
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: data-model.objectschema.key-site
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: data-model.objectschema.range-lines
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: data-model.objectschema.store-sources
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: data-model.objectschema.written-directory-candidate
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.scan-written-directories
+  target: application.applicationfunction.range-first
   predicate: depends-on
   layer: application
   category: structural
@@ -58259,6 +58376,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.touched-by-range
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.touches-outside-model
   target: data-model.objectschema.integration-plan
   predicate: accesses
@@ -64149,6 +64271,12 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationservice.create-codebase-extract-handler
+  target: data-model.objectschema.range-scans
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationservice.create-codebase-extract-handler
   target: data-model.objectschema.reject-problem
   predicate: accesses
   layer: application
@@ -66279,6 +66407,11 @@
   predicate: references
   layer: data-model
   category: structural
+- source: data-model.objectschema.folder-names
+  target: data-model.objectschema.named-path
+  predicate: references
+  layer: data-model
+  category: structural
 - source: data-model.objectschema.index-judgement
   target: data-model.objectschema.analyzer-mismatch
   predicate: references
@@ -66396,6 +66529,21 @@
   category: structural
 - source: data-model.objectschema.range-limit
   target: data-model.objectschema.limited-to
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.range-scans
+  target: data-model.objectschema.code-site
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.range-scans
+  target: data-model.objectschema.content-folder-candidate
+  predicate: references
+  layer: data-model
+  category: structural
+- source: data-model.objectschema.range-scans
+  target: data-model.objectschema.folder-names
   predicate: references
   layer: data-model
   category: structural
@@ -92062,6 +92210,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-counts-what-a-run-of-some-files-leaves-out-as-outside-its-files-or-the-range-2726
+  target: application.applicationfunction.range-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-counts-what-a-run-of-some-files-leaves-out-as-outside-its-files-or-the-range-2726
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-decide-and-reject-1896-1867-1877-1870-1861-1907-1861-a-files-reject-leaves-cards-324e39a7
   target: application.applicationfunction.staging-area-manager-load
   predicate: tests
@@ -94144,6 +94304,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-lists-only-the-folders-and-write-calls-the-range-touched-counting-the-rest-with-59a9d737
+  target: application.applicationfunction.range-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-lists-only-the-folders-and-write-calls-the-range-touched-counting-the-rest-with-59a9d737
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-lists-only-the-route-lines-the-range-changed-counts-the-changed-files-other-71ff4a67
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
@@ -94157,6 +94329,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-lists-the-sketches-held-for-a-stale-file-once-each-with-the-locations-held-and-620928a0
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-lists-the-unmodelled-calls-a-changed-symbol-makes-by-its-lines-when-the-analyzer-c4c38741
+  target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-lists-the-unmodelled-calls-a-changed-symbol-makes-by-its-lines-when-the-analyzer-c4c38741
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -95950,6 +96134,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-names-the-changeset-that-holds-the-last-run-when-no-changeset-e33c8dc0
+  target: application.applicationfunction.latest-run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-never-changes-a-plans-purpose-changeset-naming-a-plan-is-bdfd962c
   target: application.applicationfunction.staging-area-manager-load
   predicate: tests
@@ -95969,6 +96159,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-plan-a-landed-plan-is-refused-with-the-changeset-verify-call-2472d1a3
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-reads-the-record-kept-after-its-plan-landed-and-names-it-when-0c524126
+  target: application.applicationfunction.latest-run
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-reads-the-record-kept-after-its-plan-landed-and-names-it-when-0c524126
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -96394,6 +96596,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-shortens-the-runs-other-lists-before-it-cuts-a-page-of-cards-fdbb79ea
+  target: application.applicationfunction.undecided-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-c-a-card-the-agent-staged-is-recorded-in-staged-with-4125ba79
   target: application.applicationfunction.clear-model-cache
   predicate: tests
@@ -96647,6 +96855,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-track-d-is-extraction-changeset-tells-an-extraction-changeset-748f9ab1
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-range-that-only-deleted-files-says-so-and-ae5ba4df
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-of-some-files-all-deleted-does-not-say-the-46e34684
   target: application.applicationservice.create-codebase-extract-handler
   predicate: tests
   layer: testing
@@ -109846,6 +110066,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.find-content-folders-marks-the-naming-lines-the-range-changed-lists-them-first-and-counts-a-deleted-2631406c
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-content-folders-marks-the-naming-lines-the-range-changed-lists-them-first-and-counts-a-deleted-2631406c
+  target: application.applicationfunction.touched-by-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-content-folders-offers-nothing-for-a-folder-no-code-names
   target: application.applicationfunction.find-content-folders
   predicate: tests
@@ -109859,6 +110091,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.find-content-folders-says-which-of-a-folders-files-the-range-changed
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.find-content-folders-takes-no-folder-from-an-escape-a-lone-separator-or-a-path-written-inside-the-8fde724b
   target: application.applicationfunction.find-content-folders
   predicate: tests
   layer: testing
@@ -111161,6 +111399,18 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.group-content-changes-groups-changed-content-under-the-candidate-folder-else-its-own-folder-with-c922c81c
+  target: application.applicationfunction.group-content-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726
   target: application.applicationfunction.group-content-changes
   predicate: tests
   layer: testing
@@ -128080,6 +128330,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.scan-written-directories-counts-a-change-to-the-line-that-defines-the-path-and-a-removal-from-a-b2c64490
+  target: application.applicationfunction.scan-written-directories
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.scan-written-directories-counts-source-files-it-did-not-reach-past-the-deadline
   target: application.applicationfunction.scan-written-directories
   predicate: tests
@@ -128094,6 +128350,18 @@
   category: structural
 - source: testing.testcasesketch.scan-written-directories-leaves-tests-out-and-lists-writes-whose-directory-it-cannot-place
   target: application.applicationfunction.scan-written-directories
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scan-written-directories-marks-the-lines-the-range-changed-and-nothing-of-a-directory-it-did-not-683dee2a
+  target: application.applicationfunction.scan-written-directories
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.scan-written-directories-marks-the-lines-the-range-changed-and-nothing-of-a-directory-it-did-not-683dee2a
+  target: application.applicationfunction.touched-by-range
   predicate: tests
   layer: testing
   targetLayer: application
@@ -140325,6 +140593,42 @@
   predicate: tests
   layer: testing
   targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-reads-brackets-as-written-before-it-reads-them-as-a-glob
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-reads-brackets-as-written-before-it-reads-them-as-a-glob
+  target: application.applicationfunction.group-content-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-still-names-the-folder-of-a-data-file-beside-the-naming-file-once-it-is-ce2a9fd4
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-still-names-the-folder-of-a-data-file-beside-the-naming-file-once-it-is-ce2a9fd4
+  target: application.applicationfunction.group-content-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-takes-a-folder-named-like-a-property-of-every-object
+  target: application.applicationfunction.find-content-folders
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.what-a-named-path-covers-takes-a-folder-named-like-a-property-of-every-object
+  target: application.applicationfunction.group-content-changes
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.what-a-restart-reads-from-the-record-2369-keeps-how-the-process-was-started-and-drops-what-it-5116342b
   target: application.applicationfunction.parse-server-record

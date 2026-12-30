@@ -1,0 +1,19 @@
+id: changeset-1798624648618-048r0oi86
+name: extraction-answers-are-about-the-range
+description: |-
+  A `codebase_extract` answer for a range holds what the range is about, its cards come first, and it claims no more than it checked (#2726, #2879, #2808, #2904).
+
+  **In scope:**
+  - With `since`, `storeCandidates`, `unplacedWrites` and `unmodelledCalls` list only what the range touched and count the rest; a separator or newline literal no longer names a folder; a changed file is grouped under a folder, with the code naming it, only when what that code names covers it.
+  - Run-wide lists give way to counts before a page of cards is cut; a cut page offers no page number that would pass over a card.
+  - A run with no cards says which of the range's files it did not read, or that the range only deleted files, and suggests no `changeset_verify` that compares nothing.
+  - A `view` or `list` with no `changeset` names the changeset that holds the last run when it is not active; `view` and `list` read the record kept after its plan landed.
+
+  **Done when:** each issue's report is covered by a test.
+created: 2026-12-30T09:57:28.737Z
+modified: 2026-12-30T12:54:55.604Z
+status: committed
+baseSnapshot: v2:sha256:347c618b54cc089b467817c9eaeb060884668c1ba83820e17379bef8a99ffae0
+origin:
+  kind: plan
+purpose: plan
