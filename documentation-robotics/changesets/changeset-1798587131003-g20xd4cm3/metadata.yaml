@@ -7,7 +7,8 @@ description: |-
 
   **Done when:** four elements' eight gaps are accepted in one call with a bad item reported and the rest staged; a block copied from `model_show` writes the same reference.
 created: 2026-12-29T23:32:11.104Z
-status: staged
+modified: 2026-12-30T00:40:51.994Z
+status: committed
 baseSnapshot: v2:sha256:1e477d15022ca78a250d927d1cb786c84213d5bd9823a105e89fe47fe44909ee
 origin:
   kind: plan

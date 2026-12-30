@@ -666,6 +666,21 @@ motivation.requirement.a-write-never-picks-between-disagreeing-folders:
     created_at: 2026-12-28T16:23:56.400Z
     updated_at: 2026-12-28T21:42:36.767Z
     version: 2
+motivation.requirement.a-write-tool-takes-what-a-read-tool-returns:
+  id: 3017a70c-fe80-4c55-acf6-9b4fc7bb7073
+  path: motivation.requirement.a-write-tool-takes-what-a-read-tool-returns
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A write tool takes what a read tool returns
+  description: An element's source_reference block, with all its locations, as model_show and changeset_show return it, is accepted by model_add and model_update. A flat source field beside it that says something else is refused, naming the conflict.
+  attributes:
+    priority: medium
+    requirementType: functional
+  metadata:
+    created_at: 2026-12-29T23:32:18.455Z
+    updated_at: 2026-12-29T23:32:18.455Z
+    version: 1
 motivation.requirement.accepted-gaps-are-recorded-with-a-reason:
   id: 4c129e17-3920-42f8-a2a8-0155f847151f
   path: motivation.requirement.accepted-gaps-are-recorded-with-a-reason

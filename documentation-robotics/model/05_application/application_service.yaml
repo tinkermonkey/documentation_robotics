@@ -1541,7 +1541,7 @@ application.applicationservice.gap-accept-handler:
   type: applicationservice
   layer_id: application
   name: gapAcceptHandler
-  description: "gap_accept: stages an accepted gap with its reason on an element. When the base's gaps changed since the plan first updated the element, the plan's entries go on the base's present list, and resolvedConflicts names what lands over the base's (#2732)."
+  description: "gap_accept: stages accepted gaps with their reasons on elements, one or a list (gaps) answered per item. When the base's gaps changed since the plan first updated the element, the plan's entries go on the base's present list, and resolvedConflicts names what lands over the base's (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1551,8 +1551,8 @@ application.applicationservice.gap-accept-handler:
         symbol: gapAcceptHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-30T00:40:40.719Z
+    version: 3
 application.applicationservice.gap-reopen-handler:
   id: 2e4668b1-397f-450d-a29c-ceae15824b7f
   path: application.applicationservice.gap-reopen-handler
@@ -1560,7 +1560,7 @@ application.applicationservice.gap-reopen-handler:
   type: applicationservice
   layer_id: application
   name: gapReopenHandler
-  description: "gap_reopen: takes an accepted gap back. Gaps the base accepted meanwhile stay and are counted in remaining, and resolvedConflicts names what lands over the base's (#2732)."
+  description: "gap_reopen: takes accepted gaps back, one or a list (gaps) answered per item. Gaps the base accepted meanwhile stay (a single call counts them in remaining), and resolvedConflicts names what lands over the base's (#2732)."
   attributes:
     serviceType: synchronous
   source_reference:
@@ -1570,8 +1570,8 @@ application.applicationservice.gap-reopen-handler:
         symbol: gapReopenHandler
   metadata:
     created_at: 2026-11-20T15:05:59.974Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-30T00:40:40.719Z
+    version: 3
 application.applicationservice.import-command:
   id: 7eea89d0-b5d8-40f6-a1c4-61db9f43b9ab
   path: application.applicationservice.import-command
