@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798595585956-orc7o197p",
   "changesetName": "verify-answers-fit-as-built",
-  "gitHead": "bdc73ddd355351a7dd65e8b25d8d9c5349c92f18",
+  "gitHead": "bf21f914c5b5c9f1d7ae8ce43b4f8a0bb7498198",
   "since": "origin/main",
-  "base": "02ba30a94c8827af2eda00d191f90bb5178c6d28",
+  "base": "7375290ae0e284bd5306e83c2b218dc1cf6c0c01",
   "layers": null,
-  "writtenAt": "2026-12-30T02:40:02.749Z",
+  "writtenAt": "2026-12-30T03:18:33.730Z",
   "staged": [
     {
       "id": "application.applicationfunction.follow-up-answer",
@@ -94,6 +94,69 @@
       "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
       "symbol": "changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page",
       "name": "changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-calls-no-reason-a-headline-when-the-23fdeeec",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > calls no reason a headline when the only group shown is the stale index's, which is whole",
+      "name": "a codebase_verify answer spends its size budget on the entries > calls no reason a headline when the only group shown is the stale index's, which is whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > describes the links a follow-up asks for, not the elements of the same list name",
+      "name": "a codebase_verify answer spends its size budget on the entries > describes the links a follow-up asks for, not the elements of the same list name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-every-not-checked-group-a-ebc03a13",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > keeps every not_checked group a sections call asks for, when files left none of its ids (#2673)",
+      "name": "a codebase_verify answer spends its size budget on the entries > keeps every not_checked group a sections call asks for, when files left none of its ids (#2673)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-the-api-caveat-when-what-was-cdbe1b5d",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > keeps the API caveat when what was not checked, or a later page, is asked for",
+      "name": "a codebase_verify answer spends its size budget on the entries > keeps the API caveat when what was not checked, or a later page, is asked for",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-measures-a-callers-limit-in-bytes-so-4f7083cc",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > measures a caller's limit in bytes, so names outside ASCII stay within one tool result",
+      "name": "a codebase_verify answer spends its size budget on the entries > measures a caller's limit in bytes, so names outside ASCII stay within one tool result",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-names-one-layer-in-the-call-that-10b74fea",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > names one layer in the call that reads a cut list, never the caller's own call",
+      "name": "a codebase_verify answer spends its size budget on the entries > names one layer in the call that reads a cut list, never the caller's own call",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-says-a-reason-is-a-headline-on-a-81c64a71",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > says a reason is a headline on a later page exactly when the page shows one",
+      "name": "a codebase_verify answer spends its size budget on the entries > says a reason is a headline on a later page exactly when the page shows one",
       "origin": {
         "by": "agent"
       }
