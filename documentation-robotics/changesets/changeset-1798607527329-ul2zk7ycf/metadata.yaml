@@ -9,7 +9,8 @@ description: |-
 
   **Done when:** every answer of these reads fits its budget on this repository's large changesets, and following the calls an answer names reaches everything.
 created: 2026-12-30T05:12:07.706Z
-status: staged
+modified: 2026-12-30T08:33:01.641Z
+status: committed
 baseSnapshot: v2:sha256:6bd365aaa701d94b3ad1248debda61b9983eadc33a135a4624f56323ae6c9896
 origin:
   kind: plan
