@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798623926317-ijnofetzl",
   "changesetName": "as-built-cli-named-calls",
-  "gitHead": "b375ab9fbd7a3096deccdfc390d23715200d3283",
+  "gitHead": "b54ffc4aafce079f165a980825a10d7456cfbcb5",
   "since": "origin/main",
   "base": "477ea30bcd8a95b2bddc20d7de1e4bbbc4247fd5",
   "layers": null,
-  "writtenAt": "2026-12-30T10:25:59.680Z",
+  "writtenAt": "2026-12-30T10:45:02.348Z",
   "staged": [
     {
       "id": "application.applicationfunction.command-for-call",
@@ -274,6 +274,42 @@
       "file": "cli/tests/unit/commands/cli-call.test.ts",
       "symbol": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
       "name": "quotedName > keeps the double quotes a suggestion shows, unless a shell would read the name as more than a name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-next-call-a-dr-answer-names-runs-as-printed-dr-changeset-commit-a-refusals-commands-name-the-82c895db",
+      "file": "cli/tests/integration/named-calls-cli.test.ts",
+      "symbol": "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at",
+      "name": "a next call a dr answer names runs as printed > dr changeset commit: a refusal's commands name the project it was pointed at",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-keeps-a-call-whole-when-a-name-with-a-quote-in-it-hides-where-its-3b763d85",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends",
+      "name": "inCliTerms on a named call > keeps a call whole when a name with a quote in it hides where its value ends",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-names-the-project-beside-a-call-it-cant-read",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > names the project beside a call it can't read",
+      "name": "inCliTerms on a named call > names the project beside a call it can't read",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.in-cli-terms-on-a-named-call-runs-a-command-with-no-model-from-the-projects-folder",
+      "file": "cli/tests/unit/commands/cli-call.test.ts",
+      "symbol": "inCliTerms on a named call > runs a command with no --model from the project's folder",
+      "name": "inCliTerms on a named call > runs a command with no --model from the project's folder",
       "origin": {
         "by": "agent"
       }
