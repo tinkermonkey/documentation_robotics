@@ -128,8 +128,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const back = !whoOf(link).every((who) => had.includes(who));
         const [was, to] = [back ? noteOf(base, link) : noteOf(seen, link), noteOf(shown, link)];
         if (was === to && !back) continue;
-        // Changed as the base has it now, that is what the plan found.
-        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: was }).from;
+        // Changed as the base has it now, that is what the plan found. A note of the plan's own is none it found.
+        const from = back || was === noteOf(base, link) ? was : (mine.get(link) ?? { from: noteOf(base, link) }).from;
         if (from === to) mine.delete(link);
         else {
           // A rename removes no link: one that goes with it was hidden, by a change at its dotted ids for another element.

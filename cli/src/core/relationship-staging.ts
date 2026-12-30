@@ -122,8 +122,8 @@ export type RelationshipAddPlan =
   | { action: "duplicate" }
   /** This changeset deletes it, of the elements now at its ends. Unstage the deletion (these changes) instead of staging an add. */
   | { action: "restore"; keys: StagedChange[] }
-  /** Not in the projection. Stage the add. */
-  | { action: "stage" };
+  /** Not in the projection. Stage the add, and unstage this changeset's removal of it that the base has made since (`done`). */
+  | { action: "stage"; done?: StagedChange[] };
 
 export function planRelationshipAdd(
   graph: ChangesetGraph,
@@ -132,7 +132,11 @@ export function planRelationshipAdd(
   properties?: Record<string, unknown>
 ): RelationshipAddPlan {
   const existing = graph.getRelationship(triple.source, triple.predicate, triple.target);
-  if (!existing) return { action: "stage" };
+  if (!existing) {
+    // Kept beside the add, the removal would read as a change of a link the base has removed (#2866).
+    const ends = graph.linkEnds(triple);
+    return { action: "stage", done: stagedRelationshipKeys(graph, changeset, "relationship-delete", triple).filter((change) => madeOnEnds(change, ends, triple)) };
+  }
   if (existing.status !== "deleted") return { action: "duplicate" };
   const deletes = stagedRelationshipKeys(graph, changeset, "relationship-delete", existing);
   const ends = graph.linkEnds(triple);
@@ -537,7 +541,7 @@ export interface RelationshipBatchResult {
 export interface RelationshipBatchPlan {
   /** The adds to stage (or write), in request order. */
   changes: Array<Omit<StagedChange, "sequenceNumber">>;
-  /** Keys of staged deletions to unstage: the batch re-adds what this changeset deleted. */
+  /** Staged deletions to unstage: the batch re-adds what this changeset deleted. */
   unstageKeys: StagedChange[];
   results: RelationshipBatchResult[];
 }
@@ -837,6 +841,7 @@ export async function planRelationshipBatch(
         return invalid(refusal.reason, refusal.suggestions);
       }
     }
+    unstageKeys.push(...(plan.done ?? []));
     changes.push({
       type: "relationship-add",
       elementId: key,

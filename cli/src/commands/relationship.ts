@@ -284,6 +284,7 @@ export async function addRelationship(
       }
       return "restored";
     }
+    for (const change of plan.done ?? []) await stagingManager.unstage(activeChangeset.id!, change);
   } else if (model.relationships.find(source, target, predicate).length > 0) {
     return "duplicate";
   }
