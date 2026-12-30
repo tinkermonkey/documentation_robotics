@@ -3009,6 +3009,14 @@ describe("codebase_extract round-2 fixes (wave 3)", () => {
     ok(await handler({ changeset: "another", rootPath }));
     clearModelCache();
     expect(ok(await handler({ list: "rangeFiles", changeset: "as-built", rootPath })).total).toBe(1);
+    // The run it saved, which holds source text, is let go: nothing reads a landed record's.
+    const records = join(rootPath, ".dr/analyzers/extract");
+    const cardsFiles = await Promise.all((await readdir(records)).filter((f) => f.endsWith(".json")).map(async (f) => JSON.parse(await readFile(join(records, f), "utf-8"))));
+    expect(cardsFiles.filter((r) => r.changesetName === "as-built").map((r) => r.run)).toEqual([undefined]);
+    // With the index behind the code, a call that writes is refused as recorded, not sent to a view that would not index.
+    h.head.value = "third-head";
+    clearModelCache();
+    expect(fail(await handler({ changeset: "as-built", reject: [reject], rootPath })).error).toContain("is recorded");
   });
 
   it("names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)", async () => {

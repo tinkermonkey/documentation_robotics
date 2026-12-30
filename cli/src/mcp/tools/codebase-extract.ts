@@ -3190,11 +3190,15 @@ async function pruneCardFiles(projectRoot: string, manager: StagingAreaManager):
   } catch {
     return;
   }
-  const held = new Set((await manager.listMetadata()).filter((c) => c.status === "staged" || c.status === "recorded").map((c) => c.id));
+  const held = new Map((await manager.listMetadata()).filter((c) => c.status === "staged" || c.status === "recorded").map((c) => [c.id, c.status]));
   for (const entry of entries) {
     if (!entry.endsWith(".json") || KEEP_FILES.has(entry)) continue;
-    const stored = await readJson<StoredCards>(path.join(dir, entry));
-    if (!stored || !held.has(stored.changesetId)) await rm(path.join(dir, entry), { force: true });
+    const file = path.join(dir, entry);
+    const stored = await readJson<StoredCards>(file);
+    const status = stored ? held.get(stored.changesetId) : undefined;
+    if (!status) await rm(file, { force: true });
+    // A landed record is only read: its saved run, which holds source text and which no call reads, is let go (pruneRuns).
+    else if (status === "recorded" && stored!.run) await writeFile(file, JSON.stringify({ ...stored, run: undefined }), "utf-8");
   }
 }
 
@@ -3980,12 +3984,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
       // run, so decisions on it wait (#2670).
       const dirtyBefore = saved ? null : await uncommittedFileHashes(codebaseRoot, savedRunSees);
 
-      // A record kept after its plan landed takes no run: a call that only reads it indexes nothing and writes nothing into it (#2904).
+      // A record kept after its plan landed takes no run: no call on it indexes, a read answers from the record and any other call is
+      // refused as recorded, whatever state the index is in (#2904).
+      const landed = !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
       const onlyReads = readsRecord && !decideItems.length && !acceptsInRun && !rejectItems.length && args.clearRejected === undefined && args.acceptTier1 !== true && args.preview !== true;
-      const landedRead = onlyReads && !!args.changeset && (await manager.resolve(args.changeset).catch(noneWhenShared))?.status === "recorded";
+      const landedRead = landed && onlyReads;
 
       // A run builds a missing or stale index first, within its budget (#1347); other calls refuse as before.
-      const indexing = !saved && !landedRead && indexesFirst(args)
+      const indexing = !saved && !landed && indexesFirst(args)
         ? await indexFirst({ projectRoot, codebaseRoot }, deps, {
             tool: "codebase_extract",
             deadline: indexFirstDeadline(startedAt, deadline),
@@ -4002,8 +4008,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
         uncommittedEdits: true,
         // An index stale in only some source files answers (#2603): what the graph says of those files is held out and named below.
         perFile: true,
-        ...(indexing ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst } : { whenRefused: whyNotIndexedFirst(args) }),
-        ...(!indexing && (landedRead || readsRecordOnly(args)) ? { readsRecord: true } : {}),
+        ...(indexing
+          ? { assessment: indexing.assessment, indexedFirst: indexing.indexedFirst }
+          : { whenRefused: landed ? `'${args.changeset}' is a record kept after its plan landed, and no call on it indexes first.` : whyNotIndexedFirst(args) }),
+        ...(!indexing && (landed || readsRecordOnly(args)) ? { readsRecord: true } : {}),
       });
       // Planning from a saved run is planning at the commit it was read at, whatever HEAD is now.
       const head = saved ? saved.run.head : freshness.currentGitHead;
@@ -5129,7 +5137,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           // with no view, which re-runs on a fresh index too; on a stale index view: {} indexes first and re-runs, then answers with its cards.
           // A landed record takes no run: the call that reads the code now names no changeset.
           const landedRecord = changeset?.status === "recorded";
-          const runCall = runCallArgs({ changeset: landedRecord ? undefined : runName, since: stored.since, layers: stored.layers }) || "no arguments";
+          // With no changeset to carry the run's limit (#2444), the call names it.
+          const runCall = runCallArgs({ changeset: landedRecord ? undefined : runName, since: stored.since, layers: stored.layers, files: landedRecord ? stored.limitedTo?.asked : undefined }) || "no arguments";
           const refresh = `${runCall}, view: {}`;
           // A preview read is sent to a preview again, never to a run that stages (#2833). It says what the preview had and leaves the
           // call to the agent: a changeset may have landed or gone since, so no copy of that call is sure to run.
@@ -8309,7 +8318,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
                 ? verifyMode
                   ? changesetRef
                     ? nextSteps(changesetRef, recordedPrevious, 0, stepsPlan, 0, since, undefined, false, active ? undefined : activeNow)
-                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead && !onlyDeleted, onlyDeleted, !!rangeLimit), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
+                    : [...verifyNothingSteps(recordedPrevious!, since!, filesNotRead > 0, nothingRead && !onlyDeleted, onlyDeleted, !!rangeLimit?.limitedTo.leftOut), ...(plan.sketchesToCheck.length ? [sketchesToCheckStep(plan.sketchesToCheck.length)] : [])]
                   : plan.sketchesToCheck.length
                     ? [sketchesToCheckStep(plan.sketchesToCheck.length)]
                     : []

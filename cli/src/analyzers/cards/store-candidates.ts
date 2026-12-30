@@ -150,8 +150,13 @@ export function fileKind(file: string): string {
 
 function kindsOf(files: readonly string[]): FileKinds {
   const byKind: Record<string, number> = {};
-  for (const f of files) byKind[fileKind(f)] = (byKind[fileKind(f)] ?? 0) + 1;
+  for (const f of files) countKind(byKind, fileKind(f));
   return { total: files.length, byKind, sample: files.slice(0, MAX_SAMPLE) };
+}
+
+/** Own entries only: a file with no extension may be called "constructor". */
+function countKind(byKind: Record<string, number>, kind: string): void {
+  byKind[kind] = (Object.hasOwn(byKind, kind) ? byKind[kind] : 0) + 1;
 }
 
 /** `a/b/../c` -> `a/c`; null when it climbs out of the root. */
@@ -434,7 +439,7 @@ export function groupContentChanges(
     for (const n of namesOf(folder)) if (covers(n, file)) (covering.get(folder) ?? covering.set(folder, new Set()).get(folder)!).add(n);
     const g = groups.get(folder) ?? { folder: folder || ".", changed: 0, deleted: 0, kinds: {}, sample: [] };
     g[key]++;
-    g.kinds[fileKind(file)] = (g.kinds[fileKind(file)] ?? 0) + 1;
+    countKind(g.kinds, fileKind(file));
     if (g.sample.length < MAX_SAMPLE) g.sample.push(file);
     groups.set(folder, g);
   };

@@ -163,6 +163,8 @@ describe("what a named path covers", () => {
   it("takes a folder named like a property of every object", () => {
     const files = { "constructor/a.json": "{}", "toString/b.json": "{}", "src/a.ts": 'readFileSync("constructor/a.json"); readFileSync("toString/b.json");' };
     expect(groups(files, ["constructor/a.json"])[0].referencedBy?.total).toBe(1);
+    // A file with no extension is its own kind.
+    expect(groupContentChanges(["data/constructor"], [], [], {})[0].kinds).toEqual({ constructor: 1 });
     // Names read back from a record have a prototype: a folder nothing names is still grouped.
     expect(groupContentChanges(["constructor/a.json"], [], [], {})[0].folder).toBe("constructor");
   });
