@@ -46,7 +46,7 @@ Use the dr MCP tools (in Claude Code `mcp__plugin_dr_dr__<tool>` from the `dr` p
    - **Updates:** the changed fields make sense and the description still says what it does
    - **Deletes:** nothing still depends on the element (`changeset_impact` with `from`)
 4. **Check the connections.** Every gap the brief lists is either staged or accepted with a reason
-   (`gap_accept`). `unwired` lists the links an element of that type is expected to have: each one
+   (`gap_accept`, or `gaps: [...]` for several). `unwired` lists the links an element of that type is expected to have: each one
    is wired, or the reviewer says why not. Every element outside motivation, business and product
    traces to a goal, requirement or feature (`intent.untraced` is empty or explained).
 5. **Check what it touches.** `changeset_impact` for what the change reaches; `changeset_overlaps`

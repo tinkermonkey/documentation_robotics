@@ -15,6 +15,22 @@ application.applicationfunction.abortable-wait:
     created_at: 2026-11-20T15:07:47.609Z
     updated_at: 2026-11-20T15:07:47.609Z
     version: 1
+application.applicationfunction.accept-batch:
+  id: 054d1302-b33c-4b29-af7d-ecf56f19929b
+  path: application.applicationfunction.accept-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: acceptBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: acceptBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.accept-deletes-report:
   id: 36a3663d-04a8-4954-8b47-68a7e3d223fb
   path: application.applicationfunction.accept-deletes-report
@@ -4930,7 +4946,7 @@ application.applicationfunction.cbm-analyzer-index:
   type: applicationfunction
   layer_id: application
   name: CbmAnalyzer index
-  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore."
+  description: "Index a project or update the index. An index recorded as fresh is skipped only when the analyzer still holds the project; otherwise it says so and indexes again. The counts come from settleIndexCounts. After joining another process's run it indexes again itself and records its own HEAD and time; if that run is joined too, the index is recorded with joined: true and reads stale. Unreadable counts or an index of 0 nodes fail the run, and the failed run removes index-meta.json (removeIndexMeta), since the analyzer's graph may have been replaced (#1345). DR's folders stay out through ensureCbmIgnore. It records the analyzer's version and binary path, and before rebuilding an index another version built it names both sides (#2688)."
   source_reference:
     provenance: extracted
     locations:
@@ -4938,8 +4954,8 @@ application.applicationfunction.cbm-analyzer-index:
         symbol: CbmAnalyzer.index
   metadata:
     created_at: 2026-11-20T15:06:35.166Z
-    updated_at: 2026-12-29T23:12:11.492Z
-    version: 2
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 3
 application.applicationfunction.cbm-analyzer-query:
   id: d8e0ff23-efef-406d-832f-ae9ee6a39f58
   path: application.applicationfunction.cbm-analyzer-query
@@ -16943,6 +16959,23 @@ application.applicationfunction.find-symbol-declaration:
     created_at: 2026-12-14T23:07:22.269Z
     updated_at: 2026-12-28T20:43:55.676Z
     version: 2
+application.applicationfunction.find-target:
+  id: 2ed2e86e-1d5b-4225-8d51-d64b5ae17117
+  path: application.applicationfunction.find-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: findTarget
+  description: The element as the changeset leaves it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: findTarget
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.find-test-call:
   id: 98c53a19-2e3c-48da-9d13-2e74caab04e4
   path: application.applicationfunction.find-test-call
@@ -17849,7 +17882,7 @@ application.applicationfunction.forms-hint:
   type: applicationfunction
   layer_id: application
   name: formsHint
-  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
+  description: The one-or-several forms of a write tool (model_add, model_update, model_delete, relationship_add, relationship_delete, changeset_unstage, gap_accept, gap_reopen), from one table keyed by tool, for a refusal of a list argument or of a name a list was sent under.
   source_reference:
     provenance: manual
     locations:
@@ -17859,8 +17892,8 @@ application.applicationfunction.forms-hint:
         symbol: ONE_OR_SEVERAL
   metadata:
     created_at: 2026-12-29T20:59:56.940Z
-    updated_at: 2026-12-29T20:59:56.940Z
-    version: 1
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 2
 application.applicationfunction.from-committed-summary:
   id: 493bbb94-4584-4963-bb08-cf1a933dd3c5
   path: application.applicationfunction.from-committed-summary
@@ -18012,6 +18045,23 @@ application.applicationfunction.gap-section-line:
   metadata:
     created_at: 2026-12-03T17:02:11.953Z
     updated_at: 2026-12-03T17:02:11.953Z
+    version: 1
+application.applicationfunction.gap-to-accept:
+  id: 19218f0b-1438-4071-8e81-ea0f30d474b8
+  path: application.applicationfunction.gap-to-accept
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gapToAccept
+  description: The gap to store for one acceptance, once the catalog and the element's connections allow it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: gapToAccept
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
     version: 1
 application.applicationfunction.gap-triple-key:
   id: ca5b9436-28ba-4aa8-9c86-fdc5938f1759
@@ -27994,6 +28044,23 @@ application.applicationfunction.normalize-trace-path:
     created_at: 2026-11-20T15:07:11.555Z
     updated_at: 2026-11-20T15:07:11.555Z
     version: 1
+application.applicationfunction.not-a-commit-evidence:
+  id: 5a9b419f-9ed2-4100-8f8a-d23bbdb636ab
+  path: application.applicationfunction.not-a-commit-evidence
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notACommitEvidence
+  description: 'What to record when detect_changes still says a commit is "not a commit" after the retry (#2689), since the cause isn''t known and the analyzer drops git''s error: when it failed, whether git resolves both commits, whether the checkout is a linked worktree, and the analyzer daemon''s process id and age. The answer carries it after why the changed lines were mapped.'
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract-detect.ts
+        symbol: notACommitEvidence
+  metadata:
+    created_at: 2026-12-30T01:01:28.704Z
+    updated_at: 2026-12-30T01:01:28.704Z
+    version: 1
 application.applicationfunction.not-element-items:
   id: 943ae965-dcda-4720-a902-015ca2743828
   path: application.applicationfunction.not-element-items
@@ -30744,7 +30811,7 @@ application.applicationfunction.prepare-element:
   type: applicationfunction
   layer_id: application
   name: prepareElement
-  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333).
+  description: Validates one element and builds it; throws a CLIError saying what is wrong. An id sent beside the name is accepted only when it is the id the name derives, or that id uncut for a name too long for one (#2248); any other is refused naming the derived id (#2333). A source_reference block, as the read tools return it, is settled with the flat source fields first (#2630).
   source_reference:
     provenance: extracted
     locations:
@@ -30752,8 +30819,8 @@ application.applicationfunction.prepare-element:
         symbol: prepareElement
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-28T19:39:21.237Z
-    version: 3
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 4
 application.applicationfunction.prepare-landing:
   id: 982b66ed-a1bb-4e74-bba1-26a139f43098
   path: application.applicationfunction.prepare-landing
@@ -35496,6 +35563,22 @@ application.applicationfunction.renumber-duplicate-sequences:
     created_at: 2026-12-05T10:32:49.094Z
     updated_at: 2026-12-05T10:32:49.094Z
     version: 1
+application.applicationfunction.reopen-batch:
+  id: c2dbf2ea-28d2-4d07-a7b0-3498afd4cb0c
+  path: application.applicationfunction.reopen-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: reopenBatch
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: reopenBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.replaced-by-nothing:
   id: 6e7fc536-cc43-4f61-868f-50672ef19b94
   path: application.applicationfunction.replaced-by-nothing
@@ -37766,6 +37849,23 @@ application.applicationfunction.run-with-session-env:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
     version: 1
+application.applicationfunction.running-analyzer-processes:
+  id: a7ea44ae-9ac0-453e-ab2f-4b541648c1e0
+  path: application.applicationfunction.running-analyzer-processes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: runningAnalyzerProcesses
+  description: "This account's code analyzer processes running on the machine, read from ps: the shared daemon and the index runs, each with its process id, age and, for an index run, the folder it indexes. Another account's processes are left out. It only reads, and lists nothing where ps isn't available."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: runningAnalyzerProcesses
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.running-central-link:
   id: 620d3501-f4bb-4776-b11d-0c394b28710a
   path: application.applicationfunction.running-central-link
@@ -39164,6 +39264,23 @@ application.applicationfunction.settle-removed-links:
     created_at: 2026-12-29T02:43:58.951Z
     updated_at: 2026-12-29T13:10:28.360Z
     version: 2
+application.applicationfunction.settle-source-block:
+  id: 22f0ac47-7add-4cfe-b406-0f88a3899b92
+  path: application.applicationfunction.settle-source-block
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: settleSourceBlock
+  description: Settles a source_reference block sent to model_add or model_update against the flat fields beside it and the element's current reference, under the flat fields' provenance rules.
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/source-reference.ts
+        symbol: settleSourceBlock
+  metadata:
+    created_at: 2026-12-29T23:32:18.456Z
+    updated_at: 2026-12-29T23:32:18.456Z
+    version: 1
 application.applicationfunction.settle-source-location-adds:
   id: 5eda7cc6-6f67-4aed-8eb4-166202c5738a
   path: application.applicationfunction.settle-source-location-adds
@@ -41285,6 +41402,23 @@ application.applicationfunction.split-verify-layers:
     created_at: 2026-11-20T15:06:35.165Z
     updated_at: 2026-11-20T15:06:35.165Z
     version: 1
+application.applicationfunction.stage-batch:
+  id: 769371f7-0396-47e7-a54b-77354b6fdddd
+  path: application.applicationfunction.stage-batch
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: stageBatch
+  description: Stages each element's items as one update, rereads the model once, and reports the list.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/gap-tools.ts
+        symbol: stageBatch
+  metadata:
+    created_at: 2026-12-30T00:01:13.159Z
+    updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
 application.applicationfunction.stage-fills:
   id: 96347f4c-f8fb-49f6-aeed-30a5d89b3136
   path: application.applicationfunction.stage-fills
@@ -42935,6 +43069,23 @@ application.applicationfunction.start-central-server-with:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+application.applicationfunction.start-failure-suggestions:
+  id: 34eaf548-9193-4954-9c6a-d24245e7373b
+  path: application.applicationfunction.start-failure-suggestions
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: startFailureSuggestions
+  description: What to try when an analyzer was found and would not start, worked out from why. When the reason can come from a shared analyzer process (a timeout, a daemon message, a build conflict) and one of this account's is running, it names the daemon and index runs with their process id and age and says dr stops none of them. It says a daemon may be hung only after dr waited out its deadline on one older than that wait with no index run, adds the timeout step only for a failure more time may get past, and gives a cache folder or build conflict its own step first. With no such process it gives the timeout and --version steps (#2786).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/start-failure.ts
+        symbol: startFailureSuggestions
+  metadata:
+    created_at: 2026-12-29T23:35:29.389Z
+    updated_at: 2026-12-29T23:35:29.389Z
+    version: 1
 application.applicationfunction.start-index-job:
   id: 95ed3ed4-e002-4b31-9006-f29f6f5c6cc7
   path: application.applicationfunction.start-index-job
@@ -43197,7 +43348,7 @@ application.applicationfunction.stdio-client-spawn:
   type: applicationfunction
   layer_id: application
   name: StdioClient spawn
-  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests, stderr is logged, and the process's exit or error fails what is still waiting. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown."
+  description: "Spawn an analyzer process and listen to it: JSON-RPC lines on stdout settle the pending requests; before the handshake is answered, an error whose id is null (the analyzer refusing to start) fails them with the analyzer's reason; stderr is repeated to the console and its last lines kept for the message when the process exits; and the process's exit or error fails what is still waiting. The reason, the kept lines and the repeated stderr leave out the analyzer's advice to stop or close something, except in its own level= log lines. An error on its stdin (EPIPE, when a write reaches an analyzer that has exited) fails the waiting requests while the client still runs that process, and is ignored after close() or once another process is spawned, so it is never thrown. Unless the environment already sets CBM_STARTUP_TIMEOUT_MS, the process is given a start deadline shorter than dr's, so its own reason arrives first (#2786)."
   source_reference:
     provenance: extracted
     locations:
@@ -43205,8 +43356,8 @@ application.applicationfunction.stdio-client-spawn:
         symbol: StdioClient.spawn
   metadata:
     created_at: 2026-11-20T15:05:21.254Z
-    updated_at: 2026-11-20T15:05:21.254Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.step:
   id: 2e5de5f3-9249-49f4-8088-5598c009e82e
   path: application.applicationfunction.step
@@ -45945,7 +46096,7 @@ application.applicationfunction.update-element:
   type: applicationfunction
   layer_id: application
   name: updateElement
-  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771)."
+  description: "Validates and applies one update to the loaded model; throws a CLIError saying what is wrong. renameId: true with a name renames the id to the one the new name derives, with its relationships, in the same call; a hashed long id needs no copying (#2052). descriptionPatch is applied to the description the changeset leaves, and the result is written as a description update. A field sent again whole that a staged update and the base both changed settles that landing conflict: the value sent lands over the base's (#2711). A rename that leaves fields at the base's value, not the one the changeset deleted, is applied with a warning that names them (#2771). A source_reference block replaces the element's source locations with all of its own, keeping the provenance and repository when it names neither and the files are the element's (#2630)."
   source_reference:
     provenance: extracted
     locations:
@@ -45953,8 +46104,8 @@ application.applicationfunction.update-element:
         symbol: updateElement
   metadata:
     created_at: 2026-12-03T19:22:58.804Z
-    updated_at: 2026-12-29T03:41:58.830Z
-    version: 4
+    updated_at: 2026-12-30T00:40:40.770Z
+    version: 5
 application.applicationfunction.update-entry:
   id: 3e9ded4c-6772-40be-818b-1b2c4e8ae9dd
   path: application.applicationfunction.update-entry
@@ -46727,7 +46878,7 @@ application.applicationfunction.verify-with-code-graph:
   type: applicationfunction
   layer_id: application
   name: verifyWithCodeGraph
-  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735).
+  description: Verifies a plan with the evidence only the code graph holds (call paths between the ends of missing links, symbol lines for leads), read from the project's index. changeset_verify and dr changeset verify both go through it, so one plan, record and index give one answer (#2735). An installed analyzer that would not start is reported as that, with its error, never as no analyzer installed (#2807).
   source_reference:
     provenance: extracted
     locations:
@@ -46735,8 +46886,8 @@ application.applicationfunction.verify-with-code-graph:
         symbol: verifyWithCodeGraph
   metadata:
     created_at: 2026-12-28T23:28:18.388Z
-    updated_at: 2026-12-28T23:28:18.388Z
-    version: 1
+    updated_at: 2026-12-30T01:04:44.816Z
+    version: 2
 application.applicationfunction.version-get-cli-version:
   id: 0bf8cf38-221b-4a20-997a-2d742d522f55
   path: application.applicationfunction.version-get-cli-version

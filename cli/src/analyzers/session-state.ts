@@ -99,6 +99,7 @@ function validateIndexMeta(data: unknown): IndexMeta {
     node_count: obj.node_count as number,
     edge_count: obj.edge_count as number,
     ...(typeof obj.analyzer_version === "string" && obj.analyzer_version ? { analyzer_version: obj.analyzer_version } : {}),
+    ...(typeof obj.analyzer_path === "string" && obj.analyzer_path ? { analyzer_path: obj.analyzer_path } : {}),
     ...(obj.joined === true ? { joined: true } : {}),
   };
 }

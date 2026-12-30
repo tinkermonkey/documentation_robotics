@@ -84,7 +84,7 @@ describe("a refused call is the shared error shape (#2590)", () => {
   });
 
   it("an unknown argument is said first, with the others counted past five", async () => {
-    const body = await refusal("gap_accept", { zzUnknown: 1 });
+    const body = await refusal("gap_accept", { zzUnknown: 1, direction: 1, predicate: 1, otherType: 1, reason: 1, decidedBy: 1 });
     expect(body.error.startsWith("gap_accept doesn't take 'zzUnknown'")).toBe(true);
     expect(body.error).toContain("And 1 more.");
   });
@@ -162,7 +162,10 @@ describe("a write tool that takes one or several says both forms when a refusal 
   it("the single and the list form of every tool in the table are accepted by its schema", () => {
     const link = { source: "a.b.c", predicate: "realizes", target: "a.b.d" };
     const element = { layer: "motivation", type: "goal", name: "g" };
+    const gap = { element: "a.b.c", direction: "outgoing", predicate: "accesses", otherType: "data-model.objectschema" };
     const examples: Record<string, Array<Record<string, unknown>>> = {
+      gap_accept: [{ ...gap, reason: "r" }, { gaps: [{ ...gap, reason: "r" }] }],
+      gap_reopen: [gap, { gaps: [gap] }],
       model_add: [element, { elements: [element], relationships: [link] }],
       model_update: [{ id: "a.b.c", description: "d" }, { updates: [{ id: "a.b.c", description: "d" }] }],
       model_delete: [{ id: "a.b.c" }, { ids: ["a.b.c"] }],
@@ -186,6 +189,8 @@ describe("a write tool that takes one or several says both forms when a refusal 
       ["model_delete", { ids: "a.b.c" }, "several as ids:"],
       ["relationship_add", { relationships: {} }, "several as relationships:"],
       ["changeset_unstage", { changes: [3] }, "several as changes:"],
+      ["gap_accept", { gaps: { element: "a.b.c" } }, "several as gaps:"],
+      ["gap_reopen", { gaps: "a.b.c" }, "several as gaps:"],
     ] as const) {
       const body = await refusal(tool, args);
       expect(body.error).toContain(forms);

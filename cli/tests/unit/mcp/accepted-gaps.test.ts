@@ -6,14 +6,16 @@
  * connection; validation is informational only. See docs/CHANGE_MODELING.md.
  */
 
-import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { describe, it, expect, beforeEach, afterEach, spyOn } from "bun:test";
+import { spawnSync } from "node:child_process";
+import { mkdir, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import yaml from "yaml";
 import { Model } from "../../../src/core/model.js";
 import { Element } from "../../../src/core/element.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
+import { MutationHandler } from "../../../src/core/mutation-handler.js";
 import {
   acceptedGapNotices,
   acceptedGapProblem,
@@ -37,6 +39,7 @@ import { changesetCreateHandler, changesetActivateHandler } from "../../../src/m
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { changesetBriefHandler } from "../../../src/mcp/tools/changeset-analysis-tools.js";
 import { changesetVerifyHandler } from "../../../src/mcp/tools/changeset-verify.js";
+import { changesetMergeHandler } from "../../../src/mcp/tools/changeset-merge.js";
 import { specTypeHandler } from "../../../src/mcp/tools/spec-type.js";
 import { gapAcceptHandler, gapReopenHandler } from "../../../src/mcp/tools/gap-tools.js";
 import { validateCommand } from "../../../src/commands/validate.js";
@@ -770,5 +773,170 @@ describe("changeset_verify", () => {
     const report = parse(await changesetVerifyHandler({ detail: "full", changeset: "export-orders", against: { changeset: "as-built" }, rootPath }));
     expect(report.acceptedGaps).toEqual({ checked: 1, contradicted: [] });
     expect(report).not.toHaveProperty("verdict");
+  }, 120_000);
+});
+
+describe("gap_accept and gap_reopen with a gaps list (#2533)", () => {
+  const FUNCTIONS = ["export-orders", "export-returns", "export-refunds", "export-credits"];
+  const idOf = (name: string) => `application.applicationfunction.${name}`;
+  const NO_EVENT = { direction: "outgoing" as const, predicate: "triggers", otherType: "application.applicationevent" };
+  const eight = () =>
+    FUNCTIONS.flatMap((name) => [NO_OPERATION, NO_EVENT].map((triple) => ({ element: idOf(name), ...triple, reason: "A nightly job" })));
+
+  async function planFour(): Promise<void> {
+    await changesetCreateHandler({ name: "exports", description: "Nightly export jobs", rootPath });
+    for (const name of FUNCTIONS) await add({ layer: "application", type: "applicationfunction", name });
+  }
+
+  const acceptList = async (gaps: unknown[], extra: Record<string, unknown> = {}) =>
+    parse(await gapAcceptHandler({ gaps, rootPath, ...extra } as any));
+  const reopenList = async (gaps: unknown[], extra: Record<string, unknown> = {}) =>
+    parse(await gapReopenHandler({ gaps, rootPath, ...extra } as any));
+  const gapsOf = async (name: string) => parse(await modelShowHandler({ id: idOf(name), rootPath })).acceptedGaps ?? [];
+
+  it("accepts eight gaps on four elements in one call, reporting the one refused", async () => {
+    await planFour();
+    const items = [...eight(), { element: idOf("no-such-job"), ...NO_OPERATION, reason: "A nightly job" }];
+
+    const answer = await acceptList(items);
+    expect(answer.changeset).toBe("exports");
+    expect(answer.counts).toEqual({ staged: 8, invalid: 1 });
+    expect(answer.causes).toHaveLength(1);
+    expect(answer.causes[0].reason).toContain("not found");
+    expect(answer.causes[0].items).toEqual([{ index: 8 }]);
+    for (const name of FUNCTIONS) expect(await gapsOf(name)).toHaveLength(2);
+
+    // Sent again, nothing is written twice.
+    const again = await acceptList(items);
+    expect(again.counts).toEqual({ unchanged: 8, invalid: 1 });
+    for (const name of FUNCTIONS) expect(await gapsOf(name)).toHaveLength(2);
+  }, 120_000);
+
+  it("answers every item with detail: full, and notes an acceptance it replaced", async () => {
+    await planFour();
+    await acceptList(eight().slice(0, 1));
+    const answer = await acceptList([{ ...eight()[0], reason: "Runs from a timer" }, eight()[1]], { detail: "full" });
+    expect(answer.results.map((r: any) => r.status)).toEqual(["staged", "staged"]);
+    expect(answer.results[0].id).toBe(idOf("export-orders"));
+    expect(answer.results[0].triple).toContain("realizes");
+    expect(answer.results[0].notes[0]).toContain("A nightly job");
+    expect((await gapsOf("export-orders")).map((g: any) => g.reason)).toEqual(["Runs from a timer", "A nightly job"]);
+  });
+
+  it("counts a repeated item once and refuses one that contradicts an earlier one", async () => {
+    await planFour();
+    const [first] = eight();
+    const answer = await acceptList([first, first, { ...first, reason: "Something else" }, { ...first, reason: "  " }], {
+      detail: "full",
+    });
+    expect(answer.results.map((r: any) => r.status)).toEqual(["staged", "duplicate", "invalid", "invalid"]);
+    expect(answer.results[2].reason).toContain("says otherwise");
+    expect(answer.results[3].reason).toContain("reason is empty");
+    expect((await gapsOf("export-orders")).map((g: any) => g.reason)).toEqual(["A nightly job"]);
+  });
+
+  it("refuses the single form's fields beside the list, a half-given single gap, and a list with no changeset", async () => {
+    await planFour();
+    expect(errorText(await accept({ gaps: eight() }))).toContain("not both");
+    expect(errorText(await gapReopenHandler({ predicate: "realizes", gaps: [], rootPath } as any))).toContain("not both");
+    expect(errorText(await gapAcceptHandler({ element: FUNCTION, ...NO_OPERATION, rootPath } as any))).toContain("missing: reason");
+    await commit("exports");
+    expect(errorText(await gapAcceptHandler({ gaps: eight(), rootPath } as any))).toContain("none is active");
+  }, 120_000);
+
+  it("reopens several, and reads one this changeset already reopened as unchanged", async () => {
+    await planFour();
+    await acceptList(eight());
+    await commit("exports");
+    await changesetCreateHandler({ name: "reopen", rootPath });
+    const two = [
+      { element: idOf("export-orders"), ...NO_OPERATION },
+      { element: idOf("export-orders"), ...NO_EVENT },
+    ];
+    const never = { element: idOf("export-returns"), ...NO_EVENT, predicate: "uses" };
+
+    const answer = await reopenList([...two, two[0], never], { detail: "full" });
+    expect(answer.results.map((r: any) => r.status)).toEqual(["staged", "staged", "duplicate", "invalid"]);
+    expect(answer.results[3].reason).toContain("no accepted gap");
+    expect(await gapsOf("export-orders")).toHaveLength(0);
+    expect(await gapsOf("export-returns")).toHaveLength(2);
+
+    expect((await reopenList(two)).counts).toEqual({ unchanged: 2 });
+    await commit("reopen");
+    const model = await Model.load(rootPath, { lazyLoad: false });
+    const layer = (await model.getLayer("application"))!;
+    expect(layer.getElement(idOf("export-orders"))!.acceptedGaps()).toHaveLength(0);
+    expect(layer.getElement(idOf("export-credits"))!.acceptedGaps()).toHaveLength(2);
+  }, 180_000);
+
+  it("doesn't read a gap another plan reopened as reopened by a plan that holds it unchanged", async () => {
+    await planFour();
+    const gap = { element: idOf("export-orders"), ...NO_OPERATION };
+    await acceptList([{ ...gap, reason: "A nightly job" }]);
+    await commit("exports");
+    await changesetCreateHandler({ name: "describe", rootPath });
+    await modelUpdateHandler({ id: idOf("export-orders"), description: "Exports orders", rootPath });
+    await changesetCreateHandler({ name: "reopen", rootPath });
+    await reopenList([gap]);
+    await commit("reopen");
+    await changesetActivateHandler({ changesetId: "describe", rootPath });
+
+    const answer = await reopenList([gap], { detail: "full" });
+    expect(answer.results[0].status).toBe("invalid");
+    expect(answer.results[0].reason).toContain("no accepted gap");
+  }, 180_000);
+
+  it("reads a reopen that changeset_merge carried in as already reopened", async () => {
+    const git = (...args: string[]) => {
+      const run = spawnSync("git", ["-c", "user.email=t@t", "-c", "user.name=t", ...args], { cwd: rootPath, encoding: "utf-8" });
+      if (run.status !== 0) throw new Error(run.stderr);
+    };
+    await planFour();
+    const gap = { element: idOf("export-orders"), ...NO_OPERATION };
+    await acceptList([{ ...gap, reason: "A nightly job" }]);
+    await commit("exports");
+    git("init", "-q", "-b", "main");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("checkout", "-qb", "other");
+    await changesetCreateHandler({ name: "reopen", rootPath });
+    await reopenList([gap]);
+    await commit("reopen");
+    git("add", "-A");
+    git("commit", "-qm", "reopen");
+    git("checkout", "-q", "main");
+    clearModelCache();
+    // Through a symlink, which the merge has to resolve to read the other branch's model.
+    const link = `${rootPath}-link`;
+    await symlink(rootPath, link);
+    const merged = await changesetMergeHandler({ from: "other", stage: true, changeset: "carry", rootPath: link } as any);
+    await rm(link);
+    expect(merged.isError).toBeFalsy();
+    clearModelCache();
+    await changesetActivateHandler({ changesetId: "carry", rootPath });
+
+    expect((await reopenList([gap])).counts).toEqual({ unchanged: 1 });
+  }, 180_000);
+
+  it("refuses an element's items, their duplicates too, when its write fails, and stages the rest", async () => {
+    await planFour();
+    const item = (name: string, reason = "A nightly job") => ({ element: idOf(name), ...NO_OPERATION, reason });
+    await acceptList([item("export-orders", "Old")]);
+    const write = MutationHandler.prototype.executeUpdate;
+    const spy = spyOn(MutationHandler.prototype, "executeUpdate").mockImplementationOnce(async () => {
+      throw new Error("disk full");
+    });
+    let answer: any;
+    try {
+      answer = await acceptList([item("export-orders"), item("export-orders"), item("export-returns")], { detail: "full" });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(MutationHandler.prototype.executeUpdate).toBe(write);
+    expect(answer.results.map((r: any) => r.status)).toEqual(["invalid", "invalid", "staged"]);
+    expect(answer.results.slice(0, 2).map((r: any) => r.reason)).toEqual(["disk full", "disk full"]);
+    expect(answer.results[0]).not.toHaveProperty("notes");
+    expect((await gapsOf("export-orders")).map((g: any) => g.reason)).toEqual(["Old"]);
+    expect(await gapsOf("export-returns")).toHaveLength(1);
   }, 120_000);
 });
