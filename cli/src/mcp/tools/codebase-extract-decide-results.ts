@@ -141,7 +141,9 @@ const namedBy = (ids: readonly string[]) => `${ids.join(", ")} already name${ids
 
 /** The calls for a symbol's element; of several, which one is meant is not this answer's to pick. */
 const changeThem = (ids: readonly string[], graph: ChangesetGraph, changeset: DecideOutcome["changeset"]) =>
-  ids.length > 1 ? "Change the one you mean with model_update." : changeCalls(ids[0], graph, changeset);
+  ids.length > 1
+    ? `Change the one you mean with model_update, sending its id${changeset.exists ? ` and changeset: "${changeset.name}"` : ""}.`
+    : changeCalls(ids[0], graph, changeset);
 
 /**
  * Says a staged add was given a name an element of its type already has, in the model, the changeset or this call, and how to make
@@ -176,6 +178,9 @@ export const SKIPPED_SHOWN = 20;
 
 /** How many modelled symbols a skipped entry names an element for. */
 const MODELLED_NAMED = 3;
+
+/** Skips of a card that another item or rule of the call decided. */
+const ANOTHERS: ReadonlySet<SkipReason> = new Set(["decided-by-name", "same-decision", "narrower-group"]);
 
 /** Skips that need no attention: the card already has its answer, and the item said nothing else about it. */
 export const QUIET_SKIPS: ReadonlySet<SkipReason> = new Set(["modelled", "recorded", "same-decision"]);
@@ -365,7 +370,8 @@ export function decideResultsOf(outcome: DecideOutcome) {
       continue;
     }
     // A none item whose only effect was to unstage an element another also names (#2761): applied, not a miss.
-    const its = [...applied.skips.filter((x) => x.rule === r.name).map((x) => x.card), ...[...applied.resolved].filter(([, x]) => x.wonBy === r.name && !x.held).map(([card]) => card)];
+    // Not the cards another item took: what it unstaged is its own result's to say.
+    const its = [...applied.skips.filter((x) => x.rule === r.name && !ANOTHERS.has(x.reason)).map((x) => x.card), ...[...applied.resolved].filter(([, x]) => x.wonBy === r.name && !x.held).map(([card]) => card)];
     const took = [...new Set(its)].flatMap((id) => {
       const s = symbolAt.get(id);
       const gone = s && r.as === "none" ? unstaged.get(decisionKey(normFile(s.card.file_path ?? null), sourceSymbolOf(s))) : undefined;

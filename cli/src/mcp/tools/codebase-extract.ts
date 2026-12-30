@@ -911,7 +911,7 @@ const PREVIEW_POINTER = new RegExp(
 );
 
 /** The keys of an answer whose text is quoted from the code, the model or the call, never a pointer the answer writes. */
-const QUOTED_KEYS: ReadonlySet<string> = new Set(["signature", "docstring", "description", "name", "symbol", "symbols", "title", "qualifiedName", "intent", "label", "file", "files", "before", "after"]);
+const QUOTED_KEYS: ReadonlySet<string> = new Set(["signature", "docstring", "description", "name", "symbol", "symbols", "sample", "title", "qualifiedName", "intent", "label", "file", "files", "before", "after"]);
 
 /**
  * A preview's response, with every call it names for the rest (a `more`, a `next` step's view or
@@ -2834,7 +2834,7 @@ function nextSteps(
   if (plan.candidateDeletes.length) {
     steps.push(
       "Check candidateDeletes (suggested deletions, each with its evidence: nothing was deleted): read the code, then acceptDeletes for the ones whose code is really gone, or model_delete one (replacedBy names the element staged for a renamed file; replacedByRoute names the route in the code that is a retired route with segments added, scope parameters for one: if it is the same operation, move the old element's relationships onto the element for it before deleting, or the delete drops them). " +
-        "reference-never-matched means the element's reference was wrong before the range: the range removed nothing, so fix or delete the element without blaming the range."
+        "reference-never-matched means the start of the range doesn't show the reference either (its detail says why), so fix or delete the element without blaming the range."
     );
   }
   if (plan.sketchesToCheck.length) steps.push(sketchesToCheckStep(plan.sketchesToCheck.length));
@@ -2901,7 +2901,7 @@ function pendingSteps(
   if (plan.candidateDeletes.length) {
     steps.push(
       "Check candidateDeletes (suggested deletions, each with its evidence: nothing was deleted): read the code, then acceptDeletes (into that changeset) for the ones whose code is really gone, or model_delete one. " +
-        "reference-never-matched means the element's reference was wrong before the range: the range removed nothing."
+        "reference-never-matched means the start of the range doesn't show the reference either (its detail says why)."
     );
   }
   if (plan.sketchesToCheck.length) steps.push(sketchesToCheckStep(plan.sketchesToCheck.length));

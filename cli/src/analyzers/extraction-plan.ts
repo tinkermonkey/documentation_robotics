@@ -239,6 +239,8 @@ export interface CandidateDelete {
    * `symbol-missing`: the file no longer has the symbol (with `since`, it had it at the base, or the range added the file and another declares it now).
    * `reference-never-matched`: with `since`, the file didn't have it at the base either, so the
    * range didn't remove it; the model's reference was wrong before the range.
+   * The same evidence is said of a file the range added when no file declares the symbol: its start
+   * can't show which, and `detail` says so.
    */
   /** `symbol-missing` only: the file had the symbol at the start of the range, so the range removed it (not a reference that was wrong before). */
   baseChecked?: boolean;
@@ -2625,9 +2627,11 @@ function judgeLocation(
       return {
         ...base,
         evidence: "reference-never-matched",
-        detail: `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, and ${
-          before === null ? "the file didn't exist" : "the file didn't have it either"
-        } at the start of the range: the range didn't remove it, the reference was wrong before it`,
+        detail:
+          `The model's reference to ${loc.symbol} matches nothing in ${loc.file}, ` +
+          (before === null
+            ? "and no file declares it now. The range added the file, so its start can't show whether the reference was ever right"
+            : "and the file didn't have it either at the start of the range: the range didn't remove it, the reference was wrong before it"),
       };
     }
     return { ...base, evidence: "symbol-missing", baseChecked: true, ...movedOn(`${loc.file} had ${loc.symbol} at the start of the range and doesn't now (not among its symbols, and the name is not in the file)`) };

@@ -1120,8 +1120,8 @@ What it stages is only what differs from the model, the base plus the extraction
   when its file is missing (without `since`), or when the file has no symbol of that name and the name
   appears nowhere in it. With `since`, the file's text at the range's base decides which:
   `symbol-missing` when the file had the name there, or when the range added the file and another file
-  declares the symbol now, `reference-never-matched` otherwise (the range removed nothing; the
-  element's reference was wrong before it). The agent stages
+  declares the symbol now; `reference-never-matched` otherwise (the file lacked it at the base, so the
+  reference was wrong before the range, or the file wasn't there and the start can't show). The agent stages
   `model_delete` for the ones that are really gone. With `since`, an element with several locations is
   also listed when the range deleted, renamed or moved one of them: the others are in `otherLocations`
   and further gone ones in `alsoGone`, and the agent removes or replaces those locations or deletes the

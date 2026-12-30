@@ -170,6 +170,13 @@ describe("answers for cards that share an element (#2761)", () => {
     expect(result.warnings[0]).toContain(`Unstaged ${id("beta")}`);
   });
 
+  it("leaves what a card item unstaged to that item's result", async () => {
+    await betaNamedTwice();
+    const [card, where] = results(await run({ decide: [{ card: "beta", as: "none", reason: "helper" }, { where: { files: "src/a.ts" }, as: "none", reason: "helpers" }] }));
+    expect(card.warnings[0]).toContain(`Unstaged ${id("beta")}`);
+    expect(JSON.stringify(where.warnings ?? [])).not.toContain("Unstaged");
+  });
+
   it("answers waiting, not matched-untouched, when the changed cards it covers wait", async () => {
     git("tag", "-f", "base");
     await setCode({ "src/a.ts": { alpha: "10", beta: "20", gamma: "3" } });
@@ -296,6 +303,7 @@ describe("a function that moved (#2797)", () => {
     await commit("added");
     const [gone] = (await run()).candidateDeletes.items;
     expect(gone).toMatchObject({ evidence: "reference-never-matched" });
+    expect(gone.detail).toContain("can't show whether the reference was ever right");
   });
 
   /** An element of another type than the card's suggestion, sourced to a function the range moves to a file with another element. */
@@ -342,7 +350,7 @@ describe("a preview's pointers (#2870)", () => {
   });
 
   it("leaves text quoted from the code as it is", () => {
-    const card = { signature: "(view: {files: string[]})", docstring: 'the list: "rules" of a view: {} object', symbols: ['list: "rules"'] };
+    const card = { signature: "(view: {files: string[]})", docstring: 'the list: "rules" of a view: {} object', symbols: ['list: "rules"'], sample: ['src/a.test.ts#reads list: "rules"'] };
     expect(asPreviewReads(true, card)).toEqual(card);
   });
 
