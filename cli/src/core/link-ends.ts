@@ -314,10 +314,14 @@ interface Link {
 interface PlannedLink extends LinkEdit {
   removed?: Link;
   added?: Link;
+  /** The elements `added` records. */
+  ends?: LinkEnds;
   /** Every add of it: the base may have moved an element between two. */
   adds: Link[];
   /** Removed and added where the plan moves an end: it goes along with the element. */
   carried?: boolean;
+  /** Removed, and in the end made again as it was found. */
+  putBack?: boolean;
   /** Removed at one id, and once more at another the base has moved it to since: a rename then carried it along. */
   removedTwice?: boolean;
 }
@@ -344,6 +348,11 @@ function plannedLinks(plan: ReadonlyArray<Change>, madeOn: (change: Change, end:
     const key = linkKey(link);
     const did = links.get(key);
     if (change.type === "relationship-delete") {
+      // A part that takes neither the element's delete nor the link's: brought along and removed there, nothing is done to it.
+      if (did?.added && !did.removed && ENDS.some((end) => !!did.ends?.[end]?.path)) {
+        links.delete(key);
+        continue;
+      }
       const twice = !!did?.removed && !did.added && triple(did.removed) !== triple(link);
       links.set(key, { found: [...(did?.found ?? []), stateOf(link)], leaves: null, removed: did?.removed ?? link, adds: did?.adds ?? [], ...(twice || did?.removedTwice ? { removedTwice: true } : {}) });
       continue;
@@ -351,10 +360,11 @@ function plannedLinks(plan: ReadonlyArray<Change>, madeOn: (change: Change, end:
     const moved = ENDS.some((end) => !!linkEnds(change)[end]?.path);
     // What the plan removed before the base moved it stays removed, though its rename carried what it found there.
     const leaves = did?.removedTwice && moved ? null : stateOf(link);
-    // Put back as it was where nothing moves it, it is there whatever the base did: the plan had none there itself.
+    // Put back as it was where nothing moves it, and left so, it is there whatever the base did: the plan had none itself.
     const putBack = !!did?.removed && !moved && sameLinkState(did.found[0], leaves);
-    links.set(key, { ...did, found: [...(did?.found ?? []), ...(!did || putBack ? [null] : [])], leaves, added: link, adds: [...(did?.adds ?? []), link], ...(did?.removed && moved ? { carried: true } : {}) });
+    links.set(key, { ...did, found: did?.found ?? [null], leaves, putBack, added: link, ends: linkEnds(change), adds: [...(did?.adds ?? []), link], ...(did?.removed && moved ? { carried: true } : {}) });
   }
+  for (const link of links.values()) if (link.putBack) link.found = [...link.found, null];
   return links;
 }
 
@@ -472,8 +482,10 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     const [plans, now, link] = [planned.get(key), inBase.get(key), lands.get(key)];
     if (!stands((now ?? link ?? plans?.added ?? plans?.removed)!)) continue;
     const [has, left] = [stateOf(now), stateOf(link)];
-    const along = plans?.removed && !plans.added && now && !link ? ENDS.find((end) => letGo.has(now[end])) : undefined;
+    const along = plans?.removed && !plans.added && now ? ENDS.find((end) => letGo.has(now[end])) : undefined;
     if (along) {
+      // The element stays where the base moved it, and its link with it.
+      if (link && sameLinkState(has, left)) continue;
       refuse(plans!.removed!, `the plan removes ${said(plans!.removed!)} with ${called(now![along])}, which the base has moved to ${place(now![along])}`, { base: triple(now!), plan: null });
       continue;
     }
@@ -483,6 +495,9 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
 
     if (plans?.removedTwice && plans.added && link) {
       refuse(plans.removed!, `the plan removes ${said(plans.removed!)} and then moves it along with an element, and it would be left as ${triple(link)}`, { base: null, plan: triple(link) });
+    } else if (plans?.added && !plans.removed && !now && link) {
+      const theirs = [...inBase.values()].find((other) => triple(other) === triple(link));
+      refuse(plans.added, `the plan makes ${said(plans.added)}, and ${theirs ? `the base has ${said(theirs)} there` : "it would land with other properties"}`, { base: properties(left), plan: properties(stateOf(plans.added)) });
     } else if (plans && own && (wanted.clash || (wanted.state && left) || (!now && link && plans.removed && plans.added))) {
       // Both changed it, or the plan leaves the one it found where the base has another, or none.
       const since = now ? (plans.found[0] ? "the base has given it other properties since" : "the base has made it with other properties") : "the base has removed it since";

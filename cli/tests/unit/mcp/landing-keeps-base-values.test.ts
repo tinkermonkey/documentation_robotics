@@ -44,7 +44,7 @@ const placeOf = (held: Places, who: string) => Object.keys(held).find((id) => he
  * one the plan changed, whose end the base has moved since, or one the plan's view didn't show as the base has it.
  * What is left of a move once part of it is unstaged is not judged.
  */
-function hasReason(edits: NoteEdits, moved: Map<string, Notes>, before: Notes, held: Places, shown: Places, view: Notes): boolean {
+function hasReason(edits: NoteEdits, moved: ReadonlyArray<[string, Notes]>, before: Notes, held: Places, shown: Places, view: Notes): boolean {
   const clash = [...edits].some(([link, { from, to, places, hidden }]) => {
     const had = noteOf(before, link);
     const [moves, apart] = [whoOf(link).some((who) => placeOf(shown, who) !== placeOf(held, who)), whoOf(link).some((who) => places.some((at) => placeOf(at, who) !== placeOf(held, who)))];
@@ -55,7 +55,7 @@ function hasReason(edits: NoteEdits, moved: Map<string, Notes>, before: Notes, h
   // One the plan's view never showed as the base has it: a change at its dotted ids was of another element's, or both made it.
   const there = Object.values(shown).map((e) => e.who);
   const misread = [...before.keys()].some((link) => whoOf(link).every((who) => there.includes(who)) && ((!edits.has(link) && noteOf(view, link) !== noteOf(before, link)) || (view.get(link)?.length ?? 0) > 1));
-  const behind = [...moved].some(
+  const behind = moved.some(
     ([who, then]) =>
       [...new Set([...then.keys(), ...before.keys()])].some(
         (link) =>
@@ -107,14 +107,15 @@ describe("a landing keeps each element's values its own, in any order of moves a
 
     const noteEdits = new Map<string, NoteEdits>();
     const noteEditsOf = (changeset: string) => noteEdits.get(changeset) ?? noteEdits.set(changeset, new Map()).get(changeset)!;
-    /** The base's links when the plan last moved each element or let it go. */
-    const moved = new Map<string, Notes>();
+    /** The base's links each time a changeset moved an element or let it go. */
+    const moves = new Map<string, Array<[string, Notes]>>();
+    const movedBy = (changeset: string) => moves.get(changeset) ?? moves.set(changeset, []).get(changeset)!;
     /** Records what a call did to the links the plan shows. */
     const follow = async (changeset: string, seen: Notes, held: Places): Promise<void> => {
       const [shown, base, mine] = [await w.notes("view"), await w.notes("base"), noteEditsOf(changeset)];
       const [now, at] = [await places("view"), await places("base")];
       const [had, there] = [held, now].map((all) => Object.values(all).map((e) => e.who));
-      for (const who of EVERYONE) if (placeOf(held, who) !== placeOf(now, who)) moved.set(who, base);
+      for (const who of EVERYONE) if (placeOf(held, who) !== placeOf(now, who)) movedBy(changeset).push([who, base]);
       for (const link of new Set([...seen.keys(), ...shown.keys(), ...base.keys()])) {
         // A link goes with its element.
         if (!whoOf(link).every((who) => there.includes(who))) continue;
@@ -171,7 +172,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const reasons = said.split("\n").filter((line) => line.startsWith("  - "));
         const needless =
           wider && !ids && changeset === "plan" && reasons.length > 0 && reasons.every((line) => line.includes("the link ")) &&
-          !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), moved, noted, before, shown, viewed);
+          !order.some((step) => /^plan: (half-swap|unstage)/.test(step)) && !hasReason(noteEditsOf(changeset), movedBy(changeset), noted, before, shown, viewed);
         await did(needless ? "wrong" : "refused", needless ? [`refused for nothing: ${reasons.join(" ")}`] : said);
         expect({ order, needless, reasons: needless ? reasons : [] }).toEqual({ order, needless: false, reasons: [] });
         return "refused";
@@ -183,8 +184,10 @@ describe("a landing keeps each element's values its own, in any order of moves a
         for (const field of FIELDS) if (held[field].split("-")[1] !== held.who) wrong.push(`${id} is ${held.who} and has ${held[field]}`);
       }
       // Made by both under one id and name, it is one element, and the base's stays.
+      // The view shows the base's by then, so the plan's is read from what it staged too.
       const [plans] = where(shown, "planned");
-      const both = !!plans && where(after, "planned").length === 0 && Object.values(before).some((e) => e.who === "built" && e.name === plans.name);
+      const names = [plans?.name, ...rows.filter((row) => row.type === "add" && !row.madeOn && before[row.elementId]?.who === "built").map((row) => row.after?.name)];
+      const both = where(after, "planned").length === 0 && Object.values(before).some((e) => e.who === "built" && names.includes(e.name));
       for (const who of EVERYONE) {
         const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0) && !(both && who === "planned");
         if (had && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);

@@ -121,6 +121,95 @@ describe("a landing refuses, naming the link", () => {
   });
 });
 
+describe("a link on an element another plan can land first", () => {
+  /** A plan that adds an element, one that builds on it and links it, and another that had it staged before and lands it first. */
+  const landedFirst = async (then?: () => Promise<unknown>) => {
+    await w.ok("changeset_create", { name: "first", description: "The other plan" });
+    await make("the other's");
+    await w.ok("changeset_activate", { changeset: "plan" });
+    await make("the plan's");
+    await w.ok("changeset_create", { name: "next", description: "Builds on it", dependsOn: ["plan"] });
+    await link(EXTRA, "mine");
+    await w.ok("changeset_deactivate");
+    await w.ok("changeset_commit", { changeset: "first" });
+    expect(await land()).toBe("landed");
+    if (then) await base(then, "next");
+    return land({ changeset: "next" });
+  };
+
+  it("lands on that one", async () => {
+    expect(await landedFirst()).toBe("landed");
+    expect(await rows()).toEqual([[EXTRA, SELLER, "mine"]]);
+  });
+
+  it("is refused once that one was edited, which a rename onto the id can't be told from", async () => {
+    expect(await landedFirst(async () => {
+      // Longer after it was made than two times of one call can be apart.
+      await Bun.sleep(1100);
+      await w.ok("model_update", { id: EXTRA, description: "edited" });
+    })).toContain("would be that of another element");
+  });
+
+  it("is not marked as made by the plan where a changeset it depends on renames an element", async () => {
+    await w.forgetIds();
+    await rename(THIRD, SPARE);
+    await w.ok("changeset_create", { name: "next", description: "Builds on it", dependsOn: ["plan"] });
+    await link(SPARE, "mine");
+    const next = await w.staged("next");
+    expect(next.length).toBe(1);
+    expect(next[0].madeOn?.source).toMatchObject({ name: "third" });
+    expect(next[0].madeOn?.source).not.toHaveProperty("added");
+  });
+});
+
+describe("a rename at an id where the plan's element is not the one shown", () => {
+  it("is refused, naming both: the base gave the id to another", async () => {
+    await rename(OTHER, SPARE);
+    await base(() => rename(THING, SPARE));
+    const result = await w.call("model_update", { id: SPARE, newId: EXTRA });
+    expect(result.isError).toBe(true);
+    expect(JSON.parse(result.content[0].text).error).toMatch(/"other".*"thing"|"thing".*"other"/);
+  });
+});
+
+describe("a link the base made on an element the plan replaced", () => {
+  it("is named, with both elements, beside the plan's own there", async () => {
+    await w.ok("model_delete", { id: THIRD });
+    await rename(OTHER, THIRD);
+    await link(THIRD, "mine");
+    await base(() => link(THIRD, "theirs"));
+    const said = await land();
+    expect(said).toContain('the plan makes the link serves from "other" (product.feature.third)');
+    expect(said).toContain('the base has the link serves from "third" (product.feature.third)');
+  });
+});
+
+describe("a link the plan removes with an element it replaces", () => {
+  it("stays with the element where the base has given it another id, and the plan's its own", async () => {
+    await link(THING, "theirs");
+    await w.ok("changeset_commit", { changeset: "plan" });
+    await w.ok("changeset_create", { name: "take", description: "Gives the id away" });
+    await w.ok("model_delete", { id: THING });
+    await rename(THIRD, THING);
+    await base(async () => {
+      await rename(THING, SPARE);
+      await rename(THIRD, THING);
+    }, "take");
+    expect(await land({ changeset: "take" })).toBe("landed");
+    expect(await rows()).toEqual([[SPARE, SELLER, "theirs"]]);
+  });
+});
+
+describe("a part takes a move whole", () => {
+  it("where the plan edited the element before it moved it", async () => {
+    await w.ok("model_update", { id: THIRD, description: "the plan's" });
+    await rename(THIRD, SPARE);
+    expect(await land({ ids: [THIRD] })).toContain(SPARE);
+    expect(await land({ ids: [THIRD], crossing: "include" })).toBe("landed");
+    expect(Object.keys(await w.places("base"))).toContain(SPARE);
+  });
+});
+
 describe("a link the base names by stored id is the same link", () => {
   it("when both add it", async () => {
     await link(THIRD, "mine");

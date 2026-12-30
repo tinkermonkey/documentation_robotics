@@ -130,10 +130,12 @@ function sourceOf(held: StagedChange | undefined, base: Record<string, unknown> 
 
 /**
  * Refuses to rename an element with a field both the changeset and the base changed: the rename stages
- * a new element, which has no base to conflict with, so the changeset's value would land unsaid (#2732).
+ * a new element, which has no base to conflict with, so the changeset's value would land unsaid (#2732). A move the
+ * base is in the way of is settled by moving on, unless the element shown at the id is the base's (`showsBase`): the
+ * rename would give the plan's element the content of that one (#2866).
  */
-async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], active: Changeset, ids: ReadonlySet<string>, id: string, newId: string): Promise<void> {
-  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId) && !c.moves);
+async function assertNoConflict(base: Parameters<typeof readLandingMerges>[0], active: Changeset, ids: ReadonlySet<string>, id: string, newId: string, showsBase: boolean): Promise<void> {
+  const conflicts = landingConflicts(await readLandingMerges(base, active)).filter((c) => ids.has(c.elementId) && (!c.moves || showsBase));
   if (conflicts.length === 0) return;
   const fields = [...new Set(conflicts.flatMap((c) => c.conflicts))];
   throw new CLIError(
@@ -189,7 +191,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
   if (active) {
     // The model as the landing will meet it: with the changesets this one depends on landed (#2732).
     const base = await model.getVirtualProjectionEngine().landingBase(model, active);
-    await assertNoConflict(base, active, ids, oldId, newId);
+    await assertNoConflict(base, active, ids, oldId, newId, !!graph.getElement(oldId)?.alreadyInBase);
     const staged = active.changes as StagedChange[];
     const removals: StagedKey[] = own.map((c) => c.elementId);
     const baseLayer = await base.getBaseLayer(layerName);

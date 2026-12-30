@@ -120,6 +120,30 @@ export class MovingElements {
     return this.client.callTool({ name, arguments: { rootPath: this.rootPath, ...args } });
   }
 
+  /** Takes the stored ids out of the model's files, as an older dr or a hand edit left them. */
+  async forgetIds(): Promise<void> {
+    const dir = join(this.rootPath, "documentation-robotics", "model");
+    for (const file of await readdir(dir, { recursive: true })) {
+      if (!file.endsWith(".yaml") || file.includes("manifest") || file.includes("relationships")) continue;
+      const elements = parse(await readFile(join(dir, file), "utf-8")) ?? {};
+      for (const element of Object.values(elements)) if (element && typeof element === "object") delete (element as { id?: string }).id;
+      await writeFile(join(dir, file), stringify(elements));
+    }
+    clearModelCache();
+  }
+
+  /** The changes staged in a changeset, as its file holds them. */
+  async staged(changeset: string): Promise<any[]> {
+    const dir = join(this.rootPath, "documentation-robotics", "changesets");
+    for (const name of await readdir(dir)) {
+      const metadata = parse(await readFile(join(dir, name, "metadata.yaml"), "utf-8").catch(() => "")) ?? {};
+      if (metadata.name !== changeset) continue;
+      const changes = parse(await readFile(join(dir, name, "changes.yaml"), "utf-8")) ?? [];
+      return changes.changes ?? changes;
+    }
+    return [];
+  }
+
   async ok(name: string, args: Record<string, unknown> = {}): Promise<any> {
     const result = await this.call(name, args);
     if (result.isError) throw new Error(result.content[0].text);
