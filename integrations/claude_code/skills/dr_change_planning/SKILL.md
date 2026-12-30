@@ -204,8 +204,11 @@ A changeset is for a change to the model; a change to behavior only, which leave
      carries every snapshot.
 
    Read the brief's gaps:
-   - `peer-pattern`: most elements like this one have a connection it lacks.
+   - `peer-pattern`: most elements like this one (wired like it, or from its source file) have a
+     connection it lacks.
    - `unconnected`: an added element with no relationships.
+   - `descriptionMentions`: ids your description names that the plan changes nothing for. Context is
+     expected there; a change you meant to stage, or a mistyped id, gets fixed before the build.
    - Intent: a change that reaches no motivation, business or product element.
    - Layers not reached: a new API operation with nothing in data model, testing or APM is a small
      change or an unfinished plan. Decide which.
