@@ -3611,8 +3611,8 @@ async function savedRunFor(call: {
     // edit to a file the run read, the cards of those files wait instead. A run that doesn't say when its index was taken counts
     // as read from another one.
     const reindexed = !!meta && run.index.freshness?.meta?.timestamp !== meta.timestamp;
-    // Every file a decision could be put to: the range's (none listed for the whole codebase), and those with a card, an element's
-    // code, a link's end or a decision record in them.
+    // Every file a decision could be put to: the range's (none listed for the whole codebase), and those with a card, a checked
+    // element's code, a link's end or a decision record in them.
     const read = new Set(
       [
         ...(run.readFiles ?? []),
@@ -7142,6 +7142,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             if (runLists[held]) merged[held] = runLists[held];
             else delete merged[held];
           }
+          // Plan coverage is worked out for every planned element on each pass: nothing an earlier one listed is added to it (#2720).
+          if (runLists.planCoverage) merged.planCoverage = runLists.planCoverage;
           // The account is of the whole range already: this pass's entries, and the earlier run's for the files it didn't read (#2632).
           if (runLists.rangeFiles) merged.rangeFiles = runLists.rangeFiles;
           if (runLists.leftOut) merged.leftOut = runLists.leftOut;

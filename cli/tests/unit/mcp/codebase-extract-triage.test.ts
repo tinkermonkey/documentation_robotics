@@ -15,7 +15,8 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import { modelShowHandler } from "../../../src/mcp/tools/model-show.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
-import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetActivateHandler, changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
+import { changesetUnstageHandler } from "../../../src/mcp/tools/changeset-editing.js";
 import { codebaseExtractTool, createCodebaseExtractHandler as createRealCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import { z } from "zod";
 import { acceptingAgent } from "../../helpers/accept-suggestions.js";
@@ -969,6 +970,13 @@ describe("codebase_extract intent and plan coverage", () => {
       ["application.applicationfunction.undo-plan", "candidates"],
       ["application.applicationfunction.build-plan", "staged"],
     ]);
+    // Taken out of the plan, it is out of the list too, narrower run or not.
+    ok(await changesetActivateHandler({ changeset: "plan-the-planner", rootPath }));
+    ok(await changesetUnstageHandler({ elementId: "application.applicationfunction.undo-plan", rootPath }));
+    clearModelCache();
+    ok(await handler({ ...args, files: ["src/app/plan.test.ts"], detail: "full" }));
+    const after = ok(await handler({ changeset: "planner-as-built", list: "planCoverage", rootPath }));
+    expect(after.items.map((i: any) => i.planned)).toEqual(["application.applicationfunction.build-plan"]);
   }, SLOW);
 
   it("plan coverage does not take another function of the file for a symbol still declared (#2693)", async () => {

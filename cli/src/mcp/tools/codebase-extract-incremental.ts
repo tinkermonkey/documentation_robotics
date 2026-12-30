@@ -167,7 +167,7 @@ export function decidedByFile(rangeFiles: Iterable<string>, decidedKeys: Iterabl
 }
 
 /** The fields that say which item of a run's list an item is, so this pass's item replaces the earlier run's. */
-const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path", "planned"];
+const IDENTITY_FIELDS = ["id", "key", "cardId", "callee", "source", "predicate", "target", "edge", "file", "symbol", "folder", "path"];
 /** The fields that place a list item in a file. */
 const FILE_FIELDS = ["file", "callerFile", "calleeFile", "sourceFile", "targetFile"];
 
