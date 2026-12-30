@@ -4,12 +4,13 @@ description: |-
   A `codebase_verify` or `changeset_verify` answer spends its size budget on the entries, not on explanation (#2673, #2739, #2811), and `changeset_verify` leaves `last-verify.yaml` alone when only the commit or time changed (#2864).
 
   **In scope:**
-  - `codebase_verify`: no duplicated fields, shorter fixed text; a follow-up call (`sections` or `offset`) sends counts and the asked lists with a short `interpret`; `matched` and `ignored` entries come when asked; an explicit `limit` is bounded by the 40 KB one tool result holds, not the 15 KB compact budget.
-  - `changeset_verify`: a `sections` answer carries a short header, without the whole explanation and the leads again.
+  - `codebase_verify`: no duplicated fields, shorter fixed text; a follow-up call (`sections` or `offset`) sends counts and the asked lists with a short `interpret`; a default answer whose lists would fall under a useful page gives up explanation, then lists nobody has to read, then the long to-check lists, each counted and read by `sections`; an explicit `limit` is bounded by the 40 KB one tool result holds.
+  - `changeset_verify`: a `sections` answer carries the counts and a short `interpret`, without the whole explanation and the leads again.
   - `noteVerify`: the record is rewritten only when the result differs.
 
-  **Done when:** on this repository's model the default, testing-only, one-section `limit: 40` and `since` answers stay within budget with a useful page, and a test fails if the fixed parts grow back.
+  **Done when:** on this repository's model the default, testing-only, one-section `limit: 40` and `since` answers stay within budget, and a test fails if the fixed parts grow back.
 created: 2026-12-30T00:56:00.574Z
+modified: 2026-12-30T02:00:22.777Z
 status: staged
 baseSnapshot: v2:sha256:2e234b0144ca4493c1992762a310888b80aed6fe58b629630f9d69b6b76f0604
 origin:

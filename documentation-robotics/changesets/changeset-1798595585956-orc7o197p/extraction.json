@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798595585956-orc7o197p",
+  "changesetName": "verify-answers-fit-as-built",
+  "gitHead": "61f7282a877b982d5bf2535cb0f28849fcce8854",
+  "since": "origin/main",
+  "base": "8ae0c691c2904830839d6710cf1d95f7b2e59db6",
+  "layers": null,
+  "writtenAt": "2026-12-30T01:59:06.404Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.follow-up-answer",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "followUpAnswer",
+      "name": "followUpAnswer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.suggestion-group",
+      "file": "cli/src/mcp/tools/codebase-verify.ts",
+      "symbol": "SuggestionGroup",
+      "name": "SuggestionGroup",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-the-same-result-after-head-moves-leaves-last-8ca3bb27",
+      "file": "cli/tests/unit/mcp/changeset-commit-verify-note.test.ts",
+      "symbol": "landing a plan says what it was checked against (#2432) > the same result after HEAD moves leaves last-verify.yaml alone",
+      "name": "landing a plan says what it was checked against (#2432) > the same result after HEAD moves leaves last-verify.yaml alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f",
+      "file": "cli/tests/unit/mcp/changeset-verify-tool.test.ts",
+      "symbol": "changeset_verify sized pages (#1350) > a changeset_verify sections answer leaves out the explanation and the leads",
+      "name": "changeset_verify sized pages (#1350) > a changeset_verify sections answer leaves out the explanation and the leads",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-a-compact-codebase-verify-answers-09331820",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > a compact codebase_verify answer's fixed parts stay within their budget",
+      "name": "a codebase_verify answer spends its size budget on the entries > a compact codebase_verify answer's fixed parts stay within their budget",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-lists-nobody-has-to-read-ab55de24",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > counts the lists nobody has to read, and gives the page to the differences (#2811)",
+      "name": "a codebase_verify answer spends its size budget on the entries > counts the lists nobody has to read, and gives the page to the differences (#2811)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-does-not-repeat-the-explanation-on-a-7f36168e",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > does not repeat the explanation on a call for some lists",
+      "name": "a codebase_verify answer spends its size budget on the entries > does not repeat the explanation on a call for some lists",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a"
+  ],
+  "suggestedLinks": [
+    "application.applicationfunction.compact-code-evidence::depends-on::application.applicationfunction.code-evidence-interpret",
+    "application.applicationfunction.compact-code-evidence::depends-on::application.applicationfunction.stale-items-of",
+    "application.applicationfunction.header-of::accesses::data-model.schemadefinition.verify-section"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a"
+  ]
+}
