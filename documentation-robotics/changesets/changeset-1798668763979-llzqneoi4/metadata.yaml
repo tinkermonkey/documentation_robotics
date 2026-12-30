@@ -1,0 +1,14 @@
+id: changeset-1798668763979-llzqneoi4
+name: as-built-extract-reads-the-range-asked-for
+description: Verification record of the build for codebase_extract reading the range a call names (#2927)
+created: 2026-12-30T22:12:44.065Z
+modified: 2026-12-30T22:59:16.287Z
+status: recorded
+baseSnapshot: v2:sha256:c2dbffb0410b2db6c96aae677739a761c15094357775e599bfc8d4b766f30a9b
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798668188510-kpxo47x4t
+scope:
+  since: origin/main
+  codeCommit: 5471f107d41e012bbd1d0d214300a693c69a8ed4

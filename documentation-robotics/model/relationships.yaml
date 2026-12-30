@@ -50055,6 +50055,39 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.run-of-range
+  target: data-model.objectschema.as-built-run
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-of-range
+  target: data-model.objectschema.plan-in-force
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-of-range
+  target: data-model.objectschema.stored-cards
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.run-of-range
+  target: application.applicationfunction.none-when-shared
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-of-range
+  target: application.applicationfunction.staging-area-manager-resolve
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.run-of-range
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.run-probe
   target: data-model.objectschema.probe-result
   predicate: accesses
@@ -76648,6 +76681,48 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2
+  target: application.applicationfunction.with-preview-before-read
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-record-with-cards-wrong-heading-or-a-since-that-misses-the-base-does-not-count
   target: application.applicationcomponent.dr-model-check
   predicate: tests
@@ -76752,6 +76827,36 @@
   category: structural
 - source: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3
   target: application.applicationfunction.input-refusal-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b
+  target: application.applicationfunction.run-of-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504
+  target: application.applicationservice.create-codebase-extract-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51
+  target: application.applicationfunction.run-of-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1
+  target: application.applicationfunction.run-of-range
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1
+  target: application.applicationfunction.run-of-range
   predicate: tests
   layer: testing
   targetLayer: application
@@ -143770,6 +143875,66 @@
   category: structural
 - source: testing.testcoveragetarget.extraction-answers-show-the-next-call
   target: testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.extraction-answers-show-the-next-call
+  target: testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1
   predicate: composes
   layer: testing
   category: structural

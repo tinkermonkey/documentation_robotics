@@ -10,7 +10,8 @@ import {
   readdir,
   readFile,
   realpath,
-  rm
+  rm,
+  writeFile
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -616,5 +617,179 @@ describe('list: "notElements" is narrowed by files (#2473)', () => {
       files: ["src/area1"]
     });
     expect(answer.total).toBe(3);
+  });
+});
+
+describe("a read or reject is of the since it names (#2927)", () => {
+  const asFunction = (n: number) => ({
+    card: `doThing${n}`,
+    as: "application.applicationfunction",
+    reason: "it is a function of the application"
+  });
+  const rejectAll = [{ files: "src/**", reason: "not an element" }];
+  const rejected = async (extract: ReturnType<typeof extractor>) =>
+    (await extract({ list: "notElements" })).total;
+
+  it("takes the run of that range when the checkout has runs of several", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main", decide: [asFunction(0)] });
+    await extract({ since: "other", decide: [asFunction(1), asFunction(2)] });
+    for (const [since, name, left] of [
+      ["main", "extract-abc1234..1111111", 2],
+      ["other", "extract-def5678..1111111", 1]
+    ] as const) {
+      const read = await extract({ since, view: {} });
+      expect(read.changeset.name).toBe(name);
+      expect(read.scope.since).toBe(since);
+      expect(read.undecided.total).toBe(left);
+      expect((await extract({ since, list: "groups" })).changeset.name).toBe(
+        name
+      );
+    }
+    expect(
+      (await extract({ since: "main", reject: rejectAll })).changeset.name
+    ).toBe("extract-abc1234..1111111");
+  });
+
+  it("reads the cards waiting for that range beside a later run of another that staged", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main" });
+    await extract({ since: "other", decide: [asFunction(1)] });
+    const read = await extract({ since: "main", view: {} });
+    expect(read.changeset).toBeNull();
+    expect(read.scope.since).toBe("main");
+    // It names no changeset, so an intent beside it makes none.
+    const before = await stagedChangesets();
+    await extract({ since: "main", view: {}, intent: "Read main" });
+    expect(await stagedChangesets()).toBe(before);
+  });
+
+  it("refuses a reject naming another range than the run's, and records nothing", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main" });
+    for (const preview of [undefined, true]) {
+      await expect(
+        extract({ since: "other", reject: rejectAll, preview })
+      ).rejects.toThrow(
+        /No run of since: other is in this checkout to reject from.*since: main.*Nothing was read, recorded, staged or created[^]*call codebase_extract with since: \\"other\\", then send this call again/
+      );
+    }
+    await expect(
+      extract({
+        since: "other",
+        changeset: "extract-abc1234..1111111",
+        reject: rejectAll
+      })
+    ).rejects.toThrow("this call names since: other");
+    expect(await rejected(extract)).toBe(0);
+    await extract({ since: "main", reject: rejectAll });
+    expect(await rejected(extract)).toBe(3);
+  });
+
+  it("refuses a read naming another range than a landed or an empty run's", async () => {
+    const empty = extractor({ nodes: [], edges: [] });
+    await empty({ since: "third" });
+    expect((await empty({ since: "third", list: "groups" })).scope.since).toBe(
+      "third"
+    );
+    await expect(empty({ since: "other", list: "groups" })).rejects.toThrow(
+      "No run of since: other"
+    );
+    const named = { changeset: "extract-0000000..1111111", list: "groups" };
+    await expect(empty({ ...named, since: "other" })).rejects.toThrow(
+      "this call names since: other"
+    );
+
+    // A plan made under the empty run's name since holds none of its cards.
+    await new StagingAreaManager(rootPath, await Model.load(rootPath)).create(
+      "extract-0000000..1111111"
+    );
+    clearModelCache();
+    expect((await empty({ since: "third", list: "groups" })).scope.since).toBe(
+      "third"
+    );
+
+    const extract = extractor(project(3));
+    const made = await extract({ since: "main", decide: [asFunction(0)] });
+    const metadata = join(
+      rootPath,
+      "documentation-robotics/changesets",
+      made.changeset.id,
+      "metadata.yaml"
+    );
+    const text = await readFile(metadata, "utf-8");
+    expect(text).toMatch(/^status: staged$/m);
+    await writeFile(
+      metadata,
+      text.replace(/^status: staged$/m, "status: recorded")
+    );
+    clearModelCache();
+    const landed = { changeset: made.changeset.name, view: {} };
+    expect((await extract({ ...landed, since: "main" })).scope.since).toBe(
+      "main"
+    );
+    await expect(extract({ ...landed, since: "other" })).rejects.toThrow(
+      "this call names since: other"
+    );
+    // Unnamed, a read finds it; a reject can't be recorded on it.
+    const read = await extract({ since: "main", view: {} });
+    expect(read.changeset.name).toBe(made.changeset.name);
+    await expect(extract({ since: "main", reject: rejectAll })).rejects.toThrow(
+      "read at 1111111, kept after its plan landed"
+    );
+  });
+
+  it("refuses, naming since, when no run is of that range", async () => {
+    const extract = extractor(project(3));
+    // With no run at all, a read says how to make one.
+    await expect(extract({ since: "main", view: {} })).rejects.toThrow(
+      "No run has been made"
+    );
+    await extract({ since: "main", decide: [asFunction(0)] });
+    await extract({ since: "other", decide: [asFunction(1)] });
+    for (const call of [
+      { view: {} },
+      { list: "groups" },
+      { reject: rejectAll }
+    ]) {
+      await expect(
+        extract({ since: "third", purpose: "reconcile", ...call })
+      ).rejects.toThrow(
+        /No run of since: third is in this checkout[^]*\(since: main, read at 1111111\)[^]*call codebase_extract with since: \\"third\\", purpose: \\"reconcile\\", then/
+      );
+    }
+    expect(await rejected(extract)).toBe(0);
+    // The call it names, then the same read.
+    await extract({ since: "third", purpose: "reconcile" });
+    expect(
+      (await extract({ since: "third", purpose: "reconcile", view: {} })).scope
+        .since
+    ).toBe("third");
+  });
+
+  it("previews the range named for a preview read that also rejects", async () => {
+    const extract = extractor(project(3));
+    await extract({ since: "main", preview: true });
+    const read = await extract({
+      since: "other",
+      preview: true,
+      view: {},
+      reject: [{ card: `${fileOf(0)}#doThing0`, reason: "not an element" }]
+    });
+    expect(read.scope.since).toBe("other");
+    expect(await rejected(extract)).toBe(0);
+  });
+
+  it("refuses a since that names another range once the commit moved", async () => {
+    const extract = extractor(project(3));
+    BASES["HEAD~1"] = "aaaaaaa";
+    const made = await extract({ since: "HEAD~1", decide: [asFunction(0)] });
+    const read = { since: "HEAD~1", changeset: made.changeset.name, view: {} };
+    expect((await extract(read)).undecided.total).toBe(2);
+    await commit();
+    BASES["HEAD~1"] = "bbbbbbb";
+    await expect(extract(read)).rejects.toThrow(
+      "this call names since: HEAD~1 (its run had since: HEAD~1, which starts at aaaaaaa; HEAD~1 starts at bbbbbbb)"
+    );
   });
 });

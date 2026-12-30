@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798668763979-llzqneoi4",
+  "changesetName": "as-built-extract-reads-the-range-asked-for",
+  "gitHead": "5471f107d41e012bbd1d0d214300a693c69a8ed4",
+  "since": "origin/main",
+  "base": "515cdc25792b36c11ff8dfa3055ce22cc8bb1c1e",
+  "layers": null,
+  "writtenAt": "2026-12-30T22:53:58.894Z",
+  "staged": [
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-previews-the-range-named-for-a-preview-read-that-00c000e2",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects",
+      "name": "a read or reject is of the since it names (#2927) > previews the range named for a preview read that also rejects",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-reads-the-cards-waiting-for-that-range-beside-a-6ec4ea92",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged",
+      "name": "a read or reject is of the since it names (#2927) > reads the cards waiting for that range beside a later run of another that staged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-read-naming-another-range-than-a-landed-or-6d808673",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's",
+      "name": "a read or reject is of the since it names (#2927) > refuses a read naming another range than a landed or an empty run's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-reject-naming-another-range-than-the-runs-ebff917e",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing",
+      "name": "a read or reject is of the since it names (#2927) > refuses a reject naming another range than the run's, and records nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-a-since-that-names-another-range-once-the-522d40db",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved",
+      "name": "a read or reject is of the since it names (#2927) > refuses a since that names another range once the commit moved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-takes-the-run-of-that-range-when-the-checkout-has-0df920d4",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several",
+      "name": "a read or reject is of the since it names (#2927) > takes the run of that range when the checkout has runs of several",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.run-of-range",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "runOfRange",
+      "name": "runOfRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-keeps-to-the-plan-named-when-a-later-run-3a0c048b",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's",
+      "name": "a reject is of the since it names, over a repository (#2927) > keeps to the plan named when a later run of the range is another plan's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-previews-a-reject-on-the-last-previews-82c49504",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved",
+      "name": "a reject is of the since it names, over a repository (#2927) > previews a reject on the last preview's cards, and indexes for a view of a landed range whose code moved",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-refuses-a-since-that-names-another-range-17e55a51",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing",
+      "name": "a reject is of the since it names, over a repository (#2927) > refuses a since that names another range once the commit moved, and records nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-later-of-two-runs-of-one-range-d89e81d1",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names",
+      "name": "a reject is of the since it names, over a repository (#2927) > takes the later of two runs of one range under other names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-reject-is-of-the-since-it-names-over-a-repository-2927-takes-the-latest-run-of-the-range-limited-dcc03be1",
+      "file": "cli/tests/unit/mcp/codebase-extract-limit.test.ts",
+      "symbol": "a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it",
+      "name": "a reject is of the since it names, over a repository (#2927) > takes the latest run of the range, limited or not, and unstages from it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-read-or-reject-is-of-the-since-it-names-2927-refuses-naming-since-when-no-run-is-of-that-range",
+      "file": "cli/tests/unit/mcp/codebase-extract-next-call.test.ts",
+      "symbol": "a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range",
+      "name": "a read or reject is of the since it names (#2927) > refuses, naming since, when no run is of that range",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.staging-area-manager::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.canonical-roots::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.changeset-graph-build::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.end-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.file-matches::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.json-result::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.load-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-batch-file::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.read-build-files::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.reload-model::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.run-tool::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.set-span-attribute::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-active-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "application.applicationfunction.start-span::realizes::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-after-a-run-waiting-under-another-since-reads-a-a2c1cbdc::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-has-nothing-to-read-for-a-call-that-names-no-run-53958b2c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-after-a-commit-and-a-read-naming-8f997675::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-again-when-the-saved-preview-was-of-817086da::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-previews-first-when-there-is-no-saved-preview::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-follows-the-since-it-is-given-2826-reads-a-preview-narrowed-by-files-in-any-order-b84f080c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-answers-preview-reads-sent-at-once-9b4e2273::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-again-for-a-read-naming-c7b2ec52::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-codebase-for-2cf5d34f::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-previews-the-whole-range-again-95e1e92f::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-later-page-from-the-saved-09b8cb5b::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.a-preview-read-is-of-the-range-and-narrowing-the-call-names-2826-reads-a-previews-decisions-by-its-77d38cd0::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-drops-a-staged-element-whose-code-is-gone-when-the-run-is-116ba430::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-extends-the-limit-of-a-named-record-when-a-longer-list-82c1b10f::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-holds-the-limit-on-a-decision-made-after-a-later-commit-as-f16e1a65::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-is-never-a-reconcile-or-a-bootstrap-and-files-without-since-29d08751::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-is-verified-only-over-its-files-a-planned-element-outside-e53c7939::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-a-folder-limits-account-on-a-pass-over-part-of-it-and-e7bd1f8e::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-keeps-the-limit-on-later-calls-into-the-record-without-files::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-lists-no-link-to-check-outside-its-files-and-writes-no-note-75cb2670::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-names-a-deleted-file-and-both-paths-of-a-renamed-one::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-narrows-never-replaces-the-limit-for-a-glob-that-matches-its-01dd13d2::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-never-records-as-read-a-file-that-a-pass-over-part-of-the-0ea55e8c::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-plans-a-decision-from-the-run-it-was-made-on-as-any-run-is-de8fa068::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-only-the-listed-files-of-a-range-that-holds-two-320024f0::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-reads-the-cards-of-a-file-named-by-its-absolute-path-and-of-c66e9fde::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-records-a-verification-record-with-the-files-it-read-apart-c326a8e6::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-decision-that-would-leave-the-limit-and-stages-144db7e6::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-a-pass-over-part-of-a-record-when-the-range-changes-80c99560::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-refuses-staging-nothing-when-no-entry-names-a-file-the-range-74cd1f1a::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-says-which-entries-name-no-file-of-the-range-and-why::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-still-finds-a-name-registered-outside-its-files-for-an-44fd832b::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-a-reject-that-repeats-the-runs-files-and-keeps-the-b874f6b9::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-takes-an-absolute-path-inside-the-codebase-a-folder-and-a-2309132f::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.codebase-extract-limited-by-files-2444-writes-no-note-that-counts-an-element-outside-its-files-as-ef8275b7::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.detail-full-keeps-the-cards-and-shortens-file-lists-last-2809-lists-every-card-when-the-ranges-6f6fe03b::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-filters-the-list-beside-a-reject-and-does-not-narrow-a-8baf0eeb::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-a-file-a-folder-or-a-glob-and-says-how-many-are-ffd46752::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.list-not-elements-is-narrowed-by-files-2473-takes-one-symbol-as-filesymbol-keeps-the-filter-on-the-a4f4b278::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-after-a-decide-fills-the-lists-page-and-names-the-next-f2a33188::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-keeps-the-list-to-what-a-detail-decide-answer-leaves-of-3067d735::tests::application.applicationservice.create-codebase-extract-handler",
+    "testing.testcasesketch.suggested-links-leave-a-page-for-links-2677-names-call-sites-without-the-project-prefix-beside-23eb2389::tests::application.applicationservice.create-codebase-extract-handler"
+  ],
+  "suggestedDeletes": []
+}
