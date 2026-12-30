@@ -85624,6 +85624,168 @@ testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-wh
     created_at: 2026-12-29T06:40:32.490Z
     updated_at: 2026-12-29T06:40:32.490Z
     version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616:
+  id: a4d81fb9-8212-4c05-bd20-d966d1d26ab2
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files:
+  id: 142cc82b-23da-4c3d-98a7-089099cda226
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > asks in more than one call where there are many files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > asks in more than one call where there are many files
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says:
+  id: 83808705-3b06-4567-9b4b-fcad9eb276f7
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89:
+  id: 787b4d15-60a0-4d60-b39d-d33f0e34bd65
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed
+  metadata:
+    created_at: 2026-12-30T06:04:27.763Z
+    updated_at: 2026-12-30T06:04:27.763Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit:
+  id: 42cd74d1-61c0-4731-91f8-c7bfef902bd5
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > leaves everything out where git can't read the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > leaves everything out where git can't read the commit
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5:
+  id: e39ffa93-78a4-46b2-9a8a-db12528a54bb
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each:
+  id: 9b708d8e-a171-4b45-b0e6-571cae3669cf
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > reads them without starting git for each
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > reads them without starting git for each
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d:
+  id: 17765030-7043-4feb-ac76-55e9443fef33
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a:
+  id: 5834f364-4bce-42dc-8d26-286e586a1bfc
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
+    version: 1
 testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card:
   id: 2b7428e4-49b0-432a-9a9c-965507b42424
   path: testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card
@@ -97352,6 +97514,24 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
     version: 1
+testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path:
+  id: 55b47910-67b1-459d-838a-aebe1c9a39a3
+  path: testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test suites (#2391) > a suite card in a renamed file still says the sketches that name it at the old path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: test suites (#2391) > a suite card in a renamed file still says the sketches that name it at the old path
+  metadata:
+    created_at: 2026-12-30T06:14:06.893Z
+    updated_at: 2026-12-30T06:14:06.893Z
+    version: 1
 testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired:
   id: 30d7e033-add8-48e7-900f-f0bcc24679ac
   path: testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired
@@ -101044,6 +101224,60 @@ testing.testcasesketch.the-live-check-finds-a-stale-version:
   metadata:
     created_at: 2026-12-30T02:22:22.124Z
     updated_at: 2026-12-30T02:22:22.124Z
+    version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model:
+  id: b6673a29-7a51-4a06-86a3-4148e2b7d875
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > is refused where the ref has no model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > is refused where the ref has no model
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed:
+  id: 2cacf787-3d99-4a30-9f5f-02a0cbdf5d4c
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > is the model the ref committed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > is the model the ref committed
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git:
+  id: bd198ca5-940d-4f1d-a648-27e64ccb302f
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > takes only the model folder out of git
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > takes only the model folder out of git
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
     version: 1
 testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348:
   id: d493fb06-d1cf-42cb-92e3-9422422b3945
@@ -114782,6 +115016,24 @@ testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-f
   metadata:
     created_at: 2026-12-29T03:06:19.895Z
     updated_at: 2026-12-29T03:06:19.895Z
+    version: 1
+testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848:
+  id: 6513b3d7-2036-4c71-a30a-eef1807c6fd7
+  path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
     version: 1
 testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s:
   id: 5d68e9a9-cf16-4611-bfb4-84defa4949b8
