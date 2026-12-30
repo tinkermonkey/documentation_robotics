@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A `model_show` answer is sized to fit, and names the call for what it leaves out** (#2795): 40 KB at most, and 15 KB for compact cards read with `ids` and no `limit`. With `ids`, a page holds as many elements as fit, so it can hold fewer than `limit` (`page.nextOffset`, `limitAsked` and `limitReduced`). A relationship list too long for one answer is paged, with `relationships.page` and the next call in `relationships.more`; a default `id` read lowers its cap below 25 instead, and says so. `limit` and `offset` now page one element's relationships, where `id` ignored them. An element that fits is returned whole, as before, and its description and attributes are never cut.
 - **`gap_accept` and `gap_reopen` take a list, `gaps: [...]`** (#2533). The single form is unchanged. A list is answered like the other batch writes: each item is checked on its own, a refused one doesn't hold the rest, an item already as sent is `unchanged`, and each element's items are one staged change. Because the list form takes them on its items, `element`, `direction`, `predicate`, `otherType` and `reason` are no longer marked required in the tools' input schemas; a single call that leaves one out is still refused, naming it.
 - **`model_add` and `model_update` take the `source_reference` block** that `model_show` and `changeset_show` return, with all its locations (#2630), so an element's reference can be written back as read. The flat `source*` fields may stand beside it; one that says something the block doesn't is refused, naming both, and `addSourceLocation`/`removeSourceLocation` don't go with it.
 - **`changeset_verify` marks a matched link that only your own edit of the as-built changeset holds as `unbacked`.** A hand-added link, or a hand-staged delete, that extraction didn't suggest and the code read doesn't show is still matched, counted in `summary.relationships.unbacked` and said under `confidence` (#2806).
@@ -16,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A `model_update`, `gap_accept` or `gap_reopen` list that settles a landing conflict shows what the base held** (#2863). Its answer pointed at `resolvedConflicts` and left it out, and sending the list again didn't bring it back. Each item concerned now carries it, and is listed whatever the `limit`. A long base value is given as `baseBytes`, with the `model_show` call that reads it.
 - **`changeset_merge` works when the project is reached through a symlink.** It failed with git's `is outside repository`, as for any project under macOS's `/tmp` or `/var`.
 - **`changeset_verify` matches a planned `depends-on` or `uses` link whose source's code calls the target**, inside the source's closures too, where the as-built changeset lacks the link (TypeScript and JavaScript). It was listed as not found in the build, or as a call path or suggestion to check (#2709).
 - **A rename keeps who staged a link it moves**, so a suggestion you accepted doesn't read as your own edit afterwards (#2806).

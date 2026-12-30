@@ -365,6 +365,9 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
     }
   }
   if (wrote) await reloadModel(args.rootPath);
+  // A plan on top of others: the committed model may not hold what the base had, so nothing is left out.
+  const settled = results.some((result) => result.resolvedConflicts);
+  const readBase = settled && !(await writeTarget())?.dependsOn?.length ? { rootPath: args.rootPath } : undefined;
   return {
     ...(changeset ? { changeset } : {}),
     ...batchReport(results, {
@@ -372,6 +375,7 @@ async function updateElementBatch(model: Model, updates: UpdateSpec[], args: Mod
       written: ["staged", "updated"],
       settled: ["unchanged"],
       byCause: true,
+      readBase,
     }),
   };
 }

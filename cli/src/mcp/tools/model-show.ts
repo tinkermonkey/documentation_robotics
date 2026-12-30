@@ -11,6 +11,13 @@
  * relationships, the accepted gaps), and `maxConnections` caps the relationships listed per predicate
  * and direction at every detail level, with the rest counted per `predicate → layer`. `id` read whole
  * lists up to `ID_CONNECTIONS` per predicate and direction unless `detail: "full"` asks for every one.
+ *
+ * Every answer is sized to fit the client (#2795): `DEFAULT_ANSWER_BYTES`, or `COMPACT_ANSWER_BYTES`
+ * for cards read without a size of the caller's own. Several elements are paged by size. An element
+ * too big for a page of its own has its relationship lists cut: a card or an `id` read lowers its
+ * per-predicate cap, and the rest (`detail: "full"`, a relationships section, `maxConnections`) is
+ * paged, each cut naming its total and the call for what is left out. With `id`, `limit` and `offset`
+ * page those lists. One element's description or attributes are never cut.
  */
 
 import { z } from "zod";
@@ -20,7 +27,7 @@ import { acceptedGapsWithEvidence } from "../../core/accepted-gaps.js";
 import type { Changeset } from "../../core/changeset.js";
 import { ChangesetGraph } from "../../core/changeset-graph.js";
 import type { Model } from "../../core/model.js";
-import { nextPageHint, pageOf } from "../../core/paging.js";
+import { COMPACT_ANSWER_BYTES, DEFAULT_ANSWER_BYTES, nextPageCall, nextPageHint, type Page } from "../../core/paging.js";
 import { normalizeNodeType } from "../../generated/node-types.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { findElementLayer } from "../../utils/element-utils.js";
@@ -28,7 +35,7 @@ import { activeStagedChangeset } from "./changeset-shared.js";
 import { baseRead } from "./model-view.js";
 import { elementCard, graphConnections, CARD_CONNECTIONS, type CardConnection } from "./element-card.js";
 import { CLIError, ErrorCategory } from "../../utils/errors.js";
-import { detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
+import { compactJson, detailField, jsonResult, loadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 
 /** Elements per page of an ids read by default: compact cards, or whole elements with their relationships. */
 export const SHOW_IDS_LIMITS = { compact: 25, full: 5, sections: 10 } as const;
@@ -38,6 +45,12 @@ export const SHOW_SECTIONS = ["description", "attributes", "sources", "relations
 
 /** Relationships `id` read whole lists per predicate and direction by default; `detail: "full"` lists every one. */
 export const ID_CONNECTIONS = 25;
+
+/** The line width of the compact answers (cards and sections). */
+const LINE_WIDTH = 400;
+
+/** Past this many bytes of ids, the next page's call is "the same arguments and offset", not the ids again. */
+const REPEATED_IDS_BYTES = 1500;
 
 const inputSchema = {
   id: elementIdArgument("Element ID or path (e.g. 'api.operation.create-order'). Use id or ids. Read whole by default; " +
@@ -76,14 +89,18 @@ const inputSchema = {
     ),
   limit: limitArgument(
       `With ids: the most elements in one call (default ${SHOW_IDS_LIMITS.compact} compact, ${SHOW_IDS_LIMITS.full} full). ` +
-        "A page size, not a cut-off: page.total is the true count and page.nextOffset the next page."
+        "With id: the most relationships per direction, a page at a time. A page size, not a cut-off: fewer come when " +
+        "that many would not fit one answer (limitReduced), and page has the total and nextOffset."
     ),
   offset: z
     .number()
     .int()
     .min(0)
     .optional()
-    .describe("With ids: skip this many: repeat the call with the previous result's page.nextOffset."),
+    .describe(
+      "Skip this many elements (ids), or this many relationships in each direction (id): repeat the call with the " +
+        "previous result's nextOffset."
+    ),
   base: baseArgument(
     "Read the element as the committed model has it, ignoring the active changeset: no staged changes, no change status, " +
       "and an element the changeset deletes is still there (a view line says so)."
@@ -224,12 +241,46 @@ export function capRelationshipRows(
   return { rows: kept, notListed };
 }
 
+/** How an element's relationships are asked for. */
+interface Asked {
+  /** The most relationships listed per predicate and direction. */
+  cap?: number;
+  /** The cap is the tool's default: an answer too big for its budget lowers it rather than paging. */
+  lowerCap?: boolean;
+  /** A page of the relationship lists the caller asked for (`id` only). */
+  limit?: number;
+  offset?: number;
+  /** The call that reads this element's relationships: `model_show {…}`, from `offset` when given. */
+  restCall(id: string, options?: { offset?: number; limit?: number; maxConnections?: number }): string;
+}
+
+/** Whether the answer keeps to its budget with `shown` as the element. */
+type Fits = (shown: Record<string, unknown>) => boolean;
+
+/** An element's answer: whole when it fits `fits`, else cut to fit. Without `fits`, as asked. */
+type Shown = (fits?: Fits) => Record<string, unknown>;
+
+/** The largest n from `min` to `max` that `fits`, or `min` when none does; `fits` holds up to some n and not past it. */
+function largestFitting(min: number, max: number, fits: (n: number) => boolean): number {
+  if (max <= min) return min;
+  if (fits(max)) return max;
+  let low = min;
+  let high = max - 1;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    if (fits(middle)) low = middle;
+    else high = middle - 1;
+  }
+  return low;
+}
+
 /** The relationships section: both directions, capped at `max` per predicate, with how many were left out. */
-function relationshipsOf(read: ReadElement, max?: number) {
+function relationshipsOf(read: ReadElement, asked: Asked, max?: number) {
   const out = capRelationshipRows(read.outgoing, "out", max);
   const into = capRelationshipRows(read.incoming, "in", max);
   const notListed = { ...out.notListed, ...into.notListed };
   const left = Object.values(notListed).reduce((sum, n) => sum + n, 0);
+  const lowered = asked.cap !== undefined && max !== undefined && max < asked.cap;
   return {
     outgoing: out.rows,
     incoming: into.rows,
@@ -237,24 +288,99 @@ function relationshipsOf(read: ReadElement, max?: number) {
       ? {
           notListed,
           total: { outgoing: read.outgoing.length, incoming: read.incoming.length },
-          message: `${left} relationships are not listed (maxConnections ${max} per predicate and direction): sections: ["relationships"] with maxConnections raised, or detail: "full", lists more.`,
+          message:
+            `${left} relationships are not listed (maxConnections ${max} per predicate and direction` +
+            `${lowered ? `, lowered from ${asked.cap} to fit the answer` : ""}): sections: ["relationships"] with ` +
+            `maxConnections raised, or detail: "full", lists more. ${asked.restCall(read.element.path || read.element.id)} ` +
+            "lists every one, a page at a time when they are long.",
         }
       : {}),
   };
 }
 
-/** One element whole, as `id` returns it; `maxConnections` caps the relationships listed per predicate and direction. */
-async function showOne(view: ShowView, id: string, maxConnections?: number): Promise<Record<string, unknown> | undefined> {
+/**
+ * The relationships of an element a page at a time: at most `perList` of each direction from
+ * `asked.offset`, the ones a changeset stages first, with each list's true length and the call for
+ * the next page. A cap the caller gave still applies, and what it leaves out is counted.
+ */
+function relationshipPage(read: ReadElement, asked: Asked, perList: number) {
+  // A cap no list reaches keeps every row, the staged ones first, so every page reads one order.
+  const cap = asked.cap ?? Number.MAX_SAFE_INTEGER;
+  const out = capRelationshipRows(read.outgoing, "out", cap);
+  const into = capRelationshipRows(read.incoming, "in", cap);
+  const notListed = { ...out.notListed, ...into.notListed };
+  const offset = asked.offset ?? 0;
+  const totals = { outgoing: out.rows.length, incoming: into.rows.length };
+  const nextOffset = offset + perList < Math.max(totals.outgoing, totals.incoming) ? offset + perList : undefined;
+  const outgoing = out.rows.slice(offset, offset + perList);
+  const incoming = into.rows.slice(offset, offset + perList);
+  return {
+    outgoing,
+    incoming,
+    ...(Object.keys(notListed).length > 0
+      ? { notListed, total: { outgoing: read.outgoing.length, incoming: read.incoming.length } }
+      : {}),
+    page: { offset, totals, ...(nextOffset !== undefined ? { nextOffset } : {}) },
+    ...(nextOffset !== undefined
+      ? {
+          more:
+            `${outgoing.length + incoming.length} of ${totals.outgoing + totals.incoming} relationships listed ` +
+            `(${totals.outgoing} outgoing, ${totals.incoming} incoming, from offset ${offset}); next page: ` +
+            `${asked.restCall(read.element.path || read.element.id, {
+              offset: nextOffset,
+              limit: asked.limit,
+              maxConnections: asked.cap,
+            })}.`,
+        }
+      : {}),
+  };
+}
+
+/** An element whose answer holds its relationships: `body` puts them in it. */
+function withRelationships(read: ReadElement, asked: Asked, body: (relationships: unknown) => Record<string, unknown>): Shown {
+  return (fits) => {
+    if (asked.limit === undefined && asked.offset === undefined) {
+      const whole = body(relationshipsOf(read, asked, asked.cap));
+      if (!fits || fits(whole)) return whole;
+      if (asked.lowerCap && asked.cap !== undefined) {
+        const lowered = (max: number) => body(relationshipsOf(read, asked, max));
+        return lowered(largestFitting(0, asked.cap - 1, (max) => fits(lowered(max))));
+      }
+    }
+    const longest = Math.max(read.outgoing.length, read.incoming.length) - (asked.offset ?? 0);
+    const wanted = Math.min(asked.limit ?? longest, longest);
+    const paged = (perList: number) => {
+      const relationships = relationshipPage(read, asked, perList);
+      const reduced = asked.limit !== undefined && perList < wanted;
+      return {
+        ...body(relationships),
+        ...(reduced
+          ? {
+              limitAsked: asked.limit,
+              limitReduced:
+                `limit ${asked.limit} would have made this answer larger than ${Math.round(DEFAULT_ANSWER_BYTES / 1024)} KB, ` +
+                `so each direction holds ${perList}, not ${asked.limit}; relationships.more names the next page.`,
+            }
+          : {}),
+      };
+    };
+    // At least one a direction, so reading on always moves on.
+    return paged(fits ? largestFitting(1, wanted, (perList) => fits(paged(perList))) : Math.max(wanted, 1));
+  };
+}
+
+/** One element whole, as `id` returns it. */
+async function showOne(view: ShowView, id: string, asked: Asked): Promise<Shown | undefined> {
   const read = await readElement(view, id);
   if (!read) return undefined;
-  return {
+  return withRelationships(read, asked, (relationships) => ({
     layer: read.layerName,
     element: read.element.toJSON(),
     ...(read.changeset ? { changeset: read.changeset } : {}),
-    relationships: relationshipsOf(read, maxConnections),
+    relationships,
     // Connections decided against, next to the ones it has; contradictedBy marks one it has anyway.
     ...(read.acceptedGaps.length > 0 ? { acceptedGaps: read.acceptedGaps } : {}),
-  };
+  }));
 }
 
 /** One element as the parts `sections` names, each whole, with its id, name and changeset standing. */
@@ -262,13 +388,13 @@ async function showSections(
   view: ShowView,
   id: string,
   sections: readonly (typeof SHOW_SECTIONS)[number][],
-  maxConnections?: number
-): Promise<Record<string, unknown> | undefined> {
+  asked: Asked
+): Promise<Shown | undefined> {
   const read = await readElement(view, id);
   if (!read) return undefined;
   const json = read.element.toJSON();
   const wanted = new Set(sections);
-  return {
+  const body = (relationships?: unknown) => ({
     id: read.element.path || read.element.id,
     name: read.element.name,
     layer: read.layerName,
@@ -276,13 +402,15 @@ async function showSections(
     ...(wanted.has("description") ? { description: json.description ?? null } : {}),
     ...(wanted.has("attributes") ? { attributes: json.attributes ?? {} } : {}),
     ...(wanted.has("sources") ? { sources: json.source_reference ?? null } : {}),
-    ...(wanted.has("relationships") ? { relationships: relationshipsOf(read, maxConnections) } : {}),
+    ...(relationships !== undefined ? { relationships } : {}),
     ...(wanted.has("acceptedGaps") ? { acceptedGaps: read.acceptedGaps } : {}),
-  };
+  });
+  if (!wanted.has("relationships")) return () => body();
+  return withRelationships(read, asked, body);
 }
 
 /** One element as a card: its connections as the view has them, staged ones marked. */
-async function cardOf(view: ShowView, id: string, maxConnections?: number) {
+async function cardOf(view: ShowView, id: string, asked: Asked): Promise<Shown | undefined> {
   const found = await findElement(view, id);
   if (!found) return undefined;
   const { element } = found;
@@ -299,10 +427,28 @@ async function cardOf(view: ShowView, id: string, maxConnections?: number) {
       ...incoming.map((r) => ({ direction: "in" as const, predicate: r.predicate, other: r.source })),
     ];
   }
-  return elementCard({ id: elementId, name: element.name, description: element.description }, connections, {
-    status,
-    maxConnections,
+  const card = (maxConnections: number) => ({
+    ...elementCard({ id: elementId, name: element.name, description: element.description }, connections, {
+      status,
+      maxConnections,
+    }),
   });
+  const cap = asked.cap ?? CARD_CONNECTIONS;
+  return (fits) => {
+    const whole = card(cap);
+    if (!fits || fits(whole)) return whole;
+    // A card has no pages: it lists fewer and counts the rest.
+    const lowered = (max: number) => ({
+      ...card(max),
+      message: `maxConnections lowered from ${cap} to ${max} to fit the answer; ${asked.restCall(elementId)} lists every relationship.`,
+    });
+    return lowered(largestFitting(0, cap - 1, (max) => fits(lowered(max))));
+  };
+}
+
+/** The bytes of an answer as it is sent. */
+function answerBytes(answer: unknown, compact: boolean): number {
+  return Buffer.byteLength(compact ? compactJson(answer, LINE_WIDTH) : JSON.stringify(answer, null, 2), "utf-8");
 }
 
 export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolResult> {
@@ -318,64 +464,119 @@ export async function modelShowHandler(args: ModelShowArgs): Promise<CallToolRes
     const viewed = baseView ? { view: baseView } : {};
 
     const sections = args.sections?.length ? [...new Set(args.sections)] : undefined;
+    const restCall: Asked["restCall"] = (id, options = {}) => {
+      const call = {
+        id,
+        sections: ["relationships"],
+        limit: options.limit,
+        maxConnections: options.maxConnections,
+        base: args.base,
+        rootPath: args.rootPath,
+      };
+      if (options.offset !== undefined) return nextPageCall("model_show", call, options.offset);
+      return `model_show ${JSON.stringify(call)}`;
+    };
+    // A card read without a size of the caller's own keeps to the compact budget; every other answer to what a client takes.
+    const budgetFor = (card: boolean) =>
+      card && args.maxConnections === undefined && (args.id !== undefined || args.limit === undefined)
+        ? COMPACT_ANSWER_BYTES
+        : DEFAULT_ANSWER_BYTES;
 
     if (args.id !== undefined) {
-      if (sections) {
-        const shown = await showSections(view, args.id, sections, args.maxConnections);
-        if (!shown) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-        return jsonResult({ ...viewed, ...shown });
-      }
-      // One element as the card the ids form gives (#1784); without detail: "compact" it is read whole.
-      if (args.detail === "compact") {
-        const card = await cardOf(view, args.id, args.maxConnections);
-        if (!card) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-        return jsonResult({ ...viewed, ...card }, { compact: true, lineWidth: 400 });
-      }
+      const card = !sections && args.detail === "compact";
       // Whole: every relationship with detail "full" or a maxConnections, else up to ID_CONNECTIONS per predicate and direction.
-      const shown = await showOne(view, args.id, args.maxConnections ?? (args.detail === "full" ? undefined : ID_CONNECTIONS));
+      const byDefault = !sections && args.detail !== "full" && args.maxConnections === undefined;
+      const paging = args.limit !== undefined || args.offset !== undefined;
+      const asked: Asked = {
+        cap: byDefault && !paging && !card ? ID_CONNECTIONS : args.maxConnections,
+        lowerCap: byDefault && !paging,
+        limit: args.limit,
+        offset: args.offset,
+        restCall,
+      };
+      const shown = sections
+        ? await showSections(view, args.id, sections, asked)
+        : card
+          ? await cardOf(view, args.id, asked)
+          : await showOne(view, args.id, asked);
       if (!shown) throw new CLIError(`Element ${args.id} not found`, ErrorCategory.NOT_FOUND, NOT_FOUND_HINTS);
-      return jsonResult({ ...viewed, ...shown });
+      const answer = (element: Record<string, unknown>) => ({ ...viewed, ...element });
+      const fitted = shown((element) => answerBytes(answer(element), card) <= budgetFor(card));
+      return jsonResult(answer(fitted), card ? { compact: true, lineWidth: LINE_WIDTH } : undefined);
     }
 
     const detail = args.detail ?? "compact";
+    const card = !sections && detail === "compact";
+    const compact = card || !!sections;
+    const budget = budgetFor(card);
     const ids = [...new Set(args.ids)];
-    const { items, page } = pageOf(ids, { limit: args.limit, offset: args.offset }, sections ? SHOW_IDS_LIMITS.sections : SHOW_IDS_LIMITS[detail]);
-    const elements: unknown[] = [];
-    const notFound: string[] = [];
-    for (const id of items) {
-      const shown = sections
-        ? await showSections(view, id, sections, args.maxConnections)
-        : detail === "full"
-          ? await showOne(view, id, args.maxConnections)
-          : await cardOf(view, id, args.maxConnections);
-      if (shown) elements.push(shown);
-      else notFound.push(id);
-    }
+    const offset = Math.min(args.offset ?? 0, ids.length);
+    const limit = args.limit ?? (sections ? SHOW_IDS_LIMITS.sections : SHOW_IDS_LIMITS[detail]);
+    const wanted = ids.slice(offset, offset + limit);
+    const idsRepeatable = Buffer.byteLength(JSON.stringify(ids), "utf-8") <= REPEATED_IDS_BYTES;
 
-    const notes: string[] = [];
-    const next = nextPageHint("model_show", "ids", page, { ...args });
-    if (next) notes.push(next);
-    if (notFound.length > 0) notes.push(`Not in the model: ${notFound.join(", ")} (model_search finds similar elements).`);
-    if (sections) {
-      notes.push(`Only the parts named in sections: ${sections.join(", ")}.`);
-    } else if (detail === "compact") {
-      notes.push(
-        'A card per element: connectionCounts counts the connections not listed. detail: "full" (or id) gives the ' +
-          'element whole with every relationship; sections: ["description"] gives its whole description alone.'
-      );
-    }
-    return jsonResult(
-      {
+    /** The answer for the first `returned` ids of the page. */
+    const answerOf = (elements: unknown[], notFound: string[], returned: number) => {
+      const end = offset + returned;
+      const page: Page = { total: ids.length, returned, offset, ...(end < ids.length ? { nextOffset: end } : {}) };
+      const notes: string[] = [];
+      const next = nextPageHint("model_show", "ids", page, idsRepeatable ? { ...args } : undefined);
+      if (next) notes.push(next);
+      if (notFound.length > 0) notes.push(`Not in the model: ${notFound.join(", ")} (model_search finds similar elements).`);
+      if (sections) {
+        notes.push(`Only the parts named in sections: ${sections.join(", ")}.`);
+      } else if (card) {
+        notes.push(
+          'A card per element: connectionCounts counts the connections not listed. detail: "full" (or id) gives the ' +
+            'element whole with every relationship; sections: ["description"] gives its whole description alone.'
+        );
+      }
+      const short = returned < wanted.length;
+      return {
         detail: sections ? "sections" : detail,
         ...viewed,
         ...(view.active ? { changeset: { id: view.active.id, name: view.active.name } } : {}),
         elements,
         ...(notFound.length > 0 ? { notFound } : {}),
         page,
+        ...(short && args.limit !== undefined
+          ? {
+              limitAsked: args.limit,
+              limitReduced:
+                `limit ${args.limit} would have made this answer larger than ${Math.round(budget / 1024)} KB, so it holds ` +
+                `${returned} ids, not ${args.limit}; more names the next page.`,
+            }
+          : {}),
         more: notes.join(" "),
-      },
-      { compact: detail === "compact" || !!sections, lineWidth: 400 }
-    );
+      };
+    };
+
+    const elements: unknown[] = [];
+    const notFound: string[] = [];
+    let returned = 0;
+    for (const id of wanted) {
+      const asked: Asked = { cap: args.maxConnections, restCall };
+      const shown = sections
+        ? await showSections(view, id, sections, asked)
+        : card
+          ? await cardOf(view, id, asked)
+          : await showOne(view, id, asked);
+      if (!shown) {
+        notFound.push(id);
+        returned++;
+        continue;
+      }
+      const fits: Fits = (element) => answerBytes(answerOf([...elements, element], notFound, returned + 1), compact) <= budget;
+      let element = shown();
+      if (!fits(element)) {
+        // The next element starts the next page; only one too big for a page of its own is cut.
+        if (elements.length > 0) break;
+        element = shown(fits);
+      }
+      elements.push(element);
+      returned++;
+    }
+    return jsonResult(answerOf(elements, notFound, returned), { compact, lineWidth: LINE_WIDTH });
   });
 }
 
@@ -383,14 +584,15 @@ export const modelShowTool: McpToolDefinition<typeof inputSchema> = {
   name: "model_show",
   description:
     "Show an element's details, attributes, and relationships (id: the whole element, up to 25 relationships per " +
-    "predicate and direction with the rest counted; detail: \"full\" every one; maxConnections caps them at any detail). " +
+    "predicate and direction with the rest counted; detail: \"full\" every one, paged when long; maxConnections caps them at any detail). " +
     "sections: [...] returns only the parts named (description, attributes, sources, relationships, acceptedGaps), " +
     "the way to read a whole description without the relationships. Inside an active changeset the " +
     "relationships include staged ones, each with a status (added, deleted, unchanged). acceptedGaps lists the " +
     "connections it decided against (gap_accept), each with its reason; contradictedBy marks one it has anyway. " +
     "ids: [...] reads several elements in one call, a compact card each (name, first sentence of the description, " +
     'change status, connections as lines), or with detail: "full" each whole; paged (limit, offset) with the true ' +
-    "count, and ids not in the model listed in notFound.",
+    "count, and ids not in the model listed in notFound. An answer is sized to fit: fewer ids a page, and long " +
+    "relationship lists cut with their totals and the call for the rest.",
   inputSchema,
   writes: () => false,
   handler: modelShowHandler,
