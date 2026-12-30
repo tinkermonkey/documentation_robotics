@@ -47,7 +47,7 @@ import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
 import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, parseSource, requireTypeScript, type JsTestCall } from "./js-tests.js";
 import { instanceMethods, testFilesCalling, type InstanceCaller } from "./instance-calls.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
-import { readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
+import { PROJECT_SPECIFIER, readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
 import type { CardFacts, CardGraph, NotFollowed, SymbolCard } from "./types.js";
 
 /** Card labels for test calls read from a file's text. */
@@ -694,7 +694,7 @@ export async function collectJsTestCases(
     }
     /** Whether the file mocks the module a class is imported from, or the one it is in. */
     const mocked = (from: string, classFile: string): boolean =>
-      scopes.mocks().some((m) => m === from || [classFile, ...callers.get(file)!.at(from)].some((f) => specifies(m, file, f)));
+      scopes.mocks().some((m) => m === from || (PROJECT_SPECIFIER.test(m) && [classFile, ...callers.get(file)!.at(from)].some((f) => specifies(m, file, f))));
     const unread = ({ by }: MadeCall): string | undefined => {
       const ours = by.find((m) => m.ofProject);
       if (!ours) return undefined;

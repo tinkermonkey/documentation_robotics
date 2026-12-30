@@ -530,9 +530,20 @@ describe("an instance's method called in a test (#2774)", () => {
     expect((await linked(index, config, undefined, { imports, calls: [constructed("Storage", CORE)] })).testFiles.get(`${P}.${LOAD}`)).toBe(1);
   });
 
+  it("counts the files that call a factory by its own name, when the run's test renames it", async () => {
+    const user = 'import { openStorage } from "../src/core/open.js";\nit("a", async () => { (await openStorage()).load(); });\n';
+    const users = Object.fromEntries(["b", "c", "d"].map((f) => [`tests/${f}.test.ts`, user]));
+    const imports = [FILE, ...Object.keys(users)].map((f): Row => [f, "src/core/open.ts"]);
+    const calls: Row[] = [[T, "Module", FILE, `${P}.src.core.open.openStorage`, "Function", "openStorage", "src/core/open.ts", "open", 1, "import_map"]];
+    const { testFiles } = await linked('import { openStorage as open } from "../src/core/open.js";\nit("a", async () => { (await open()).load(); });\n', users, undefined, { imports, calls });
+    expect(testFiles.get(`${P}.${LOAD}`)).toBe(4);
+  });
+
   it("links nothing for a class of a module the file mocks", async () => {
     const call = 'it("a", () => { new Storage().load(); });\n';
     for (const mock of ['vi.mock("../src/core/storage.js")', 'jest.mock("../src/core/storage")', 'vi.mock(import("../src/core/storage.js"))']) expect((await linked(`${mock};\n${IMPORTS}${call}`)).calls).toEqual({});
+    // A package is not the project's file of that name.
+    expect((await linked(`vi.mock("storage");\n${IMPORTS}${call}`)).calls).toEqual({ a: [LOAD] });
     expect((await linked(`vi.mock("../src/core/open.js");\n${IMPORTS}${call}`)).calls).toEqual({ a: [LOAD] });
   });
 

@@ -569,6 +569,7 @@ describe("ScopedBody.instances (#2774)", () => {
     "another case stubs the method": ['it("x", () => { const s = new Storage(); s.load(); });\nit("y", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });', ["s.load"]],
     "the method is only spied on": ['it("x", () => { const s = new Storage(); vi.spyOn(s, "load"); s.load(); });', ["s.load"]],
     "another object or a global gets a property of the name": ['const fake = { load: 1 };\nit("x", () => { fake.load = 2; globalThis.load = 3; new Storage().load(); });', ["load"]],
+    "an option has the method's name": ['it("x", () => { const s = new Storage(Object.assign({}, { load: true })); s.load(); });', ["s.load"]],
     "two functions each declare a var of the name": ['it("x", function () { var s = new Storage(); s.load(); });\nit("y", function () { var s = new Storage(); s.load(); });', ["s.load", "s.load"]],
     "a case makes the shared one again": ['let s;\nbeforeEach(() => { s = new Storage(); });\nafterEach(() => { s = undefined; });\nconst use = () => s.load();\nit("x", () => { use(); });\nit("reopens", () => { s = new Storage(); use(); });', ["s.load", "s.load"]],
   };
@@ -580,6 +581,8 @@ describe("ScopedBody.instances (#2774)", () => {
     "the method is replaced": 'it("x", () => { const s = new Storage(); s.load = () => 1; s.load(); });',
     "the method is mocked": 'it("x", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });',
     "a spy held in a variable is given a value": 'it("x", () => { const s = new Storage(); const spy = vi.spyOn(s, "load"); spy.mockReturnValue(1); s.load(); });',
+    "Jasmine's spy returns a value": 'it("x", () => { const s = new Storage(); spyOn(s, "load").and.returnValue(1); s.load(); });',
+    "a name holds a property that is replaced": 'const ctx = { s: new Storage() };\nbeforeEach(() => { ctx.s = new FakeStorage(); });\nit("x", () => { const { s } = ctx; s.load(); });\nit("y", () => { const s = ctx.s; s.load(); });',
     "sinon stubs the method": 'it("x", () => { const s = new Storage(); sinon.stub(s, "load").returns(1); s.load(); });',
     "Object.assign replaces the method": 'it("x", () => { const s = new Storage(); Object.assign(s, { load: () => 1 }); s.load(); });',
     "a case stubs it before a helper calls it": 'const s = new Storage();\nfunction use() { s.load(); }\nit("x", () => { s.load = () => 1; use(); });',

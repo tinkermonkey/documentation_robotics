@@ -93,7 +93,8 @@ export interface TestScopes {
 const DEPTH = 4;
 /** An object's member takes more steps: the name, what returned it, the object written there. */
 const MEMBER_DEPTH = DEPTH * 3;
-const PROJECT_SPECIFIER = /^(\.{1,2}(\/|$)|@\/|~\/|#)/;
+/** A module of the project, by a relative or alias path. */
+export const PROJECT_SPECIFIER = /^(\.{1,2}(\/|$)|@\/|~\/|#)/;
 
 type Fn = TS.FunctionDeclaration | TS.ArrowFunction | TS.FunctionExpression | TS.MethodDeclaration;
 
@@ -530,7 +531,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     const found = (changed = { names: new Set<TS.Node>(), properties: new Map<string, Change[]>() });
     const property = (name: string, receiver: TS.Expression, at: TS.Node): void => {
       const e = unwrap(receiver);
-      const on = !ts.isIdentifier(e) ? undefined : !declarationOf(e, e.text) ? "global" : objectsOf(e, 0).length ? "object" : undefined;
+      const plain = ts.isObjectLiteralExpression(e) || (ts.isIdentifier(e) && objectsOf(e, 0).length > 0);
+      const on = ts.isIdentifier(e) && (foreign.has(e.text) || !declarationOf(e, e.text)) ? "global" : plain ? "object" : undefined;
       (found.properties.get(name) ?? found.properties.set(name, []).get(name)!).push({ owner: testScopeOf(at), on });
     };
     const rename = (n: TS.Identifier): void => {
@@ -545,7 +547,7 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     const vars = new Map<TS.Node | undefined, Map<string, TS.VariableDeclaration[]>>();
     /** `vi.spyOn(storage, "load")`, by the name it is held under: the method still runs until the spy is given another. */
     const spies: Array<{ held: TS.Node; name: string; on: TS.Expression }> = [];
-    const mocks = (n: TS.Node): boolean => ts.isPropertyAccessExpression(n) && /^mock(Return|Resolved|Rejected|Implementation)/.test(n.name.text);
+    const mocks = (n: TS.Node): boolean => ts.isPropertyAccessExpression(n) && /^(mock(Return|Resolved|Rejected|Implementation)|and$)/.test(n.name.text);
     const visit = (n: TS.Node): void => {
       if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
         const left = unwrap(n.left);
@@ -565,8 +567,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
         if (on && what && ts.isStringLiteralLike(what)) {
           let at: TS.Node = n;
           while (ts.isParenthesizedExpression(at.parent) || ts.isAsExpression(at.parent) || ts.isNonNullExpression(at.parent)) at = at.parent;
-          // `vi.spyOn(storage, "load").mockReturnValue(1)`, sinon's `stub`, node:test's `mock.method`.
-          if (/(^|\.)stub$|^mock\.method$|^Object\.defineProperty$/.test(called) || (/(^|\.)spyOn$/.test(called) && mocks(at.parent))) property(what.text, on, n);
+          // `vi.spyOn(storage, "load").mockReturnValue(1)`, Jasmine's `.and`, sinon's `stub`, node:test's `mock.method`.
+          if (/(^|\.)stub$|^sinon\.replace$|^mock\.method$|^Object\.defineProperty$/.test(called) || (/(^|\.)spyOn$/.test(called) && mocks(at.parent))) property(what.text, on, n);
           else if (/(^|\.)spyOn$/.test(called)) {
             const held = ts.isVariableDeclaration(at.parent) ? at.parent : ts.isBinaryExpression(at.parent) && ts.isIdentifier(at.parent.left) ? declarationOf(at.parent.left, at.parent.left.text)?.decl : undefined;
             if (held) spies.push({ held, name: what.text, on });
@@ -646,8 +648,19 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     return from !== undefined ? { factory: memberOf(ts, callee) ?? (root as TS.Identifier).text, from } : undefined;
   };
   /** Whether the file changes a name or a property out of sight of its declaration. */
-  const isChanged = (e: TS.Expression): boolean =>
-    ts.isIdentifier(e) ? changes().names.has(declarationOf(e, e.text)?.decl as TS.Node) : ts.isPropertyAccessExpression(e) && replaced(e.name.text, e, (c) => c.on !== "global");
+  const isChanged = (e: TS.Expression): boolean => {
+    const other = (property: string) => replaced(property, e, (c) => c.on !== "global");
+    if (ts.isPropertyAccessExpression(e)) return other(e.name.text);
+    const decl = ts.isIdentifier(e) ? declarationOf(e, e.text)?.decl : undefined;
+    if (!decl || changes().names.has(decl)) return !!decl;
+    if (!ts.isVariableDeclaration(decl) || !decl.initializer) return false;
+    // `const { s } = ctx` and `const s = ctx.s` hold what the property is given.
+    const read = unwrap(decl.initializer);
+    if (ts.isIdentifier(decl.name)) return ts.isPropertyAccessExpression(read) && other(read.name.text);
+    const element = ts.isObjectBindingPattern(decl.name) ? decl.name.elements.find((el) => binds(el.name, (e as TS.Identifier).text)) : undefined;
+    const property = element && nameOf(element.propertyName ?? element.name);
+    return !!property && other(property);
+  };
   /** What a name or a property holds; undefined when the text doesn't show it. */
   const heldBy = (e: TS.Expression): Bound | undefined => {
     if (isChanged(e)) return undefined;

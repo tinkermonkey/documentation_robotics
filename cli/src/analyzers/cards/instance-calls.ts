@@ -29,6 +29,7 @@ export interface InstanceCaller {
 }
 
 const NAMES_PER_QUERY = 200;
+const ANY_NAME = "*";
 
 const list = (names: readonly string[]): string => `[${names.map((n) => `'${n.replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`).join(", ")}]`;
 
@@ -108,7 +109,8 @@ export async function instanceMethods(graph: CardGraph, callers: ReadonlyMap<str
       const method = methodOfCall(call, caller);
       if (!method) continue;
       out.set(call, method);
-      const name = "class" in call.of ? (caller.exported(call.of.class) ?? call.of.class) : call.of.factory.split(".")[0];
+      // A default import is named as each file likes: any name counts.
+      const name = caller.exported("class" in call.of ? call.of.class : call.of.factory.split(".")[0]) ?? ANY_NAME;
       for (const file of caller.at(call.of.from)) (method.importedFrom.get(file) ?? method.importedFrom.set(file, new Set()).get(file)!).add(name);
     }
   }
@@ -135,11 +137,13 @@ export async function testFilesCalling(
     if (typeof from === "string" && typeof to === "string" && tests.isTest(from)) (importers.get(to) ?? importers.set(to, new Set()).get(to)!).add(from);
   }
   const texts = new Map(await Promise.all([...new Set([...importers.values()].flatMap((f) => [...f]))].map(async (f) => [f, await tests.text(f)] as const)));
+  const words = new Map<string, Set<string>>();
+  const wordsOf = (file: string) => words.get(file) ?? words.set(file, new Set((texts.get(file) ?? "").split(/[^\w$]+/))).get(file)!;
   return new Map(all.map((m) => {
     const called = callOf(m.name);
     const calling = (file: string) => [...(importers.get(file) ?? [])].filter((f) => called.test(texts.get(f) ?? ""));
     // An index file exports other classes too: what imports it counts when it names this one.
-    const through = [...m.importedFrom].flatMap(([file, names]) => calling(file).filter((f) => (texts.get(f) ?? "").split(/[^\w$]+/).some((word) => names.has(word))));
+    const through = [...m.importedFrom].flatMap(([file, names]) => calling(file).filter((f) => names.has(ANY_NAME) || [...names].some((name) => wordsOf(f).has(name))));
     return [m.qualifiedName, new Set([...calling(m.file), ...through]).size];
   }));
 }
