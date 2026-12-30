@@ -156,7 +156,8 @@ const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !
 
 /** Page sizes: the largest each tool accepts, so most results arrive in one page. */
 const SEARCH_PAGE = 500;
-const QUERY_PAGE = 5000;
+/** query_graph's `max_rows` maximum: a page is then cut by the output budget, about 4 MB, long before by rows (#2893). */
+const QUERY_PAGE = 99_998;
 const TRACE_PAGE = 5000;
 const PROJECTS_PAGE = 500;
 /** detect_changes' largest page for each of its lists. */
@@ -290,14 +291,20 @@ export function normalizeSearchGraph(raw: unknown): { nodes: CbmGraphNode[] } & 
 }
 
 /** Normalise one query_graph page. Accepts `{ columns, rows }` and the legacy `{ records }`. */
-export function normalizeQueryGraph(raw: unknown): QueryGraphResult & PageInfo {
+export function normalizeQueryGraph(raw: unknown): QueryGraphResult & PageInfo & { truncated?: true; truncationReason?: string } {
   if (!isObj(raw)) {
     throw new CLIError("Invalid response from query_graph", ErrorCategory.SYSTEM, [
       "Ensure codebase-memory-mcp is properly installed and functional",
     ]);
   }
   if (Array.isArray(raw.columns) && Array.isArray(raw.rows)) {
-    return { columns: raw.columns as string[], rows: raw.rows as unknown[][], ...pageInfo(raw) };
+    return {
+      columns: raw.columns as string[],
+      rows: raw.rows as unknown[][],
+      ...pageInfo(raw),
+      ...(raw.truncated === true ? { truncated: true as const } : {}),
+      ...(typeof raw.truncation_reason === "string" ? { truncationReason: raw.truncation_reason } : {}),
+    };
   }
   if (Array.isArray(raw.records)) {
     const records = raw.records as Obj[];
@@ -725,7 +732,7 @@ export class CbmTools {
   }
 
   /** search_graph across every page. */
-  async searchGraph(args: Record<string, unknown>): Promise<CbmGraphNode[]> {
+  async searchGraph(args: Record<string, unknown>, onCut?: () => void): Promise<CbmGraphNode[]> {
     const nodes: CbmGraphNode[] = [];
     let offset = 0;
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -738,9 +745,12 @@ export class CbmTools {
         })
       );
       nodes.push(...res.nodes);
-      if (!res.hasMore || res.nextOffset === undefined || res.nextOffset <= offset) break;
+      if (!res.hasMore) return nodes;
+      if (res.nextOffset === undefined || res.nextOffset <= offset) break;
       offset = res.nextOffset;
     }
+    // There are more than these, and no page to read them from: the caller must not take them as all.
+    onCut?.();
     return nodes;
   }
 
@@ -765,6 +775,14 @@ export class CbmTools {
           break;
         }
         rows.push(...res.rows);
+      }
+      // A page the analyzer cut with nowhere to go on from: part of an answer is never given as the whole of it (#2893).
+      if (res.hasMore || res.truncated) {
+        throw new CbmToolError(
+          "query_graph",
+          `the result was cut after ${rows.length} rows${res.truncationReason ? ` (${res.truncationReason})` : ""} with no page to continue from`,
+          "Narrow the query, or add a LIMIT."
+        );
       }
       return { columns, rows };
     });

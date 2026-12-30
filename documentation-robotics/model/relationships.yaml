@@ -6711,6 +6711,11 @@
   layer: application
   category: structural
 - source: application.applicationcomponent.staged-changeset-storage
+  target: application.applicationfunction.staged-changeset-storage-statuses-of
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.staged-changeset-storage
   target: application.applicationfunction.staged-changeset-storage-update-change
   predicate: assigned-to
   layer: application
@@ -13248,6 +13253,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.card-facts
+  target: data-model.objectschema.export-forms
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.card-facts
   target: data-model.objectschema.triage-facts
   predicate: accesses
   layer: application
@@ -13255,6 +13266,11 @@
   category: structural
 - source: application.applicationfunction.card-facts
   target: application.applicationfunction.declaration-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.card-facts
+  target: application.applicationfunction.export-forms
   predicate: depends-on
   layer: application
   category: structural
@@ -14722,12 +14738,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-analyzer-verify
-  target: application.applicationfunction.staging-area-manager-get-active
+  target: application.applicationfunction.staged-changeset-storage-statuses-of
   predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.cbm-analyzer-verify
-  target: application.applicationfunction.staging-area-manager-list
+  target: application.applicationfunction.staging-area-manager-get-active
   predicate: depends-on
   layer: application
   category: structural
@@ -14761,11 +14777,34 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.cbm-analyzer-verify
+  target: motivation.requirement.codebase-verify-reads-each-input-once-a-call
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.cbm-card-graph
   target: data-model.objectschema.card-graph
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-card-graph
+  target: data-model.objectschema.types-graph-node
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.cbm-card-graph
+  target: application.applicationfunction.file-pattern-matcher
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.cbm-card-graph
+  target: motivation.requirement.codebase-verify-reads-each-input-once-a-call
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.cbm-holds-index
   target: data-model.objectschema.index-count-tools
@@ -18843,6 +18882,11 @@
   category: structural
 - source: application.applicationfunction.collect-js-test-cases
   target: application.applicationfunction.parse-js-imports
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.collect-js-test-cases
+  target: application.applicationfunction.parse-source
   predicate: depends-on
   layer: application
   category: structural
@@ -25564,6 +25608,12 @@
   predicate: realizes
   layer: application
   category: structural
+- source: application.applicationfunction.export-forms
+  target: data-model.objectschema.export-forms
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.export-manager-export
   target: data-model.objectschema.types-export-options
   predicate: accesses
@@ -25591,6 +25641,17 @@
 - source: application.applicationfunction.export-target
   target: application.applicationservice.model-export-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.exported-elsewhere
+  target: data-model.objectschema.export-forms
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.exported-elsewhere
+  target: application.applicationfunction.export-forms
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.extends-reconcile-run
@@ -39778,6 +39839,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.parse-js-imports
+  target: application.applicationfunction.parse-source
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.parse-js-imports
   target: application.applicationfunction.script-kind
   predicate: depends-on
   layer: application
@@ -39795,6 +39861,11 @@
   category: structural
 - source: application.applicationfunction.parse-js-test-calls
   target: application.applicationfunction.calls-under
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.parse-js-test-calls
+  target: application.applicationfunction.parse-source
   predicate: depends-on
   layer: application
   category: structural
@@ -39841,6 +39912,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.parse-source
+  target: application.applicationfunction.script-kind
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.parse-source-location-spec
   target: data-model.objectschema.source-location-spec
@@ -44399,6 +44475,11 @@
   predicate: accesses
   layer: application
   targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.read-recorded-decisions
+  target: application.applicationfunction.changesets-of-unstaged-decisions
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.read-recorded-decisions
   target: application.applicationfunction.read-decisions-text
@@ -53783,6 +53864,21 @@
 - source: application.applicationfunction.staged-changeset-storage-save
   target: application.applicationservice.changeset-import-command
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-statuses-of
+  target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-statuses-of
+  target: application.applicationfunction.is-changeset-folder
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.staged-changeset-storage-statuses-of
+  target: application.applicationfunction.staged-changeset-storage-load
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.staged-changeset-storage-update-change
@@ -67689,6 +67785,12 @@
   targetLayer: motivation
   category: structural
 - source: product.feature.code-to-model-verification
+  target: motivation.requirement.codebase-verify-reads-each-input-once-a-call
+  predicate: satisfies
+  layer: product
+  targetLayer: motivation
+  category: structural
+- source: product.feature.code-to-model-verification
   target: motivation.requirement.developer-stays-in-the-conversation
   predicate: satisfies
   layer: product
@@ -80858,6 +80960,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-keeps-index-statuss-own-reason-when-the-analyzer-dies-on-it-9d56ff53
+  target: application.applicationfunction.cbm-analyzer-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-names-the-project-by-index-status-and-lists-projects-only-074e7e86
+  target: application.applicationfunction.cbm-analyzer-query
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-query-a-read-that-reindexes-keep-interrupting-says-to-repeat-d11b3e40
   target: application.applicationcomponent.cbm-analyzer
   predicate: tests
@@ -80906,6 +81020,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-reads-the-model-once-for-all-of-it-and-leaves-it-as-ba7f23b5
+  target: application.applicationfunction.cbm-analyzer-verify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shaping-routes-carry-handler-symbols
   target: application.applicationcomponent.cbm-tools
   predicate: tests
@@ -80914,6 +81034,30 @@
   category: structural
 - source: testing.testcasesketch.cbm-analyzer-with-cbm-0-12-1-responses-verify-route-shaping-routes-carry-handler-symbols
   target: application.applicationcomponent.stdio-client
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-answers-one-files-search-from-it-in-its-2a1dad1a
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-per-file-until-the-label-has-been-read-26fcb832
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-asks-the-analyzer-for-a-column-the-whole-df38d32e
+  target: application.applicationfunction.cbm-card-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-card-graphs-searches-of-a-label-already-read-whole-does-not-take-a-whole-read-that-was-cut-eabd4efb
+  target: application.applicationfunction.cbm-card-graph
   predicate: tests
   layer: testing
   targetLayer: application
@@ -81094,6 +81238,54 @@
   category: structural
 - source: testing.testcasesketch.cbm-not-installed-error-extract-verify-index-and-graph-reads-still-says-to-install-it-when-no-f98b3223
   target: application.applicationfunction.cbm-not-installed-error
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-fails-rather-than-give-part-of-a-cut-query-graph-result
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-fails-rather-than-give-part-of-a-cut-query-graph-result
+  target: application.applicationfunction.cbm-tools-query-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-query-graph-cursors-0-12-1-handles-query
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-query-graph-cursors-0-12-1-handles-query
+  target: application.applicationfunction.cbm-tools-query-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-search-graph-next-offset-until-has-more-is-false
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-follows-search-graph-next-offset-until-has-more-is-false
+  target: application.applicationfunction.cbm-tools-search-graph
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-stops-when-has-more-is-set-without-a-next-offset
+  target: application.applicationcomponent.cbm-tools
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.cbm-responses-cbm-tools-pager-stops-when-has-more-is-set-without-a-next-offset
+  target: application.applicationfunction.cbm-tools-search-graph
   predicate: tests
   layer: testing
   targetLayer: application
@@ -89362,6 +89554,18 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-with-no-against-2297-with-the-as-built-record-active-and-no-plan-named-compares-it-b9290145
   target: application.applicationservice.changeset-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-none-for-a-file-that-holds-no-decisions
+  target: application.applicationfunction.changesets-of-unstaged-decisions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changesets-of-unstaged-decisions-2893-names-the-changesets-of-unstage-decisions-in-either-map-and-2c976b6e
+  target: application.applicationfunction.changesets-of-unstaged-decisions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -100184,6 +100388,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.common-js-exports-are-read-from-the-files-text-s-exports-s-s
+  target: application.applicationfunction.exported-elsewhere
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.compact-answers-hold-to-their-stated-size-1587-changeset-show-lists-the-ids-of-the-adds-from-a-9f38bb84
   target: application.applicationfunction.changeset-show-view
   predicate: tests
@@ -109112,6 +109322,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.file-pattern-matcher-leaves-every-other-pattern-to-the-analyzer
+  target: application.applicationfunction.file-pattern-matcher
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.file-pattern-matcher-s-takes-s-s
+  target: application.applicationfunction.file-pattern-matcher
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.file-reach-2430-reaches-a-component-whose-import-ends-at-its-stylesheet-which-the-analyzer-names-8da68ca3
   target: application.applicationfunction.file-reach
   predicate: tests
@@ -115778,6 +116000,30 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-keeps-a-model-whose-active-changeset-depends-on-one-with-84d2819b
+  target: application.applicationfunction.load-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886
+  target: application.applicationfunction.load-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886
+  target: application.applicationfunction.with-project-write-lock
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-reads-again-after-a-write-that-is-refused-so-the-retry-is-not-13c3a886
+  target: application.applicationservice.model-update-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-the-model-when-a-part-record-arrives-in-the-active-fe6608b0
   target: application.applicationfunction.load-model
   predicate: tests
@@ -115795,6 +116041,12 @@
   predicate: tests
   layer: testing
   targetLayer: data-model
+  category: structural
+- source: testing.testcasesketch.mcp-shared-tool-helpers-model-cache-rereads-when-a-changeset-the-active-one-depends-on-changes-d56bf66c
+  target: application.applicationfunction.load-model
+  predicate: tests
+  layer: testing
+  targetLayer: application
   category: structural
 - source: testing.testcasesketch.merge-fields-is-not-a-conflict-when-both-sides-made-the-same-change-and-is-not-an-edit-when-the-6ff503a6
   target: application.applicationfunction.fields-of
@@ -128912,6 +129164,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.staged-changeset-storage-statuses-of-2893-gives-the-named-changesets-the-statuses-the-full-listing-2e80733c
+  target: application.applicationfunction.staged-changeset-storage-statuses-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.staged-changeset-storage-statuses-of-2893-reads-nothing-when-no-changeset-is-named-and-finds-none-151a688c
+  target: application.applicationfunction.staged-changeset-storage-statuses-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-a-decision-a-preview-and-a-run-narrowed-to-some-01c33da3
   target: motivation.requirement.decisions-stay-with-their-as-built-changeset
   predicate: satisfies
@@ -129340,6 +129604,12 @@
   category: structural
 - source: testing.testcasesketch.stdio-client-initialize-timeout-defaults-to-40-seconds-past-the-analyzers-own-30-s-start-deadline
   target: application.applicationfunction.resolve-init-timeout-ms
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.stdio-client-reads-a-response-that-arrives-in-pieces-2893-joins-the-pieces-of-a-line-and-reads-two-5df27339
+  target: application.applicationcomponent.stdio-client
   predicate: tests
   layer: testing
   targetLayer: application
@@ -131470,6 +131740,12 @@
   category: structural
 - source: testing.testcasesketch.the-calls-a-cut-changeset-brief-names-keep-to-what-the-caller-asked-2699-sizes-the-other-lists-fa80e7d7
   target: application.applicationservice.changeset-brief-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-calls-read-answers-the-gated-call-reader-too-so-calls-is-read-once
+  target: application.applicationfunction.shared-edge-read
   predicate: tests
   layer: testing
   targetLayer: application

@@ -42,7 +42,7 @@ import type { Tier0Outcome } from "../tier0-rules.js";
 import { SOURCE_EXT, VENDOR_EXCLUDE } from "./build.js";
 import { codeHashes } from "./code-hash.js";
 import type { ExtractedEdge, ExtractedSymbol } from "./extract.js";
-import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, requireTypeScript, type JsTestCall } from "./js-tests.js";
+import { JS_SOURCE, loadTypeScript, parseJsImports, parseJsTestCalls, parseSource, requireTypeScript, type JsTestCall } from "./js-tests.js";
 import { TEST_PATH, normRoutePath, urlMatchesRoute } from "./routes.js";
 import { readTestScopes, type MadeCall, type Maker, type Meaning, type ScopedBody, type TestScopes } from "./test-scope.js";
 import type { CardFacts, CardGraph, NotFollowed, SymbolCard } from "./types.js";
@@ -422,11 +422,12 @@ export async function collectJsTestCases(
     }
     stats.files++;
     result.filesRead.push(file);
-    const scopes = readTestScopes(ts, file, text);
+    const source = parseSource(ts, file, text);
+    const scopes = readTestScopes(ts, file, text, source);
     if (!scopes.calls.length) continue;
     stats.filesWithTests++;
     // `import { load as realLoad }`: a call of `realLoad` is a call of `load`, not a misbound one.
-    const aliases = new Map(parseJsImports(ts, file, text).map((i) => [i.local, i.imported]));
+    const aliases = new Map(parseJsImports(ts, file, text, source).map((i) => [i.local, i.imported]));
     parsed.set(file, { scopes, lines: text.split("\n"), aliases });
   }
   if (!parsed.size) return result;

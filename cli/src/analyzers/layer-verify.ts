@@ -37,7 +37,7 @@
  * codebase_extract applies them: what a rule says is not an element is listed under `ignored` with
  * the rule, and a symbol a rule held for Tier 0 is the rule's when its add would not validate.
  */
-import { readDecisionsText } from "../core/extraction-decisions.js";
+import { changesetsOfUnstagedDecisions, readDecisionsText } from "../core/extraction-decisions.js";
 import * as path from "node:path";
 import type { ChangesetGraph, GraphElement } from "../core/changeset-graph.js";
 import type { ExtractionCoverage } from "../core/extraction-observability.js";
@@ -265,9 +265,11 @@ export interface RecordedDecisions {
   error?: string;
 }
 
+type ChangesetStatuses = ReadonlyArray<{ id: string; status: string }>;
+
 export async function readRecordedDecisions(
   projectRoot: string,
-  changesets?: ReadonlyArray<{ id: string; status: string }>
+  changesets?: ChangesetStatuses | ((named: ReadonlySet<string>) => Promise<ChangesetStatuses>)
 ): Promise<RecordedDecisions> {
   // This worktree's file (core/extraction-decisions.ts), or the checkout's own outside git
   let file = path.join(".dr", "analyzers", "extract", "decisions.json");
@@ -290,24 +292,9 @@ export async function readRecordedDecisions(
       ...(missing ? {} : { error: `could not read ${file}: ${error instanceof Error ? error.message : String(error)}` }),
     };
   }
+  let stored: { notElements?: unknown; notRelationships?: unknown } | null;
   try {
-    const stored = JSON.parse(text);
-    const staged = new Set((changesets ?? []).filter((c) => c.status === "staged").map((c) => c.id));
-    const landed = new Set((changesets ?? []).filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
-    const keys = (o: unknown, holds: (changesetId: string | undefined) => boolean) =>
-      new Set(
-        o && typeof o === "object"
-          ? Object.entries(o as Record<string, { how?: string; changesetId?: string } | null>)
-              .filter(([, d]) => !changesets || d?.how !== "unstaged" || holds(d.changesetId))
-              .map(([key]) => key)
-          : []
-      );
-    return {
-      notElements: keys(stored?.notElements, (id) => !!id && staged.has(id)),
-      notRelationships: keys(stored?.notRelationships, (id) => !!id && (staged.has(id) || landed.has(id))),
-      file,
-      found: true,
-    };
+    stored = JSON.parse(text);
   } catch (error) {
     return {
       notElements: new Set(),
@@ -317,6 +304,24 @@ export async function readRecordedDecisions(
       error: `${file} is not valid JSON, so no recorded rejection was applied: ${error instanceof Error ? error.message : String(error)}`,
     };
   }
+  // Asked after the file is read, so the statuses are of the changesets the decisions applied here name.
+  const statuses = typeof changesets === "function" ? await changesets(changesetsOfUnstagedDecisions(stored)) : changesets;
+  const staged = new Set((statuses ?? []).filter((c) => c.status === "staged").map((c) => c.id));
+  const landed = new Set((statuses ?? []).filter((c) => c.status === "committed" || c.status === "recorded").map((c) => c.id));
+  const keys = (o: unknown, holds: (changesetId: string | undefined) => boolean) =>
+    new Set(
+      o && typeof o === "object"
+        ? Object.entries(o as Record<string, { how?: string; changesetId?: string } | null>)
+            .filter(([, d]) => !statuses || d?.how !== "unstaged" || holds(d.changesetId))
+            .map(([key]) => key)
+        : []
+    );
+  return {
+    notElements: keys(stored?.notElements, (id) => !!id && staged.has(id)),
+    notRelationships: keys(stored?.notRelationships, (id) => !!id && (staged.has(id) || landed.has(id))),
+    file,
+    found: true,
+  };
 }
 
 /**
