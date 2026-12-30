@@ -594,3 +594,14 @@ it("an element back at its id keeps what the base gave it while the plan had it 
   const third = (await (await Model.load(w.rootPath)).getBaseLayer("product"))!.getElement(THIRD)!;
   expect([third.description, third.attributes?.documentation]).toEqual(["The base's", "The plan's"]);
 });
+
+it.each([["as it was", "old"], ["with other properties", "mine"]])("a link the plan makes again %s, after the base moved its element and the plan took that one, is the plan's own", async (_, note) => {
+  await base(() => link(THIRD, "old"));
+  await rename(THIRD, SPARE);
+  await base(() => rename(THIRD, EXTRA));
+  await w.ok("model_delete", { id: SPARE });
+  await rename(EXTRA, SPARE);
+  await change(SPARE, note);
+  expect(await land()).toBe("landed");
+  expect(await rows()).toEqual([[SPARE, SELLER, note]]);
+});

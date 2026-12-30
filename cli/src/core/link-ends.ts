@@ -88,6 +88,15 @@ export function carriedLinks<T extends Change>(changes: ReadonlyArray<T>): Map<T
   return carried;
 }
 
+/**
+ * The removals among a plan's changes, in order, of the link between these elements, but the last. Each names the row
+ * the base had before it moved an element, and only the last the one it has.
+ */
+export function outdatedRemovals<T extends Change>(changes: ReadonlyArray<T>, row: Row, ends: LinkEnds): T[] {
+  const keys = new Set(linkKeys({ type: "relationship-add", elementId: "", layerName: "", after: { ...row }, madeOn: { ...ends } } as Change));
+  return changes.filter((change) => change.type === "relationship-delete" && rowOf(change)?.predicate === row.predicate && linkKeys(change).some((key) => keys.has(key))).slice(0, -1);
+}
+
 /** What a staged link is looked up by: its elements, each by its stored id and by the one a landing may give it in its place. */
 function linkKeys(change: Change): string[] {
   const [row, ends] = [rowOf(change), linkEnds(change)];
