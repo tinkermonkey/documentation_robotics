@@ -455,6 +455,13 @@ function objectShapesIn(schema: z.ZodType): Array<Record<string, z.ZodType>> {
   }
 }
 
+/** Whether a schema is a union, or an optional one. */
+function isUnion(schema: z.ZodType): boolean {
+  const def = schema._zod.def as SchemaDef;
+  if (def.type === "union") return true;
+  return def.innerType !== undefined && isUnion(def.innerType);
+}
+
 /** The argument names of a tool, those it can't be called without marked. */
 function acceptedWithRequired(shape: ZodRawShape): string {
   return Object.entries(shape)
@@ -496,7 +503,10 @@ export function argumentRefusal(toolName: string, shape: ZodRawShape, issues: re
       const keys = objects[0] ? Object.keys(objects[0]) : [];
       const hint = keys.length > 0 ? hintText(keys, issue.keys, issue.path.length === 0 ? toolName : undefined, objects[0]) : undefined;
       if (hint) nearest.push(hint.charAt(0).toUpperCase() + hint.slice(1));
-      if (said && issue.path.length > 0 && keys.length > 0) shapes.push(`${where} takes: ${keys.join(", ")}`);
+      // An item that may also be something else (a string, a list) says every form it takes. zod hands its refused
+      // key here as itself, not as the union's refusal (#2824).
+      const at = schemasAt(shape, issue.path)[0];
+      if (said && issue.path.length > 0 && keys.length > 0) shapes.push(at && isUnion(at) ? `'${where}' takes ${describeShape(at)}` : `${where} takes: ${keys.join(", ")}`);
       return;
     }
     const message = plainMessage(issue.message);
@@ -544,7 +554,14 @@ function expandedIssues(issues: readonly z.core.$ZodIssue[], prefix: readonly Pr
  * A strict object inside a tool's arguments (an `elements[]` item, `against`): a key it doesn't
  * take is refused, naming where it was (`what`), the likely match, and the keys it does take.
  */
-export function strictItem<T extends ZodRawShape>(what: string, shape: T, /** Arguments of the call itself, which an item doesn't take: the refusal says where they go. */ ofTheCall: readonly string[] = []) {
+export function strictItem<T extends ZodRawShape>(
+  what: string,
+  shape: T,
+  /** Arguments of the call itself, which an item doesn't take: the refusal says where they go. */
+  ofTheCall: readonly string[] = [],
+  /** A sentence after the refusal of a key it doesn't take, such as the other form the value may have. */
+  then?: string
+) {
   const accepted = Object.keys(shape);
   const placed = (keys: readonly string[]) => {
     const misplaced = keys.filter((key) => ofTheCall.includes(key));
@@ -553,7 +570,7 @@ export function strictItem<T extends ZodRawShape>(what: string, shape: T, /** Ar
   return z.strictObject(shape, {
     error: (issue) =>
       issue.code === "unrecognized_keys"
-        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${placed(issue.keys) ?? hintFor(accepted, issue.keys, undefined, shape)}. It takes: ${accepted.join(", ")}.`
+        ? `${what} doesn't take ${issue.keys.map((key) => `'${key}'`).join(", ")}${placed(issue.keys) ?? hintFor(accepted, issue.keys, undefined, shape)}. It takes: ${accepted.join(", ")}.${then ? ` ${then}` : ""}`
         : undefined,
   });
 }
