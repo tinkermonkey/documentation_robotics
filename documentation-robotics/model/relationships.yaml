@@ -6160,6 +6160,27 @@
   predicate: uses
   layer: application
   category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.fill-site
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.live-site-problems
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: application.applicationfunction.published-versions
+  predicate: assigned-to
+  layer: application
+  category: structural
+- source: application.applicationcomponent.site-versions
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationcomponent.snapshot-storage
   target: data-model.objectschema.snapshot-storage-config
   predicate: accesses
@@ -68817,6 +68838,12 @@
   layer: technology
   targetLayer: motivation
   category: structural
+- source: technology.technologyprocess.overview-site-publication
+  target: motivation.requirement.the-site-names-a-release-once-it-is-published
+  predicate: satisfies
+  layer: technology
+  targetLayer: motivation
+  category: structural
 - source: technology.technologyservice.otlp-collector
   target: motivation.requirement.telemetry-names-its-project-and-checkout
   predicate: satisfies
@@ -73265,6 +73292,12 @@
   category: structural
 - source: testing.testcasesketch.a-refused-call-is-the-shared-error-shape-2590-registered-input-schema-still-fails-to-parse-and-d68b8ea3
   target: application.applicationfunction.input-refusal-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-release-or-viewer-version-that-cant-be-read-is-an-error
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -106461,6 +106494,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.filling-fails-on-a-missing-version-a-written-one-or-an-unknown-placeholder-never-showing-an-empty-435eca7b
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.filling-the-site-puts-the-published-versions-in-every-span-and-release-link
+  target: application.applicationfunction.fill-site
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.find-api-client-candidates-asks-which-api-a-generated-client-calls-when-no-description-can-be-chosen
   target: application.applicationfunction.find-api-client-candidates
   predicate: tests
@@ -129315,6 +129360,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-latest-version-is-the-highest-by-number-of-its-own-prefix-releases-only
+  target: application.applicationfunction.published-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-list-of-every-experiment-is-current-with-the-committed-registry-regenerate-it-with-bun-0d1b257b
   target: application.applicationfunction.experiment-list
   predicate: tests
@@ -129429,6 +129480,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-live-check-finds-a-stale-version
+  target: application.applicationfunction.live-site-problems
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
   target: application.applicationfunction.no-model-at-root-message
   predicate: tests
@@ -129437,6 +129494,12 @@
   category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-ranks-checkouts-containing-the-working-directory-first
   target: application.applicationfunction.nearest-checkouts
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-pages-workflow-fills-the-page-and-deploys-again-after-the-release-workflow
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129563,6 +129626,12 @@
   category: structural
 - source: testing.testcasesketch.the-pre-tool-use-hook-chat-permission-hook-decision-measures-inside-the-project-from-the-served-a69f0363
   target: application.applicationfunction.chat-project-root
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-published-viewer-is-the-one-the-latest-cli-release-bundles
+  target: application.applicationfunction.published-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -129951,6 +130020,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-site-names-no-version-in-writing-every-span-and-release-link-is-a-placeholder-2825
+  target: application.applicationcomponent.site-versions
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-specs-words-for-a-broken-rule-2363-an-invalid-triple-is-explained-from-the-same-text-whatever-ded79ca0
   target: application.applicationfunction.explain-rule
   predicate: tests
@@ -130301,6 +130376,12 @@
   category: structural
 - source: testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing
   target: application.applicationfunction.assert-running-code-installed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
@@ -136781,6 +136862,12 @@
   category: structural
 - source: testing.testcasesketch.what-this-process-serves-as-says-in-process-with-the-serving-version-the-spec-it-bundles-and-why
   target: application.applicationfunction.serving-mode
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.when-the-lookup-fails-fill-exits-1-and-writes-no-page
+  target: application.applicationcomponent.site-versions
   predicate: tests
   layer: testing
   targetLayer: application
