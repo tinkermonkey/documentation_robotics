@@ -11,6 +11,7 @@ import { CLIError, ErrorCategory } from "../utils/errors.js";
 import { SOURCE_EXTENSIONS } from "./cards/build.js";
 import type { CodeChanges, LineRanges } from "./extraction-plan.js";
 import { GIT_READ_CONFIG } from "../core/git-read-config.js";
+import { readBlobsAtCommit } from "../core/git-batch.js";
 
 export interface CodeChangesResult extends CodeChanges {
   /** The commit the range starts from: the merge base of `since` and HEAD. */
@@ -20,6 +21,11 @@ export interface CodeChangesResult extends CodeChanges {
    * what the upstream's merge base would give instead, for the answer to name.
    */
   behindUpstream?: BehindUpstream;
+  /**
+   * Reads these files at the base together, so the `fileAtBase` calls for them don't each start git (#2748).
+   * Only for time: `fileAtBase` answers the same without it.
+   */
+  readAtBase?: (files: Iterable<string>) => void;
 }
 
 /** A local branch named by `since` that its upstream has moved past. */
@@ -205,15 +211,23 @@ export async function codeChangesSince(codeRoot: string, since: string): Promise
   const topDir = top.out.trim();
   // The base is a commit: what a file held there is read once.
   const read = new Map<string, string | null | undefined>();
+  const fromTop = (file: string): string => (prefix ? `${prefix}/${file}` : file);
+  const readAtBase = (files: Iterable<string>): void => {
+    const unread = new Map([...files].filter((f) => !read.has(f)).map((f) => [fromTop(f), f]));
+    for (const [named, text] of readBlobsAtCommit(topDir, base, [...unread.keys()])) read.set(unread.get(named)!, text);
+  };
   const fileAtBase = (file: string): string | null | undefined => {
+    // `git show` reads a path it can't find as a pattern when it holds one of these, and prints nothing
+    // where it should say the file was not there (a `[id]` route that is new): the batch read says so.
+    if (/[*?[\\]/.test(file)) readAtBase([file]);
     if (!read.has(file)) {
-      const r = git(["show", `${base}:${prefix ? `${prefix}/${file}` : file}`], topDir);
+      const r = git(["show", `${base}:${fromTop(file)}`], topDir);
       // Absent at the base, or a failure git can't explain (too big, git broken): can't tell.
       read.set(file, r.ok ? r.out : /does not exist in|exists on disk, but not in/.test(r.error) ? null : undefined);
     }
     return read.get(file);
   };
-  return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase };
+  return { base, changed, deleted, hunks, ...(hunksError ? { hunksError } : {}), ...(behindUpstream ? { behindUpstream } : {}), fileAtBase, readAtBase };
 }
 
 /** Maps a path git names (from the top of the work tree) to one relative to the codebase root: null outside it and inside DR's own folders. */

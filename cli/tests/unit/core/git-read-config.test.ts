@@ -114,8 +114,11 @@ async function read() {
   const changes = async (from: string) => {
     const got = await codeChangesSince(from, base);
     if ("error" in got) throw new Error(String(got.error));
-    const { fileAtBase, ...rest } = got;
-    return { ...rest, changed: [...got.changed].sort(), deleted: [...got.deleted].sort(), hunks: [...got.hunks].sort(), atBase: fileAtBase("a.ts") ?? null };
+    const { fileAtBase, readAtBase, ...rest } = got;
+    // one file read in the batch, one that wasn't there, and one read alone
+    readAtBase!(["a.ts", "nothing.ts"]);
+    const atBase = ["a.ts", "nothing.ts", "old.ts"].map((file) => fileAtBase(file) ?? null);
+    return { ...rest, changed: [...got.changed].sort(), deleted: [...got.deleted].sort(), hunks: [...got.hunks].sort(), atBase };
   };
   const snapshot = await takeWorktreeSnapshot(root);
   return {

@@ -1804,11 +1804,12 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   plan.sketchesToCheck = outside.toCheck;
   plan.unjudged = outside.unjudged;
   const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
+  let fileSymbols: FileSymbols | undefined;
   plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
     const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card), renames);
     const withSame = near.length ? { ...card, sameFile: near, reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` } : card;
-    const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy(index.live, card.file, card.symbol, renames) : [];
+    const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy((fileSymbols ??= symbolsByFile(index.live, renames)), card.file, card.symbol) : [];
     const withSuite = named.length ? { ...withSame, suiteModelledBy: named } : withSame;
     const facts = factsByCard.get(card.cardId);
     // A function declared inside another can't be named from another file: the USAGE edges onto it are the index matching a name (#2478).
@@ -1912,20 +1913,40 @@ export function sameFileElements(live: readonly GraphElement[], file: string | n
 /** The live elements by the files they name (at their new path when the range renamed them), built once per model read. */
 const fileIndexes = new WeakMap<readonly GraphElement[], { renames: RenameMap | undefined; byFile: Map<string, GraphElement[]> }>();
 
+/** Each file's symbols as elements name them, in the elements' order. */
+type FileSymbols = ReadonlyMap<string, ReadonlyArray<{ id: string; symbol: string }>>;
+
+/** Read once for a plan: there is a suite card for every test suite, and many elements (#2748). */
+function symbolsByFile(live: readonly GraphElement[], renames?: RenameMap): FileSymbols {
+  const out = new Map<string, Array<{ id: string; symbol: string }>>();
+  for (const e of live) {
+    for (const { file, symbol } of elementLocations(e, renames ? { renames } : {})) {
+      if (!symbol) continue;
+      const named = out.get(file);
+      if (named) named.push({ id: e.id, symbol });
+      else out.set(file, [{ id: e.id, symbol }]);
+    }
+  }
+  return out;
+}
+
 /**
  * The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the
  * symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589).
  */
-function suiteNamedBy(live: readonly GraphElement[], file: string | null, title: string, renames?: RenameMap): Array<{ id: string; symbols: string[] }> {
+function suiteNamedBy(named: FileSymbols, file: string | null, title: string): Array<{ id: string; symbols: string[] }> {
   if (!file) return [];
-  const out: Array<{ id: string; symbols: string[] }> = [];
-  for (const e of live) {
-    const symbols = elementLocations(e, renames ? { renames } : {})
-      .filter((l) => l.file === file && l.symbol && (l.symbol === title || l.symbol.startsWith(`${title} > `)))
-      .map((l) => l.symbol!);
-    if (symbols.length) out.push({ id: e.id, symbols: [...new Set(symbols)].slice(0, 3) });
+  const byId = new Map<string, Set<string>>();
+  for (const { id, symbol } of named.get(file) ?? []) {
+    if (symbol !== title && !symbol.startsWith(`${title} > `)) continue;
+    const symbols = byId.get(id);
+    if (symbols) symbols.add(symbol);
+    else byId.set(id, new Set([symbol]));
   }
-  return out.sort((a, b) => a.id.localeCompare(b.id)).slice(0, 5);
+  return [...byId]
+    .map(([id, symbols]) => ({ id, symbols: [...symbols].slice(0, 3) }))
+    .sort((a, b) => a.id.localeCompare(b.id))
+    .slice(0, 5);
 }
 
 /** The `model_update` argument that adds a location to an element: its `sourceFile` and `sourceSymbol` would replace the ones it has. */
