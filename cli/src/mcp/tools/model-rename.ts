@@ -165,7 +165,8 @@ export async function renameElementId(model: Model, layerName: string, element: 
   const held = own.filter((c) => c.after).at(-1);
   const renamed = new Element({
     ...element.toJSON(),
-    id: generateUUID(),
+    // One the plan makes keeps its stored id: a plan that depends on this one edits it by that (#2775).
+    id: held?.type === "add" && !held.madeOn ? String(held.after!.id) : generateUUID(),
     path: newId,
     metadata: { ...((held?.after?.metadata as Element["metadata"]) ?? element.metadata ?? {}), updated_at: new Date().toISOString() } as Element["metadata"],
   });

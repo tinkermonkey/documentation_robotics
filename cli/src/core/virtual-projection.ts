@@ -13,7 +13,7 @@ import type { Layer } from "./layer.js";
 import type { Element } from "./element.js";
 import type { ElementMetadata } from "../types/index.js";
 import { stagedSourceReference } from "./staged-source-reference.js";
-import { mergeStagedChange } from "./landing-merge.js";
+import { landedId, mergeStagedChange } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import type { AcceptedGap } from "./accepted-gaps.js";
 import type { Manifest } from "./manifest.js";
@@ -283,6 +283,7 @@ export class VirtualProjectionEngine {
               layer: projectedLayer.name,
             });
             projectedLayer.addElement(newElement);
+            if (change.madeOn?.id) taken.set(newElement.path, landedId(change.madeOn, newElement.path));
           }
           break;
 

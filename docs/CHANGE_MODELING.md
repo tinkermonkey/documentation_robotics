@@ -433,34 +433,36 @@ supposed to confirm it, and git already shows everything that changed.
   (`kept`), and how to land the plan's: send the field with that value before the landing.
 - An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). The change a rename stages carries
   `madeOn` in `changes.yaml`: the element the change was made on, as the plan found it at its old id (#2775). On an update whose `before` is another
-  element (their stored ids differ), the element at that id is replaced, and the one that takes the id lands whole. An element that takes an id keeps its own
-  stored id (UUID) when it lands, so a later landing can tell which element the base has (while the model still holds it under its old id too, it gets one
-  made from the two); a relationship that named the replaced element by its UUID names the id instead. Once the base has the one that took the id (a slice of
+  element (their stored ids differ), the element at that id is replaced, and the one that takes the id lands whole. An element that is renamed, onto a taken id or a free one, keeps its own
+  stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (while the model still holds it
+  under its old id too, or when its model file gave it none, it gets one made from the two); a relationship that named the replaced element by its UUID names the id instead. Once the base has the one that took the id (a slice of
   the plan landed it), the update is an edit of it, compared with `madeOn`, and merged or refused as any other. `changeset_show` marks the update
   `(another element takes this id)`. A link the base gave the replaced element stays on the id, and is named when the changeset has a base index
   (`linked-in-base`, or in the `consequence` of its other overlap). Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
   reads a changeset with `madeOn` without it, and one that writes to the changeset drops it from every change: the update then merges as an edit there.
-- A landing of element changes never puts an edit on an element it was not made to, nor drops one the base made to an element the plan moves or
-  replaces (#2775). It is refused, whatever `onConflict` says, and writes nothing, when:
+- A landing of element changes is refused, whatever `onConflict` says, and writes nothing, where it is seen to put an edit on an element it was not made to,
+  or to lose an element, or an edit the base made to one, with a move or a replacement (#2775). That is when:
   - the plan edits or deletes an element whose id the base has given to another. The stored ids tell, with the name or the place the first one has now: an
-    element the base deleted and made again under the same name since the change was staged counts as the same one.
-  - the plan moves an element (a swap, a rename onto a taken id or to a free one) that the base has edited since or moved onto another element's id, or
-    moves it to an id the base gave to a new element. A rename to a free id staged before 0.26.0 is known only by the name and creation time its
-    delete and its add share. When the base renamed the element to a free id, nothing says it is the same one: the model then has it at both ids,
-    each side's values on its own.
+    element the base deleted and made again under the same name since the change was staged counts as the same one, unless nothing says when it was made.
+  - the plan moves an element (a swap, a rename onto a taken id or to a free one) that the base has edited since or moved to a third id, or
+    moves it to an id the base gave to another element, whatever that one is called. A rename staged before 0.26.0 is known only by the name and creation
+    time its delete shares with the element at the new id: one that also changed the name is not seen, and the base's edit goes with the old id. Nor is a
+    rename to a free id that a 0.25.0 dr landed in the base, which gave the element another stored id: the model then has it at both ids.
   - the plan gives an element's id to another, and the base has edited the first since. A plain delete, which gives the id to none, lands over
     such an edit and names it.
+  - the plan gives an element's id to another, and the base has since deleted the first or moved it away: nothing is left at the id to replace.
   - the plan gives the id to another element, and the base's could be either of the two or a third. So it is when a 0.25.0 dr landed a
     replacement, which left the element the replaced one's stored id, or when the update was staged before 0.26.0 and has no `madeOn`, its two sides
     were created at different times and the base edited the element since.
 
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved
-  (`changeset_unstage`), and stage again what is still to do: deleting the element again, as the base has it now, is how its edit is let go.
+  (`changeset_unstage`; in a longer chain of moves the refusal names every id, and all go together), and stage again what is still to do: deleting the element again, as the base has it now, is how its edit is let go.
 
-  This covers element changes. A link names its ends by id alone, so one the plan adds or removes on an id the base has given to another
+  This is not every way a landing can go wrong (#2866 has the known ones). When the base moved an element too, and the plan then swaps its own copy with
+  the base's, the element lands twice, as the plan's view shows. A link names its ends by id alone, so one the plan adds or removes on an id the base has given to another
   element lands on that element; and `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements can be
-  on the wrong one (#2866). Read those links, or the merge's changes, before landing.
+  on the wrong one. Read those links, or the merge's changes, before landing.
 
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
   new id and the one that takes it from the old. A part with one half is refused with the id to add, and `crossing: "include"` brings the other.

@@ -290,7 +290,7 @@ export class Layer {
   }
 
   /**
-   * Gives each element that took another's id (`taken`: its own stored id, by path) that stored id there,
+   * Gives each element a plan moved (`taken`: its own stored id, by its new path) that stored id there,
    * which is how a later landing tells the two apart (#2775). One the layer still holds elsewhere, or that
    * is no UUID, is given the one that stands in for it. Called once a plan's changes are all applied, so
    * that none of them finds two elements with one stored id. Returns the stored ids given up, each with the

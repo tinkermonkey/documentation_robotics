@@ -13,11 +13,13 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Model } from "../../../src/core/model.js";
+import { landedId } from "../../../src/core/landing-merge.js";
 import { StagedChangesetStorage } from "../../../src/core/staged-changeset-storage.js";
 import { StagingAreaManager } from "../../../src/core/staging-area.js";
 import { VirtualProjectionEngine } from "../../../src/core/virtual-projection.js";
 import { McpToolRegistry } from "../../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { deterministicUUID } from "../../../src/utils/id-generator.js";
 
 const THING = "product.feature.thing";
 
@@ -729,6 +731,7 @@ describe("an element that takes a deleted element's id (#2771)", () => {
 describe("a base edit made after another element took a deleted element's id (#2775)", () => {
   const OTHER = "product.feature.other";
   const THIRD = "product.feature.third";
+  const FRESH = "product.feature.fresh";
   const attributes = { priority: "high", status: "planned" };
 
   /** The base holds `thing` and `other`, made in one call as an extraction makes them, so with one creation time. */
@@ -1492,6 +1495,171 @@ describe("a base edit made after another element took a deleted element's id (#2
     await swap();
     expect((await landsAsShown()).attributes.status).toBe("developing");
     expect(await descriptions()).toEqual(["thing, edited", "other, edited"]);
+  });
+
+  describe("where a move and the base's own changes meet", () => {
+    /** Refused with keep-base too, naming each of `says`, with the base left as it was. */
+    async function refused(...says: string[]): Promise<void> {
+      const before = await features();
+      for (const onConflict of ["refuse", "keep-base"]) {
+        const result = await call("changeset_commit", { changeset: "plan", onConflict });
+        expect(result.isError).toBe(true);
+        for (const said of says) expect(JSON.parse(result.content[0].text).error).toContain(said);
+        expect(await features()).toEqual(before);
+      }
+    }
+    /** What the base has, by id: the stored id and the description of each feature. */
+    const features = async () => {
+      const layer = await (await Model.load(rootPath)).getBaseLayer("product");
+      return Object.fromEntries(layer!.listElements().map((e) => [e.path, { id: e.id, description: e.description }]));
+    };
+    const add = (name: string, description: string) =>
+      ok("model_add", { layer: "product", type: "feature", name, description, attributes: { priority: "high", status: "planned" } });
+
+    it.each([
+      ["deleted", () => ok("model_delete", { id: THING })],
+      ["moved to another id", () => ok("model_update", { id: THING, newId: FRESH })],
+    ])("refuses to give away an id whose element the base has %s, which would leave neither, and lands once staged again", async (_, gone) => {
+      await twins({ description: "other's" });
+      await takeId();
+      await inBase("gone", gone);
+      await refused('gives the id of "thing" (product.feature.thing) to "other" (product.feature.other)', 'the base no longer has "thing"');
+      await ok("changeset_unstage", { changeset: "plan", ids: [THING, OTHER] });
+      await ok("model_update", { id: OTHER, newId: THING });
+      expect((await landsAsShown()).description).toBe("other's");
+    });
+
+    it("refuses a move to an id the base gave to a new element, though the plan names its own the same", async () => {
+      await twins({ description: "other's" });
+      await ok("model_update", { id: OTHER, newId: FRESH, name: "fresh" });
+      await inBase("adds", () => add("fresh", "the base's"));
+      await refused('the plan moves "other" (product.feature.other) here, and the base has "fresh" here');
+    });
+
+    it("names every id of a cycle, and lands it once all are staged again", async () => {
+      await twins({ description: "other's" });
+      await inBase("third", () => add("third", "third's"));
+      const cycle = async () => {
+        for (const [id, newId] of [[THING, FRESH], [THIRD, THING], [OTHER, THIRD], [FRESH, OTHER]]) await ok("model_update", { id, newId });
+      };
+      await cycle();
+      await inBase("edits", () => ok("model_update", { id: THING, description: "the base's" }));
+      await refused(`between ${[OTHER, THING, THIRD].join(", ")}: unstage them all`);
+      await ok("changeset_unstage", { changeset: "plan", ids: [THING, OTHER, THIRD] });
+      await cycle();
+      await ok("changeset_commit", { changeset: "plan" });
+      expect(await features()).toMatchObject({ [THING]: { description: "third's" }, [OTHER]: { description: "the base's" }, [THIRD]: { description: "other's" } });
+    });
+
+    it("refuses to lose an edit to the element that takes the id in a plan an older version staged", async () => {
+      await twins({ description: "other's" });
+      await inBase("later", async () => {
+        await ok("model_delete", { id: THING });
+        await add("thing", "thing's");
+      });
+      await takeId();
+      await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
+      await inBase("edits", () => ok("model_update", { id: OTHER, description: "the base's" }));
+      await refused('moves "other" (product.feature.other) to product.feature.thing', "the base's");
+    });
+
+    it("refuses an edit where another element took the id and the name, and nothing says when either was created", async () => {
+      await twins({ description: "other's" });
+      const model = await Model.load(rootPath);
+      const layer = (await model.getBaseLayer("product"))!;
+      for (const element of layer.listElements()) {
+        element.metadata = undefined;
+        layer.updateElement(element);
+      }
+      await model.saveLayer("product");
+      clearModelCache();
+      await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
+      await inBase("takes", async () => {
+        await takeId();
+        await ok("model_update", { id: THING, name: "thing" });
+      });
+      await refused("the base now has another element of that name there");
+    });
+  });
+
+  describe("an element's own stored id", () => {
+    const idAt = async (id: string) => (await (await Model.load(rootPath)).getBaseLayer("product"))!.getElement(id)?.id;
+
+    /** A second plan that edits what the first moved to a free id. */
+    async function dependent(): Promise<void> {
+      await twins({ description: "other's" });
+      await ok("model_update", { id: OTHER, newId: FRESH });
+      await ok("changeset_create", { name: "next", description: "Builds on it", dependsOn: ["plan"] });
+      await ok("model_update", { id: FRESH, description: "next's" });
+      await ok("changeset_activate", { changeset: "plan" });
+    }
+
+    it("goes with it to a free id and back, so an edit staged before still lands on it", async () => {
+      await twins();
+      const own = await idAt(THING);
+      await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
+      await inBase("away", () => ok("model_update", { id: THING, newId: FRESH }));
+      expect(await idAt(FRESH)).toBe(own);
+      await inBase("back", () => ok("model_update", { id: FRESH, newId: THING }));
+      expect(await idAt(THING)).toBe(own);
+      expect((await landsAsShown()).attributes.status).toBe("developing");
+    });
+
+    it.each([
+      ["unstaged and staged again", async () => {
+        await ok("changeset_unstage", { changeset: "plan", ids: [OTHER, FRESH] });
+        await ok("model_update", { id: OTHER, newId: FRESH });
+      }],
+      ["moved on and back", async () => {
+        await ok("model_update", { id: FRESH, newId: "product.feature.nicer" });
+        await ok("model_update", { id: "product.feature.nicer", newId: FRESH });
+      }],
+    ])("lets a plan that depends on the rename land once that was %s", async (_, again) => {
+      await dependent();
+      await again();
+      await ok("changeset_commit", { changesets: ["plan", "next"] });
+      expect((await (await Model.load(rootPath)).getBaseLayer("product"))!.getElement(FRESH)!.description).toBe("next's");
+    });
+
+    it("lets an edit land on an element made again under its name between two edits of the plan", async () => {
+      await twins();
+      await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
+      await inBase("gone", () => ok("model_delete", { id: THING }));
+      await inBase("again", () => ok("model_add", { layer: "product", type: "feature", name: "thing", description: "again", attributes: { priority: "high", status: "planned" } }));
+      await ok("model_update", { id: THING, attributePatch: { priority: "low" } });
+      expect(await landsAsShown()).toMatchObject({ description: "again", attributes: { status: "developing", priority: "low" } });
+    });
+
+    it("is never one another element has: made again at the old id, from another plan to the same id, or swapped twice", async () => {
+      await twins({ description: "other's" });
+      const seen = new Map<string, string>();
+      const check = async () => {
+        const elements = (await (await Model.load(rootPath)).getBaseLayer("product"))!.listElements().filter((e) => e.path.startsWith("product.feature."));
+        expect(new Set(elements.map((e) => e.id)).size).toBe(elements.length);
+        // One stored id is one element for good: what it was first seen with never changes here.
+        for (const e of elements) expect(seen.get(e.id) ?? seen.set(e.id, e.description!).get(e.id)).toBe(e.description!);
+      };
+      const make = (description: string) => ok("model_add", { layer: "product", type: "feature", name: "thing", description, attributes: { priority: "high", status: "planned" } });
+      await ok("model_update", { id: THING, description: "thing's" });
+      await ok("changeset_commit", { changeset: "plan" });
+      await ok("changeset_create", { name: "last", description: "The plan" });
+      const base = (name: string, edits: () => Promise<unknown>) => inBase(name, edits, "last").then(check);
+      await base("move", () => ok("model_update", { id: THING, newId: FRESH }));
+      await base("make", () => make("second"));
+      await base("replace", async () => {
+        await ok("model_delete", { id: FRESH });
+        await ok("model_update", { id: THING, newId: FRESH });
+      });
+      await base("make-again", () => make("third"));
+      for (const round of ["one", "two"]) await base(`swap-${round}`, swap);
+    });
+
+    it("made from the path, as for an element a model file gives none, stays behind when it moves", () => {
+      const legacy = { id: deterministicUUID(THING), path: THING };
+      expect(landedId(legacy, FRESH)).not.toBe(legacy.id);
+      expect(landedId(legacy, THING)).toBe(legacy.id);
+      expect(landedId({ ...legacy, id: "3c2f3a0e-6a1b-4f77-9b1c-0d6f0a1b2c3d" }, FRESH)).toBe("3c2f3a0e-6a1b-4f77-9b1c-0d6f0a1b2c3d");
+    });
   });
 });
 

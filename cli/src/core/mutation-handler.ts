@@ -20,7 +20,7 @@ import { trackModelWrite } from "./model-write-tracker.js";
 import { getErrorMessage } from "../utils/errors.js";
 import type { Changeset, StagedChange } from "./changeset.js";
 import { changedFields } from "./changeset-summary.js";
-import { asItLands, asStaged, rebaseRestated, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
+import { asItLands, asStaged, madeAgain, rebaseRestated, takeFields, withUsableBefore, type RebasedField, takerOf } from "./landing-merge.js";
 import { foldIntoSnapshot, foldStacked, type SnapshotUpdate } from "./staged-snapshot-fold.js";
 
 export type MutationType = "add" | "update" | "delete";
@@ -160,9 +160,12 @@ export class MutationHandler {
 
   /** The element as the landing will meet it: in the base with the changesets this one depends on landed first. */
   private async landingElement(changeset: Changeset): Promise<Record<string, unknown> | undefined> {
-    const { model, layerName, elementId } = this.context;
-    const layer = await model.getVirtualProjectionEngine().projectDependencies(model, changeset, layerName);
-    return layer?.getElement(elementId)?.toJSON() as Record<string, unknown> | undefined;
+    return (await this.landingLayer(changeset))?.getElement(this.context.elementId)?.toJSON() as Record<string, unknown> | undefined;
+  }
+
+  private landingLayer(changeset: Changeset) {
+    const { model, layerName } = this.context;
+    return model.getVirtualProjectionEngine().projectDependencies(model, changeset, layerName);
   }
 
   /** Whether the last executeDelete took the changeset's own add of the element out instead of staging a delete (#2046). */
@@ -207,9 +210,16 @@ export class MutationHandler {
     );
     if (own.length === 0 || !own.every((c) => c.type === "update" && c.after)) return [];
     const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-    const base = await this.landingElement(changeset);
+    const layer = await this.landingLayer(changeset);
+    const base = layer?.getElement(this.context.elementId)?.toJSON() as Record<string, unknown> | undefined;
     const usable = asItLands(withUsableBefore(first, base, rest), base);
-    return usable.before ? ([usable, ...rest] as Array<StagedChange & SnapshotUpdate>) : [];
+    if (!usable.before) return [];
+    const found = usable.before;
+    // Made again in the base since: the plan now edits the one there, and the time of this edit no longer says so (#2775).
+    if (base && !takerOf(usable) && base.id !== found.id && !layer!.getElement(String(found.id)) && madeAgain(usable, found, base)) {
+      return [{ ...usable, before: { ...found, id: base.id }, after: { ...usable.after!, id: base.id } }, ...rest] as Array<StagedChange & SnapshotUpdate>;
+    }
+    return [usable, ...rest] as Array<StagedChange & SnapshotUpdate>;
   }
 
   /**

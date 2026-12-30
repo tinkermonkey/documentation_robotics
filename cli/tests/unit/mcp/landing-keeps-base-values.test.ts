@@ -24,6 +24,9 @@ import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 const ORDERS = Number(process.env.DR_LANDING_ORDERS ?? 12);
 /** Orders where the base edits an element whose id the plan has given away already. */
 const EDITED_ONCE_REPLACED = [15, 60, 145];
+/** From this order on, a second plan depends on the first and lands after it, and the base deletes more. */
+const DEPENDENT = 1000;
+const DEPENDENT_ORDERS = [0, 1, 2, 3].map((n) => DEPENDENT + n);
 const NAMES = ["thing", "other", "third"];
 /** The one attribute no order changes: which element it is, whatever its id and name. */
 const SIZES: Record<string, string> = { thing: "s", other: "m", third: "l" };
@@ -89,7 +92,7 @@ afterEach(async () => {
 });
 
 describe("a landing keeps each element's values its own, in any order of moves and edits (#2775)", () => {
-  it.each([...new Set([...Array(ORDERS).keys(), ...EDITED_ONCE_REPLACED])].map((seed) => [seed]))("order %i", async (seed) => {
+  it.each([...new Set([...Array(ORDERS).keys(), ...EDITED_ONCE_REPLACED, ...DEPENDENT_ORDERS])].map((seed) => [seed]))("order %i", async (seed) => {
     const next = numbers(seed * 7919 + 13);
     const pick = <T>(from: T[]): T => from[Math.floor(next() * from.length)];
     const order: string[] = [];
@@ -115,7 +118,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
     await ok("changeset_create", { name: "plan", description: "The plan" });
 
     // A call may be refused (a rename over a conflict): the order goes on without it.
-    const act = async (side: "plan" | "base", kinds: string[]): Promise<void> => {
+    const act = async (side: "plan" | "base", kinds: string[], changeset = "plan"): Promise<void> => {
       const now = await places("view");
       const names = Object.fromEntries(((await (await Model.load(rootPath)).getLayer("product"))?.listElements() ?? []).map((e) => [e.path, e.name]));
       const here = Object.keys(now);
@@ -126,7 +129,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
       const free = [...NAMES, "spare"].map((name) => PREFIX + name).find((id) => !now[id])!;
       const does = async (name: string, args: Record<string, unknown>) => !(await call(name, args)).isError;
       const rename = (id: string, newId: string) => does("model_update", { id, newId });
-      order.push(`${side}: ${kind} ${a} ${b}`);
+      order.push(`${side === "base" ? side : changeset}: ${kind} ${a} ${b}`);
       if (kind === "edit") {
         const [field, value] = [pick([...FIELDS]), `${side}-${now[a].who}-${++clock}`];
         set[side].set(value, clock);
@@ -138,16 +141,16 @@ describe("a landing keeps each element's values its own, in any order of moves a
       if (kind === "take-name" && b && (await does("model_delete", { id: b })) && (await rename(a, b))) await does("model_update", { id: b, name: names[b] });
       if (kind === "link") await does("relationship_add", { source: a, predicate: "serves", target: PERSONA });
       if (kind === "delete") await does("model_delete", { id: a });
-      if (kind === "unstage") await does("changeset_unstage", { changeset: "plan", ids: [a] });
+      if (kind === "unstage") await does("changeset_unstage", { changeset, ids: [a] });
     };
-    const staged = async (name: string) => (await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === name)!.changes.length > 0;
+    const staged = async (name: string) => ((await new StagedChangesetStorage(rootPath).list()).find((c) => c.name === name)?.changes.length ?? 0) > 0;
 
-    /** Lands the plan, or the part of it `ids` names, and checks what that did. */
-    const land = async (ids?: string[]): Promise<string> => {
+    /** Lands the plan (or the one that depends on it), or the part of it `ids` names, and checks what that did. */
+    const land = async (ids?: string[], changeset = "plan"): Promise<string> => {
       const part = ids ? { ids, crossing: pick(["refuse", "include"]) } : {};
       const [before, shown] = [await places("base"), await places("view")];
       for (const onConflict of ["refuse", "keep-base"]) {
-        const result = await call("changeset_commit", { changeset: "plan", onConflict, ...part });
+        const result = await call("changeset_commit", { changeset, onConflict, ...part });
         clearModelCache();
         if (!result.isError) break;
         expect(await places("base")).toEqual(before);
@@ -183,7 +186,11 @@ describe("a landing keeps each element's values its own, in any order of moves a
     for (let step = 0; step < steps; step++) {
       const turn = next();
       if (turn < 0.55) {
-        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link"]);
+        const dependent = seed >= DEPENDENT && next() < 0.5 && (await staged("plan"));
+        if (dependent && !(await staged("next"))) await call("changeset_create", { name: "next", description: "Builds on the plan", dependsOn: ["plan"] });
+        if (dependent) await ok("changeset_activate", { changeset: "next" });
+        await act("plan", ["edit", "edit", "take", "take", "take-name", "swap", "move", "delete", "unstage", "link"], dependent ? "next" : "plan");
+        if (dependent) await ok("changeset_activate", { changeset: "plan" });
         const left = await places("view");
         for (const who of NAMES) {
           if (where(left, who).length > 0) gone.delete(who);
@@ -201,10 +208,15 @@ describe("a landing keeps each element's values its own, in any order of moves a
       }
       await ok("changeset_deactivate");
       await ok("changeset_create", { name: `base-${step}`, description: "The base moves" });
-      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link"]);
+      await act("base", ["edit", "edit", "edit", "take", "take-name", "swap", "move", "delete", "link", ...(seed >= DEPENDENT ? ["delete", "delete"] : [])]);
       if (await staged(`base-${step}`)) await ok("changeset_commit", { changeset: `base-${step}` });
       await ok("changeset_activate", { changeset: "plan" });
     }
     if (await staged("plan")) order.push(`whole: ${await land()}`);
+    if (!(await staged("plan")) || order.at(-1) === "whole: landed") {
+      if (!(await staged("next"))) return;
+      await ok("changeset_activate", { changeset: "next" });
+      order.push(`next: ${await land(undefined, "next")}`);
+    }
   }, 60_000);
 });

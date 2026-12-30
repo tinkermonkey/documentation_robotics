@@ -47,7 +47,7 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { asItLands, landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
+import { asItLands, landedId, landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
@@ -1746,6 +1746,11 @@ export class StagingAreaManager {
                   // Pass the entire elementData to Element constructor - it already has all fields from toJSON()
                   const element = new Element(canonicalStagedSnapshot(elementData).data);
                   layer.addElement(element);
+                  // An element the plan moved here keeps its own stored id (#2775).
+                  if (change.madeOn?.id) {
+                    if (!taken.has(layer)) taken.set(layer, new Map());
+                    taken.get(layer)!.set(element.path, landedId(change.madeOn, element.path));
+                  }
                   result.committed++;
                 } else {
                   result.skipped = (result.skipped ?? 0) + 1;
@@ -1799,7 +1804,7 @@ export class StagingAreaManager {
                   layer.updateElement(element);
                   if (taker) {
                     if (!taken.has(layer)) taken.set(layer, new Map());
-                    taken.get(layer)!.set(element.path || change.elementId, String(taker.id));
+                    taken.get(layer)!.set(element.path || change.elementId, String(record.id));
                   }
                   result.committed += entriesOf(change);
                 } else {
