@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798580206301-qb3xy5qa2",
   "changesetName": "2775-landing-right-element-as-built",
-  "gitHead": "1ae5f1f0ef89b33dd782297c7f3ff551d109f3e0",
+  "gitHead": "005f27ac209f3789fdf79fa6ac679627f3af1370",
   "since": "origin/main",
-  "base": "0e31d0268d19d0a7933fb9356511e4d7d86e2f8c",
+  "base": "1a91dbcf3dd48b2ffd6efb1ecd20a1035baa44ec",
   "layers": null,
-  "writtenAt": "2026-12-30T03:32:19.855Z",
+  "writtenAt": "2026-12-30T03:59:03.827Z",
   "staged": [
     {
       "id": "application.applicationfunction.as-it-lands",

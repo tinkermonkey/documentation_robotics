@@ -15,7 +15,8 @@ description: |-
 
   **Done when:** the reproductions of both issues and of the swap pass, and older changesets still read and land.
 created: 2026-12-29T21:05:09.340Z
-status: staged
+modified: 2026-12-30T04:03:50.235Z
+status: committed
 baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
 origin:
   kind: plan

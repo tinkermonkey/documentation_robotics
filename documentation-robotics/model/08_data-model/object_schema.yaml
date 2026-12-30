@@ -3603,7 +3603,7 @@ data-model.objectschema.change:
   type: objectschema
   layer_id: data-model
   name: Change
-  description: Represents a single change in a changeset.
+  description: "Represents a single change in a changeset. madeOn, optional, is the element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where its stored id differs from before's, that element takes the id and replaces the one there (#2775). Read on any change; absent in changesets staged before it."
   attributes:
     type: object
   source_reference:
@@ -3613,8 +3613,8 @@ data-model.objectschema.change:
         symbol: Change
   metadata:
     created_at: 2026-11-20T15:04:08.349Z
-    updated_at: 2026-11-20T15:04:08.349Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 2
 data-model.objectschema.change-detection:
   id: 54e0e59b-4369-407a-ac27-ba3ee3b6ece7
   path: data-model.objectschema.change-detection
@@ -11011,7 +11011,7 @@ data-model.objectschema.field-merge:
   type: objectschema
   layer_id: data-model
   name: FieldMerge
-  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337)."
+  description: "What a three-way merge of one staged update onto the element as the base has it decided: the fields that land from the plan, the fields that stay the base's, the fields in conflict, and for each field that stays, the base's value kept and the plan's staged one, shortened (kept). conflicting carries the base's and the plan's value for each field in conflict (#2337). unclear, when the landing would put an edit on another element than its own or lose one with a move, says which elements, in words: it is then refused whatever the landing does on a conflict (#2775)."
   attributes:
     type: object
   source_reference:
@@ -11021,8 +11021,8 @@ data-model.objectschema.field-merge:
         symbol: FieldMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-29T04:48:48.789Z
-    version: 3
+    updated_at: 2026-12-30T04:03:40.308Z
+    version: 4
 data-model.objectschema.fields:
   id: 5978536c-1c06-46d7-804a-0f0a567f7a27
   path: data-model.objectschema.fields
@@ -13557,7 +13557,7 @@ data-model.objectschema.landing-merge:
   type: objectschema
   layer_id: data-model
   name: LandingMerge
-  description: One staged update that lands on an element the base edited.
+  description: One staged update that lands on an element the base edited, or a staged add, update or delete refused because it would reach another element or lose the base's edit to one (#2775).
   attributes:
     type: object
   source_reference:
@@ -13567,8 +13567,8 @@ data-model.objectschema.landing-merge:
         symbol: LandingMerge
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-30T04:03:40.501Z
+    version: 2
 data-model.objectschema.landing-record:
   id: aa67e02d-ba88-4bbf-ad72-fe7697efd5d9
   path: data-model.objectschema.landing-record
@@ -18226,6 +18226,25 @@ data-model.objectschema.planned-element-ref:
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
     updated_at: 2026-11-24T21:42:21.516Z
+    version: 1
+data-model.objectschema.planned-move:
+  id: 276e6a3a-0aa9-44c5-bf59-25871b7f64c4
+  path: data-model.objectschema.planned-move
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: PlannedMove
+  description: "An element the plan moves to another id: `from` as the plan found it, `change` the add or update that puts it at its new id, `leaves` the delete or replacement that takes it from the old one (none once that is unstaged)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/landing-merge.ts
+        symbol: PlannedMove
+  metadata:
+    created_at: 2026-12-30T03:32:51.265Z
+    updated_at: 2026-12-30T03:32:51.265Z
     version: 1
 data-model.objectschema.planned-reference:
   id: eb0f54e4-1786-4fa0-b983-2c259df20fa0
@@ -23969,6 +23988,25 @@ data-model.objectschema.split:
   metadata:
     created_at: 2026-12-13T15:25:08.022Z
     updated_at: 2026-12-13T15:25:08.022Z
+    version: 1
+data-model.objectschema.split-move:
+  id: b66ca87a-9145-4f10-a290-3d7d2dc8bf68
+  path: data-model.objectschema.split-move
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: SplitMove
+  description: "An element the plan moves, of which the part takes one half: `outside` is the id of the other."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/partial-landing.ts
+        symbol: SplitMove
+  metadata:
+    created_at: 2026-12-30T03:32:51.265Z
+    updated_at: 2026-12-30T03:32:51.265Z
     version: 1
 data-model.objectschema.stage-ask:
   id: cad132e6-7e32-44ad-9c41-930beab181a2
