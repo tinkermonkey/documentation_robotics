@@ -176,16 +176,18 @@ describe("mergeRunLists", () => {
   it("keeps a lead's changed reading from a file a pass didn't read, and takes it out of the unchanged-code leads (#2835)", () => {
     const merged = mergeRunLists(
       {
-        onChangedFiles: [{ id: "two-files", files: ["a.ts", "b.ts"], reading: "changed", symbols: ["one"] }],
+        onChangedFiles: [{ id: "two-files", files: ["a.ts", "b.ts"], reading: "changed", symbols: ["one"] }, { id: "both-changed", files: ["a.ts", "b.ts"], reading: "changed", symbols: ["one"] }],
         usedByChanged: [{ id: "since-edited", viaFile: "a.ts", why: "condition" }, { id: "kept", viaFile: "a.ts", why: "condition" }],
       },
-      { onChangedFiles: [{ id: "two-files", files: ["b.ts"], reading: "unchanged" }, { id: "since-edited", files: ["b.ts"], reading: "changed" }] },
+      { onChangedFiles: [{ id: "two-files", files: ["b.ts"], reading: "unchanged" }, { id: "since-edited", files: ["b.ts"], reading: "changed" }, { id: "both-changed", files: ["b.ts"], reading: "changed", symbols: ["two"] }] },
       new Set(["b.ts"])
     );
     expect(merged.onChangedFiles.map((l: any) => [l.id, l.reading, l.files])).toEqual([
       ["two-files", "changed", ["a.ts", "b.ts"]],
       ["since-edited", "changed", ["b.ts"]],
+      ["both-changed", "changed", ["a.ts", "b.ts"]],
     ]);
+    expect((merged.onChangedFiles[2] as any).symbols).toEqual(["one", "two"]);
     expect(merged.usedByChanged.map((u: any) => u.id)).toEqual(["kept"]);
   });
 

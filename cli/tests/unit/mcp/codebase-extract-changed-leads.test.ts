@@ -13,6 +13,7 @@ import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { modelUpdateHandler } from "../../../src/mcp/tools/model-update.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -152,8 +153,11 @@ describe("what a since run names of its range (#2835, #2721)", () => {
   }, SLOW);
 
   it("does not name a callee as unchanged when its own code changed in a file a limited run leaves out", async () => {
+    // `announce` is also sourced to `ready`, which changed in the file the run leaves out.
+    clearModelCache();
+    ok(await modelUpdateHandler({ id: fn("announce"), addSourceLocation: { file: "src/state.ts", symbol: "ready" }, rootPath: root } as any));
     const r = await run({ files: ["src/run.ts"] });
-    expect(r.usedByChanged.items.map((u: any) => u.id)).toEqual([fn("announce"), GIT]);
+    expect(r.usedByChanged.items.map((u: any) => u.id)).toEqual([GIT]);
   }, SLOW);
 
   it("does not read a file the index is behind on against the changed lines", async () => {

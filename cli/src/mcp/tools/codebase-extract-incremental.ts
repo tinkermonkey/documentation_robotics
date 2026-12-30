@@ -201,11 +201,13 @@ function identity(item: unknown): string {
  */
 function strongerReadings(carried: unknown[], now: unknown[], reread: ReadonlySet<string>): unknown[] {
   const order = LEAD_ORDER.onChangedFiles!;
-  const before = new Map((carried as Array<{ id: string; files?: string[] }>).map((l) => [l.id, l]));
-  return (now as Array<{ id: string; files?: string[] }>).map((lead) => {
+  type Lead = { id: string; files?: string[]; symbols?: string[] };
+  const before = new Map((carried as Lead[]).map((l) => [l.id, l]));
+  return (now as Lead[]).map((lead) => {
     const was = before.get(lead.id);
-    if (!was?.files?.some((f) => !reread.has(f)) || order(was as never) >= order(lead as never)) return lead;
-    return { ...was, files: [...new Set([...was.files, ...(lead.files ?? [])])].sort() };
+    if (!was?.files?.some((f) => !reread.has(f)) || order(was as never) > order(lead as never)) return lead;
+    const both = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])].sort();
+    return { ...was, files: both(was.files, lead.files), ...(was.symbols || lead.symbols ? { symbols: both(was.symbols, lead.symbols) } : {}) };
   });
 }
 

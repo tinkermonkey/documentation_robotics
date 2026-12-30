@@ -6506,7 +6506,10 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             .map((e) => ({ id: e.id, locations: elementLocations(e, { renames }) }));
           // A file the index is behind on has other lines than the graph's: its elements are unplaced, never unchanged.
           const symbolLines = extraction.symbolLines && new Map([...extraction.symbolLines].filter(([f]) => !behind.has(normFile(f)!)));
-          const placed = await leadsOnChangedFiles(candidates, changes.changed, changes.hunksError ? undefined : changes.hunks, symbolLines && (async () => symbolLines));
+          const placeOn = (range: CodeChangesResult) => leadsOnChangedFiles(candidates, range.changed, range.hunksError ? undefined : range.hunks, symbolLines && (async () => symbolLines));
+          const placed = await placeOn(changes);
+          // Over the whole range, so a run over some of its files doesn't call an element unchanged whose changed source it left out.
+          const ofWholeRange = codeRange && codeRange.changed.size > changes.changed.size ? (await placeOn(codeRange)).leads : placed.leads;
           changedLeads = placed.leads;
           leadsUnplacedWhy = placed.unplacedWhy;
           const used = usedByChanged({
@@ -6517,7 +6520,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extraction,
             graph: before,
             renames,
-            exclude: new Set([...going, ...changedLeads.filter((l) => l.reading === "changed").map((l) => l.id), ...[...before.elements.values()].filter((e) => e.status === "added").map((e) => e.id)]),
+            exclude: new Set([...going, ...ofWholeRange.filter((l) => l.reading === "changed").map((l) => l.id), ...[...before.elements.values()].filter((e) => e.status === "added").map((e) => e.id)]),
             ...(layers ? { layers } : {}),
           });
           changedUses = used.uses;
