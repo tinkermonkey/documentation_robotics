@@ -2,11 +2,11 @@
   "version": 1,
   "changesetId": "changeset-1798588454721-y493r3l80",
   "changesetName": "analyzer-failures-as-built",
-  "gitHead": "0c57929719732102ae50b79b8bad4d6a196d11de",
+  "gitHead": "1410be89acfd937a8c9089624e8c3ab18ecb7fc9",
   "since": "origin/main",
-  "base": "0bfe52aebe40701def22c38600c5c40db658cb55",
+  "base": "c252be0406522e442a7f948c95fac6bcca368601",
   "layers": null,
-  "writtenAt": "2026-12-29T23:57:20.291Z",
+  "writtenAt": "2026-12-30T00:33:54.519Z",
   "staged": [
     {
       "id": "data-model.objectschema.analyzer-process",
@@ -214,10 +214,68 @@
       "origin": {
         "by": "agent"
       }
+    },
+    {
+      "id": "testing.testcasesketch.the-index-path-end-to-end-says-which-analyzer-built-the-index-and-which-it-runs-before-rebuilding-392b0e9d",
+      "file": "cli/tests/integration/codebase-index-freshness.test.ts",
+      "symbol": "the index path end to end > says which analyzer built the index and which it runs, before rebuilding with an older one (#2688)",
+      "name": "the index path end to end > says which analyzer built the index and which it runs, before rebuilding with an older one (#2688)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-does-not-call-a-daemon-hung-that-is-younger-than-the-wait-or-one-that-ec1fa1fa",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > does not call a daemon hung that is younger than the wait, or one that answered with a refusal",
+      "name": "startFailureSuggestions > does not call a daemon hung that is younger than the wait, or one that answered with a refusal",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-does-not-name-the-daemon-for-a-refusal-that-says-nothing-of-it",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > does not name the daemon for a refusal that says nothing of it",
+      "name": "startFailureSuggestions > does not name the daemon for a refusal that says nothing of it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.start-failure-suggestions-says-a-daemon-older-than-the-wait-with-no-index-run-may-be-hung-and-that-cb32e455",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "startFailureSuggestions > says a daemon older than the wait, with no index run, may be hung, and that its cache folder may differ",
+      "name": "startFailureSuggestions > says a daemon older than the wait, with no index run, may be hung, and that its cache folder may differ",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-repeats-its-stderr-without-the-advice-to-stop-fdd71502",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "StdioClient with an analyzer that can't start > repeats its stderr without the advice to stop something, its log lines whole",
+      "name": "StdioClient with an analyzer that can't start > repeats its stderr without the advice to stop something, its log lines whole",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.stdio-client-with-an-analyzer-that-cant-start-says-the-analyzer-gave-no-reason-when-its-answer-was-b1ca3299",
+      "file": "cli/tests/unit/analyzers/start-failure.test.ts",
+      "symbol": "StdioClient with an analyzer that can't start > says the analyzer gave no reason when its answer was only advice",
+      "name": "StdioClient with an analyzer that can't start > says the analyzer gave no reason when its answer was only advice",
+      "origin": {
+        "by": "agent"
+      }
     }
   ],
   "updated": [],
-  "candidateDeletes": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung"
+  ],
   "suggestedLinks": [],
-  "suggestedDeletes": []
+  "suggestedDeletes": [
+    "testing.testcasesketch.start-failure-suggestions-says-a-daemon-with-no-index-run-may-be-hung"
+  ]
 }
