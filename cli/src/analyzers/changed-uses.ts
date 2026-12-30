@@ -1,7 +1,8 @@
 /**
  * What the code a range changed uses (#2721): the elements whose own code it left alone but whose use by the changed
  * code may have changed. An element is named when the changed code calls it on a changed line, calls it under a
- * condition that changed (or that reads what a changed function returns), or runs it as an external program on a
+ * condition that changed (for a call made for what it does, also an earlier exit's condition that changed, or a
+ * condition that reads what a changed function returns), or runs it as an external program on a
  * changed line. Leads to read, never drift and never staged: most value-returning helpers need no edit.
  *
  * Read from git's changed lines, the files as they are now and the code graph's calls. A call in a JavaScript or
@@ -242,8 +243,10 @@ function readScript(file: string, text: string, lines: FileLines): ScriptReading
         const { around, before } = conditionsOf(node);
         const discarded = isDiscarded(node);
         const changed = (c: TS.Expression) => lines.touched(lineOfStart(c), lineAt(c.end));
-        // An earlier exit says when a call that was already there happens: a call on a changed line is named for that.
-        const conditionChanged = around.some(changed) || (!onChanged && before.some(changed));
+        // An earlier exit says when a call that was already there happens (a call on a changed line is named for that),
+        // and counts only for a call made for what it does: for every call it named far more helpers and no more
+        // elements that wanted an edit.
+        const conditionChanged = around.some(changed) || (!onChanged && discarded && before.some(changed));
         // What a guard reads counts only for a call made for what it does: a value computed under it is the guard's own branch.
         const reads = discarded ? [...around, ...before].flatMap((c) => namesRead(c, locals)).filter((n) => n !== name) : [];
         const why: UseReason | undefined = conditionChanged ? "condition" : onChanged ? "changedLine" : undefined;

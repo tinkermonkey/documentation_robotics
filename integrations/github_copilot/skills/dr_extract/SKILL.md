@@ -166,8 +166,8 @@ seen, and they are not drift.
 It names what the range changed too, as leads to read: `onChangedFiles`, the model's elements sourced to a
 changed file, as `changeset_verify` lists them (`reading: changed` when their own code did, `unchanged` when
 only their file did), and `usedByChanged`, elements whose code didn't change but that the changed code calls
-on a changed line, calls under a condition that changed or reads what a changed function returns, or runs as
-a program. Check what each says its code does or when, and `model_update` only one that is now wrong: most
+on a changed line or under a changed condition, calls for what it does where when may have changed, or runs
+as a program. Check what each says its code does or when, and `model_update` only one that is now wrong: most
 need no edit.
 
 ## 7. Verify and report

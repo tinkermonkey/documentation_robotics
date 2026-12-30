@@ -214,9 +214,9 @@ describe("usedByChanged (#2721)", () => {
     expect(uses({ ...c, layers: ["application"] }).uses.map((u) => u.id)).toEqual([fnId("send")]);
   });
 
-  it("names a call that an earlier exit's changed condition now lets through or stops", () => {
-    const text = "export function run(a: string) {\n  if (!a || a === 'x') return;\n  announce();\n}\nexport function other(a: string) {\n  announce2();\n  if (a) {\n    return;\n  }\n}\n";
-    expect(ids(run(text, [2, 7], ["announce", "announce2"]))).toEqual([["announce", "condition"]]);
+  it("names a call made for what it does that an earlier exit's changed condition now lets through or stops", () => {
+    const text = "export function run(a: string) {\n  if (!a || a === 'x') return;\n  announce();\n  const n = count(a);\n  return n;\n}\nexport function other(a: string) {\n  announce2();\n  if (a) {\n    return;\n  }\n}\n";
+    expect(ids(run(text, [2, 9], ["announce", "count", "announce2"]))).toEqual([["announce", "condition"]]);
   });
 
   it("takes a promise's chain and a logical right side as made for what they do, under a guard that reads a changed function", () => {

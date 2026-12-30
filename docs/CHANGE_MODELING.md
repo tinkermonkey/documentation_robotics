@@ -1253,9 +1253,9 @@ the whole file), `unplaced` (its symbol could not be placed, as in a file the in
 `unchanged` (its file changed elsewhere). The run's own adds and deletes are left out; unlike
 `changeset_verify`'s list, elements a plan covers are kept. `usedByChanged` lists elements whose own code
 didn't change but that the changed code calls or runs. `why: "condition"` says when the call happens may
-differ: a condition around it, or an earlier `if` that leaves before it, changed, or (for a call made for
-what it does) reads what a changed function returns. `why: "changedLine"` says it is called, or run as a
-program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
+differ: a condition around it changed, or, for a call made for what it does, an earlier `if` that leaves
+before it changed, or a condition reads what a changed function returns. `why: "changedLine"` says it is
+called, or run as a program, on a changed line. A program is tied to the `technology.systemsoftware` element named for it. A
 callee that more than 8 symbols outside test files call is listed last with `callers`. Calls the index
 matched by name alone are left out, test files are not read, a removed condition leaves nothing to read,
 and outside JavaScript and TypeScript only calls on changed lines are found. A run answer shows up to 10

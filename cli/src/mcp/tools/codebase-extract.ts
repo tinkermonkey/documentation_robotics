@@ -2500,8 +2500,8 @@ const ON_CHANGED_FILES_LEADS_NOTE =
   "unchanged (its file changed elsewhere). Leads to read, not edits to make: most changes leave a description true.";
 
 const USED_BY_CHANGED_NOTE =
-  "Not staged: elements whose own code didn't change but that the changed code calls or runs. why: condition (a condition around the call, or an earlier if that leaves before it, " +
-  "changed or reads what a changed function returns, so when it happens may differ), changedLine (called, or run as a program, on a changed line). A common helper (callers: how many symbols call it) is listed last. " +
+  "Not staged: elements whose own code didn't change but that the changed code calls or runs. why: condition (a condition around the call changed; or, for a call made for what it does, an earlier if that leaves before it changed, " +
+  "or its condition reads what a changed function returns, so when it happens may differ), changedLine (called, or run as a program, on a changed line). A common helper (callers: how many symbols call it) is listed last. " +
   "Leads to read: most need no edit. impacted lists the callers of changed code, linksToCheck the calls the range removed. Outside JavaScript and TypeScript only calls on changed lines are found.";
 
 /** The most items a run answer shows of each lead list: `list:` reads the rest. */
