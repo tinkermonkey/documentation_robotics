@@ -13,7 +13,8 @@ description: |-
 
   **Done when:** each has a test, and the two tool descriptions say it.
 created: 2026-12-30T04:05:15.750Z
-status: staged
+modified: 2026-12-30T05:48:12.660Z
+status: committed
 baseSnapshot: v2:sha256:7d9e6ec272872aa3b8333ded6454e9214764770f96faedbdf8c1fc5f90d340b0
 origin:
   kind: plan
