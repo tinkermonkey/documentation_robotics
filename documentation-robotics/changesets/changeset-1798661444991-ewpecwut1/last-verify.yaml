@@ -1,0 +1,31 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798663693017-0n1bkyacv
+  name: as-built-extraction-says-what-it-left-out
+at: 2026-12-30T20:50:10.163Z
+commit: 3d59f0f8f85924957aa6a7f2a0e37acd7d72d6c6
+judged:
+  - 02ce30da76
+  - 04e4702c74
+  - 1620a083e0
+  - 2931b7dac1
+  - 374a248147
+  - 396730714f
+  - 3d35ecef0f
+  - 59d6b70e37
+  - 5a146c93de
+  - 5d50f9e9a0
+  - 623c9f5e5d
+  - 74b50f1aac
+  - 84f6526761
+  - 99a2c94d23
+  - c0d76d7b25
+  - ca99481dc6
+  - d7288c7fb9
+  - e38a9b6927
+  - e65eba9bf3
+  - f3471f7e3f
+built: 9
+missing: 0
+unverifiable: 11
