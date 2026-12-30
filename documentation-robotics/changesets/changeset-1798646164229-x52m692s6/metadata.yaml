@@ -1,0 +1,14 @@
+id: changeset-1798646164229-x52m692s6
+name: as-built-2774
+description: As-built record of the branch that suggests the links the code plainly makes (#2774), to verify the plan suggest-plainly-made-calls.
+created: 2026-12-30T15:56:04.316Z
+modified: 2026-12-30T16:29:48.713Z
+status: recorded
+baseSnapshot: v2:sha256:cae63ff9ff58a189bb3fa0a239ae038896b32dc423887f4d7dfea91afaeaee0a
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798644150406-fjpyivgqk
+scope:
+  since: origin/main
+  codeCommit: 6e7037dcfa45b8ce3435ba6517fbff1a7636ed18

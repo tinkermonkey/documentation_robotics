@@ -23,6 +23,7 @@ import {
   type CardGraph,
   type GraphNode,
 } from "@/analyzers/cards/index";
+import { ownDocComment } from "@/analyzers/cards/build";
 import { CbmToolError, type CbmTools } from "@/analyzers/cbm-responses";
 import { tier0RulesFrom } from "@/analyzers/tier0-rules";
 import type { AnalyzerHeuristic } from "@/analyzers/types";
@@ -148,6 +149,15 @@ describe("isCandidate", () => {
     const t = n("Class", "OwnerTests", "src/test/java/OwnerTests.java");
     expect(isCandidate(t, "Class", VENDOR_EXCLUDE)).toBe(true);
     expect(isCandidate(t, "Class", SAMPLE_EXCLUDE)).toBe(false);
+  });
+});
+
+describe("ownDocComment (#2774)", () => {
+  it("is the nearest of two doc comments stacked above a declaration", () => {
+    expect(ownDocComment("/** The one before. */\n/**\n * This one: `a */ b`.\n */")).toBe("/**\n * This one: `a */ b`.\n */");
+    expect(ownDocComment("/** Only one. */")).toBe("/** Only one. */");
+    expect(ownDocComment("A Python docstring with */ /** in it.")).toBe("A Python docstring with */ /** in it.");
+    expect(ownDocComment(null)).toBeNull();
   });
 });
 

@@ -25,6 +25,7 @@ import path from "node:path";
 import { callNames, TITLE_SEPARATOR } from "./cards/test-cases.js";
 import type { JsImport, JsTestCall } from "./cards/js-tests.js";
 import { SHARED_TEST_HELPER_FILES } from "./extraction-plan.js";
+import { titleNames } from "./link-ends.js";
 
 /** A test case sketch of the model. */
 export interface SketchRef {
@@ -271,14 +272,14 @@ export function suggestTests(o: SuggestOptions): TestSuggestions {
 
   // An element called from many test files (a fixture, a cache reset) is a helper the tests use, not
   // what they are about: it is no case's subject and no link is suggested, unless the file is named
-  // after it (the extraction's rule for the same thing, SHARED_TEST_HELPER_FILES).
+  // after it or the case's title names it (the extraction's rule for the same thing, SHARED_TEST_HELPER_FILES).
   const stemOf = (f: string) => kebab(path.posix.basename(f).replace(/\.(test|spec)\.[cm]?[jt]sx?$/i, "").replace(/\.[cm]?[jt]sx?$/i, ""));
   const testFilesOf = new Map<string, Set<string>>();
   for (const c of cases) for (const { subject } of c.exercised) (testFilesOf.get(subject.id) ?? testFilesOf.set(subject.id, new Set()).get(subject.id)!).add(c.testFile);
   const sharedIds = new Set([...testFilesOf].filter(([, f]) => f.size >= SHARED_TEST_HELPER_FILES).map(([id]) => id));
   stats.sharedHelpers = sharedIds.size;
   for (const c of cases) {
-    c.exercised = c.exercised.filter(({ subject }) => !sharedIds.has(subject.id) || kebab(subject.name) === stemOf(c.testFile));
+    c.exercised = c.exercised.filter(({ subject }) => !sharedIds.has(subject.id) || kebab(subject.name) === stemOf(c.testFile) || (!!subject.symbol && titleNames([...c.suites, c.caseName].join(" "), subject.symbol)));
   }
 
   // Links: every (sketch, exercised element) the model doesn't have, and the catalog allows.

@@ -21,8 +21,9 @@ import type { CardGraph, GraphNode, SymbolCard } from "./types.js";
  * 3: exported JS/TS Variables (consts holding handlers, forwardRef and memo components) are cards.
  * 4: a use counts only when the graph ties it to the definition; other uses of the name are kept apart.
  * 5: a JS or TS use is tied by the name it imports, not by the file alone.
+ * 6: of two doc comments stacked above a declaration, the nearest is the docstring.
  */
-export const CARD_VERSION = 5;
+export const CARD_VERSION = 6;
 
 /** CBM labels that become cards in the harness's card sets (classify adds the rules' labels). */
 export const CARD_LABELS: readonly string[] = Object.freeze(["Class", "Interface", "Function", "Method", "Route", "Variable", "Channel"]);
@@ -123,6 +124,11 @@ export function isExtractedFile(file: string): boolean {
  */
 export const SAMPLE_EXCLUDE =
   /(^|\/)(tests?|__tests__|fixtures?|__fixtures__|test-[^/]*|examples?|scripts|dist|node_modules|\.venv|venv)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]*\.py$|(^|\/)conftest\.py$/;
+
+/** The comment nearest the declaration, of two doc comments stacked above it: the analyzer gives both as one text. */
+export function ownDocComment(docstring: string | null): string | null {
+  return docstring && /^\s*\/\*\*/.test(docstring) ? docstring.replace(/^[\s\S]*\*\/\s*(?=\/\*\*)/, "") : docstring;
+}
 
 /** Stable card id for a symbol (full, project-prefixed qualified name) within a scope. */
 export function cardId(scope: string, qualifiedName: string): string {
@@ -332,7 +338,7 @@ export class CardBuilder {
       start_line: start,
       end_line: end,
       signature: strOrNull(node.signature),
-      docstring: strOrNull(node.docstring),
+      docstring: ownDocComment(strOrNull(node.docstring)),
       is_exported: boolOrNull(node.is_exported),
       is_entry_point: boolOrNull(node.is_entry_point),
       complexity: numOrNull(node.complexity),

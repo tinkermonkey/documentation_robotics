@@ -361,6 +361,8 @@ export interface ExtractionGraph {
   testSuiteTitles?: Record<string, string[]>;
   /** What reading the JS/TS test files found, when there were any. */
   testCases?: TestCaseStats;
+  /** For each method a test case calls on an instance: how many of the project's test files call it so (#2774). */
+  methodTestFiles?: Map<string, number>;
   /** With `clusters`: whether the evidence came, and the component proposals. */
   clusters?: ClusterReport;
   /** With {@link ExtractOptions.crossModel}: the `CROSS_*` edges whose source is in scope. */
@@ -1116,6 +1118,7 @@ export async function collectExtraction(
       : {}),
     ...(testCases ? { testFiles: testCases.filesRead, testCaseTitles: testCases.fileCases, testSuiteTitles: testCases.fileSuites } : {}),
     ...(testCases?.stats.files ? { testCases: testCases.stats } : {}),
+    ...(testCases?.methodTestFiles.size ? { methodTestFiles: testCases.methodTestFiles } : {}),
     ...(clusters ? { clusters } : {}),
     ...(crossEdges ? { crossEdges } : {}),
   };
