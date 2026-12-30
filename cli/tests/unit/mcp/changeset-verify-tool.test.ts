@@ -630,6 +630,29 @@ describe("changeset_verify answers on a plan of ordinary size (#2923, #2885)", (
     expect(bytes(section)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
     expect(section.page.totals["extraction.unindexedFiles"]).toBe(2_000);
 
+    // Contradicted accepted gaps and a description-only plan's attention are pages too, in every form.
+    delete made.extraction;
+    const link = { source: "application.applicationfunction.a", predicate: "depends-on", target: "application.applicationfunction.b" };
+    made.acceptedGaps = {
+      checked: 300,
+      contradicted: Array.from({ length: 300 }, (_, i) => ({ element: `application.applicationfunction.made-up-${i}`, builtElement: `application.applicationfunction.made-up-${i}`, evidence: link, reason: "made up" }) as any),
+    };
+    made.descriptionOnly = {
+      elements: [],
+      withoutSourceReference: [],
+      rangeKnown: true,
+      counts: { elements: 400, filesChanged: 0, filesUnchanged: 400, symbolsFound: 0, symbolsNotFound: 0 },
+      attention: Array.from({ length: 400 }, (_, i) => `application.applicationfunction.made-up-${i}: the range changed none of the files it names`),
+    };
+    for (const options of [{}, { sections: ["unverifiable"] }, { detail: "full" }] as const) {
+      const answer = fitVerifyReport(made, options as any) as any;
+      expect(bytes(answer)).toBeLessThanOrEqual("detail" in options ? DEFAULT_ANSWER_BYTES : VERIFY_RESULT_TARGET);
+      expect(answer.page.totals["descriptionOnly.attention"]).toBe(400);
+      expect(answer.descriptionOnly.attention.length).toBeLessThan(400);
+      if (!("sections" in options)) expect(answer.page.totals["acceptedGaps.contradicted"]).toBe(300);
+    }
+    made.extraction = { applied: true, reason: "made up" };
+
     // One entry larger than a tool result can't be paged smaller: the answer says so.
     made.extraction.unindexedFiles = ["x".repeat(DEFAULT_ANSWER_BYTES)];
     const over = fitVerifyReport(made, { detail: "full" }) as any;

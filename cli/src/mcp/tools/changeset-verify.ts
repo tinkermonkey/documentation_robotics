@@ -434,7 +434,7 @@ function fitPages<T extends object>(
     ...at(limit),
     sized:
       `Lists are pages of ${limit} entries here, not the default ${defaultLimit}, to keep this answer near ${Math.round(VERIFY_RESULT_TARGET / 1024)} KB` +
-      (over ? " (even so it is larger: its fixed parts alone are)" : "") +
+      (over ? " (even so it is larger: its fixed parts, or what one entry holds, are)" : "") +
       ". The counts are over everything; page.totals gives each list's length and more names the call for the next page. limit takes any size.",
   });
   let low = 1;

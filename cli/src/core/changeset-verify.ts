@@ -2431,6 +2431,8 @@ export function verifySections(
         break;
     }
   }
+  // The header carries this list whatever the sections asked for: a page like the others.
+  if (out.descriptionOnly?.attention.length) out.descriptionOnly = { ...out.descriptionOnly, attention: pager.list("descriptionOnly.attention", out.descriptionOnly.attention) };
   out.page = pager.page();
   // Whole lists have no page to continue: the limit says how long the longest is, not a size they were cut to.
   if (page.whole) out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
