@@ -5728,7 +5728,7 @@ data-model.objectschema.code-site:
   type: objectschema
   layer_id: data-model
   name: CodeSite
-  description: "A place in code: a call, an assignment, a line that digests values."
+  description: "A place in code: a call, an assignment, a line that digests values; changedInRange says a since range changed that line (#2726)."
   attributes:
     type: object
   source_reference:
@@ -5738,8 +5738,8 @@ data-model.objectschema.code-site:
         symbol: CodeSite
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-12T17:07:32.538Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.309Z
+    version: 2
 data-model.objectschema.code-symbol:
   id: bf506bc5-edd3-41d4-b5a7-3db3d29dbf34
   path: data-model.objectschema.code-symbol
@@ -11366,6 +11366,25 @@ data-model.objectschema.folded-cards:
     created_at: 2026-12-12T17:07:32.538Z
     updated_at: 2026-12-12T17:07:32.538Z
     version: 1
+data-model.objectschema.folder-names:
+  id: 3fbfb024-2ae4-4cf3-8498-69b97f4898b6
+  path: data-model.objectschema.folder-names
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: FolderNames
+  description: "Each candidate folder's references, all of them: a candidate lists only the first few."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: FolderNames
+  metadata:
+    created_at: 2026-12-30T10:58:51.192Z
+    updated_at: 2026-12-30T10:58:51.192Z
+    version: 1
 data-model.objectschema.folder-reference:
   id: 3a0fe24c-fd90-48fd-bde2-91a5dfc92e34
   path: data-model.objectschema.folder-reference
@@ -11373,7 +11392,7 @@ data-model.objectschema.folder-reference:
   type: objectschema
   layer_id: data-model
   name: FolderReference
-  description: One place code names a candidate folder.
+  description: One place code names a candidate folder; changedInRange says a since range changed that line (#2726).
   attributes:
     type: object
   source_reference:
@@ -11383,8 +11402,8 @@ data-model.objectschema.folder-reference:
         symbol: FolderReference
   metadata:
     created_at: 2026-12-03T19:20:54.682Z
-    updated_at: 2026-12-03T19:20:54.682Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.309Z
+    version: 2
 data-model.objectschema.follow-client-roots-options:
   id: c0e33eb2-12e8-4ee6-ab15-73e3c0d485d5
   path: data-model.objectschema.follow-client-roots-options
@@ -16597,6 +16616,25 @@ data-model.objectschema.mutation-step:
     created_at: 2026-11-20T15:04:08.351Z
     updated_at: 2026-11-20T15:04:08.351Z
     version: 1
+data-model.objectschema.named-path:
+  id: b85030bd-bb5f-4a81-8561-2f322f61418e
+  path: data-model.objectschema.named-path
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: NamedPath
+  description: "What one reference names, from the codebase root, with the line that spells it: which of a folder's files the code that names the folder covers (#2726)."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: NamedPath
+  metadata:
+    created_at: 2026-12-30T10:58:51.193Z
+    updated_at: 2026-12-30T10:58:51.193Z
+    version: 1
 data-model.objectschema.neighbor:
   id: 731a5064-5042-4dcf-9df1-daaaf24c25e3
   path: data-model.objectschema.neighbor
@@ -18202,6 +18240,7 @@ data-model.objectschema.plan-relationships-options:
   type: objectschema
   layer_id: data-model
   name: PlanRelationshipsOptions
+  description: The options of planRelationships. seeds are the symbols a since range changed; rangeSymbols, the ones its changed lines say it changed when the analyzer gives no seeds, only say which unmodelled calls are the range's (#2726).
   attributes:
     type: object
   source_reference:
@@ -18211,8 +18250,8 @@ data-model.objectschema.plan-relationships-options:
         symbol: PlanRelationshipsOptions
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-11-20T15:05:52.456Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.335Z
+    version: 2
 data-model.objectschema.planned:
   id: de0784d1-db9f-4853-be8e-5d5f192269fa
   path: data-model.objectschema.planned
@@ -19508,6 +19547,25 @@ data-model.objectschema.range-limit:
     created_at: 2026-12-29T08:54:41.574Z
     updated_at: 2026-12-29T08:54:41.574Z
     version: 1
+data-model.objectschema.range-lines:
+  id: f7990fac-8990-45cc-9450-32d6f70fc125
+  path: data-model.objectschema.range-lines
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeLines
+  description: What a `since` range changed, to say what of the codebase it touched (#2726).
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: RangeLines
+  metadata:
+    created_at: 2026-12-30T10:58:51.193Z
+    updated_at: 2026-12-30T10:58:51.193Z
+    version: 1
 data-model.objectschema.range-report:
   id: d042f261-25c0-4e58-a732-fb0170fc43f2
   path: data-model.objectschema.range-report
@@ -19525,6 +19583,25 @@ data-model.objectschema.range-report:
   metadata:
     created_at: 2026-11-20T15:05:47.924Z
     updated_at: 2026-11-20T15:05:47.924Z
+    version: 1
+data-model.objectschema.range-scans:
+  id: 5a621f7d-f88d-4c1c-8c91-7aa308968330
+  path: data-model.objectschema.range-scans
+  spec_node_id: data-model.objectschema
+  type: objectschema
+  layer_id: data-model
+  name: RangeScans
+  description: "The lists a run reads from the code itself, beside the graph: what a saved run keeps so a decision doesn't scan the code again."
+  attributes:
+    type: object
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: RangeScans
+  metadata:
+    created_at: 2026-12-30T10:58:51.194Z
+    updated_at: 2026-12-30T10:58:51.194Z
     version: 1
 data-model.objectschema.range-size:
   id: 66d7e22a-6a33-476d-b539-8f16bc8fff4e
@@ -20599,7 +20676,7 @@ data-model.objectschema.relationship-plan:
   type: objectschema
   layer_id: data-model
   name: RelationshipPlan
-  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls and how many name-only matches were left out of them, the rejected helpers whose calls are no link (helperCallsLeftOut), and the tests with no link."
+  description: "What planRelationships returns: the suggested links, the ones already present, weak calls, unmodelled calls (those a range did not touch named in unmodelledUntouched, #2726) and how many name-only matches were left out of them, the rejected helpers whose calls are no link (helperCallsLeftOut), and the tests with no link."
   attributes:
     type: object
   source_reference:
@@ -20609,8 +20686,8 @@ data-model.objectschema.relationship-plan:
         symbol: RelationshipPlan
   metadata:
     created_at: 2026-11-20T15:05:52.456Z
-    updated_at: 2026-12-29T05:27:25.157Z
-    version: 2
+    updated_at: 2026-12-30T12:54:43.308Z
+    version: 3
 data-model.objectschema.relationship-recommendation:
   id: d60d2977-017b-4abf-9d9b-ccffe36a532c
   path: data-model.objectschema.relationship-recommendation
@@ -24930,7 +25007,7 @@ data-model.objectschema.stored-cards:
   type: objectschema
   layer_id: data-model
   name: StoredCards
-  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826)."
+  description: "The last run on a changeset: its range, files limit, plan, purpose, cards and what it staged, and the saved run a decision on it is planned from. It names none when saving failed, or when a pass over some files read code the saved run doesn't hold; a decision then reads the code (#2670). A preview's record also keeps what the preview call named and whether it decided, so a read of it can say so (#2826). A record kept after its plan landed keeps the rest and drops the saved run, written whole or not at all (#2904)."
   attributes:
     type: object
   source_reference:
@@ -24940,8 +25017,8 @@ data-model.objectschema.stored-cards:
         symbol: StoredCards
   metadata:
     created_at: 2026-11-20T15:05:47.923Z
-    updated_at: 2026-12-29T23:40:18.775Z
-    version: 5
+    updated_at: 2026-12-30T12:54:43.341Z
+    version: 6
 data-model.objectschema.structure-component:
   id: facc47ab-fb7f-4f73-afcd-97327b95cfe9
   path: data-model.objectschema.structure-component

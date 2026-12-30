@@ -162,7 +162,7 @@ product.feature.changed-files-accounted-for:
   type: feature
   layer_id: product
   name: Changed files accounted for
-  description: "MCP: codebase_extract with since (#2632). The answer names the files it read and the ones it did not, with the reason, and says the model matches the code only for files it read. A file that changed after the index was taken is not read, and the message and the first next step give the codebase_index call (#2672). With files, a run is limited to some of the range's files and says which it left out; when the change grows, a longer list that covers the old one, on a call that reads the whole run, extends the record (#2444)."
+  description: "MCP: codebase_extract with since (#2632). The answer names the files it read and the ones it did not, with the reason, and says the model matches the code only for files it read. An answer with no card says how many of the range's files gave no symbol to compare and of which kinds, and that those are checked by reading them, or that the range only deleted files (for a run that leaves some of the range's files out, that its own files were all deleted and the others were not read); with a plan and no as-built side it suggests changeset_verify against the code when code was read or files were only deleted, and reading the files when none was read (#2808). A file that changed after the index was taken is not read, and the message and the first next step give the codebase_index call (#2672). With files, a run is limited to some of the range's files and says which it left out; when the change grows, a longer list that covers the old one, on a call that reads the whole run, extends the record (#2444)."
   attributes:
     priority: high
     status: delivered
@@ -175,8 +175,8 @@ product.feature.changed-files-accounted-for:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-12-28T14:59:12.401Z
-    updated_at: 2026-12-29T09:56:10.520Z
-    version: 2
+    updated_at: 2026-12-30T12:54:43.281Z
+    version: 3
 product.feature.changeset-brief:
   id: cee8625c-249f-4c63-ab7d-6bfb7afc9ce5
   path: product.feature.changeset-brief
@@ -678,7 +678,7 @@ product.feature.extraction-to-a-changeset:
   type: feature
   layer_id: product
   name: Extraction to a changeset
-  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key. An update it stages over a newer base value is named in resolvedConflicts (#2732)."
+  description: "MCP: codebase_extract. Builds cards from the declarations the code index reports (classes, interfaces, functions, methods, routes, types), never from a file, stages what the project's rules and the Tier-0 rules decide into a changeset, and returns the rest to the calling agent as groups with a decision count, then as cards by filter and page. Import and test-file relationships are joined to declarations, not to a file's element; a symbol with no element of its own passes its relationships and test links to the element that owns it. The calling agent is the cascade's last tier, and it also models what the code graph reports no declaration for; no separate model API key. An update it stages over a newer base value is named in resolvedConflicts (#2732). With since, the calls to code no element names are those a changed symbol makes or takes (by the changed lines when the analyzer names no changed symbol), with the rest counted (#2726). A view or list with no changeset, when the changeset holding the last run is not active, names it and the call that reads it. No call on the record kept after its plan landed indexes, whatever the index's state: a view, list or page reads it, and any other call is refused as recorded. Later runs keep its cards and let go of its saved run, which holds source text (#2904)."
   attributes:
     priority: high
     status: delivered
@@ -689,8 +689,8 @@ product.feature.extraction-to-a-changeset:
       - file: cli/src/mcp/tools/codebase-extract.ts
   metadata:
     created_at: 2026-11-09T22:04:38.299Z
-    updated_at: 2026-12-29T02:37:59.434Z
-    version: 2
+    updated_at: 2026-12-30T12:54:43.309Z
+    version: 3
 product.feature.extraction-triage-by-rule:
   id: 2c5c136e-48cf-4365-b756-9b1089dd00a1
   path: product.feature.extraction-triage-by-rule
@@ -1175,14 +1175,21 @@ product.feature.store-candidates:
   type: feature
   layer_id: product
   name: Store candidates
-  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; the folders of checked-in files that source code names by path as storeCandidates; and the directories the code writes (caches, settings folders) as storeCandidates too, with the writers, the readers, the lines near a writer that digest values to name an entry (keyDerivation, which says whether a cache can move to another machine) and eviction lines. Each has what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file or folder; a written directory also suggests an access pattern whose keyCondition the agent states, and a retention policy where eviction code exists. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
+  description: "MCP: codebase_extract. Extraction reads no card from files that are not code, so a run lists them for the agent: with since, the files the range changed that no card reads (fixtures, sample projects, data files) as contentChanges, grouped by folder with the code and tests that name each folder; the folders of checked-in files that source code names by path as storeCandidates; and the directories the code writes (caches, settings folders) as storeCandidates too, with the writers, the readers, the lines near a writer that digest values to name an entry (keyDerivation, which says whether a cache can move to another machine) and eviction lines. With since, storeCandidates and its unplaced writes list only what the range touched (a changed or deleted file of the folder, a changed line that names, writes, reads, keys, evicts or defines the path, or lines removed from a file that does) and count the rest, which list: reads; a run of some files counts them as outside its files or the range (#2726). Each has what the reader could not see (check) and a suggested FILE_STORE database with a collection per kind of file or folder; a written directory also suggests an access pattern whose keyCondition the agent states, and a retention policy where eviction code exists. All of it is evidence for the agent to check against the code: never drift, never staged, never a rule that a folder is a store."
   attributes:
     priority: medium
     status: delivered
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: findContentFolders
+      - file: cli/src/analyzers/cards/store-candidates.ts
+        symbol: scanWrittenDirectories
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.280Z
+    version: 2
 product.feature.suggestion-drift:
   id: 9ef080ec-b998-4863-befe-7c78ea4a66c4
   path: product.feature.suggestion-drift

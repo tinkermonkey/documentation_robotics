@@ -74,14 +74,14 @@ This skill activates when:
 
 In an MCP session these are the tools, and the first choice:
 
-| Question | Tool |
-| --- | --- |
-| Is there an index, and is it fresh? | `project_status` (its `codeIndex`), then `codebase_index` with `wait: 30` (and `status: true` until `job.state` is `done`) |
-| What does the code have: routes, callers, imports, ADRs? | `codebase_query` with `view: "schema"` first, then `cypher` |
-| How is the code grouped? | `codebase_query` with `view: "components"` or `"clusters"` |
-| Is the model complete against the code? | `codebase_verify` (read-only; `/dr-verify`) |
-| Model the code, or reconcile it after changes | `codebase_extract` (`/dr-extract`), or with `since` to verify a build (`/dr-plan` step 7) |
-| How do the tests group, and what do they cover? | `codebase_tests` |
+| Question                                                 | Tool                                                                                                                       |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Is there an index, and is it fresh?                      | `project_status` (its `codeIndex`), then `codebase_index` with `wait: 30` (and `status: true` until `job.state` is `done`) |
+| What does the code have: routes, callers, imports, ADRs? | `codebase_query` with `view: "schema"` first, then `cypher`                                                                |
+| How is the code grouped?                                 | `codebase_query` with `view: "components"` or `"clusters"`                                                                 |
+| Is the model complete against the code?                  | `codebase_verify` (read-only; `/dr-verify`)                                                                                |
+| Model the code, or reconcile it after changes            | `codebase_extract` (`/dr-extract`), or with `since` to verify a build (`/dr-plan` step 7)                                  |
+| How do the tests group, and what do they cover?          | `codebase_tests`                                                                                                           |
 
 Every `codebase_extract`, `codebase_verify` and `changeset_verify` answer carries `interpret`: read
 it first. The graph is reached only through these tools, never through the analyzer's own MCP
@@ -472,7 +472,8 @@ This ensures the analyzer indexes the correct codebase root.
 ## Files the code writes: caches and file stores
 
 `codebase_extract` lists directories the code writes as `storeCandidates` of kind `written-directory` (a compact
-answer, the default for a decide or acceptLinks call, shows their total and `list: "storeCandidates"` reads them): where
+answer, the default for a decide or acceptLinks call, shows their total and `list: "storeCandidates"` reads them; with
+`since`, only the ones the range touched, with the rest counted under `outsideRange`): where
 the directory starts (an OS lookup such as Electron's `app.getPath('userData')` is named), the code that
 writes and reads it, `keyDerivation` (the lines near a writer that digest values: a hash of a path, a size, an
 mtime) and `eviction` lines. They are evidence, never staged: read the writers, then decide. A cache's key is

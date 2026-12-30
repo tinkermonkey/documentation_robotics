@@ -990,9 +990,11 @@ AI (@cf/cloudflare/clef, account …3f9a)`); `next` tells the agent to relay it.
    reason once, `scope.read` and `scope.notRead` to their first files (`list: "rangeFiles"` has every one), then those lists to their totals and `interpret.start` to its first
    lines (`foldedForSize` names each; nothing is dropped,
    [#2612](https://github.com/tinkermonkey/documentation_robotics/issues/2612)). Then a page that would be larger has its cards shortened
-   (`undecided.detail: "shortened"`, then `"compact"`, with a note), and as a last resort is cut
-   short: `undecided.cut`, `next` and the next steps all give the paging call that continues right
-   after the cut. A response that can't fit even so says `overBudget`. `page: 2` and on read the run's cards without extracting again
+   (`undecided.detail: "shortened"`, then `"compact"`, with a note). Before a card is left off a page, the
+   other lists shorten further, down to their counts and `list:` calls, and only then is the page cut
+   short ([#2879](https://github.com/tinkermonkey/documentation_robotics/issues/2879)): `undecided.cut`, `next` and the next steps all give the paging call that continues right
+   after the cut. A cut page, and a read by `offset`, report `offset` and, while cards are left,
+   `nextOffset`, with no `page` or `pages`: a page number would pass over the cards a cut left out. A response that can't fit even so says `overBudget`. `page: 2` and on read the run's cards without extracting again
    (`.dr/analyzers/extract/<changeset>.json`), with the run's `since` and `layers`. A page call, or a
    run into an existing extraction changeset, keeps that run's `since` and `layers`; with no
    `changeset`, a page or `reject` call reads the active extraction changeset, else the one staged
@@ -1386,8 +1388,13 @@ lands, not the as-built changeset, which is discarded or kept as a record. A ver
 nothing says so too: with cards left, the same steps, and the first decision that stages makes the
 as-built changeset (the plan stays active); with nothing to
 decide, that nothing in the range is observable or differs from the model, that the plan is still
-active, and to verify with `against: {base: true, extracted: true}`, since no as-built changeset
-exists.
+active, and, since no as-built changeset exists, to verify with `against: {code: true}`, which reads
+the plan against the code. When no symbol was read from the changed files (Ansible tasks, templates,
+other configuration), no verify is offered, since one would have nothing to compare: the steps are to
+read those files against the plan (`against: {code: true}` still lists the files to read per element,
+if a list helps) and to set the source references confirmed with
+`changeset_adopt_source_references`. An answer of no cards says how many of the range's files it
+did not read and their kinds ([#2808](https://github.com/tinkermonkey/documentation_robotics/issues/2808)).
 
 Its record of what it staged (`.dr/analyzers/extract/<changeset id>.json`, the `staged` list read by
 `changeset_verify`) holds the elements it staged itself and those the agent staged from its cards:

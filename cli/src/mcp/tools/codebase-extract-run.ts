@@ -26,7 +26,7 @@ import { getCliVersion } from "../../utils/spec-version.js";
 import type { IndexJudgement } from "./codebase-shared.js";
 
 /** Raised when what a saved run holds, or how it is written, changes: a run of another format is read again, never converted. */
-export const SAVED_RUN_FORMAT = 3;
+export const SAVED_RUN_FORMAT = 4;
 
 /** How long a saved run no record names is kept: a call that is reading it, or about to name it, may still be going. */
 const UNNAMED_KEPT_MS = 60 * 60 * 1000;

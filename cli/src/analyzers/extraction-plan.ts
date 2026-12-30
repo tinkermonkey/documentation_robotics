@@ -2726,6 +2726,8 @@ export interface RelationshipPlan {
    * so the agent decides what to model. Most calls first.
    */
   unmodelledCalls: UnmodelledCall[];
+  /** The callees of `unmodelledCalls` that no changed symbol (`seeds`) makes a call to or is: listed last. Empty without seeds. */
+  unmodelledUntouched: Set<string>;
   /** Uses left out of `unmodelledCalls`: only a variable's name, or a name of one or two letters, matched them. */
   unmodelledNameMatches: number;
   /**
@@ -2903,6 +2905,8 @@ export interface PlanRelationshipsOptions {
   notElements?: ReadonlySet<string>;
   /** The symbols a `since` range changed: their call sites are kept first among a link's {@link MAX_LINK_SITES}. */
   seeds?: ReadonlySet<string>;
+  /** The symbols the range changed by their lines, when the analyzer gave no `seeds`: only for saying which unmodelled calls are the range's (#2726). */
+  rangeSymbols?: ReadonlySet<string>;
   /** The files a `since` range renamed: an element still sourced at a file's old path is one of the new path's. */
   renames?: RenameMap;
 }
@@ -3138,7 +3142,7 @@ export function planRelationships(
   };
   // Calls to code no element names and none contains: listed, never linked.
   let unmodelledNameMatches = 0;
-  const unmodelled = new Map<string, { file: string; calls: number; nameOnlyCalls: number; callers: Set<string> }>();
+  const unmodelled = new Map<string, { file: string; calls: number; nameOnlyCalls: number; callers: Set<string>; inRange: boolean }>();
   const consider = (edge: ExtractedEdge, m: (typeof extraction.config.edgeMappings)[number], ra: Resolved, rb: Resolved, inferred: boolean, helper?: HelperCall<ExtractedEdge, Resolved>): boolean => {
     // The index sometimes resolves a call to a same-named symbol in another language (a TypeScript call landing on
     // a Python fixture): no call crosses languages, so it is no evidence (#1642).
@@ -3227,10 +3231,12 @@ export function planRelationships(
       if (!counted) unmodelledNameMatches++;
       return;
     }
-    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file: edge.to.file!, calls: 0, nameOnlyCalls: 0, callers: new Set() }).get(edge.to.qualifiedName)!;
+    const seen = unmodelled.get(edge.to.qualifiedName) ?? unmodelled.set(edge.to.qualifiedName, { file: edge.to.file!, calls: 0, nameOnlyCalls: 0, callers: new Set(), inRange: false }).get(edge.to.qualifiedName)!;
     if (!counted) seen.calls++;
     if (nameOnly && !counted) seen.nameOnlyCalls++;
     seen.callers.add(ra.id);
+    const inRange = options.seeds ?? options.rangeSymbols;
+    seen.inRange ||= !inRange || inRange.has(edge.from.qualifiedName) || inRange.has(edge.to.qualifiedName);
   };
   for (const edge of extraction.edges) {
     const m = mappings.get(edge.type);
@@ -3514,6 +3520,8 @@ export function planRelationships(
     relationships.push(planned);
   }
   relationships.sort((x, y) => x.source.localeCompare(y.source) || x.predicate.localeCompare(y.predicate) || x.target.localeCompare(y.target));
+  const unmodelledUntouched = new Set<string>();
+  for (const [callee, u] of unmodelled) if (!u.inRange) unmodelledUntouched.add(shortQualifiedName(callee, project));
   const unmodelledCalls: UnmodelledCall[] = [...unmodelled]
     .map(([callee, u]) => ({
       callee: shortQualifiedName(callee, project),
@@ -3524,7 +3532,8 @@ export function planRelationships(
       callerCount: u.callers.size,
     }))
     // Callees only a name matches come last: the graph can't tell that they are called at all.
-    .sort((x, y) => Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
+    // And after the calls the range's code makes or takes, the rest (#2726).
+    .sort((x, y) => Number(unmodelledUntouched.has(x.callee)) - Number(unmodelledUntouched.has(y.callee)) || Number(x.nameOnlyCalls === x.calls) - Number(y.nameOnlyCalls === y.calls) || y.calls - x.calls || x.callee.localeCompare(y.callee));
   // What a helper left out of the links calls, for the callers a link was not found for some other way.
   const linkedEnds = new Set(found.flatMap((r) => [`${r.sourceId}|${r.destinationId}`, `${r.destinationId}|${r.sourceId}`]));
   const helperCallsLeftOut = helpers.leftOut.flatMap(({ helper, why, callers: all, calls }) => {
@@ -3548,7 +3557,7 @@ export function planRelationships(
     if (!callers.length) return [];
     return [{ helper: shortQualifiedName(helper, project), why, callers: callers.slice(0, MAX_CANDIDATES), callerCount: callers.length, reaches, ...(unmodelled.length ? { unmodelled } : {}) }];
   });
-  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
+  return { relationships, alreadyPresent, weakCalls, weakCallPairs, unmodelledCalls, unmodelledUntouched, unmodelledNameMatches, helperCallsLeftOut, unwiredTests, sharedTestHelpers, inferredTests, ...(options.includePresent ? { present } : {}) };
 }
 
 // ---------------------------------------------------------------------------

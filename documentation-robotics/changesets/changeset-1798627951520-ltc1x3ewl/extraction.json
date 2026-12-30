@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798627951520-ltc1x3ewl",
+  "changesetName": "extract-477ea30..0effb77",
+  "gitHead": "7e431ba0c64596afa9d3e97c7396e39fb3bfcf59",
+  "since": "origin/main",
+  "base": "b14c6913053a5acf3c5253affc97721c626b5b2f",
+  "layers": null,
+  "writtenAt": "2026-12-30T12:08:02.100Z",
+  "staged": [
+    {
+      "id": "data-model.objectschema.folder-names",
+      "file": "cli/src/analyzers/cards/store-candidates.ts",
+      "symbol": "FolderNames",
+      "name": "FolderNames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.named-path",
+      "file": "cli/src/analyzers/cards/store-candidates.ts",
+      "symbol": "NamedPath",
+      "name": "NamedPath",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-lines",
+      "file": "cli/src/analyzers/cards/store-candidates.ts",
+      "symbol": "RangeLines",
+      "name": "RangeLines",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.range-scans",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "RangeScans",
+      "name": "RangeScans",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.range-first",
+      "file": "cli/src/analyzers/cards/store-candidates.ts",
+      "symbol": "rangeFirst",
+      "name": "rangeFirst",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.touched-by-range",
+      "file": "cli/src/analyzers/cards/store-candidates.ts",
+      "symbol": "touchedByRange",
+      "name": "touchedByRange",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.latest-run",
+      "file": "cli/src/mcp/tools/codebase-extract-changeset.ts",
+      "symbol": "latestRun",
+      "name": "latestRun",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.kinds-not-read",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "kindsNotRead",
+      "name": "kindsNotRead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.range-section",
+      "file": "cli/src/mcp/tools/codebase-extract.ts",
+      "symbol": "rangeSection",
+      "name": "rangeSection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-content-folders-marks-the-naming-lines-the-range-changed-lists-them-first-and-counts-a-deleted-2631406c",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "findContentFolders > marks the naming lines the range changed, lists them first, and counts a deleted file (#2726)",
+      "name": "findContentFolders > marks the naming lines the range changed, lists them first, and counts a deleted file (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.find-content-folders-takes-no-folder-from-an-escape-a-lone-separator-or-a-path-written-inside-the-8fde724b",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "findContentFolders > takes no folder from an escape, a lone separator or a path written inside the naming file's folder (#2726)",
+      "name": "findContentFolders > takes no folder from an escape, a lone separator or a path written inside the naming file's folder (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.group-content-changes-says-code-names-a-changed-file-only-when-what-it-names-takes-the-file-in-2726",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "groupContentChanges > says code names a changed file only when what it names takes the file in (#2726)",
+      "name": "groupContentChanges > says code names a changed file only when what it names takes the file in (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scan-written-directories-marks-the-lines-the-range-changed-and-nothing-of-a-directory-it-did-not-683dee2a",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "scanWrittenDirectories > marks the lines the range changed, and nothing of a directory it did not touch (#2726)",
+      "name": "scanWrittenDirectories > marks the lines the range changed, and nothing of a directory it did not touch (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-only-the-folders-and-write-calls-the-range-touched-counting-the-rest-with-59a9d737",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists only the folders and write calls the range touched, counting the rest with the list call that reads them (#2726)",
+      "name": "codebase_extract > lists only the folders and write calls the range touched, counting the rest with the list call that reads them (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-names-the-changeset-that-holds-the-last-run-when-no-changeset-e33c8dc0",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)",
+      "name": "codebase_extract round-2 fixes (wave 3) > names the changeset that holds the last run when no changeset is active, not that no run was made (#2904)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-shortens-the-runs-other-lists-before-it-cuts-a-page-of-cards-fdbb79ea",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > shortens the run's other lists before it cuts a page of cards (#2879)",
+      "name": "codebase_extract round-2 fixes (wave 3) > shortens the run's other lists before it cuts a page of cards (#2879)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.scan-written-directories-counts-a-change-to-the-line-that-defines-the-path-and-a-removal-from-a-b2c64490",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "scanWrittenDirectories > counts a change to the line that defines the path, and a removal from a file that writes it (#2726)",
+      "name": "scanWrittenDirectories > counts a change to the line that defines the path, and a removal from a file that writes it (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-named-path-covers-reads-brackets-as-written-before-it-reads-them-as-a-glob",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "what a named path covers > reads brackets as written before it reads them as a glob",
+      "name": "what a named path covers > reads brackets as written before it reads them as a glob",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-named-path-covers-still-names-the-folder-of-a-data-file-beside-the-naming-file-once-it-is-ce2a9fd4",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "what a named path covers > still names the folder of a data file beside the naming file once it is deleted, and counts the line once",
+      "name": "what a named path covers > still names the folder of a data file beside the naming file once it is deleted, and counts the line once",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.what-a-named-path-covers-takes-a-folder-named-like-a-property-of-every-object",
+      "file": "cli/tests/unit/analyzers/store-candidates.test.ts",
+      "symbol": "what a named path covers > takes a folder named like a property of every object",
+      "name": "what a named path covers > takes a folder named like a property of every object",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-counts-what-a-run-of-some-files-leaves-out-as-outside-its-files-or-the-range-2726",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > counts what a run of some files leaves out as outside its files or the range (#2726)",
+      "name": "codebase_extract > counts what a run of some files leaves out as outside its files or the range (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-lists-the-unmodelled-calls-a-changed-symbol-makes-by-its-lines-when-the-analyzer-c4c38741",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract > lists the unmodelled calls a changed symbol makes, by its lines when the analyzer names no changed symbols (#2726)",
+      "name": "codebase_extract > lists the unmodelled calls a changed symbol makes, by its lines when the analyzer names no changed symbols (#2726)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-reads-the-record-kept-after-its-plan-landed-and-names-it-when-0c524126",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > reads the record kept after its plan landed, and names it when no changeset is named (#2904)",
+      "name": "codebase_extract round-2 fixes (wave 3) > reads the record kept after its plan landed, and names it when no changeset is named (#2904)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-range-that-only-deleted-files-says-so-and-ae5ba4df",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > verify mode: a range that only deleted files says so and verifies the plan against the code (#2808)",
+      "name": "codebase_extract round-2 fixes (wave 3) > verify mode: a range that only deleted files says so and verifies the plan against the code (#2808)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-extract-round-2-fixes-wave-3-verify-mode-a-run-of-some-files-all-deleted-does-not-say-the-46e34684",
+      "file": "cli/tests/unit/mcp/codebase-extract.test.ts",
+      "symbol": "codebase_extract round-2 fixes (wave 3) > verify mode: a run of some files, all deleted, does not say the range only deleted files (#2808)",
+      "name": "codebase_extract round-2 fixes (wave 3) > verify mode: a run of some files, all deleted, does not say the range only deleted files (#2808)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationcomponent.store-candidate-reader::accesses::data-model.objectschema.code-site",
+    "application.applicationcomponent.store-candidate-reader::accesses::data-model.objectschema.file-kinds",
+    "application.applicationcomponent.store-candidate-reader::accesses::data-model.objectschema.folder-reference",
+    "application.applicationcomponent.store-candidate-reader::accesses::data-model.objectschema.named-path",
+    "application.applicationcomponent.store-candidate-reader::accesses::data-model.objectschema.range-lines",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.changed-elements-named",
+    "product.feature.extraction-to-a-changeset::depends-on::product.feature.moved-and-deleted-code-is-flagged",
+    "testing.testcasesketch.a-bulk-decide-is-held-only-for-cards-no-answer-of-the-run-listed-and-says-the-rule-and-the-call-448cb86e::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-a-grouped-re-run-after-one-page-26997028::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.a-re-run-keeps-the-record-of-the-cards-the-caller-was-shown-2617-shown-cards-a-grouped-re-run-then-3993638d::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-30f4138a::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.a-since-run-over-a-large-range-stays-within-15-kb-folding-what-is-over-to-counts-and-the-exact-call-7458a9d2::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-answers-d162a085::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-of-hundreds-of-items-some-6efa2273::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-decide-over-a-busy-range-answers-7a2304cc::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-range-that-changed-many-documents-e60bcf3e::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-since-run-with-cards-open-counts-and-e3fc1315::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-a-verify-step-at-default-detail-keeps-adb09a5f::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-accepting-links-answers-with-counts-4b3ca105::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-answers-stay-within-their-size-budget-2235-2370-2406-once-nothing-is-undecided-a-compact-9fcee121::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.compact-view-of-a-large-since-range-fits-15-kb-with-shared-card-fields::tests::product.feature.changed-elements-named",
+    "testing.testcasesketch.first-run-with-no-changeset-names-the-exact-call-that-makes-it::tests::product.feature.changed-elements-named"
+  ],
+  "suggestedDeletes": []
+}

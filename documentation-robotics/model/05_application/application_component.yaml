@@ -2401,7 +2401,7 @@ application.applicationcomponent.store-candidate-reader:
   type: applicationcomponent
   layer_id: application
   name: Store candidate reader
-  description: Reads a codebase's file list and source text for folders of checked-in files that code names by path (string literals and join calls, from the root or from the naming file's folder), and groups the files a range changed that no card reads by folder. Pure over the files it is given; codebase_extract supplies them and the agent decides.
+  description: Reads a codebase's file list and source text for folders of checked-in files that code names by path (string literals and join calls, from the root or from the naming file's folder), and groups the files a range changed that no card reads by folder. With a range, says which folders, directories and unplaced writes it touched (#2726). Pure over the files it is given; codebase_extract supplies them and the agent decides.
   attributes:
     type: internal
   source_reference:
@@ -2410,8 +2410,8 @@ application.applicationcomponent.store-candidate-reader:
       - file: cli/src/analyzers/cards/store-candidates.ts
   metadata:
     created_at: 2026-12-03T17:29:19.819Z
-    updated_at: 2026-12-03T17:29:19.819Z
-    version: 1
+    updated_at: 2026-12-30T12:54:43.309Z
+    version: 2
 application.applicationcomponent.tier1cache:
   id: ab24862f-1a7c-4f9b-96d9-e062d401c822
   path: application.applicationcomponent.tier1cache
