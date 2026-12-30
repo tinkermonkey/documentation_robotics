@@ -1,0 +1,13 @@
+id: changeset-1798617054363-nyawmpk9c
+name: extract-2699-final
+description: "As-built record of the changeset reads fix (#2699) after its review rounds. A record: never landed."
+created: 2026-12-30T07:50:54.476Z
+status: staged
+baseSnapshot: v2:sha256:4c960ab2fe5a97f4c5223c23f7c8a95a7f0b28b840ee93585e61590c8afcac67
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798607527329-ul2zk7ycf
+scope:
+  since: origin/main
+  codeCommit: e25dfd6b21e20ad987a94efe41ca6dbccc870f4a
