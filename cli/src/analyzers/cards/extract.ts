@@ -285,7 +285,7 @@ export interface ExtractedEdge {
   to: EdgeEnd;
   /** For an edge type the call gate covers: what CBM recorded about how it resolved the call. */
   evidence?: CallEvidence;
-  /** The graph's imports tie the two files ({@link fileReach}): the caller's file imports the callee's, or they are one package. */
+  /** The graph's imports tie the caller's file to the callee ({@link fileReach}): it imports it (by its name, in JS and TS), or they are one package. */
   imported?: true;
   /** For a WRITES edge: the code assigns the bare name and never names a member so ({@link assignsBareName}): the write is to its own variable. */
   bareName?: true;

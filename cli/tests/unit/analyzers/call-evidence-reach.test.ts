@@ -194,6 +194,24 @@ describe("fileReach by the imported name (#2714)", () => {
     expect(tied(button, "color", theme)).toBe(true);
   });
 
+  it("does not follow them when each component is a folder with an index file either", () => {
+    const [page, button, theme] = ["src/Page/Page.tsx", "src/Button/Button.tsx", "src/theme.ts"];
+    const tied = tie([["src/App.tsx", "src/Page", "Page"], ["src/Page/index.ts", page, "Page"], [page, "src/Button", "Button"], ["src/Button/index.ts", button, "Button"], [button, theme, "theme"]],
+      [[page, qn(page, "Page")], [button, qn(button, "Button")], [button, qn(button, "size")], [theme, qn(theme, "theme")], [theme, qn(theme, "color")]]);
+    expect(tied("src/App.tsx", "size", button)).toBe(false);
+    expect(tied("src/App.tsx", "color", theme)).toBe(false);
+    expect(tied(page, "Button", button)).toBe(true);
+  });
+
+  it("reads through an index file's exports with no extension: another name of a file, and a sibling's name", () => {
+    const [index, button, theme, tokens] = ["src/ui/index.ts", "src/ui/Button.tsx", "src/ui/theme.ts", "src/ui/tokens.ts"];
+    const tied = tie([["src/a.ts", index, "ButtonProps"], ["src/b.ts", index, "theme"], [index, button, "Button"], [index, theme, "theme"], [index, tokens, "tokens"]],
+      [[button, qn(button, "Button")], [button, qn(button, "ButtonProps")], [button, qn(button, "size")], [theme, qn(theme, "useTheme")], [tokens, qn(tokens, "theme")]]);
+    expect(tied("src/a.ts", "ButtonProps", button)).toBe(true);
+    expect(tied("src/a.ts", "size", button)).toBe(false);
+    expect(tied("src/b.ts", "theme", tokens)).toBe(true);
+  });
+
   it("goes to a file directly in an imported folder that has no index file", () => {
     const tied = tie([["src/a.ts", "src/raw", "load"]], [["src/raw/one.ts", qn("src/raw/one.ts", "load")], ["src/raw/deep/two.ts", qn("src/raw/deep/two.ts", "load")]]);
     expect(tied("src/a.ts", "load", "src/raw/one.ts")).toBe(true);

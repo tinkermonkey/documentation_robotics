@@ -200,7 +200,7 @@ function nameReach(edges: Iterable<ImportEdge>, named: NamedSymbols, indexOf: Re
   }
   /** Whether an import carries no name of its own, as far as the graph says. */
   const namesNothing = (e: Edge): boolean => e.name === null || isPathEnd(e.name, e.to);
-  /** Whether a file with this import may export from it unnamed: one whose name the imported file defines is an import for the file's own use. */
+  /** Whether a file with this import may export from it unnamed. One whose name the imported file defines is taken to be for the file's own use. */
   const passesUnnamed = (e: Edge): boolean => namesNothing(e) && !(e.name !== null && e.files.some((f) => defined.get(f)?.has(e.name!)));
   /** Whether importing `name` from one of these files gives a name some file defines, as far as the graph says. */
   const provided = (files: readonly string[], name: string, seen: Set<string>): boolean =>
@@ -208,17 +208,25 @@ function nameReach(edges: Iterable<ImportEdge>, named: NamedSymbols, indexOf: Re
       if (seen.has(file)) return false;
       seen.add(file);
       const of = byFile.get(file);
-      return !!defined.get(file)?.has(name) || !!of?.edges.some((e) => (e.name === name || passesUnnamed(e)) && provided(e.files, name, seen));
+      return !!defined.get(file)?.has(name) || !!of?.edges.some((e) => (e.name === name || (INDEX_FILE.test(file) ? namesNothing(e) : passesUnnamed(e))) && provided(e.files, name, seen));
     });
+  const placed = new Map<Edge, boolean>();
+  /** Whether some file defines the name an import carries, as far as the graph says. */
+  const isPlaced = (e: Edge): boolean => {
+    let is = placed.get(e);
+    if (is === undefined) placed.set(e, (is = e.name !== null && provided(e.files, e.name, new Set())));
+    return is;
+  };
   /** The imports of a file that may bring any name. */
   const looseOf = (file: string): Edge[] => {
     const of = byFile.get(file);
     if (!of) return [];
-    return (of.loose ??= of.edges.filter((e) => e.name === null || namesNothing(e) || !provided(e.files, e.name, new Set())));
+    return (of.loose ??= of.edges.filter((e) => namesNothing(e) || !isPlaced(e)));
   };
   /**
    * Whether an import leads to the definer. `asked`: the user's file imports `name` itself, so a file on the way that doesn't define
-   * it passes it on. Else (the whole module, or a name the graph can't place) a file passes on only what it exports from another file,
+   * it passes it on. Else (the whole module, or a name the graph can't place) a file passes on only what it exports from another file
+   * (an import whose name some file defines is taken to be for its own use, though `export * from "./Button"` can read the same),
    * what it imports by the name asked of it (`via`: `import * as z` exported again) or, for an index file, all it imports: a name any
    * other file imports is for its own use.
    */
@@ -232,9 +240,10 @@ function nameReach(edges: Iterable<ImportEdge>, named: NamedSymbols, indexOf: Re
       seen.add(file);
       const passesAll = asked || INDEX_FILE.test(file);
       const explicit = passesAll ? byFile.get(file)?.byName.get(name) : undefined;
-      if (explicit) return explicit.some((e) => leadsTo(e, name, definer, asked, via, seen));
+      // One that is only the end of its path, and that no file defines, is no import of the name: it may be a sibling's export.
+      if (explicit?.some((e) => !namesNothing(e) || isPlaced(e))) return explicit.some((e) => leadsTo(e, name, definer, asked, via, seen));
       if (defined.get(file)?.has(name)) return false;
-      const onward = looseOf(file).filter((e) => passesAll || passesUnnamed(e) || e.name === via);
+      const onward = looseOf(file).filter((e) => passesAll || (namesNothing(e) && !isPlaced(e)) || e.name === via);
       return onward.some((e) => leadsTo(e, name, definer, asked, via, seen));
     });
   };
