@@ -1,0 +1,154 @@
+/**
+ * A tool call an answer names, read and written as a command (#2902): the shapes the tools write a
+ * call in, the command built from the command's own options, the quoting, and what stays a tool
+ * call because no command takes it.
+ */
+
+import { describe, it, expect } from "bun:test";
+import { spawnSync } from "bun";
+import { Command } from "commander";
+import { commandForCall, shellWord, toolCallsIn } from "../../../src/commands/cli-call.js";
+import { changesetCommands } from "../../../src/commands/changeset.js";
+import { registerProjectCommands } from "../../../src/commands/project.js";
+import { CLI_COMMAND_OF_TOOL, inCliTerms, NO_CLI_ARGUMENTS, NO_CLI_COMMAND } from "../../../src/commands/mcp-command.js";
+import { changesetBriefTool, changesetImpactTool } from "../../../src/mcp/tools/changeset-analysis-tools.js";
+import { projectStatusTool } from "../../../src/mcp/tools/project-status.js";
+
+const program = new Command("dr");
+changesetCommands(program);
+registerProjectCommands(program);
+
+const isTool = (word: string) => Object.hasOwn(CLI_COMMAND_OF_TOOL, word);
+const calls = (text: string) => toolCallsIn(text, isTool).map(({ tool, args, sameAs }) => ({ tool, args, sameAs }));
+const line = (tool: string, args: Record<string, unknown>) => commandForCall(program, CLI_COMMAND_OF_TOOL[tool]!, args);
+
+describe("toolCallsIn", () => {
+  it("reads a call written as JSON, with the ids or from it leaves to the caller", () => {
+    expect(calls('Next page: changeset_impact {"changeset":"a b","depth":3,"offset":2}.')).toEqual([
+      { tool: "changeset_impact", args: { changeset: "a b", depth: 3, offset: 2 }, sameAs: undefined },
+    ]);
+    expect(calls('(changeset_brief {"sections":["changes"]} with the same ids), then')).toEqual([
+      { tool: "changeset_brief", args: { sections: ["changes"] }, sameAs: "ids" },
+    ]);
+  });
+
+  it("reads a call written as prose or in parentheses", () => {
+    expect(calls('next: project_status with list: "x", offset: 10, rootPath: "/it\'s here".')).toEqual([
+      { tool: "project_status", args: { list: "x", offset: 10, rootPath: "/it's here" }, sameAs: undefined },
+    ]);
+    expect(calls('changeset_brief with changeset: "p", sections: ["drift"], driftLimit: 5 and driftOffset: 5 lists')).toEqual([
+      { tool: "changeset_brief", args: { changeset: "p", sections: ["drift"], driftLimit: 5, driftOffset: 5 }, sameAs: undefined },
+    ]);
+    expect(calls('changeset_verify (changeset: "p", against: {changeset: "q"}) reads it')).toEqual([
+      { tool: "changeset_verify", args: { changeset: "p", against: { changeset: "q" } }, sameAs: undefined },
+    ]);
+  });
+
+  it("finds a call with a placeholder or a shorthand, and reads no arguments from it", () => {
+    for (const text of [
+      "changeset_brief (changeset: <its name>)",
+      "codebase_extract with since=<the PR's base>",
+      'model_update {id, name, renameId: true} where',
+    ]) {
+      expect(toolCallsIn(text, isTool)).toHaveLength(1);
+      expect(toolCallsIn(text, isTool)[0].args).toBeUndefined();
+    }
+  });
+
+  it("takes a tool named alone, or with a hint about an argument, for no call", () => {
+    expect(calls('Use "changeset_list" (status: "all" lists every one)')).toEqual([]);
+    expect(calls('changeset_list (status: "all" lists every one)')).toEqual([]);
+    expect(calls("changeset_commit_preview with its name says what landing does")).toEqual([]);
+  });
+});
+
+describe("shellWord", () => {
+  it("writes a word a POSIX shell reads back as it was", () => {
+    for (const word of ["plain", "--flag", "/a b/c", "it's", '"q"', "$HOME", "a;b|c&d", "=x", "~", "", "*", "[\"a\"]", "é"]) {
+      const written = shellWord(word)!;
+      expect(spawnSync(["sh", "-c", `printf %s ${written}`]).stdout.toString()).toBe(word);
+    }
+    expect(shellWord("two\nlines")).toBeUndefined();
+  });
+});
+
+describe("commandForCall", () => {
+  it("gives the command its argument and options, with rootPath as --model", () => {
+    expect(line("changeset_brief", { changeset: "p", rootPath: "/a b", sections: ["changes", "gaps"], connectionOffset: 4, traced: true })).toBe(
+      "dr changeset brief p --sections changes,gaps --connection-offset 4 --traced --model '/a b'"
+    );
+    expect(line("changeset_impact", { changesetId: "p", list: "hubs", expandHubs: false, from: ["a.b.c"] })).toBe(
+      "dr changeset impact p --list hubs --from a.b.c"
+    );
+    expect(line("changeset_verify", { changeset: "p", against: { changeset: "q" }, matchBySource: false })).toBe(
+      "dr changeset verify p --no-match-by-source --against q"
+    );
+    expect(line("changeset_adopt_source_references", { changeset: "p", against: { base: true, extracted: true } })).toBe(
+      "dr changeset verify p --adopt-source-references --base --extracted"
+    );
+  });
+
+  it("gives no command where one would fail or do something else", () => {
+    // An argument with no option, a value the option doesn't read, and a verify with nothing to compare with.
+    expect(line("changeset_brief", { nope: 1 })).toBeUndefined();
+    expect(line("changeset_brief", { sections: ["nope"] })).toBeUndefined();
+    expect(line("changeset_impact", { depth: 9 })).toBeUndefined();
+    expect(line("changeset_verify", { changeset: "p" })).toBeUndefined();
+    expect(line("changeset_verify", { changeset: "p", against: { code: true } })).toBeUndefined();
+    expect(line("changeset_show", { changeset: "p", limit: 5 })).toBeUndefined();
+    // A positional argument the command requires, and one a shell would read as a flag.
+    expect(line("changeset_discard", {})).toBeUndefined();
+    expect(line("changeset_brief", { changeset: "-rf" })).toBeUndefined();
+  });
+
+  it("has an option or an argument for every argument the analysis tools and project_status take", () => {
+    // Older names, accepted by the tools and never written in a call.
+    const older = new Set(["changesetId", "maxElements"]);
+    for (const [tool, shape] of [
+      ["changeset_brief", changesetBriefTool.inputSchema],
+      ["changeset_impact", changesetImpactTool.inputSchema],
+      ["project_status", projectStatusTool.inputSchema],
+    ] as const) {
+      const [, group, name] = CLI_COMMAND_OF_TOOL[tool]!.split(" ");
+      const command = program.commands.find((c) => c.name() === group)!.commands.find((c) => c.name() === name)!;
+      const takes = new Set([...command.options.map((o) => o.attributeName()), ...command.registeredArguments.map((a) => a.name())]);
+      const missing = Object.keys(shape).filter((key) => !older.has(key) && !takes.has(key === "rootPath" ? "model" : key));
+      expect({ tool, missing }).toEqual({ tool, missing: [] });
+    }
+  });
+});
+
+describe("inCliTerms on a named call", () => {
+  const context = { program, args: { changeset: "p", rootPath: "/r", ids: ["a.b.c"] } };
+
+  it("writes the command, with the changeset and root the call left out", () => {
+    expect(inCliTerms('See changeset_brief with sections: ["intent"] for every id (traced: true adds them).', context)).toBe(
+      "See `dr changeset brief p --sections intent --model /r` for every id."
+    );
+    expect(inCliTerms('changeset_brief {"sections":["changes"],"offset":5} with the same ids.', context)).toBe(
+      "`dr changeset brief p --sections changes --offset 5 --ids a.b.c --model /r`."
+    );
+  });
+
+  it("leaves a call no command takes whole, rootPath and all, and says why", () => {
+    const verify = 'changeset_verify {"changeset":"p","rootPath":"/r"}';
+    expect(inCliTerms(`Run ${verify}.`, context)).toBe(`Run ${verify} (${NO_CLI_ARGUMENTS}).`);
+    expect(inCliTerms('codebase_extract {"since":"x","rootPath":"/r"}', context)).toBe(
+      `codebase_extract {"since":"x","rootPath":"/r"} (${NO_CLI_COMMAND})`
+    );
+  });
+
+  it("writes out the calls a sentence leaves in shorthand", () => {
+    expect(
+      inCliTerms(
+        'Counted under pages, not listed: list: "stagedChangesets" (2), list: "siblingPlans" (1). Each is one call: project_status with that list and rootPath: "/r".',
+        { program }
+      )
+    ).toEndWith(
+      "Each is one call: `dr project status --list stagedChangesets --model /r`, `dr project status --list siblingPlans --model /r`."
+    );
+    expect(inCliTerms('project_status with list: "changedSourceFiles", rootPath: "/r" or list: "uncommittedSourceFiles" returns it', { program })).toBe(
+      "`dr project status --list changedSourceFiles --model /r` or `dr project status --list uncommittedSourceFiles --model /r` returns it"
+    );
+  });
+});

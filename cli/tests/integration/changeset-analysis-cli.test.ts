@@ -158,7 +158,8 @@ describe("dr changeset brief and dr changeset impact", () => {
         expect(result.isError).toBe(true);
         expect(textOf(result).suggestions).toEqual(['Use "changeset_list" to see the staged changesets (status: "all" lists every one)']);
       }
-      expect(log.mock.calls.map((call) => String(call[0]))).toEqual([
+      // Only this test's kind of line: another file's work in the same process writes to the console too (#2888).
+      expect(log.mock.calls.map((call) => String(call[0])).filter((line) => line.startsWith("[mcp]"))).toEqual([
         expect.stringContaining("[mcp] tool error: Changeset no-such-plan not found"),
         expect.stringContaining("[mcp] tool error: Changeset no-such-plan not found"),
       ]);

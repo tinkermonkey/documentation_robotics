@@ -66,11 +66,17 @@ describe("dr project status", () => {
     const { cli, ...step } = printed.nextStep;
     // The prose is the tool's, in CLI terms (#2150); the structured parts are the tool's own.
     expect(step).toEqual({ ...tool.nextStep, summary: inCliTerms(tool.nextStep.summary) });
-    // model.layout.note is prose, so the CLI prints it in CLI terms too
-    expect(printed.model).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.model))));
+    // model.layout.note is prose, so the CLI prints it in CLI terms too: the call it names as the command (#2902)
+    const { layout, ...model } = printed.model;
+    const { layout: toolLayout, ...toolModel } = tool.model;
+    expect(model).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(toolModel))));
+    expect(layout).toEqual({ ...toolLayout, note: toolLayout.note.replace("project_upgrade with relayout: true", "`dr upgrade --dry-run --relayout`") });
     expect(printed.spec).toEqual(tool.spec);
-    // its more line names the call too, so it is prose in CLI terms
-    expect(printed.changesets).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(tool.changesets))));
+    // its more line names a call for each list it only counts: here, the command for each (#2902)
+    const { more, ...changesets } = printed.changesets;
+    const { more: toolMore, ...toolChangesets } = tool.changesets;
+    expect(changesets).toEqual(JSON.parse(answerInCliTerms(JSON.stringify(toolChangesets))));
+    expect(more).toBe(toolMore.replace(/Each is one call: .*$/, `Each is one call: \`dr project status --list stagedChangesets --model ${realpathSync(root)}\`.`));
   });
 
   it("reads the project from --model, wherever it runs", async () => {

@@ -33,6 +33,7 @@ import { conformanceCommand } from "./commands/conformance.js";
 import { changesetCommands } from "./commands/changeset.js";
 import { farmCommands } from "./commands/farm.js";
 import { registerProjectCommands } from "./commands/project.js";
+import { setCliProgram } from "./commands/mcp-command.js";
 import { claudeCommands } from "./commands/claude.js";
 import { copilotCommands } from "./commands/copilot.js";
 import { analyzerCommands } from "./commands/analyzer.js";
@@ -1146,6 +1147,9 @@ copilotCommands(program);
 
 // Analyzer integration subcommands
 analyzerCommands(program);
+
+// Every command is registered: an answer's next call is written against them (#2902).
+setCliProgram(program);
 
 // Execute CLI with proper telemetry span wrapping
 // This creates a root span that all child spans will be linked to

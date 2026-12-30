@@ -34,6 +34,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A next call a `dr` command names can be run as printed (#2902).** `more` came out as the tool's name
+  turned into a command with its JSON arguments after it, a `"--model"` key inside. `dr changeset brief`,
+  `impact`, `verify`, `commit` and `show`, and `dr project status`, now print the command, between backticks
+  and quoted for a POSIX shell. A structured `next` of the status carries it as `cli`, and `nextStep.cli.commands`
+  has the step's arguments where the command takes them. A call with no command, or with an argument the command
+  has no option for, stays the tool call, whole, and says so. A call that left your long list of ids to "the same
+  ids" writes them all. MCP answers are unchanged.
 - **A `codebase_extract` `decide` answer names the element a symbol already has (#2756),** with the `model_update` or `changeset_unstage` call that changes it, for a `card` item and for the cards a `where` item skips as `modelled`.
 - **`decide` answers say what was recorded (#2761).** A second `name` for one element in a call is refused, naming the first item. `none` on a symbol another element also names answers `applied`, not `no-match`, naming that element. A `none` whose changeset write fails is taken back with the rest. A `where` item no longer answers `matched-untouched` when it passed over changed cards (`no-match`) or they wait (`waiting`), and one with `as: "none"` says what it unstaged.
 - **A `decide` name an element of the type already has is said (#2832).** The second element is still staged; its result warns, with the calls that make the two one. `list: "suggestedLinks"` drops links of an element unstaged since the run.

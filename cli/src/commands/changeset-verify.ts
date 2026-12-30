@@ -35,6 +35,7 @@ import {
 } from "../core/source-reference-adoption.js";
 import { CLIError, getErrorMessage } from "../utils/errors.js";
 import { isJson } from "../utils/globals.js";
+import { inCliTerms } from "./mcp-command.js";
 
 export interface ChangesetVerifyOptions {
   model?: string;
@@ -131,6 +132,8 @@ export async function changesetVerifyCommand(
       throw error;
     });
     if (note) report.notes.push(...(await note(countsOfReport(report.summary))));
+    const context = { args: { changeset: plannedChangeset.name, rootPath: model.rootPath } };
+    report.notes = report.notes.map((line) => inCliTerms(line, context));
 
     if (options.adoptSourceReferences) {
       const result = await adoptVerifiedSourceReferences(model, manager, {
@@ -142,6 +145,7 @@ export async function changesetVerifyCommand(
           ? "Pass the plan as [planned] and the as-built changeset with --against"
           : "Pass the plan as [planned]: the active changeset is the as-built one",
       });
+      result.next = inCliTerms(result.next, context);
       if (json) {
         console.log(JSON.stringify(result, null, 2));
       } else {
@@ -171,7 +175,10 @@ export async function changesetVerifyCommand(
       console.log(formatVerifyReport(report));
     }
   } catch (error) {
-    fail(getErrorMessage(error), error instanceof CLIError ? error.suggestions?.join("\n") : undefined);
+    fail(
+      inCliTerms(getErrorMessage(error)),
+      error instanceof CLIError ? error.suggestions?.map((suggestion) => inCliTerms(suggestion)).join("\n") : undefined
+    );
   }
 }
 

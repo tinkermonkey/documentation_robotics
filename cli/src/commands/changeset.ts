@@ -34,6 +34,7 @@ import { findElementLayer } from "../utils/element-utils.js";
 import { LANDED_PLAN_NEXT_STEP } from "../core/changeset-write-refusal.js";
 import { changesetVerifyCommand } from "./changeset-verify.js";
 import { registerChangesetAnalysisCommands } from "./changeset-analysis.js";
+import { inCliTerms } from "./mcp-command.js";
 import { filesToCommit, landingWrites } from "../mcp/tools/changeset-landed.js";
 
 /**
@@ -431,12 +432,13 @@ export async function landsOverOverlaps(
  */
 async function sayLandingWarnings(manager: StagingAreaManager, model: Model, changeset: Changeset): Promise<string[]> {
   const conflicts = planConflictsWithBase(model.rootPath, changeset);
+  const context = { args: { changeset: changeset.name, rootPath: model.rootPath } };
   const warnings = [
     ...(conflicts ? [baseConflictsWarning(conflicts)] : []),
     ...(await landingVerifyWarnings({ manager, rootPath: model.rootPath, codebaseRoot: model.codebaseRoot ?? model.rootPath, changeset })),
     ...(await landingLeftBehind({ model, changeset })),
     ...(await landingTestsWithoutSketch({ manager, model, changeset })),
-  ];
+  ].map((warning) => inCliTerms(warning, context));
   if (!isJson()) for (const warning of warnings) console.log(ansis.yellow(`⚠ ${warning}`));
   return warnings;
 }
@@ -1130,7 +1132,10 @@ export async function changesetShowCommand(name: string | undefined, options: { 
     if (isJson()) {
       // changeset_show's answer, every change on one page
       const limit = Math.max(1, changeset.changes.length);
-      console.log(JSON.stringify(await changesetShowView(manager, changeset, { detail: "summary", limit })));
+      const view = await changesetShowView(manager, changeset, { detail: "summary", limit });
+      // `more` can name a call (the reviewer's verdicts, when they are cut): as the command here.
+      const more = typeof view.more === "string" ? { more: inCliTerms(view.more, { args: { rootPath: model.rootPath } }) } : {};
+      console.log(JSON.stringify({ ...view, ...more }));
       return;
     }
 
@@ -2148,11 +2153,11 @@ export async function changesetCommitCommand(
           });
         }
         if (isJson()) {
-          console.log(JSON.stringify({ status: "error", code: 1, message: getErrorMessage(error) }));
+          console.log(JSON.stringify({ status: "error", code: 1, message: inCliTerms(getErrorMessage(error)) }));
         } else {
-          console.error(ansis.red(`Error: ${getErrorMessage(error)}`));
+          console.error(ansis.red(`Error: ${inCliTerms(getErrorMessage(error))}`));
           if (error instanceof CLIError && error.suggestions?.length) {
-            for (const suggestion of error.suggestions) console.error(ansis.dim(`  ${suggestion}`));
+            for (const suggestion of error.suggestions) console.error(ansis.dim(`  ${inCliTerms(suggestion)}`));
           }
         }
         await restore().catch((restoreError) =>
