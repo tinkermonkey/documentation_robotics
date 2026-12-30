@@ -69,6 +69,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
       const did = (what: string, detail: unknown) => note({ seed, order: [...order, `${changeset} ${ids ?? "whole"}`], did: what, detail, ...(what === "wrong" ? { rows } : {}) });
       let kept = false;
       for (const onConflict of ["refuse", "keep-base"]) {
+        // To compare two versions of dr on plans an older one wrote: what those lose is not all seen.
+        if (process.env.DR_LANDING_OLD) await world!.forgetElements();
         const result = await call("changeset_commit", { changeset, onConflict, ...part });
         clearModelCache();
         kept = onConflict === "keep-base";

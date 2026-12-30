@@ -466,6 +466,8 @@ supposed to confirm it, and git already shows everything that changed.
   - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
     base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
+  - an element would be at two ids: the change that took it from its old one is unstaged, or the plan moves it from both the id it had and the one the
+    base has moved it to.
 
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved

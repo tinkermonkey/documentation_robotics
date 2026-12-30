@@ -134,9 +134,11 @@ export interface Change {
    * element at another id. Where it is another element than `before`'s, the update gives the id to it and
    * replaces the one there (`takerOf`); once the base has the one that took the id, this is the `before` to
    * merge against. Any change may carry it: an edit or a delete whose `madeOn` is `before`'s element is an
-   * ordinary one, and on a link it is kept as it is (room for both ends, `{ source, target }`). Absent in
+   * ordinary one. On a link it is `LinkEnds` (#2866): `{ source, target }`, each the stored `id` and `name` of the
+   * element at that end, with the `path` it had where the plan moves it. An added link has the elements of the
+   * plan's view after the call, a removed one those before it; `misplacedLinks` lands by them. Absent in
    * changesets staged before it; an older version that writes to the changeset drops it, and then merges the
-   * update as an edit.
+   * update as an edit and lands the link by its dotted ids.
    */
   madeOn?: Record<string, unknown>;
 }

@@ -5,12 +5,13 @@
  * did is read from the model alone. A link is known by the elements at its ends, wherever each is.
  */
 
-import { appendFile, mkdir, realpath, rm } from "node:fs/promises";
+import { appendFile, mkdir, readdir, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { parse, stringify } from "yaml";
 import { Model } from "../../src/core/model.js";
 import { McpToolRegistry } from "../../src/mcp/tool-registry.js";
 import { clearModelCache } from "../../src/mcp/tools/shared.js";
@@ -87,6 +88,17 @@ export class MovingElements {
     await this.client.close();
     clearModelCache();
     await rm(this.rootPath, { recursive: true, force: true });
+  }
+
+  /** Drops what every staged change says of the element it was made on, as dr 0.25.0 does when it writes to a changeset. */
+  async forgetElements(): Promise<void> {
+    const dir = join(this.rootPath, "documentation-robotics", "changesets");
+    for (const name of await readdir(dir)) {
+      const file = join(dir, name, "changes.yaml");
+      const text = await readFile(file, "utf-8").catch(() => "");
+      if (text.includes("madeOn")) await writeFile(file, stringify(parse(text, (key, value) => (key === "madeOn" ? undefined : value))));
+    }
+    clearModelCache();
   }
 
   call(name: string, args: Record<string, unknown> = {}): Promise<any> {

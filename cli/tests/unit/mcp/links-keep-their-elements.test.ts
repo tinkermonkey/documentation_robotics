@@ -146,6 +146,14 @@ describe("a landing puts a link between its own elements, or names them", () => 
     expect(await w.links("base")).toEqual(new Set([`third serves ${SELLER}`, `other serves ${BUYER}`, `${SHOP} realizes other`]));
   });
 
+  it("refuses to leave an element at two ids when half of a swap is unstaged", async () => {
+    await w.ok("model_update", { id: THING, newId: SPARE });
+    await w.ok("model_update", { id: OTHER, newId: THING });
+    await w.ok("model_update", { id: SPARE, newId: OTHER });
+    await w.ok("changeset_unstage", { changeset: "plan", elementId: THING });
+    expect(await refusal()).toContain("it would be there twice");
+  });
+
   it("lands a part that gives an id to one element and then to another", async () => {
     await take(OTHER, THING);
     await take(THIRD, THING);
