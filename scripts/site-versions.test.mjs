@@ -19,7 +19,8 @@ import {
   liveSiteProblems,
   placeholder,
   publishedVersions,
-  siteVersions
+  siteVersions,
+  viewerPin
 } from "./site-versions.mjs";
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
@@ -105,6 +106,31 @@ test("a release or viewer version that can't be read is an error", () => {
     () => publishedVersions(answers("cli-v0.3.0\nspec-v0.2.0\n", "no pin")),
     /no VIEWER_VERSION/
   );
+});
+
+test("this checkout's viewer pin is one the site deploy can read", () => {
+  assert.match(
+    viewerPin(
+      readFileSync(path("../cli/scripts/download-viewer.sh"), "utf-8")
+    ) ?? "",
+    /^\d+\.\d+\.\d+$/
+  );
+  assert.equal(viewerPin('VIEWER_VERSION="${PIN:-1.2.3}"'), undefined);
+});
+
+test("the Pages workflow fills the page, and deploys again after the Release workflow", () => {
+  const pages = readFileSync(path("../.github/workflows/pages.yml"), "utf-8");
+  const release = readFileSync(
+    path("../.github/workflows/release.yml"),
+    "utf-8"
+  );
+  const name = release.match(/^name: (.+)$/m)?.[1];
+  assert.ok(pages.includes(`workflows: [${name}]`), `workflow_run on ${name}`);
+  assert.match(
+    pages,
+    /node scripts\/site-versions\.mjs fill site\/index\.html _site\/index\.html/
+  );
+  assert.doesNotMatch(pages, /cp site\/index\.html/);
 });
 
 test("the live check finds a stale version", () => {

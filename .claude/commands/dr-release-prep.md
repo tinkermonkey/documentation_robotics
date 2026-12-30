@@ -247,7 +247,9 @@ Then:
 - Confirm the site. Publishing the release is what changes it: the "Publish overview site" workflow runs
   when the release run finishes (`gh run list --workflow pages.yml -L 2`), and
   `node scripts/site-versions.mjs check-live` must then name the new versions (the page is cached for a
-  few minutes). If it doesn't, read that run's log; `gh workflow run pages.yml` deploys again.
+  few minutes). If it doesn't, read that run's log; `gh workflow run pages.yml` deploys again. The site
+  follows the GitHub releases, so after making one by hand (the run published to npm and then failed to
+  create it) run that command yourself.
 - Plugin users get the new plugin version with `claude plugin marketplace update documentation-robotics`,
   then `claude plugin update dr@documentation-robotics`.
 

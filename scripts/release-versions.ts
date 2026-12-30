@@ -33,7 +33,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { modelCurrencyRows } from "./release-model-currency.mjs";
-import { KINDS, SITE_RELEASE, SITE_VERSION, placeholder } from "./site-versions.mjs";
+import { KINDS, SITE_RELEASE, SITE_VERSION, placeholder, viewerPin } from "./site-versions.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SEMVER = /^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/;
@@ -255,6 +255,9 @@ function checkSite(): void {
     expect(`${PATHS.site} (${kind} versions)`, allMatches(PATHS.site, SITE_VERSION(kind)), placeholder(kind), fix);
     expect(`${PATHS.site} (${kind} release link)`, allMatches(PATHS.site, SITE_RELEASE[kind]), placeholder(kind), fix);
   }
+  // The deploy reads the pin at the release's tag, so one it can't read would fail every deploy until the next release.
+  const pin = viewerPin(read(PATHS.viewerScript));
+  check(`${PATHS.viewerScript} (VIEWER_VERSION)`, pin !== undefined, pin ?? "(not read)", 'write it as VIEWER_VERSION="X.Y.Z": the site deploy reads it');
 }
 
 /** This repo's DR model: its manifest must say the release's spec version (#2229). */

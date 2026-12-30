@@ -12,7 +12,7 @@
  * site keeps what it showed: it never shows an empty version.
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const REPO = "tinkermonkey/documentation_robotics";
@@ -89,6 +89,10 @@ function gh(args) {
   });
 }
 
+/** The viewer version download-viewer.sh pins, as X.Y.Z; undefined when the site couldn't read it. */
+export const viewerPin = (script) =>
+  script.match(/^VIEWER_VERSION="(\d+\.\d+\.\d+)"/m)?.[1];
+
 /**
  * The versions published now: the latest CLI and spec releases (not drafts or prereleases) and the viewer
  * that CLI release bundles (VIEWER_VERSION at its tag). Throws when one can't be read.
@@ -111,7 +115,7 @@ export function publishedVersions(run = gh) {
     "-H",
     "Accept: application/vnd.github.raw+json"
   ]);
-  const viewer = script.match(/VIEWER_VERSION="(\d+\.\d+\.\d+)"/)?.[1];
+  const viewer = viewerPin(script);
   if (!viewer)
     throw new Error(`no VIEWER_VERSION in ${VIEWER_SCRIPT} at cli-v${cli}`);
   return { cli, spec, viewer };
@@ -139,14 +143,14 @@ async function main([command, ...args]) {
     console.log(`Filled ${args[1]} with ${describe(versions)}.`);
   } else if (command === "check-live" && args.length === 0) {
     const versions = publishedVersions();
-    // GitHub Pages is cached for some minutes: a fresh query reads what is deployed now.
-    const response = await fetch(`${LIVE_URL}?t=${Date.now()}`);
+    const response = await fetch(LIVE_URL);
     if (!response.ok)
       throw new Error(`${LIVE_URL} answered ${response.status}`);
     const problems = liveSiteProblems(await response.text(), versions);
     if (problems.length > 0)
       throw new Error(
-        `the live site is behind (${problems.join("; ")}): run \`gh workflow run pages.yml\``
+        `the live site is behind (${problems.join("; ")}). GitHub Pages caches the page for 10 minutes; ` +
+          "if it is still behind after that, run `gh workflow run pages.yml`"
       );
     console.log(`The live site shows ${describe(versions)}.`);
   } else {
@@ -154,9 +158,10 @@ async function main([command, ...args]) {
   }
 }
 
+// Run as a script, not imported. Node gives import.meta.url the real path, so compare with that.
 if (
   process.argv[1] &&
-  import.meta.url === pathToFileURL(process.argv[1]).href
+  import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href
 ) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(
