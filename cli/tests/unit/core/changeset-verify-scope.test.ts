@@ -81,6 +81,24 @@ describe("a subset's counts (#1346)", () => {
     expect(parts[0] + parts[1]).toBe(report.summary.elements.planned);
   });
 
+  it("layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)", () => {
+    const lead = (id: string) => ({ id, files: ["src/a.ts"], reading: "changed" as const });
+    const withLeads = {
+      ...report,
+      onChangedFiles: [lead("api.operation.x"), lead("data-model.objectschema.y")],
+      unreferencedChangedFiles: [{ file: "src/new.ts", reading: "new" as const }],
+    };
+    const compact = compactVerifyReport(withLeads, { layers: ["data-model"] }) as CompactVerifyReport;
+    expect(compact.onChangedFiles).toMatchObject({ total: 1, first: [lead("data-model.objectschema.y")] });
+    expect(compact.unreferencedChangedFiles).toMatchObject({ total: 1 });
+    expect(compact.subset?.note).toContain("files no element names");
+    // None of the slice's: the header leaves the leads out, and a sections call doesn't claim the plan has none.
+    const none = compactVerifyReport(withLeads, { layers: ["ux"] }) as CompactVerifyReport;
+    expect(none.onChangedFiles).toBeUndefined();
+    const listed = compactVerifyReport(withLeads, { sections: ["onChangedFiles"], layers: ["ux"] }) as VerifySectionsReport;
+    expect(JSON.stringify(listed)).not.toContain("No onChangedFiles");
+  });
+
   it("ids that name nothing planned say so, not that the plan is empty", () => {
     const narrowed = narrowVerifyReport(report, { ids: ["api.operation.nope"] });
     expect(narrowed.summary.elements.planned).toBe(0);

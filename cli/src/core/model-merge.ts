@@ -23,6 +23,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { acceptedGapKey, readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import type { Change } from "./changeset.js";
+import { GIT_READ_CONFIG } from "./git-read-config.js";
 import { Model } from "./model.js";
 
 const run = promisify(execFile);
@@ -149,19 +150,21 @@ export async function loadModelSide(projectRoot: string): Promise<ModelSide> {
 }
 
 /**
- * The model as a git ref holds it, read from a copy of its `documentation-robotics/` folder in a
- * temporary directory. Throws when the ref has no model.
+ * The model as a git ref holds it, read from a copy of its `documentation-robotics/model/` folder in
+ * a temporary directory: the committed model alone. The changeset folders beside it are not read, and
+ * on a long-lived model they are most of what git would have to copy (#2748). Throws when the ref has
+ * no model.
  */
 export async function modelSideAtRef(projectRoot: string, ref: string): Promise<ModelSide> {
   assertRef(ref);
-  const top = (await run("git", ["rev-parse", "--show-toplevel"], { cwd: projectRoot })).stdout.trim();
+  const top = (await run("git", [...GIT_READ_CONFIG, "rev-parse", "--show-toplevel"], { cwd: projectRoot })).stdout.trim();
   // git names its top folder with symlinks resolved, so the project's path has to be too.
   const rel = path.relative(top, await realpath(projectRoot));
-  const folder = path.posix.join(rel.split(path.sep).join("/"), "documentation-robotics") || "documentation-robotics";
+  const folder = path.posix.join(rel.split(path.sep).join("/"), "documentation-robotics", "model");
   const dir = await mkdtemp(path.join(os.tmpdir(), "dr-merge-"));
   try {
     await new Promise<void>((resolve, reject) => {
-      const archive = spawn("git", ["archive", ref, "--", folder], { cwd: top });
+      const archive = spawn("git", [...GIT_READ_CONFIG, "archive", ref, "--", folder], { cwd: top });
       const tar = spawn("tar", ["-x", "-C", dir]);
       let failure = "";
       archive.stderr.on("data", (d: Buffer) => (failure += d.toString()));

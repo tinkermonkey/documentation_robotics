@@ -2273,6 +2273,23 @@ application.applicationfunction.assess-selected-index:
     created_at: 2026-11-25T17:00:03.724Z
     updated_at: 2026-11-25T17:00:03.724Z
     version: 1
+application.applicationfunction.atomic-copy:
+  id: ace8e3a5-ea87-490e-91ad-511153b055ea
+  path: application.applicationfunction.atomic-copy
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: atomicCopy
+  description: "Copy a file over a destination atomically, through the same temporary file and rename as atomicWrite, keeping the destination's mode: what a backup and its restore copy the model's files with."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: atomicCopy
+  metadata:
+    created_at: 2026-12-30T03:26:43.933Z
+    updated_at: 2026-12-30T03:26:43.933Z
+    version: 1
 application.applicationfunction.atomic-write:
   id: b7c8ead8-6b2b-4d81-a471-8ea7baaff245
   path: application.applicationfunction.atomic-write
@@ -2280,7 +2297,7 @@ application.applicationfunction.atomic-write:
   type: applicationfunction
   layer_id: application
   name: atomicWrite
-  description: "Write content to a file atomically: to a temporary file unique to the call (so two writers of one file never share a temp file), then rename it over the target. A reader sees the old file or the new one, never a half-written one; a failed write removes its temp file."
+  description: "Write content to a file atomically: to a temporary file unique to the call (so two writers of one file never share a temp file), then rename it over the target. A reader sees the old file or the new one, never a partial or mixed one; a symlink, the file's mode, the refusal of a read-only file and, as far as the process may set them, its owner and group are kept, a folder, pipe or device is written as a plain write would, and a failed write removes its temp file."
   source_reference:
     provenance: extracted
     locations:
@@ -2288,8 +2305,8 @@ application.applicationfunction.atomic-write:
         symbol: atomicWrite
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.attach-route-edge-types:
   id: 99153d9f-e1ec-48ba-988a-2055b669c468
   path: application.applicationfunction.attach-route-edge-types
@@ -6931,7 +6948,7 @@ application.applicationfunction.check-consumed-apis:
   type: applicationfunction
   layer_id: application
   name: checkConsumedApis
-  description: Reads the candidates against the model's elements and relationships and lists the leads. An element is named by its dotted id and a relationship names an element by either of its ids (uuid or path), so a client already linked to an external component or an operation is not flagged.
+  description: "Reads the candidates against the model's elements and relationships and lists the leads. A client is looked for in every file that calls the API, not the sample a candidate lists. Each lead keeps the files it rests on so `files` and `since` can narrow it (#2817): a finding about an element, that element's own files; a client the model lacks, the client's files and its API description. An element is named by its dotted id and a relationship names an element by either of its ids (uuid or path), so a client already linked to an external component or an operation is not flagged."
   source_reference:
     provenance: extracted
     locations:
@@ -6939,8 +6956,8 @@ application.applicationfunction.check-consumed-apis:
         symbol: checkConsumedApis
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T14:22:40.416Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.check-description-only-plan:
   id: 7f558168-4305-45ee-bd0a-fae2df41036c
   path: application.applicationfunction.check-description-only-plan
@@ -7504,7 +7521,7 @@ application.applicationfunction.checkout-context-watch:
   type: applicationfunction
   layer_id: application
   name: CheckoutContext.watch
-  description: Watches the checkout's documentation-robotics/model/, changesets/ and annotations/ and its active-changeset marker in .dr/, and reports each change to the handler for its part.
+  description: Watches the checkout's documentation-robotics/model/, changesets/ and annotations/ and its active-changeset marker in .dr/, and reports each change to the handler for its part. A write's temporary file is not reported, only the rename over the real file.
   source_reference:
     provenance: extracted
     locations:
@@ -7512,8 +7529,8 @@ application.applicationfunction.checkout-context-watch:
         symbol: CheckoutContext.watch
   metadata:
     created_at: 2026-11-24T21:42:21.516Z
-    updated_at: 2026-11-24T21:42:21.516Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.058Z
+    version: 2
 application.applicationfunction.checkout-context-with-annotations:
   id: 63a754c4-9658-42f3-84d8-946580682e67
   path: application.applicationfunction.checkout-context-with-annotations
@@ -8363,7 +8380,7 @@ application.applicationfunction.code-changes-since:
   type: applicationfunction
   layer_id: application
   name: codeChangesSince
-  description: "Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`. Files outside the codebase root, and DR's own folders, are left out. When `since` is a local branch behind its upstream, the result carries behindUpstream: the upstream's merge base and both ranges' file counts (#2191)."
+  description: "Files changed between the merge base of `since` and HEAD, and in the working tree, relative to `codebaseRoot`. Files outside the codebase root, and DR's own folders, are left out. When `since` is a local branch behind its upstream, the result carries behindUpstream: the upstream's merge base and both ranges' file counts (#2191). It gives the base's text of a file (fileAtBase); a caller that knows its files can read them together first (readAtBase), in a few git calls however many there are, where each would otherwise start git (#2748)."
   source_reference:
     provenance: extracted
     locations:
@@ -8371,8 +8388,8 @@ application.applicationfunction.code-changes-since:
         symbol: codeChangesSince
   metadata:
     created_at: 2026-11-20T15:04:09.981Z
-    updated_at: 2026-12-29T11:46:54.390Z
-    version: 2
+    updated_at: 2026-12-30T06:21:00.916Z
+    version: 3
 application.applicationfunction.code-evidence-answer:
   id: 6726b60f-55f3-47ff-9ebf-d3527d27c9e6
   path: application.applicationfunction.code-evidence-answer
@@ -9241,7 +9258,7 @@ application.applicationfunction.compare-snapshots:
   type: applicationfunction
   layer_id: application
   name: compareSnapshots
-  description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. Probabilities inside a band are not drift."
+  description: "Compare two suggestion snapshots: the symbols whose suggested type or band moved, new and gone symbols, and what differs besides the code. A caller can narrow each list by the symbol's file before it is cut (#2817). Probabilities inside a band are not drift."
   source_reference:
     provenance: extracted
     locations:
@@ -9249,8 +9266,8 @@ application.applicationfunction.compare-snapshots:
         symbol: compareSnapshots
   metadata:
     created_at: 2026-12-03T17:14:03.143Z
-    updated_at: 2026-12-03T17:14:03.143Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.compare-versions:
   id: 20c5dc94-ae50-43a7-af2c-c5a491b229e2
   path: application.applicationfunction.compare-versions
@@ -9774,6 +9791,23 @@ application.applicationfunction.connectivity-analyzer-get-connectivity-stats:
     created_at: 2026-11-20T15:05:58.730Z
     updated_at: 2026-11-20T15:05:58.730Z
     version: 1
+application.applicationfunction.consumed-api-groups:
+  id: 003f2941-2794-496d-b9c1-d0b452e5b626
+  path: application.applicationfunction.consumed-api-groups
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: consumedApiGroups
+  description: Groups a consumed-API check's findings per element and keeps each group's findings with it, so `files` can narrow the findings before they are counted (#2817).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/consumed-api-check.ts
+        symbol: consumedApiGroups
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
+    version: 1
 application.applicationfunction.consumed-apis-call:
   id: 66c157cc-74eb-4b0a-bce4-de22278f3a4f
   path: application.applicationfunction.consumed-apis-call
@@ -9781,7 +9815,7 @@ application.applicationfunction.consumed-apis-call:
   type: applicationfunction
   layer_id: application
   name: consumedApisCall
-  description: The call that lists the consumed-APIs findings, grouped per element.
+  description: The call that lists the consumed-APIs findings, grouped per element. It carries the caller's since, files and rootPath, so the list it reads is scoped as the answer that named it (#2817).
   source_reference:
     provenance: extracted
     locations:
@@ -9789,8 +9823,8 @@ application.applicationfunction.consumed-apis-call:
         symbol: consumedApisCall
   metadata:
     created_at: 2026-12-23T14:06:05.687Z
-    updated_at: 2026-12-23T14:06:05.687Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 2
 application.applicationfunction.consumed-apis-section:
   id: 9b37f301-a1bc-4349-ae31-e9a44b3b65b4
   path: application.applicationfunction.consumed-apis-section
@@ -9798,7 +9832,7 @@ application.applicationfunction.consumed-apis-section:
   type: applicationfunction
   layer_id: application
   name: consumedApisSection
-  description: "The consumedApis part of a codebase_verify answer: counts and a sections call by default, the grouped findings paged with limit and offset when sections names consumedApis, and only a pointer when layers leaves out the api layer."
+  description: "The consumedApis part of a codebase_verify answer: counts and a sections call by default, the grouped findings paged with limit and offset when sections names consumedApis, and only a pointer when layers leaves out the api layer. `files` narrows the findings and their counts, and `since` orders and counts them, by the files each finding is about (#2817)."
   source_reference:
     provenance: extracted
     locations:
@@ -9806,8 +9840,8 @@ application.applicationfunction.consumed-apis-section:
         symbol: consumedApisSection
   metadata:
     created_at: 2026-12-23T13:49:27.728Z
-    updated_at: 2026-12-23T13:49:27.728Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.content-change-files:
   id: cf49146f-6d59-49a7-b9ff-46cda2974bd7
   path: application.applicationfunction.content-change-files
@@ -14297,6 +14331,23 @@ application.applicationfunction.element-under-earlier-id:
     created_at: 2026-11-20T16:36:37.954Z
     updated_at: 2026-11-20T16:36:37.954Z
     version: 1
+application.applicationfunction.elements-by-file:
+  id: d3704a2c-5bb1-4fca-acb2-88b498bff278
+  path: application.applicationfunction.elements-by-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: elementsByFile
+  description: The live elements by the files they name (at their new path when the range renamed them), built once per model read. The same-file advice and the test suite cards read one file's elements from it, not every element (#2748).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/extraction-plan.ts
+        symbol: elementsByFile
+  metadata:
+    created_at: 2026-12-30T06:09:56.063Z
+    updated_at: 2026-12-30T06:09:56.063Z
+    version: 1
 application.applicationfunction.elements-naming:
   id: 81828466-2e6d-4d97-83ce-786208411506
   path: application.applicationfunction.elements-naming
@@ -14593,7 +14644,7 @@ application.applicationfunction.ensure-changeset-merge-rule:
   type: applicationfunction
   layer_id: application
   name: ensureChangesetMergeRule
-  description: Writes documentation-robotics/changesets/.gitattributes with merge=union for */changes.yaml and */unstaged.yaml so two branches staging into one changeset merge without a conflict (#1705)
+  description: Writes documentation-robotics/changesets/.gitattributes with merge=union for */changes.yaml and */unstaged.yaml so two branches staging into one changeset merge in git, and documentation-robotics/.gitignore with *.tmp so a temporary file a cut-short write leaves is never committed; keeps the lines already there.
   source_reference:
     provenance: manual
     locations:
@@ -14601,8 +14652,8 @@ application.applicationfunction.ensure-changeset-merge-rule:
         symbol: ensureChangesetMergeRule
   metadata:
     created_at: 2026-12-05T10:32:49.094Z
-    updated_at: 2026-12-05T10:32:49.094Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.ensure-dir:
   id: 692f0351-e527-46ef-a23f-5301fa2d772a
   path: application.applicationfunction.ensure-dir
@@ -14644,7 +14695,7 @@ application.applicationfunction.ensure-merge-rules-for-write:
   type: applicationfunction
   layer_id: application
   name: ensureMergeRulesForWrite
-  description: "What a changeset write keeps in place: the changesets' union merge rule and the model merge driver registration (best effort, debug-logged)."
+  description: "What a changeset write keeps in place on the way to something else: the changesets' union rule, the .gitignore line for temporary files (both by ensureChangesetMergeRule) and the model merge driver."
   source_reference:
     provenance: extracted
     locations:
@@ -14652,8 +14703,8 @@ application.applicationfunction.ensure-merge-rules-for-write:
         symbol: ensureMergeRulesForWrite
   metadata:
     created_at: 2026-12-16T12:08:55.177Z
-    updated_at: 2026-12-16T12:08:55.177Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.062Z
+    version: 2
 application.applicationfunction.ensure-model-merge-driver:
   id: a35b569f-d4ab-40d0-8be5-f8d4324c8e79
   path: application.applicationfunction.ensure-model-merge-driver
@@ -16713,7 +16764,7 @@ application.applicationfunction.find-api-client-candidates:
   type: applicationfunction
   layer_id: application
   name: findApiClientCandidates
-  description: "Finds where the code calls an API it does not own: API descriptions, generated clients, URLs and base-URL variables. A base-URL variable read only in a comment or a string literal is not a use of it."
+  description: "Finds where the code calls an API it does not own: API descriptions, generated clients, URLs and base-URL variables. A base-URL variable read only in a comment or a string literal is not a use of it. A candidate lists a sample of its client's files; the result also gives all of them (filesOf), which the changed-file filter, the consumed-API check and codebase_verify's `files` and `since` read (#2817)."
   source_reference:
     provenance: extracted
     locations:
@@ -16721,8 +16772,8 @@ application.applicationfunction.find-api-client-candidates:
         symbol: findApiClientCandidates
   metadata:
     created_at: 2026-12-12T17:07:32.538Z
-    updated_at: 2026-12-23T14:22:40.416Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.find-available-port:
   id: 01716bfd-2d17-4529-9450-7991910162f4
   path: application.applicationfunction.find-available-port
@@ -18742,6 +18793,23 @@ application.applicationfunction.git-add-risk:
     created_at: 2026-12-29T03:20:04.942Z
     updated_at: 2026-12-29T03:20:04.942Z
     version: 1
+application.applicationfunction.git-bytes:
+  id: ff834125-c421-4b7f-82f4-dcef2b1cc22f
+  path: application.applicationfunction.git-bytes
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: gitBytes
+  description: "One git call whose output DR parses, with the pinned settings and any request on stdin: stdout as bytes, or null when the call failed. The batched reads of files and of branches share it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-batch.ts
+        symbol: gitBytes
+  metadata:
+    created_at: 2026-12-30T04:17:17.218Z
+    updated_at: 2026-12-30T04:17:17.218Z
+    version: 1
 application.applicationfunction.git-checkout-top:
   id: fddf9c14-194b-4779-a2a7-05e2471980ca
   path: application.applicationfunction.git-checkout-top
@@ -19225,7 +19293,7 @@ application.applicationfunction.group-consumed-apis:
   type: applicationfunction
   layer_id: application
   name: groupConsumedApis
-  description: Groups a consumed-API check's findings per element (one client element repeats once per environment variable) and counts them by kind; the compact form of the block is these counts and the call that lists the groups.
+  description: "A consumed-API check's findings grouped per element and kind (one client element repeats once per environment variable): the groups of consumedApiGroups without the findings in them."
   source_reference:
     provenance: extracted
     locations:
@@ -19233,8 +19301,8 @@ application.applicationfunction.group-consumed-apis:
         symbol: groupConsumedApis
   metadata:
     created_at: 2026-12-23T13:49:27.727Z
-    updated_at: 2026-12-23T13:49:27.727Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 2
 application.applicationfunction.group-content-changes:
   id: ffb45ed4-e0b5-41fa-9257-4d8c9c5c19be
   path: application.applicationfunction.group-content-changes
@@ -19773,7 +19841,7 @@ application.applicationfunction.hold-stale-files:
   type: applicationfunction
   layer_id: application
   name: holdStaleFiles
-  description: "codebase_verify on an index stale in only some files (#2603): takes every entry in a stale file out of the analyzer's report, lists the model's elements among them as not checked (kind staleIndex), and works the layers' statuses and counts out again over the rest. Pure; nothing is decided."
+  description: "codebase_verify on an index stale in only some files (#2603): takes every entry in a stale file out of the analyzer's report, lists the model's elements among them as not checked (kind staleIndex), and works the layers' statuses and counts out again over the rest. Links a kept rule or a recorded rejection already decided stay listed, so their counts match. Pure; nothing is decided."
   source_reference:
     provenance: extracted
     locations:
@@ -19781,8 +19849,8 @@ application.applicationfunction.hold-stale-files:
         symbol: holdStaleFiles
   metadata:
     created_at: 2026-12-25T10:11:54.857Z
-    updated_at: 2026-12-25T10:11:54.857Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.454Z
+    version: 2
 application.applicationfunction.hold-stale-in-plan:
   id: e4b2dd16-8911-4de7-b290-e49b1a62d487
   path: application.applicationfunction.hold-stale-in-plan
@@ -20445,7 +20513,7 @@ application.applicationfunction.inferred-tests-links:
   type: applicationfunction
   layer_id: application
   name: inferredTestsLinks
-  description: codebase_verify's testing layer lists tests links the code shows only through the test file's name or a rejected symbol apart from drift, for the agent to check; they don't count against the layer's status.
+  description: "codebase_verify's testing layer compares the matched test cases' tests links: in the code only, to check (the model's the graph can't confirm) and, apart from drift, those shown only by inference. A link the code shows that a recorded rejection or a kept relationship rule leaves out is listed under relationships.ignored with why, never counted as a difference (#2821)."
   source_reference:
     provenance: manual
     locations:
@@ -20453,8 +20521,8 @@ application.applicationfunction.inferred-tests-links:
         symbol: testsRelationships
   metadata:
     created_at: 2026-12-21T19:58:23.582Z
-    updated_at: 2026-12-21T19:58:23.582Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.init-project:
   id: ebd2d812-b3e7-49ea-8eb5-4dca39fae896
   path: application.applicationfunction.init-project
@@ -20818,7 +20886,7 @@ application.applicationfunction.interpret-block:
   type: applicationfunction
   layer_id: application
   name: interpretBlock
-  description: "The block that opens a codebase_extract answer (#1492): every card carries evidence and where a rule, the node mapping or Tier 1 has one a suggestion, nothing is staged until the agent decides; counts are over the cards left to decide (a since run's untouched symbols are counted apart in budget.untouched), the same number as undecided.total, budget.open and open.cards (#2160, #2226)."
+  description: "The block that opens a codebase_extract answer (#1492): every card carries evidence and where a rule, the node mapping or Tier 1 has one a suggestion, nothing is staged until the agent decides; counts are over the cards left to decide (a since run's untouched symbols are counted apart in budget.untouched), the same number as undecided.total, budget.open and open.cards (#2160, #2226). Its keptRules say what each kept rule did this run, links it left out included, and mark one that did nothing (#2821)."
   source_reference:
     provenance: extracted
     locations:
@@ -20826,8 +20894,8 @@ application.applicationfunction.interpret-block:
         symbol: interpretBlock
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-23T03:05:34.260Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 3
 application.applicationfunction.invoke-claude-streaming:
   id: b0b3b6bb-c2ed-4409-a70a-152741197177
   path: application.applicationfunction.invoke-claude-streaming
@@ -22765,7 +22833,7 @@ application.applicationfunction.large-drift-step:
   type: applicationfunction
   layer_id: application
   name: largeDriftStep
-  description: "nextStep when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index, for plan and review: reconcile with codebase_extract since, flagged gating."
+  description: "nextStep for a review when model drift reaches LARGE_DRIFT (referenced files or commits) on a fresh index (a plan is never gated): off a branch, reconcile with codebase_extract since and purpose reconcile; on a branch, check the branch's own part with codebase_extract since its merge base. Flagged gating."
   source_reference:
     provenance: manual
     locations:
@@ -22773,8 +22841,8 @@ application.applicationfunction.large-drift-step:
         symbol: largeDriftStep
   metadata:
     created_at: 2026-12-12T19:01:03.171Z
-    updated_at: 2026-12-12T19:01:03.171Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.058Z
+    version: 2
 application.applicationfunction.large-file-hook:
   id: f7bc5467-8ffe-413e-b2e0-0a3b8c25c1fe
   path: application.applicationfunction.large-file-hook
@@ -23071,7 +23139,7 @@ application.applicationfunction.layer-status:
   type: applicationfunction
   layer_id: application
   name: layerStatus
-  description: "The status (in step, partial, drifted, not checked), its sentence and the coverage of one layer's check. A layer with anything left uncompared is never in step: partial when nothing differs among what was compared, not checked when nothing was compared."
+  description: "The status (in step, partial, drifted, not checked), its sentence and the coverage of one layer's check. A layer with anything left uncompared is never in step: partial when nothing differs among what was compared, not checked when nothing was compared. The sentence also says how many tests links the code shows that a kept rule or a recorded rejection leaves out; they are no difference (#2821)."
   source_reference:
     provenance: extracted
     locations:
@@ -23079,8 +23147,8 @@ application.applicationfunction.layer-status:
         symbol: layerStatus
   metadata:
     created_at: 2026-11-20T18:09:28.170Z
-    updated_at: 2026-12-28T18:00:36.768Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.452Z
+    version: 3
 application.applicationfunction.layer-suggestions:
   id: dabc2688-19cc-415a-9f35-6c09ca558610
   path: application.applicationfunction.layer-suggestions
@@ -26614,7 +26682,7 @@ application.applicationfunction.model-side-at-ref:
   type: applicationfunction
   layer_id: application
   name: modelSideAtRef
-  description: Reads the model as a git ref holds it, from a temporary copy of its documentation-robotics folder.
+  description: "Reads the model as a git ref holds it, from a temporary copy of its documentation-robotics/model folder: the committed model alone, without the changeset folders beside it."
   source_reference:
     provenance: manual
     locations:
@@ -26622,8 +26690,8 @@ application.applicationfunction.model-side-at-ref:
         symbol: modelSideAtRef
   metadata:
     created_at: 2026-12-04T14:50:08.129Z
-    updated_at: 2026-12-04T14:50:08.129Z
-    version: 1
+    updated_at: 2026-12-30T06:21:00.916Z
+    version: 2
 application.applicationfunction.model-size:
   id: c906036d-12e6-4614-9086-a1131cf3fd3f
   path: application.applicationfunction.model-size
@@ -27395,7 +27463,7 @@ application.applicationfunction.narrow-verify-report:
   type: applicationfunction
   layer_id: application
   name: narrowVerifyReport
-  description: Narrows a verify report to the items ids or layers keep, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). A report no filter narrows is returned as it is.
+  description: Narrows a verify report to the items ids or layers keep, the elements on changed files included, working the summary counts out again over them and keeping the whole plan's counts beside them in wholePlan, labelled as such (#1346). Files no element names have nothing to narrow by and stay. A report no filter narrows is returned as it is.
   source_reference:
     provenance: manual
     locations:
@@ -27403,8 +27471,8 @@ application.applicationfunction.narrow-verify-report:
         symbol: narrowVerifyReport
   metadata:
     created_at: 2026-11-27T17:03:25.426Z
-    updated_at: 2026-11-27T17:03:25.426Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.narrowing-key:
   id: 81010952-3e59-4c07-a2f3-ba833a9b32fd
   path: application.applicationfunction.narrowing-key
@@ -28577,6 +28645,23 @@ application.applicationfunction.not-in-model-text:
     created_at: 2026-12-28T18:38:23.953Z
     updated_at: 2026-12-28T18:38:23.953Z
     version: 1
+application.applicationfunction.not-in-tree:
+  id: c27b98ac-5b34-4b0e-bc4f-8669277260c1
+  path: application.applicationfunction.not-in-tree
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: notInTree
+  description: "Which of the paths git calls missing the commit's tree has no entry at: only those are answered as not there at that commit."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-batch.ts
+        symbol: notInTree
+  metadata:
+    created_at: 2026-12-30T05:12:15.097Z
+    updated_at: 2026-12-30T05:12:15.097Z
+    version: 1
 application.applicationfunction.not-installed-error:
   id: 713f72bb-b5d1-49ba-86d0-8ad32c86c14a
   path: application.applicationfunction.not-installed-error
@@ -29408,7 +29493,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
+  description: A layer's report with every list a page of it, its relationships lists (ignored and accepted_gaps included) too, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -29416,8 +29501,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-30T03:39:07.704Z
-    version: 4
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 5
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -32708,6 +32793,23 @@ application.applicationfunction.read-before:
     created_at: 2026-12-29T09:51:59.116Z
     updated_at: 2026-12-29T09:51:59.116Z
     version: 1
+application.applicationfunction.read-blobs-at-commit:
+  id: 77e10642-a71b-4dc6-a00d-3eb57e2f1812
+  path: application.applicationfunction.read-blobs-at-commit
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: readBlobsAtCommit
+  description: "The text of many files at one commit, from one `git cat-file --batch` per 500 files (#2748): null for a path the commit's tree has nothing at. A path it can't answer for is left out, for the caller to read alone."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/git-batch.ts
+        symbol: readBlobsAtCommit
+  metadata:
+    created_at: 2026-12-30T04:17:17.219Z
+    updated_at: 2026-12-30T04:17:17.219Z
+    version: 1
 application.applicationfunction.read-body:
   id: a4169923-51ae-4e8f-bb05-4bd70a0ddedb
   path: application.applicationfunction.read-body
@@ -33968,7 +34070,7 @@ application.applicationfunction.reconcile-call:
   type: applicationfunction
   layer_id: application
   name: reconcileCall
-  description: The drift sentence and the reconcile call that clears it (what codebase_extract to run, with or without since).
+  description: The drift sentence and the reconcile call that clears it. A call with since names purpose reconcile, so it reconciles also when the stamp's read commit is not in the repository (#2876); with only part of the history it says to run with no since.
   source_reference:
     provenance: extracted
     locations:
@@ -33976,8 +34078,8 @@ application.applicationfunction.reconcile-call:
         symbol: reconcileCall
   metadata:
     created_at: 2026-12-14T15:35:40.405Z
-    updated_at: 2026-12-14T15:35:40.405Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.reconciled-through:
   id: 8d5cf9ff-7e3c-454e-8baf-7a094c2589ed
   path: application.applicationfunction.reconciled-through
@@ -34905,7 +35007,7 @@ application.applicationfunction.rejections-applied:
   type: applicationfunction
   layer_id: application
   name: rejectionsApplied
-  description: "What a verification says about the recorded rejections it used: the file, how many were read, how many each layer applied, and the read error when there was one."
+  description: "What a verification says about the recorded rejections it used: the file, how many were read, how many entries and tests links each layer left out because of one (ignored and relationships.ignored), and the read error when there was one."
   source_reference:
     provenance: extracted
     locations:
@@ -34921,8 +35023,8 @@ application.applicationfunction.rejections-applied:
       changeset: changeset-1795198126148-0yezre21m
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-11-20T18:09:28.172Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.relationship-batch-report:
   id: c015b87c-df37-478c-a05f-c674b1b2e09b
   path: application.applicationfunction.relationship-batch-report
@@ -36058,6 +36160,23 @@ application.applicationfunction.reopen-batch:
   metadata:
     created_at: 2026-12-30T00:01:13.159Z
     updated_at: 2026-12-30T00:01:13.159Z
+    version: 1
+application.applicationfunction.replace-file:
+  id: 32ec617b-7589-4c16-8898-c556a7d765e1
+  path: application.applicationfunction.replace-file
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: replaceFile
+  description: "Replace a file's content atomically: `fill` writes a temporary file beside it, then a rename puts that over it. A reader sees the old file or the new one, never a truncated, half-written or mixed one (#2132, #2869), which writing the target in place allows."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: replaceFile
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 application.applicationfunction.replaced-by-nothing:
   id: 6e7fc536-cc43-4f61-868f-50672ef19b94
@@ -37892,7 +38011,7 @@ application.applicationfunction.rules-applied:
   type: applicationfunction
   layer_id: application
   name: rulesApplied
-  description: "What a verification says about the project's kept rules it applied: the file, how many rules it read, how many entries each layer left out because of one (under that layer's `ignored`, the API layer's routes included), and why none was applied when the file could not be used."
+  description: "What a verification says about the project's kept rules it applied: the file, how many rules it read, how many entries and tests links each layer left out because of one (under that layer's ignored and relationships.ignored, the API layer's routes included), and why none was applied when the file could not be used."
   source_reference:
     provenance: extracted
     locations:
@@ -37900,8 +38019,8 @@ application.applicationfunction.rules-applied:
         symbol: rulesApplied
   metadata:
     created_at: 2026-12-29T11:27:47.265Z
-    updated_at: 2026-12-29T11:27:47.265Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 application.applicationfunction.run:
   id: 125a6ebc-b5c5-4381-ba8f-386a3f18a4b3
   path: application.applicationfunction.run
@@ -39006,7 +39125,7 @@ application.applicationfunction.scope-verify-list:
   type: applicationfunction
   layer_id: application
   name: scopeVerifyList
-  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. Decides nothing."
+  description: "Narrows one codebase_verify list by `files` (counting what it leaves out) and marks, orders and counts its entries by the range `since` changed (#2508, #2531): in_range by file, and on drift lists whether the difference was there at the merge base (#2315). Absent entries come first, then unknown, then present; compact lists the in-range, the absent and those unknown for a reason of their own, and counts the rest. A list a change to the model alone can add to (accepted-gap contradictions) is only ordered by `since`, never cut. Decides nothing."
   source_reference:
     provenance: extracted
     locations:
@@ -39014,8 +39133,8 @@ application.applicationfunction.scope-verify-list:
         symbol: VerifyScope.list
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-28T23:24:49.664Z
-    version: 2
+    updated_at: 2026-12-30T05:47:58.454Z
+    version: 3
 application.applicationfunction.scoped-replacements:
   id: be7fe071-2383-4d05-a4fd-34f9fec4a24a
   path: application.applicationfunction.scoped-replacements
@@ -44390,7 +44509,7 @@ application.applicationfunction.suite-named-by:
   type: applicationfunction
   layer_id: application
   name: suiteNamedBy
-  description: "The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589)."
+  description: "The elements that name a test suite's title as the start of a symbol in the suite's file (`Suite > case`), or as the symbol itself: the file's tests are modelled even though a suite card is never paired with an element (#1589). Only the elements that name the suite's file are read."
   source_reference:
     provenance: extracted
     locations:
@@ -44398,8 +44517,8 @@ application.applicationfunction.suite-named-by:
         symbol: suiteNamedBy
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
-    updated_at: 2026-12-22T21:07:45.183Z
-    version: 1
+    updated_at: 2026-12-30T06:21:00.916Z
+    version: 2
 application.applicationfunction.suite-path:
   id: 8fe366dd-7edb-4cb2-bb3b-e1bc0d259eca
   path: application.applicationfunction.suite-path
@@ -47457,6 +47576,23 @@ application.applicationfunction.verify-scope-files-of-link:
     created_at: 2026-12-26T23:24:00.220Z
     updated_at: 2026-12-26T23:24:00.220Z
     version: 1
+application.applicationfunction.verify-scope-in-files:
+  id: e8b386ec-a57e-44cc-a79f-b4ccac3d1c01
+  path: application.applicationfunction.verify-scope-in-files
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: Verify Scope In Files
+  description: Whether `files` keeps something in the files given (true with no `files`), for a count over what a list holds (#2817).
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/analyzers/verify-scope.ts
+        symbol: VerifyScope.inFiles
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
+    version: 1
 application.applicationfunction.verify-sections:
   id: 23ad2cac-8d55-425c-8e10-a0859968ae54
   path: application.applicationfunction.verify-sections
@@ -49282,7 +49418,7 @@ application.applicationfunction.write-file:
   type: applicationfunction
   layer_id: application
   name: writeFile
-  description: Write content to a file
+  description: "atomicWrite under its older name: what the writers of the manifest, the layer files, relationships.yaml, landing files and the migrations write with."
   source_reference:
     provenance: extracted
     locations:
@@ -49290,8 +49426,8 @@ application.applicationfunction.write-file:
         symbol: writeFile
   metadata:
     created_at: 2026-11-20T15:08:14.665Z
-    updated_at: 2026-11-20T15:08:14.665Z
-    version: 1
+    updated_at: 2026-12-30T05:25:56.003Z
+    version: 2
 application.applicationfunction.write-index-meta:
   id: 297c7338-3abf-4f74-973b-b76eeb1dc623
   path: application.applicationfunction.write-index-meta
@@ -49393,6 +49529,23 @@ application.applicationfunction.write-lock-root:
   metadata:
     created_at: 2026-12-12T13:00:20.949Z
     updated_at: 2026-12-12T13:00:20.949Z
+application.applicationfunction.write-output:
+  id: 3552ff4d-3b6b-40d0-9b68-8e891599e49f
+  path: application.applicationfunction.write-output
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeOutput
+  description: "Write a file the user named (`--output`) in place, as any tool does: a device, a pipe or a redirected stdout gets the content, and the file keeps its owner, its links and a folder that can't be written."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: writeOutput
+  metadata:
+    created_at: 2026-12-30T04:22:42.174Z
+    updated_at: 2026-12-30T04:22:42.174Z
+    version: 1
 application.applicationfunction.write-schema-file:
   id: a8da0394-9961-4600-a30c-46e5bf026b1c
   path: application.applicationfunction.write-schema-file
@@ -49494,6 +49647,23 @@ application.applicationfunction.write-status:
   metadata:
     created_at: 2026-11-20T15:04:45.124Z
     updated_at: 2026-11-20T15:04:45.124Z
+    version: 1
+application.applicationfunction.write-target:
+  id: 60f8f019-4d10-48fa-8875-97d374e855e4
+  path: application.applicationfunction.write-target
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: writeTarget
+  description: Where a write to `path` lands and the mode it keeps; `inPlace` where a rename can't stand in for it.
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/utils/file-io.ts
+        symbol: writeTarget
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 application.applicationfunction.write-tier1file:
   id: 49691657-2556-405a-a263-fdd66e3cc094

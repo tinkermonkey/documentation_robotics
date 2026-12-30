@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798604385131-c2dciga1f",
+  "changesetName": "extract-1a91dbc..c479d4f",
+  "gitHead": "c479d4f5319d88d35c1611374c60e4978f81d8ac",
+  "since": "origin/main",
+  "base": "1a91dbcf3dd48b2ffd6efb1ecd20a1035baa44ec",
+  "layers": null,
+  "writtenAt": "2026-12-30T04:21:19.413Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.consumed-api-groups",
+      "file": "cli/src/analyzers/consumed-api-check.ts",
+      "symbol": "consumedApiGroups",
+      "name": "consumedApiGroups",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.verify-scope-in-files",
+      "file": "cli/src/analyzers/verify-scope.ts",
+      "symbol": "VerifyScope.inFiles",
+      "name": "Verify Scope In Files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says",
+      "name": "a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf",
+      "file": "cli/tests/unit/analyzers/layer-verify.test.ts",
+      "symbol": "a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted",
+      "name": "a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086",
+      "file": "cli/tests/unit/core/changeset-verify-scope.test.ts",
+      "symbol": "a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)",
+      "name": "a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd",
+      "file": "cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts",
+      "symbol": "a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page",
+      "name": "a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since",
+      "name": "codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions",
+      "name": "codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files",
+      "name": "codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol",
+      "name": "codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list",
+      "name": "codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest",
+      "name": "codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

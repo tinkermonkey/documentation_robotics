@@ -2761,7 +2761,9 @@ function interpretBlock(cards: readonly UndecidedCard[], keptRules: readonly Rul
             staged: r.staged,
             notElements: r.notElements,
             ...(r.updated ? { updated: r.updated } : {}),
-            ...(r.staged + r.notElements + (r.updated ?? 0) === 0 ? { decidedNothing: true } : {}),
+            // A relationship rule decides links only: they count, so it is not a rule that did nothing (#2821).
+            ...(r.relationships ? { relationships: r.relationships } : {}),
+            ...(r.staged + r.notElements + (r.updated ?? 0) + (r.relationships ?? 0) === 0 ? { decidedNothing: true } : {}),
           })),
           keptRulesNote: "These rules are your own earlier decisions, applied again this run. Re-check what each decided (list: \"ruleDecided\", rule: <name>) still matches the code; a rule that decided nothing may no longer match it.",
         }
@@ -3518,7 +3520,7 @@ function editedWhileRead(
   return [...new Set([...committed, ...edited])].sort();
 }
 
-const withoutFileAtBase = ({ fileAtBase: _asked, ...changes }: CodeChangesResult) => changes;
+const withoutFileAtBase = ({ fileAtBase: _asked, readAtBase: _ahead, ...changes }: CodeChangesResult) => changes;
 
 /** Whether a file is one whose uncommitted changes a saved run records: code, infrastructure and decision records. */
 const savedRunSees = (file: string) => isIndexedSource(file) || INFRA_FILE.test(file) || /\.mdx?$/i.test(file);

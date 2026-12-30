@@ -20,7 +20,7 @@
  * suggestion, and a rule or a decide item is the agent's decision about it.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { Minimatch } from "minimatch";
 import { parse as parseYAML } from "yaml";
@@ -29,6 +29,7 @@ import { isValidLayer } from "../generated/layer-registry.js";
 import { isValidNodeType } from "../generated/node-types.js";
 import { RELATIONSHIPS_BY_PREDICATE } from "../generated/relationship-index.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
+import { writeFile } from "../utils/file-io.js";
 import { DECISION_RECORD_LABEL, CARD_FIELDS, CARD_LABELS } from "./cards/build.js";
 import { extractedSymbolOf, type ExtractedSymbol, type ExtractionGraph } from "./cards/extract.js";
 import { TEST_CASE_LABEL, TEST_SUITE_LABEL } from "./cards/test-cases.js";
@@ -444,7 +445,7 @@ export async function saveProjectRule(
   const file = projectRulesPath(projectRoot);
   await mkdir(path.dirname(file), { recursive: true });
   const body: ProjectRulesFile = { version: 1, rules };
-  await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`, "utf-8");
+  await writeFile(file, `${FILE_HEADER}${stringifyDrYaml(body)}`);
   return { replaced: at >= 0, file, ...(same ? { duplicateOf: same.name } : {}) };
 }
 

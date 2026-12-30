@@ -261,7 +261,7 @@ describe("StagingAreaManager.commit refuses a verification record", () => {
         expect(error.suggestions).toEqual([
           "Land the plan 'add-goal' instead",
           "Keep this record (landing the plan marks it recorded, and it is committed to git with the plan) or discard it",
-          "To reconcile the model with code drift, extract without a plan active and land that changeset",
+          "To reconcile the model with code drift, extract without a plan active, with purpose reconcile, and land that changeset",
         ]);
         expect(error.plan).toEqual({ id: plan.id, name: "add-goal" });
       }

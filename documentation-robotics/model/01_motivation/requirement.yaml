@@ -372,6 +372,22 @@ motivation.requirement.a-migration-takes-the-route-the-catalog-offers:
     created_at: 2026-11-19T13:36:34.344Z
     updated_at: 2026-11-19T13:36:34.344Z
     version: 1
+motivation.requirement.a-model-file-is-read-whole:
+  id: dbab9f9b-258b-4a65-94f3-b860dfc86a0d
+  path: motivation.requirement.a-model-file-is-read-whole
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: A model file is read whole
+  description: A process reading a model file while dr writes it sees the file as it was or as it is, never a partial or mixed one, for every model file dr writes (manifest, layer files, relationships.yaml, landing files). The write keeps a symlink, the file's mode and the refusal of a read-only file. A temporary file a crash leaves is not read, and documentation-robotics/.gitignore, once written, keeps it out of git. Several files changing together are not covered.
+  attributes:
+    requirementType: quality
+    priority: high
+    obligation: must
+  metadata:
+    created_at: 2026-12-30T03:26:43.933Z
+    updated_at: 2026-12-30T03:26:43.933Z
+    version: 1
 motivation.requirement.a-model-holds-only-what-its-declared-spec-defines:
   id: f1d7c773-70c5-4354-9455-28b27f01c369
   path: motivation.requirement.a-model-holds-only-what-its-declared-spec-defines

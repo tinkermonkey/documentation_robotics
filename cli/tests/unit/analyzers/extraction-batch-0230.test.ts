@@ -249,6 +249,14 @@ describe("test suites (#2391)", () => {
     expect(plan.elementOf.size).toBe(0);
   });
 
+  it("a suite card in a renamed file still says the sketches that name it at the old path", () => {
+    const sketch = element("testcasesketch", "nests-two", [{ file: "t/old.test.ts", symbol: "planPorts > nests two Us" }], "testing");
+    const suite = symbolCard("planPorts", "t/ports.test.ts", "TestSuite");
+    const changes = { deleted: new Map([["t/old.test.ts", "t/ports.test.ts"]]), files: new Set(["t/ports.test.ts"]), lines: new Map() } as any;
+    const plan = planElements(extraction([suite]), model(sketch), { ...options, changes });
+    expect(plan.undecided.find((u) => u.label === "TestSuite")?.suiteModelledBy).toEqual([{ id: sketch.id, symbols: ["planPorts > nests two Us"] }]);
+  });
+
   it("planCoverage offers a test card named for its suites to a sketch planned under the test's own title", () => {
     const planned = [{ id: "testing.testcasesketch.nests-two-us", layer: "testing", type: "testcasesketch", name: "nests two Us", locations: [] }];
     const cards = [card("planPorts (#587) sides > nests two Us", "t/ports.test.ts", { label: "TestCase", candidates: ["testing.testcasesketch"] })];

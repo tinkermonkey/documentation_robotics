@@ -23,6 +23,7 @@ import { getErrorMessage } from "../utils/errors.js";
 import { relationshipsFileText } from "./relationships-file.js";
 import { normalizeNodeType } from "../generated/node-types.js";
 import { RELATIONSHIP_REWRITE_TABLE } from "./relationship-migration-table.js";
+import { writeFile } from "../utils/file-io.js";
 
 export interface RelationshipRewriteRule {
   /** Replacement triple, or null when the relationship has no replacement and is dropped */
@@ -348,7 +349,7 @@ export async function migrateRelationshipsFile(
   }
 
   // Same layout as Model.saveRelationships()
-  await fs.writeFile(relationshipsPath, relationshipsFileText(relationships), "utf-8");
+  await writeFile(relationshipsPath, relationshipsFileText(relationships));
   return { filesModified: 1, changes, committed };
 }
 

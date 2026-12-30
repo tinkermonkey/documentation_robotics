@@ -3511,6 +3511,24 @@ testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-en
     created_at: 2026-12-30T01:58:32.213Z
     updated_at: 2026-12-30T01:58:32.213Z
     version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd:
+  id: 6773deff-8f6d-4495-ab03-e27a0d910a83
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > counts the suggestion groups rather than show fewer differences than a useful page
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
 testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416:
   id: 2a55f06c-c6d8-4de1-8c30-fd36a8999e87
   path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
@@ -11691,6 +11709,24 @@ testing.testcasesketch.a-subsets-counts-1346-ids-that-name-nothing-planned-say-s
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086:
+  id: 0f0705bf-c090-4130-977a-4b2b923bcb30
+  path: testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-verify-scope.test.ts
+        symbol: a subset's counts (#1346) > layers narrows the changed-file leads too, and says the files with no element are not narrowed (#2817)
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
 testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579:
   id: 165ce184-a1c8-4344-aa47-c5240ab09417
   path: testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579
@@ -12808,6 +12844,42 @@ testing.testcasesketch.a-tests-code-index-goes-with-its-folder-needs-codebase-me
   metadata:
     created_at: 2026-12-29T21:43:26.631Z
     updated_at: 2026-12-29T21:43:26.631Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0:
+  id: 38391eb5-1409-4bb5-ac91-c85139f4c89c
+  path: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: a tests link a kept rule or a recorded rejection covers (#2821) > lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf:
+  id: 8e8955cd-6250-41cb-b6ab-5ee1a615d948
+  path: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/layer-verify.test.ts
+        symbol: a tests link a kept rule or a recorded rejection covers (#2821) > lists it under relationships.ignored with the rule, and reads the layer in step, not drifted
+  metadata:
+    created_at: 2026-12-30T04:22:13.769Z
+    updated_at: 2026-12-30T04:22:13.769Z
     version: 1
 testing.testcasesketch.a-tests-link-a-sketch-rename-carried-over-2713-is-a-probable-match-when-the-link-is-held-under-the-9fdf1391:
   id: 65be1a08-480f-4520-bd72-997165c34ffb
@@ -29516,6 +29588,24 @@ testing.testcasesketch.check-consumed-apis-flags-an-operation-of-the-codes-api-d
     created_at: 2026-12-12T17:04:08.075Z
     updated_at: 2026-12-12T17:04:08.075Z
     version: 1
+testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e:
+  id: 38468cdd-02bb-456d-bfb9-e4c05d8ad12d
+  path: testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: checkConsumedApis > gives an element sourced to the generated folder every file in it, a trailing slash or not
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/consumed-api-check.test.ts
+        symbol: checkConsumedApis > gives an element sourced to the generated folder every file in it, a trailing slash or not
+  metadata:
+    created_at: 2026-12-30T05:07:02.315Z
+    updated_at: 2026-12-30T05:07:02.315Z
+    version: 1
 testing.testcasesketch.check-consumed-apis-has-the-candidate-it-is-read-against:
   id: d795860c-6f4c-4fe8-b13e-eaac3685b793
   path: testing.testcasesketch.check-consumed-apis-has-the-candidate-it-is-read-against
@@ -40026,6 +40116,150 @@ testing.testcasesketch.codebase-verify-compares-the-analyzers-routes-with-the-mo
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5:
+  id: 07eb090f-54a6-4274-b2bb-c41e0086f39e
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > counts them the same when only counted, and the call for the list carries files and since
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b:
+  id: 57a3c9d3-fff0-43d2-b7de-d0d03deda3c0
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > finds the modelled client in any calling file, not only the sample the card lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > finds the modelled client in any calling file, not only the sample the card lists
+  metadata:
+    created_at: 2026-12-30T05:07:02.314Z
+    updated_at: 2026-12-30T05:07:02.314Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions:
+  id: 92cd77ee-b65e-45f2-8166-d04eb4995d4c
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the accepted-gap contradictions
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7:
+  id: 9c871437-92b4-424a-8d5f-a74e2721ebe4
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the consumed-API findings and their counts by files
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89:
+  id: 0ffa9fa0-285b-4b4b-a59a-cafef13c3247
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > narrows the suggestion drift lists, and leaves its counts over every symbol
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5:
+  id: 536670d2-bb25-406d-bd77-d5f6a09a07b8
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > orders them by since and counts the rest, as for every list
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85:
+  id: 8a555907-dff4-4b8c-921f-0ee4aaa613d5
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > pages the ignored and accepted-gap links, narrowed by files like the rest
+  metadata:
+    created_at: 2026-12-30T04:22:13.770Z
+    updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530:
+  id: 6e9a5e55-00e1-4c87-8d69-b2e4849ad849
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > scopes a finding by its element's own file when several files call the same host
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > scopes a finding by its element's own file when several files call the same host
+  metadata:
+    created_at: 2026-12-30T05:07:02.314Z
+    updated_at: 2026-12-30T05:07:02.314Z
     version: 1
 testing.testcasesketch.codebase-verify-files-narrows-the-lists-and-counts-what-it-left-out-2508-keeps-a-link-when-an-end-4212cc14:
   id: c60ac13f-c689-4f68-818d-a93b30cd248d
@@ -62156,6 +62390,24 @@ testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-he
     created_at: 2026-12-25T10:23:08.082Z
     updated_at: 2026-12-25T10:23:08.082Z
     version: 1
+testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held:
+  id: f0a9f517-d38a-405e-92ed-3bffa1658daf
+  path: testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: holdStaleFiles > keeps a link a rule left out when its test case is held
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-stale-index.test.ts
+        symbol: holdStaleFiles > keeps a link a rule left out when its test case is held
+  metadata:
+    created_at: 2026-12-30T05:07:02.315Z
+    updated_at: 2026-12-30T05:07:02.315Z
+    version: 1
 testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out:
   id: ef5548f1-ba19-4fe3-8c97-5d869dbb1b11
   path: testing.testcasesketch.hold-stale-files-reads-partial-for-the-s-layer-when-only-a-code-entry-is-held-out
@@ -81358,6 +81610,24 @@ testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-land
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea:
+  id: 747895de-2f51-4ce1-8e6d-9f47ef5db74f
+  path: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/project-status-tool.test.ts
+        symbol: project_status > in a git repository > after an as-built landing > suggests a call that reconciles when the stamp's read_commit is not in the repository (#2876)
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
 testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7:
   id: f0963fd6-1e2c-45bf-aea0-2b409d5e360f
   path: testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7
@@ -85353,6 +85623,168 @@ testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-wh
   metadata:
     created_at: 2026-12-29T06:40:32.490Z
     updated_at: 2026-12-29T06:40:32.490Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616:
+  id: a4d81fb9-8212-4c05-bd20-d966d1d26ab2
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > answers the text of each file the commit held, and null for a plain path it had nothing at
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files:
+  id: 142cc82b-23da-4c3d-98a7-089099cda226
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > asks in more than one call where there are many files
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > asks in more than one call where there are many files
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says:
+  id: 83808705-3b06-4567-9b4b-fcad9eb276f7
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > believes nothing of output cut short, whatever git's status says
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89:
+  id: 787b4d15-60a0-4d60-b39d-d33f0e34bd65
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > can't tell whether a file that read as empty was there, where the tree can't be listed
+  metadata:
+    created_at: 2026-12-30T06:04:27.763Z
+    updated_at: 2026-12-30T06:04:27.763Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit:
+  id: 42cd74d1-61c0-4731-91f8-c7bfef902bd5
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > leaves everything out where git can't read the commit
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > leaves everything out where git can't read the commit
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5:
+  id: e39ffa93-78a4-46b2-9a8a-db12528a54bb
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > leaves fileAtBase answering the same with and without it, from the top and from a folder below
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each:
+  id: 9b708d8e-a171-4b45-b0e6-571cae3669cf
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > reads them without starting git for each
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > reads them without starting git for each
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d:
+  id: 17765030-7043-4feb-ac76-55e9443fef33
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > says a file named like a pattern was not there, where `git show` prints nothing
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a:
+  id: 5834f364-4bce-42dc-8d26-286e586a1bfc
+  path: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/git-batch.test.ts
+        symbol: reading many files at a commit (#2748) > says so too for a codebase root below a folder named like a pattern
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
     version: 1
 testing.testcasesketch.reading-on-after-a-cut-page-repeats-and-skips-no-card:
   id: 2b7428e4-49b0-432a-9a9c-965507b42424
@@ -94210,6 +94642,24 @@ testing.testcasesketch.staged-items-whose-symbol-is-gone-or-renamed-2454-says-no
     created_at: 2026-12-28T23:36:08.616Z
     updated_at: 2026-12-28T23:36:08.616Z
     version: 1
+testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83:
+  id: 8f08b07c-1aec-4c6f-8d13-b26f6fd2819e
+  path: testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: StagingAreaManager.commit refuses a verification record > with force or without, dry run included, naming the plan; the plan still lands
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/changeset-purpose.test.ts
+        symbol: StagingAreaManager.commit refuses a verification record > with force or without, dry run included, naming the plan; the plan still lands
+  metadata:
+    created_at: 2026-12-30T04:22:42.174Z
+    updated_at: 2026-12-30T04:22:42.174Z
+    version: 1
 testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker:
   id: 992f1191-5f5e-4fa1-91fa-753fb521dd29
   path: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
@@ -97063,6 +97513,24 @@ testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-ou
   metadata:
     created_at: 2026-12-03T19:47:16.559Z
     updated_at: 2026-12-03T19:47:16.559Z
+    version: 1
+testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path:
+  id: 55b47910-67b1-459d-838a-aebe1c9a39a3
+  path: testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: test suites (#2391) > a suite card in a renamed file still says the sketches that name it at the old path
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/extraction-batch-0230.test.ts
+        symbol: test suites (#2391) > a suite card in a renamed file still says the sketches that name it at the old path
+  metadata:
+    created_at: 2026-12-30T06:14:06.893Z
+    updated_at: 2026-12-30T06:14:06.893Z
     version: 1
 testing.testcasesketch.test-suites-2391-a-suite-card-says-the-sketches-that-name-it-and-is-still-never-paired:
   id: 30d7e033-add8-48e7-900f-f0bcc24679ac
@@ -100757,6 +101225,60 @@ testing.testcasesketch.the-live-check-finds-a-stale-version:
     created_at: 2026-12-30T02:22:22.124Z
     updated_at: 2026-12-30T02:22:22.124Z
     version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model:
+  id: b6673a29-7a51-4a06-86a3-4148e2b7d875
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > is refused where the ref has no model
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > is refused where the ref has no model
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed:
+  id: 2cacf787-3d99-4a30-9f5f-02a0cbdf5d4c
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > is the model the ref committed
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > is the model the ref committed
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
+testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git:
+  id: bd198ca5-940d-4f1d-a648-27e64ccb302f
+  path: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the model as a git ref holds it (#2748) > takes only the model folder out of git
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-side-at-ref.test.ts
+        symbol: the model as a git ref holds it (#2748) > takes only the model folder out of git
+  metadata:
+    created_at: 2026-12-30T05:12:15.098Z
+    updated_at: 2026-12-30T05:12:15.098Z
+    version: 1
 testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348:
   id: d493fb06-d1cf-42cb-92e3-9422422b3945
   path: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
@@ -102754,6 +103276,78 @@ testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restar
   metadata:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read:
+  id: 25d4e11e-b01a-444c-bbb7-339f18913dbf
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > keep the lines of a .gitignore that can't be read
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > keep the lines of a .gitignore that can't be read
+  metadata:
+    created_at: 2026-12-30T05:23:42.478Z
+    updated_at: 2026-12-30T05:23:42.478Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71:
+  id: 145983ce-31de-4bcd-8838-193f10b04b20
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > leave nothing a crash could strand where dr would read it or git would take it
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml:
+  id: 1d8789b6-8dd7-47fd-a576-e59b27c33a83
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > replace the manifest, the layer files and relationships.yaml
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
+    version: 1
+testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored:
+  id: 4160a2bf-9e5e-48e3-9817-ccda2bf93720
+  path: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: the writers of the model's files (#2869) > replace them when a backup is restored
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/core/model-files-replaced.test.ts
+        symbol: the writers of the model's files (#2869) > replace them when a backup is restored
+  metadata:
+    created_at: 2026-12-30T03:45:08.548Z
+    updated_at: 2026-12-30T03:45:08.548Z
     version: 1
 testing.testcasesketch.this-checkouts-viewer-pin-is-one-the-site-deploy-can-read:
   id: dc4bb921-bfa5-4bb0-9dae-6796ab18ad4a
@@ -112875,6 +113469,24 @@ testing.testcasesketch.watch-state-dir-2350-names-a-removed-state-directory:
     created_at: 2026-12-22T21:07:45.183Z
     updated_at: 2026-12-22T21:07:45.183Z
     version: 1
+testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57:
+  id: f0d77dae-214d-45f3-a5fd-a140387cdb06
+  path: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/server/checkout-context-watch.test.ts
+        symbol: watching a checkout whose files are replaced (#2869) > reports each write of the manifest, not only the first
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
 testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter:
   id: cc6f81c6-b995-4483-9644-4684180b713a
   path: testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter
@@ -114405,6 +115017,24 @@ testing.testcasesketch.where-a-moved-symbol-is-said-to-have-gone-2381-is-not-a-f
     created_at: 2026-12-29T03:06:19.895Z
     updated_at: 2026-12-29T03:06:19.895Z
     version: 1
+testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848:
+  id: 6513b3d7-2036-4c71-a30a-eef1807c6fd7
+  path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/analyzers/difference-at-base.test.ts
+        symbol: whether an entry in the code only was there at the base > asks for the base's files together, before it reads one (#2748)
+  metadata:
+    created_at: 2026-12-30T05:55:39.258Z
+    updated_at: 2026-12-30T05:55:39.258Z
+    version: 1
 testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s:
   id: 5d68e9a9-cf16-4611-bfb4-84defa4949b8
   path: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
@@ -115448,4 +116078,184 @@ testing.testcasesketch.write-server-record-read-server-record-writes-the-record-
   metadata:
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode:
+  id: 7dd0bb8c-d777-4b4e-9567-bbe1a4ebe58b
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > copies over a file the same way, keeping the destination's mode
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link:
+  id: cb7a98f6-f792-4b88-b4df-eda4acf30638
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > fails on a link to a folder, as a plain write does, and keeps the link
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > fails on a link to a folder, as a plain write does, and keeps the link
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group:
+  id: 4176181b-2af1-46ef-9caa-71197dda38dd
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > keeps the file's group
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > keeps the file's group
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one:
+  id: 517eb272-7cfb-4528-8078-6033aa878780
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > keeps the file's mode, and creates a new file with the usual one
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-knows-its-own-temporary-files-from-the-files-dr-reads:
+  id: f818b8fc-8159-4047-a96a-3f307c9958d9
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-knows-its-own-temporary-files-from-the-files-dr-reads
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > knows its own temporary files from the files dr reads
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file:
+  id: 31415143-7278-45ed-bd54-7e50edc001b3
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > never shows a reader in another process a partial or mixed file
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does:
+  id: 5ee72e36-3cc9-420b-b9bc-44105ea63c64
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > refuses a read-only file, as a plain write does
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place:
+  id: 52718e01-f862-4b24-9344-ed644e17edd2
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes an output the user named in place
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes an output the user named in place
+  metadata:
+    created_at: 2026-12-30T04:22:42.175Z
+    updated_at: 2026-12-30T04:22:42.175Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file:
+  id: d7c6c950-efdd-4025-b42f-d5712e4b15bb
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes through a symlink, relative or not yet pointing at a file
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
+    version: 1
+testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it:
+  id: 35962e2d-c6d4-448f-a4e6-b19933c3af67
+  path: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/utils/file-io-atomic.test.ts
+        symbol: writing the files dr keeps (#2869) > writes to a device or a pipe, never replaces it
+  metadata:
+    created_at: 2026-12-30T03:45:08.549Z
+    updated_at: 2026-12-30T03:45:08.549Z
     version: 1

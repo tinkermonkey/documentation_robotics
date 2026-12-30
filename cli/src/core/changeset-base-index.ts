@@ -938,7 +938,9 @@ export async function describeDrift(
     if (now && elementAt(change, now.toJSON() as unknown as Record<string, unknown>) === "took") continue;
     const listed = overlapping.elements.find((entry) => entry.id === id);
     if (!listed) flagElement(id, "linked-in-base");
-    else if (!listed.merge?.unclear) listed.consequence += ` The base also linked it (${links.join(", ")}): landing leaves that on the element that took the id.`;
+    else if (!listed.merge?.conflicts.includes("link")) {
+      listed.consequence += ` The base also linked it (${links.join(", ")}): ${listed.merge?.unclear ? "the plan would leave that on the element that took the id, which is refused too" : "landing leaves that on the element that took the id"}.`;
+    }
   }
 
   const baseChanged =

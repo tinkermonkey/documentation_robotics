@@ -133,12 +133,12 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
         tests_to_check: linkKept(rels.tests_to_check),
         ...(rels.inferred_to_check ? { inferred_to_check: linkKept(rels.inferred_to_check) } : {}),
         ...(rels.accepted_gaps ? { accepted_gaps: linkKept(rels.accepted_gaps) } : {}),
+        // Decided already, like the ignored bucket: kept, so the counts `rules` and `rejections` give still match it.
+        ...(rels.ignored ? { ignored: rels.ignored } : {}),
       }
     : undefined;
-  const heldLinks = rels
-    ? rels.matched.length + rels.in_graph_only.length + rels.tests_to_check.length + (rels.inferred_to_check?.length ?? 0) + (rels.accepted_gaps?.length ?? 0) -
-      (relationships!.matched.length + relationships!.in_graph_only.length + relationships!.tests_to_check.length + (relationships!.inferred_to_check?.length ?? 0) + (relationships!.accepted_gaps?.length ?? 0))
-    : 0;
+  const linkCount = (of: NonNullable<LayerVerifyReport["relationships"]>) => Object.values(of).reduce((n, list) => n + (list?.length ?? 0), 0);
+  const heldLinks = rels ? linkCount(rels) - linkCount(relationships!) : 0;
 
   const group = staleGroup(elements);
   const notChecked = [...(layer.not_checked ?? []), ...(group ? [group] : [])];
@@ -160,6 +160,7 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
             relationshipDifferences: relationships.in_graph_only.length,
             testsToCheck: relationships.tests_to_check.length,
             inferredToCheck: relationships.inferred_to_check?.length ?? 0,
+            ignoredLinks: relationships.ignored?.length ?? 0,
           }
         : {}),
     },
@@ -197,6 +198,7 @@ function holdLayer(layer: LayerVerifyReport, stale: ReadonlySet<string>): { laye
               ...(sum.relationships!.inferred_to_check_count !== undefined || relationships.inferred_to_check
                 ? { inferred_to_check_count: relationships.inferred_to_check?.length ?? 0 }
                 : {}),
+              ...(relationships.ignored ? { ignored_count: relationships.ignored.length } : {}),
             },
           }
         : {}),

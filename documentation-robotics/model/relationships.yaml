@@ -11071,8 +11071,24 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.atomic-copy
+  target: application.applicationfunction.replace-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.atomic-copy
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.atomic-write
   target: application.applicationfunction.end-span
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.atomic-write
+  target: application.applicationfunction.replace-file
   predicate: depends-on
   layer: application
   category: structural
@@ -11080,6 +11096,12 @@
   target: application.applicationfunction.start-span
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.atomic-write
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.attach-route-edge-types
   target: data-model.objectschema.cbm-graph-node
@@ -17646,6 +17668,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.code-changes-since
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.code-changes-since
   target: motivation.requirement.a-developers-git-settings-dont-change-what-dr-reads
   predicate: satisfies
   layer: application
@@ -20474,10 +20501,39 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: data-model.objectschema.consumed-api-finding
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: data-model.objectschema.grouped-consumed-api
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.consumed-api-groups
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-call
+  target: data-model.objectschema.codebase-verify-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
 - source: application.applicationfunction.consumed-apis-call
   target: application.applicationservice.create-codebase-verify-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: data-model.objectschema.codebase-verify-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.consumed-apis-section
   target: data-model.objectschema.consumed-api-check
@@ -20492,6 +20548,11 @@
   targetLayer: data-model
   category: structural
 - source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.consumed-api-groups
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
   target: application.applicationfunction.consumed-apis-call
   predicate: depends-on
   layer: application
@@ -20502,7 +20563,12 @@
   layer: application
   category: structural
 - source: application.applicationfunction.consumed-apis-section
-  target: application.applicationfunction.group-consumed-apis
+  target: application.applicationfunction.scope-verify-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.consumed-apis-section
+  target: application.applicationfunction.verify-scope-in-files
   predicate: depends-on
   layer: application
   category: structural
@@ -24491,6 +24557,23 @@
 - source: application.applicationfunction.element-under-earlier-id
   target: application.applicationservice.create-codebase-extract-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: data-model.objectschema.graph-element
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: data-model.objectschema.rename-map
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.elements-by-file
+  target: application.applicationfunction.element-locations
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.elements-naming
@@ -28670,6 +28753,11 @@
   layer: application
   targetLayer: data-model
   category: structural
+- source: application.applicationfunction.group-consumed-apis
+  target: application.applicationfunction.consumed-api-groups
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.group-content-changes
   target: data-model.objectschema.content-change-group
   predicate: accesses
@@ -29897,6 +29985,11 @@
   category: structural
 - source: application.applicationfunction.inferred-tests-links
   target: application.applicationfunction.plan-relationships
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.inferred-tests-links
+  target: application.applicationfunction.relationship-rule-for
   predicate: depends-on
   layer: application
   category: structural
@@ -35245,6 +35338,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.migrate-element-types
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.migrate-farm-manifest
   target: data-model.objectschema.dropped-name
   predicate: accesses
@@ -35387,6 +35485,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.migrate-interface-protocols
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.migrate-relationships-file
   target: data-model.objectschema.relationship-migration-result
   predicate: accesses
@@ -35422,6 +35525,11 @@
   category: structural
 - source: application.applicationfunction.migrate-relationships-file
   target: application.applicationfunction.stringify-dr-yaml
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.migrate-relationships-file
+  target: application.applicationfunction.write-file
   predicate: depends-on
   layer: application
   category: structural
@@ -36014,6 +36122,11 @@
   category: structural
 - source: application.applicationfunction.model-audit-orchestrator-run-audit
   target: application.applicationfunction.model-load
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-create-backup
+  target: application.applicationfunction.atomic-copy
   predicate: depends-on
   layer: application
   category: structural
@@ -36703,6 +36816,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-restore-from-backup
+  target: application.applicationfunction.atomic-copy
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-restore-from-backup
   target: application.applicationfunction.model-load
   predicate: depends-on
   layer: application
@@ -36764,6 +36882,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-layer
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-layer
   target: application.applicationservice.repair-attribute-collision-command
   predicate: realizes
   layer: application
@@ -36780,6 +36903,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-manifest
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-manifest
   target: application.applicationfunction.write-landing
   predicate: depends-on
   layer: application
@@ -36790,14 +36918,20 @@
   layer: application
   category: structural
 - source: application.applicationfunction.model-save-relationships
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.model-save-relationships
   target: application.applicationservice.delete-command
   predicate: realizes
   layer: application
   category: structural
 - source: application.applicationfunction.model-side-at-ref
-  target: application.applicationfunction.changeset-graph-resolve
-  predicate: depends-on
+  target: data-model.objectschema.model-side
+  predicate: accesses
   layer: application
+  targetLayer: data-model
   category: structural
 - source: application.applicationfunction.model-side-at-ref
   target: application.applicationfunction.load-model-side
@@ -38391,6 +38525,11 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.not-in-tree
+  target: application.applicationfunction.git-bytes
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.not-installed-error
   target: data-model.schemadefinition.error-category
@@ -40833,6 +40972,11 @@
   category: structural
 - source: application.applicationfunction.plan-landed-signal
   target: application.applicationfunction.get-error-message
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.plan-landed-signal
+  target: application.applicationfunction.git-bytes
   predicate: depends-on
   layer: application
   category: structural
@@ -43448,6 +43592,16 @@
   predicate: satisfies
   layer: application
   targetLayer: motivation
+  category: structural
+- source: application.applicationfunction.read-blobs-at-commit
+  target: application.applicationfunction.git-bytes
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.read-blobs-at-commit
+  target: application.applicationfunction.not-in-tree
+  predicate: depends-on
+  layer: application
   category: structural
 - source: application.applicationfunction.read-bridge-cli
   target: data-model.objectschema.bridge-cli
@@ -46106,6 +46260,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.relayout-model-files
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.relayout-model-files
   target: application.applicationservice.project-upgrade-handler
   predicate: realizes
   layer: application
@@ -46817,6 +46976,11 @@
 - source: application.applicationfunction.reopen-batch
   target: application.applicationservice.gap-reopen-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.replace-file
+  target: application.applicationfunction.write-target
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.replaced-by-nothing
@@ -49721,6 +49885,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.same-file-elements-evidence
+  target: application.applicationfunction.elements-by-file
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.same-file-elements-evidence
   target: application.applicationfunction.to-kebab-case
   predicate: depends-on
   layer: application
@@ -49837,6 +50006,11 @@
   category: structural
 - source: application.applicationfunction.save-project-rule
   target: application.applicationfunction.stringify-dr-yaml
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.save-project-rule
+  target: application.applicationfunction.write-file
   predicate: depends-on
   layer: application
   category: structural
@@ -56093,6 +56267,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.suite-named-by
+  target: application.applicationfunction.elements-by-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.summarize
   target: data-model.objectschema.extraction-summary
   predicate: accesses
@@ -60311,6 +60490,17 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.verify-scope-in-files
+  target: data-model.objectschema.verify-scope
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.verify-scope-in-files
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
 - source: application.applicationfunction.verify-sections
   target: application.dataobject.element
   predicate: accesses
@@ -61901,6 +62091,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.write-export-file
+  target: application.applicationfunction.write-output
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-export-file
   target: application.applicationservice.model-export-handler
   predicate: realizes
   layer: application
@@ -61924,6 +62119,11 @@
   category: structural
 - source: application.applicationfunction.write-extraction-summary
   target: application.applicationfunction.summarize
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-file
+  target: application.applicationfunction.atomic-write
   predicate: depends-on
   layer: application
   category: structural
@@ -62017,6 +62217,11 @@
   predicate: depends-on
   layer: application
   category: structural
+- source: application.applicationfunction.write-landing
+  target: application.applicationfunction.write-file
+  predicate: depends-on
+  layer: application
+  category: structural
 - source: application.applicationfunction.write-lock-root
   target: application.applicationfunction.current-project-root
   predicate: depends-on
@@ -62035,6 +62240,16 @@
 - source: application.applicationfunction.write-lock-root
   target: application.applicationservice.changeset-overlaps-handler
   predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-output
+  target: application.applicationfunction.end-span
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.write-output
+  target: application.applicationfunction.start-span
+  predicate: depends-on
   layer: application
   category: structural
 - source: application.applicationfunction.write-server-record
@@ -66236,6 +66451,11 @@
   category: structural
 - source: motivation.requirement.a-migration-takes-the-route-the-catalog-offers
   target: motivation.goal.model-stays-as-built
+  predicate: realizes
+  layer: motivation
+  category: structural
+- source: motivation.requirement.a-model-file-is-read-whole
+  target: motivation.goal.one-dr-per-user
   predicate: realizes
   layer: motivation
   category: structural
@@ -71920,6 +72140,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-suggestion-groups-rather-4ee7facd
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
   target: application.applicationfunction.codebase-verify-interpret
   predicate: tests
@@ -76150,6 +76376,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.a-subsets-counts-1346-layers-narrows-the-changed-file-leads-too-and-says-the-files-with-no-element-13a84086
+  target: application.applicationfunction.narrow-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.a-subsets-counts-1346-the-whole-plan-has-two-elements-missing-and-no-verdict-1579
   target: application.applicationfunction.narrow-verify-report
   predicate: tests
@@ -76548,6 +76780,60 @@
   category: structural
 - source: testing.testcasesketch.a-tests-call-into-code-no-element-stands-for-still-counts-as-a-test-of-the-element-that-owns-the-d9b45d72
   target: application.applicationfunction.plan-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.inferred-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.rejections-applied
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-a-recorded-rejections-link-there-8f66b5d0
+  target: application.applicationfunction.verify-layers
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.compile-rules
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.inferred-tests-links
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.layer-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.rules-applied
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.a-tests-link-a-kept-rule-or-a-recorded-rejection-covers-2821-lists-it-under-relationships-ignored-ff264cdf
+  target: application.applicationfunction.verify-layers
   predicate: tests
   layer: testing
   targetLayer: application
@@ -88876,6 +89162,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.check-consumed-apis-gives-an-element-sourced-to-the-generated-folder-every-file-in-it-a-trailing-ea55fb7e
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.check-consumed-apis-is-satisfied-once-the-client-is-linked-to-an-operation-in-either-direction
   target: application.applicationfunction.check-consumed-apis
   predicate: tests
@@ -95483,6 +95775,12 @@
   targetLayer: application
   category: structural
 - source: testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-reports-the-functions-many-services-share-8e0739c2
+  target: application.applicationfunction.interpret-block
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-extract-shared-helpers-and-relationship-rules-reports-the-functions-many-services-share-8e0739c2
   target: application.applicationfunction.model-load
   predicate: tests
   layer: testing
@@ -98430,6 +98728,84 @@
   category: structural
 - source: testing.testcasesketch.codebase-verify-compares-the-analyzers-routes-with-the-models-operations
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-counts-them-the-same-when-only-counted-and-886bf5b5
+  target: application.applicationfunction.consumed-apis-call
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  target: application.applicationfunction.check-consumed-apis
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-finds-the-modelled-client-in-any-calling-file-a13bff4b
+  target: application.applicationfunction.find-api-client-candidates
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-accepted-gap-contradictions
+  target: application.applicationservice.create-codebase-verify-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.consumed-api-groups
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.consumed-apis-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-consumed-api-findings-and-their-fa7961b7
+  target: application.applicationfunction.verify-scope-in-files
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.compare-snapshots
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.record-snapshot
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-narrows-the-suggestion-drift-lists-and-leaves-237f6b89
+  target: application.applicationfunction.snapshot-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-orders-them-by-since-and-counts-the-rest-as-e00961f5
+  target: application.applicationfunction.consumed-apis-section
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85
+  target: application.applicationfunction.page-layer-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-scopes-a-finding-by-its-elements-own-file-d89a8530
+  target: application.applicationfunction.check-consumed-apis
   predicate: tests
   layer: testing
   targetLayer: application
@@ -106822,6 +107198,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.farm-commands
+  target: application.applicationfunction.write-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.farm-commands-json-output-format-support-adopting-self-hosted-models-962-adopts-a-model-from-a-a2485da9
   target: application.applicationfunction.ensure-dir
   predicate: tests
@@ -109794,6 +110176,12 @@
   category: structural
 - source: testing.testcasesketch.hold-stale-files-holds-a-tests-link-whose-test-case-is-held-and-drops-the-note-for-a-list-it-empties
   target: application.applicationfunction.layer-status
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.hold-stale-files-keeps-a-link-a-rule-left-out-when-its-test-case-is-held
+  target: application.applicationfunction.hold-stale-files
   predicate: tests
   layer: testing
   targetLayer: application
@@ -118222,6 +118610,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.package-of-is-the-package-or-app-folder-or-the-folder-above-a-test-folder
+  target: application.applicationfunction.package-of
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.page-layer-report-pages-to-the-end-the-pages-together-are-each-whole-list-and-the-last-page-has-no-29a13031
   target: application.applicationfunction.page-layer-report
   predicate: tests
@@ -120754,6 +121148,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  target: application.applicationfunction.decide-extraction-purpose
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.project-status-in-a-git-repository-after-an-as-built-landing-suggests-a-call-that-reconciles-when-ca1a4fea
+  target: application.applicationservice.project-status-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.project-status-in-a-git-repository-answers-a-drifted-repository-compact-in-a-small-answer-that-d20db2d7
   target: application.applicationfunction.project-status
   predicate: tests
@@ -123180,6 +123586,60 @@
   category: structural
 - source: testing.testcasesketch.read-test-scopes-resolves-a-name-to-the-helper-visible-where-the-case-calls-it
   target: application.applicationfunction.read-test-scopes
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-answers-the-text-of-each-file-the-commit-held-and-null-for-a-130eb616
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-asks-in-more-than-one-call-where-there-are-many-files
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-believes-nothing-of-output-cut-short-whatever-gits-status-says
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-cant-tell-whether-a-file-that-read-as-empty-was-there-where-the-2ce0aa89
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-everything-out-where-git-cant-read-the-commit
+  target: application.applicationfunction.read-blobs-at-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-leaves-file-at-base-answering-the-same-with-and-without-it-from-56add9d5
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-reads-them-without-starting-git-for-each
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-a-file-named-like-a-pattern-was-not-there-where-git-show-f40ccc8d
+  target: application.applicationfunction.code-changes-since
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.reading-many-files-at-a-commit-2748-says-so-too-for-a-codebase-root-below-a-folder-named-like-a-29d2203a
+  target: application.applicationfunction.code-changes-since
   predicate: tests
   layer: testing
   targetLayer: application
@@ -128116,6 +128576,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.staging-area-manager-commit-refuses-a-verification-record-with-force-or-without-dry-run-included-45befb83
+  target: application.applicationfunction.staging-area-manager-commit
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.staging-area-manager-update-keeps-staged-changes-and-the-active-marker
   target: application.applicationcomponent.staging-area-manager
   predicate: tests
@@ -129714,6 +130180,12 @@
   category: structural
 - source: testing.testcasesketch.test-file-readers-reads-imports-leaving-type-only-ones-out
   target: application.applicationfunction.parse-js-test-calls
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.test-suites-2391-a-suite-card-in-a-renamed-file-still-says-the-sketches-that-name-it-at-the-old-path
+  target: application.applicationfunction.suite-named-by
   predicate: tests
   layer: testing
   targetLayer: application
@@ -131548,6 +132020,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-refused-where-the-ref-has-no-model
+  target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-is-the-model-the-ref-committed
+  target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-model-as-a-git-ref-holds-it-2748-takes-only-the-model-folder-out-of-git
+  target: application.applicationfunction.model-side-at-ref
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.the-no-model-refusal-1925-leads-with-the-root-path-fix-and-names-only-the-few-checkouts-nearest-the-ab3aa348
   target: application.applicationfunction.no-model-at-root-message
   predicate: tests
@@ -132456,6 +132946,42 @@
   category: structural
 - source: testing.testcasesketch.the-write-guard-refuses-with-both-versions-and-the-restart-once-drift-is-found-and-keeps-refusing
   target: application.applicationfunction.assert-running-code-installed
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-keep-the-lines-of-a-gitignore-that-cant-be-read
+  target: application.applicationfunction.ensure-changeset-merge-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-leave-nothing-a-crash-could-strand-where-dr-would-read-it-or-e8286a71
+  target: application.applicationfunction.ensure-changeset-merge-rule
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  target: application.applicationfunction.model-save-manifest
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-the-manifest-the-layer-files-and-relationships-yaml
+  target: application.applicationfunction.model-save-relationships
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  target: application.applicationfunction.model-create-backup
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.the-writers-of-the-models-files-2869-replace-them-when-a-backup-is-restored
+  target: application.applicationfunction.model-restore-from-backup
   predicate: tests
   layer: testing
   targetLayer: application
@@ -137992,6 +138518,24 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationcomponent.checkout-context
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.watching-a-checkout-whose-files-are-replaced-2869-reports-each-write-of-the-manifest-not-only-the-62d65f57
+  target: application.applicationfunction.checkout-context-watch
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.web-socket-authentication-edge-cases-should-reject-empty-token-parameter
   target: api.operation.get-ws
   predicate: tests
@@ -138970,6 +139514,12 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-asks-for-the-bases-files-together-before-it-1dafc848
+  target: application.applicationfunction.read-difference-at-base
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.whether-an-entry-in-the-code-only-was-there-at-the-base-s
   target: application.applicationfunction.read-difference-at-base
   predicate: tests
@@ -139518,6 +140068,66 @@
   category: structural
 - source: testing.testcasesketch.write-server-record-read-server-record-writes-the-record-and-its-token-and-reads-them-back
   target: application.applicationfunction.write-server-record
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-copies-over-a-file-the-same-way-keeping-the-destinations-mode
+  target: application.applicationfunction.atomic-copy
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-fails-on-a-link-to-a-folder-as-a-plain-write-does-and-keeps-the-link
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-group
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-keeps-the-files-mode-and-creates-a-new-file-with-the-usual-one
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  target: motivation.requirement.a-model-file-is-read-whole
+  predicate: satisfies
+  layer: testing
+  targetLayer: motivation
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-never-shows-a-reader-in-another-process-a-partial-or-mixed-file
+  target: application.applicationfunction.write-file
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-refuses-a-read-only-file-as-a-plain-write-does
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-an-output-the-user-named-in-place
+  target: application.applicationfunction.write-output
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-through-a-symlink-relative-or-not-yet-pointing-at-a-file
+  target: application.applicationfunction.atomic-write
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.writing-the-files-dr-keeps-2869-writes-to-a-device-or-a-pipe-never-replaces-it
+  target: application.applicationfunction.atomic-write
   predicate: tests
   layer: testing
   targetLayer: application

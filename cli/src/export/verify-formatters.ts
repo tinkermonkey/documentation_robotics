@@ -253,7 +253,7 @@ function formatLayersMarkdown(lines: string[], report: VerifyReport): void {
     table("Ignored", buckets.ignored);
     if (layer.relationships) {
       const r = layer.relationships;
-      lines.push(`**tests relationships:** matched ${r.matched.length}, in code only ${r.in_graph_only.length}, to check ${r.tests_to_check.length}${r.inferred_to_check?.length ? `, inferred ${r.inferred_to_check.length}` : ""}`);
+      lines.push(`**tests relationships:** matched ${r.matched.length}, in code only ${r.in_graph_only.length}, to check ${r.tests_to_check.length}${r.inferred_to_check?.length ? `, inferred ${r.inferred_to_check.length}` : ""}${r.ignored?.length ? `, ignored ${r.ignored.length}` : ""}`);
       lines.push("");
       if (r.tests_to_check.length && layer.tests_to_check_note) lines.push(escapeMarkdown(layer.tests_to_check_note), "");
       for (const rel of r.tests_to_check) lines.push(`- ${escapeMarkdown(`${rel.source} ${rel.predicate} ${rel.target}`)} (to check${rel.reason ? `: ${escapeMarkdown(rel.reason)}` : ""})`);
@@ -265,6 +265,8 @@ function formatLayersMarkdown(lines: string[], report: VerifyReport): void {
       }
       for (const rel of r.accepted_gaps ?? []) lines.push(`- ${escapeMarkdown(`${rel.source} ${rel.predicate} ${rel.target}`)} (accepted gap: ${escapeMarkdown(rel.reason ?? "no reason recorded")})`);
       if (r.accepted_gaps?.length) lines.push("");
+      for (const rel of r.ignored ?? []) lines.push(`- ${escapeMarkdown(`${rel.source} ${rel.predicate} ${rel.target}`)} (ignored: ${escapeMarkdown(rel.reason ?? "no reason recorded")})`);
+      if (r.ignored?.length) lines.push("");
     }
   }
   if (report.layers_not_verified?.length) {
@@ -550,12 +552,13 @@ function formatLayersText(lines: string[], report: VerifyReport): void {
     list("Ignored", buckets.ignored ?? []);
     if (layer.relationships) {
       const r = layer.relationships;
-      lines.push(`tests relationships: matched ${r.matched.length}, in code only ${r.in_graph_only.length}, to check ${r.tests_to_check.length}${r.inferred_to_check?.length ? `, inferred ${r.inferred_to_check.length}` : ""}`);
+      lines.push(`tests relationships: matched ${r.matched.length}, in code only ${r.in_graph_only.length}, to check ${r.tests_to_check.length}${r.inferred_to_check?.length ? `, inferred ${r.inferred_to_check.length}` : ""}${r.ignored?.length ? `, ignored ${r.ignored.length}` : ""}`);
       if (r.tests_to_check.length && layer.tests_to_check_note) lines.push(`  ${layer.tests_to_check_note}`);
       for (const rel of r.tests_to_check) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (to check${rel.reason ? `: ${rel.reason}` : ""})`);
       if (r.inferred_to_check?.length && layer.inferred_to_check_note) lines.push(`  ${layer.inferred_to_check_note}`);
       for (const rel of r.inferred_to_check ?? []) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (inferred${rel.edge ? `, ${rel.edge}` : ""})`);
       for (const rel of r.accepted_gaps ?? []) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (accepted gap: ${rel.reason ?? "no reason recorded"})`);
+      for (const rel of r.ignored ?? []) lines.push(`  ${rel.source} ${rel.predicate} ${rel.target} (ignored: ${rel.reason ?? "no reason recorded"})`);
     }
     lines.push("");
   }

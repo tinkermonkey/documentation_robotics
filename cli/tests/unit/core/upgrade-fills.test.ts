@@ -233,6 +233,7 @@ describe("upgrade fills (#1166)", () => {
       // The new changeset's files are named by the changeset, not by the copy's throwaway id
       expect(rehearsal.otherFiles.added).toEqual([
         "documentation-robotics/.gitattributes",
+        "documentation-robotics/.gitignore",
         "documentation-robotics/changesets/.gitattributes",
         "documentation-robotics/changesets/<new: upgrade-fills-0.14.0>/base-index.json",
         "documentation-robotics/changesets/<new: upgrade-fills-0.14.0>/changes.yaml",

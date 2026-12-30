@@ -776,3 +776,55 @@ describe("normalizeIndexCoverage", () => {
     expect(normalizeIndexCoverage("not json").size).toBe(0);
   });
 });
+
+describe("a tests link a kept rule or a recorded rejection covers (#2821)", () => {
+  const sketch = "testing.testcasesketch.owner-tests-test-show-owner";
+  const owner = "application.applicationfunction.owner-controller-show-owner";
+  const link = { source: sketch, predicate: "tests", target: owner };
+
+  async function setup(): Promise<void> {
+    await add("application", "applicationfunction", "OwnerController showOwner", {}, CONTROLLER_FILE, "OwnerController.showOwner");
+    await add("testing", "testcasesketch", "OwnerTests testShowOwner", { status: "automated" }, TEST_FILE, "OwnerTests.testShowOwner");
+    await add("testing", "testcasesketch", "OwnerTests testCreate", { status: "automated" }, TEST_FILE, "OwnerTests.testCreate");
+  }
+  const run = async (extra: Partial<LayerVerifyInput> = {}) => (await verify(["testing"], new Map(), extra))[0];
+
+  it("lists it under relationships.ignored with the rule, and reads the layer in step, not drifted", async () => {
+    await setup();
+    const before = await run();
+    expect(before.relationships!.in_graph_only).toEqual([{ ...link, edge: "TESTS" }]);
+    expect(before.status).toBe("drifted");
+
+    const rules = compileRules([{ name: "no-owner-tests", relationship: { predicate: "tests", target: owner }, as: "none", reason: "covered by the flow test" }]);
+    const after = await run({ rules });
+    expect(after.status).toBe("in_step");
+    expect(after.relationships!.in_graph_only).toEqual([]);
+    // Said and countable: a rule can't hide drift unseen.
+    expect(after.relationships!.ignored).toEqual([
+      { ...link, edge: "TESTS", reason: "a kept rule in documentation-robotics/extraction-rules.yaml says it is not a relationship (no-owner-tests: covered by the flow test)" },
+    ]);
+    expect(after.summary.relationships).toMatchObject({ gap_count: 0, ignored_count: 1 });
+    expect(after.status_text).toContain("1 tests link(s) the code shows (relationships.ignored)");
+    const applied = rulesApplied(1, [after]);
+    expect(applied.applied.testing).toBe(1);
+    expect(applied.note).toContain("relationships.ignored");
+  });
+
+  it("lists a recorded rejection's link there too, and a modelled link stays matched whatever a rule says", async () => {
+    await setup();
+    const notRelationships = new Set([`${sketch}::tests::${owner}`]);
+    const rejected = await run({ notRelationships });
+    expect(rejected.relationships!.in_graph_only).toEqual([]);
+    expect(rejected.relationships!.ignored).toEqual([{ ...link, edge: "TESTS", reason: "recorded as not a relationship (codebase_extract reject)" }]);
+    const applied = rejectionsApplied({ notElements: new Set(), notRelationships, file: "decisions.json", found: true }, [rejected]);
+    expect(applied.applied.testing).toBe(1);
+    expect(applied.note).toContain("1 recorded rejection(s) were read and 1 kept an entry out");
+
+    const rel = await relationshipAddHandler({ rootPath, relationships: [link] } as any);
+    expect(rel.isError).toBeFalsy();
+    const rules = compileRules([{ name: "no-owner-tests", relationship: { predicate: "tests", target: owner }, as: "none", reason: "x" }]);
+    const modelled = await run({ rules });
+    expect(modelled.relationships!.matched).toEqual([{ ...link, edge: "TESTS" }]);
+    expect(modelled.relationships!.ignored).toBeUndefined();
+  });
+});

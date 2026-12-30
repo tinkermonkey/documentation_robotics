@@ -302,7 +302,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
     ...held,
     {
       what: "not_checked, not_indexed, ignored, tests_to_check",
-      from: "what the analyzer can't see or confirm, or a rejection or kept rule left out: never missing and never drift",
+      from: "what the analyzer can't see or confirm, or a rejection or kept rule left out (ignored, relationships.ignored): never missing and never drift",
       ...(notChecked ? { count: notChecked } : {}),
     },
   ];
@@ -327,7 +327,7 @@ export function codebaseVerifyInterpret(report: CodebaseVerifyInterpretInput = {
       asked
         .filter((name) => name !== "relationships.matched" && name !== "relationships.in_graph_only")
         .map((name) => name.replace(/^relationships\./, "").replace(/_groups$/, ""))
-        .map((n) => (["not_checked", "not_indexed", "ignored", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
+        .map((n) => (["not_checked", "not_indexed", "ignored", "accepted_gaps", "tests_to_check", "inferred_to_check"].includes(n) ? "not_checked, not_indexed, ignored, tests_to_check" : n))
     );
     // With links asked, a section that has no entry of its own brings no element entry in beside them.
     const own = links.length ? evidence.filter((e) => wanted.has(e.what)) : wanted.size ? evidenceFor(evidence, wanted) : evidence;
