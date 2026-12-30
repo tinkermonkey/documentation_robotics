@@ -4701,7 +4701,8 @@ paths:
                                 On a relationship change, the elements at its
                                 ends (source, target): the stored id and name of
                                 each, its path at another id, and added where
-                                the base did not have it. Absent in older
+                                the base had none such and this changeset, or
+                                one it depends on, adds it. Absent in older
                                 changesets"
                           required:
                             - type
@@ -4789,7 +4790,8 @@ paths:
                             replaces the one there. On a relationship change,
                             the elements at its ends (source, target): the
                             stored id and name of each, its path at another id,
-                            and added where the base did not have it. Absent in
+                            and added where the base had none such and this
+                            changeset, or one it depends on, adds it. Absent in
                             older changesets"
                         blockers:
                           type: array

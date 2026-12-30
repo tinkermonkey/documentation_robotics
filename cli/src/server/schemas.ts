@@ -885,7 +885,7 @@ export const ChangeOriginSchema = z.object({
   .openapi('ChangeOrigin');
 
 const MadeOnSchema = z.record(z.string(), z.unknown()).optional()
-  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. On a relationship change, the elements at its ends (source, target): the stored id and name of each, its path at another id, and added where the base did not have it. Absent in older changesets');
+  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. On a relationship change, the elements at its ends (source, target): the stored id and name of each, its path at another id, and added where the base had none such and this changeset, or one it depends on, adds it. Absent in older changesets');
 
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({
