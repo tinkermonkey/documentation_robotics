@@ -198,7 +198,8 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
   if (measure(fitted) <= budget) return fitted;
   // One entry can be heavy (an element's whole unwired listing), and the single entries of many lists can pass the
   // budget together: the lists with the heaviest first entries then hold none, and the others are sized again.
-  if (measure(build(0, 0)) > budget) return build(0, budget / 8, true);
   const most = largestFitting(0, Math.floor(budget / 8), (n) => measure(build(0, n)) <= budget);
+  // Holding no entry can weigh more than holding a light one (the cut list is then named), so the size is tested at `most`.
+  if (measure(build(0, most)) > budget) return build(0, budget / 8, true);
   return build(largestFitting(0, budget, (room) => measure(build(room, most)) <= budget), most);
 }

@@ -404,7 +404,8 @@ describe("the calls a cut changeset_brief names keep to what the caller asked (#
   it("drops the entries of as many lists as it takes to keep a small size, before saying it cannot", async () => {
     for (const targetBytes of [6_000, 7_000, 8_000]) {
       const { json, bytes } = await brief({ changeset: changesetId, since: 0, targetBytes });
-      if (!json.more.startsWith("The counts and calls alone")) expect(bytes).toBeLessThanOrEqual(targetBytes);
+      // It says it cannot keep the size only when it does not.
+      expect(bytes > targetBytes).toBe(json.more.startsWith("The counts and calls alone"));
     }
   }, 60_000);
 
