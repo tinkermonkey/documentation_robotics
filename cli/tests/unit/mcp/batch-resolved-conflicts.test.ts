@@ -59,6 +59,25 @@ function namedCall(more: string): Record<string, unknown> {
 
 const items = (answer: any): any[] => answer.causes.flatMap((cause: any) => cause.items);
 
+/** `count` written items that each settled one conflict against a base value of `bytes` characters. */
+const settled = (count: number, bytes: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    index,
+    id: feature(`a-feature-with-a-name-${index}`),
+    status: "staged",
+    warnings: ["Settled a landing conflict on description: this write is what lands. resolvedConflicts has what the base holds."],
+    resolvedConflicts: [{ field: "description", base: "b".repeat(bytes) }],
+  }));
+
+/** The report as the tool sends it, with what the server puts around it. */
+function answered(count: number, bytes: number) {
+  const report = batchReport(settled(count, bytes), { written: ["staged"], byCause: true, readBase: { rootPath: "/a/project" } });
+  const answer = { project: "p", checkout: "c", branch: "b", changeset: "plan", ...report };
+  const cut = report.causes!.flatMap((cause) => cause.items).filter((item) => "baseBytes" in (item as any).resolvedConflicts[0]);
+  const named = cut.length > 0 ? (namedCall(report.more!).ids as string[]) : [];
+  return { size: Buffer.byteLength(compactJson(answer, BATCH_RESULT_LINE_WIDTH)), cut: cut.length, named };
+}
+
 beforeEach(async () => {
   clearModelCache();
   rootPath = join(tmpdir(), `dr-batch-conflicts-${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -118,23 +137,13 @@ describe("a model_update list that settles conflicts (#2863)", () => {
     expect((await ok("model_show", args)).elements[0].description).toBe(LONG_BASE);
   });
 
-  it("cuts short base values too when a list of them would pass the client's limit", async () => {
-    const names = Array.from({ length: 150 }, (_, i) => `many-${i}`);
-    await land("many", () =>
-      ok("model_add", {
-        elements: names.map((name) => ({ layer: "product", type: "feature", name, description: "original", attributes: { priority: "low", status: "planned" } })),
-      })
-    );
-    const short = "The base's own short text, repeated to some length. ".repeat(4);
-    await conflicting(Object.fromEntries(names.map((name) => [feature(name), short])));
-    const result = await call("model_update", { updates: names.map((name) => ({ id: feature(name), description: "settled" })) });
-    expect(Buffer.byteLength(result.content[0].text)).toBeLessThanOrEqual(40 * 1024);
-    const answer = JSON.parse(result.content[0].text);
-    expect(items(answer)).toHaveLength(names.length);
-    const cut = items(answer).filter((item) => "baseBytes" in item.resolvedConflicts[0]);
-    expect(cut.length).toBeGreaterThan(0);
-    expect((namedCall(answer.more).ids as string[])).toHaveLength(cut.length);
-  }, 60_000);
+  // Checked on the report itself: landing this many conflicts through the tools takes a minute on CI.
+  it("cuts short base values too when a list of them would pass the client's limit", () => {
+    const { size, cut, named } = answered(150, 204);
+    expect(size).toBeLessThanOrEqual(40 * 1024);
+    expect(cut).toBeGreaterThan(0);
+    expect(named).toHaveLength(cut);
+  });
 
   it("names the id the base has for an element the same item renames", async () => {
     await conflicting({ [THING]: LONG_BASE });
@@ -189,24 +198,6 @@ describe("gap lists that settle conflicts (#2863)", () => {
 });
 
 describe("the size of a list's answer with settled conflicts (#2863)", () => {
-  /** `count` written items that each settled one conflict against a base value of `bytes` characters. */
-  const settled = (count: number, bytes: number) =>
-    Array.from({ length: count }, (_, index) => ({
-      index,
-      id: feature(`a-feature-with-a-name-${index}`),
-      status: "staged",
-      warnings: ["Settled a landing conflict on description: this write is what lands. resolvedConflicts has what the base holds."],
-      resolvedConflicts: [{ field: "description", base: "b".repeat(bytes) }],
-    }));
-
-  /** The report as the tool sends it, with what the server puts around it. */
-  function answered(count: number, bytes: number) {
-    const report = batchReport(settled(count, bytes), { written: ["staged"], byCause: true, readBase: { rootPath: "/a/project" } });
-    const answer = { project: "p", checkout: "c", branch: "b", changeset: "plan", ...report };
-    const cut = report.causes!.flatMap((cause) => cause.items).filter((item) => "baseBytes" in (item as any).resolvedConflicts[0]);
-    return { size: Buffer.byteLength(compactJson(answer, BATCH_RESULT_LINE_WIDTH)), cut: cut.length };
-  }
-
   // Past about 225 of these, the listed items fill the answer by themselves, with every value left out.
   it("stays within the client's limit wherever the listed items leave room", () => {
     for (const bytes of [80, 150, 250]) {
