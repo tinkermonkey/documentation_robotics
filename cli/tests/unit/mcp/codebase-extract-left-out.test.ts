@@ -6,12 +6,13 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, symlink, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { readDecisions } from "../../../src/mcp/tools/codebase-extract-records.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -70,6 +71,15 @@ const commit = async (message: string, text: string) => {
   await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 4, edge_count: 0 } as any, root, "cbm");
 };
 
+/**
+ * Dates the file just after the latest decision recorded, for a write meant to follow it. The clock a file's time comes from can
+ * lag the one a decision's `at` is read from by a few milliseconds, so a write made at once can carry the earlier time.
+ */
+const writtenAfterDecisions = async () => {
+  const at = new Date(Math.max(...Object.values((await readDecisions(root)).notElements).map((d) => Date.parse(d.at))) + 1);
+  await utimes(join(root, "src/helpers.ts"), at, at);
+};
+
 beforeEach(async () => {
   clearModelCache();
   root = await realpath(await mkdtemp(join(tmpdir(), "dr-left-out-")));
@@ -81,6 +91,7 @@ beforeEach(async () => {
   git("tag", "base");
   await call({ reject: ["inline", "listed", "edited", "left"].map((name) => ({ card: `src/helpers.ts#${name}`, reason: `internal helper ${name}` })) });
   await commit("build", BUILT);
+  await writtenAfterDecisions();
 }, SLOW);
 
 afterEach(async () => {
@@ -118,8 +129,8 @@ describe("a decision a later edit or run goes past (#2800)", () => {
     await Bun.sleep(20);
     await call({ clearRejected: ["src/helpers.ts#left"] });
     await call({ reject: [{ card: "src/helpers.ts#left", reason: "internal" }] });
-    await Bun.sleep(20);
     await writeFile(join(root, "src/helpers.ts"), BUILT.replace("export { listed };", "export { listed, left };"));
+    await writtenAfterDecisions();
     const r = await call({ since: "base", detail: "full" });
     expect(r.notElements.inRange.nowExported.first.map((i: any) => i.symbol)).toContain("left");
   }, SLOW);

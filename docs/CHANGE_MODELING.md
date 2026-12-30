@@ -1722,12 +1722,16 @@ writes itself proves little: a copy of the plan matches by definition.
   (default 30) from `offset`, with every list's true length in `page.totals`, the next offset in
   `page.nextOffset` (absent on the last page), and `more` naming the exact call for the next page (the call's own
   arguments with the next offset). Without a `limit`, a page holds fewer lines than that when 30 would take
-  the answer past 15 KB, the compact budget (`sized` says so; `detail: "full"` is not paged); where that
-  would leave under 5 lines, the leads of the changed files and of tests without a sketch are counted
-  instead of listed, and `more` says so. The summary
+  the answer past 15 KB, the compact budget (`sized` says so), and fixed text gives way before the lines do:
+  first the reading notes of the lists to check and of renames, which `sections` still carries, and a warning
+  that `confidence.because` already says; then, where a list would still get under 5 lines, the leads of the
+  changed files and of tests without a sketch are counted instead of listed and `interpret` says each source in
+  a clause; then long notes are cut short, every one still there (`notesLeftOut` and `more` say what reads each
+  whole). The summary
   counts are always over everything, unless `layers` or `ids` narrow them. `sections: [...]` returns only the named
-  sections, each item in full, paged the same way (default 50 items per list), with the counts but not the explanation and leads the first answer carried; `detail: "full"` returns the whole report. `dr changeset verify --json` prints
-  the whole report.
+  sections, each item in full, paged the same way (default 50 items per list), with the counts but not the explanation and leads the first answer carried; `detail: "full"` returns every field of the report; past one tool result
+  (40 KB) its lists are pages too, one `limit` and `offset` over all of them, with `page` and the next call in
+  `more`, and a large `limit` takes them whole. `dr changeset verify --json` prints the whole report.
 - **A slice reads as itself.** With `ids` or `layers`, the counts are
   computed over the items they keep (an element by its id or layer, a relationship by either end), so
   a slice of a big plan is complete when its own elements are. `wholePlan` holds the whole plan's

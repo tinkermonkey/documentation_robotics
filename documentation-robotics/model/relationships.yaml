@@ -19601,6 +19601,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.compact-code-evidence
+  target: application.applicationfunction.full-report-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-code-evidence
   target: application.applicationfunction.narrow-code-evidence
   predicate: depends-on
   layer: application
@@ -19872,6 +19877,11 @@
   category: structural
 - source: application.applicationfunction.compact-verify-report
   target: application.applicationfunction.next-page-sentence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.compact-verify-report
+  target: application.applicationfunction.page-verify-report
   predicate: depends-on
   layer: application
   category: structural
@@ -27464,6 +27474,11 @@
   layer: application
   category: structural
 - source: application.applicationfunction.fit-code-evidence
+  target: application.applicationfunction.fit-full-answer
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-code-evidence
   target: application.applicationservice.changeset-verify-handler
   predicate: realizes
   layer: application
@@ -27500,8 +27515,34 @@
   layer: application
   targetLayer: motivation
   category: structural
+- source: application.applicationfunction.fit-full-answer
+  target: application.applicationfunction.compact-json
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-full-answer
+  target: application.applicationfunction.largest-fitting
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-full-answer
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-full-answer
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
+  category: structural
 - source: application.applicationfunction.fit-verify-report
   target: application.applicationfunction.compact-verify-report
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.fit-verify-report
+  target: application.applicationfunction.fit-full-answer
   predicate: depends-on
   layer: application
   category: structural
@@ -28131,6 +28172,33 @@
   target: application.applicationfunction.read-extraction-summary
   predicate: depends-on
   layer: application
+  category: structural
+- source: application.applicationfunction.full-report-page
+  target: data-model.objectschema.multi-list-page
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.full-report-page
+  target: application.applicationfunction.next-page-sentence
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.full-report-page
+  target: application.applicationfunction.paged-lists-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.full-report-page
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.full-report-page
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.gap-analyzer-analyze-all
   target: data-model.objectschema.gap-candidate
@@ -39964,6 +40032,55 @@
   target: application.applicationservice.model-validate-handler
   predicate: realizes
   layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: data-model.objectschema.changeset-verify-verify-report
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: data-model.objectschema.list-page-page-args
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: data-model.objectschema.verify-report-page
+  predicate: accesses
+  layer: application
+  targetLayer: data-model
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: application.applicationfunction.changeset-verify-interpret
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: application.applicationfunction.confidence-of
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: application.applicationfunction.full-report-page
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: application.applicationfunction.paged-lists-list
+  predicate: depends-on
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: application.applicationservice.changeset-verify-handler
+  predicate: realizes
+  layer: application
+  category: structural
+- source: application.applicationfunction.page-verify-report
+  target: motivation.requirement.a-verify-answer-spends-its-size-budget-on-the-entries
+  predicate: satisfies
+  layer: application
+  targetLayer: motivation
   category: structural
 - source: application.applicationfunction.page-within-budget
   target: data-model.objectschema.list-page
@@ -88129,6 +88246,18 @@
   layer: testing
   targetLayer: application
   category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae
+  target: application.applicationfunction.fit-code-evidence
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae
+  target: application.applicationfunction.verify-against-code
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
 - source: testing.testcasesketch.changeset-verify-against-the-code-with-no-index-2597-refuses-and-names-the-exact-call-that-makes-e3ed864a
   target: application.applicationfunction.code-evidence-answer
   predicate: tests
@@ -88995,6 +89124,30 @@
   category: structural
 - source: testing.testcasesketch.changeset-verify-and-the-source-references-extraction-found-1096-stores-a-confirmed-reference-as-a-ea480056
   target: application.applicationservice.model-add-handler
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304
+  target: application.applicationfunction.fit-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304
+  target: application.applicationfunction.run-verify
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa
+  target: application.applicationfunction.fit-verify-report
+  predicate: tests
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa
+  target: application.applicationfunction.run-verify
   predicate: tests
   layer: testing
   targetLayer: application
@@ -145242,6 +145395,37 @@
   category: structural
 - source: testing.testcoveragetarget.taking-a-deleted-elements-id
   target: application.applicationfunction.update-element
+  predicate: covers
+  layer: testing
+  targetLayer: application
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: testing.testcasesketch.changeset-verify-against-the-code-when-most-elements-cant-be-checked-2458-pages-detail-full-alone-248259ae
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-gives-fixed-text-up-before-list-4e6f6304
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-detail-full-to-one-tool-result-681bc1aa
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: testing.testcasesketch.changeset-verify-answers-on-a-plan-of-ordinary-size-2923-2885-pages-the-lists-the-header-and-the-37c2e1df
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: testing.testcasesketch.changeset-verify-compact-pages-to-15-kb
+  predicate: composes
+  layer: testing
+  category: structural
+- source: testing.testcoveragetarget.verify-answers-fit-their-size
+  target: application.applicationfunction.fit-verify-report
   predicate: covers
   layer: testing
   targetLayer: application

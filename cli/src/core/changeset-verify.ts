@@ -59,7 +59,7 @@ import { TEST_FILE, readBuildFiles,
   type SourceCandidate, } from "./build-evidence.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 import { loadDependencyChain } from "./changeset-dependencies.js";
-import { PagedLists, type MultiListPage } from "./list-page.js";
+import { PagedLists, type MultiListPage, type PageArgs } from "./list-page.js";
 import { nextPageCall } from "./paging.js";
 import { leadsOnChangedFiles, placeUnreferencedFiles, type ChangedFileLead, type UnreferencedFileLead } from "./changed-file-leads.js";
 import { casesTitled, elementLocations, testTitleFound } from "./code-matcher.js";
@@ -1138,7 +1138,8 @@ export interface VerifyOptions {
 // counts; missing, divergent and probable matches one line each; source references;
 // the warning; and unplanned changes counted per type. It follows the compact brief
 // (changeset-brief-compact.ts): `sections` returns only the sections it names, in full, under a
-// small header, `layers` and `ids` narrow them, and `detail: "full"` returns the report unchanged.
+// small header, `layers` and `ids` narrow them, and `detail: "full"` returns every field (its lists a page each when it
+// is past one tool result, or when `limit` or `offset` is given).
 
 /**
  * Sections available through `sections`: each category of the full report in full, elements and
@@ -1399,6 +1400,8 @@ export interface CompactVerifyReport extends VerifyHeader {
   /** Accepted gaps the build contradicts, one line each; `preexisting` counted. */
   acceptedGaps?: { checked: number; contradicted: string[]; preexisting?: number };
   notes: string[];
+  /** Set when the lists' reading notes (testsToCheckNote and its kind) were left out for room: what reads them (#2923). */
+  notesLeftOut?: string;
   /** Set when a list is not whole here: each such list's full length. */
   counts?: Record<string, number>;
   /**
@@ -1467,7 +1470,7 @@ export interface VerifySectionsReport extends VerifyHeader {
 }
 
 export interface CompactVerifyOptions {
-  /** `full` returns the report unchanged. */
+  /** `full` returns every field of the report: unchanged, or with `limit` or `offset` each of its lists as a page. */
   detail?: "compact" | "full";
   /** Only these sections, in full (see VERIFY_SECTIONS). */
   sections?: readonly VerifySection[];
@@ -1486,9 +1489,36 @@ export interface CompactVerifyOptions {
   offset?: number;
   /** The call's own arguments, so the next page is named as an exact call (the same arguments with the next offset). */
   callArgs?: Record<string, unknown>;
-  /** The compact report short of room: the headers' leads are counted, with the call that lists them. */
-  brief?: boolean;
+  /** The compact report short of room: how far its fixed text gives way to its list entries. */
+  giveWay?: GiveWay;
 }
+
+/**
+ * How far a compact answer short of room gives its fixed text up to its list entries, each step with the ones
+ * before it (#2923): 1, the lists' reading notes and a warning confidence already says; 2, the leads of the
+ * headers, counted with the call that lists them, and `interpret`'s sources in short; 3, the report's long notes
+ * cut short, every one still there. Nothing is left out without its count or the call that reads it.
+ */
+export type GiveWay = 1 | 2 | 3;
+
+/** What a compact answer says when it left the lists' reading notes out. */
+export const READING_NOTES_LEFT_OUT =
+  "The reading notes of the lists to check and of renames are left out to make room for their entries: sections: [that list] carries its note.";
+
+/** What a compact answer says when it cut its notes short. */
+export const NOTES_CUT_SHORT = 'A note ending in "…" is cut short to make room: sections: ["notes"] has each whole.';
+
+/** A note longer than this is cut in an answer that has given way as far as it goes: its first words say what it is about. */
+const NOTE_LIMIT = 200;
+
+/** `note` cut at the last word within NOTE_LIMIT. */
+function cutNote(note: string): string {
+  if (note.length <= NOTE_LIMIT + 20) return note;
+  return `${note.slice(0, note.lastIndexOf(" ", NOTE_LIMIT))} …`;
+}
+
+/** What stands for a warning that confidence.because says word for word. */
+const WARNING_IN_CONFIDENCE = "Said in confidence.because: read it.";
 
 const relLine = (r: VerifyRelationship) => `${r.source} --${r.predicate}--> ${r.target}`;
 const cutText = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit - 1)}…` : text);
@@ -1536,7 +1566,8 @@ function nextPageSentence(pager: PagedLists, callArgs?: Record<string, unknown>)
   if (Object.keys(pager.pages).length === 0) return "";
   const next = pager.nextOffset;
   return (
-    `Lists are pages of ${pager.limit} from ${pager.offset}; the summary counts are over everything. ` +
+    // A read with an offset and no limit that fits has no page size: everything from the offset is here.
+    `${pager.limit === Number.MAX_SAFE_INTEGER ? "Lists start at entry" : `Lists are pages of ${pager.limit} from`} ${pager.offset}; the summary counts are over everything. ` +
     `Not whole here: ${pager.describe()}. ` +
     (next !== undefined
       ? (callArgs
@@ -1632,7 +1663,7 @@ function headerOf(
   callArgs?: Record<string, unknown>,
   /** The sections of a follow-up call: the header keeps the counts, without the explanation and the leads the first answer carried (#2739). */
   sections?: readonly VerifySection[],
-  /** A first answer short of room: the leads are counted here too. */
+  /** A first answer short of room: the leads are counted here too, and `interpret` is short. */
   brief = false
 ): VerifyHeader {
   /** A header of leads: in a sections or brief answer the counts, not the leads, with the call unless it is this one. */
@@ -1647,7 +1678,7 @@ function headerOf(
     planned: report.planned,
     against: report.against,
     confidence: confidenceOf(report),
-    interpret: changesetVerifyInterpret(report, sections ? { sections } : undefined),
+    interpret: changesetVerifyInterpret(report, sections ? { sections } : undefined, brief),
     summary: report.summary,
     ...(report.alreadyInBase ? { alreadyInBase: report.alreadyInBase } : {}),
     ...(report.onChangedFiles?.length ? { onChangedFiles: lead(onChangedFilesHeader(report.onChangedFiles, callArgs), "onChangedFiles") } : {}),
@@ -1803,6 +1834,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
           : ""),
     },
     wholePlan: { summary: report.summary },
+    ...(report.descriptionOnly ? { descriptionOnly: narrowDescriptionOnly(report.descriptionOnly, keep, planned.elements) } : {}),
     // The elements the range's files name, kept by the same filter as the plan's (#2817). An empty list stays: none for this slice.
     ...(report.onChangedFiles ? { onChangedFiles: report.onChangedFiles.filter((l) => keep(l.id)) } : {}),
     ...(report.sourceReferences
@@ -1879,7 +1911,7 @@ function compactExtraction(extraction: VerifyExtraction): CompactExtraction {
 
 /**
  * The compact form of a verify report (see the section comment above). With `detail: "full"` the
- * report itself; with `sections`, only those sections in full; otherwise the compact report, with a
+ * report itself (each list a page when `limit` or `offset` is given); with `sections`, only those sections in full; otherwise the compact report, with a
  * note when `layers` or `ids` were given without sections (they narrow sections only).
  */
 export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?: { id: string; name: string } }>(
@@ -1899,11 +1931,13 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     return verifySections(whole, options.sections, filtered ? filter : undefined, { limit: options.limit, offset: options.offset, whole: options.detail === "full", callArgs: options.callArgs });
   }
   if (options.detail === "full") {
-    return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
+    if (options.limit === undefined && !options.offset) return { ...report, confidence: confidenceOf(report), interpret: changesetVerifyInterpret(report) };
+    return pageVerifyReport(report, { limit: options.limit, offset: options.offset }, options.callArgs);
   }
 
   // A later page follows the first answer: the leads and the explanation are not said again (#2739).
   const later = (options.offset ?? 0) > 0;
+  const giveWay = options.giveWay ?? 0;
   const counts: Record<string, number> = {};
   const pager = new PagedLists({ limit: options.limit, offset: options.offset }, VERIFY_LIST_LIMIT);
   const missing = [
@@ -1993,10 +2027,16 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     };
   }
 
+  const header = headerOf(report, options.callArgs, later ? [] : undefined, giveWay >= 2);
+  const readingNote = <K extends string>(key: K, note: string) => (giveWay >= 1 ? {} : ({ [key]: note } as Record<K, string>));
+  /** A list the header or the footer carries, a page like the others when it has entries. */
+  const paged = (list: string[], name: string) => (list.length > 0 ? cappedList(list, name, counts, pager) : list);
+  const extraction = report.extraction && compactExtraction(report.extraction);
   const out: CompactVerifyReport = {
     detail: "compact",
-    ...headerOf(report, options.callArgs, later ? [] : undefined, options.brief),
-    ...(report.warning ? { warning: report.warning } : {}),
+    ...header,
+    ...(header.descriptionOnly ? { descriptionOnly: { ...header.descriptionOnly, attention: paged(header.descriptionOnly.attention, "descriptionOnly.attention") } } : {}),
+    ...(report.warning ? { warning: giveWay >= 1 && header.confidence.because.includes(report.warning) ? WARNING_IN_CONFIDENCE : report.warning } : {}),
     missing: cappedList(missing, "missing", counts, pager),
     divergent: cappedList(divergent, "divergent", counts, pager),
     probable: cappedList(probable, "probable", counts, pager),
@@ -2008,7 +2048,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
             counts,
             pager
           ),
-          renamesNote: RENAMES_NOTE,
+          ...readingNote("renamesNote", RENAMES_NOTE),
         }
       : {}),
     ...(deletionsNotDone.length > 0 ? { deletionsNotDone: cappedList(deletionsNotDone, "deletionsNotDone", counts, pager) } : {}),
@@ -2021,7 +2061,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
             counts,
             pager
           ),
-          testsToCheckNote: TESTS_LINKS_TO_CHECK_NOTE,
+          ...readingNote("testsToCheckNote", TESTS_LINKS_TO_CHECK_NOTE),
         }
       : {}),
     ...(report.relationships.suggestedToCheck?.length || report.elements.deletionsToCheck?.length
@@ -2035,7 +2075,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
             counts,
             pager
           ),
-          suggestedToCheckNote: SUGGESTED_TO_CHECK_NOTE,
+          ...readingNote("suggestedToCheckNote", SUGGESTED_TO_CHECK_NOTE),
         }
       : {}),
     ...(report.relationships.callPathsToCheck?.length
@@ -2046,7 +2086,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
             counts,
             pager
           ),
-          callPathsToCheckNote: CALL_PATHS_TO_CHECK_NOTE,
+          ...readingNote("callPathsToCheckNote", CALL_PATHS_TO_CHECK_NOTE),
         }
       : {}),
     ...(report.relationships.deletionsToCheck?.length
@@ -2057,17 +2097,17 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
             counts,
             pager
           ),
-          deletionsToCheckNote: DELETIONS_TO_CHECK_NOTE,
+          ...readingNote("deletionsToCheckNote", DELETIONS_TO_CHECK_NOTE),
         }
       : {}),
     unplanned,
     ...(sourceReferences ? { sourceReferences } : {}),
-    ...(report.extraction ? { extraction: compactExtraction(report.extraction) } : {}),
+    ...(extraction ? { extraction: extraction.unindexedFiles ? { ...extraction, unindexedFiles: paged(extraction.unindexedFiles, "extraction.unindexedFiles") } : extraction } : {}),
     ...(report.acceptedGaps
       ? {
           acceptedGaps: {
             checked: report.acceptedGaps.checked,
-            contradicted: report.acceptedGaps.contradicted.map((g) => acceptedGapLine({ ...g, contradictedBy: g.evidence })),
+            contradicted: paged(report.acceptedGaps.contradicted.map((g) => acceptedGapLine({ ...g, contradictedBy: g.evidence })), "acceptedGaps.contradicted"),
             ...(report.acceptedGaps.preexisting?.length ? { preexisting: report.acceptedGaps.preexisting.length } : {}),
           },
         }
@@ -2076,9 +2116,12 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     page: pager.page(),
     more: "",
   };
+  if (giveWay >= 1 && [report.renames, report.relationships.testsToCheck, report.relationships.suggestedToCheck, report.elements.deletionsToCheck, report.relationships.callPathsToCheck, report.relationships.deletionsToCheck].some((list) => list?.length)) {
+    out.notesLeftOut = READING_NOTES_LEFT_OUT;
+  }
   if (Object.keys(counts).length > 0) out.counts = counts;
   out.page = pager.page();
-  if (options.brief || later) return briefened(out, report, pager, options.callArgs);
+  if (giveWay >= 2 || later) return briefened(out, report, pager, options.callArgs, giveWay);
   out.more =
     "Unplanned changes are counted per type (sections: [\"unplanned\"] lists them, layers or ids narrow it); " +
     'matches are counted in summary (sections: ["matched"] lists them with their notes and unverifiable fields). ' +
@@ -2101,7 +2144,7 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     (report.relationships.callPathsToCheck?.length ? 'sections: ["callPathsToCheck"] lists the planned links with a call path between their ends, with each path. ' : "") +
     (report.relationships.testsToCheck?.length ? 'sections: ["testsToCheck"] lists the planned tests links to check, with the note on what checking means. ' : "") +
     (report.relationships.deletionsToCheck?.length ? 'sections: ["deletionsToCheck"] lists the planned relationship deletes to check, with the files to read. ' : "") +
-    `Pass detail: "full" for the whole report, or sections: [...] for only some sections, in full (${VERIFY_SECTIONS.join(", ")}).`;
+    `Pass detail: "full" for every field (its lists in pages when large), or sections: [...] for only some sections, in full (${VERIFY_SECTIONS.join(", ")}).`;
   return out;
 }
 
@@ -2109,21 +2152,83 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
  * A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the
  * lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it.
  */
-function briefened(out: CompactVerifyReport, report: VerifyReport, pager: PagedLists, callArgs: Record<string, unknown> | undefined): CompactVerifyReport {
+function briefened(out: CompactVerifyReport, report: VerifyReport, pager: PagedLists, callArgs: Record<string, unknown> | undefined, giveWay: number): CompactVerifyReport {
   const counted = (["onChangedFiles", "unreferencedChangedFiles", "testsWithoutSketch"] as const).filter((section) => out[section] && !out[section].first);
   const unplanned = report.elements.unplanned.length + report.relationships.unplanned.length;
+  const notes = out.notes.map(briefNote);
+  const cut = giveWay >= 3 ? notes.map(cutNote) : notes;
   return {
     ...out,
     interpret: { ...out.interpret, evidence: out.interpret.evidence.filter((e) => e.count !== 0) },
-    notes: out.notes.map(briefNote),
+    notes: cut,
+    ...(cut.some((note, i) => note !== notes[i]) ? { notesLeftOut: [out.notesLeftOut, NOTES_CUT_SHORT].filter(Boolean).join(" ") } : {}),
     more:
       (counted.length ? `Counted here, not listed: the leads of ${counted.join(", ")}; sections: ${JSON.stringify(counted)} lists them. ` : "") +
       nextPageSentence(pager, callArgs) +
       (unplanned ? 'sections: ["unplanned"] lists the unplanned changes, each with takeBuilt calls to judge before sending. ' : "") +
       (report.elements.divergent.length + report.relationships.divergent.length ? 'sections: ["divergent"] items carry takeBuilt too. ' : "") +
       (report.elements.matched.some((m) => m.takeBuilt) ? 'A match whose lifecycle moved carries takeBuilt in sections: ["matched"]. ' : "") +
-      `Pass detail: "full" for the whole report, or sections: [...] for some in full (${VERIFY_SECTIONS.join(", ")}).`,
+      `Pass detail: "full" for every field, interpret whole (its lists in pages when large), or sections: [...] for some in full${giveWay >= 3 ? "" : ` (${VERIFY_SECTIONS.join(", ")})`}.`,
   };
+}
+
+/** `holder` with each list it holds directly as a page of `pager`, named `<path><field>`. */
+export function pagedArrays<T extends object>(pager: PagedLists, holder: T, path = ""): T {
+  return Object.fromEntries(Object.entries(holder).map(([key, value]) => [key, Array.isArray(value) ? pager.list(`${path}${key}`, value) : value])) as T;
+}
+
+/**
+ * What a full report whose lists `pager` paged says of the pages: `page`, and `more`, which says first that this
+ * is not the whole report and names the call for the next page.
+ */
+export function fullReportPage(pager: PagedLists, callArgs?: Record<string, unknown>): { more: string; page: MultiListPage } {
+  const short = Object.keys(pager.pages).length > 0;
+  const longest = Math.max(1, ...Object.values(pager.totals));
+  return {
+    more: [
+      short ? "Not the whole report: every field is here, each list a page, and what counts or judges the report is over everything." : "",
+      nextPageSentence(pager, callArgs).trim(),
+      short ? 'sections: [...] without detail: "full" reads one list of it at a time, sized by itself.' : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    page: { ...pager.page(), limit: Math.min(pager.limit, longest) },
+  };
+}
+
+/**
+ * The full report with every list a page (#2885): the same fields, one `limit` and `offset` over all the lists,
+ * each list's true length in `page.totals` and the next call in `more`. The lists are the report's own, those of
+ * `elements` and `relationships`, and those under sourceReferences, extraction, extraction.asBuilt,
+ * acceptedGaps and descriptionOnly. confidence and interpret are over everything.
+ */
+export function pageVerifyReport<R extends VerifyReport>(report: R, page: PageArgs, callArgs?: Record<string, unknown>): R & VerifyReportPage {
+  const pager = new PagedLists(page, Number.MAX_SAFE_INTEGER);
+  const lists: VerifyReport = {
+    ...pagedArrays(pager, report),
+    elements: pagedArrays(pager, report.elements, "elements."),
+    relationships: pagedArrays(pager, report.relationships, "relationships."),
+    ...(report.sourceReferences ? { sourceReferences: pagedArrays(pager, report.sourceReferences, "sourceReferences.") } : {}),
+    ...(report.extraction
+      ? { extraction: { ...pagedArrays(pager, report.extraction, "extraction."), ...(report.extraction.asBuilt ? { asBuilt: pagedArrays(pager, report.extraction.asBuilt, "extraction.asBuilt.") } : {}) } }
+      : {}),
+    ...(report.acceptedGaps ? { acceptedGaps: pagedArrays(pager, report.acceptedGaps, "acceptedGaps.") } : {}),
+    ...(report.descriptionOnly ? { descriptionOnly: pagedArrays(pager, report.descriptionOnly, "descriptionOnly.") } : {}),
+  };
+  return {
+    ...fullReportPage(pager, callArgs),
+    ...(lists as R),
+    confidence: confidenceOf(report),
+    interpret: changesetVerifyInterpret(report, pager.offset ? { sections: [] } : undefined),
+  };
+}
+
+/** What a paged full report adds to the report. */
+export interface VerifyReportPage {
+  confidence: VerifyConfidence;
+  interpret: VerifyInterpret;
+  page: MultiListPage;
+  more: string;
 }
 
 /**
@@ -2262,6 +2367,7 @@ export function verifySections(
           const share = report.extraction.asBuilt;
           out.extraction = {
             ...report.extraction,
+            ...(report.extraction.unindexedFiles ? { unindexedFiles: pager.list("extraction.unindexedFiles", report.extraction.unindexedFiles) } : {}),
             ...(share
               ? {
                   asBuilt: {
@@ -2326,6 +2432,8 @@ export function verifySections(
         break;
     }
   }
+  // The header carries this list whatever the sections asked for: a page like the others.
+  if (out.descriptionOnly?.attention.length) out.descriptionOnly = { ...out.descriptionOnly, attention: pager.list("descriptionOnly.attention", out.descriptionOnly.attention) };
   out.page = pager.page();
   // Whole lists have no page to continue: the limit says how long the longest is, not a size they were cut to.
   if (page.whole) out.page = { ...out.page, limit: Math.max(1, ...Object.values(out.page.totals)) };
@@ -2335,7 +2443,7 @@ export function verifySections(
     `Only the sections asked for are returned (${names.join(", ")})` +
       (page.whole ? ", whole (detail: \"full\")" : "") +
       (out.filter ? ", for the items the filter keeps" : "") +
-      '. Call without sections for the compact report, or with detail: "full" and no sections for everything.',
+      '. Call without sections for the compact report, or with detail: "full" and no sections for every field.',
   ]
     .filter(Boolean)
     .join(" ");
