@@ -528,7 +528,7 @@ data-model.schemadefinition.code-evidence-section:
   type: schemadefinition
   layer_id: data-model
   name: CodeEvidenceSection
-  description: "A section of the code answer: elements, elementsNotChecked, relationships, relationshipsNotChecked or toRead."
+  description: "A section of the code answer: elements, elementsNotChecked, relationships, relationshipsNotChecked, toRead or sourceReferences."
   attributes:
     title: CodeEvidenceSection
     type: string
@@ -539,8 +539,8 @@ data-model.schemadefinition.code-evidence-section:
         symbol: CodeEvidenceSection
   metadata:
     created_at: 2026-12-23T03:08:26.483Z
-    updated_at: 2026-12-23T03:08:26.483Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 data-model.schemadefinition.concern:
   id: e2e274ef-2468-4bee-ba37-f224aae37320
   path: data-model.schemadefinition.concern
@@ -2014,7 +2014,7 @@ data-model.schemadefinition.stale-reason:
   type: schemadefinition
   layer_id: data-model
   name: StaleReason
-  description: Why the current code does not confirm a source location.
+  description: "Why the current code does not confirm a source location: the file is gone or does not hold the symbol, which say it is dead, or not checked with why."
   attributes:
     title: StaleReason
     type: string
@@ -2030,8 +2030,8 @@ data-model.schemadefinition.stale-reason:
         symbol: StaleReason
   metadata:
     created_at: 2026-12-29T10:38:56.543Z
-    updated_at: 2026-12-29T10:38:56.543Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 data-model.schemadefinition.stats-format:
   id: 4d9b7161-3ad1-4a23-8c1c-104137d35ff5
   path: data-model.schemadefinition.stats-format
@@ -2196,7 +2196,7 @@ data-model.schemadefinition.symbol-in-file:
   type: schemadefinition
   layer_id: data-model
   name: SymbolInFile
-  description: "What a read of a file says about a symbol: names (with the line, and whether it declares it), lacks, gone, or unread with why."
+  description: "What a read of a file says about a symbol: names (with the line, and whether it declares it), lacks (unowned when the file names the last part but not what qualifies it), gone, or unread with why."
   attributes:
     title: SymbolInFile
     type: object
@@ -2207,8 +2207,8 @@ data-model.schemadefinition.symbol-in-file:
         symbol: SymbolInFile
   metadata:
     created_at: 2026-12-28T18:11:10.419Z
-    updated_at: 2026-12-28T18:11:10.419Z
-    version: 1
+    updated_at: 2026-12-30T07:52:08.633Z
+    version: 2
 data-model.schemadefinition.tests-link-reading:
   id: 5389ad1a-b145-4aca-b3de-c94c27304165
   path: data-model.schemadefinition.tests-link-reading

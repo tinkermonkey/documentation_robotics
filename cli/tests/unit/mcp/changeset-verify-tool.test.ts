@@ -3,7 +3,7 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from "bun:test";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
@@ -622,6 +622,10 @@ describe("changeset_verify, a plan with no source references (#1647, #1759)", ()
   }
 
   it("pairs plan elements that name no source file with the as-built by id, and adopt copies their references (#1647)", async () => {
+    // The code the references name, so the copied ones are confirmed (#2744).
+    await mkdir(join(rootPath, "src"), { recursive: true });
+    await writeFile(join(rootPath, "src/export.ts"), "export function exportOrders() {}\n");
+    await writeFile(join(rootPath, "src/routes.ts"), "export const exportOrders = 1;\n");
     await stagePlan("plan");
     await stageAsBuiltWithoutLinks();
     const report = await ok(await changesetVerifyHandler({ changeset: "plan", against: { changeset: "as-built" }, rootPath }));

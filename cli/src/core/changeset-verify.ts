@@ -73,6 +73,7 @@ import { createLinkReader, type CodeRef, type LinkReader, type TestCaseReading }
 import { codeChangesSince, scopeChanges } from "../analyzers/code-changes.js";
 import { cbmIgnored } from "../analyzers/range-coverage.js";
 import { settleRemovedLinks } from "./removed-links.js";
+import { staleLine, staleLocationsOnPlan, staleOnPlanText, type StaleLocation } from "./source-reference-adoption.js";
 import { caseCount, SKETCH_OR_SILENCE, testFileText, testsNotModelled, testsWithoutSketch, type TestFileWithoutSketch } from "./tests-without-sketch.js";
 import { readTestsLinks, type TestsLinkReading } from "./tests-link-evidence.js";
 import { recordedRejections } from "../analyzers/recorded-rejections.js";
@@ -581,7 +582,9 @@ export function confidenceOf(report: Pick<VerifyReport, "summary" | "warning" | 
       .join(" and ");
     because.push(`${what} already in the base unchanged by the build (alreadyInBase): not matched with what the base holds, so read ${saidInBase === 1 ? "it" : "them"} in the code`);
   }
-  const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent).length;
+  // A hand add extraction couldn't have suggested, for a file the range added (#2822), is no reason to doubt the record.
+  const uncounted = notCountedIds(report.extraction?.asBuilt);
+  const onAgent = [...(report.elements?.matched ?? []), ...(report.elements?.divergent ?? [])].filter((m) => m.builtByAgent && !uncounted.has(m.built)).length;
   if (onAgent > 0) because.push(`${onAgent} match(es) rest on as-built elements extraction didn't stage or that were edited after it (builtByAgent): confirm them in the code`);
   if (r.unbacked) {
     because.push(
@@ -629,6 +632,8 @@ export interface AsBuiltShare {
     fromCards?: number;
     /** The rest: added, changed or deleted by the agent, whatever provenance they declare (see `agentAdded`). */
     agentAdded: number;
+    /** Of `agentAdded`, those that don't count toward the warning or the confidence (see `uncountedNewFileAdds`). */
+    notCounted?: number;
   };
   relationships: {
     /** Relationships the as-built changeset adds. */
@@ -651,7 +656,7 @@ export interface AsBuiltShare {
    */
   declaredExtracted?: string[];
   /** Each element not confirmed from extraction: its declared provenance and why it doesn't count. */
-  agentAdded?: Array<{ id: string; declared: string; reason: string }>;
+  agentAdded?: Array<{ id: string; declared: string; reason: string; notCounted?: true }>;
   /**
    * Extracted elements changed after extraction staged them: an add whose name or attributes
    * differ from what it staged, or an update that changes a field extraction didn't, or holds a
@@ -1060,11 +1065,16 @@ export interface SourceReferenceGaps {
   /** Not copied yet: changeset_adopt_source_references copies them. */
   missing: SourceReferenceGap[];
   /**
+   * Source locations of elements the plan adds or updates that the current code does not confirm
+   * (#2744), one entry per location, each with why and the model_update call that removes it.
+   */
+  stale?: StaleLocation[];
+  /**
    * Planned adds with no source reference and no as-built match: nothing can copy one, so the plan
    * lands with no tie to the code unless the agent sets it (model_update).
    */
   unreferenced?: UnreferencedPlannedAdd[];
-  /** What to do about `missing` and `unreferenced`. */
+  /** What to do about `missing`, `unreferenced` and `stale`. */
   next?: string;
 }
 
@@ -1202,6 +1212,8 @@ export interface CompactSourceReferences {
    * copied; `(built by the agent: copied once you confirm it in ids)` for one the agent staged.
    */
   missing: string[];
+  /** `planned: file#symbol (why)`: locations the code does not confirm; `sections: ["sourceReferences"]` has each one's call. */
+  stale?: string[];
   /**
    * `planned (missing|unverifiable)`: planned adds with no source reference and nothing to copy one
    * from, each followed by the build's files that may hold its code (`: may be file#symbol (evidence), ...`).
@@ -1799,6 +1811,7 @@ export function narrowVerifyReport<R extends VerifyReport>(report: R, filter: Ve
             ...report.sourceReferences,
             ...(report.sourceReferences.next ? { next: `(whole plan) ${report.sourceReferences.next}` } : {}),
             missing: report.sourceReferences.missing.filter((g) => keep(g.planned, g.built)),
+            ...(report.sourceReferences.stale ? { stale: report.sourceReferences.stale.filter((l) => keep(l.planned)) } : {}),
             ...(report.sourceReferences.unreferenced
               ? { unreferenced: report.sourceReferences.unreferenced.filter((u) => keep(u.planned)) }
               : {}),
@@ -1944,6 +1957,16 @@ export function compactVerifyReport<R extends VerifyReport & { plannedChangeset?
     );
     sourceReferences = {
       missing: cappedList(lines, "sourceReferences.missing", counts, pager),
+      ...(refs.stale?.length
+        ? {
+            stale: cappedList(
+              refs.stale.map(staleLine),
+              "sourceReferences.stale",
+              counts,
+              pager
+            ),
+          }
+        : {}),
       ...(refs.unreferenced?.length
         ? {
             unreferenced: cappedList(
@@ -2217,7 +2240,7 @@ export function verifySections(
         break;
       case "sourceReferences":
         if (!report.sourceReferences) {
-          notes.push("No source references to copy: no matched plan element lacks one its as-built match has.");
+          notes.push("No source references to copy or to check: no matched plan element lacks one its as-built match has, and each location the plan's elements name is in the code.");
           break;
         }
         out.sourceReferences = {
@@ -2226,6 +2249,9 @@ export function verifySections(
             "sourceReferences.missing",
             report.sourceReferences.missing.filter((g) => keep(g.planned, g.built))
           ),
+          ...(report.sourceReferences.stale
+            ? { stale: pager.list("sourceReferences.stale", report.sourceReferences.stale.filter((l) => keep(l.planned))) }
+            : {}),
           ...(report.sourceReferences.unreferenced
             ? { unreferenced: pager.list("sourceReferences.unreferenced", report.sourceReferences.unreferenced.filter((u) => keep(u.planned))) }
             : {}),
@@ -4177,7 +4203,6 @@ export async function verifyChangesetInModel(
         );
       }
     }
-    warning = asBuiltWarning(extraction.asBuilt!, extraction.applied);
   } else {
     built = await builtFromBase(model);
     if (planned.status === "staged") {
@@ -4294,6 +4319,12 @@ export async function verifyChangesetInModel(
     }
   }
 
+  // Computed here, once what the range added is known.
+  if ("changeset" in options.against) {
+    if (changes) uncountedNewFileAdds(extraction.asBuilt!, built, changes);
+    warning = asBuiltWarning(extraction.asBuilt!, extraction.applied);
+  }
+
   // Unpaired planned elements the tools can't judge: code that exists but the range didn't change,
   // a delete with no source reference, a file-backed collection, files in a language the index
   // doesn't read. Unverifiable, with the reason, for the agent to check (unverifiable-classification.ts).
@@ -4347,7 +4378,7 @@ export async function verifyChangesetInModel(
     ignoredFiles: offersUnread ? cbmIgnored(model.codebaseRoot, [...new Set(plan.elements.flatMap((e) => sourceFiles(e)))]) : undefined,
     keptLocations: new Set(plan.elements.filter((e) => e.op !== "delete").flatMap((e) => elementLocations(e).map((l) => `${l.file}#${l.symbol ?? ""}`))),
   };
-  if (copied.length) notes.push(copiedFromPlanNote(copied, built, observability, unreadContext));
+  if (copied.length) notes.push(copiedFromPlanNote(copied, built, observability, unreadContext, notCountedIds(extraction.asBuilt)));
   const report = verifyChangeset(plan, built, {
     matchBySource: options.matchBySource,
     observability,
@@ -4649,7 +4680,11 @@ export async function verifyChangesetInModel(
       report.notes.push(
         `${onAgent.length} of the matches ${onAgent.length === 1 ? "rests" : "rest"} on elements extraction didn't stage` +
         (onEdited.length > 0 ? ` or that were edited after it (${onEdited.length})` : "") +
-        " (builtByAgent): confirm them in the code."
+        " (builtByAgent): confirm them in the code." +
+        (share.elements.notCounted
+          ? ` ${share.elements.notCounted} of those added by hand are components of modules the range added (extraction makes cards only for symbols), so they don't lower the confidence ` +
+            "(extraction.asBuilt.agentAdded, notCounted)."
+          : "")
       );
     }
   }
@@ -4662,7 +4697,10 @@ export async function verifyChangesetInModel(
       if (candidates.length > 0) u.candidates = candidates;
     }
   }
-  if (gaps.length > 0 || unreferenced.length > 0) {
+  // Per location, so a dead one beside one that resolves is named (#2744). Said of the plan, never counted against the verdict.
+  const stale = await staleLocationsOnPlan(model, planned);
+  if (gaps.length > 0 || unreferenced.length > 0 || stale.length > 0) {
+    const staleNext = stale.length === 0 ? undefined : staleOnPlanText(stale);
     const copyable = gaps.filter((g) => !g.builtByAgent);
     const byAgent = gaps.length - copyable.length;
     const probable = copyable.filter((g) => g.match === "probable").length;
@@ -4691,8 +4729,9 @@ export async function verifyChangesetInModel(
           "landed model can't tie it to the code. Leave the ones with no code of their own (a goal, a requirement) as they are.";
     report.sourceReferences = {
       missing: gaps,
+      ...(stale.length > 0 ? { stale } : {}),
       ...(unreferenced.length > 0 ? { unreferenced } : {}),
-      next: [missingNext, unreferencedNext].filter(Boolean).join(" "),
+      next: [missingNext, unreferencedNext, staleNext].filter(Boolean).join(" "),
     };
   }
   await addAcceptedGapsCheck(model, planned, built, report);
@@ -5225,8 +5264,15 @@ export function handStagedNote(report: VerifyReport, built: BuiltSide, share: As
  * again is advised only for what extraction could stage: a type no rule produces gets in by hand
  * (#2727). An operation that only lacks a route or source reference can still be extracted.
  */
-function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observability: ObservabilityCheck | undefined, unread: UnreadSourceContext): string {
+function copiedFromPlanNote(
+  copied: readonly string[],
+  built: BuiltSide,
+  observability: ObservabilityCheck | undefined,
+  unread: UnreadSourceContext,
+  handOnly: ReadonlySet<string>
+): string {
   const cannot = copied.filter((id) => {
+    if (handOnly.has(id)) return true;
     const element = built.changedElements?.find((e) => e.id === id);
     if (!element) return false;
     // A producible type whose files extraction makes no cards from (#2819) is hand-added too.
@@ -5248,12 +5294,56 @@ function copiedFromPlanNote(copied: readonly string[], built: BuiltSide, observa
   );
 }
 
+/** The ids of the hand adds `uncountedNewFileAdds` marked. */
+function notCountedIds(share: AsBuiltShare | undefined): ReadonlySet<string> {
+  return new Set((share?.agentAdded ?? []).filter((a) => a.notCounted).map((a) => a.id));
+}
+
+/**
+ * Marks the hand adds that don't speak against the as-built record (#2822): a new module's own component.
+ * Extraction makes cards only for symbols, so it gets in by hand. One that names no symbol, each of whose
+ * files the range added and holds a symbol of an element extraction's record confirms, is not counted toward
+ * the warning or the confidence. Nothing else is: what another type names can't be told from the file list.
+ * It stays in `agentAdded`, and its match stays the agent's (`builtByAgent`), so its source reference is
+ * still copied only once confirmed.
+ */
+export function uncountedNewFileAdds(share: AsBuiltShare, built: BuiltSide, changes: NonNullable<BuildFiles["changes"]>): void {
+  if (!share.agentAdded?.length) return;
+  const byAgent = new Map(share.agentAdded.map((a) => [a.id, a]));
+  const declared = new Set(share.declaredExtracted ?? []);
+  const changed = built.changedElements ?? [];
+  const located = (e: BuiltElement) => (e.sourceReference?.locations ?? []).filter((l) => typeof l?.file === "string");
+  const vouched = new Set(
+    changed
+      .filter((e) => e.change !== "deleted" && !byAgent.has(e.id) && !declared.has(e.id))
+      .flatMap((e) => located(e).flatMap((l) => (l.symbol ? [normalizeFile(l.file)] : [])))
+  );
+  // A renamed file is not at the base under its new name, but it is not new.
+  const renamedTo = new Set(changes.deleted.values());
+  const isNew = (file: string) => changes.changed.has(file) && !renamedTo.has(file) && changes.fileAtBase?.(file) === null;
+  let count = 0;
+  for (const e of changed) {
+    const entry = byAgent.get(e.id);
+    if (!entry || e.change !== "added" || `${e.layer}.${e.type}` !== "application.applicationcomponent") continue;
+    const locations = located(e);
+    if (locations.length === 0 || locations.some((l) => l.symbol)) continue;
+    if (!locations.map((l) => normalizeFile(l.file)).every((f) => f !== null && isNew(f) && vouched.has(f))) continue;
+    entry.notCounted = true;
+    count++;
+  }
+  if (count > 0) share.elements.notCounted = count;
+}
+
 /** The warning for an as-built side mostly not from extraction: more than half its elements. */
 export function asBuiltWarning(share: AsBuiltShare, blindSpotsApplied = true): string | undefined {
-  const { total, agentAdded } = share.elements;
+  // Not counted on either side: they are no evidence that the rest came from extraction.
+  const { notCounted = 0 } = share.elements;
+  const total = share.elements.total - notCounted;
+  const agentAdded = share.elements.agentAdded - notCounted;
   const edited = share.editedAfterExtraction?.length ?? 0;
   if (total === 0 || (agentAdded + edited) * 2 <= total) return undefined;
-  const copied = share.copiedFromPlan?.length ?? 0;
+  const uncounted = notCountedIds(share);
+  const copied = share.copiedFromPlan?.filter((id) => !uncounted.has(id)).length ?? 0;
   // Updates the agent staged by hand: extraction stages the updates it finds (codebase_extract, `since`) and an
   // updates-only range may give it none, so say why this reads low and what raises it (#2075).
   const handUpdates = (share.agentAdded ?? []).filter((a) => a.reason === UPDATE_NOT_STAGED_REASON).length;

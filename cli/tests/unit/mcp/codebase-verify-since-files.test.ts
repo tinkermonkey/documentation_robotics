@@ -369,6 +369,35 @@ describe("codebase_verify files and since scope every list (#2817)", () => {
     expect(other.filter.lists["api.acceptedGaps.contradicted"]).toEqual({ left_out: 1, kept: 0 });
   });
 
+  it("pages the accepted-gap contradictions with their true total, inside the size budget (#2886)", async () => {
+    const names = Array.from({ length: 80 }, (_, i) => `get-thing-${i}`);
+    ok(await modelAddHandler({ elements: names.map((name) => ({ layer: "api", type: "operation", name, attributes: { operationId: name, summary: "Get a thing", tags: "things" }, sourceFile: "src/c.ts", sourceSymbol: name, sourceProvenance: "extracted" })), rootPath } as any));
+    ok(await changesetCreateHandler({ name: "accept-the-gaps", rootPath } as any));
+    ok(await gapAcceptHandler({ gaps: names.map((name) => ({ element: `api.operation.${name}`, direction: "outgoing", predicate: "realizes", otherType: "application.applicationfunction", reason: "served by a proxy" })), rootPath } as any));
+    clearModelCache();
+    const matched = names.map((name, i) => ({ id: `api.operation.${name}`, source_file: "src/c.ts", source_symbol: "fc", http_method: "GET", http_path: `/things/${i}` }));
+    const run = async (args: Record<string, unknown>) => verify({ layers: ["api"], ...args }, deps(testingLayer(), range(), { matched }));
+    const first = await run({});
+    expect(bytes(first)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
+    const answer = ok(first);
+    expect(answer.page.totals["api.acceptedGaps.contradicted"]).toBe(80);
+    const shown = answer.acceptedGaps.contradicted.length;
+    expect(shown).toBeGreaterThan(0);
+    expect(shown).toBeLessThan(80);
+    expect(answer.page.nextOffset).toBeGreaterThan(0);
+    // The pages together are the whole list, each element once.
+    const seen: string[] = [];
+    let offset: number | undefined = 0;
+    while (offset !== undefined) {
+      const page: any = ok(await run({ sections: ["acceptedGaps.contradicted"], limit: 30, offset }));
+      seen.push(...(page.acceptedGaps?.contradicted ?? []).map((c: any) => c.element));
+      offset = page.page.nextOffset;
+    }
+    expect([...seen].sort()).toEqual(names.map((n) => `api.operation.${n}`).sort());
+    // The summary counts them all, whatever a page holds.
+    expect(ok(await run({ summary: true })).acceptedGaps.contradictedCount).toBe(80);
+  });
+
   it("narrows the suggestion drift lists, and leaves its counts over every symbol", async () => {
     const facts = { decorators: [], decorator_names: [], file_importers: 0, methods: 0, usage_files: 0 };
     const card = (name: string, file: string, type: string) => ({ card_id: `Class:${name}`, label: "Class", name, qualified_name: name, file_path: file, start_line: 1, end_line: 2, tier0: { kind: "decide", layer: "application", type, rule: "r", confidence: "high" }, facts });

@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798614010064-c43eenssn",
+  "changesetName": "extract-3bad8ba..6a06fa1",
+  "gitHead": "a22d7f4d5b84ddd10a9cf1d04ba48d41d6e5af2e",
+  "since": "origin/main",
+  "base": "3bad8ba24a1c6642c8019f14923733e972aef90a",
+  "layers": null,
+  "writtenAt": "2026-12-30T07:49:32.222Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.uncounted-new-file-adds",
+      "file": "cli/src/core/changeset-verify.ts",
+      "symbol": "uncountedNewFileAdds",
+      "name": "uncountedNewFileAdds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.stale-locations-on-plan",
+      "file": "cli/src/core/source-reference-adoption.ts",
+      "symbol": "staleLocationsOnPlan",
+      "name": "staleLocationsOnPlan",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-a-location-whose-file-is-gone-and-a-member-82e148b3",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > names a location whose file is gone, and a member the class lost",
+      "name": "changeset_verify names dead source locations (#2744) > names a location whose file is gone, and a member the class lost",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-the-location-whose-symbol-is-gone-beside-09c70b6b",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > names the location whose symbol is gone, beside one that resolves, with the call that removes it",
+      "name": "changeset_verify names dead source locations (#2744) > names the location whose symbol is gone, beside one that resolves, with the call that removes it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-them-against-the-base-for-a-plan-that-184eb333",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > names them against the base for a plan that already landed, with a call that names no changeset",
+      "name": "changeset_verify names dead source locations (#2744) > names them against the base for a plan that already landed, with a call that names no changeset",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-the-file-cant-settle",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > never calls dead what the file can't settle",
+      "name": "changeset_verify names dead source locations (#2744) > never calls dead what the file can't settle",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-it-when-the-file-was-there-fdfc3466",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > counts it when the file was there before the range",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > counts it when the file was there before the range",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-does-not-count-the-component-of-a-2de3b031",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > does not count the component of a file the range added, which holds an extracted symbol; its match stays the agent's",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > does not count the component of a file the range added, which holds an extracted symbol; its match stays the agent's",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-keeps-the-warning-for-an-as-built-7efe13b3",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > keeps the warning for an as-built copied from the plan: nothing extracted holds the file",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > keeps the warning for an as-built copied from the plan: nothing extracted holds the file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-against-the-code-an-element-with-a-second-location-that-is-dead-2744-lists-the-95c8fc34",
+      "file": "cli/tests/unit/mcp/changeset-verify-stale-index.test.ts",
+      "symbol": "changeset_verify against the code, an element with a second location that is dead (#2744) > lists the dead location with its call, though the element is found at the other",
+      "name": "changeset_verify against the code, an element with a second location that is dead (#2744) > lists the dead location with its call, though the element is found at the other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-accepted-gap-contradictions-with-cb0e0f0a",
+      "file": "cli/tests/unit/mcp/codebase-verify-since-files.test.ts",
+      "symbol": "codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)",
+      "name": "codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-a-file-neednt-write-a-2e3e2fa6",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export",
+      "name": "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-still-calls-dead-a-spaced-or-generic-name-gone-25bc0fdb",
+      "file": "cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts",
+      "symbol": "changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file",
+      "name": "changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-every-other-hand-add-2d2b4ec5",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2",
+      "file": "cli/tests/unit/mcp/changeset-verify-extraction.test.ts",
+      "symbol": "a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count",
+      "name": "a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

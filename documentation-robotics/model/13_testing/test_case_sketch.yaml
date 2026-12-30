@@ -7271,6 +7271,96 @@ testing.testcasesketch.a-new-decision-on-a-check-again-card-that-renames-an-elem
     created_at: 2026-12-28T23:54:57.530Z
     updated_at: 2026-12-28T23:54:57.530Z
     version: 1
+testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-every-other-hand-add-2d2b4ec5:
+  id: 7ffb1660-356d-4bbe-98ef-e89c25d0dc44
+  path: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-every-other-hand-add-2d2b4ec5
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: a new module's hand-added component does not lower confidence (#2822) > counts every other hand add naming the new file, whatever symbol it claims
+  metadata:
+    created_at: 2026-12-30T07:49:45.788Z
+    updated_at: 2026-12-30T07:49:45.788Z
+    version: 1
+testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-it-when-the-file-was-there-fdfc3466:
+  id: 12d3edbc-fe68-4d96-8d5a-8120382f3de7
+  path: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-counts-it-when-the-file-was-there-fdfc3466
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new module's hand-added component does not lower confidence (#2822) > counts it when the file was there before the range
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: a new module's hand-added component does not lower confidence (#2822) > counts it when the file was there before the range
+  metadata:
+    created_at: 2026-12-30T07:04:20.777Z
+    updated_at: 2026-12-30T07:04:20.777Z
+    version: 1
+testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-does-not-count-the-component-of-a-2de3b031:
+  id: 8c443d2c-675f-41b8-b224-697681a52c50
+  path: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-does-not-count-the-component-of-a-2de3b031
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new module's hand-added component does not lower confidence (#2822) > does not count the component of a file the range added, which holds an extracted symbol; its match stays the agent's
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: a new module's hand-added component does not lower confidence (#2822) > does not count the component of a file the range added, which holds an extracted symbol; its match stays the agent's
+  metadata:
+    created_at: 2026-12-30T07:04:20.778Z
+    updated_at: 2026-12-30T07:04:20.778Z
+    version: 1
+testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-keeps-the-warning-for-an-as-built-7efe13b3:
+  id: 82f000b0-72b9-4840-95fd-f0f9b3ddf240
+  path: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-keeps-the-warning-for-an-as-built-7efe13b3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "a new module's hand-added component does not lower confidence (#2822) > keeps the warning for an as-built copied from the plan: nothing extracted holds the file"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: "a new module's hand-added component does not lower confidence (#2822) > keeps the warning for an as-built copied from the plan: nothing extracted holds the file"
+  metadata:
+    created_at: 2026-12-30T07:04:20.778Z
+    updated_at: 2026-12-30T07:04:20.778Z
+    version: 1
+testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2:
+  id: b1b10b93-ba1d-4afe-936d-b571e05485b0
+  path: testing.testcasesketch.a-new-modules-hand-added-component-does-not-lower-confidence-2822-leaves-the-uncounted-component-7b94f2c2
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-extraction.test.ts
+        symbol: a new module's hand-added component does not lower confidence (#2822) > leaves the uncounted component out of both sides of the warning's count
+  metadata:
+    created_at: 2026-12-30T07:49:45.788Z
+    updated_at: 2026-12-30T07:49:45.788Z
+    version: 1
 testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05:
   id: 4e9cae3d-8920-4bc3-a5b5-3781cc4f5b8a
   path: testing.testcasesketch.a-paired-tests-call-never-decides-on-fewer-than-six-discordant-items-and-decides-at-p-0-05
@@ -26652,6 +26742,24 @@ testing.testcasesketch.changeset-verify-against-the-code-a-symbol-the-index-does
     created_at: 2026-12-29T10:38:56.543Z
     updated_at: 2026-12-29T10:38:56.543Z
     version: 1
+testing.testcasesketch.changeset-verify-against-the-code-an-element-with-a-second-location-that-is-dead-2744-lists-the-95c8fc34:
+  id: 8d949226-f7d8-4574-bcda-2231bc08690c
+  path: testing.testcasesketch.changeset-verify-against-the-code-an-element-with-a-second-location-that-is-dead-2744-lists-the-95c8fc34
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify against the code, an element with a second location that is dead (#2744) > lists the dead location with its call, though the element is found at the other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-stale-index.test.ts
+        symbol: changeset_verify against the code, an element with a second location that is dead (#2744) > lists the dead location with its call, though the element is found at the other
+  metadata:
+    created_at: 2026-12-30T07:04:20.778Z
+    updated_at: 2026-12-30T07:04:20.778Z
+    version: 1
 testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328:
   id: 2fae92a3-f9c1-4006-b9a3-a902aca77ae5
   path: testing.testcasesketch.changeset-verify-against-the-code-on-an-index-stale-in-some-files-2597-answers-when-a-plan-file-is-8f4d0328
@@ -28273,6 +28381,114 @@ testing.testcasesketch.changeset-verify-matches-through-a-rename-that-only-chang
   metadata:
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-a-location-whose-file-is-gone-and-a-member-82e148b3:
+  id: a0391f1c-5df8-4563-8f31-958be57f49e1
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-a-location-whose-file-is-gone-and-a-member-82e148b3
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify names dead source locations (#2744) > names a location whose file is gone, and a member the class lost
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: changeset_verify names dead source locations (#2744) > names a location whose file is gone, and a member the class lost
+  metadata:
+    created_at: 2026-12-30T07:04:20.777Z
+    updated_at: 2026-12-30T07:04:20.777Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-the-location-whose-symbol-is-gone-beside-09c70b6b:
+  id: c60de2aa-f276-45f4-830e-a402ccc25ff1
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-the-location-whose-symbol-is-gone-beside-09c70b6b
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify names dead source locations (#2744) > names the location whose symbol is gone, beside one that resolves, with the call that removes it
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: changeset_verify names dead source locations (#2744) > names the location whose symbol is gone, beside one that resolves, with the call that removes it
+  metadata:
+    created_at: 2026-12-30T07:04:20.777Z
+    updated_at: 2026-12-30T07:04:20.777Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-them-against-the-base-for-a-plan-that-184eb333:
+  id: 609b2757-2e49-4e45-a475-f8ffdceadfcb
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-names-them-against-the-base-for-a-plan-that-184eb333
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify names dead source locations (#2744) > names them against the base for a plan that already landed, with a call that names no changeset
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: changeset_verify names dead source locations (#2744) > names them against the base for a plan that already landed, with a call that names no changeset
+  metadata:
+    created_at: 2026-12-30T07:04:20.777Z
+    updated_at: 2026-12-30T07:04:20.777Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-a-file-neednt-write-a-2e3e2fa6:
+  id: 621fbd22-d5f5-4bf0-a702-aac9eb35e486
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-a-file-neednt-write-a-2e3e2fa6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export"
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: "changeset_verify names dead source locations (#2744) > never calls dead what a file needn't write: a mounted route, another language's test, a default export"
+  metadata:
+    created_at: 2026-12-30T07:49:45.787Z
+    updated_at: 2026-12-30T07:49:45.787Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-the-file-cant-settle:
+  id: 0435bfbc-8536-4795-b13e-c39049e30866
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-never-calls-dead-what-the-file-cant-settle
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify names dead source locations (#2744) > never calls dead what the file can't settle
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: changeset_verify names dead source locations (#2744) > never calls dead what the file can't settle
+  metadata:
+    created_at: 2026-12-30T07:04:20.777Z
+    updated_at: 2026-12-30T07:04:20.777Z
+    version: 1
+testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-still-calls-dead-a-spaced-or-generic-name-gone-25bc0fdb:
+  id: c471dce0-8416-4d6a-992a-0faca0f89052
+  path: testing.testcasesketch.changeset-verify-names-dead-source-locations-2744-still-calls-dead-a-spaced-or-generic-name-gone-25bc0fdb
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-dead-locations.test.ts
+        symbol: changeset_verify names dead source locations (#2744) > still calls dead a spaced or generic name gone from a file that holds no tests, and a class named as its file
+  metadata:
+    created_at: 2026-12-30T07:49:45.787Z
+    updated_at: 2026-12-30T07:49:45.787Z
     version: 1
 testing.testcasesketch.changeset-verify-pairs-a-parameterized-route-however-the-plan-spells-it-2274-against-an-as-built-ec083535:
   id: 5fc61491-1a19-4fb7-99ad-8e3e01f84d99
@@ -40224,6 +40440,24 @@ testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-ord
   metadata:
     created_at: 2026-12-30T04:22:13.770Z
     updated_at: 2026-12-30T04:22:13.770Z
+    version: 1
+testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-accepted-gap-contradictions-with-cb0e0f0a:
+  id: a3c91551-2f37-4a03-99c2-6359c5982600
+  path: testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-accepted-gap-contradictions-with-cb0e0f0a
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-since-files.test.ts
+        symbol: codebase_verify files and since scope every list (#2817) > pages the accepted-gap contradictions with their true total, inside the size budget (#2886)
+  metadata:
+    created_at: 2026-12-30T07:04:20.778Z
+    updated_at: 2026-12-30T07:04:20.778Z
     version: 1
 testing.testcasesketch.codebase-verify-files-and-since-scope-every-list-2817-pages-the-ignored-and-accepted-gap-links-94aa7c85:
   id: 8a555907-dff4-4b8c-921f-0ee4aaa613d5
