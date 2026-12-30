@@ -63,7 +63,9 @@ function largeRun(): { project: FakeProject; files: string[] } {
     // A helper is followed within its file: it and its four callers share one.
     const file = `src/services/service${i}.ts`;
     const helper = fn(file, long("prepare", i));
-    const leaf = fn(`src/platform/leaf${i}.ts`, long("persist", i));
+    // Exported, so no helper itself: the call the left-out helper makes is to code no element names.
+    const persist = long("persist", i);
+    const leaf = { ...fn(`src/platform/leaf${i}.ts`, persist), source: `export function ${persist}() {}` };
     project.nodes.push(helper, leaf);
     call(helper, leaf);
     for (let c = 0; c < 4; c++) {
