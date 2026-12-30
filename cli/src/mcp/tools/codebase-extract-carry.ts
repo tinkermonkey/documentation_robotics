@@ -10,13 +10,14 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { ExtractedSymbol, ExtractionGraph } from "../../analyzers/cards/extract.js";
-import { decisionKey, extractedElementId, sourceSymbolOf, type CandidateDelete, type CheckAgain, type ElementPlan, type PlannedElement, type UndecidedCard } from "../../analyzers/extraction-plan.js";
+import { decisionKey, extractedElementId, infrastructureKey, sourceSymbolOf, type CandidateDelete, type CheckAgain, type ElementPlan, type PlannedElement, type UndecidedCard } from "../../analyzers/extraction-plan.js";
 import { PROJECT_RULE_PREFIX, isProjectRule } from "../../analyzers/project-rules.js";
 import type { Tier0Outcome } from "../../analyzers/tier0-rules.js";
 import { normFile } from "../../analyzers/triage.js";
 import type { ChangesetGraph, GraphElement } from "../../core/changeset-graph.js";
 import { fileHoldsSymbol } from "../../core/changeset-verify.js";
 import type { StagedEdits } from "../../core/staged-edits.js";
+import type { CompiledRule } from "../../analyzers/project-rules.js";
 import type { AppliedDecisions } from "./codebase-extract-apply.js";
 import type { NotElementDecision, StagedBySymbol } from "./codebase-extract-records.js";
 
@@ -145,11 +146,11 @@ export function carryDecisions(input: CarryInput): CarriedDecisions {
   const { gone, toCheck } = goneStagedItems(missing, input);
   const known = new Set([...input.cardsBefore, ...input.staged].map((c) => decisionKey(c.file, c.symbol)));
   const fresh = [...byKey].filter(([key]) => !known.has(key) && !input.liveKeys.has(key) && !input.notElementKeys.has(key)).flatMap(([, symbols]) => symbols);
-  out.renamed = renamedStagedItems(gone, fresh, input.fileState);
+  out.renamed = renamedStagedItems(gone, fresh, input.fileState, input.inText);
   const followed = new Set(out.renamed.map((r) => r.staged));
   out.gone = gone.filter((st) => !followed.has(st));
   // One whose file still has its name may be a copy's original, so its look-alike is named and not followed.
-  const alike = new Map(renamedStagedItems(toCheck.map((c) => c.staged), fresh, input.fileState).map((r) => [r.staged, r.to]));
+  const alike = new Map(renamedStagedItems(toCheck.map((c) => c.staged), fresh, input.fileState, input.inText).map((r) => [r.staged, r.to]));
   out.toCheck = toCheck.map(({ staged, why }) => {
     const to = alike.get(staged);
     return { id: staged.id, file: staged.file, symbol: staged.symbol, why: to ? `${why}; ${to.card.file_path}#${sourceSymbolOf(to)} is new and has the same body` : why };
@@ -200,14 +201,20 @@ export function goneStagedItems(
 
 /**
  * The missing items that have a new name or file: exactly one new symbol of the same kind has the same body, and no other missing item
- * claims it. In the same file, or under the same name once the old file is gone. Routes and environment variables are named by their
- * path or container, not by code of their own, so they never follow.
+ * claims it. In the same file, or under the same name once the old file is gone or (`inText`) no longer has the name: a function moved
+ * unchanged (#2797). A name alone never pairs them. Routes and environment variables are named by their path or container, not by code
+ * of their own, so they never follow.
  */
-export function renamedStagedItems(missing: readonly StagedBySymbol[], fresh: readonly ExtractedSymbol[], fileState: (file: string) => FileState): CarriedDecisions["renamed"] {
+export function renamedStagedItems(
+  missing: readonly StagedBySymbol[],
+  fresh: readonly ExtractedSymbol[],
+  fileState: (file: string) => FileState,
+  inText?: (file: string, symbol: string) => boolean
+): CarriedDecisions["renamed"] {
   const claims = new Map<ExtractedSymbol, StagedBySymbol[]>();
   for (const st of missing) {
     if (!st.code || st.label === "Route" || st.label === "EnvVar") continue;
-    const moved = fileState(normFile(st.file)!) === "missing";
+    const moved = fileState(normFile(st.file)!) === "missing" || inText?.(normFile(st.file)!, st.symbol) === false;
     const matches = fresh.filter(
       (s) =>
         s.code?.bodyHash === st.code!.bodyHash &&
@@ -271,6 +278,26 @@ function saysTheSame(tier0: Tier0Outcome, again: CheckAgain, graph: ChangesetGra
   if (again.decided === "none") return tier0.kind === "reject";
   const element = graph.getElement(again.decided);
   return tier0.kind === "decide" && tier0.layer === element?.layer && tier0.type === element.type && (!tier0.element || tier0.element.id === again.decided);
+}
+
+/**
+ * The element a card decision shares with other cards: the staged one a check-again card says again, else the one infrastructure of a
+ * name merges into. None for a decision that makes an element of its own.
+ */
+export function sharedElementOf(
+  carried: Pick<CarriedDecisions, "stagedAgain">,
+  symbols: readonly ExtractedSymbol[],
+  graph: ChangesetGraph
+): (cardId: string, decision: CompiledRule["decision"]) => string | undefined {
+  const byCard = new Map(symbols.map((s) => [s.card.id, s] as const));
+  return (cardId, decision) => {
+    const s = byCard.get(cardId);
+    if (!s || decision.kind !== "type") return undefined;
+    const st = carried.stagedAgain.get(decisionKey(s.card.file_path, sourceSymbolOf(s)));
+    const element = st && graph.getElement(st.id);
+    if (element && element.layer === decision.layer && element.type === decision.type) return element.id;
+    return infrastructureKey(s.card, `${decision.layer}.${decision.type}`) ?? undefined;
+  };
 }
 
 /**

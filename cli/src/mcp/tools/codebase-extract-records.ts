@@ -6,7 +6,8 @@
 
 import { readDecisionsText, writeDecisionsText } from "../../core/extraction-decisions.js";
 import { writeExtractionSummary } from "../../core/extraction-summary.js";
-import { readFile, readdir, writeFile } from "node:fs/promises";
+import { projectRulesPath } from "../../analyzers/project-rules.js";
+import { readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { type IncrementalBasis } from "./codebase-extract-incremental.js";
 import { type CodeHashes } from "../../analyzers/cards/code-hash.js";
@@ -492,4 +493,29 @@ export function runCallArgs(run: { changeset?: string; since?: string | null; la
     ...(run.files?.length ? [`files: ${JSON.stringify(run.files)}`] : []),
     ...(run.forAdded ? ["forAdded: true"] : []),
   ].join(", ");
+}
+
+/** The elements the changeset added and no longer does, which the base model does not have either. */
+export function unstagedIds(changeset: Changeset | null | undefined, model: Model): ReadonlySet<string> {
+  const added = new Set((changeset?.changes ?? []).filter((c) => c.type === "add").map((c) => c.elementId));
+  const gone = (changeset?.unstaged ?? []).filter((t) => !t.rewritten && t.change.type === "add").map((t) => t.change.elementId);
+  return new Set(gone.filter((id) => !added.has(id) && !model.getElementById(id)));
+}
+
+/** Notes the decisions and rules files as they are; the function it answers with puts them back. */
+export async function markRecords(projectRoot: string): Promise<() => Promise<void>> {
+  const files = [(await readDecisionsText(projectRoot)).file, projectRulesPath(projectRoot)];
+  const read = (file: string) =>
+    readFile(file, "utf-8").catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
+  const was = await Promise.all(files.map(read));
+  return async () => {
+    for (const [i, file] of files.entries()) {
+      if ((await read(file)) === was[i]) continue;
+      if (was[i] === null) await rm(file, { force: true });
+      else await writeFile(file, was[i]!, "utf-8");
+    }
+  };
 }

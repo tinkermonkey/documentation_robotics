@@ -57,9 +57,12 @@ describe("renamedStagedItems", () => {
     expect(renamedStagedItems([st("f", src("f"))], [now("g", src("g"), "a.ts", "Method")], read)).toHaveLength(0);
     expect(renamedStagedItems([st("f", src("f"))], [now("g", src("g"), "b.ts")], read)).toHaveLength(0);
   });
-  it("follows into another file only under the same name, once the old file is gone", () => {
+  it("follows into another file only under the same name, once the old file has lost it", () => {
     expect(renamedStagedItems([st("f", src("f"))], [now("f", src("f"), "b.ts")], read)).toHaveLength(0);
     expect(renamedStagedItems([st("f", src("f"))], [now("f", src("f"), "b.ts")], () => "missing")).toHaveLength(1);
+    expect(renamedStagedItems([st("f", src("f"))], [now("f", src("f"), "b.ts")], read, () => false)).toHaveLength(1);
+    expect(renamedStagedItems([st("f", src("f"))], [now("f", src("f"), "b.ts")], read, () => true)).toHaveLength(0);
+    expect(renamedStagedItems([st("f", src("f"))], [now("g", src("g"), "b.ts")], read, () => false)).toHaveLength(0);
   });
   it("follows nothing when two could be it, when two claim it, or with no hash", () => {
     expect(renamedStagedItems([st("f", src("f"))], [now("g", src("g")), now("h", src("h"))], read)).toHaveLength(0);
