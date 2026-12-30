@@ -7,6 +7,7 @@
  * build on the plan (`cli/src/core/verify-note.ts`).
  */
 
+import path from "node:path";
 import ansis from "ansis";
 import { Model } from "../core/model.js";
 import { testFileText } from "../core/tests-without-sketch.js";
@@ -177,9 +178,11 @@ export async function changesetVerifyCommand(
       console.log(formatVerifyReport(report, confidence));
     }
   } catch (error) {
+    // A call the refusal names carries the project the command was pointed at.
+    const where = options.model ? { args: { rootPath: path.resolve(options.model) } } : {};
     fail(
-      inCliTerms(getErrorMessage(error)),
-      error instanceof CLIError ? error.suggestions?.map((suggestion) => inCliTerms(suggestion)).join("\n") : undefined
+      inCliTerms(getErrorMessage(error), where),
+      error instanceof CLIError ? error.suggestions?.map((suggestion) => inCliTerms(suggestion, where)).join("\n") : undefined
     );
   }
 }

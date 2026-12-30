@@ -54,6 +54,12 @@ function readJson(source: string): unknown {
   return undefined;
 }
 
+/**
+ * What can follow the quote that closes a value: the end, punctuation, or a space after which the
+ * next quote on the line opens one. A quote that follows a word there closes this value instead.
+ */
+const AFTER_VALUE = /^(?:$|[\n).;:,\]}!?]|[ \t](?![^"\n]*[^\s(:=\[{"]"))/;
+
 /** One argument's value in a call written as prose, from `at`: undefined `value` when it can't be read. */
 function readValue(text: string, at: number, afterEquals: boolean): { value: unknown; end: number } | undefined {
   const first = text[at];
@@ -62,9 +68,9 @@ function readValue(text: string, at: number, afterEquals: boolean): { value: unk
     const quoted = /^"((?:\\"|[^"])*)"/.exec(text.slice(at));
     if (!quoted) return undefined;
     const end = at + quoted[0].length;
-    // A quote with a word straight after it closed nothing: where the value ends can't be told, so
-    // the call is kept to the end of the line.
-    if (/^[\w\/\\-]/.test(text.slice(end))) {
+    // A quote that isn't followed as a value is, closed nothing (a name or a path with a quote in
+    // it): where the value ends can't be told, so the call is kept to the end of the line.
+    if (!AFTER_VALUE.test(text.slice(end))) {
       const line = text.indexOf("\n", end);
       return { value: undefined, end: line < 0 ? text.length : line };
     }
@@ -101,7 +107,7 @@ function readPairs(text: string, at: number): Pick<ToolCall, "args" | "end"> | u
     const separator = /^(?:, and |, | and )(?=[a-zA-Z]+(?:: |=))/.exec(rest);
     // An argument this can't read follows: a line without it would do something else, so the call
     // is kept, with what follows it in the sentence.
-    const same = /^(?:,? and |, )the same \w+/.exec(rest);
+    const same = /^(?:,? and |, )the same \w+(?: or \w+)?/.exec(rest);
     if (same) return { end: end + same[0].length };
     if (!separator) break;
     position = end + separator[0].length;

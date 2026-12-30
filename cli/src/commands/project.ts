@@ -21,13 +21,13 @@ import { setServingCli } from "../utils/serving-mode.js";
 import {
   cliCommandFor,
   CLI_COMMAND_OF_TOOL,
-  NO_CLI_ARGUMENTS,
   NO_CLI_COMMAND,
   parseInteger,
   rootPathOf,
   runChangesetAnalysis,
   runChecked,
-  inFolderOf,
+  atProject,
+  toolCallBeside,
   runsBare,
   withoutUndefined,
   type CliContext,
@@ -103,16 +103,17 @@ function argumentsOfCall(step: Record<string, unknown>, tool: string): Record<st
 
 /**
  * What `commands` says for one tool: the command with the step's arguments where it takes them all,
- * else the command without them, unless that one can't run so. Either names the project `--model`
- * gave the status: by the command's own option, or by running from its folder.
+ * else the command without them, unless that one can't run so (then it is named as one to fill in).
+ * Each names the project `--model` gave the status: by the command's own option, or by running from
+ * its folder.
  */
 function commandOfStep(step: Record<string, unknown>, tool: string, context: CliContext): string {
   const bare = CLI_COMMAND_OF_TOOL[tool];
   if (!bare) return NO_CLI_COMMAND;
   const args = argumentsOfCall(step, tool);
   const line = cliCommandFor(tool, args ?? {}, context);
-  if (!line && args && !runsBare(tool, context)) return NO_CLI_ARGUMENTS;
-  return inFolderOf(line ?? cliCommandFor(tool, {}, context) ?? bare, context);
+  if (!line && args && !runsBare(tool, context)) return toolCallBeside(atProject(bare, context));
+  return atProject(line ?? cliCommandFor(tool, {}, context) ?? bare, context);
 }
 
 /** Gives each structured `next` call in the answer its command, as `cli`; true when one got it. */

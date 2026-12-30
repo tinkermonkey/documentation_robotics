@@ -24,7 +24,7 @@ const CLI = new URL("../../dist/cli.js", import.meta.url).pathname;
 const jsonOf = (stdout: string): any => JSON.parse(stdout.slice(stdout.indexOf("{")));
 
 /** Every command line a text names, as printed between backticks. */
-const linesIn = (text: string): string[] => [...text.matchAll(/`(dr [^`]+)`/g)].map((match) => match[1]);
+const linesIn = (text: string): string[] => [...text.matchAll(/`((?:cd [^`]*?&& )?dr [^`]+)`/g)].map((match) => match[1]);
 
 describe("a next call a dr answer names runs as printed", () => {
   let root: string;
@@ -148,8 +148,8 @@ describe("a next call a dr answer names runs as printed", () => {
     expect(runLine(lists[0]).answer.items.length).toBe(3);
     // Every command the next step names with arguments, or bare, is one that exists.
     for (const command of Object.values<string>(compact.nextStep.cli.commands)) {
-      if (command === NO_CLI_COMMAND || command === NO_CLI_ARGUMENTS) continue;
-      const words = command.split(" --")[0].split(" ").slice(1);
+      if (command === NO_CLI_COMMAND || command.startsWith("a dr MCP tool call")) continue;
+      const words = command.slice(command.lastIndexOf("dr ")).split(" --")[0].split(" ").slice(1);
       expect((await runDr([...words, "--help"], { cwd: root })).exitCode).toBe(0);
     }
   }, 60_000);
@@ -162,6 +162,18 @@ describe("a next call a dr answer names runs as printed", () => {
     const drifted = list.items.find((item: any) => item.drift?.next);
     expect(drifted.drift.next).toMatchObject({ tool: "changeset_brief", args: { sections: ["drift"] } });
     expect(runLine(drifted.drift.next.cli).answer.sections).toEqual(["drift"]);
+  }, 60_000);
+
+  it("dr changeset commit: a refusal's commands name the project it was pointed at", async () => {
+    const model = await Model.load(root, { lazyLoad: false });
+    const manager = new StagingAreaManager(root, model);
+    const verifies = (await manager.resolve("ship-exports"))!.id;
+    await manager.create("built", "Verification record", undefined, { purpose: "verification", verifies });
+    const result = await runDr(["changeset", "commit", "built", "--model", root], { cwd: elsewhere });
+    expect(result.exitCode).toBe(1);
+    const at = `--model '${root.replaceAll("'", `'\\''`)}'`;
+    expect(result.stderr).toContain(`Land the plan instead: dr changeset commit "ship-exports" ${at}`);
+    expect(result.stderr).toContain(`discard it: dr changeset delete "built" ${at}`);
   }, 60_000);
 
   it("dr changeset commit: a warning's call that no command takes stays the tool call, whole", async () => {

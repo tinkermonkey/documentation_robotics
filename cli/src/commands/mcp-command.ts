@@ -140,15 +140,17 @@ export function runsBare(tool: string, context: CliContext = {}): boolean {
 }
 
 /**
- * A command line as run for the project the answering command was run with: from its folder, when
- * the command takes no `--model`.
+ * A command line as run for the project the answering command was run with: with `--model` where
+ * the command takes it, else from the project's folder. A line that names its project is left.
  */
-export function inFolderOf(line: string, context: CliContext = {}): string {
+export function atProject(line: string, context: CliContext = {}): string {
   const program = context.program ?? cliProgram;
   const root = context.args?.rootPath;
-  if (!program || typeof root !== "string" || takesModel(program, line)) return line;
+  if (!program || typeof root !== "string") return line;
   const folder = shellWord(root);
-  return folder ? `cd ${folder} && ${line}` : NO_CLI_ARGUMENTS;
+  if (!folder) return NO_CLI_ARGUMENTS;
+  if (!takesModel(program, line)) return `cd ${folder} && ${line}`;
+  return line.includes(" --model ") ? line : `${line} --model ${folder}`;
 }
 
 /**
@@ -183,7 +185,12 @@ export const toolCallBeside = (command: string) =>
 function sayCall(source: string, call: ToolCall, context: CliContext): string {
   const command = CLI_COMMAND_OF_TOOL[call.tool];
   const kept = () => withRootPath(source, call, context);
-  if (command === null) return `${kept()} (${NO_CLI_COMMAND})`;
+  if (command === null) {
+    // A call that can't be read is left as written: its project is said beside it instead.
+    const root = context.args?.rootPath;
+    const where = !call.args && typeof root === "string" && !source.includes("rootPath") ? `, with rootPath: ${JSON.stringify(root)}` : "";
+    return `${kept()} (${NO_CLI_COMMAND}${where})`;
+  }
   if (!(context.program ?? cliProgram)) return source;
   let { args } = call;
   if (args && call.sameAs) {
@@ -192,9 +199,11 @@ function sayCall(source: string, call: ToolCall, context: CliContext): string {
   }
   // Arguments that can't be read (a placeholder), or a landing that names no plan and so would land
   // whichever is active: there is no line to run, only the command to fill in.
-  if (!args || (call.tool === "changeset_commit" && !("changeset" in args))) return `${kept()} (${toolCallBeside(command!)})`;
+  if (!args || (call.tool === "changeset_commit" && !("changeset" in args))) {
+    return `${kept()} (${toolCallBeside(atProject(command!, context))})`;
+  }
   const line = cliCommandFor(call.tool, args, context);
-  return line ? `\`${line}\`` : `${kept()} (${NO_CLI_ARGUMENTS})`;
+  return line ? `\`${atProject(line, context)}\`` : `${kept()} (${NO_CLI_ARGUMENTS})`;
 }
 
 /**

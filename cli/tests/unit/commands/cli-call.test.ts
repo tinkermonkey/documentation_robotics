@@ -149,10 +149,10 @@ describe("inCliTerms on a named call", () => {
 
   it("names the command to fill in for a placeholder, and for a landing that names no plan", () => {
     const brief = "changeset_brief (changeset: <its name>)";
-    expect(inCliTerms(`Read it with ${brief}.`, context)).toBe(`Read it with ${brief} (${toolCallBeside("dr changeset brief")}).`);
+    expect(inCliTerms(`Read it with ${brief}.`, context)).toBe(`Read it with ${brief} (${toolCallBeside("dr changeset brief --model /r")}).`);
     const commit = 'changeset_commit with onConflict: "keep-base"';
     expect(inCliTerms(`${commit} keeps the base's.`, context)).toBe(
-      `${commit}, rootPath: "/r" (${toolCallBeside("dr changeset commit")}) keeps the base's.`
+      `${commit}, rootPath: "/r" (${toolCallBeside("dr changeset commit --model /r")}) keeps the base's.`
     );
     expect(inCliTerms(`changeset_commit with changeset: "p" and onConflict: "keep-base"`, context)).toBe("`dr changeset commit p --on-conflict keep-base --model /r`");
   });
@@ -166,6 +166,29 @@ describe("inCliTerms on a named call", () => {
       expect(said).toStartWith(`Run ${written} (a dr MCP tool call`);
       expect(said).not.toContain("`");
     }
+  });
+
+  it("keeps a call whole when a name with a quote in it hides where its value ends", () => {
+    for (const name of ['Support 7" tablets', 'Rename "Über" screen', 'Add "(beta)" tag', 'the "x"']) {
+      const written = `changeset_commit with changeset: "${name}" and reland: true`;
+      const said = inCliTerms(written, { program });
+      expect(said).toStartWith(`${written} (a dr MCP tool call`);
+      expect(said).not.toContain("`");
+    }
+  });
+
+  it("names the project beside a call it can't read", () => {
+    const here = { program, args: { rootPath: "/r" } };
+    expect(inCliTerms("codebase_extract with since=<the base>", here)).toBe(
+      `codebase_extract with since=<the base> (${NO_CLI_COMMAND}, with rootPath: "/r")`
+    );
+  });
+
+  it("runs a command with no --model from the project's folder", () => {
+    const upgraded = new Command("dr");
+    upgraded.command("upgrade").option("--dry-run").option("--relayout");
+    const here = { program: upgraded, args: { rootPath: "/a b" } };
+    expect(inCliTerms("project_upgrade with relayout: true", here)).toBe("`cd '/a b' && dr upgrade --dry-run --relayout`");
   });
 
   it("names the project in a call that stays a tool call", () => {
