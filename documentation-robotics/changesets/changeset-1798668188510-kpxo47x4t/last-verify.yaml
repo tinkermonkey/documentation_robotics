@@ -1,0 +1,31 @@
+version: 1
+against:
+  kind: changeset
+  id: changeset-1798668763979-llzqneoi4
+  name: as-built-extract-reads-the-range-asked-for
+at: 2026-12-30T22:13:20.666Z
+commit: 6e61610979f86701992db83b6517353330c1acb5
+judged:
+  - 05e392eba2
+  - 06be2afbc6
+  - 117025b1a8
+  - 138497a109
+  - 18f2d68941
+  - 2443e1e485
+  - 274ddc913e
+  - 508030427b
+  - 5f640d6dc3
+  - 603d8f5197
+  - 6a6a783d26
+  - 6b6f9d799a
+  - 90fa3bdc33
+  - a0e2afeaba
+  - bc00177cc9
+  - e4e72c3240
+  - e65eba9bf3
+  - e6d35d86a4
+  - ecaba1a6b2
+  - f3471f7e3f
+built: 11
+missing: 0
+unverifiable: 9
