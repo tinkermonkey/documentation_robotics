@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798599116026-48ujy2n66",
+  "changesetName": "extract-brief-plan-faults-reviewed",
+  "gitHead": "77fcd315cda4206f3b7b5b5ddebcb89c9c05de79",
+  "since": "origin/main",
+  "base": "7375290ae0e284bd5306e83c2b218dc1cf6c0c01",
+  "layers": null,
+  "writtenAt": "2026-12-30T02:54:03.903Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.description-mentions",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "descriptionMentions",
+      "name": "descriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.existing-by-type-and-file",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "existingByTypeAndFile",
+      "name": "existingByTypeAndFile",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.compact-mentions",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "compactMentions",
+      "name": "compactMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.gap-key",
+      "file": "cli/src/core/changeset-brief-delta.ts",
+      "symbol": "gapKey",
+      "name": "gapKey",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total",
+      "name": "changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted",
+      "name": "changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements",
+      "name": "changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have",
+      "name": "changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > matches whole element ids only",
+      "name": "changeset_brief descriptionMentions (#2710) > matches whole element ids only",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase",
+      "name": "changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow",
+      "name": "changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts",
+      "name": "changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other",
+      "name": "changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type",
+      "name": "changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change",
+      "name": "changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in",
+      "name": "changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171",
+      "file": "cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts",
+      "symbol": "changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection",
+      "name": "changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.description-mentions",
+      "file": "cli/src/core/changeset-analysis.ts",
+      "symbol": "DescriptionMentions",
+      "name": "DescriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "data-model.objectschema.compact-description-mentions",
+      "file": "cli/src/core/changeset-brief-compact.ts",
+      "symbol": "CompactDescriptionMentions",
+      "name": "CompactDescriptionMentions",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [],
+  "suggestedDeletes": []
+}

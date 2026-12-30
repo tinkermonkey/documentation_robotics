@@ -20450,6 +20450,132 @@ testing.testcasesketch.changeset-brief-deltas-warns-once-when-a-tokens-revision-
     created_at: 2026-11-24T21:39:56.349Z
     updated_at: 2026-11-24T21:39:56.349Z
     version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total:
+  id: 15cefe62-ad0b-44e7-9b1d-1e8eec00d18a
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-a-section-of-its-own-paged-with-a-true-total
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is a section of its own, paged with a true total
+  metadata:
+    created_at: 2026-12-30T02:07:44.561Z
+    updated_at: 2026-12-30T02:07:44.561Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e:
+  id: 8fba5b49-77a3-482d-a852-a3d933fe357e
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-absent-when-everything-named-is-staged-an-end-of-a-e96d5a7e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is absent when everything named is staged, an end of a staged relationship, or deleted
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9:
+  id: ce316fa7-2a36-44b8-b485-1f5aabf95f09
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-is-not-narrowed-by-layers-or-ids-which-pick-changed-4ca405d9
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > is not narrowed by layers or ids, which pick changed elements
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624:
+  id: 47f0b3b1-7562-406e-a490-a8151f01d875
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-lists-the-named-elements-the-plan-changes-nothing-for-d29f8624
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > lists the named elements the plan changes nothing for, apart from ids the model does not have
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only:
+  id: 4be4ad0c-6992-4e4e-b5ac-300bc4e7f65d
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-matches-whole-element-ids-only
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > matches whole element ids only
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > matches whole element ids only
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase:
+  id: 2dbf39bd-aa62-471a-84c4-a6e1f3f834e1
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-an-id-that-closes-a-bold-phrase
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > reads an id that closes a bold phrase
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow:
+  id: 70f3e523-47ff-45fb-961e-8c932839b249
+  path: testing.testcasesketch.changeset-brief-description-mentions-2710-reads-ids-written-in-markdown-and-against-an-arrow
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief descriptionMentions (#2710) > reads ids written in markdown and against an arrow
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
 testing.testcasesketch.changeset-brief-drift-plan-links-into-changed-base-elements-round-2-f7-lists-a-plan-relationship-444fee48:
   id: a31f7b9f-dd93-4763-a9f6-2bd36cd378de
   path: testing.testcasesketch.changeset-brief-drift-plan-links-into-changed-base-elements-round-2-f7-lists-a-plan-relationship-444fee48
@@ -20828,6 +20954,114 @@ testing.testcasesketch.changeset-brief-names-a-source-location-change-2192-lists
   metadata:
     created_at: 2026-12-14T21:41:40.632Z
     updated_at: 2026-12-14T21:41:40.632Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts:
+  id: 347be704-31b6-49f4-b1a9-2302a9ad7c6d
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-closes-a-same-file-gap-the-sketch-accepts
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > closes a same-file gap the sketch accepts
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde:
+  id: 2abe5875-36b6-4fb6-9548-8abf9428df9c
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-counts-the-two-kinds-of-peer-apart-so-one-does-8a8b5fde
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > counts the two kinds of peer apart, so one does not dilute the other
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f:
+  id: 73f2bc2a-4c27-4942-acf9-e5f4babaa63a
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-does-not-tell-a-sketch-to-test-a-second-type-d0fe408f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > does not tell a sketch to test a second type because its file's others test that type
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c:
+  id: cc5dda99-a491-4273-80ea-d9df0b523c55
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-keeps-one-gap-in-a-delta-when-the-peers-that-9c80966c
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > keeps one gap in a delta when the peers that show it change
+  metadata:
+    created_at: 2026-12-30T02:55:05.695Z
+    updated_at: 2026-12-30T02:55:05.695Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8:
+  id: ec3d9a3e-c380-4fb5-a1d5-1b25ae96289c
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-a-test-sketch-left-out-of-the-coverage-596cd8e8
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > reports a test sketch left out of the coverage target its file's other sketches are in
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
+    version: 1
+testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171:
+  id: 5896babb-5d65-44fc-b626-fe384ba9ca97
+  path: testing.testcasesketch.changeset-brief-peer-gaps-from-one-source-file-2814-reports-nothing-for-a-sketch-in-a-file-whose-ff84a171
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-brief-plan-faults.test.ts
+        symbol: changeset_brief peer gaps from one source file (#2814) > reports nothing for a sketch in a file whose others have no such connection
+  metadata:
+    created_at: 2026-12-30T02:07:44.562Z
+    updated_at: 2026-12-30T02:07:44.562Z
     version: 1
 testing.testcasesketch.changeset-brief-peer-patterns-skip-an-external-element-and-learn-from-accepted-gaps-of-the-same-a1878606:
   id: 5c754fc9-4a88-472a-b3a9-7bfd578f9844

@@ -14,7 +14,7 @@
  */
 
 import { getAllLayerIds } from "../generated/layer-registry.js";
-import { normalizeNodeType } from "../generated/node-types.js";
+import { NODE_TYPES, normalizeNodeType, type SpecNodeId } from "../generated/node-types.js";
 import {
   getValidRelationships,
   RELATIONSHIPS_BY_DESTINATION,
@@ -327,8 +327,9 @@ export interface BriefGap {
    * - `unconnected`: an added element with no relationships, unless every connection it is expected to
    *   have is an accepted gap (then its accepted gap says `answersUnconnected`).
    * - `missing-required`: the catalog marks a relationship from the element's type required.
-   * - `peer-pattern`: most existing elements of the same type, wired to the same neighbours,
-   *   have a connection this one lacks. The model's own convention, not a spec rule.
+   * - `peer-pattern`: most existing elements of the same type, wired to the same neighbours or
+   *   sourced from the same file, have a connection this one lacks. The model's own convention, not a
+   *   spec rule.
    * - `contradicted-accepted`: an accepted gap (decided against) that the plan wires anyway; the
    *   decision is stale or the relationship is wrong. `reopen` is the call that reopens it.
    * - `flagged`: a flagged accepted gap (#1713): a known, open gap, a red flag until the link exists.
@@ -569,6 +570,8 @@ export interface ChangesetBrief {
    * plan changes nothing for it (#2278). Absent when there are none; `changeset_unstage` takes the pair out.
    */
   netZero?: string[];
+  /** Elements the description names that the plan changes nothing for (#2710); set only when there are some. */
+  descriptionMentions?: DescriptionMentions;
   /** Staged adds the base already has; commit skips them. Counted apart from the adds above. */
   alreadyInBase: {
     elements: string[];
@@ -648,6 +651,7 @@ export function buildBrief({
   const changedRels = graph.changedRelationships();
   const inBase = graph.alreadyInBase();
   const netZero = graph.netZeroElements();
+  const mentions = descriptionMentions(graph);
 
   // Changes by layer
   const layers: ChangesetBrief["layers"] = [];
@@ -692,6 +696,7 @@ export function buildBrief({
   const answeredUnconnected = new Set<string>();
   let unwiredOnce: ElementUnwired[] | undefined;
   const unwiredOf = () => (unwiredOnce ??= computeUnwired(graph));
+  const byFile = existingByTypeAndFile(graph);
   for (const element of changed.filter((e) => e.status === "added")) {
     const live = graph.neighbors(element.id);
     if (live.length === 0 && connectionsAllAccepted(element, unwiredOf)) {
@@ -721,7 +726,7 @@ export function buildBrief({
         });
       }
     }
-    gaps.push(...peerPatternGaps(graph, element, answeredPeerPatterns, acceptedByType));
+    gaps.push(...peerPatternGaps(graph, element, byFile, answeredPeerPatterns, acceptedByType));
   }
 
   // Accepted gaps on the changed elements: decided against, with the reason. A peer-pattern gap one
@@ -903,6 +908,7 @@ export function buildBrief({
       relationshipsAlreadyInBase: inBase.relationships.length,
     },
     ...(netZero.length > 0 ? { netZero } : {}),
+    ...(mentions ? { descriptionMentions: mentions } : {}),
     alreadyInBase: {
       elements: inBase.elements.map((e) => e.id),
       relationships: inBase.relationships.map((r) => ({ source: r.source, predicate: r.predicate, target: r.target })),
@@ -1287,15 +1293,86 @@ function acceptedGapCountsByType(graph: ChangesetGraph): Map<string, Map<string,
 const PEER_MIN = 2;
 const PEER_SHARE = 0.5;
 
+/** The element ids a changeset's description names that the plan changes nothing for (#2710). */
+export interface DescriptionMentions {
+  /** Named elements the model, as the plan leaves it, has. */
+  unchanged: string[];
+  /** Named ids it does not have: a missed add, or a mistyped id. */
+  notInModel: string[];
+}
+
+/**
+ * A whole `layer.type.name`, with the markdown around it allowed: not part of a path or an `@model/`
+ * reference, a placeholder, a glob or a file name. An arrow or a dash written against it ends the name.
+ */
+const NAMED_ID = /(?<![A-Za-z0-9./@-])(\*?)(([a-z][a-z-]*\.[a-z]+)\.[a-z0-9]+(?:-[a-z0-9]+)*)(?![A-Za-z0-9<{…]|_[a-z0-9]|-[a-z0-9<{…*]|\.[a-z0-9*])/g;
+
+/**
+ * Full element ids of spec types only, never loose words: a description is prose, and a list that
+ * cries wolf would be skipped. An element a staged change or relationship touches is not listed; one
+ * named as context is, which the compact forms' note says is expected.
+ */
+function descriptionMentions(graph: ChangesetGraph): DescriptionMentions | undefined {
+  const description = graph.changeset.description ?? "";
+  const named = new Set(
+    [...description.matchAll(NAMED_ID)]
+      .filter((match) => {
+        // One star after it and none before is a glob (`…service.dr*`); two close a bold phrase.
+        const end = match.index + match[0].length;
+        const glob = match[1] !== "*" && description[end] === "*" && description[end + 1] !== "*";
+        return !glob && NODE_TYPES.has(match[3] as SpecNodeId);
+      })
+      .map((match) => match[2])
+  );
+  if (named.size === 0) return undefined;
+  const touched = new Set([
+    ...graph.changeset.changes.filter((c) => !c.type.startsWith("relationship-")).map((c) => graph.resolve(c.elementId)),
+    ...graph.netZeroElements(),
+    ...[...graph.changedRelationships(), ...graph.alreadyInBase().relationships].flatMap((r) => [r.source, r.target]),
+  ]);
+  const left = [...named].filter((id) => !touched.has(id));
+  if (left.length === 0) return undefined;
+  return { unchanged: left.filter((id) => graph.getElement(id)), notInModel: left.filter((id) => !graph.getElement(id)) };
+}
+
+/**
+ * How a peer-pattern gap's detail names the peers that share the element's source file, apart from
+ * the ones wired like it: the compact lines keep the two apart by it.
+ */
+export const SAME_FILE_PEERS = "from the same source file";
+
+/** The existing elements under each `type|source file`, for the peers a file gives (#2814). */
+function existingByTypeAndFile(graph: ChangesetGraph): Map<string, string[]> {
+  const byFile = new Map<string, string[]>();
+  for (const element of graph.elements.values()) {
+    if (element.status === "added" || element.status === "deleted") continue;
+    const files = sourceFiles(element);
+    if (files.length === 0) continue;
+    const type = specNodeId(element);
+    for (const file of files) {
+      const key = `${type}|${file}`;
+      const ids = byFile.get(key);
+      if (ids) ids.push(element.id);
+      else byFile.set(key, [element.id]);
+    }
+  }
+  return byFile;
+}
+
 /**
  * Connections an added element's peers usually have and it lacks. Peers are existing elements of
- * the same type that relate to one of the element's neighbours the same way it does (another
- * layout function that also realizes the layout service). Only shapes the catalog still allows are
- * reported, so a convention the spec has since retired is not suggested.
+ * the same type, in groups judged apart, so that none dilutes another: those that relate to one of
+ * the element's neighbours the same way it does (another layout function that also realizes the
+ * layout service), and those sourced from each of its files (the other sketches of a test file,
+ * which share no neighbour when each tests something else). Sharing a file says less than sharing a
+ * neighbour, so a file's peers only add a direction and predicate the element has none of: a sketch
+ * that tests an operation is not told to test a function because its file's others do. Only shapes
+ * the catalog still allows are reported, so a convention the spec has since retired is not suggested.
  */
 function peerPatternGaps(
   graph: ChangesetGraph,
   element: GraphElement,
+  byFile: Map<string, string[]>,
   answered?: Map<string, string>,
   acceptedByType?: Map<string, Map<string, number>>
 ): BriefGap[] {
@@ -1306,40 +1383,53 @@ function peerPatternGaps(
   const type = specNodeId(element);
   const acceptedHere = acceptedByType?.get(type);
 
-  const peers = new Set<string>();
+  const wiredAlike = new Set<string>();
   for (const mine of own) {
     for (const theirs of graph.neighbors(mine.other)) {
       // Seen from the shared neighbour, a peer's relationship points the opposite way to ours.
       if (theirs.relationship.predicate !== mine.relationship.predicate || theirs.direction === mine.direction) continue;
       const peer = graph.getElement(theirs.other);
       if (!peer || peer.id === element.id || peer.status === "added" || peer.status === "deleted") continue;
-      if (specNodeId(peer) === type) peers.add(peer.id);
+      if (specNodeId(peer) === type) wiredAlike.add(peer.id);
     }
   }
-  if (peers.size < PEER_MIN) return [];
 
   const shapeOf = (n: Neighbor): string | null => {
     const other = graph.getElement(n.other);
     return other ? `${n.direction}|${n.relationship.predicate}|${specNodeId(other)}` : null;
   };
   const ownShapes = new Set(own.map(shapeOf));
+  const ownHops = new Set(own.map((n) => `${n.direction}|${n.relationship.predicate}`));
 
-  const shapes = new Map<string, { peers: Set<string>; examples: string[] }>();
-  for (const peerId of peers) {
-    for (const n of graph.neighbors(peerId)) {
-      if (n.other === element.id) continue;
-      const shape = shapeOf(n);
-      if (!shape || ownShapes.has(shape)) continue;
-      const entry = shapes.get(shape) ?? { peers: new Set<string>(), examples: [] };
-      if (!entry.peers.has(peerId) && entry.examples.length < 3) entry.examples.push(describeHop(peerId, n));
-      entry.peers.add(peerId);
-      shapes.set(shape, entry);
+  // Each shape once: the peers wired alike are asked first, then the file's add what they did not show.
+  const found = new Map<string, { have: number; of: number; who: string; examples: string[] }>();
+  for (const { peers, who } of [
+    { peers: wiredAlike, who: "wired like this one" },
+    ...sourceFiles(element).map((file) => ({ peers: new Set(byFile.get(`${type}|${file}`)), who: SAME_FILE_PEERS })),
+  ]) {
+    if (peers.size < PEER_MIN) continue;
+    const shapes = new Map<string, { peers: Set<string>; examples: string[] }>();
+    for (const peerId of peers) {
+      for (const n of graph.neighbors(peerId)) {
+        if (n.other === element.id) continue;
+        const shape = shapeOf(n);
+        if (!shape || ownShapes.has(shape)) continue;
+        if (who === SAME_FILE_PEERS && ownHops.has(`${n.direction}|${n.relationship.predicate}`)) continue;
+        const entry = shapes.get(shape) ?? { peers: new Set<string>(), examples: [] };
+        if (!entry.peers.has(peerId) && entry.examples.length < 3) entry.examples.push(describeHop(peerId, n));
+        entry.peers.add(peerId);
+        shapes.set(shape, entry);
+      }
+    }
+    const threshold = Math.max(PEER_MIN, Math.ceil(peers.size * PEER_SHARE));
+    for (const [shape, entry] of shapes) {
+      if (entry.peers.size >= threshold && !found.has(shape)) {
+        found.set(shape, { have: entry.peers.size, of: peers.size, who, examples: entry.examples });
+      }
     }
   }
 
-  const threshold = Math.max(PEER_MIN, Math.ceil(peers.size * PEER_SHARE));
-  return [...shapes.entries()]
-    .filter(([, entry]) => entry.peers.size >= threshold)
+  return [...found.entries()]
     .filter(([shape]) => {
       // Learned: elements of this type have already accepted this connection as absent, more than once.
       const [direction, predicate, otherType] = shape.split("|");
@@ -1351,7 +1441,7 @@ function peerPatternGaps(
         ? getValidRelationships(type, predicate, otherType).length > 0
         : getValidRelationships(otherType, predicate, type).length > 0;
     })
-    .sort(([, a], [, b]) => b.peers.size - a.peers.size)
+    .sort(([, a], [, b]) => b.have - a.have)
     .map(([shape, entry]) => {
       const [direction, predicate, otherType] = shape.split("|");
       const connection =
@@ -1361,7 +1451,7 @@ function peerPatternGaps(
         gap: {
           kind: "peer-pattern" as const,
           element: element.id,
-          detail: `${entry.peers.size} of ${peers.size} existing ${type} elements wired like this one have ${connection}; this one has none.`,
+          detail: `${entry.have} of ${entry.of} existing ${type} elements ${entry.who} have ${connection}; this one has none.`,
           examples: entry.examples,
           connection: { direction: direction as "out" | "in", predicate, otherType },
         },
