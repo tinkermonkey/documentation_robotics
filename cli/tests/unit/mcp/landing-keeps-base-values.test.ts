@@ -67,8 +67,11 @@ function hasReason(edits: NoteEdits, moved: ReadonlyArray<[string, Notes]>, befo
   return clash || behind || misread;
 }
 
-/** What a landing did to links that it shouldn't have. `part` of a plan may leave what it does to a link undone. */
-function wrongLinks(edits: NoteEdits, before: Notes, after: Notes, stands: (link: string) => boolean, part: boolean): string[] {
+/**
+ * What a landing did to links that it shouldn't have. `part` of a plan may leave what it does to a link undone. An
+ * element the base deleted and the plan still has comes back with its links as the plan shows them (`back`).
+ */
+function wrongLinks(edits: NoteEdits, before: Notes, after: Notes, stands: (link: string) => boolean, part: boolean, back: (link: string) => Array<string | null>): string[] {
   const wrong: string[] = [];
   for (const [link, rows] of after) if (rows.length > 1 && (before.get(link)?.length ?? 0) < 2) wrong.push(`${link} is there ${rows.length} times`);
   for (const link of new Set([...before.keys(), ...after.keys(), ...edits.keys()])) {
@@ -79,6 +82,7 @@ function wrongLinks(edits: NoteEdits, before: Notes, after: Notes, stands: (link
     const kept = had === to || (from === null && had !== null && to !== null);
     const right = from === had ? [to] : kept ? [had] : [];
     if (part) right.push(had);
+    right.push(...back(link));
     const says = (note: string | null) => (note === null ? "no link" : `"${note}"`);
     if (!right.includes(has)) wrong.push(`${link} is ${says(has)}: the base had ${says(had)}, the plan found ${says(from)} and leaves ${says(to)}`);
   }
@@ -222,7 +226,8 @@ describe("a landing keeps each element's values its own, in any order of moves a
         const [now, mine] = [await w.notes("base"), noteEditsOf(changeset)];
         for (const link of now.keys()) if (link.includes("gone:")) wrong.push(`${link}: an end is nowhere`);
         const named = new Map([...mine].map(([link, edit]) => [both ? link.replace("planned", "built") : link, edit]));
-        wrong.push(...wrongLinks(named, noted, now, stands, !!ids));
+        const back = (link: string) => (whoOf(link).every((who) => !EVERYONE.includes(who) || placeOf(before, who)) ? [] : [noteOf(viewed, link)]);
+        wrong.push(...wrongLinks(named, noted, now, stands, !!ids, back));
         for (const [link, { to }] of mine) if (noteOf(now, link) === to) mine.delete(link);
         await did(wrong.length > 0 ? "wrong" : "landed", wrong);
         expect({ order, wrong }).toEqual({ order, wrong: [] });

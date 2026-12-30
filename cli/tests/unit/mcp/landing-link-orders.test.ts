@@ -372,4 +372,13 @@ describe("a link the base removes stays removed", () => {
     await land();
     expect(await buyers()).toEqual(["other serves product.persona.buyer"]);
   });
+
+  it("when the plan moves its element away and back, and the base removes it in between", async () => {
+    await base(() => link(THIRD, "old"));
+    await rename(THIRD, SPARE);
+    await base(() => unlink(THIRD));
+    await rename(SPARE, THIRD);
+    expect(await w.staged("plan")).toEqual([]);
+    expect(await rows()).toEqual([]);
+  });
 });

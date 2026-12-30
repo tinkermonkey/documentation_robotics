@@ -270,6 +270,15 @@ export async function endReader(model: LayerSource, rows: ReadonlyArray<Row>): P
   return (end) => paths.get(end) ?? end;
 }
 
+/** Whether the model has these elements at the ends of the link `row` names. */
+export async function hasEndsAt(model: LayerSource, ends: LinkEnds, row: Row): Promise<boolean> {
+  const base = await lookupFor(model, [row]);
+  return ENDS.every((end) => {
+    const there = base(row[end]);
+    return !ends[end] || (!!there && sameEnd(ends[end], { id: String(there.id), name: String(there.name ?? "") }, row[end]));
+  });
+}
+
 /** The rows of these that are the link `row` names, however either spells its ends. */
 export function rowsOfLink<T extends Row>(rows: ReadonlyArray<T>, row: Pick<Row, "source" | "target"> & { predicate?: string }, pathOf: EndReader): T[] {
   const [source, target] = [pathOf(row.source), pathOf(row.target)];
