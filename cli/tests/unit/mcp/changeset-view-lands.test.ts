@@ -1529,6 +1529,15 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect((await landsAsShown()).description).toBe("other's");
     });
 
+    it("refuses to give an id the base has deleted to an element the plan makes, which nothing else would hold", async () => {
+      await twins();
+      await ok("model_delete", { id: THING });
+      await add("fresh", "the plan's");
+      await ok("model_update", { id: FRESH, newId: THING });
+      await inBase("gone", () => ok("model_delete", { id: THING }));
+      await refused('gives the id of "thing" (product.feature.thing) to "fresh" (product.feature.fresh)', 'the base no longer has "thing"');
+    });
+
     it("refuses a move to an id the base gave to a new element, though the plan names its own the same", async () => {
       await twins({ description: "other's" });
       await ok("model_update", { id: OTHER, newId: FRESH, name: "fresh" });
@@ -1551,12 +1560,14 @@ describe("a base edit made after another element took a deleted element's id (#2
       expect(await features()).toMatchObject({ [THING]: { description: "third's" }, [OTHER]: { description: "the base's" }, [THIRD]: { description: "other's" } });
     });
 
-    it("refuses to lose an edit to the element that takes the id in a plan an older version staged", async () => {
+    it.each([["at the same moment", false], ["at different times", true]])("refuses to lose an edit to the element that takes the id in a plan an older version staged, with the two created %s", async (_, later) => {
       await twins({ description: "other's" });
-      await inBase("later", async () => {
-        await ok("model_delete", { id: THING });
-        await add("thing", "thing's");
-      });
+      if (later) {
+        await inBase("later", async () => {
+          await ok("model_delete", { id: THING });
+          await add("thing", "thing's");
+        });
+      }
       await takeId();
       await rewritePlan((changes) => changes.forEach((change) => delete change.madeOn));
       await inBase("edits", () => ok("model_update", { id: OTHER, description: "the base's" }));
@@ -1603,6 +1614,57 @@ describe("a base edit made after another element took a deleted element's id (#2
       await inBase("back", () => ok("model_update", { id: FRESH, newId: THING }));
       expect(await idAt(THING)).toBe(own);
       expect((await landsAsShown()).attributes.status).toBe("developing");
+    });
+
+    it("goes with it when it is renamed in the model itself, away and back", async () => {
+      await twins();
+      const own = await idAt(THING);
+      await ok("model_update", { id: THING, attributePatch: { status: "developing" } });
+      await ok("changeset_deactivate");
+      await rename(THING, FRESH);
+      expect(await idAt(FRESH)).toBe(own);
+      await rename(FRESH, THING);
+      expect(await idAt(THING)).toBe(own);
+      await ok("changeset_activate", { changeset: "plan" });
+      expect((await landsAsShown()).attributes.status).toBe("developing");
+    });
+
+    it("stays with one of them when the plan leaves the element at its old id too, however often", async () => {
+      await twins();
+      const copy = async () => {
+        await rename(OTHER, FRESH);
+        await ok("changeset_unstage", { changeset: "plan", ids: [OTHER] });
+      };
+      await inBase("copy", async () => {
+        await rename(OTHER, FRESH);
+        await ok("changeset_unstage", { changeset: "copy", ids: [OTHER] });
+      });
+      await inBase("on", () => rename(FRESH, THIRD));
+      await copy();
+      const ids = async (of: "base" | "view") => {
+        const model = await Model.load(rootPath);
+        const layer = of === "base" ? await model.getBaseLayer("product") : await model.getLayer("product");
+        return [THING, OTHER, THIRD, FRESH].map((id) => layer!.getElement(id)!.id);
+      };
+      const shown = await ids("view");
+      expect(new Set(shown).size).toBe(4);
+      await ok("changeset_commit", { changeset: "plan" });
+      expect(await ids("base")).toEqual(shown);
+    });
+
+    it("keeps the links that name it when a plan deletes it at the id it has left", async () => {
+      await twins();
+      await ok("model_delete", { id: OTHER });
+      await inBase("moves", async () => {
+        await rename(OTHER, FRESH);
+        await ok("model_add", { layer: "product", type: "persona", name: "buyer", attributes: { category: "primary", proficiency: "novice" } });
+      });
+      const model = await Model.load(rootPath);
+      model.relationships.add({ source: (await idAt(FRESH))!, target: "product.persona.buyer", predicate: "serves", layer: "product", category: "structural" });
+      await model.saveRelationships();
+      clearModelCache();
+      await ok("changeset_commit", { changeset: "plan" });
+      expect((await Model.load(rootPath)).relationships.getAll()).toHaveLength(1);
     });
 
     it.each([

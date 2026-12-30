@@ -19,7 +19,7 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
-import { asItLands, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
+import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
 import { MutationHandler } from "../../core/mutation-handler.js";
@@ -282,7 +282,11 @@ export async function renameElementId(model: Model, layerName: string, element: 
     await new MutationHandler(model, newId, layerName).executeAdd(renamed, (e) => {
       layer.addElement(e);
     });
+    const own = landedId(element.toJSON() as unknown as Record<string, unknown>, newId);
     await new MutationHandler(model, oldId, layerName).executeDelete(element);
+    // As a landed rename does: the element keeps its own stored id (#2775).
+    (await model.getLayer(layerName))!.settleStoredIds(new Map([[newId, own]]));
+    await model.saveLayer(layerName);
     for (const rel of touching) {
       model.relationships.add({ ...row(rel, moved(rel.source), moved(rel.target)), category: "structural" } as unknown as Relationship);
     }

@@ -291,8 +291,9 @@ export class Layer {
 
   /**
    * Gives each element a plan moved (`taken`: its own stored id, by its new path) that stored id there,
-   * which is how a later landing tells the two apart (#2775). One the layer still holds elsewhere, or that
-   * is no UUID, is given the one that stands in for it. Called once a plan's changes are all applied, so
+   * which is how a later landing tells the two apart (#2775). Where the layer still holds that one elsewhere, or
+   * it is no UUID, an element added there keeps the one it was staged with, and one that took the id is given
+   * the one that stands in for its own. No two elements of the layer are left with one stored id. Called once a plan's changes are all applied, so
    * that none of them finds two elements with one stored id. Returns the stored ids given up, each with the
    * path of the element that had it: a relationship that names one means that path.
    */
@@ -303,7 +304,9 @@ export class Layer {
     for (const [path, own] of taken) {
       const was = this.graph.nodes.get(path);
       if (was?.layer !== this.name) continue;
-      const id = UUID_PATTERN.test(own) && !held.has(own) ? own : standInId(own, path);
+      const free = (id: string | undefined): id is string => !!id && UUID_PATTERN.test(id) && !held.has(id);
+      let id = [own, was.uuid].find(free) ?? standInId(own, path);
+      while (held.has(id)) id = standInId(id, path);
       held.add(id);
       if (was.uuid && was.uuid !== id) givenUp.set(was.uuid, path);
       if (this.graph.updateNode(path, { uuid: id })) this.dirty = true;

@@ -1820,8 +1820,10 @@ export class StagingAreaManager {
                 // Deletes staged before relationship purging existed carry no
                 // relationship-delete changes, so this is the safety net at commit.
                 const before = (change.before ?? {}) as { id?: unknown; path?: unknown };
+                // Moved by the base to another id, the element keeps the links that name it by UUID (#2775).
+                const moved = !element && !!before.id && !!layer.getElement(String(before.id));
                 const purged = model.relationships.deleteForElement(
-                  elementIdentifiers(element ?? before, before.id as string | undefined,
+                  elementIdentifiers(element ?? (moved ? {} : before), moved ? undefined : (before.id as string | undefined),
                     before.path as string | undefined, change.elementId)
                 );
                 if (purged > 0) {

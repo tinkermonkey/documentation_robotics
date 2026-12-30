@@ -434,8 +434,8 @@ supposed to confirm it, and git already shows everything that changed.
 - An element can take the id of one the plan deletes: the plan deletes A and renames B to A's id (`model_update` with `newId`). The change a rename stages carries
   `madeOn` in `changes.yaml`: the element the change was made on, as the plan found it at its old id (#2775). On an update whose `before` is another
   element (their stored ids differ), the element at that id is replaced, and the one that takes the id lands whole. An element that is renamed, onto a taken id or a free one, keeps its own
-  stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (while the model still holds it
-  under its old id too, or when its model file gave it none, it gets one made from the two); a relationship that named the replaced element by its UUID names the id instead. Once the base has the one that took the id (a slice of
+  stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (it gets another while the model still holds it
+  under its old id too, or when its model file gave it none: no two elements have one stored id); a relationship that named the replaced element by its UUID names the id instead. Once the base has the one that took the id (a slice of
   the plan landed it), the update is an edit of it, compared with `madeOn`, and merged or refused as any other. `changeset_show` marks the update
   `(another element takes this id)`. A link the base gave the replaced element stays on the id, and is named when the changeset has a base index
   (`linked-in-base`, or in the `consequence` of its other overlap). Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
@@ -450,7 +450,7 @@ supposed to confirm it, and git already shows everything that changed.
     rename to a free id that a 0.25.0 dr landed in the base, which gave the element another stored id: the model then has it at both ids.
   - the plan gives an element's id to another, and the base has edited the first since. A plain delete, which gives the id to none, lands over
     such an edit and names it.
-  - the plan gives an element's id to another, and the base has since deleted the first or moved it away: nothing is left at the id to replace.
+  - the plan gives an element's id to another, one it makes included, and the base has since deleted the first or moved it away: nothing is left at the id to replace.
   - the plan gives the id to another element, and the base's could be either of the two or a third. So it is when a 0.25.0 dr landed a
     replacement, which left the element the replaced one's stored id, or when the update was staged before 0.26.0 and has no `madeOn`, its two sides
     were created at different times and the base edited the element since.

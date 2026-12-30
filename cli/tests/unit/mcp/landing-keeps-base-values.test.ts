@@ -99,8 +99,6 @@ describe("a landing keeps each element's values its own, in any order of moves a
     /** When each side set a value, and when the plan let an element go. */
     const set = { plan: new Map<string, number>(), base: new Map<string, number>() };
     const gone = new Map<string, number>();
-    /** Elements the base moved to an id nothing had: it doesn't say so, and the plan may have them where it put them as well. */
-    const movedInBase = new Set<string>();
     let clock = 0;
 
     await ok("changeset_create", { name: "start", description: "Three elements" });
@@ -137,7 +135,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
       }
       if (kind === "take" && b && (await does("model_delete", { id: b }))) await rename(a, b);
       if (kind === "swap" && b && (await rename(a, free)) && (await rename(b, a))) await rename(free, b);
-      if (kind === "move" && (await rename(a, free)) && side === "base") movedInBase.add(now[a].who);
+      if (kind === "move") await rename(a, free);
       if (kind === "take-name" && b && (await does("model_delete", { id: b })) && (await rename(a, b))) await does("model_update", { id: b, name: names[b] });
       if (kind === "link") await does("relationship_add", { source: a, predicate: "serves", target: PERSONA });
       if (kind === "delete") await does("model_delete", { id: a });
@@ -165,7 +163,7 @@ describe("a landing keeps each element's values its own, in any order of moves a
       for (const who of NAMES) {
         const had = where(shown, who).length > 0 && (!ids || where(before, who).length > 0);
         if (had && where(after, who).length === 0) wrong.push(`${who} is gone, though the plan has it`);
-        if (where(after, who).length > Math.max(1, where(before, who).length, where(shown, who).length) && !movedInBase.has(who)) wrong.push(`${who} is there twice`);
+        if (where(after, who).length > Math.max(1, where(before, who).length, where(shown, who).length)) wrong.push(`${who} is there twice`);
       }
       for (const [id, { who, ...values }] of Object.entries(before)) {
         for (const value of Object.values(values)) {
