@@ -400,4 +400,23 @@ describe("the calls a cut changeset_brief names keep to what the caller asked (#
     expect(tight.bytes).toBeGreaterThan(2_000);
     expect(tight.json.more).toStartWith("The counts and calls alone pass the size asked for");
   }, 60_000);
+
+  it("drops the entries of as many lists as it takes to keep a small size, before saying it cannot", async () => {
+    for (const targetBytes of [6_000, 7_000, 8_000]) {
+      const { json, bytes } = await brief({ changeset: changesetId, since: 0, targetBytes });
+      if (!json.more.startsWith("The counts and calls alone")) expect(bytes).toBeLessThanOrEqual(targetBytes);
+    }
+  }, 60_000);
+
+  it("repeats neither a from nor an ids list of a few dozen in the calls it names", async () => {
+    const some = Array.from({ length: 30 }, (_, i) => `application.applicationfunction.step-${i}`);
+    const listed = await brief({ changeset: changesetId, sections: ["changesByType", "unwired"], ids: some });
+    expect(listed.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(listed.json.more).not.toContain(some[29]);
+    const from = [...some, ...some.map((id) => `${id}-that-no-model-has`)];
+    const walked = answer(await changesetImpactHandler({ changeset: changesetId, from, hubThreshold: 0, rootPath } as any));
+    expect(walked.bytes).toBeLessThanOrEqual(COMPACT_ANSWER_BYTES);
+    expect(walked.json.more).toContain("with the same from");
+    expect(walked.json.more).not.toContain('"from":');
+  }, 60_000);
 });

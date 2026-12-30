@@ -148,10 +148,11 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
     const head = { changeset: { id: changeset.id, name: changeset.name }, ...empty };
     const budget = detail === "compact" ? COMPACT_ANSWER_BYTES : DEFAULT_ANSWER_BYTES;
     const size = (result: CallToolResult) => Buffer.byteLength((result.content[0] as { text: string }).text, "utf-8");
-    /** A call as the answer names it: a long `from` is not repeated (#2699). */
+    /** A call as the answer names it: a long `from`, which an answer can name three times, is not repeated (#2699). */
     const named = (call: Record<string, unknown>): string => {
       const text = `changeset_impact ${JSON.stringify(call)}`;
-      if (text.length <= budget / 4 || !call.from) return text;
+      const from = call.from as string[] | undefined;
+      if (!from || (from.length <= FILTER_IDS_ECHOED && text.length <= budget / 4)) return text;
       const { from: _from, ...rest } = call;
       return `changeset_impact ${JSON.stringify(rest)} with the same from`;
     };
@@ -208,7 +209,8 @@ export async function changesetImpactHandler(args: ChangesetImpactArgs): Promise
       }
       if (hubsCut) {
         notes.push(
-          `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first; the walk did not go through the others either. ` +
+          `hubs lists ${hubs.length} of the ${walked.hubs.length} hubs, nearest first` +
+            `${args.expandHubs ? ". " : "; the walk did not go through the others either. "}` +
             `The rest: ${named({ ...own, list: "hubs", offset: hubs.length })}.`
         );
       }

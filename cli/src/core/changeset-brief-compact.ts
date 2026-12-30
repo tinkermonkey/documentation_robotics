@@ -1350,14 +1350,14 @@ export function briefSections(brief: ChangesetBrief, sections: readonly BriefSec
       : `${all.slice(0, FILTER_IDS_ECHOED).join(", ")}, and ${all.length - FILTER_IDS_ECHOED} more of the ids (fewer ids names each)`;
   const netZeroHeader = compactNetZero(brief, LIST_LIMIT);
   /**
-   * A call as the answer names it. The caller's arguments can be long (hundreds of ids): when repeating
-   * them would take a quarter of the answer, the call names them as the ones just passed (#2699).
+   * A call as the answer names it. The caller's arguments can be long (hundreds of ids), and an answer
+   * names several calls: past a few ids, the call names them as the ones just passed (#2699).
    */
   const briefCall = (args: Record<string, unknown>): string => {
     const call = `changeset_brief ${JSON.stringify(args)}`;
     const ids = args.ids as string[] | undefined;
     // Only the caller's own list can be named by "the same ids".
-    if (call.length <= target / 4 || !ids || ids !== options.callArgs?.ids) return call;
+    if (!ids || ids !== options.callArgs?.ids || (ids.length <= FILTER_IDS_ECHOED && call.length <= target / 4)) return call;
     const { ids: _ids, ...rest } = args;
     return `changeset_brief ${JSON.stringify(rest)} with the same ids`;
   };

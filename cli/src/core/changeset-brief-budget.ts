@@ -196,10 +196,9 @@ export function fitCompactBrief(compact: CompactBrief, options: BriefBudget): Co
   };
   const fitted = build(largestFitting(0, budget, (room) => measure(build(room)) <= budget));
   if (measure(fitted) <= budget) return fitted;
-  // One entry of each list can already pass the budget (an element's whole unwired listing): the long ones then hold none,
-  // and the other lists are sized again.
-  const most = budget / 8;
-  const room = largestFitting(0, budget, (n) => measure(build(n, most)) <= budget);
-  const held = build(room, most);
-  return measure(held) <= budget ? held : build(room, most, true);
+  // One entry can be heavy (an element's whole unwired listing), and the single entries of many lists can pass the
+  // budget together: the lists with the heaviest first entries then hold none, and the others are sized again.
+  if (measure(build(0, 0)) > budget) return build(0, budget / 8, true);
+  const most = largestFitting(0, Math.floor(budget / 8), (n) => measure(build(0, n)) <= budget);
+  return build(largestFitting(0, budget, (room) => measure(build(room, most)) <= budget), most);
 }
