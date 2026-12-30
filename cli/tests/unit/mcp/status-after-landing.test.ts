@@ -126,6 +126,31 @@ describe("project_status names landing records that are not committed (#2324)", 
   });
 });
 
+describe("a base branch that edited an element whose id the plan gives to another (#2775)", () => {
+  it.each([
+    ["the two read differently", undefined],
+    ["the two share the field, so git would not conflict", "Shared"],
+  ])("is named when %s", async (_, description) => {
+    const root = await project();
+    if (description) {
+      await modelUpdateHandler({ updates: ["faster-checkout", "plain-port-6000"].map((id) => ({ id: `motivation.goal.${id}`, description })), rootPath: root });
+      commit(root, "one description");
+    }
+    git(root, "checkout", "-qb", "feature");
+    await changesetCreateHandler({ name: "the-plan", rootPath: root });
+    await modelDeleteHandler({ id: "motivation.goal.faster-checkout", rootPath: root } as any);
+    await modelUpdateHandler({ id: "motivation.goal.plain-port-6000", newId: "motivation.goal.faster-checkout", rootPath: root });
+    commit(root, "plan");
+    git(root, "checkout", "-q", "main");
+    await modelUpdateHandler({ id: "motivation.goal.faster-checkout", description: "Edited on main", rootPath: root });
+    commit(root, "main edits it");
+    git(root, "checkout", "-q", "feature");
+    clearModelCache();
+    const preview = parse(await changesetCommitPreviewHandler({ changeset: "the-plan", rootPath: root }));
+    expect(preview.summary).toContain("motivation.goal.faster-checkout (edited there, and the plan gives its id to another element)");
+  });
+});
+
 describe("a base branch that changed what a staged plan changes (#2349)", () => {
   async function staged(): Promise<string> {
     const root = await project();

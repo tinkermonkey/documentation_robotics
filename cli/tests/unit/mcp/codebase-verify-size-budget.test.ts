@@ -12,6 +12,7 @@ import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
 import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tools.js";
 import { codebaseVerifyTool, createCodebaseVerifyHandler, limitReduced, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { DEFAULT_ANSWER_BYTES } from "../../../src/core/paging.js";
 import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
 import { VerifyEngine } from "../../../src/analyzers/verify-engine.js";
 import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
@@ -141,7 +142,7 @@ async function addClient(options: { linkedBy?: "path" | "id" } = {}): Promise<vo
 const verify = async (args: Record<string, unknown> = {}, layer?: LayerVerifyReport) => createCodebaseVerifyHandler(deps(layer))({ rootPath, ...args } as any);
 
 describe("codebase_verify says when it caps a list below limit (#2197)", () => {
-  it("names the limit asked for, the one used, the longest lists and the call that reads one at the limit asked", async () => {
+  it("names the limit asked for, the one used, what bounds it, the longest lists and the call that reads one at the limit asked", async () => {
     const result = await verify({ layers: ["testing"], limit: 100 });
     const answer = ok(result);
     expect(answer.page.limit).toBeLessThan(100);
@@ -149,15 +150,17 @@ describe("codebase_verify says when it caps a list below limit (#2197)", () => {
     expect(answer.limitReduced).toContain(`each list holds ${answer.page.limit}, not 100`);
     expect(answer.limitReduced).toContain("testing.in_graph_only (3000)");
     expect(answer.limitReduced).toContain('"sections":["in_graph_only"]');
-    // The call named reads the one list at the budget's page size, so it carries no limit that would be lowered again.
-    expect(answer.limitReduced.split("Or call")[0]).not.toContain('"limit"');
+    expect(answer.limitReduced).toContain("40 KB one tool result holds");
+    expect(answer.limitReduced.split("Or call")[0]).toContain('"limit":100');
     expect(answer.limitReduced).toContain(`"offset":${answer.page.nextOffset}`);
-    // The answer with limitReduced is itself within the budget it was fitted to.
-    expect(bytes(result)).toBeLessThanOrEqual(VERIFY_SIZE_TARGET);
-    // And the call it names returns more of that list than the reduced page, not lowered again.
-    const named = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"] }));
+    // A limit of the caller's own fills one tool result, not just the compact budget (#2673).
+    expect(bytes(result)).toBeGreaterThan(VERIFY_SIZE_TARGET);
+    expect(bytes(result)).toBeLessThanOrEqual(DEFAULT_ANSWER_BYTES);
+    // And the call it names returns more of that list than the reduced page: the whole limit asked.
+    const named = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 80 }));
     expect(named.limitReduced).toBeUndefined();
-    expect(named.layers.find((l: any) => l.layer === "testing").buckets.in_graph_only.length).toBeGreaterThan(answer.page.limit);
+    expect(named.layers.find((l: any) => l.layer === "testing").buckets.in_graph_only).toHaveLength(80);
+    expect(answer.page.limit).toBeLessThan(80);
   });
 
   it("limitReduced names no list that is shorter than the limit used", () => {
@@ -168,7 +171,8 @@ describe("codebase_verify says when it caps a list below limit (#2197)", () => {
 
   it("sections gives one list at the limit asked: the others are counted in page.totals and left empty, and nothing is lowered", async () => {
     // The same limit over every list is lowered; over the one list asked for it fits.
-    expect(ok(await verify({ layers: ["testing"], limit: 10 })).limitReduced).toContain("each list holds");
+    expect(ok(await verify({ layers: ["testing"], limit: 100 })).limitReduced).toContain("each list holds");
+    expect(ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 80 })).limitReduced).toBeUndefined();
     const answer = ok(await verify({ layers: ["testing"], sections: ["in_graph_only"], limit: 10 }));
     expect(answer.limitReduced).toBeUndefined();
     expect(answer.page.limit).toBe(10);

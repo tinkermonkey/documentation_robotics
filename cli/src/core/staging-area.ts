@@ -47,7 +47,8 @@ import { Layer } from "./layer.js";
 import type { CommitProgress } from "./commit-progress.js";
 import { canonicalStagedSnapshot } from "./staged-source-reference.js";
 import { stampUpdatedMetadata } from "./element.js";
-import { landingConflicts, LandingConflictError, mergeStagedUpdate, readChangesKeepingBase, readLandingMerges, recordedBefore, type LandingMerge, type OnConflict } from "./landing-merge.js";
+import { asItLands, landedId, landingConflicts, LandingConflictError, mergeStagedChange, readChangesKeepingBase, readLandingMerges, type LandingMerge, type OnConflict, takerOf } from "./landing-merge.js";
+import { foldStackedUpdates } from "./staged-snapshot-fold.js";
 import { elementIdentifiers, Relationships } from "./relationships.js";
 import {
   isTelemetryEnabled,
@@ -800,7 +801,7 @@ export class StagingAreaManager {
    */
   async amendInPlace(
     changesetId: string,
-    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; layerName: string; after: Record<string, unknown>; before?: Record<string, unknown>; madeOn?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     this.validateChangesetId(changesetId);
@@ -1457,7 +1458,7 @@ export class StagingAreaManager {
 
       // Progress for a real commit (issue 1361): every staged change is handled once (applied, or
       // skipped as already in the base), so `total` is known before anything is written.
-      const total = changeset.changes.length;
+      const total = foldStackedUpdates(changeset.changes).length;
       const report = (progress: Omit<CommitProgress, "changesetId" | "total">) => {
         if (isDryRun || !options.onProgress) return;
         try {
@@ -1489,10 +1490,11 @@ export class StagingAreaManager {
       const kept = options.onConflict === "keep-base" ? await readChangesKeepingBase(model, changeset) : undefined;
       if (kept) changeset.changes = kept.changes;
       // Updates that had something to settle: one left with nothing to land writes nothing.
-      const settled = new Set(changeset.changes.filter((change, index) => change !== planned[index]));
+      const settled: ReadonlySet<Changeset["changes"][number]> = kept?.settled ?? new Set();
       const merges = kept?.merges ?? (await readLandingMerges(model, changeset));
       const conflicts = landingConflicts(merges);
       if (conflicts.length > 0) {
+        changeset.changes = planned;
         emitLog(SeverityNumber.ERROR, "Commit refused: the plan and the base changed the same field", {
           "changeset.name": changeset.name,
           "conflict.elements": conflicts.map((c) => c.elementId),
@@ -1607,7 +1609,7 @@ export class StagingAreaManager {
 
       // Step 3: Dry run early exit (before making any changes)
       if (isDryRun) {
-        result.committed = changeset.changes.length;
+        result.committed = planned.length;
         // What the landing would stamp (nothing is written on a dry run).
         const wouldReconcile = await reconciliationStamp(model.rootPath, changeset, model.codebaseRoot ?? model.rootPath);
         if (wouldReconcile) result.reconciled = wouldReconcile;
@@ -1631,9 +1633,19 @@ export class StagingAreaManager {
 
       // Step 5: Apply all changes sequentially by sequence number (numbers may have gaps where
       // changes were unstaged; unstage tombstones are never applied)
-      const sortedChanges = withSequenceNumbers(changeset.changes).sort(
-        (a, b) => a.sequenceNumber - b.sequenceNumber
+      // Updates an older version stacked land as the one they amount to, as the preflight read them.
+      const sortedChanges = foldStackedUpdates(
+        withSequenceNumbers(changeset.changes).sort((a, b) => a.sequenceNumber - b.sequenceNumber)
       );
+      // The result counts staged entries: a folded update stands for each of the element's.
+      const updatesOf = (changes: Changeset["changes"], one: Changeset["changes"][number]) =>
+        changes.filter((c) => c.type === "update" && c.elementId === one.elementId && c.layerName === one.layerName).length;
+      const entriesOf =
+        planned.length === sortedChanges.length
+          ? () => 1
+          : (one: StagedChange) => (updatesOf(sortedChanges, one) === 1 ? updatesOf(planned, one) : 1);
+      // Elements the plan moved, with the stored ids each may have where it is now (`settleStoredIds`).
+      const taken = new Map<Layer, Map<string, [string, ...string[]]>>();
       // Set when applying an element delete removed rows from relationships.yaml
       let relationshipsPurged = false;
 
@@ -1734,6 +1746,11 @@ export class StagingAreaManager {
                   // Pass the entire elementData to Element constructor - it already has all fields from toJSON()
                   const element = new Element(canonicalStagedSnapshot(elementData).data);
                   layer.addElement(element);
+                  // An element the plan moved here keeps its own stored id (#2775).
+                  if (change.madeOn?.id) {
+                    if (!taken.has(layer)) taken.set(layer, new Map());
+                    taken.get(layer)!.set(element.path, [landedId(change.madeOn, element.path), element.id]);
+                  }
                   result.committed++;
                 } else {
                   result.skipped = (result.skipped ?? 0) + 1;
@@ -1752,11 +1769,11 @@ export class StagingAreaManager {
                   // The plan's snapshot carries the metadata the element had when it was staged; the
                   // base element's own is the record to carry forward (#2136).
                   const baseMetadata = element.getMetadata();
+                  const taker = takerOf(asItLands(change, element.toJSON() as unknown as Record<string, unknown>));
                   // An element the base edited since the plan found it takes only the fields the plan
                   // changed (#2072); the preflight above refused any field both changed.
-                  const { record, ...merge } = mergeStagedUpdate(
-                    recordedBefore(change),
-                    change.after as Record<string, unknown>,
+                  const { record, ...merge } = mergeStagedChange(
+                    change,
                     element.toJSON() as unknown as Record<string, unknown>
                   );
                   if (merge.conflicts.length > 0) {
@@ -1765,7 +1782,7 @@ export class StagingAreaManager {
                     throw new LandingConflictError([{ elementId: change.elementId, layer: change.layerName, ...merge }]);
                   }
                   if (settled.has(change) && merge.plan.length === 0) {
-                    result.skipped = (result.skipped ?? 0) + 1;
+                    result.skipped = (result.skipped ?? 0) + entriesOf(change);
                     result.skippedDetails = result.skippedDetails ?? [];
                     result.skippedDetails.push(
                       `'${change.elementId}' in '${change.layerName}' left as the base has it: the base changed every field the plan did`
@@ -1785,9 +1802,13 @@ export class StagingAreaManager {
                   // getElement() returns a new wrapper each time, so Object.assign
                   // alone is discarded; updateElement() writes through to the graph.
                   layer.updateElement(element);
-                  result.committed++;
+                  if (taker) {
+                    if (!taken.has(layer)) taken.set(layer, new Map());
+                    taken.get(layer)!.set(element.path || change.elementId, [String(record.id)]);
+                  }
+                  result.committed += entriesOf(change);
                 } else {
-                  result.failed++;
+                  result.failed += entriesOf(change);
                   result.validation.passed = false;
                   result.validation.errors.push(
                     `Cannot update '${change.elementId}' in '${change.layerName}': element not found in base model`
@@ -1799,8 +1820,10 @@ export class StagingAreaManager {
                 // Deletes staged before relationship purging existed carry no
                 // relationship-delete changes, so this is the safety net at commit.
                 const before = (change.before ?? {}) as { id?: unknown; path?: unknown };
+                // Moved by the base to another id, the element keeps the links that name it by UUID (#2775).
+                const moved = !element && !!before.id && !!layer.getElement(String(before.id));
                 const purged = model.relationships.deleteForElement(
-                  elementIdentifiers(element ?? before, before.id as string | undefined,
+                  elementIdentifiers(element ?? (moved ? {} : before), moved ? undefined : (before.id as string | undefined),
                     before.path as string | undefined, change.elementId)
                 );
                 if (purged > 0) {
@@ -1845,6 +1868,11 @@ export class StagingAreaManager {
                   `${getErrorMessage(error)}`
               );
             }
+          }
+
+          // Relationships that name a replaced element by its stored id follow it to its path (#2775).
+          for (const [layer, own] of taken) {
+            if (model.relationships.renameEnds(layer.settleStoredIds(own)) > 0) relationshipsPurged = true;
           }
 
           report({ applied: sortedChanges.length, phase: "applying" });

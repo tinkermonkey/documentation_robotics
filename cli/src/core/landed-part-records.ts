@@ -38,7 +38,7 @@ function stableJson(value: unknown): string {
 
 /** What a staged change does, without its bookkeeping (number, time): two copies compare equal. */
 export function changeContent(change: StagedChange): string {
-  return stableJson({ type: change.type, elementId: change.elementId, layerName: change.layerName, before: change.before, after: change.after });
+  return stableJson({ type: change.type, elementId: change.elementId, layerName: change.layerName, before: change.before, after: change.after, madeOn: change.madeOn });
 }
 
 /** A short hash of a change's content, as a landed-part record keeps it. */

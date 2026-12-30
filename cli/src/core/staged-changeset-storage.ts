@@ -39,8 +39,8 @@ import type { ChangesetOrigin, ChangesetReview, ReviewDecision } from "./changes
 import { REVIEW_FILE, readOrigin, readReview, withLastReviewed } from "./changeset-review.js";
 import { trackModelWrite } from "./model-write-tracker.js";
 import { stringifyDrYaml } from "./dr-yaml.js";
-import { foldStacked, foldUpdate } from "./staged-snapshot-fold.js";
-import type { RebasedField } from "./landing-merge.js";
+import { foldStacked, foldUpdate, type SnapshotUpdate } from "./staged-snapshot-fold.js";
+import { asItLands, asStaged, withUsableBefore, type RebasedField } from "./landing-merge.js";
 import type { PurposeDeclaration } from "./changeset-purpose.js";
 import { purposeFields, readPurpose } from "./changeset-purpose.js";
 import { releaseEmptyPlanIgnore } from "./changeset-base-index-ignore.js";
@@ -187,6 +187,9 @@ export type ElementRebase = RebasedField & { id: string };
  * one; a snapshot whose `before` already says what the update sets has changed nothing to fold.
  * `unsaved` are sequence numbers staged in the write now under way: an update folded into one of those
  * was never on disk, so it leaves no tombstone and no revision.
+ * An update that recorded no usable `before` gets the base's element first ({@link withUsableBefore}).
+ * One that gave the id to another element is folded as the edit it is once the base has that one, and
+ * stays the replacement it was staged as ({@link asItLands}, {@link asStaged}).
  * Returns the folded change's sequence number, or null when nothing was folded (not an update, no update
  * to fold into, an add or delete, or a snapshot missing its before or after).
  */
@@ -200,8 +203,13 @@ function foldIntoStagedUpdate(
   const own = (changeset.changes as StagedChange[]).filter(
     (c) => !c.type.startsWith("relationship-") && c.elementId === change.elementId
   );
-  if (own.length === 0 || own.some((c) => c.type !== "update" || !c.before || !c.after)) return null;
-  const existing = own.length === 1 ? own[0] : collapseStackedUpdates(changeset, own);
+  if (own.length === 0 || own.some((c) => c.type !== "update" || !c.after)) return null;
+  // One that recorded no element it was made on gets the base's as it is now (#2765).
+  const landsOn = base?.element(change);
+  const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
+  const usable = withUsableBefore(first, landsOn, rest);
+  if (!usable.before) return null;
+  const existing = rest.length === 0 ? first : collapseStackedUpdates(changeset, first, usable, rest);
   if (!unsaved.has(existing.sequenceNumber)) {
     const rewrittenAt = nextSequenceNumber(changeset);
     changeset.lastSequence = rewrittenAt;
@@ -209,13 +217,15 @@ function foldIntoStagedUpdate(
       { sequence: existing.sequenceNumber, removedAt: rewrittenAt, change: compactChange(existing), rewritten: true },
     ]);
   }
-  const { before, after, rebased } = foldUpdate({ before: existing.before!, after: existing.after! }, { before: change.before, after: change.after }, base?.element(change));
+  const staged = existing === first ? usable : existing;
+  const landing = asItLands(staged, landsOn);
+  const folded = foldUpdate(landing as SnapshotUpdate, { before: change.before, after: change.after }, landsOn);
+  const { rebased } = folded;
   base?.rebased.push(...rebased.map((field) => ({ id: change.elementId, ...field })));
   changeset.changes[changeset.changes.indexOf(existing)] = {
     ...existing,
     ...change,
-    before,
-    after,
+    ...asStaged(staged, landing, folded),
     sequenceNumber: existing.sequenceNumber,
   } as StagedChange;
   return existing.sequenceNumber;
@@ -223,13 +233,12 @@ function foldIntoStagedUpdate(
 
 /**
  * Makes the several updates of one element an older version stacked into one, the plan reading as it
- * did ({@link foldStacked}), in the first one's place. The others are removed in one revision, each kept
- * as a tombstone.
+ * did ({@link foldStacked}), in the first one's place. `usable` is the first with a usable `before`.
+ * The others are removed in one revision, each kept as a tombstone.
  */
-function collapseStackedUpdates(changeset: Changeset, own: StagedChange[]): StagedChange {
-  const [first, ...rest] = [...own].sort((a, b) => a.sequenceNumber - b.sequenceNumber);
-  const { before, after } = foldStacked([first, ...rest].map((c) => ({ before: c.before!, after: c.after! })));
-  const collapsed = { ...first, before, after, timestamp: rest[rest.length - 1].timestamp };
+function collapseStackedUpdates(changeset: Changeset, first: StagedChange, usable: StagedChange, rest: StagedChange[]): StagedChange {
+  const { before, after } = foldStacked([usable, ...rest] as SnapshotUpdate[]);
+  const collapsed = { ...usable, before, after, timestamp: rest[rest.length - 1].timestamp };
   const removedAt = nextSequenceNumber(changeset);
   changeset.lastSequence = removedAt;
   addTombstones(changeset, [
@@ -1170,7 +1179,7 @@ export class StagedChangesetStorage {
    */
   async amendChangesInPlace(
     id: string,
-    amendments: Array<{ index: number; elementId: string; after: Record<string, unknown>; before?: Record<string, unknown> }>
+    amendments: Array<{ index: number; elementId: string; after: Record<string, unknown>; before?: Record<string, unknown>; madeOn?: Record<string, unknown> }>
   ): Promise<number[]> {
     if (amendments.length === 0) return [];
     const changesetPath = this.getChangesetPath(id);
@@ -1179,10 +1188,10 @@ export class StagedChangesetStorage {
       const changeset = await this.loadStaged(id);
       changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
       const amended: number[] = [];
-      for (const { index, elementId, after, before } of amendments) {
+      for (const { index, elementId, after, before, madeOn } of amendments) {
         const existing = changeset.changes[index] as StagedChange | undefined;
         if (!existing || existing.elementId !== elementId) continue;
-        changeset.changes[index] = { ...existing, after, ...(before ? { before } : {}) } as StagedChange;
+        changeset.changes[index] = { ...existing, after, ...(before ? { before } : {}), ...(madeOn ? { madeOn } : {}) } as StagedChange;
         amended.push(index);
       }
       if (amended.length > 0) {

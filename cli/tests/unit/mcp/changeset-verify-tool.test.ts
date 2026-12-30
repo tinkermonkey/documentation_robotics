@@ -16,6 +16,7 @@ import { relationshipAddHandler } from "../../../src/mcp/tools/relationship-tool
 import { changesetVerifyHandler, fitVerifyReport, runVerify, VERIFY_RESULT_TARGET } from "../../../src/mcp/tools/changeset-verify.js";
 import { VERIFY_LIST_LIMIT } from "../../../src/core/changeset-verify.js";
 import { compactJson } from "../../../src/mcp/tools/shared.js";
+import { USEFUL_PAGE } from "../../../src/core/paging.js";
 import { changesetAdoptSourceReferencesHandler } from "../../../src/mcp/tools/changeset-adopt-source-references.js";
 import { changesetVerifyCommand, formatVerifyReport } from "../../../src/commands/changeset-verify.js";
 
@@ -385,6 +386,71 @@ describe("changeset_verify sized pages (#1350)", () => {
     const sections = fitVerifyReport(big, { sections: ["missing"] }) as any;
     expect(size(sections)).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
     expect(sections.sized).toBeDefined();
+  });
+
+  // The first answer carries the explanation and the leads; a call for some sections follows it (#2739).
+  it("a changeset_verify default answer on a big record counts the leads to keep a useful page", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    const { report } = await runVerify({ changeset: "plan", against: { changeset: "as-built" }, rootPath });
+    const big = structuredClone(report);
+    // Leads this long leave no room for a page: they are what a first answer gives up.
+    big.onChangedFiles = Array.from({ length: 10 }, (_, i) => ({ id: `${FUNCTION}-${i}`, files: ["src/a.ts"], reading: "changed", symbols: ["x".repeat(1_300)] })) as any;
+    big.elements.missing = Array.from({ length: 40 }, (_, i) => ({ planned: `${FUNCTION}-${i}`, op: "add", reason: "no element like it was built" })) as any;
+
+    const answer = fitVerifyReport(big, {}) as any;
+    expect(answer.page.limit).toBeGreaterThanOrEqual(USEFUL_PAGE);
+    expect(Buffer.byteLength(compactJson(answer))).toBeLessThanOrEqual(VERIFY_RESULT_TARGET);
+    expect(answer.onChangedFiles.first).toBeUndefined();
+    expect(answer.onChangedFiles.total).toBe(10);
+    expect(answer.onChangedFiles.next).toContain('"sections":["onChangedFiles"]');
+    expect(answer.more).toContain("Counted here, not listed: the leads of onChangedFiles");
+
+    // The note that grows with the plan names a few moves; the report's own note keeps them all.
+    const moves = Array.from({ length: 7 }, (_, i) => `element-${i} attributes.status draft → automated`);
+    const note = `Lifecycle progress, not counted as divergence (stages): ${moves.join("; ")}. The plan would land with its own value: read it.`;
+    const moved = fitVerifyReport({ ...big, notes: [note] }, {}) as any;
+    expect(moved.notes[0]).toContain('element-4 attributes.status draft → automated; +2 more (sections: ["notes"] has them all). The plan would land');
+    expect(moved.notes[0]).not.toContain("element-5");
+    expect((fitVerifyReport({ ...big, notes: [note] }, { limit: 2 }) as any).notes[0]).toBe(note);
+
+    // A later page follows the first answer: the leads are not said again.
+    const next = fitVerifyReport(big, { limit: 2, offset: 2 }) as any;
+    expect(next.onChangedFiles.first).toBeUndefined();
+    expect(next.interpret.start.at(-1)).toContain("without sections or offset");
+
+    // With a page size of the caller's own, or few leads, they stay listed.
+    expect((fitVerifyReport(big, { limit: 2 }) as any).onChangedFiles.first).toHaveLength(10);
+    const small = structuredClone(big);
+    small.elements.missing = [];
+    small.onChangedFiles = big.onChangedFiles!.slice(0, 1);
+    expect((fitVerifyReport(small, {}) as any).onChangedFiles.first).toHaveLength(1);
+  });
+
+  it("a changeset_verify sections answer leaves out the explanation and the leads", async () => {
+    await stagePlan("plan");
+    await stagePlan("as-built", "export-order-csv");
+    const { report } = await runVerify({ changeset: "plan", against: { changeset: "as-built" }, rootPath });
+    const led = structuredClone(report);
+    led.onChangedFiles = [{ id: FUNCTION, file: "src/a.ts", changed: "yes" }] as any;
+    led.unreferencedChangedFiles = [{ file: "src/b.ts", reading: "new" }] as any;
+    led.testsWithoutSketch = [{ file: "tests/a.test.ts", new: ["one"], older: [], atRunTime: 0 }] as any;
+
+    const first = fitVerifyReport(led, {}) as any;
+    const asked = fitVerifyReport(led, { sections: ["missing"] }) as any;
+    // The section asked for is listed right there: its header names no call for it.
+    const own = fitVerifyReport(led, { sections: ["onChangedFiles"] }) as any;
+    expect(own.onChangedFiles.next).toBeUndefined();
+    for (const section of ["onChangedFiles", "unreferencedChangedFiles", "testsWithoutSketch"]) {
+      expect(first[section].first).toBeDefined();
+      // The counts stay, with the call that lists them.
+      expect(asked[section].first).toBeUndefined();
+      expect(asked[section].next).toContain(`"sections":["${section}"]`);
+    }
+    expect(asked.summary).toEqual(first.summary);
+    expect(asked.confidence).toEqual(first.confidence);
+    expect(asked.interpret.rule).toMatch(/^You judge/);
+    expect(Buffer.byteLength(compactJson(asked.interpret))).toBeLessThan(Buffer.byteLength(compactJson(first.interpret)) / 2);
   });
 
   it("changeset_verify compact pages to the 15 KB compact budget (#2541), each page naming the exact call for the next, and detail full keeps the whole report", async () => {
