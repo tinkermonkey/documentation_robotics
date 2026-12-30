@@ -121,7 +121,7 @@ export function checkConsumedApis(
             ...(e.name ? { name: e.name } : {}),
             where: c.where,
             // An element sourced to a generated client's folder stands for every file in it.
-            files: c.generatedFiles && e.files.includes(c.where) ? [...new Set([...e.files, ...clientFiles])] : [...e.files],
+            files: c.generatedFiles && e.files.some((f) => f.replace(/\/+$/, "") === c.where) ? [...new Set([...e.files, ...clientFiles])] : [...e.files],
             evidence: `${shownId(e)} is sourced to ${c.where}, which calls an API (${c.evidence})`,
             to_check: "Link it to the api.operation elements it calls and to an external application component for the system behind them, or say why it calls no API.",
           });
