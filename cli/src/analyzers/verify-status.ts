@@ -19,6 +19,10 @@ export const REJECTED_REASON = "recorded as not an element (codebase_extract rej
  */
 export const RULE_REASON = "a kept rule in documentation-robotics/extraction-rules.yaml says it is not an element";
 
+/** The same two for a link, under `relationships.ignored` (#2821). */
+export const REJECTED_LINK_REASON = "recorded as not a relationship (codebase_extract reject)";
+export const RULE_LINK_REASON = "a kept rule in documentation-robotics/extraction-rules.yaml says it is not a relationship";
+
 /** A model element a check could not compare, with why and what would make it checkable. */
 export interface NotCheckedElement {
   id: string;
@@ -64,6 +68,8 @@ export interface LayerFindings {
   inferredToCheck?: number;
   /** Symbols a rule suggests are elements the model lacks: for the agent to check, never counted as differences (#1579). */
   suggestedToCheck?: number;
+  /** Tests links the code shows that a kept rule or a recorded rejection leaves out: said, so a rule can't hide drift unseen (#2821). */
+  ignoredLinks?: number;
 }
 
 /** How a layer's check names what it compares, for its status sentence. */
@@ -101,7 +107,10 @@ export function layerStatus(
     inferred > 0 ? `${count(inferred)} tests link(s) shown only by inference (relationships.inferred_to_check)` : "",
     suggested > 0 ? `${count(suggested)} symbol(s) a rule suggests are elements (buckets.suggested_to_check)` : "",
   ].filter(Boolean);
-  const forYou = yours.length > 0 ? ` For you to check in the code, not drift: ${yours.join(", ")}.` : "";
+  const ignoredLinks = findings.ignoredLinks ?? 0;
+  const forYou =
+    (yours.length > 0 ? ` For you to check in the code, not drift: ${yours.join(", ")}.` : "") +
+    (ignoredLinks > 0 ? ` Left out by a kept rule or a recorded rejection: ${count(ignoredLinks)} tests link(s) the code shows (relationships.ignored).` : "");
   const differences = findings.inCodeOnly + findings.inModelOnly + (findings.relationshipDifferences ?? 0);
   const unchecked =
     notChecked > 0

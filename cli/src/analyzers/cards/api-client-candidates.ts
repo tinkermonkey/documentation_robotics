@@ -120,6 +120,8 @@ export interface ApiClientCandidate {
 
 export interface ApiClientResult {
   candidates: ApiClientCandidate[];
+  /** Every file a candidate's client is in: the candidate itself lists a sample. */
+  filesOf(candidate: ApiClientCandidate): readonly string[];
   /** Source files too large or unreadable to scan. */
   notRead: string[];
 }
@@ -328,6 +330,7 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
   const wanted = changed ? new Set(changed) : undefined;
   const notRead: string[] = [];
   const candidates: ApiClientCandidate[] = [];
+  const allFiles = new Map<ApiClientCandidate, readonly string[]>();
 
   // 1. The API descriptions the codebase holds.
   const descriptions: ApiDescription[] = [];
@@ -384,6 +387,7 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
         CHECK_TARGET,
       ],
     });
+    allFiles.set(candidates[candidates.length - 1], files);
   }
 
   // 3. A description no generated client or URL accounts for is still evidence of an API the code knows.
@@ -461,6 +465,7 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
         ...(isVariable ? [CHECK_TARGET] : ["A literal URL may be a default that deployment overrides: is it the real target?"]),
       ],
     });
+    allFiles.set(candidates[candidates.length - 1], [...new Set(entry.refs.map((r) => r.file))]);
   }
 
   const touches = (c: ApiClientCandidate): boolean =>
@@ -469,5 +474,5 @@ export function findApiClientCandidates(sources: StoreSources, changed: Iterable
     (c.description ? wanted.has(c.description.file) : false) ||
     (c.generatedFiles?.sample ?? []).some((f) => wanted.has(f)) ||
     (c.references ?? []).some((r) => wanted.has(r.file));
-  return { candidates: candidates.filter(touches), notRead };
+  return { candidates: candidates.filter(touches), filesOf: (c) => allFiles.get(c) ?? [], notRead };
 }

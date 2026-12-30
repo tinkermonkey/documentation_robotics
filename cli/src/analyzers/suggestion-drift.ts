@@ -260,8 +260,17 @@ function sameTier1(a?: SnapshotTier1, b?: SnapshotTier1): boolean {
   return canonical(a ?? null) === canonical(b ?? null);
 }
 
-/** Compare two snapshots of the same project, oldest first. `limit` caps each listed list (default 50); counts are true. */
-export function compareSnapshots(prev: SuggestionSnapshot, next: SuggestionSnapshot, options: { limit?: number } = {}): SuggestionDrift {
+export interface CompareOptions {
+  limit?: number;
+  /** Narrows or orders a list by the file each item is in, before it is cut to `limit` (codebase_verify's `files` and `since`). */
+  narrow?: <T>(name: "changed" | "addedSymbols" | "removedSymbols", items: T[], fileOf: (item: T) => string | null) => T[];
+}
+
+/**
+ * Compare two snapshots of the same project, oldest first. `limit` caps each listed list (default 50);
+ * counts are over every symbol; `page` totals are of the lists as `narrow` leaves them.
+ */
+export function compareSnapshots(prev: SuggestionSnapshot, next: SuggestionSnapshot, options: CompareOptions = {}): SuggestionDrift {
   const limit = options.limit ?? 50;
   const counts = { compared: 0, unchanged: 0, stateChangedSameSuggestion: 0, suggestionChanged: 0, added: 0, removed: 0 };
   const changed: DriftEntry[] = [];
@@ -300,16 +309,20 @@ export function compareSnapshots(prev: SuggestionSnapshot, next: SuggestionSnaps
   changed.sort((a, b) => a.key.localeCompare(b.key));
   added.sort();
   removed.sort();
+  const narrow: NonNullable<CompareOptions["narrow"]> = options.narrow ?? ((_name, items) => items);
+  const changedList = narrow("changed", changed, (e) => e.file);
+  const addedList = narrow("addedSymbols", added, (key) => next.entries[key].file);
+  const removedList = narrow("removedSymbols", removed, (key) => prev.entries[key].file);
   const cut = <T>(list: T[]) => ({ total: list.length, returned: Math.min(list.length, limit) });
   return {
     from: { id: prev.id, commit: prev.commit, createdAt: prev.createdAt },
     to: { id: next.id, commit: next.commit, createdAt: next.createdAt },
     counts,
     basis,
-    changed: changed.slice(0, limit),
-    addedSymbols: added.slice(0, limit),
-    removedSymbols: removed.slice(0, limit),
-    page: { limit, changed: cut(changed), added: cut(added), removed: cut(removed) },
+    changed: changedList.slice(0, limit),
+    addedSymbols: addedList.slice(0, limit),
+    removedSymbols: removedList.slice(0, limit),
+    page: { limit, changed: cut(changedList), added: cut(addedList), removed: cut(removedList) },
     note: DRIFT_NOTE,
   };
 }
@@ -321,7 +334,7 @@ export type SuggestionDriftResult =
 const RESOLVE = "Run `dr analyzer classify` (a full run, with no --file, --label, --exclude or --limit) at each commit to compare; it records a snapshot of the suggestions.";
 
 /** The comparison `dr farm sync` and `codebase_verify` report: the two newest snapshots, or why there is none. */
-export async function suggestionDriftFor(projectRoot: string, analyzer: string, options: { limit?: number } = {}): Promise<SuggestionDriftResult> {
+export async function suggestionDriftFor(projectRoot: string, analyzer: string, options: CompareOptions = {}): Promise<SuggestionDriftResult> {
   const { snapshots, unreadable } = await readSnapshots(projectRoot, analyzer, 2);
   const unread = unreadable ? ` (${unreadable} unreadable snapshot${unreadable === 1 ? "" : "s"} skipped)` : "";
   if (snapshots.length < 2) {

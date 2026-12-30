@@ -51,6 +51,8 @@ export interface ConsumedApiFinding {
   evidence: string;
   /** What the agent checks before it models or leaves the gap. */
   to_check: string;
+  /** The files it is about: the client's, the element's, the description's. Read by `files` and `since`; not listed. */
+  files: string[];
 }
 
 export interface ConsumedApiCheck {
@@ -84,7 +86,9 @@ const isExternalComponent = (e: CheckedElement) => e.layer === "application" && 
 export function checkConsumedApis(
   candidates: readonly ApiClientCandidate[],
   elements: readonly CheckedElement[],
-  relationships: readonly CheckedRelationship[]
+  relationships: readonly CheckedRelationship[],
+  /** Every file of a candidate's client (the reader's); without it, the sample the candidate lists. */
+  filesOf: (c: ApiClientCandidate) => readonly string[] = (c) => [...(c.references ?? []).map((r) => r.file), ...(c.generatedFiles?.sample ?? [])]
 ): ConsumedApiCheck | undefined {
   // A relationship row names an element by its id or by its dotted path: look it up by either (#2422).
   const byId = new Map(elements.flatMap((e) => namesOf(e).map((n): [string, CheckedElement] => [n, e])));
@@ -95,10 +99,12 @@ export function checkConsumedApis(
       const inClient = (file: string) => (c.generatedFiles ? file === c.where || file.startsWith(`${c.where}/`) : (c.references ?? []).some((r) => r.file === file));
       // A test sketch sourced to the file is a test of the client, not the client (#2098).
       const clients = elements.filter((e) => e.layer !== "api" && e.layer !== "testing" && e.files.some(inClient));
+      const clientFiles = filesOf(c);
       if (clients.length === 0) {
         findings.push({
           kind: "unmodelled-client",
           where: c.where,
+          files: [...clientFiles],
           evidence: c.evidence,
           to_check: "Does the model need this client (an application component or interface, and the services that use it)? If it does, model it and link it to the operations it calls.",
         });
@@ -109,6 +115,7 @@ export function checkConsumedApis(
             element: shownId(e),
             ...(e.name ? { name: e.name } : {}),
             where: c.where,
+            files: [...new Set([...e.files, ...clientFiles])],
             evidence: `${shownId(e)} is sourced to ${c.where}, which calls an API (${c.evidence})`,
             to_check: "Link it to the api.operation elements it calls and to an external application component for the system behind them, or say why it calls no API.",
           });
@@ -126,6 +133,7 @@ export function checkConsumedApis(
             element: shownId(op),
             ...(op.name ? { name: op.name } : {}),
             where: file,
+            files: [...op.files],
             evidence: `${shownId(op)} is sourced to ${file}, an API description the code holds, and no element is related to it`,
             to_check: "Is it called (by a client, a service or a flow step)? Link the one that calls it, or leave it out of the model if nothing does.",
           });
@@ -155,15 +163,21 @@ export interface GroupedConsumedApi {
  * model lacks) stays as it is, one per place.
  */
 export function groupConsumedApis(findings: readonly ConsumedApiFinding[]): GroupedConsumedApi[] {
-  const groups = new Map<string, GroupedConsumedApi>();
+  return consumedApiGroups(findings).map((g) => g.group);
+}
+
+/** Each group of {@link groupConsumedApis} with the findings in it. */
+export function consumedApiGroups(findings: readonly ConsumedApiFinding[]): Array<{ group: GroupedConsumedApi; findings: ConsumedApiFinding[] }> {
+  const groups = new Map<string, { group: GroupedConsumedApi; findings: ConsumedApiFinding[] }>();
   for (const f of findings) {
     const key = f.element ? `${f.kind}\u0000${f.element}` : `${f.kind}\u0000\u0000${f.where}`;
     const g = groups.get(key);
     if (g) {
-      g.findings++;
-      if (!g.where.includes(f.where)) g.where.push(f.where);
+      g.findings.push(f);
+      g.group.findings++;
+      if (!g.group.where.includes(f.where)) g.group.where.push(f.where);
     } else {
-      groups.set(key, {
+      groups.set(key, { findings: [f], group: {
         kind: f.kind,
         ...(f.element ? { element: f.element } : {}),
         ...(f.name ? { name: f.name } : {}),
@@ -171,7 +185,7 @@ export function groupConsumedApis(findings: readonly ConsumedApiFinding[]): Grou
         evidence: f.evidence,
         to_check: f.to_check,
         findings: 1,
-      });
+      } });
     }
   }
   return [...groups.values()];

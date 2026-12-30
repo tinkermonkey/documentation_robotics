@@ -12,6 +12,8 @@ import { join } from "node:path";
 import { Model } from "../../../src/core/model.js";
 import { clearModelCache } from "../../../src/mcp/tools/shared.js";
 import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import { gapAcceptHandler } from "../../../src/mcp/tools/gap-tools.js";
+import { recordSnapshot, snapshotOf } from "../../../src/analyzers/suggestion-drift.js";
 import { changesetCreateHandler } from "../../../src/mcp/tools/changeset-lifecycle.js";
 import { codebaseVerifyTool, createCodebaseVerifyHandler, VERIFY_SIZE_TARGET } from "../../../src/mcp/tools/codebase-verify.js";
 import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
@@ -286,6 +288,90 @@ describe("codebase_verify reads a real stale local main (#2268)", () => {
     } finally {
       await rm(origin, { recursive: true, force: true });
     }
+  });
+});
+
+describe("codebase_verify files and since scope every list (#2817)", () => {
+  const url = (host: string) => `export const x = () => fetch("https://${host}/v1/things");\n`;
+  const sources: Record<string, string> = { "src/a.ts": url("api.alpha.io"), "src/c.ts": url("api.gamma.io") };
+  const withClients = (): CodebaseToolDeps => ({ ...deps(), codebaseFiles: () => ({ files: Object.keys(sources), read: (f: string) => sources[f] }) });
+  const api = (args: Record<string, unknown>) => verify({ layers: ["api"], ...args }, withClients());
+  const listed = async (args: Record<string, unknown>) => ok(await api({ sections: ["consumedApis"], ...args }));
+
+  it("narrows the consumed-API findings and their counts by files", async () => {
+    const all = await listed({});
+    expect(all.consumedApis.total).toBe(2);
+    expect(all.consumedApis.items).toHaveLength(2);
+
+    const one = await listed({ files: "src/a.ts" });
+    expect(one.consumedApis.items.map((i: any) => i.element)).toEqual(["application.applicationfunction.fa"]);
+    expect(one.consumedApis).toMatchObject({ total: 1, groups: 1, elements: 1, byKind: { "unlinked-client": 1 } });
+    expect(one.filter.lists["api.consumedApis"]).toEqual({ left_out: 1, kept: 1 });
+    expect(one.page.totals["api.consumedApis"]).toBe(1);
+
+    const none = await listed({ files: "docs/" });
+    expect(none.consumedApis.items).toBeUndefined();
+    expect(none.consumedApis.total).toBe(0);
+    expect(none.consumedApis.note).toContain("No finding is about the files asked for");
+  });
+
+  it("counts them the same when only counted, and the call for the list carries files and since", async () => {
+    const answer = ok(await api({ files: "src/a.ts", since: "origin/main" }));
+    expect(answer.consumedApis.total).toBe(1);
+    expect(answer.consumedApis.more).toContain(`"since":"origin/main","files":"src/a.ts","rootPath":${JSON.stringify(rootPath)}`);
+  });
+
+  it("orders them by since and counts the rest, as for every list", async () => {
+    const answer = await listed({ since: "origin/main" });
+    expect(answer.consumedApis.items.map((i: any) => [i.element, i.in_range])).toEqual([["application.applicationfunction.fa", true]]);
+    expect(answer.range.lists["api.consumedApis"]).toMatchObject({ in_range: 1, outside_range: 1, not_listed: 1 });
+    // The counts are of the findings, not of the page: since only orders.
+    expect(answer.consumedApis.total).toBe(2);
+  });
+
+  it("narrows the accepted-gap contradictions", async () => {
+    ok(await modelAddHandler({ layer: "api", type: "operation", name: "get-things", attributes: { operationId: "getThings", summary: "Get things", tags: "things" }, sourceFile: "src/c.ts", sourceSymbol: "getThings", sourceProvenance: "extracted", rootPath }));
+    ok(await changesetCreateHandler({ name: "accept-the-gap", rootPath } as any));
+    ok(await gapAcceptHandler({ element: "api.operation.get-things", direction: "outgoing", predicate: "realizes", otherType: "application.applicationfunction", reason: "served by a proxy", rootPath } as any));
+    clearModelCache();
+    const matched = [{ id: "api.operation.get-things", source_file: "src/c.ts", source_symbol: "fc", http_method: "GET", http_path: "/things" }];
+    const run = async (args: Record<string, unknown>) => ok(await verify({ layers: ["api"], ...args }, deps(testingLayer(), range(), { matched })));
+    expect((await run({})).acceptedGaps.contradicted).toHaveLength(1);
+    expect((await run({ files: "src/c.ts" })).acceptedGaps.contradicted).toHaveLength(1);
+    const other = await run({ files: "src/a.ts" });
+    expect(other.acceptedGaps).toBeUndefined();
+    expect(other.filter.lists["api.acceptedGaps.contradicted"]).toEqual({ left_out: 1, kept: 0 });
+  });
+
+  it("narrows the suggestion drift lists, and leaves its counts over every symbol", async () => {
+    const facts = { decorators: [], decorator_names: [], file_importers: 0, methods: 0, usage_files: 0 };
+    const card = (name: string, file: string, type: string) => ({ card_id: `Class:${name}`, label: "Class", name, qualified_name: name, file_path: file, start_line: 1, end_line: 2, tier0: { kind: "decide", layer: "application", type, rule: "r", confidence: "high" }, facts });
+    const snap = (id: string, type: string, extra: string[]) =>
+      snapshotOf({ analyzer: "cbm", project: "proj", card_version: 3, rules: 1, results: [card("A", "src/a.ts", type), card("C", "src/c.ts", type), ...extra.map((f) => card(f, `src/${f}.ts`, type))] } as any, { id, now: new Date(Date.UTC(2026, 0, Number(id))) });
+    await recordSnapshot(rootPath, snap("1", "applicationservice", []));
+    await recordSnapshot(rootPath, snap("2", "applicationcomponent", ["a", "c"]));
+    const run = async (args: Record<string, unknown>) => ok(await verify(args)).suggestionDrift.drift;
+    expect((await run({})).changed.map((c: any) => c.key)).toEqual(["Class:A", "Class:C"]);
+    const drift = await run({ files: "src/a.ts" });
+    expect(drift.changed.map((c: any) => c.key)).toEqual(["Class:A"]);
+    expect(drift.addedSymbols).toEqual(["Class:a"]);
+    expect(drift.page.changed).toEqual({ total: 1, returned: 1 });
+    expect(drift.counts.suggestionChanged).toBe(2);
+  });
+
+  it("pages the ignored and accepted-gap links, narrowed by files like the rest", async () => {
+    const layer = testingLayer();
+    const link = (source: string, reason: string) => ({ source: `application.applicationfunction.${source}`, predicate: "tests", target: "application.applicationfunction.fc2", reason });
+    layer.relationships!.ignored = [link("fa", "a rule"), link("fc", "a rule")];
+    layer.relationships!.accepted_gaps = [link("fa", "a gap")];
+    const answer = ok(await verify({ sections: ["relationships.ignored", "relationships.accepted_gaps"] }, deps(layer)));
+    expect(testing(answer).relationships.ignored).toHaveLength(2);
+    expect(testing(answer).relationships.accepted_gaps).toHaveLength(1);
+    expect(testing(answer).relationships.in_graph_only).toEqual([]);
+    expect(answer.page.totals["testing.relationships.ignored"]).toBe(2);
+    const narrowed = ok(await verify({ files: "src/a.ts" }, deps(layer)));
+    expect(testing(narrowed).relationships.ignored).toEqual([link("fa", "a rule")]);
+    expect(narrowed.filter.lists["testing.relationships.ignored"]).toEqual({ left_out: 1, kept: 1 });
   });
 });
 

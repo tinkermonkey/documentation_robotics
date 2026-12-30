@@ -85,6 +85,11 @@ export class VerifyScope {
     return [...this.filesOfId(link.source), ...this.filesOfId(link.target)];
   }
 
+  /** Whether `files` keeps something in these files; true with no `files`. For a count over what a list holds. */
+  inFiles(files: readonly string[]): boolean {
+    return !this.matchers || files.some((f) => this.matchers!.some((m) => m(f)));
+  }
+
   /**
    * One list under the scope: narrowed by `files`, its in-range entries marked and put first, the rest
    * counted (and listed after them unless compact). `filesOf` names the files an item is in.

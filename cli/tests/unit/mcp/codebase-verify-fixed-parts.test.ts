@@ -155,6 +155,22 @@ describe("a codebase_verify answer spends its size budget on the entries", () =>
     expect(read.not_checked[0].to_check).toContain("how to read them yourself");
   });
 
+  it("counts the suggestion groups rather than show fewer differences than a useful page", async () => {
+    // Many rules over much code: the groups, each with its sample, would take the page from the differences.
+    const layer = largeLayer();
+    layer.buckets.suggested_to_check = many(800, (i) => ({ ...entry(30_000 + i), suggested_by: `a_project_rule_with_a_long_name_${i % 80}`, suggestion: { type: "testing.testcasesketch", confidence: "high" } }) as LayerVerifyEntry);
+    layer.buckets.in_graph_only = many(100, (i) => entry(40_000 + i));
+    layer.buckets.in_model_only = many(100, (i) => entry(50_000 + i));
+    const answer = ok(await createCodebaseVerifyHandler(deps(layer))({ rootPath }));
+    const testing = answer.layers.find((l: any) => l.layer === "testing");
+    expect(answer.page.limit).toBeGreaterThanOrEqual(USEFUL_PAGE);
+    expect(testing.relationships.in_graph_only).toHaveLength(answer.page.limit);
+    expect(testing.buckets.suggested_to_check_groups).toEqual([]);
+    expect(testing.buckets.suggested_to_check_total).toBe(800);
+    expect(answer.page.totals["testing.suggested_to_check_groups"]).toBe(80);
+    expect(answer.more).toContain('"suggested_to_check_groups"');
+  });
+
   it("does not repeat the explanation on a call for some lists", async () => {
     const answer = ok(await verify({ sections: ["relationships.in_graph_only"], limit: 40 }));
     const testing = answer.layers.find((l: any) => l.layer === "testing");
