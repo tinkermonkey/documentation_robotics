@@ -97,6 +97,7 @@ describe("the index path end to end", () => {
 
     const shown = (await runDr(["analyzer", "status"], { cwd: project, env, throwOnError: true })).stdout;
     expect(shown).toContain("Indexed with: 0.99.0 (/opt/newer/codebase-memory-mcp)");
+    expect(shown).not.toContain("--force");
     expect(shown).toContain(`This dr runs: 0.12.1 (${meta.analyzer_path}), an older version`);
 
     const run = await runDr(["analyzer", "index"], { cwd: project, env, throwOnError: true });

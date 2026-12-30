@@ -399,8 +399,12 @@ Examples:
           );
 
           if (status.indexed) {
+            const { analyzer_version: builtBy, analyzer_path: builtAt } = status.index_meta;
+            const changed = status.detected.installed && analyzerChanged(status.index_meta, status.detected);
+            // Indexing again with an older analyzer than the index's is a downgrade: not to be forced (#2688).
+            const older = changed && compareSpecVersions(status.detected.version!, builtBy!) < 0;
             console.log(
-              `Fresh: ${status.fresh ? ansis.green("✓ Yes") : ansis.yellow(status.reason ? "✗ No" : "✗ No (use --force to reindex)")}`
+              `Fresh: ${status.fresh ? ansis.green("✓ Yes") : ansis.yellow(status.reason || older ? "✗ No" : "✗ No (use --force to reindex)")}`
             );
             if (status.reason) {
               console.log(ansis.yellow(`Why: ${status.reason}`));
@@ -409,12 +413,10 @@ Examples:
             if (status.last_indexed) {
               console.log(`Last indexed: ${ansis.dim(status.last_indexed)}`);
             }
-            const { analyzer_version: builtBy, analyzer_path: builtAt } = status.index_meta;
             if (builtBy) {
               console.log(`Indexed with: ${ansis.dim(builtAt ? `${builtBy} (${builtAt})` : builtBy)}`);
             }
-            if (status.detected.installed && analyzerChanged(status.index_meta, status.detected)) {
-              const older = builtBy && compareSpecVersions(status.detected.version!, builtBy) < 0;
+            if (changed) {
               console.log(
                 ansis.yellow(
                   `This dr runs: ${status.detected.version} (${status.detected.binary_path})` +

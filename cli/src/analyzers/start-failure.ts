@@ -73,7 +73,7 @@ export const analyzerProcesses = { read: runningAnalyzerProcesses };
 const SHARED_CAUSE = /timed out|did not answer|daemon|conflicting CBM process/i;
 
 /** A failure more time may get past: dr's deadline, or the analyzer's own for its daemon. */
-const NO_ANSWER = /timed out|did not answer|answered no /i;
+const NO_ANSWER = /timed out|did not answer|answered no |could not (accept this client|start) within /i;
 
 /** The index runs the advice names. */
 const INDEX_RUNS_SHOWN = 3;

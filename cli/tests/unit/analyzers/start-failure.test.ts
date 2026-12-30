@@ -105,6 +105,19 @@ describe("startFailureSuggestions", () => {
     expect(refused).not.toContain("DR_CBM_INIT_TIMEOUT_MS");
   });
 
+  it("offers more time and the cache folder when the analyzer's own deadline for its daemon ran out", () => {
+    analyzerProcesses.read = () => [DAEMON];
+    // codebase-memory-mcp 0.13.0's two other deadline messages.
+    for (const message of [
+      "CBM daemon is active or starting but could not accept this client within 30000 ms",
+      "CBM daemon could not start within 30000 ms",
+    ]) {
+      const said = startFailureSuggestions(`the analyzer refused to start: ${message}`).join("\n");
+      expect(said).toContain("DR_CBM_INIT_TIMEOUT_MS=60000");
+      expect(said).toContain("another CBM_CACHE_DIR");
+    }
+  });
+
   it("does not name the daemon for a refusal that says nothing of it", () => {
     analyzerProcesses.read = () => [DAEMON];
     expect(startFailureSuggestions("the analyzer refused to start: cache folder is not writable").join("\n")).not.toContain("4242");
