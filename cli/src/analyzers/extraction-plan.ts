@@ -606,6 +606,8 @@ export interface PlanOptions {
   plannedBy?: ReadonlyMap<string, string>;
   /** The spec's alternatives to a type (`layer.type`), for a card whose symbol is used from several files (#2362). Without it a shared card says so but names none. */
   alternativesOf?: (type: string) => TypeAlternative[] | undefined;
+  /** A neighbour that is surely another element than the card: not offered beside it (`sameFile`, #2774). */
+  apart?: (near: SameFileElement, card: { file: string; symbol: string }) => boolean;
 }
 
 /**
@@ -1236,6 +1238,8 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   // The one matcher (#2351): an element naming a file the range renamed pairs with the symbol at its new path (#2107).
   const renames = renamesOf(options.changes);
   const index = indexExisting(existing, { renames });
+  const beside = (file: string | null, symbol: string, types: readonly string[]): SameFileElement[] =>
+    sameFileElements(index.live, file, symbol, types, renames).filter((near) => !(file && options.apart?.(near, { file, symbol })));
   // A route's keys: as the graph reads it, and under each router prefix its file declares (#2159).
   const readPrefixes = routerPrefixReader((file) => options.fileText?.(file) ?? null);
   const prefixesOf = (file: string | null): string[] => (file && options.fileText ? readPrefixes(file) : []);
@@ -1790,7 +1794,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
       symbol: s,
       rule: tier0.rule,
     };
-    const near = sameFileElements(index.live, file, symbol, [`${tier0.layer}.${tier0.type}`], renames);
+    const near = beside(file, symbol, [`${tier0.layer}.${tier0.type}`]);
     if (near.length) add.sameFile = near;
     plan.adds.push(add);
     if (isProjectRule(tier0.rule)) ruleDecided(tier0.rule).staged.push(id);
@@ -1808,7 +1812,7 @@ export function planElements(extraction: ExtractionGraph, existing: ChangesetGra
   const factsByCard = new Map(extraction.symbols.map((x) => [x.card.id, x.facts] as const));
   plan.undecided = renamedFromEvidence(movedFromEvidence(plan.undecided, plan.candidateDeletes, unchanged), plan.candidateDeletes).map((card) => {
     if (card.kind === "group" || card.kind === "decision-record" || card.kind === "unhandled-route") return card;
-    const near = sameFileElements(index.live, card.file, card.symbol, cardTypes(card), renames);
+    const near = beside(card.file, card.symbol, cardTypes(card));
     // A card that may be a moved element says which: a note on its new neighbours would point somewhere else (#2797).
     const withSame = !near.length ? card : { ...card, sameFile: near, ...(card.movedFrom ? {} : { reason: `${card.reason} ${sameFileNote(card.symbol, card.file!, near, true)}` }) };
     const named = card.label === TEST_SUITE_LABEL ? suiteNamedBy(index.live, card.file, card.symbol, renames) : [];

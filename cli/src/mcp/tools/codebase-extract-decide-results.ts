@@ -610,8 +610,11 @@ export function whatWasRecorded(decided: CompiledDecide, results: readonly Decid
   };
 }
 
-/** How many of a held item's symbols an answer lists, unless limit says. */
+/** How many held symbols an answer lists, shared among the held items, unless limit says how many of each. */
 export const DEFAULT_HELD_SYMBOLS = 50;
+
+/** How many held items an answer gives the call that reads on for: offset and limit page every held item at once. */
+const HELD_NEXT_SHOWN = 10;
 
 /** The part of an answer about its held items: what waits and why, and the call that lists more of the symbols of one with more than were listed (#2028). */
 export function heldSection(heldItems: ReadonlyMap<number, number>, viewed: number, page: { offset: number; limit: number }, othersApplied: boolean) {
@@ -626,13 +629,13 @@ export function heldSection(heldItems: ReadonlyMap<number, number>, viewed: numb
             total,
             // limit: 0 lists none: the call that lists them names a page size, so reading on always moves on (#2595).
             next: limit
-              ? `Call codebase_extract with ${again} and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}.`
+              ? `Call codebase_extract with ${again} and offset: ${offset + limit} (limit: ${limit}) for the next held symbols of item ${index}, and of every other held item.`
               : `Call codebase_extract with ${again} and offset: ${offset}, limit: ${DEFAULT_HELD_SYMBOLS} for the held symbols of item ${index}.`,
           },
         ]
       : []
   );
-  return { held: { items: heldItems.size, message: heldMessage([...heldItems.keys()], viewed, othersApplied) }, ...(more.length ? { heldSymbols: more } : {}) };
+  return { held: { items: heldItems.size, message: heldMessage([...heldItems.keys()], viewed, othersApplied) }, ...(more.length ? { heldSymbols: more.slice(0, HELD_NEXT_SHOWN) } : {}) };
 }
 
 /** What a decision that beat a kept none rule says: the cards it took from the rule (#1896), the first few named. */

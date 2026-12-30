@@ -142,7 +142,7 @@ product.feature.changed-elements-named:
   type: feature
   layer_id: product
   name: Changed elements named
-  description: "MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn't change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 of each, counts alone when the cards need the room; list: reads them all. Leads to read, never staged."
+  description: 'MCP: codebase_extract with since (#2835, #2721). onChangedFiles lists the model elements sourced to changed files, read against the changed lines; usedByChanged lists elements whose own code didn''t change but that the changed code calls on a changed line, calls when a condition changed, or runs as a program. A run answer shows up to 10 onChangedFiles, counts alone when the cards need the room, and counts usedByChanged (detail: "full" names them, #2911); list: reads them all. Leads to read, never staged.'
   attributes:
     priority: high
     status: delivered
@@ -153,8 +153,8 @@ product.feature.changed-elements-named:
         symbol: createCodebaseExtractHandler
   metadata:
     created_at: 2026-12-30T05:19:44.121Z
-    updated_at: 2026-12-30T05:19:44.121Z
-    version: 1
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 2
 product.feature.changed-files-accounted-for:
   id: 4107512c-00a8-4c4e-b837-6fcf79ad767d
   path: product.feature.changed-files-accounted-for
@@ -525,7 +525,7 @@ product.feature.decisions-kept-with-their-changeset:
   type: feature
   layer_id: product
   name: Decisions kept with their changeset
-  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed or moved symbol whose code is unchanged, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried."
+  description: "MCP: codebase_extract (#2653). Later runs into an as-built changeset keep its decisions, ask again only about cards whose code changed, follow a renamed or moved symbol whose code is unchanged, and leave the active plan active. Its answer lists what was renamed, dropped or replaced, and what the agent is to check, under carried. A record with a default name is renamed for the commit or range it holds when it is read again (#2774), and a since run names an earlier record of the range that it did not update, with why (#2914)."
   attributes:
     priority: high
     status: delivered
@@ -535,8 +535,8 @@ product.feature.decisions-kept-with-their-changeset:
       - file: cli/src/mcp/tools/codebase-extract-carry.ts
   metadata:
     created_at: 2026-12-28T14:52:58.073Z
-    updated_at: 2026-12-30T04:24:03.617Z
-    version: 2
+    updated_at: 2026-12-30T19:32:27.330Z
+    version: 3
 product.feature.declared-spec-check:
   id: 0866f6c4-2665-498b-8b6b-3c1dd995ce99
   path: product.feature.declared-spec-check

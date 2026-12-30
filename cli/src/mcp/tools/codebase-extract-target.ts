@@ -37,16 +37,27 @@ function isTest(s: ExtractedSymbol): boolean {
   return s.card.label === TEST_CASE_LABEL || suggestionFor(s)?.as === TEST_SKETCH;
 }
 
+const BY_FILE = new WeakMap<readonly ExtractedSymbol[], Map<string, ExtractedSymbol[]>>();
+
+/** A run's symbols by their file, built once: {@link separateTests} is asked about many cards of one run. */
+function symbolsByFile(symbols: readonly ExtractedSymbol[]): Map<string, ExtractedSymbol[]> {
+  const known = BY_FILE.get(symbols);
+  if (known) return known;
+  const byFile = new Map<string, ExtractedSymbol[]>();
+  for (const s of symbols) if (s.card.file_path) (byFile.get(s.card.file_path) ?? byFile.set(s.card.file_path, []).get(s.card.file_path)!).push(s);
+  BY_FILE.set(symbols, byFile);
+  return byFile;
+}
+
 /**
  * The other tests of the code a test sketch already stands for, when a card would add its test to it. A parameterized test
  * (`it.each`, a case in a loop) is written once and is one symbol, so any other live test is a separate one, with a sketch of its own.
  * A location that names a describe block stands for each case in it. A location whose test is gone stands for nothing.
  */
-export function separateTests(target: DecisionTarget, card: { file: string | null; symbol: string }, symbols: readonly ExtractedSymbol[], testInFile: (file: string, symbol: string) => boolean): string[] {
+export function separateTests(target: Pick<DecisionTarget, "layer" | "type" | "locations">, card: { file: string | null; symbol: string }, symbols: readonly ExtractedSymbol[], testInFile: (file: string, symbol: string) => boolean): string[] {
   if (`${target.layer}.${target.type}` !== TEST_SKETCH) return [];
   const own = decisionKey(card.file, card.symbol);
-  const byFile = new Map<string, ExtractedSymbol[]>();
-  for (const s of symbols) if (s.card.file_path) (byFile.get(s.card.file_path) ?? byFile.set(s.card.file_path, []).get(s.card.file_path)!).push(s);
+  const byFile = symbolsByFile(symbols);
   const others = new Set<string>();
   for (const { file, symbol } of target.locations) {
     if (!symbol || decisionKey(file, symbol) === own) continue;

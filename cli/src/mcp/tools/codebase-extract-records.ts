@@ -43,6 +43,8 @@ export interface StoredCards {
   run?: string;
   changesetId: string;
   changesetName: string;
+  /** The default names this record had before it was renamed for what it was read at (#2774): a call naming one reaches it. */
+  formerNames?: string[];
   gitHead: string;
   since: string | null;
   /** With `since`: the merge base of `since` and HEAD the run read from, so a later verify can say the record's base moved (#2090). */

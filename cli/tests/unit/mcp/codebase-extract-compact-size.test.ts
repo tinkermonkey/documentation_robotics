@@ -829,8 +829,13 @@ describe("a since run over a large range stays within 15 KB, folding what is ove
     const full = foldForSize(guided, 300, { full: true });
     expect(full.foldedForSize).not.toContain("interpret.start (first lines)");
     // Its file lists, which a list: call reads, go only when nothing else brings it under, and after everything else (#2809).
-    expect((full.foldedForSize as string[]).at(-1)).toBe("scope.notRead (first files)");
-    expect((full.scope as any).notRead.notCode.more).toContain('list: "rangeFiles"');
+    // First each list's first files; and, still over, the counts alone (#2911).
+    expect((full.foldedForSize as string[]).slice(-2)).toEqual(["scope.notRead (first files)", "scope files (counts and call)"]);
+    expect((full.scope as any).filesList).toContain('list: "rangeFiles"');
+    expect((full.scope as any).notRead).toBeUndefined();
+    const shortened = foldForSize(guided, 2000, { full: true });
+    expect((shortened.scope as any).notRead.notCode.files).toHaveLength(10);
+    expect((shortened.scope as any).notRead.notCode.more).toContain('list: "rangeFiles"');
     expect((foldForSize(guided, bytesOf(second), { full: true }).scope as any).notRead.notCode.files).toHaveLength(40);
   });
 

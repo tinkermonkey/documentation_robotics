@@ -518,24 +518,27 @@ export function carriedAnswer(
   carried: CarriedDecisions,
   done: CarriedEdits,
   open: readonly UndecidedCard[],
-  run: { preview: boolean; /** The call that lists every item. */ listed: string }
+  run: { preview: boolean; /** The call that lists every item. */ listed: string; /** The most items of each list, at most {@link LISTED}: an answer over its budget shows fewer, or none (#2911). */ limit?: number }
 ): { carried?: Record<string, unknown> } {
   const again = open.filter((c) => c.checkAgain).length;
-  const list = <T>(items: readonly T[]) => ({ total: items.length, items: items.slice(0, LISTED) });
+  const limit = Math.min(run.limit ?? LISTED, LISTED);
+  const list = <T>(items: readonly T[]) => ({ total: items.length, items: items.slice(0, limit) });
+  // A list that shows no item drops the note on how to read them: its count and the call stand.
+  const reading = (note: string) => (limit ? { note } : {});
   const would = run.preview ? "would be " : "";
   const block = {
     ...(again ? { checkAgain: { total: again, note: "Decided before, and their code changed since: they come first among the cards, each with what was decided (checkAgain). Each decision stands until you send another." } } : {}),
-    ...(done.renamed.length ? { renamed: { ...list(done.renamed), note: `The symbol has a new name or file and the same body, or this call gave the element another name: it ${run.preview ? "would follow" : "followed"}, links included.` } } : {}),
+    ...(done.renamed.length ? { renamed: { ...list(done.renamed), ...reading(`The symbol has a new name or file and the same body, or this call gave the element another name: it ${run.preview ? "would follow" : "followed"}, links included.`) } } : {}),
     ...(done.dropped.length
-      ? { dropped: { ...list(done.dropped), note: `Staged for code that is gone: ${would}unstaged with the links staged at them (kept: only that location went, as the element names other code). If one was rewritten under another name, its code is a new card.` } }
+      ? { dropped: { ...list(done.dropped), ...reading(`Staged for code that is gone: ${would}unstaged with the links staged at them (kept: only that location went, as the element names other code). If one was rewritten under another name, its code is a new card.`) } }
       : {}),
-    ...(done.replaced.length ? { replaced: { ...list(done.replaced), note: `This call decided their cards as something else: the earlier elements ${would}unstaged, with the links staged at them (links: relationship_add the ones that still hold for the new element). kept: the element names other code too, so only this location went.` } } : {}),
-    ...(carried.toCheck.length ? { toCheck: { ...list(carried.toCheck), note: "Still staged: the run can't tell, so read the code and decide." } } : {}),
+    ...(done.replaced.length ? { replaced: { ...list(done.replaced), ...reading(`This call decided their cards as something else: the earlier elements ${would}unstaged, with the links staged at them (links: relationship_add the ones that still hold for the new element). kept: the element names other code too, so only this location went.`) } } : {}),
+    ...(carried.toCheck.length ? { toCheck: { ...list(carried.toCheck), ...reading("Still staged: the run can't tell, so read the code and decide.") } } : {}),
     ...(carried.cantTell.length
-      ? { cantTell: { ...list(carried.cantTell), note: "Their file changed since, and they were decided before DR kept what the code was, so nothing says whether they changed. The decisions stand: read the ones you doubt. Said once: later runs compare with the code as it is now." } }
+      ? { cantTell: { ...list(carried.cantTell), ...reading("Their file changed since, and they were decided before DR kept what the code was, so nothing says whether they changed. The decisions stand: read the ones you doubt. Said once: later runs compare with the code as it is now.") } }
       : {}),
   };
-  const cut = [done.renamed, done.dropped, done.replaced, carried.toCheck, carried.cantTell].some((items) => items.length > LISTED);
+  const cut = [done.renamed, done.dropped, done.replaced, carried.toCheck, carried.cantTell].some((items) => items.length > limit);
   return Object.keys(block).length ? { carried: { ...block, ...(cut ? { more: run.listed } : {}) } } : {};
 }
 

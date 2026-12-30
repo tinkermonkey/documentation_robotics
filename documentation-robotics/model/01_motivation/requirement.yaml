@@ -884,6 +884,26 @@ motivation.requirement.an-api-key-is-never-kept-in-a-file-git-would-add:
     created_at: 2026-12-29T03:20:04.942Z
     updated_at: 2026-12-29T05:43:38.472Z
     version: 2
+motivation.requirement.an-extraction-answer-fits-its-size-budget:
+  id: 3c2b86ff-36f2-468a-96bb-9a3894c79fd7
+  path: motivation.requirement.an-extraction-answer-fits-its-size-budget
+  spec_node_id: motivation.requirement
+  type: requirement
+  layer_id: motivation
+  name: An extraction answer fits its size budget
+  description: "A codebase_extract answer at default detail is held to its 15 KB budget over the range and the earlier decisions it is run on: run-wide lists give way to their counts and the call that lists them, skipped groups name fewer symbols, and many held items share one page of symbols. A page or compact answer that still can't fit says overBudget (#2911)."
+  attributes:
+    requirementType: non-functional
+    priority: high
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-extract.ts
+        symbol: foldForSize
+  metadata:
+    created_at: 2026-12-30T15:35:50.967Z
+    updated_at: 2026-12-30T15:35:50.967Z
+    version: 1
 motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy:
   id: 08e96998-baea-44fa-a5ce-314290c33698
   path: motivation.requirement.an-extraction-experiment-is-judged-on-what-an-agent-builds-not-only-on-per-card-accuracy
