@@ -448,7 +448,8 @@ supposed to confirm it, and git already shows everything that changed.
   ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
   element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from, and
   only with the properties it had: with others, both changes are staged too, which is how a link's properties change. When the base has made a link the
-  plan adds too, removing it in the plan, or renaming an element at its end, takes the plan's own add off as well. The
+  plan adds too, removing it in the plan, or renaming an element at its end, takes the plan's own add off as well; a rename takes properties the plan had given the
+  link along. When the base has removed one the plan removes too, adding it again in the plan takes the plan's own removal off. The
   record is no part of what a landed part is recognized by. An older dr (0.25.0) reads such a plan without the record and lands links by id, in order;
   one that writes to the changeset drops the record from every link, and they then land as they did before 0.26.0.
 - A landing of element changes is refused, whatever `onConflict` says, and writes nothing, where it is seen to put an edit on an element it was not made to,
