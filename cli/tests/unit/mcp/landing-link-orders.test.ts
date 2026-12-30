@@ -184,6 +184,25 @@ describe("a link the base made on an element the plan replaced", () => {
   });
 });
 
+describe("a link whose removal is left of a swap taken back in part", () => {
+  it("is not lost when the base made the swap and the plan then moves its element", async () => {
+    await link(THING, "theirs");
+    await w.ok("changeset_commit", { changeset: "plan" });
+    const swap = async () => {
+      await rename(THING, SPARE);
+      await rename(OTHER, THING);
+      await rename(SPARE, OTHER);
+    };
+    await w.ok("changeset_create", { name: "half", description: "Half a swap" });
+    await swap();
+    await w.ok("changeset_unstage", { elementId: OTHER });
+    await base(swap, "half");
+    await rename(OTHER, SPARE);
+    expect(await land({ changeset: "half" })).toContain('"thing"');
+    expect(await rows()).toEqual([[OTHER, SELLER, "theirs"]]);
+  });
+});
+
 describe("a link the plan removes with an element it replaces", () => {
   it("stays with the element where the base has given it another id, and the plan's its own", async () => {
     await link(THING, "theirs");

@@ -443,7 +443,8 @@ supposed to confirm it, and git already shows everything that changed.
   `(another element takes this id)`. Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
   reads a changeset with `madeOn` without it, and one that writes to the changeset drops it from every change: the update then merges as an edit there.
 - A link names its ends by id, so a staged link says which elements it was made on: its `madeOn` holds, for each end (`source`, `target`) that is an
-  element, the stored id, the name, where the plan moves the element the `path` it had, and `added` where the base didn't have it (#2866). An added link has the elements the plan has at its
+  element, the stored id, the name, where the plan moves the element the `path` it had, and `added` where the base had no such element when the link was staged and
+  this plan, or one it depends on, adds it (#2866). An added link has the elements the plan has at its
   ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
   element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from, and
   only with the properties it had: with others, both changes are staged too, which is how a link's properties change. The
@@ -464,11 +465,14 @@ supposed to confirm it, and git already shows everything that changed.
     replacement, which left the element the replaced one's stored id, or when the update was staged before 0.26.0 and has no `madeOn`, its two sides
     were created at different times and the base edited the element since.
 
-  - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
-    base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
-    So is a link the plan carries or removes whose properties the base has changed since. A link both sides add stays as the base has it, and the drift
-    says when the plan's properties are others. A link made on an element that is gone
-    is taken to be on the one of the same id and name there now, if that was made since, or the link's own was one the plan adds.
+  - a link would not end up between its own elements, or both sides changed it (#2866). Each link is known by the elements at its ends and compared three ways, its properties
+    included: what the plan first found, what it leaves, and what the base has now. Where the plan did nothing to it the base's stands, where the base did nothing the
+    plan's lands, and where both did the same there is nothing to settle. The landing is refused when both changed it (a removal is a change), and when landing the changes at
+    their ids would leave anything else: a link the plan adds or removes on an id the base has given to another element, one the base made on an element the plan moves or
+    replaces, which the plan does not bring along, or one a rename carries that the base has removed since. A link both sides add stays as the base has it, and the drift
+    says when the plan's properties are others; when the plan also moves an end of it, the landing is refused.
+    A link made on an element that is gone is taken to be on the one of the same id and name there now, if that was made since. If the link's end is marked `added`, it is
+    also taken to be on one another plan landed there first, so long as nothing has been done to that element since it was made.
     A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
   - an element would be at two ids: the plan renames it and the change that took it from its old id is unstaged, or the plan moves it
     from both the id it had and the one the base has moved it to. For a copy, add a new element (`model_add`).
@@ -479,11 +483,15 @@ supposed to confirm it, and git already shows everything that changed.
 
   What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
   on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
-  look like themselves. In a changeset without the records, two elements created at the same moment can be taken for each other. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
+  look like themselves. In a changeset without the records, two elements created at the same moment can be taken for each other. A link on an element the plan adds goes
+  to the base's when the base has since renamed another to the same id and the same name; where another plan landed one there first, an edit of it is seen by its `updated_at`, which a rename
+  written by hand in the model file doesn't set, and one that was edited before the link lands is refused: unstage the link and add it again. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
   on the wrong one: read the merge's changes before landing.
 
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
   new id and the one that takes it from the old. A part with one half is refused with the id to add, and `crossing: "include"` brings the other.
+  A link that goes along with a moved element is two changes, the removal at its old id and the add at its new one. A part takes both or neither, and
+  `changeset_unstage` keeps the removal, and says so, while the add stays (#2866).
 
 - A plan that lands after the slices built from it lands with `onConflict: "keep-base"`
   (`changeset_commit` and `changeset_commit_preview`, parts and `changesets: [...]` included;

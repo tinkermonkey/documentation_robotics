@@ -469,10 +469,15 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
       return [`${there ? `"${there.name}"` : "nothing"} is at ${at} then${now ? `, and ${called(link[side])} at ${now}` : `, and ${called(link[side])} is gone`}`];
     }).join("; ");
 
-  // Elements the plan takes from their id and puts nowhere. A link's removal went along with one, so it is no change
-  // to the link where the base has moved the element and it stays.
-  const moves = new Set(plannedMoves(plan).map(({ from }) => known(String(from.id))));
-  const letGo = new Set(plan.flatMap((change) => (!isLinkChange(change) && change.before?.id && (change.type === "delete" || takerOf(change)) ? [known(String(change.before.id))] : [])).filter((id) => !moves.has(id)));
+  // Elements the plan takes from an id and puts nowhere from there. A link's removal went along with one, so it is no
+  // change to the link where the element is still somewhere: the base moved it, and the plan may have moved it from there.
+  const at = (id: unknown, path: unknown) => `${known(String(id))} ${before.pathOf(String(path))}`;
+  const moves = new Set(plannedMoves(plan).map(({ from }) => at(from.id, from.path)));
+  const letGo = new Set(
+    plan
+      .filter((change) => !isLinkChange(change) && change.before?.id && (change.type === "delete" || takerOf(change)) && !moves.has(at(change.before.id, change.elementId)))
+      .map((change) => known(String(change.before!.id)))
+  );
 
   /** What the plan does to a link, in words. */
   const does = ({ added, removed, carried }: PlannedLink): string =>
@@ -486,7 +491,7 @@ export async function misplacedLinks(model: LinkedModel, changes: ReadonlyArray<
     if (along) {
       // The element stays where the base moved it, and its link with it.
       if (link && sameLinkState(has, left)) continue;
-      refuse(plans!.removed!, `the plan removes ${said(plans!.removed!)} with ${called(now![along])}, which the base has moved to ${place(now![along])}`, { base: triple(now!), plan: null });
+      refuse(plans!.removed!, `the plan removes ${said(plans!.removed!)} with ${called(now![along])}, which the base has moved: it is at ${place(now![along])} after the landing`, { base: triple(now!), plan: null });
       continue;
     }
     const wanted = compareLink(plans, has);

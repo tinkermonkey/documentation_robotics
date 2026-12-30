@@ -320,11 +320,12 @@ function checkUnstageSpec(spec: UnstageSpec): void {
   }
 }
 
-/** The staged changes one unstage spec selects, and what it kept or should say. */
+/** The staged changes one unstage spec selects, and what it kept or should say. `call` has what the whole call selects. */
 function selectUnstage(
   spec: UnstageSpec,
   graph: ChangesetGraph,
-  changeset: Changeset
+  changeset: Changeset,
+  call: ReadonlySet<StagedChange> = new Set()
 ): { selected: Set<StagedChange>; notes: string[] } {
   const changes = changeset.changes as StagedChange[];
   const selected = new Set<StagedChange>();
@@ -379,7 +380,7 @@ function selectUnstage(
     const inOrder = [...changes].sort((a, b) => seq(a) - seq(b));
     const carried = goes.filter((c) => {
       const to = c.type === "relationship-delete" ? carriedTo(c, inOrder) : undefined;
-      return !!to && !goes.includes(to);
+      return !!to && !goes.includes(to) && !call.has(to);
     });
     const dependent = goes.filter((c) => !carried.includes(c));
     if (carried.length > 0) {
@@ -575,6 +576,17 @@ async function unstageBatch(
 
   const claimed = new Set<StagedChange>();
   const results: UnstageBatchResult[] = [];
+  const whole = new Set(
+    specs.flatMap((spec) => {
+      try {
+        checkUnstageSpec(spec);
+        return [...selectUnstage(spec, graph, changeset).selected];
+      } catch {
+        // Reported with its item below.
+        return [];
+      }
+    })
+  );
   // Lines the whole call may list, shared by its items: the answer holds to its stated size however many items.
   let linesLeft = UNSTAGE_LINES;
   for (const [index, spec] of specs.entries()) {
@@ -589,7 +601,7 @@ async function unstageBatch(
     let selection: ReturnType<typeof selectUnstage>;
     try {
       checkUnstageSpec(spec);
-      selection = selectUnstage(spec, graph, changeset);
+      selection = selectUnstage(spec, graph, changeset, whole);
     } catch (error) {
       results.push({
         ...asSent,
