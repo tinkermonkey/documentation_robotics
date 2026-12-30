@@ -1,0 +1,15 @@
+id: changeset-1798597134985-d0yo39qfs
+name: site-names-a-release-once-published
+description: |-
+  The overview site names a version once it is published, not when its release pull request merges (#2825). `site/index.html` keeps placeholders; the Pages workflow fills them at deploy from the latest published GitHub releases, and deploys again when a Release run finishes. The release check finds a written-in version and a live site that is behind.
+
+  **In scope:** the publication requirement, the Pages deployment process, and `scripts/site-versions.mjs`.
+
+  **Done when:** merging a release pull request doesn't change the version the live site shows, publishing the release does, and a stale version is still found.
+created: 2026-12-30T02:18:55.101Z
+modified: 2026-12-30T02:41:18.777Z
+status: committed
+baseSnapshot: v2:sha256:9ad25878c2b2ab1209bf22ce5bc9e5e2a9fe08f468249fe480c23f2565f03e1f
+origin:
+  kind: plan
+purpose: plan
