@@ -5426,7 +5426,8 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
           inCodeScope = (f) =>
             readBySaved && ofRange.has(f) ? readBySaved.has(f) : isExtractedFile(f) || referenced.has(f);
           changes = scopeChanges(rangeChanges, inCodeScope);
-          codeRange = scopeChanges(wholeRange, inCodeScope);
+          // Not cut to the files a saved run read: its graph holds the whole range's symbol lines.
+          codeRange = scopeChanges(wholeRange, (f) => isExtractedFile(f) || referenced.has(f));
         }
         // A narrower re-run (files, forAdded): inside the run's range, never beyond it.
         let narrowing = narrowRerun({
@@ -6506,11 +6507,15 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             .map((e) => ({ id: e.id, locations: elementLocations(e, { renames }) }));
           // A file the index is behind on has other lines than the graph's: its elements are unplaced, never unchanged.
           const symbolLines = extraction.symbolLines && new Map([...extraction.symbolLines].filter(([f]) => !behind.has(normFile(f)!)));
-          const placeOn = (range: CodeChangesResult) => leadsOnChangedFiles(candidates, range.changed, range.hunksError ? undefined : range.hunks, symbolLines && (async () => symbolLines));
-          const placed = await placeOn(changes);
-          // Over the whole range, so a run over some of its files doesn't call an element unchanged whose changed source it left out.
-          const ofWholeRange = codeRange && codeRange.changed.size > changes.changed.size ? (await placeOn(codeRange)).leads : placed.leads;
-          changedLeads = placed.leads;
+          const hunks = changesRead!.hunksError ? undefined : changesRead!.hunks;
+          const placeOn = (files: Set<string>) => leadsOnChangedFiles(candidates, files, hunks, symbolLines && (async () => symbolLines));
+          const placed = await placeOn(changes.changed);
+          // A run over some of the range's files names the elements of those files, each read against the whole range: one
+          // whose changed source it left out is neither unchanged here nor listed in usedByChanged.
+          const ofRange = new Set([...codeRange!.changed, ...changes.changed]);
+          const whole = ofRange.size > changes.changed.size ? (await placeOn(ofRange)).leads : placed.leads;
+          const named = new Set(placed.leads.map((l) => l.id));
+          changedLeads = whole.filter((l) => named.has(l.id));
           leadsUnplacedWhy = placed.unplacedWhy;
           const used = usedByChanged({
             changes,
@@ -6520,7 +6525,7 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             extraction,
             graph: before,
             renames,
-            exclude: new Set([...going, ...ofWholeRange.filter((l) => l.reading === "changed").map((l) => l.id), ...[...before.elements.values()].filter((e) => e.status === "added").map((e) => e.id)]),
+            exclude: new Set([...going, ...whole.filter((l) => l.reading === "changed").map((l) => l.id), ...[...before.elements.values()].filter((e) => e.status === "added").map((e) => e.id)]),
             ...(layers ? { layers } : {}),
           });
           changedUses = used.uses;

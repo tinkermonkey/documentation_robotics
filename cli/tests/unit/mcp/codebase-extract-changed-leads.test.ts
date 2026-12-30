@@ -158,6 +158,27 @@ describe("what a since run names of its range (#2835, #2721)", () => {
     ok(await modelUpdateHandler({ id: fn("announce"), addSourceLocation: { file: "src/state.ts", symbol: "ready" }, rootPath: root } as any));
     const r = await run({ files: ["src/run.ts"] });
     expect(r.usedByChanged.items.map((u: any) => u.id)).toEqual([GIT]);
+    // And an element of the files it reads is read against the whole range.
+    clearModelCache();
+    ok(await modelUpdateHandler({ id: fn("idle"), addSourceLocation: { file: "src/run.ts", symbol: "run" }, rootPath: root } as any));
+    const other = await run({ files: ["src/state.ts"] });
+    expect(other.onChangedFiles.items.find((l: any) => l.id === fn("idle"))).toMatchObject({ reading: "changed", symbols: ["run"] });
+  }, SLOW);
+
+  it("reads a limited run's decision against the whole range too", async () => {
+    clearModelCache();
+    ok(await modelUpdateHandler({ id: fn("announce"), addSourceLocation: { file: "src/state.ts", symbol: "ready" }, rootPath: root } as any));
+    project.nodes.push(node("fresh", "src/run.ts", 9, 9));
+    try {
+      await code({ "src/run.ts": `${BUILT["src/run.ts"]}export function fresh() {}\n` });
+      await commit("fresh");
+      const first = await run({ files: ["src/run.ts"] });
+      const card = first.undecided.items.find((c: any) => c.symbol === "fresh");
+      await run({ files: ["src/run.ts"], decide: [{ card: card.cardId, as: "application.applicationfunction", reason: "new" }] });
+      expect((await call({ list: "usedByChanged" })).items.map((u: any) => u.id)).toEqual([GIT]);
+    } finally {
+      project.nodes.splice(nodes.length);
+    }
   }, SLOW);
 
   it("does not read a file the index is behind on against the changed lines", async () => {
