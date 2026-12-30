@@ -4291,7 +4291,7 @@ describe("codebase_extract since: detect_changes (#1084)", () => {
     expect(h.detectCalls).toHaveLength(2);
     expect(result.scope.changedSymbols).toEqual({ method: "git-hunks", fallback: `detect_changes failed: ${NOT_A_COMMIT}` });
     // What a report can be read against, since the cause isn't known (#2689).
-    expect(result.detectChangesFallback.why).toContain("Asked twice. At ");
+    expect(result.detectChangesFallback.why).toContain("Asked twice, failed at ");
   });
 
   it("does not retry another failure (#1695)", async () => {

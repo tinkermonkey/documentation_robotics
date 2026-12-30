@@ -2390,7 +2390,7 @@ async function detectChangedSymbols(
   if (outcome.kind === "running") return { running: outcome.job };
   if (outcome.kind === "failed") {
     const failed = hunks(`detect_changes failed: ${outcome.error}`);
-    return NOT_A_COMMIT.test(outcome.error) ? { ...failed, evidence: notACommitEvidence(codebaseRoot, changes.base, job.head) } : failed;
+    return NOT_A_COMMIT.test(outcome.error) ? { ...failed, evidence: notACommitEvidence(codebaseRoot, changes.base, job.head, outcome.job.finishedAt) } : failed;
   }
   const detected = outcome.detected;
   const fromCache = outcome.cached;

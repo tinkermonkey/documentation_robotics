@@ -225,18 +225,20 @@ export interface DetectionFallbackNotice {
 /**
  * What to record when detect_changes still says a commit is "not a commit" after the retry (#2689). The cause
  * isn't known and the analyzer drops git's own error, so this is what a report can be read against: whether
- * git resolves both commits at that moment, what kind of checkout it is, and which daemon ran the analyzer's git.
+ * git resolves both commits, what kind of checkout it is, and which daemon is running. A background job may
+ * have failed before the call that reports it, so the failure carries its own time and the rest says "now".
  */
-export function notACommitEvidence(codebaseRoot: string, base: string, head: string): string {
+export function notACommitEvidence(codebaseRoot: string, base: string, head: string, failedAt: string | undefined): string {
   const git = (...args: string[]) => spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: codebaseRoot, encoding: "utf-8", timeout: 10_000 });
   const resolves = (commit: string) => git("cat-file", "-e", `${commit}^{commit}`).status === 0;
   const unresolved = [["base", base], ["HEAD", head]].filter(([, commit]) => !resolves(commit)).map(([name]) => name);
-  const [own, common] = (git("rev-parse", "--absolute-git-dir", "--path-format=absolute", "--git-common-dir").stdout ?? "").trim().split("\n");
+  // A linked worktree's git directory is one of the main one's worktrees/ (--git-common-dir would need git 2.31).
+  const linked = /[/\\]worktrees[/\\][^/\\]+$/.test((git("rev-parse", "--absolute-git-dir").stdout ?? "").trim());
   const daemon = analyzerProcesses.read().find((p) => p.kind === "daemon");
   return (
-    `Asked twice. At ${new Date().toISOString()} git in this ${common && own !== common ? "linked worktree" : "checkout"} ` +
+    `Asked twice${failedAt ? `, failed at ${failedAt}` : ""}. git in this ${linked ? "linked worktree" : "checkout"} now ` +
     `${unresolved.length ? `did not resolve ${unresolved.join(" or ")}` : "resolved both"} (base ${base}, HEAD ${head}); ` +
-    (daemon ? `analyzer daemon pid ${daemon.pid}, up ${daemon.age}` : "no analyzer daemon seen")
+    (daemon ? `analyzer daemon now pid ${daemon.pid}, up ${daemon.age}` : "no analyzer daemon seen now")
   );
 }
 

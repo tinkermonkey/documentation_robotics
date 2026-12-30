@@ -240,9 +240,10 @@ describe("a detect_changes fallback is said first, with what to do next (#1991)"
     try {
       const head = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf-8" }).trim();
       const none = "0".repeat(40);
-      const why = detectionFallbackNotice("detect_changes failed: x", notACommitEvidence(process.cwd(), head, head))!.why;
-      expect(why).toContain(`resolved both (base ${head}, HEAD ${head}); analyzer daemon pid 4242, up 3h 12m`);
-      expect(notACommitEvidence(process.cwd(), none, head)).toContain("did not resolve base (");
+      const why = detectionFallbackNotice("detect_changes failed: x", notACommitEvidence(process.cwd(), head, head, "2026-12-01T10:00:00.000Z"))!.why;
+      expect(why).toContain("Asked twice, failed at 2026-12-01T10:00:00.000Z.");
+      expect(why).toContain(`resolved both (base ${head}, HEAD ${head}); analyzer daemon now pid 4242, up 3h 12m`);
+      expect(notACommitEvidence(process.cwd(), none, head, undefined)).toContain("did not resolve base (");
     } finally {
       analyzerProcesses.read = read;
     }
