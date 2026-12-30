@@ -569,15 +569,22 @@ function sectionsFor<S extends string>(sections: readonly string[] | undefined, 
   return sections as S[];
 }
 
-export async function changesetVerifyHandler(args: ChangesetVerifyArgs): Promise<CallToolResult> {
+/** changeset_verify over `deps`: what it reads the code graph through (a test gives a fake one). */
+export function createChangesetVerifyHandler(deps: CodebaseToolDeps = defaultCodebaseToolDeps) {
+  return (args: ChangesetVerifyArgs): Promise<CallToolResult> => verifyCall(args, deps);
+}
+
+export const changesetVerifyHandler = createChangesetVerifyHandler();
+
+async function verifyCall(args: ChangesetVerifyArgs, deps: CodebaseToolDeps): Promise<CallToolResult> {
   return runTool(async () => {
     if (normalizeAgainst(args.against)?.code) {
-      return jsonResult(await codeEvidenceAnswer(args, defaultCodebaseToolDeps), { compact: true });
+      return jsonResult(await codeEvidenceAnswer(args, deps), { compact: true });
     }
     const sections = sectionsFor<VerifySection>(args.sections, VERIFY_SECTIONS, "changeset_verify against an as-built changeset or the base", `Against the code ({"code": true}) the sections are ${CODE_EVIDENCE_SECTIONS.join(", ")}`);
     const defaulted = args.against === undefined ? await defaultAgainst(args) : undefined;
     const { report, model, planned } = await runVerify(defaulted ? { ...args, against: defaulted.against } : args, {
-      codeGraph: defaultCodebaseToolDeps,
+      codeGraph: deps,
       offerCode: true,
       note: true,
     });
@@ -609,7 +616,9 @@ export const changesetVerifyTool: McpToolDefinition<typeof inputSchema> = {
     "Every answer carries `interpret`: what each list is, where each pairing or suggestion came from, that the judgement is yours, and how to start. " +
     "Evidence for the agent to judge, with a `confidence` that says how far it goes (there is no one-word verdict: you judge). Compare a planned changeset (changeset) with what was built (against; default the plan's only staged as-built record, said in the notes): the as-built changeset, made from " +
     "codebase_extract's cards (with since, the branch's base) and your own reading of the code, or the base model. Elements match by id, then by layer + type + name " +
-    "ignoring case and separators, then by source file (not on the file alone where each names another symbol); relationships match through those element matches. The " +
+    "ignoring case and separators, then by source file (not on the file alone where each names another symbol); relationships match through those element matches. A planned " +
+    "depends-on or uses link the built side lacks is matched when the source's code calls the target (TypeScript, JavaScript); a link only your own as-built edit holds, with nothing from extraction or the code behind it, is marked unbacked. " +
+    "Suggested links nobody decided on an element the build adds, neither planned nor built, are named in a note. The " +
     "summary counts matched, missing (planned, not built), unverifiable (planned, but extraction can't see it: intent, " +
     "re-exports, source files it makes no cards from, a service or operation the code may register by a name " +
     "string such as an MCP tool (text evidence: a note names it until you confirm " +

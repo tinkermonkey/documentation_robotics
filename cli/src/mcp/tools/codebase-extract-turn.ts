@@ -95,3 +95,15 @@ export async function inTurn<T>(call: (turn: Turn) => Promise<T>): Promise<T> {
     await turn.end();
   }
 }
+
+const previews = new Map<string, Promise<unknown>>();
+
+/**
+ * One preview call of a checkout at a time, in this server: every preview writes the one saved preview, and a preview read previews
+ * and then reads it (#2826), so another preview between the two would answer it with that one's range.
+ */
+export function inPreviewTurn<T>(root: string, call: () => Promise<T>): Promise<T> {
+  const next = (previews.get(root) ?? Promise.resolve()).then(call);
+  previews.set(root, next.catch(() => undefined));
+  return next;
+}

@@ -1,0 +1,14 @@
+id: changeset-1798581787878-y9u9njy3q
+name: extract-ae186b9..3bd1e87
+description: "As-built record of the codebase_extract next-call fixes (#2757, #2809, #2833, #2826, #2677, #2473)."
+created: 2026-12-29T22:03:07.968Z
+modified: 2026-12-29T23:40:28.106Z
+status: recorded
+baseSnapshot: v2:sha256:969f25a99300f8055deddb513b522de20e360d2caef34a0cbe55df98d904dcf3
+origin:
+  kind: extract
+purpose: verification
+verifies: changeset-1798580007997-dh8ksaolq
+scope:
+  since: origin/main
+  codeCommit: 824582cc4cad0b1535c25d3820ba3b0d035c0999

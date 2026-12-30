@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798580312896-4ay218tm2",
+  "changesetName": "extract-ae186b9..bb67634",
+  "gitHead": "bb67634eb18e5d4c2d1612f1060e599700b907f3",
+  "since": "origin/main",
+  "base": "ae186b9437181779e4e113c9e52d5cda0e3fc8a1",
+  "layers": null,
+  "writtenAt": "2026-12-29T21:41:36.546Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.cbm-analyzer-holds-index",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "CbmAnalyzer.holdsIndex",
+      "name": "CbmAnalyzer holdsIndex",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.cbm-holds-index",
+      "file": "cli/src/analyzers/cbm-analyzer.ts",
+      "symbol": "cbmHoldsIndex",
+      "name": "cbmHoldsIndex",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.index-doubt",
+      "file": "cli/src/analyzers/session-state.ts",
+      "symbol": "indexDoubt",
+      "name": "indexDoubt",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.is-code-source",
+      "file": "cli/src/mcp/tools/codebase-shared.ts",
+      "symbol": "isCodeSource",
+      "name": "isCodeSource",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-integration-with-mock-mcp-server-index-success-path-should-return-existing-metadata-b7b95eef",
+      "file": "cli/tests/integration/analyzers/cbm-analyzer.test.ts",
+      "symbol": "CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh",
+      "name": "CBM Analyzer integration with mock MCP server > index() success path > should return existing metadata when index is fresh",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-index-path-end-to-end-indexes-again-when-the-analyzer-no-longer-holds-the-recorded-index-and-e724bdd8",
+      "file": "cli/tests/integration/codebase-index-freshness.test.ts",
+      "symbol": "the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)",
+      "name": "the index path end to end > indexes again when the analyzer no longer holds the recorded index, and says why (#2812)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.the-index-path-end-to-end-says-the-index-is-fresh-only-when-the-analyzer-holds-it-2812",
+      "file": "cli/tests/integration/codebase-index-freshness.test.ts",
+      "symbol": "the index path end to end > says the index is fresh only when the analyzer holds it (#2812)",
+      "name": "the index path end to end > says the index is fresh only when the analyzer holds it (#2812)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-analyzer-index-success-path-should-skip-indexing-when-index-is-fresh-and-not-forced",
+      "file": "cli/tests/unit/analyzers/cbm-analyzer.test.ts",
+      "symbol": "CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced",
+      "name": "CbmAnalyzer > index() success path > should skip indexing when index is fresh and not forced",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-holds-index-2812-asks-index-status-once-by-the-directory",
+      "file": "cli/tests/unit/analyzers/cbm-index-counts.test.ts",
+      "symbol": "cbmHoldsIndex (#2812) > asks index_status once, by the directory",
+      "name": "cbmHoldsIndex (#2812) > asks index_status once, by the directory",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23",
+      "file": "cli/tests/unit/analyzers/cbm-index-counts.test.ts",
+      "symbol": "cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index",
+      "name": "cbmHoldsIndex (#2812) > is false for a project the analyzer doesn't have, or one with an empty or failed index",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-holds-index-2812-names-the-missing-index-and-the-next-call-not-the-analyzers-own-hint",
+      "file": "cli/tests/unit/analyzers/cbm-index-counts.test.ts",
+      "symbol": "cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint",
+      "name": "cbmHoldsIndex (#2812) > names the missing index and the next call, not the analyzer's own hint",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on",
+      "file": "cli/tests/unit/analyzers/cbm-index-counts.test.ts",
+      "symbol": "cbmHoldsIndex (#2812) > passes another failure on",
+      "name": "cbmHoldsIndex (#2812) > passes another failure on",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-a-status-call-says-the-code-is-not-indexed-why-6350fbe4",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing",
+      "name": "a recorded index the analyzer no longer holds (#2812) > a status call says the code is not indexed, why, and the next call, and changes nothing",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-asks-once-and-only-of-an-index-the-rule-would-2869b5b2",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh",
+      "name": "a recorded index the analyzer no longer holds (#2812) > asks once, and only of an index the rule would call fresh",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-codebase-index-indexes-again-and-says-why-bf41eb59",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh",
+      "name": "a recorded index the analyzer no longer holds (#2812) > codebase_index indexes again and says why, instead of calling the index fresh",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-recorded-index-the-analyzer-no-longer-holds-2812-says-it-couldnt-ask-never-fresh-when-the-dfa8e34e",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked",
+      "name": "a recorded index the analyzer no longer holds (#2812) > says it couldn't ask, never fresh, when the analyzer can't be asked",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-freshness-bug-11-counts-what-the-analyzer-makes-nodes-from-not-only-source-code-yaml-other-1b897d80",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)",
+      "name": "index freshness (bug 11) > counts what the analyzer makes nodes from, not only source code: YAML, other declarative files and decision records (#2815)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-freshness-bug-11-is-stale-after-a-committed-change-to-an-ansible-task-file-and-fresh-after-5f7baee3",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)",
+      "name": "index freshness (bug 11) > is stale after a committed change to an Ansible task file, and fresh after one to a README (#2815)",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.index-freshness-bug-11-leaves-out-documentation-generated-files-and-what-the-analyzer-skips-2815",
+      "file": "cli/tests/unit/mcp/codebase-tools.test.ts",
+      "symbol": "index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)",
+      "name": "index freshness (bug 11) > leaves out documentation, generated files and what the analyzer skips (#2815)",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [],
+  "suggestedLinks": [
+    "application.applicationfunction.cbm-analyzer-holds-index::depends-on::application.applicationfunction.cbm-not-installed-error",
+    "application.applicationfunction.cbm-analyzer-holds-index::depends-on::application.applicationfunction.stdio-client-close",
+    "application.applicationfunction.cbm-analyzer-holds-index::depends-on::application.applicationfunction.stdio-client-initialize",
+    "application.applicationfunction.cbm-analyzer-holds-index::depends-on::application.applicationfunction.stdio-client-spawn",
+    "application.applicationfunction.cbm-analyzer-holds-index::depends-on::application.applicationfunction.version-get-cli-version",
+    "application.applicationservice.changeset-verify-handler::accesses::data-model.objectschema.codebase-tool-deps",
+    "testing.testcasesketch.an-index-that-holds-no-code-1345-a-run-that-finishes-done-but-joined-another-processs-says-the-b718403b::tests::application.applicationservice.create-codebase-index-handler",
+    "testing.testcasesketch.an-index-that-holds-no-code-1345-names-the-analyzer-binary-dr-runs-and-says-re-indexing-would-c38fc173::tests::application.applicationservice.create-codebase-index-handler",
+    "testing.testcasesketch.cbm-holds-index-2812-is-false-for-a-project-the-analyzer-doesnt-have-or-one-with-an-empty-or-failed-f5ab2a23::tests::application.applicationfunction.assert-tool-result",
+    "testing.testcasesketch.cbm-holds-index-2812-passes-another-failure-on::tests::application.applicationfunction.assert-tool-result"
+  ],
+  "suggestedDeletes": []
+}

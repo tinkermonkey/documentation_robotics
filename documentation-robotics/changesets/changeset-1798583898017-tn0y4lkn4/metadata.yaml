@@ -1,0 +1,18 @@
+id: changeset-1798583898017-tn0y4lkn4
+name: verify-link-lists-match-code
+description: |-
+  `changeset_verify`'s link lists say what the code shows, so an agent doesn't re-check links that are fine and doesn't miss ones nothing backs (#2709, #2806, #2813).
+
+  **In scope:**
+  - A planned `depends-on` or `uses` link the as-built record lacks is matched when the type checker shows the source's code calling the target directly (TypeScript and JavaScript only), wherever it was listed before (`missing`, `notFoundInBuild`, `callPathsToCheck`, `suggestedToCheck`).
+  - A matched link the agent added to the as-built changeset by hand, with nothing checked backing it, is marked `unbacked` and counted in `summary.relationships.unbacked`.
+  - A suggested link nobody decided that names an element the build adds, and is neither planned nor built, is said in a note.
+
+  **Done when:** each of the three cases has a test that fails on main, and a link is never matched without evidence from the code.
+created: 2026-12-29T22:38:18.107Z
+modified: 2026-12-30T00:15:16.332Z
+status: committed
+baseSnapshot: v2:sha256:837c1dfc93f8a1a50bdb7bbe2ae9d97d9d142c078bb921dcf2b7b08cdb8ca1a5
+origin:
+  kind: plan
+purpose: plan
