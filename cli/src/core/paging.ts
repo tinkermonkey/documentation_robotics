@@ -134,7 +134,9 @@ export interface BytePage<T> {
  * The page of `all` the arguments ask for, sized by bytes: from `offset`, as many items as weigh at
  * most `budget` bytes together (`size` says what one weighs), and at least one, so reading on always
  * moves on. A `limit` the caller gave is taken as given, never cut by the budget (the way a page
- * size is read everywhere else: any size is accepted); without one, the page ends at the budget.
+ * size is read in the list reads: any size is accepted); without one, the page ends at the budget.
+ * The reads of whole elements and reports (model_show, codebase_verify) lower a `limit` that would
+ * pass the client's limit, and say so (limitAsked, limitReduced).
  * `page` is as {@link pageOf}'s, so `nextOffset` names where the next page starts.
  */
 export function pageWithinBytes<T>(

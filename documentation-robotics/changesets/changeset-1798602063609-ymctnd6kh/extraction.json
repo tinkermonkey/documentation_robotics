@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "changesetId": "changeset-1798602063609-ymctnd6kh",
+  "changesetName": "extract-be1ba10..be76528",
+  "gitHead": "be7652809ffb4c75daacc008002980fe422b8d3c",
+  "since": "origin/main",
+  "base": "be1ba106ccd3ad7305b79f6ed0810084152c5c4a",
+  "layers": null,
+  "writtenAt": "2026-12-30T03:43:05.554Z",
+  "staged": [
+    {
+      "id": "application.applicationfunction.unchanged-from",
+      "file": "cli/src/analyzers/extraction-plan.ts",
+      "symbol": "unchangedFrom",
+      "name": "unchangedFrom",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.shared-element-of",
+      "file": "cli/src/mcp/tools/codebase-extract-carry.ts",
+      "symbol": "sharedElementOf",
+      "name": "sharedElementOf",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.change-calls",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "changeCalls",
+      "name": "changeCalls",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.modelled-note",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "modelledNote",
+      "name": "modelledNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.same-name-note",
+      "file": "cli/src/mcp/tools/codebase-extract-decide-results.ts",
+      "symbol": "sameNameNote",
+      "name": "sameNameNote",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.refuse-second-names",
+      "file": "cli/src/mcp/tools/codebase-extract-decide.ts",
+      "symbol": "refuseSecondNames",
+      "name": "refuseSecondNames",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.mark-records",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "markRecords",
+      "name": "markRecords",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "application.applicationfunction.unstaged-ids",
+      "file": "cli/src/mcp/tools/codebase-extract-records.ts",
+      "symbol": "unstagedIds",
+      "name": "unstagedIds",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-does-not-say-no-file-declares-a-symbol-that-an-added-files-reference-33d2056d",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > does not say no file declares a symbol that an added file's reference names elsewhere",
+      "name": "a function that moved (#2797) > does not say no file declares a symbol that an added file's reference names elsewhere",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-does-not-tie-them-on-the-name-alone",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > does not tie them on the name alone",
+      "name": "a function that moved (#2797) > does not tie them on the name alone",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-follows-its-staged-element-out-of-a-file-that-stays",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > follows its staged element out of a file that stays",
+      "name": "a function that moved (#2797) > follows its staged element out of a file that stays",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-holds-a-rules-add-for-a-symbol-that-moved-unchanged-from-an-element-of-2fc61c83",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > holds a rule's add for a symbol that moved unchanged from an element of another type",
+      "name": "a function that moved (#2797) > holds a rule's add for a symbol that moved unchanged from an element of another type",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-is-not-called-a-wrong-reference-when-the-range-added-the-file-it-left",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > is not called a wrong reference when the range added the file it left",
+      "name": "a function that moved (#2797) > is not called a wrong reference when the range added the file it left",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-still-calls-a-reference-wrong-in-an-added-file-when-no-file-declares-the-512c71a1",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > still calls a reference wrong in an added file when no file declares the symbol",
+      "name": "a function that moved (#2797) > still calls a reference wrong in an added file when no file declares the symbol",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-function-that-moved-2797-ties-the-card-to-the-element-of-another-type-when-the-code-moved-1d586c59",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a function that moved (#2797) > ties the card to the element of another type when the code moved unchanged",
+      "name": "a function that moved (#2797) > ties the card to the element of another type when the code moved unchanged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-decide-the-card-with-element-instead",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > says in a preview to decide the card with element instead",
+      "name": "a name an element already has (#2832) > says in a preview to decide the card with element instead",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-says-in-a-preview-to-stage-one-item-first-when-the-other-is-this-708b556c",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > says in a preview to stage one item first when the other is this call's own",
+      "name": "a name an element already has (#2832) > says in a preview to stage one item first when the other is this call's own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-says-nothing-for-a-name-of-its-own",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > says nothing for a name of its own",
+      "name": "a name an element already has (#2832) > says nothing for a name of its own",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-stages-the-add-and-says-there-are-two-with-the-calls-that-make-cfe7eeaf",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > stages the add and says there are two, with the calls that make them one",
+      "name": "a name an element already has (#2832) > stages the add and says there are two, with the calls that make them one",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-stops-listing-links-of-the-element-once-it-is-unstaged",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > stops listing links of the element once it is unstaged",
+      "name": "a name an element already has (#2832) > stops listing links of the element once it is unstaged",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-name-an-element-already-has-2832-warns-once-when-two-items-of-a-call-take-one-new-name",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a name an element already has (#2832) > warns once when two items of a call take one new name",
+      "name": "a name an element already has (#2832) > warns once when two items of a call take one new name",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-previews-pointers-2870-adds-preview-true-to-each-way-of-naming-a-list-or-the-cards",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a preview's pointers (#2870) > adds preview: true to each way of naming a list or the cards",
+      "name": "a preview's pointers (#2870) > adds preview: true to each way of naming a list or the cards",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-previews-pointers-2870-has-no-pointer-without-it-in-a-previews-answer",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a preview's pointers (#2870) > has no pointer without it in a preview's answer",
+      "name": "a preview's pointers (#2870) > has no pointer without it in a preview's answer",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.a-previews-pointers-2870-leaves-text-quoted-from-the-code-as-it-is",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "a preview's pointers (#2870) > leaves text quoted from the code as it is",
+      "name": "a preview's pointers (#2870) > leaves text quoted from the code as it is",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-applied-for-none-on-a-symbol-another-element-f2372cae",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > answers applied for none on a symbol another element names, naming it",
+      "name": "answers for cards that share an element (#2761) > answers applied for none on a symbol another element names, naming it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-the-same-for-a-where-item",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > answers the same for a where item",
+      "name": "answers for cards that share an element (#2761) > answers the same for a where item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-answers-waiting-not-matched-untouched-when-the-changed-62ddc134",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > answers waiting, not matched-untouched, when the changed cards it covers wait",
+      "name": "answers for cards that share an element (#2761) > answers waiting, not matched-untouched, when the changed cards it covers wait",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-holds-a-retitled-test-case-a-where-item-covers-and-30a090e3",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > holds a retitled test case a where item covers, and says why instead of matched-untouched",
+      "name": "answers for cards that share an element (#2761) > holds a retitled test case a where item covers, and says why instead of matched-untouched",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-leaves-what-a-card-item-unstaged-to-that-items-result",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > leaves what a card item unstaged to that item's result",
+      "name": "answers for cards that share an element (#2761) > leaves what a card item unstaged to that item's result",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-refuses-a-second-name-for-one-element-naming-the-first-4b3cae0a",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > refuses a second name for one element, naming the first item",
+      "name": "answers for cards that share an element (#2761) > refuses a second name for one element, naming the first item",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-says-what-a-where-item-unstaged-when-it-decided-other-897e352a",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > says what a where item unstaged when it decided other cards too",
+      "name": "answers for cards that share an element (#2761) > says what a where item unstaged when it decided other cards too",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.answers-for-cards-that-share-an-element-2761-takes-a-none-decision-back-when-the-changeset-write-0bcefbe8",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "answers for cards that share an element (#2761) > takes a none decision back when the changeset write fails",
+      "name": "answers for cards that share an element (#2761) > takes a none decision back when the changeset write fails",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-it-for-the-cards-a-where-item-skips-as-modelled",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "decide on a symbol that has an element (#2756) > names it for the cards a where item skips as modelled",
+      "name": "decide on a symbol that has an element (#2756) > names it for the cards a where item skips as modelled",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-names-the-element-and-the-call-that-changes-it",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "decide on a symbol that has an element (#2756) > names the element and the call that changes it",
+      "name": "decide on a symbol that has an element (#2756) > names the element and the call that changes it",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.decide-on-a-symbol-that-has-an-element-2756-offers-no-call-for-one-of-several-elements-a-bare-0eeecd72",
+      "file": "cli/tests/unit/mcp/codebase-extract-decide-answers.test.ts",
+      "symbol": "decide on a symbol that has an element (#2756) > offers no call for one of several elements a bare symbol names",
+      "name": "decide on a symbol that has an element (#2756) > offers no call for one of several elements a bare symbol names",
+      "origin": {
+        "by": "agent"
+      }
+    },
+    {
+      "id": "testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-has-lost-541adad7",
+      "file": "cli/tests/unit/mcp/codebase-extract-carry-rules.test.ts",
+      "symbol": "renamedStagedItems > follows into another file only under the same name, once the old file has lost it",
+      "name": "renamedStagedItems > follows into another file only under the same name, once the old file has lost it",
+      "origin": {
+        "by": "agent"
+      }
+    }
+  ],
+  "updated": [],
+  "candidateDeletes": [
+    "testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone"
+  ],
+  "suggestedLinks": [
+    "testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-has-lost-541adad7::tests::application.applicationfunction.renamed-staged-items"
+  ],
+  "suggestedDeletes": [
+    "testing.testcasesketch.renamed-staged-items-follows-into-another-file-only-under-the-same-name-once-the-old-file-is-gone"
+  ]
+}
