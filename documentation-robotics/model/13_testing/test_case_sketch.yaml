@@ -2161,6 +2161,186 @@ testing.testcasesketch.a-client-root-with-no-model-resolves-to-the-checkout-the-
     created_at: 2026-12-12T12:40:50.036Z
     updated_at: 2026-12-12T12:40:50.036Z
     version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-a-compact-codebase-verify-answers-09331820:
+  id: a0a9429d-8701-47c5-b2cf-cfa183c154e5
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-a-compact-codebase-verify-answers-09331820
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > a compact codebase_verify answer's fixed parts stay within their budget
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > a compact codebase_verify answer's fixed parts stay within their budget
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T01:58:28.833Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-calls-no-reason-a-headline-when-the-23fdeeec:
+  id: 85d866fe-1828-4d83-afb4-9d7aebc34a94
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-calls-no-reason-a-headline-when-the-23fdeeec
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > calls no reason a headline when the only group shown is the stale index's, which is whole
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > calls no reason a headline when the only group shown is the stale index's, which is whole
+  metadata:
+    created_at: 2026-12-30T03:18:36.469Z
+    updated_at: 2026-12-30T03:18:36.469Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-lists-nobody-has-to-read-ab55de24:
+  id: 8173d1b5-a1b1-4098-b6f3-87be4dbfb9e5
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-counts-the-lists-nobody-has-to-read-ab55de24
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > counts the lists nobody has to read, and gives the page to the differences (#2811)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > counts the lists nobody has to read, and gives the page to the differences (#2811)
+  metadata:
+    created_at: 2026-12-30T01:58:32.213Z
+    updated_at: 2026-12-30T01:58:32.213Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416:
+  id: 2a55f06c-c6d8-4de1-8c30-fd36a8999e87
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-describes-the-links-a-follow-up-asks-ddb60416
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > describes the links a follow-up asks for, not the elements of the same list name
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > describes the links a follow-up asks for, not the elements of the same list name
+  metadata:
+    created_at: 2026-12-30T03:18:36.469Z
+    updated_at: 2026-12-30T03:18:36.469Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-does-not-repeat-the-explanation-on-a-7f36168e:
+  id: 1311583c-939c-4998-9e54-6966bf71cb5b
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-does-not-repeat-the-explanation-on-a-7f36168e
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > does not repeat the explanation on a call for some lists
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > does not repeat the explanation on a call for some lists
+  metadata:
+    created_at: 2026-12-30T01:58:32.213Z
+    updated_at: 2026-12-30T01:58:32.213Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-every-not-checked-group-a-ebc03a13:
+  id: 6077f552-f925-4b11-842e-6c022b4aaaba
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-every-not-checked-group-a-ebc03a13
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > keeps every not_checked group a sections call asks for, when files left none of its ids (#2673)
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > keeps every not_checked group a sections call asks for, when files left none of its ids (#2673)
+  metadata:
+    created_at: 2026-12-30T03:18:36.469Z
+    updated_at: 2026-12-30T03:18:36.469Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-the-api-caveat-when-what-was-cdbe1b5d:
+  id: d8f665c8-4815-4302-ba3d-373230b667bc
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-keeps-the-api-caveat-when-what-was-cdbe1b5d
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > keeps the API caveat when what was not checked, or a later page, is asked for
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > keeps the API caveat when what was not checked, or a later page, is asked for
+  metadata:
+    created_at: 2026-12-30T03:18:36.470Z
+    updated_at: 2026-12-30T03:18:36.470Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-measures-a-callers-limit-in-bytes-so-4f7083cc:
+  id: 0c3f3483-7a1a-474a-8f38-c6e877b1857d
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-measures-a-callers-limit-in-bytes-so-4f7083cc
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > measures a caller's limit in bytes, so names outside ASCII stay within one tool result
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > measures a caller's limit in bytes, so names outside ASCII stay within one tool result
+  metadata:
+    created_at: 2026-12-30T03:18:36.470Z
+    updated_at: 2026-12-30T03:18:36.470Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-names-one-layer-in-the-call-that-10b74fea:
+  id: da0bcd3a-8c1b-4822-986e-237d2edfe69a
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-names-one-layer-in-the-call-that-10b74fea
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > names one layer in the call that reads a cut list, never the caller's own call
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > names one layer in the call that reads a cut list, never the caller's own call
+  metadata:
+    created_at: 2026-12-30T03:18:36.470Z
+    updated_at: 2026-12-30T03:18:36.470Z
+    version: 1
+testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-says-a-reason-is-a-headline-on-a-81c64a71:
+  id: 13a41b00-768f-44d8-8890-c99ea1dd27f3
+  path: testing.testcasesketch.a-codebase-verify-answer-spends-its-size-budget-on-the-entries-says-a-reason-is-a-headline-on-a-81c64a71
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: a codebase_verify answer spends its size budget on the entries > says a reason is a headline on a later page exactly when the page shows one
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/codebase-verify-fixed-parts.test.ts
+        symbol: a codebase_verify answer spends its size budget on the entries > says a reason is a headline on a later page exactly when the page shows one
+  metadata:
+    created_at: 2026-12-30T03:18:36.470Z
+    updated_at: 2026-12-30T03:18:36.470Z
+    version: 1
 testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f:
   id: 9d1f26a3-3eb1-4e4b-ad7b-0ab1e7129fdf
   path: testing.testcasesketch.a-confirmed-id-that-needs-no-copy-2489-keeps-an-id-verify-did-not-compare-in-unknown-ids-beside-the-d9b9069f
@@ -26798,6 +26978,42 @@ testing.testcasesketch.changeset-verify-sees-a-build-committed-outside-mcp-after
     created_at: 2026-12-01T20:59:48.513Z
     updated_at: 2026-12-01T20:59:48.513Z
     version: 1
+testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6:
+  id: d6c80df3-5dc1-4543-a74a-6ea0cacfe63b
+  path: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-default-answer-on-a-big-record-counts-the-7cfc27f6
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page
+  attributes:
+    status: automated
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify sized pages (#1350) > a changeset_verify default answer on a big record counts the leads to keep a useful page
+  metadata:
+    created_at: 2026-12-30T02:42:26.284Z
+    updated_at: 2026-12-30T02:42:26.284Z
+    version: 1
+testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f:
+  id: 311345c9-8052-44cc-a7a0-9acbad25de60
+  path: testing.testcasesketch.changeset-verify-sized-pages-1350-a-changeset-verify-sections-answer-leaves-out-the-explanation-and-2257f34f
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: changeset_verify sized pages (#1350) > a changeset_verify sections answer leaves out the explanation and the leads
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-verify-tool.test.ts
+        symbol: changeset_verify sized pages (#1350) > a changeset_verify sections answer leaves out the explanation and the leads
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T01:58:28.964Z
+    version: 1
 testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12:
   id: db278e35-4bbb-404e-94f1-8ca29a63918e
   path: testing.testcasesketch.changeset-verify-sized-pages-1350-holds-fewer-entries-per-list-than-the-default-when-the-default-405bfc12
@@ -38335,23 +38551,23 @@ testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197
     created_at: 2026-12-23T14:06:05.688Z
     updated_at: 2026-12-23T14:06:05.688Z
     version: 1
-testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a:
-  id: 0cdd8969-2db6-487f-b413-d6dfc4ff2e07
-  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-3180c00a
+testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-e3a8f3be:
+  id: 9c4f4d42-da38-4f1e-b422-da8890e8adc7
+  path: testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-names-the-limit-asked-for-the-one-used-e3a8f3be
   spec_node_id: testing.testcasesketch
   type: testcasesketch
   layer_id: testing
-  name: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, the longest lists and the call that reads one at the limit asked
+  name: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, what bounds it, the longest lists and the call that reads one at the limit asked
   attributes:
     status: automated
   source_reference:
     provenance: extracted
     locations:
       - file: cli/tests/unit/mcp/codebase-verify-size-budget.test.ts
-        symbol: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, the longest lists and the call that reads one at the limit asked
+        symbol: codebase_verify says when it caps a list below limit (#2197) > names the limit asked for, the one used, what bounds it, the longest lists and the call that reads one at the limit asked
   metadata:
     created_at: 2026-12-23T14:06:05.688Z
-    updated_at: 2026-12-23T14:06:05.688Z
+    updated_at: 2026-12-30T01:58:29.241Z
     version: 1
 testing.testcasesketch.codebase-verify-says-when-it-caps-a-list-below-limit-2197-refuses-a-section-it-does-not-have-naming-4b1055aa:
   id: 66912444-3335-4216-a29a-aac644e90924
@@ -62917,6 +63133,24 @@ testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-says
   metadata:
     created_at: 2026-12-28T16:08:38.537Z
     updated_at: 2026-12-28T16:08:38.537Z
+    version: 1
+testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-the-same-result-after-head-moves-leaves-last-8ca3bb27:
+  id: 11fe9a92-d465-4322-92e4-e04efeb67e0c
+  path: testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-the-same-result-after-head-moves-leaves-last-8ca3bb27
+  spec_node_id: testing.testcasesketch
+  type: testcasesketch
+  layer_id: testing
+  name: landing a plan says what it was checked against (#2432) > the same result after HEAD moves leaves last-verify.yaml alone
+  attributes:
+    status: automated
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/tests/unit/mcp/changeset-commit-verify-note.test.ts
+        symbol: landing a plan says what it was checked against (#2432) > the same result after HEAD moves leaves last-verify.yaml alone
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T01:58:29.100Z
     version: 1
 testing.testcasesketch.landing-a-plan-says-what-it-was-checked-against-2432-warns-and-still-lands-when-the-plan-has-no-5f733f42:
   id: 1f165fd3-fcc2-454a-8996-324c242e0f33

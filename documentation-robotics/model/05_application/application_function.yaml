@@ -3382,6 +3382,23 @@ application.applicationfunction.brief-sections:
     created_at: 2026-11-20T15:07:07.581Z
     updated_at: 2026-12-23T18:39:22.238Z
     version: 2
+application.applicationfunction.briefened:
+  id: d68861f0-9122-4634-9230-932cea6c24ce
+  path: application.applicationfunction.briefened
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: briefened
+  description: "A compact report short of room, or a later page (#2673): no evidence row that counts nothing, the lifecycle note cut to a few moves, and `more` says only what was counted here and how to read it."
+  source_reference:
+    provenance: extracted
+    locations:
+      - file: cli/src/core/changeset-verify.ts
+        symbol: briefened
+  metadata:
+    created_at: 2026-12-30T02:42:26.276Z
+    updated_at: 2026-12-30T02:42:26.276Z
+    version: 1
 application.applicationfunction.broadcast-commit-progress:
   id: 6cdfaee9-b3d2-4530-8f22-1bcb7a0730aa
   path: application.applicationfunction.broadcast-commit-progress
@@ -6456,7 +6473,7 @@ application.applicationfunction.changeset-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: changesetVerifyInterpret
-  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709).
+  description: Builds changeset_verify's interpret block; a description-only plan is named first, links not found in the build are named apart from what extraction can't see, as possible gaps to read first (#2803), and what is unverifiable points to the one table of what extraction can see. It says that a planned link can match because the source's own code calls the target (#2709). A sections answer gets a short form covering the sections asked for, and a later page of the compact report a short form of every evidence row (#2739).
   source_reference:
     provenance: extracted
     locations:
@@ -6464,8 +6481,8 @@ application.applicationfunction.changeset-verify-interpret:
         symbol: changesetVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-30T00:15:04.763Z
-    version: 4
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 5
 application.applicationfunction.changesets-named:
   id: 26b54d52-c004-4acb-be11-b91b40513ca6
   path: application.applicationfunction.changesets-named
@@ -8312,7 +8329,7 @@ application.applicationfunction.code-evidence-interpret:
   type: applicationfunction
   layer_id: application
   name: codeEvidenceInterpret
-  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965)."
+  description: "The interpret block of changeset_verify against the code graph: the lookups (found, elsewhere, absent, direct, throughCalls, none) are evidence for the agent, not verdicts on the plan. When items could not be looked up it says what the graph can't see is not drift and not missing, points at toRead (the files to read, element by element) and noSourceFile, and says how to set the references once read (#1965). A sections answer gets a short form covering the sections asked for (#2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -8320,8 +8337,8 @@ application.applicationfunction.code-evidence-interpret:
         symbol: codeEvidenceInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.683Z
+    version: 2
 application.applicationfunction.code-hashes:
   id: 6064692e-359b-43ea-9204-94adb9ea3ec3
   path: application.applicationfunction.code-hashes
@@ -8414,7 +8431,7 @@ application.applicationfunction.codebase-verify-interpret:
   type: applicationfunction
   layer_id: application
   name: codebaseVerifyInterpret
-  description: "The interpret block of a codebase_verify output: each difference between the code and the model is a place to read, suggested_to_check is never a gap or drift, and what the analyzer cannot see is listed for the agent."
+  description: "The interpret block of a codebase_verify output: each difference between the code and the model is a place to read, suggested_to_check is never a gap or drift, and what the analyzer cannot see is listed for the agent. A follow-up call gets a short form covering the lists it asked for (#2673)."
   source_reference:
     provenance: extracted
     locations:
@@ -8422,8 +8439,8 @@ application.applicationfunction.codebase-verify-interpret:
         symbol: codebaseVerifyInterpret
   metadata:
     created_at: 2026-12-01T21:03:01.111Z
-    updated_at: 2026-12-01T21:03:01.111Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.collapse-stacked-updates:
   id: 1fc542c5-3b6e-47d0-9fa9-fea18a6d1afe
   path: application.applicationfunction.collapse-stacked-updates
@@ -8902,7 +8919,7 @@ application.applicationfunction.compact-code-evidence:
   type: applicationfunction
   layer_id: application
   name: compactCodeEvidence
-  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole."
+  description: "The compact and sections forms of changeset_verify's code evidence: counts, the checked elements and links, and what can't be checked grouped by reason with the files to read once per group; sections and detail: full give those lists whole. The sections form carries a short interpret block for the sections asked for, not the whole one again (#2739)."
   source_reference:
     provenance: manual
     locations:
@@ -8910,8 +8927,8 @@ application.applicationfunction.compact-code-evidence:
         symbol: compactCodeEvidence
   metadata:
     created_at: 2026-12-23T02:23:15.890Z
-    updated_at: 2026-12-23T02:23:15.890Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 2
 application.applicationfunction.compact-coverage:
   id: ca868b0d-0a76-4e03-9d83-9d78349f8869
   path: application.applicationfunction.compact-coverage
@@ -9089,7 +9106,7 @@ application.applicationfunction.compact-verify-report:
   type: applicationfunction
   layer_id: application
   name: compactVerifyReport
-  description: The compact form of a verify report (see the section comment above).
+  description: "The compact form of a verify report: confidence, the header, and a page of each list of what differs, with `more` naming the calls for the rest. A later page (offset) or an answer short of room is cut down by briefened, and a later page's header carries counts instead of the leads and the whole explanation (#2673, #2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -9097,8 +9114,8 @@ application.applicationfunction.compact-verify-report:
         symbol: compactVerifyReport
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 2
 application.applicationfunction.comparable-to:
   id: 685262d4-226b-4fb8-bb00-39aa22e92a54
   path: application.applicationfunction.comparable-to
@@ -17187,7 +17204,7 @@ application.applicationfunction.fit-verify-report:
   type: applicationfunction
   layer_id: application
   name: fitVerifyReport
-  description: changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset).
+  description: "changeset_verify's compact or sections answer at the most entries per list that keep it near 15 KB (the compact budget) when no limit is given, with page.totals and the exact call for the next page (the call's own arguments and the next offset). A default answer (no sections) that would give a list fewer than a useful page (USEFUL_PAGE) is fitted again in its brief form, which counts the leads instead of listing them (#2673, #2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -17195,8 +17212,8 @@ application.applicationfunction.fit-verify-report:
         symbol: fitVerifyReport
   metadata:
     created_at: 2026-11-25T16:10:29.154Z
-    updated_at: 2026-12-23T18:39:22.238Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.711Z
+    version: 3
 application.applicationfunction.fitted-file-entry:
   id: 12eabedc-3a12-4bf8-92c2-8bf990f5f102
   path: application.applicationfunction.fitted-file-entry
@@ -17450,6 +17467,23 @@ application.applicationfunction.follow-client-roots:
   metadata:
     created_at: 2026-11-20T15:05:54.215Z
     updated_at: 2026-11-20T15:05:54.215Z
+    version: 1
+application.applicationfunction.follow-up-answer:
+  id: 2bced8b8-33ff-4af5-8886-adf243d56d8b
+  path: application.applicationfunction.follow-up-answer
+  spec_node_id: application.applicationfunction
+  type: applicationfunction
+  layer_id: application
+  name: followUpAnswer
+  description: "A codebase_verify follow-up call (sections or offset): the composed result without the explanation the first answer carried, keeping statuses, counts, the lists and every warning."
+  source_reference:
+    provenance: manual
+    locations:
+      - file: cli/src/mcp/tools/codebase-verify.ts
+        symbol: followUpAnswer
+  metadata:
+    created_at: 2026-12-30T00:56:11.768Z
+    updated_at: 2026-12-30T00:56:11.768Z
     version: 1
 application.applicationfunction.format-adoption-report:
   id: 8ffab224-1518-4dc7-a3ff-283fd4de9f0d
@@ -19182,7 +19216,7 @@ application.applicationfunction.group-suggestions:
   type: applicationfunction
   layer_id: application
   name: groupSuggestions
-  description: Groups a layer's suggested_to_check entries by rule and suggested type, counted with a sample of three, largest group first, so thousands of suggestions don't bury the relationship differences (#2403). Suggestions stay evidence, never drift.
+  description: Groups a layer's suggested_to_check entries by rule and suggested type, counted with a sample of up to three (no more than the page's limit), largest group first, so thousands of suggestions don't bury the relationship differences (#2403). What a group's samples share is said once, on the group (#2673). Suggestions stay evidence, never drift.
   source_reference:
     provenance: extracted
     locations:
@@ -19190,8 +19224,8 @@ application.applicationfunction.group-suggestions:
         symbol: groupSuggestions
   metadata:
     created_at: 2026-12-21T22:52:14.771Z
-    updated_at: 2026-12-21T22:52:14.771Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.grouped-qualified-name:
   id: 587334f1-fa2a-475a-b13f-d8879a01d34b
   path: application.applicationfunction.grouped-qualified-name
@@ -19501,7 +19535,7 @@ application.applicationfunction.header-of:
   type: applicationfunction
   layer_id: application
   name: headerOf
-  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch."
+  description: "The header every verify output carries: the planned and against labels, confidence, the interpret block, the summary, and the subset and whole-plan counts when the report was narrowed, and the counts of test cases without a sketch. In a sections answer or a later page the leads about changed files and tests are counts, with the call that lists them, and the interpret block is short; a first answer short of room counts the leads too when there are more than three (#2739, #2673)."
   source_reference:
     provenance: extracted
     locations:
@@ -19509,8 +19543,8 @@ application.applicationfunction.header-of:
         symbol: headerOf
   metadata:
     created_at: 2026-12-01T21:03:01.112Z
-    updated_at: 2026-12-29T05:08:28.845Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.683Z
+    version: 3
 application.applicationfunction.held-bundle:
   id: a72fa099-954f-4991-ae9c-397b603ff8d1
   path: application.applicationfunction.held-bundle
@@ -22850,7 +22884,7 @@ application.applicationfunction.layer-for-result:
   type: applicationfunction
   layer_id: application
   name: layerForResult
-  description: "What codebase_verify's layers carries for a layer: the API layer's entry keeps status, coverage and summary and points at the top-level buckets, which are its lists, instead of repeating them."
+  description: What codebase_verify's layers carries for a layer. No entry repeats its status sentence, coverage or page, which the answer's status and page carry (#2673); the API layer's entry also points at the top-level buckets, which are its lists, instead of repeating them.
   source_reference:
     provenance: extracted
     locations:
@@ -22858,8 +22892,8 @@ application.applicationfunction.layer-for-result:
         symbol: layerForResult
   metadata:
     created_at: 2026-12-03T17:02:11.953Z
-    updated_at: 2026-12-03T17:02:11.953Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 2
 application.applicationfunction.layer-keys-in-order:
   id: 5b420455-33b0-49dd-ad2c-22f3a93ea83c
   path: application.applicationfunction.layer-keys-in-order
@@ -23240,7 +23274,7 @@ application.applicationfunction.limit-reduced:
   type: applicationfunction
   layer_id: application
   name: limitReduced
-  description: "What an answer says when `limit` was lowered to fit the 15 KB compact budget (#2197, #2553): the limit asked for, the one used, the lists that hold the bytes (the longest, by their true length), the call that reads one of them on its own (the caller's arguments with layers and sections, paged to the same budget) and the exact call for the next page. The text counts toward the size the page is fitted to."
+  description: "What a codebase_verify answer says when `limit` was lowered to fit one 40 KB tool result (#2197, #2553, #2673): the limit asked for, the one used, what bounds it, the longest lists by their true length, the call that reads one of them on its own (the caller's arguments with layers and sections) and the call for the next page. The text counts toward the size the page is fitted to."
   source_reference:
     provenance: extracted
     locations:
@@ -23248,8 +23282,8 @@ application.applicationfunction.limit-reduced:
         symbol: limitReduced
   metadata:
     created_at: 2026-12-23T14:06:05.687Z
-    updated_at: 2026-12-23T19:17:40.228Z
-    version: 3
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 4
 application.applicationfunction.limit-sentence:
   id: d51096a2-40ce-4186-8599-ceedea79de31
   path: application.applicationfunction.limit-sentence
@@ -28397,7 +28431,7 @@ application.applicationfunction.note-verify:
   type: applicationfunction
   layer_id: application
   name: Note Verify
-  description: Records a changeset_verify of a staged plan in the plan's folder (last-verify.yaml), saying when the as-built record was limited by files (#2444). A verify that finds something of the plan in an as-built record that names no plan ties the record to it; of a landed plan it records only the records that name it. It writes nothing in a read-only chat or for a compare with another plan, and says so.
+  description: "Records a changeset_verify of a staged plan in the plan's folder (last-verify.yaml), saying when the as-built record was limited by files (#2444). The file is rewritten only when the result differs: a new commit or time alone leaves it (#2864). A verify that finds something of the plan in an as-built record that names no plan ties the record to it; of a landed plan it records only the records that name it. It writes nothing in a read-only chat or for a compare with another plan, and says so."
   source_reference:
     provenance: manual
     locations:
@@ -28405,8 +28439,8 @@ application.applicationfunction.note-verify:
         symbol: noteVerify
   metadata:
     created_at: 2026-12-28T14:58:58.771Z
-    updated_at: 2026-12-29T09:56:10.532Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 3
 application.applicationfunction.noul-of:
   id: 1596bcd6-f2d3-4f36-a28a-73d5c9b9853c
   path: application.applicationfunction.noul-of
@@ -29153,7 +29187,7 @@ application.applicationfunction.page-layer-report:
   type: applicationfunction
   layer_id: application
   name: pageLayerReport
-  description: A layer's report with every list a page of it, or only the lists `sections` names (the others counted in page.totals with no entries); status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
+  description: A layer's report with every list a page of it, or only some lists (those `sections` names, or those a default answer has not given up for room), the others counted in page.totals with no entries; status, coverage and summary stay over the whole layer. With sections naming test_files, a test file's row with suggested test cases carries its ready call, with the caller's rootPath (#2471).
   source_reference:
     provenance: extracted
     locations:
@@ -29161,8 +29195,8 @@ application.applicationfunction.page-layer-report:
         symbol: pageLayerReport
   metadata:
     created_at: 2026-11-20T18:09:28.172Z
-    updated_at: 2026-12-28T18:00:36.795Z
-    version: 3
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 4
 application.applicationfunction.page-of:
   id: ed57750d-58df-45e5-9ae4-794f3e1238a0
   path: application.applicationfunction.page-of
@@ -46988,7 +47022,7 @@ application.applicationfunction.verify-scope-blocks:
   type: applicationfunction
   layer_id: application
   name: verifyScopeBlocks
-  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them."
+  description: "The `range` and `filter` blocks of a codebase_verify answer: the ref and its merge base, the changed files, and per list how many entries are in the range, how many drift entries were absent, present or unknown at the base, and how many are not listed, with the call that lists them. An answer short of room leaves out the row of a list with nothing to show for the range, never a difference list's (#2673)."
   source_reference:
     provenance: manual
     locations:
@@ -46996,8 +47030,8 @@ application.applicationfunction.verify-scope-blocks:
         symbol: verifyScopeBlocks
   metadata:
     created_at: 2026-12-23T16:58:58.902Z
-    updated_at: 2026-12-28T23:24:49.664Z
-    version: 2
+    updated_at: 2026-12-30T03:39:07.704Z
+    version: 3
 application.applicationfunction.verify-scope-files-of-id:
   id: 85c14bdc-889a-4076-8d9c-bf00264b11b5
   path: application.applicationfunction.verify-scope-files-of-id
@@ -47039,7 +47073,7 @@ application.applicationfunction.verify-sections:
   type: applicationfunction
   layer_id: application
   name: verifySections
-  description: Only the named sections, each in full, under the header.
+  description: "Only the named sections, each in full, under a short header: the counts, without the whole explanation or the changed-file leads again (#2739)."
   source_reference:
     provenance: extracted
     locations:
@@ -47047,8 +47081,8 @@ application.applicationfunction.verify-sections:
         symbol: verifySections
   metadata:
     created_at: 2026-11-20T15:07:43.622Z
-    updated_at: 2026-11-20T15:07:43.622Z
-    version: 1
+    updated_at: 2026-12-30T03:39:07.682Z
+    version: 2
 application.applicationfunction.verify-with-code-graph:
   id: 0ead4b34-f660-488e-8abd-e13df6bf0bc7
   path: application.applicationfunction.verify-with-code-graph

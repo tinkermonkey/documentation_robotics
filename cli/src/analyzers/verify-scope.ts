@@ -131,13 +131,17 @@ const short = (sha: string): string => sha.slice(0, 7);
  * The `range` and `filter` blocks of an answer: what each part of the scope did to each list, with the
  * call that reads what the compact form left out. Lists the scope found empty are left out of the counts.
  */
-export function verifyScopeBlocks(scope: VerifyScope, fullCall: string): { range?: Record<string, unknown>; filter?: Record<string, unknown> } {
+export function verifyScopeBlocks(scope: VerifyScope, fullCall: string, brief = false): { range?: Record<string, unknown>; filter?: Record<string, unknown> } {
   const used = Object.entries(scope.counts).filter(([, c]) => c.whole > 0);
   const { range } = scope.options;
   const out: { range?: Record<string, unknown>; filter?: Record<string, unknown> } = {};
   if (range) {
+    // In brief (an answer short of room), a list with nothing to show for the range gets no row: on a
+    // large model they were most of the block, and the note counts their entries with the rest. A
+    // difference list keeps its row: "none in range" must not look like "never compared".
+    const rows = used.filter(([name, c]) => !(brief && scope.compact && !c.in_range && c.not_listed === c.outside_range && !/\.in_(graph|model)_only$/.test(name)));
     const lists = Object.fromEntries(
-      used.map(([name, c]) => [
+      rows.map(([name, c]) => [
         name,
         {
           in_range: c.in_range ?? 0,
@@ -160,14 +164,14 @@ export function verifyScopeBlocks(scope: VerifyScope, fullCall: string): { range
       ...(atBase ? { difference_at_base: { ...totals, ...(atBase.notRead ? { not_read: atBase.notRead } : {}) } } : {}),
       lists,
       note:
-        "An entry is in_range when a file it is declared in or sourced to changed (or was deleted) in the range: the file is the grain, so a file changed anywhere marks all its entries. " +
+        "in_range: a file the entry is declared in or sourced to changed, or was deleted, in the range (a changed file marks all its entries). " +
         (atBase
-          ? "difference_at_base, on the drift lists only: whether the same difference was there at the merge base (absent, present or unknown), read from the base's files and model; absent comes first. " +
+          ? "difference_at_base, on the drift lists only: whether the same difference was there at the merge base (absent, present or unknown); absent comes first. " +
             (atBase.notRead ? "not_read says why it could not be read. " : "")
           : "In-range entries come first. ") +
         "This is evidence, never a decision." +
         (scope.compact
-          ? ` Not listed here, only counted: ${notListed} entries, none of them in_range${atBase ? ", absent, or unknown for a reason of their own" : ""}. ${fullCall} lists them too. Statuses, coverage and summary are over everything.`
+          ? ` Not listed here, only counted: ${notListed} entries, none of them in_range${atBase ? ", absent, or unknown for a reason of their own" : ""}. ${rows.length < used.length ? "A list with nothing else has no row. " : ""}${fullCall} lists them too. Statuses, coverage and summary are over everything.`
           : " Every entry is listed."),
     };
   }

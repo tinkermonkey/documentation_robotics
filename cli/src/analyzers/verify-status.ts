@@ -92,15 +92,16 @@ export function layerStatus(
     not_checked: notChecked,
     code_entries: findings.matched + findings.inCodeOnly,
   };
+  // Said once, in one sentence: the lists' own notes say how to read each (#2673).
   const toCheck = findings.testsToCheck ?? 0;
-  const checkLinks = toCheck > 0 ? ` ${count(toCheck)} tests link(s) the code graph can't confirm are listed under relationships.tests_to_check for you to check (not drift; tests_to_check_note says how).` : "";
   const inferred = findings.inferredToCheck ?? 0;
-  const checkInferred = inferred > 0 ? ` ${count(inferred)} tests link(s) the code shows only by inference are listed under relationships.inferred_to_check for you to check (not drift; inferred_to_check_note says how).` : "";
   const suggested = findings.suggestedToCheck ?? 0;
-  const checkSuggested =
-    suggested > 0
-      ? ` ${count(suggested)} symbol(s) a rule suggests are elements the model lacks are listed under buckets.suggested_to_check for you to check in the code (a suggestion, not a decision: not a gap and not drift).`
-      : "";
+  const yours = [
+    toCheck > 0 ? `${count(toCheck)} tests link(s) the code graph can't confirm (relationships.tests_to_check)` : "",
+    inferred > 0 ? `${count(inferred)} tests link(s) shown only by inference (relationships.inferred_to_check)` : "",
+    suggested > 0 ? `${count(suggested)} symbol(s) a rule suggests are elements (buckets.suggested_to_check)` : "",
+  ].filter(Boolean);
+  const forYou = yours.length > 0 ? ` For you to check in the code, not drift: ${yours.join(", ")}.` : "";
   const differences = findings.inCodeOnly + findings.inModelOnly + (findings.relationshipDifferences ?? 0);
   const unchecked =
     notChecked > 0
@@ -117,7 +118,7 @@ export function layerStatus(
       coverage.model_elements === 0
         ? `Drifted: the model has no ${nouns.model}, and the analyzer found ${parts.join(", ")}.`
         : `Checked ${count(checked)} of the model's ${count(coverage.model_elements)} ${nouns.model}: drifted, ${parts.join(", ")}.`;
-    return { status: "drifted", status_text: `${text}${unchecked}${checkLinks}${checkInferred}${checkSuggested}`, coverage };
+    return { status: "drifted", status_text: `${text}${unchecked}${forYou}`, coverage };
   }
   if (checked > 0) {
     const partial = notChecked > 0 || (findings.heldCodeEntries ?? 0) > 0;
@@ -132,7 +133,7 @@ export function layerStatus(
           : `${agreement}, apart from ${count(ignored)} in the model only that an ignore rule covers.`;
     return {
       status: partial ? "partial" : "in_step",
-      status_text: `Checked ${count(checked)} of the model's ${count(coverage.model_elements)} ${nouns.model}: ${partial ? "partial, " : ""}${byRule}${unchecked}${checkLinks}${checkInferred}${checkSuggested}`,
+      status_text: `Checked ${count(checked)} of the model's ${count(coverage.model_elements)} ${nouns.model}: ${partial ? "partial, " : ""}${byRule}${unchecked}${forYou}`,
       coverage,
     };
   }
@@ -141,7 +142,7 @@ export function layerStatus(
       status: "not_checked",
       status_text:
         `Not checked: nothing to compare. The model has no ${nouns.model} and the analyzer found no ${nouns.code}${suggested > 0 ? " it can compare" : ""} in the code ` +
-        `(this check reads ${nouns.reads}).${checkSuggested}`,
+        `(this check reads ${nouns.reads}).${forYou}`,
       coverage,
     };
   }
@@ -149,7 +150,7 @@ export function layerStatus(
     status: "not_checked",
     status_text:
       `Not checked: none of the model's ${count(coverage.model_elements)} ${nouns.model} could be compared with the code, and the analyzer ` +
-      `found no ${nouns.code}${suggested > 0 ? " it can compare" : ""} (this check reads ${nouns.reads}). not_checked says why for each group and what would make it checkable.${checkSuggested}`,
+      `found no ${nouns.code}${suggested > 0 ? " it can compare" : ""} (this check reads ${nouns.reads}). not_checked says why for each group.${forYou}`,
     coverage,
   };
 }

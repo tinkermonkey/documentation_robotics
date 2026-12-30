@@ -268,7 +268,9 @@ export function compactCodeEvidence(whole: CodeEvidenceReport, options: CompactC
 
   if (sections) {
     const pager = pagerFor(options, VERIFY_SECTION_PAGE_SIZE);
-    const out: CodeEvidenceSectionsReport = { ...header, sections, interpret: report.interpret, page: pager.page(), more: "" };
+    // The first answer carried the whole interpret block: this one says how to read what it holds (#2739).
+    const interpret = codeEvidenceInterpret({ summary: report.summary, toRead: report.toRead, noSourceFile: report.noSourceFile, stale: staleItemsOf(report) }, { sections });
+    const out: CodeEvidenceSectionsReport = { ...header, sections, interpret, page: pager.page(), more: "" };
     for (const name of sections) {
       switch (name) {
         case "elements":

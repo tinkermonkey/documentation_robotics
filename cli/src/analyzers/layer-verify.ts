@@ -129,7 +129,7 @@ export const LAYER_CHECKS: Readonly<Record<string, LayerCheck>> = Object.freeze(
     outOfScope: {
       "*": {
         reason:
-          "no CREATE TABLE for it in the .sql files read: it is sourced to a file that is not a SQL schema, and this check reads CREATE TABLE statements in .sql files only, " +
+          "sourced to a file that is not a SQL schema, so it can't be compared (not drift): no CREATE TABLE for it in the .sql files read, and this check reads CREATE TABLE statements in .sql files only, " +
           "so a table defined another way (SQLAlchemy or other ORM models, Alembic or other migrations) or a store that is not SQL (a key-value store, files, a document database) can't be compared",
         to_check:
           "it becomes checkable when its collection is sourced to the .sql file whose CREATE TABLE creates its table, with the table's name as the symbol; " +
@@ -329,7 +329,8 @@ export function rejectionsApplied(recorded: RecordedDecisions, layers: LayerVeri
   for (const layer of layers) applied[layer.layer] = (layer.buckets.ignored ?? []).filter((e) => e.reason === REJECTED_REASON).length;
   const total = Object.values(applied).reduce((n, c) => n + c, 0);
   const counts = { elements: recorded.notElements.size, relationships: recorded.notRelationships.size };
-  const local = `${recorded.file} is this worktree's own and not in git: each worktree starts from a copy of the main checkout's file, so another worktree or clone of this commit may hold other decisions and report differently.`;
+  // `file` names it: the note says only why another checkout may differ (#2673).
+  const local = "The file is this worktree's own, not in git: another checkout may report differently.";
   return {
     file: recorded.file,
     found: recorded.found,
