@@ -205,8 +205,12 @@ export async function renameElementId(model: Model, layerName: string, element: 
       ? restoringUpdate(deletedTarget, restoredFrom, renamed, layerName)
       : [{ type: "add", elementId: newId, layerName, after: renamed.toJSON() as unknown as Record<string, unknown> }];
     for (const rel of touching) {
+      // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
+      let origin: (typeof staged)[number]["origin"];
       if (rel.status === "added" && !rel.alreadyInBase) {
-        removals.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
+        const keys = stagedRelationshipKeys(graph, active, "relationship-add", rel);
+        removals.push(...keys);
+        origin = staged.find((c) => c.type === "relationship-add" && keys.includes(c.elementId))?.origin;
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
@@ -236,6 +240,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
         elementId: `${after.source}::${after.predicate}::${after.target}`,
         layerName: rel.layer,
         after: { ...after, category: "structural" },
+        ...(origin ? { origin } : {}),
       });
     }
     await manager.stageMany(active.id!, [...changes, ...adds], [], removals);
