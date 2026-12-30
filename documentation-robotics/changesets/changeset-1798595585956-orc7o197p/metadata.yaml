@@ -2,7 +2,8 @@ id: changeset-1798595585956-orc7o197p
 name: verify-answers-fit-as-built
 description: "As built: verify answers spend their size budget on the entries (#2673, #2739, #2811, #2864)"
 created: 2026-12-30T01:53:06.061Z
-status: staged
+modified: 2026-12-30T03:39:17.231Z
+status: recorded
 baseSnapshot: v2:sha256:773fc822b8ec9d9ef738c9a9623365fff6499194f8baf9c09d90fc445017e073
 origin:
   kind: extract
