@@ -117,6 +117,24 @@ describe("a model_update list that settles conflicts (#2863)", () => {
     expect((await ok("model_show", args)).elements[0].description).toBe(LONG_BASE);
   });
 
+  it("cuts short base values too when a list of them would pass the client's limit", async () => {
+    const names = Array.from({ length: 150 }, (_, i) => `many-${i}`);
+    await land("many", () =>
+      ok("model_add", {
+        elements: names.map((name) => ({ layer: "product", type: "feature", name, description: "original", attributes: { priority: "low", status: "planned" } })),
+      })
+    );
+    const short = "The base's own short text, repeated to some length. ".repeat(4);
+    await conflicting(Object.fromEntries(names.map((name) => [feature(name), short])));
+    const result = await call("model_update", { updates: names.map((name) => ({ id: feature(name), description: "settled" })) });
+    expect(Buffer.byteLength(result.content[0].text)).toBeLessThanOrEqual(40 * 1024);
+    const answer = JSON.parse(result.content[0].text);
+    expect(items(answer)).toHaveLength(names.length);
+    const cut = items(answer).filter((item) => "baseBytes" in item.resolvedConflicts[0]);
+    expect(cut.length).toBeGreaterThan(0);
+    expect((namedCall(answer.more).ids as string[])).toHaveLength(cut.length);
+  }, 60_000);
+
   it("names the id the base has for an element the same item renames", async () => {
     await conflicting({ [THING]: LONG_BASE });
     const answer = await ok("model_update", { updates: [{ id: THING, newId: feature("widget"), description: "settled" }] });
