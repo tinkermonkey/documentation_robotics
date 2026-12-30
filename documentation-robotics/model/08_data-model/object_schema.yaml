@@ -14079,7 +14079,7 @@ data-model.objectschema.layer-verify-report:
   type: objectschema
   layer_id: data-model
   name: LayerVerifyReport
-  description: One layer's verification, in the API check's buckets plus not_indexed.
+  description: "One layer's verification, in the API check's buckets plus not_indexed. The testing layer adds relationships: matched, in the code only, to check, inferred, the links an accepted gap answers, and ignored (left out by a recorded rejection or a kept rule, with why)."
   attributes:
     type: object
   source_reference:
@@ -14089,8 +14089,8 @@ data-model.objectschema.layer-verify-report:
         symbol: LayerVerifyReport
   metadata:
     created_at: 2026-11-20T15:06:29.379Z
-    updated_at: 2026-11-20T15:06:29.379Z
-    version: 1
+    updated_at: 2026-12-30T05:47:58.412Z
+    version: 2
 data-model.objectschema.layer-verify-result:
   id: 08a9b325-0cf7-495d-9c3c-61d945787459
   path: data-model.objectschema.layer-verify-result
