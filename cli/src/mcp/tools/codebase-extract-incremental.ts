@@ -10,6 +10,7 @@
  * changeset landed since: the model's elements say which files besides code are in the range.
  */
 import { spawnSync } from "node:child_process";
+import { GIT_READ_CONFIG } from "../../core/git-read-config.js";
 
 /** What an incremental run needs of an earlier run's record (codebase-extract.ts StoredCards). */
 export interface PriorRun {
@@ -67,7 +68,7 @@ export function isAncestorCommit(dir: string, ancestor: string, commit: string):
 
 /** Whether `commit` was once the tip of the branch checked out at `dir` (its reflog): a commit a rebase or an amend left behind. */
 export function wasTipOfBranch(dir: string, commit: string): boolean {
-  const git = (...args: string[]) => spawnSync("git", args, { cwd: dir, encoding: "utf-8", timeout: 10_000 });
+  const git = (...args: string[]) => spawnSync("git", [...GIT_READ_CONFIG, ...args], { cwd: dir, encoding: "utf-8", timeout: 10_000 });
   try {
     const branch = git("symbolic-ref", "--quiet", "--short", "HEAD");
     if (branch.status !== 0) return false;
