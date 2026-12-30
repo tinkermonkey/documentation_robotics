@@ -547,7 +547,8 @@ export function readTestScopes(ts: typeof TS, fileName: string, text: string, sf
     const vars = new Map<TS.Node | undefined, Map<string, TS.VariableDeclaration[]>>();
     /** `vi.spyOn(storage, "load")`, by the name it is held under: the method still runs until the spy is given another. */
     const spies: Array<{ held: TS.Node; name: string; on: TS.Expression }> = [];
-    const mocks = (n: TS.Node): boolean => ts.isPropertyAccessExpression(n) && /^(mock(Return|Resolved|Rejected|Implementation)|and$)/.test(n.name.text);
+    const mocks = (n: TS.Node): boolean => ts.isPropertyAccessExpression(n) && /^(mock(Return|Resolved|Rejected|Implementation)|and$)/.test(n.name.text) &&
+      !(n.name.text === "and" && ts.isPropertyAccessExpression(n.parent) && n.parent.name.text === "callThrough");
     const visit = (n: TS.Node): void => {
       if (ts.isBinaryExpression(n) && n.operatorToken.kind >= ts.SyntaxKind.FirstAssignment && n.operatorToken.kind <= ts.SyntaxKind.LastAssignment) {
         const left = unwrap(n.left);

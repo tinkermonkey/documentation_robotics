@@ -569,6 +569,7 @@ describe("ScopedBody.instances (#2774)", () => {
     "another case stubs the method": ['it("x", () => { const s = new Storage(); s.load(); });\nit("y", () => { const s = new Storage(); vi.spyOn(s, "load").mockReturnValue(1); s.load(); });', ["s.load"]],
     "the method is only spied on": ['it("x", () => { const s = new Storage(); vi.spyOn(s, "load"); s.load(); });', ["s.load"]],
     "another object or a global gets a property of the name": ['const fake = { load: 1 };\nit("x", () => { fake.load = 2; globalThis.load = 3; new Storage().load(); });', ["load"]],
+    "Jasmine's spy calls through": ['it("x", () => { const s = new Storage(); spyOn(s, "load").and.callThrough(); s.load(); });', ["s.load"]],
     "an option has the method's name": ['it("x", () => { const s = new Storage(Object.assign({}, { load: true })); s.load(); });', ["s.load"]],
     "two functions each declare a var of the name": ['it("x", function () { var s = new Storage(); s.load(); });\nit("y", function () { var s = new Storage(); s.load(); });', ["s.load", "s.load"]],
     "a case makes the shared one again": ['let s;\nbeforeEach(() => { s = new Storage(); });\nafterEach(() => { s = undefined; });\nconst use = () => s.load();\nit("x", () => { use(); });\nit("reopens", () => { s = new Storage(); use(); });', ["s.load", "s.load"]],
