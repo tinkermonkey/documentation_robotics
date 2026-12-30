@@ -24,6 +24,8 @@ import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { StagingAreaManager } from "../../core/staging-area.js";
 import { stagedRelationshipChangesAtEnds, stagedRelationshipTriple } from "../../core/relationship-staging.js";
 import { LANDED_PLAN_NEXT_STEP } from "../../core/changeset-write-refusal.js";
+import { takerOf } from "../../core/landing-merge.js";
+import { linkEnds } from "../../core/link-ends.js";
 import { CLIError, ErrorCategory, getErrorMessage } from "../../utils/errors.js";
 import { jsonResult, loadModel, reloadModel, rootPathSchema, runTool, type McpToolDefinition } from "./shared.js";
 import { assertChangesetsExist, changesetArg, changesetArgFields, dependsOnField, intentArg, intentFields, resolveChangeset } from "./changeset-shared.js";
@@ -317,21 +319,21 @@ function checkUnstageSpec(spec: UnstageSpec): void {
   }
 }
 
-/** The change keys one unstage spec selects, and what it kept or should say. */
+/** The staged changes one unstage spec selects, and what it kept or should say. */
 function selectUnstage(
   spec: UnstageSpec,
   graph: ChangesetGraph,
   changeset: Changeset
-): { keys: Set<string>; notes: string[] } {
+): { selected: Set<StagedChange>; notes: string[] } {
   const changes = changeset.changes as StagedChange[];
-  const keys = new Set<string>();
+  const selected = new Set<StagedChange>();
   const notes: string[] = [];
 
   if (spec.elementId !== undefined) {
     const element = graph.getElement(spec.elementId);
     const ids = new Set([spec.elementId, ...(element ? [element.id, element.uuid ?? element.id] : [])]);
     const own = changes.filter((c) => !c.type.startsWith("relationship-") && ids.has(c.elementId));
-    for (const change of own) keys.add(change.elementId);
+    for (const change of own) selected.add(change);
 
     // Relationship changes that only make sense with the element's change.
     const dependentType = own.some((c) => c.type === "add")
@@ -339,6 +341,20 @@ function selectUnstage(
       : own.some((c) => c.type === "delete")
         ? "relationship-delete"
         : null;
+    const seq = (c: StagedChange): number => c.sequenceNumber ?? changes.indexOf(c);
+    // Without the change that gives an element this id, the links made on it here would be another's (#2866).
+    // The element it replaced comes back with the links its delete took away. The rename took that delete back, so its tombstone has when it was.
+    const given = own.filter((c) => c.type === "update" && takerOf(c));
+    const takers = new Set(given.map((c) => String(takerOf(c)!.id)));
+    const replaced = new Set(given.map((c) => String(c.before?.id)));
+    const deleted = (changeset.unstaged ?? []).filter((t) => t.change.type === "delete" && ids.has(t.change.elementId) && replaced.has(String(t.change.before?.id)));
+    const deletedAt = Math.max(...deleted.map((t) => t.sequence), -1);
+    const taken = changes.filter((c) => {
+      const triple = c.type.startsWith("relationship-") ? stagedRelationshipTriple(c) : null;
+      if (!triple || !element || (c.type === "relationship-delete" && (deletedAt < 0 || seq(c) < deletedAt))) return false;
+      const made = c.type === "relationship-add" ? takers : replaced;
+      return (["source", "target"] as const).some((end) => graph.resolve(triple[end]) === element.id && made.has(linkEnds(c)[end]?.id ?? ""));
+    });
     const touching = dependentType
       ? changes.filter((c) => {
           if (c.type !== dependentType) return false;
@@ -353,11 +369,10 @@ function selectUnstage(
       : [];
     // A delete cascades into relationship removals staged right after it. Removals staged before the
     // delete were the agent's own decisions, not the cascade's, so they stay.
-    const seq = (c: StagedChange): number => c.sequenceNumber ?? changes.indexOf(c);
     const deleteSeqs = own.filter((c) => c.type === "delete").map(seq);
     const firstDelete = deleteSeqs.length > 0 ? Math.min(...deleteSeqs) : -1;
     const dependent =
-      dependentType === "relationship-delete" ? touching.filter((c) => seq(c) > firstDelete) : touching;
+      dependentType === "relationship-delete" ? touching.filter((c) => seq(c) > firstDelete) : [...new Set([...touching, ...taken])];
     const deliberate = touching.filter((c) => !dependent.includes(c));
     if (deliberate.length > 0) {
       notes.push(
@@ -369,13 +384,13 @@ function selectUnstage(
       if (spec.keepRelationships) {
         notes.push(
           `${dependent.length} staged relationship change(s) on ${spec.elementId} were kept (keepRelationships)` +
-            (dependentType === "relationship-add" ? "; they will dangle unless the element is staged again" : "")
+            (dependentType === "relationship-add" ? "; they will dangle unless the element is staged again" : taken.length > 0 ? "; the changeset will not commit until the element they were made on has this id again" : "")
         );
       } else {
-        for (const change of dependent) keys.add(change.elementId);
+        for (const change of dependent) selected.add(change);
       }
     }
-    return { keys, notes };
+    return { selected, notes };
   }
 
   const matched = stagedRelationshipChangesAtEnds(graph, changeset, {
@@ -408,7 +423,7 @@ function selectUnstage(
   const bothEnds = !!spec.source && !!spec.target;
   for (const change of matched) {
     if (!bothEnds && cascaded.includes(change)) continue;
-    keys.add(change.elementId);
+    selected.add(change);
   }
   if (cascaded.length > 0 && bothEnds) {
     notes.push(
@@ -423,7 +438,7 @@ function selectUnstage(
         `("changeset_unstage" with elementId) to restore them, or name both source and target to drop one anyway`
     );
   }
-  return { keys, notes };
+  return { selected, notes };
 }
 
 function notStagedMessage(spec: UnstageSpec, changesetName: string): string {
@@ -456,9 +471,9 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
     requireStaged(changeset, "unstage changes");
     const graph = await ChangesetGraph.build(model, changeset);
     const changes = changeset.changes as StagedChange[];
-    const { keys, notes } = selectUnstage(args, graph, changeset);
+    const { selected, notes } = selectUnstage(args, graph, changeset);
 
-    const removed = changes.filter((c) => keys.has(c.elementId));
+    const removed = changes.filter((c) => selected.has(c));
     if (removed.length === 0) {
       return jsonResult({
         status: "not-staged",
@@ -472,8 +487,8 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
     // The revision before the write: the delta since it lists every change this unstage removes.
     const revisionBefore = changesetRevision(changeset);
     // Each key is a revision of its own, as before the list form: briefs count unstages by revision.
-    for (const key of keys) {
-      await manager.unstage(changeset.id!, key);
+    for (const key of new Set([...selected].map((c) => c.elementId))) {
+      await manager.unstageMany(changeset.id!, removed.filter((c) => c.elementId === key));
     }
     await reloadModel(args.rootPath);
 
@@ -487,7 +502,7 @@ export async function changesetUnstageHandler(args: ChangesetUnstageArgs): Promi
       status: "unstaged",
       changeset: changeset.name,
       ...report,
-      remainingChanges: countStagedChanges(changes.filter((c) => !keys.has(c.elementId))).total,
+      remainingChanges: countStagedChanges(changes.filter((c) => !selected.has(c))).total,
       ...(notes.length > 0 || notListed ? { notes: [...notes, ...(notListed ? [notListed] : [])] } : {}),
     });
   });
@@ -528,7 +543,7 @@ async function unstageBatch(
   const graph = await ChangesetGraph.build(model, changeset);
   const changes = changeset.changes as StagedChange[];
 
-  const claimed = new Set<string>();
+  const claimed = new Set<StagedChange>();
   const results: UnstageBatchResult[] = [];
   // Lines the whole call may list, shared by its items: the answer holds to its stated size however many items.
   let linesLeft = UNSTAGE_LINES;
@@ -541,7 +556,7 @@ async function unstageBatch(
       ...(spec.target !== undefined ? { target: spec.target } : {}),
       ...(spec.predicate !== undefined ? { predicate: spec.predicate } : {}),
     };
-    let selection: { keys: Set<string>; notes: string[] };
+    let selection: ReturnType<typeof selectUnstage>;
     try {
       checkUnstageSpec(spec);
       selection = selectUnstage(spec, graph, changeset);
@@ -555,10 +570,9 @@ async function unstageBatch(
       continue;
     }
     const notes = [...selection.notes];
-    const fresh = [...selection.keys].filter((key) => !claimed.has(key));
-    const earlier = selection.keys.size - fresh.length;
-    for (const key of fresh) claimed.add(key);
-    const removed = changes.filter((c) => fresh.includes(c.elementId));
+    const removed = changes.filter((c) => selection.selected.has(c) && !claimed.has(c));
+    const earlier = selection.selected.size - removed.length;
+    for (const change of removed) claimed.add(change);
     const status: UnstageBatchResult["status"] =
       removed.length > 0 ? "unstaged" : earlier > 0 ? "already-unstaged" : "not-staged";
     if (earlier > 0) notes.push(`${earlier} of its change(s) were already unstaged by an earlier item`);
@@ -581,7 +595,7 @@ async function unstageBatch(
 
   const counts: Record<string, number> = {};
   for (const result of results) counts[result.status] = (counts[result.status] ?? 0) + 1;
-  const removedCount = changes.filter((c) => claimed.has(c.elementId)).length;
+  const removedCount = claimed.size;
   const notListed = unstagedNotListedNote(results.reduce((sum, r) => sum + (r.unstagedNotListed ?? 0), 0), {
     changesetId: changeset.id!,
     revision: revisionBefore,
@@ -592,7 +606,7 @@ async function unstageBatch(
     counts,
     results,
     unstagedChanges: removedCount,
-    remainingChanges: countStagedChanges(changes.filter((c) => !claimed.has(c.elementId))).total,
+    remainingChanges: countStagedChanges(changes.filter((c) => !claimed.has(c))).total,
     ...(results.some((r) => r.status === "not-staged")
       ? { suggestions: ['Use "changeset_show" to list the staged changes'] }
       : {}),

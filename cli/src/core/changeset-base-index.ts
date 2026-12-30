@@ -198,7 +198,7 @@ export function mergeConsequence(merge: FieldMerge): { consequence: string; reso
   if (isUnclear(merge)) {
     return {
       consequence:
-        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit on an element it was not made to, or lose one, ` +
+        `Elements were moved or replaced: ${merge.unclear}. Landing would put an edit or a link on an element it was not made on, or lose one, ` +
         "so it is refused, and writes nothing.",
       resolve: `First ${UNCLEAR_HINT}.`,
     };

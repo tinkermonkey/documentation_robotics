@@ -1052,7 +1052,7 @@ export const changesetCommitTool: McpToolDefinition<typeof inputSchema> = {
     "landed). Validation errors the changeset introduces refuse it, as do changeset-only sessions (DrBot) and " +
     "verification and upgrade records. Drift does not, with one exception: a drifted changeset lands, and the result says what the base " +
     "overlapped and what landing did about it (force is ignored). An update to an element the base edited after the plan was " +
-    "staged lands only the fields the plan changed, on the base's edit; it is refused, writing nothing, only when an edit would reach another element than its own or be lost with one that is moved or replaced " +
+    "staged lands only the fields the plan changed, on the base's edit; it is refused, writing nothing, only when an edit or a link would reach another element than its own or be lost with one that is moved or replaced " +
     "(the refusal names both and how to settle it, with keep-base too), or the plan and the base both changed the same field (send that field again with model_update: it is then read as changed from the base's value). " +
     "onConflict: \"keep-base\" lands it instead, keeping the base's value for those fields only and landing the plan's others, as a plan landing after " +
     "the slices built from it should. A changeset's dependsOn must have landed, or come " +

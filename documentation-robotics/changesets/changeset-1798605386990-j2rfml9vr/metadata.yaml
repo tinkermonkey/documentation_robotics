@@ -1,0 +1,9 @@
+id: changeset-1798605386990-j2rfml9vr
+name: 2866-links-keep-their-elements
+description: Every staged link records the elements at its ends, and a landing refuses when a link, an edit or a delete would reach another element than its own, naming both (#2866, the first of three PRs)
+created: 2026-12-30T04:36:27.106Z
+status: staged
+baseSnapshot: v2:sha256:903a58f54d41bae358c49f6f16a0aee110de4c58167969c9b100634e6bcfa1e4
+origin:
+  kind: plan
+purpose: plan

@@ -438,12 +438,17 @@ supposed to confirm it, and git already shows everything that changed.
   stored id (UUID) when it lands, so a later landing, and a plan that depends on this one, can tell which element the base has (it gets another while the model still holds it
   under its old id too, or when its model file gave it none: no two elements have one stored id); a relationship that named the replaced element by its UUID names the id instead. Once the base has the one that took the id (a slice of
   the plan landed it), the update is an edit of it, compared with `madeOn`, and merged or refused as any other. `changeset_show` marks the update
-  `(another element takes this id)`. A link the base gave the replaced element stays on the id, and is named when the changeset has a base index
-  (`linked-in-base`, or in the `consequence` of its other overlap). Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
+  `(another element takes this id)`. Undoing the rename puts the element back with the base's edits to it. An older dr (0.25.0)
   reads a changeset with `madeOn` without it, and one that writes to the changeset drops it from every change: the update then merges as an edit there.
+- A link names its ends by id, so a staged link says which elements it was made on: its `madeOn` holds, for each end (`source`, `target`) that is an
+  element, the stored id, the name and, where the plan moves the element, the `path` it had (#2866). An added link has the elements the plan has at its
+  ends once the call is staged, a removed one those it had before. When the plan removes a link of one element and then makes the same link for the
+  element that takes its id, both changes are staged, and `relationship_add` puts a removed link back only for the element it was removed from. The
+  record is no part of what a landed part is recognized by. An older dr (0.25.0) reads such a plan without the record and lands links by id, in order;
+  one that writes to the changeset drops the record from every link, and they then land as they did before 0.26.0.
 - A landing of element changes is refused, whatever `onConflict` says, and writes nothing, where it is seen to put an edit on an element it was not made to,
   or to lose an element, or an edit the base made to one, with a move or a replacement (#2775). That is when:
-  - the plan edits or deletes an element whose id the base has given to another. The stored ids tell, with the name or the place the first one has now: an
+  - the plan edits or deletes an element the base has moved to another id, or whose id the base has given to another. The stored ids tell, with the name or the place the first one has now: an
     element the base deleted and made again under the same name since the change was staged counts as the same one, unless nothing says when it was made.
   - the plan moves an element (a swap, a rename onto a taken id or to a free one) that the base has edited since or moved to a third id, or
     moves it to an id the base gave to another element, whatever that one is called. A rename staged before 0.26.0 is known only by the name and creation
@@ -456,14 +461,18 @@ supposed to confirm it, and git already shows everything that changed.
     replacement, which left the element the replaced one's stored id, or when the update was staged before 0.26.0 and has no `madeOn`, its two sides
     were created at different times and the base edited the element since.
 
+  - a link would not end up between its own elements (#2866): one the plan adds or removes on an id the base has given to another element, one the
+    base made on an element the plan moves or replaces, which the plan does not bring along, or one a rename carries that the base has removed since.
+    A link goes with an element that is deleted, as ever, and one the base made on an element the plan only deletes is named, not refused.
+
   The refusal, and `unclear` in the drift's `merge`, name both elements and the values at stake. `keep-base` can't settle it: a value of one element is
   not one to keep on another. Read them (`model_show` with `base: true`), unstage the plan's changes to those ids and the links a rename moved
   (`changeset_unstage`; in a longer chain of moves the refusal names every id, and all go together), and stage again what is still to do: deleting the element again, as the base has it now, is how its edit is let go.
 
-  This is not every way a landing can go wrong (#2866 has the known ones). When the base moved an element too, and the plan then swaps its own copy with
-  the base's, the element lands twice, as the plan's view shows. A link names its ends by id alone, so one the plan adds or removes on an id the base has given to another
-  element lands on that element; and `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements can be
-  on the wrong one. Read those links, or the merge's changes, before landing.
+  What is not seen (#2866): a link staged before 0.26.0, or in a changeset an older dr has written to since, says nothing of its elements, so it lands
+  on whatever has the id. An element whose model file holds no stored id is known by one made from its path, so two such elements that changed places
+  look like themselves. And `changeset_merge` compares two branches by id, so what it stages from a branch that moved elements, links included, can be
+  on the wrong one: read the merge's changes before landing.
 
 - A part of a plan (`ids`, `milestone`, `withSourceReference`) takes both halves of a move or neither: the change that puts the element at its
   new id and the one that takes it from the old. A part with one half is refused with the id to add, and `crossing: "include"` brings the other.

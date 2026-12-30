@@ -308,7 +308,7 @@ export async function insertWorkflowStep(
       const attributes = { ...((before.attributes as Record<string, unknown>) ?? {}), sequence: move.to };
       changes.push({ type: "update", elementId: move.id, layerName: "product", before, after: { ...before, attributes } });
     }
-    const removals: string[] = [...plan.unstageKeys];
+    const removals: StagedChange[] = [...plan.unstageKeys];
     for (const rel of replaced) {
       if (rel.status === "added") removals.push(...stagedRelationshipKeys(graph, active, "relationship-add", rel));
       else changes.push(relationshipDeleteChange(rel));

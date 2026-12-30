@@ -11,7 +11,7 @@
 import path from "path";
 import { rm } from "fs/promises";
 import ansis from "ansis";
-import { StagedChangesetStorage, type ElementRebase, type LandingBase } from "./staged-changeset-storage.js";
+import { StagedChangesetStorage, type ElementRebase, type LandingBase, type StagedKey, stagedAfter } from "./staged-changeset-storage.js";
 import { resolveDependsOn, stagedDependentsOf, unlandedDependencies } from "./changeset-dependencies.js";
 import { landedPartName, partParentName } from "./landed-part-records.js";
 import { changesetsNamed, SharedChangesetNameError } from "./changeset-lookup.js";
@@ -28,7 +28,7 @@ import {
 import { changesetNotStagedError, LANDED_PLAN_NEXT_STEP, landedActiveChangesetError, landingLockOwner, refuseWhileLanding, ChangesetRemovalRefusedError } from "./changeset-write-refusal.js";
 import { BaseSnapshotManager } from "./base-snapshot-manager.js";
 import { assertRunningCodeInstalled } from "../utils/running-code.js";
-import { Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
+import { type Change, Changeset, StagedChange, withSequenceNumbers, type ChangesetStatus, type LandedPart } from "./changeset.js";
 import { ChangesetValidator } from "./changeset-validator.js";
 import { fileExists } from "../utils/file-io.js";
 import { AnnotationStore, STAGED_ANNOTATIONS_DIR } from "./annotation-store.js";
@@ -59,6 +59,7 @@ import {
   SeverityNumber,
 } from "../telemetry/index.js";
 import type { ChangesetOrigin } from "./changeset-review.js";
+import { isLinkChange, stampLinkEnds } from "./link-ends.js";
 import { mergeConflictRefusal } from "./model-merge-conflicts.js";
 import {
   creationPurpose,
@@ -717,8 +718,9 @@ export class StagingAreaManager {
       throw changesetNotStagedError(changeset);
     }
 
+    const [stamped] = await this.withLinkEnds(changeset, [change], changeset.changes);
     const stagedChange: Omit<StagedChange, "sequenceNumber"> = {
-      ...change,
+      ...stamped,
       timestamp: change.timestamp || new Date().toISOString(),
     };
 
@@ -733,6 +735,14 @@ export class StagingAreaManager {
     // Invalidate projection cache for this layer
     const engine = await this.getProjectionEngine();
     engine.invalidateOnStage(changesetId, change.layerName);
+  }
+
+  /** The changes, each link with the elements at its ends (`stampLinkEnds`), as this changeset has them (#2866). */
+  private async withLinkEnds<T extends Omit<StagedChange, "sequenceNumber">>(changeset: Changeset, changes: T[], left: ReadonlyArray<Change>): Promise<T[]> {
+    const model = this.model;
+    if (!model || !changes.some(isLinkChange) || typeof model.getBaseLayer !== "function") return changes;
+    const engine = await this.getProjectionEngine();
+    return stampLinkEnds(changes, changeset.changes, left, await engine.landingBase(model, changeset));
   }
 
   /**
@@ -760,8 +770,8 @@ export class StagingAreaManager {
     changesetId: string,
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
-    /** Element ids whose staged changes are unstaged in the same write (see StagedChangesetStorage.addChanges). */
-    removals: string[] = []
+    /** Staged changes, or element ids whose staged changes, are unstaged in the same write (see StagedChangesetStorage.addChanges). */
+    removals: StagedKey[] = []
   ): Promise<ElementRebase[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
     await assertRunningCodeInstalled();
@@ -775,9 +785,11 @@ export class StagingAreaManager {
     }
     const now = new Date().toISOString();
     const base = await this.landingBase(changeset, changes);
+    const left = stagedAfter(changeset.changes, rewrites, removals);
+    const stamped = await this.withLinkEnds(changeset, changes, left);
     await this.storage.addChanges(
       changesetId,
-      changes.map((change) => ({ ...change, timestamp: change.timestamp || now })),
+      stamped.map((change) => ({ ...change, timestamp: change.timestamp || now })),
       rewrites.map((r) => ({ elementId: r.elementId, change: { ...r.change, timestamp: r.change.timestamp || now } })),
       removals,
       base
@@ -858,7 +870,7 @@ export class StagingAreaManager {
    * @param elementId - ID of the element to remove all changes for
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
-  async unstage(changesetId: string, elementId: string): Promise<void> {
+  async unstage(changesetId: string, elementId: StagedKey): Promise<void> {
     this.validateChangesetId(changesetId);
 
     const changeset = await this.resolve(changesetId);
@@ -875,7 +887,7 @@ export class StagingAreaManager {
 
     // Invalidate projection cache for the removed element's layers
     const engine = await this.getProjectionEngine();
-    await engine.invalidateOnUnstage(changesetId, elementId);
+    await engine.invalidateOnUnstage(changesetId, typeof elementId === "string" ? elementId : elementId.elementId);
   }
 
   /**
@@ -886,7 +898,7 @@ export class StagingAreaManager {
    * @param elementIds - change keys (element IDs, or relationship change keys) to remove
    * @throws Error if changeset ID is invalid, changeset not found, or not in 'staged' status
    */
-  async unstageMany(changesetId: string, elementIds: string[]): Promise<void> {
+  async unstageMany(changesetId: string, elementIds: StagedKey[]): Promise<void> {
     if (elementIds.length === 0) return;
     if (elementIds.length === 1) return this.unstage(changesetId, elementIds[0]);
     this.validateChangesetId(changesetId);

@@ -7109,14 +7109,14 @@ export function createCodebaseExtractHandler(deps: CodebaseToolDeps = defaultCod
             const asRead = write.removals.length ? await readJson<StoredCards>(cardsPath(projectRoot, changeset.id!)) : null;
             if (asRead) {
               const followed = new Set(carriedDone.renamed.map((r) => r.to.id));
-              await writeCardsRecord(projectRoot, changeset.id!, { ...asRead, staged: [...(asRead.staged ?? []), ...stillStaged.filter((st) => followed.has(st.id))], leaving: write.removals });
+              await writeCardsRecord(projectRoot, changeset.id!, { ...asRead, staged: [...(asRead.staged ?? []), ...stillStaged.filter((st) => followed.has(st.id))], leaving: write.removals.map((c) => c.elementId) });
             }
             try {
               resolvedConflicts = await manager.stageMany(changeset.id!, write.changes, write.rewrites, write.removals);
             } catch (error) {
               // Put back only when nothing was written: an error can also come after the changeset was saved.
               const held = asRead ? await manager.load(changeset.id!).catch(() => null) : null;
-              if (held && write.removals.every((id) => held.changes.some((c) => c.elementId === id))) await writeCardsRecord(projectRoot, changeset.id!, asRead!);
+              if (held && write.removals.every(({ elementId }) => held.changes.some((c) => c.elementId === elementId))) await writeCardsRecord(projectRoot, changeset.id!, asRead!);
               throw error;
             }
           } catch (error) {

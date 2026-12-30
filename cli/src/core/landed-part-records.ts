@@ -25,6 +25,7 @@ import { hasConflictMarkers } from "./model-merge-conflicts.js";
 import yaml from "yaml";
 import { atomicWrite, ensureDir } from "../utils/file-io.js";
 import type { LandedPart, StagedChange } from "./changeset.js";
+import { isLinkChange } from "./link-ends.js";
 
 /** The folder of a plan's landed-part records, inside the plan's changeset folder. */
 export const LANDED_DIR = "landed";
@@ -36,9 +37,12 @@ function stableJson(value: unknown): string {
   );
 }
 
-/** What a staged change does, without its bookkeeping (number, time): two copies compare equal. */
+/**
+ * What a staged change does, without its bookkeeping (number, time): two copies compare equal. The elements a link
+ * was made on (`madeOn`) are left out: an older version drops them from a plan it writes, and the link is the same.
+ */
 export function changeContent(change: StagedChange): string {
-  return stableJson({ type: change.type, elementId: change.elementId, layerName: change.layerName, before: change.before, after: change.after, madeOn: change.madeOn });
+  return stableJson({ type: change.type, elementId: change.elementId, layerName: change.layerName, before: change.before, after: change.after, madeOn: isLinkChange(change) ? undefined : change.madeOn });
 }
 
 /** A short hash of a change's content, as a landed-part record keeps it. */

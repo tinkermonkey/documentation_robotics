@@ -28,7 +28,8 @@ import { countStagedChanges } from "./changeset-summary.js";
 import { ChangesetGraph } from "./changeset-graph.js";
 import type { Model } from "./model.js";
 import { milestoneScope, scopeViewOfGraph } from "./milestone-scope.js";
-import { plannedMoves } from "./landing-merge.js";
+import { plannedMoves, takerOf } from "./landing-merge.js";
+import { linkEnds } from "./link-ends.js";
 import { CLIError, ErrorCategory } from "../utils/errors.js";
 
 /** What to do with links that cross the boundary of the part. */
@@ -206,6 +207,9 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     );
   }
 
+  // Elements the plan gives an id that another has in the base: a link made on one needs that change, like one to an element it adds (#2866).
+  const takers = new Map(changes.flatMap((change) => (change.type === "update" && takerOf(change) ? [[graph.resolve(change.elementId), takerOf(change)!.id] as const] : [])));
+
   // The links that cross the boundary: one end chosen, the other a staged add that is not.
   const inPart = (part: Set<string>, id: string) => part.has(id) || linkedOnly.has(id);
   const crossingOf = (part: Set<string>): CrossingLink[] => {
@@ -216,7 +220,8 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
       if (sourceIn === targetIn) continue;
       const inside = sourceIn ? link.source : link.target;
       const outside = sourceIn ? link.target : link.source;
-      if (added.has(outside)) crossing.push({ op: link.op, source: link.source, predicate: link.predicate, target: link.target, inside, outside });
+      const taker = link.op === "relationship-add" ? linkEnds(link.change)[sourceIn ? "target" : "source"]?.id : undefined;
+      if (added.has(outside) || (taker && taker === takers.get(outside))) crossing.push({ op: link.op, source: link.source, predicate: link.predicate, target: link.target, inside, outside });
     }
     return crossing;
   };
@@ -226,6 +231,11 @@ export async function planPartialLanding(model: Model, changeset: Changeset, sel
     const split: SplitMove[] = [];
     for (const { change, from: found, leaves } of plannedMoves(changes)) {
       const [from, to] = [String(found.path), change.elementId].map((id) => graph.resolve(id));
+      // Where the base has moved the element since, a delete the plan made of it there leaves its old id too (#2866).
+      for (const other of changes) {
+        const at = graph.resolve(other.elementId);
+        if (other.type === "delete" && at !== from && other.before?.id === found.id && part.has(at) && !part.has(to)) split.push({ from: at, to, outside: to });
+      }
       if (!leaves || part.has(from) === part.has(to)) continue;
       const now = (await model.getBaseLayer(change.layerName))?.getElement(from);
       if (now && (now.id === found.id || now.name === found.name)) split.push({ from, to, outside: part.has(from) ? to : from });

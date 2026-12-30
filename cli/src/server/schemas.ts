@@ -716,7 +716,7 @@ const ChangesetOverlappingSchema = (description: string) => z.object({
         plan: z.string().nullable(),
       })).optional().describe('Each field of conflicts with both values, shortened, null when none'),
       unclear: z.string().optional()
-        .describe('Only when elements were moved or replaced and landing would put an edit on one it was not made to, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
+        .describe('Only when elements were moved or replaced and landing would put an edit or a link on one it was not made on, or lose one: which, in words. A commit is refused (409), with onConflict: keep-base too, until the changes to them are unstaged and staged again'),
     }).optional().describe('On a changed-in-base update that recorded what it was made on: how a commit merges it onto the base\'s edit, by field'),
   })),
   relationships: z.array(z.object({
@@ -885,7 +885,7 @@ export const ChangeOriginSchema = z.object({
   .openapi('ChangeOrigin');
 
 const MadeOnSchema = z.record(z.string(), z.unknown()).optional()
-  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. Absent in older changesets');
+  .describe('The element the change was made on, as the plan found it, where before does not say it: on the add or update a rename stages, the element whose content it carries. On an update where it is another element than before (another stored id), that element takes the id and replaces the one there. On a relationship change, the elements at its ends (source, target): the stored id and name of each, and its path at another id. Absent in older changesets');
 
 /** A change as stored in a tombstone (compact: no `before` on an add). */
 const CompactChangeSchema = z.object({

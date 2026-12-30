@@ -354,10 +354,10 @@ components:
                         type: string
                         description:
                           "Only when elements were moved or replaced and landing would put an
-                          edit on one it was not made to, or lose one: which, in
-                          words. A commit is refused (409), with onConflict:
-                          keep-base too, until the changes to them are unstaged
-                          and staged again"
+                          edit or a link on one it was not made on, or lose one:
+                          which, in words. A commit is refused (409), with
+                          onConflict: keep-base too, until the changes to them
+                          are unstaged and staged again"
                     required:
                       - plan
                       - base
@@ -4697,7 +4697,10 @@ paths:
                                 carries. On an update where it is another
                                 element than before (another stored id), that
                                 element takes the id and replaces the one there.
-                                Absent in older changesets"
+                                On a relationship change, the elements at its
+                                ends (source, target): the stored id and name of
+                                each, and its path at another id. Absent in
+                                older changesets"
                           required:
                             - type
                             - elementId
@@ -4781,7 +4784,10 @@ paths:
                             rename stages, the element whose content it carries.
                             On an update where it is another element than before
                             (another stored id), that element takes the id and
-                            replaces the one there. Absent in older changesets"
+                            replaces the one there. On a relationship change,
+                            the elements at its ends (source, target): the
+                            stored id and name of each, and its path at another
+                            id. Absent in older changesets"
                         blockers:
                           type: array
                           items:
@@ -6069,11 +6075,12 @@ paths:
                                       type: string
                                       description:
                                         "Only when elements were moved or replaced and landing would put an
-                                        edit on one it was not made to, or lose
-                                        one: which, in words. A commit is
-                                        refused (409), with onConflict:
-                                        keep-base too, until the changes to them
-                                        are unstaged and staged again"
+                                        edit or a link on one it was not made
+                                        on, or lose one: which, in words. A
+                                        commit is refused (409), with
+                                        onConflict: keep-base too, until the
+                                        changes to them are unstaged and staged
+                                        again"
                                   required:
                                     - plan
                                     - base
@@ -6537,11 +6544,12 @@ paths:
                                       type: string
                                       description:
                                         "Only when elements were moved or replaced and landing would put an
-                                        edit on one it was not made to, or lose
-                                        one: which, in words. A commit is
-                                        refused (409), with onConflict:
-                                        keep-base too, until the changes to them
-                                        are unstaged and staged again"
+                                        edit or a link on one it was not made
+                                        on, or lose one: which, in words. A
+                                        commit is refused (409), with
+                                        onConflict: keep-base too, until the
+                                        changes to them are unstaged and staged
+                                        again"
                                   required:
                                     - plan
                                     - base

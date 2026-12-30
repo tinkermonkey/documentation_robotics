@@ -38,7 +38,9 @@
 import { deterministicUUID, standInId } from "../utils/id-generator.js";
 import { readStagedSourceReference, setStagedSourceReference } from "./staged-source-reference.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
-import type { Change, StagedChange } from "./changeset.js";
+import { type LinkedModel, misplacedLinks } from "./link-ends.js";
+import type { Change, Changeset, StagedChange } from "./changeset.js";
+import type { Model } from "./model.js";
 
 /** A staged change, numbered or not: the plan's order is the sequence number when it has one, else the list's. */
 type Staged = Change & Partial<Pick<StagedChange, "sequenceNumber">>;
@@ -434,6 +436,7 @@ function sameContent(one: Record<string, unknown>, other: Record<string, unknown
  * to an element the plan moves (#2775). An update or a delete names its element by the id it has a place at,
  * and the base may have given that place to another, or moved the element, since. The stored id says so:
  *
+ * - An edit or a delete of an element the base has moved to another id, whether or not another took its place.
  * - An edit or a delete of an element, where the base has another at its id. One the base made again there under
  *   the same name since the change was staged is the same element, as it is everywhere the dotted id is the identity.
  * - An element the plan moves (`plannedMoves`), which the base edited since where the plan takes it from, or moved
@@ -446,10 +449,22 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
   const refuse = (change: Staged, elementId: string, merge: FieldMerge & Pick<LandingMerge, "moves">) =>
     refused.push({ elementId, layer: change.layerName, ...(change.sequenceNumber !== undefined ? { sequence: change.sequenceNumber } : {}), ...merge });
 
+  const moves = plannedMoves(folded);
+  const moved = new Set(moves.map(({ from }) => from.id));
   for (const [path, change] of first) {
     const found = recordedBefore(change);
     const now = at(change.layerName, path);
-    if ((change.type !== "update" && change.type !== "delete") || !found || !now) continue;
+    if ((change.type !== "update" && change.type !== "delete") || !found) continue;
+    if (!now) {
+      // Moved by the base to an id that was free. One the plan moves too is read with its move, below.
+      const place = found.id && !takerOf(change) ? at(change.layerName, found.id)?.path : undefined;
+      if (!place || place === path || moved.has(found.id)) continue;
+      refuse(change, path, unclearMerge(
+        `the plan ${change.type === "delete" ? "deletes" : "edits"} ${called({ ...found, path })}, and the base has moved it to ${place}`,
+        [{ field: "path", base: excerpt(place), plan: path }]
+      ));
+      continue;
+    }
     const lands = asItLands(change, now);
     if (takerOf(lands) || lands !== change || !found.id || !now.id || [found.id, standInId(String(found.id), path)].includes(now.id)) continue;
     const place = at(change.layerName, found.id)?.path;
@@ -465,7 +480,7 @@ function misplacedEdits(folded: ReadonlyArray<Staged>, baseElement: BaseElement)
     ));
   }
 
-  for (const { change, from } of plannedMoves(folded)) {
+  for (const { change, from } of moves) {
     const path = change.elementId;
     const there = at(change.layerName, path);
     // Made again under its name where the plan found it, it is the same element.
@@ -954,7 +969,7 @@ export function conflictMessage(conflicts: ReadonlyArray<LandingMerge>): string 
   if (unclear.length > 0) {
     const others = conflicts.filter((c) => !isUnclear(c));
     return (
-      `Elements were moved or replaced, and landing would put an edit on one it was not made to, or lose one:\n${unclear.map(unclearLine).join("\n")}\n` +
+      `Elements were moved or replaced, and landing would put an edit or a link on one it was not made on, or lose one:\n${unclear.map(unclearLine).join("\n")}\n` +
       `Nothing was landed. For each, ${UNCLEAR_HINT}.` +
       (others.length > 0 ? `\n${conflictMessage(others)}` : "")
     );
@@ -1062,7 +1077,13 @@ export function keptHint(merges: ReadonlyArray<FieldMerge>, when: "before" | "af
 }
 
 /** The base model a landing reads. */
-type BaseModel = { getBaseLayer(name: string): Promise<{ getElement(id: string): { toJSON(): unknown } | undefined } | undefined> };
+type BaseModel = LinkedModel & Partial<Pick<Model, "getVirtualProjectionEngine">>;
+
+/** The base whose links this landing meets: with the changesets it depends on landed, where one is still staged (#1292). */
+async function linkedBase(model: BaseModel, changeset: { dependsOn?: string[] }): Promise<LinkedModel> {
+  if (!changeset.dependsOn?.length || !model.getVirtualProjectionEngine) return model;
+  return model.getVirtualProjectionEngine().landingBase(model as Model, changeset as Changeset);
+}
 
 /** The base's element by layer and id, for the layers the changeset updates, deletes or moves an element in, or undefined when it does none. */
 export async function baseElements(model: BaseModel, changes: ReadonlyArray<Staged>): Promise<BaseElement | undefined> {
@@ -1076,24 +1097,33 @@ export async function baseElements(model: BaseModel, changes: ReadonlyArray<Stag
   };
 }
 
+/** The merges with the refusals of links, each where no refusal speaks of its element already. */
+function withLinks(merges: LandingMerge[], links: LandingMerge[]): LandingMerge[] {
+  const refused = new Set(merges.filter(isUnclear).map((merge) => merge.elementId));
+  const added = links.filter((link) => !refused.has(link.elementId));
+  const over = new Set(added.map((link) => link.elementId));
+  return added.length > 0 ? [...merges.filter((merge) => !over.has(merge.elementId)), ...added] : merges;
+}
+
 /**
- * Reads what landing the changeset's updates does to the elements the base edited (`landingMerges`),
- * from the base model as it is now. Writes nothing.
+ * Reads what landing the changeset's updates does to the elements the base edited (`landingMerges`), and which
+ * links would reach another element than their own (`misplacedLinks`), from the base model as it is now. Writes nothing.
  */
 export async function readLandingMerges(
   model: BaseModel,
-  changeset: { changes: ReadonlyArray<Staged> },
+  changeset: { changes: ReadonlyArray<Staged>; dependsOn?: string[] },
   onConflict: OnConflict = "refuse"
 ): Promise<LandingMerge[]> {
   const base = await baseElements(model, changeset.changes);
-  return base ? landingMerges(changeset.changes, base, onConflict) : [];
+  return withLinks(base ? landingMerges(changeset.changes, base, onConflict) : [], await misplacedLinks(await linkedBase(model, changeset), changeset.changes));
 }
 
 /** `changesKeepingBase`, against the base model as it is now. Writes nothing. */
 export async function readChangesKeepingBase<T extends Staged>(
   model: BaseModel,
-  changeset: { changes: ReadonlyArray<T> }
+  changeset: { changes: ReadonlyArray<T>; dependsOn?: string[] }
 ): Promise<KeptBase<T>> {
   const base = await baseElements(model, changeset.changes);
-  return base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [], settled: new Set() };
+  const kept: KeptBase<T> = base ? changesKeepingBase(changeset.changes, base) : { changes: [...changeset.changes], merges: [], settled: new Set() };
+  return { ...kept, merges: withLinks(kept.merges, await misplacedLinks(await linkedBase(model, changeset), changeset.changes)) };
 }

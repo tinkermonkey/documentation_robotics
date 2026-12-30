@@ -450,7 +450,7 @@ export async function deleteRelationshipBatch(
   if (active) {
     const graph = await ChangesetGraph.build(model, active);
     const toStage: Array<Omit<StagedChange, "sequenceNumber">> = [];
-    const toUnstage: string[] = [];
+    const toUnstage: StagedChange[] = [];
     for (const [index, item] of items.entries()) {
       const asSent = { index, source: item.source, target: item.target, ...(item.predicate ? { predicate: item.predicate } : {}) };
       const from = graph.resolve(item.source);

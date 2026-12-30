@@ -409,29 +409,27 @@ export class MutationHandler {
       // Staging path: stage the deletion, then stage the removal of every
       // relationship that names the element so the commit leaves no dangling rows
       // (and so commit validation does not reject the changeset for them).
-      await this.stagingManager.stage(activeChangeset.id, {
-        type: "delete",
-        elementId: this.context.elementId,
-        layerName: this.context.layerName,
-        before: this.context.before,
-        timestamp: new Date().toISOString(),
-      });
+      const timestamp = new Date().toISOString();
+      const changes: Array<Omit<StagedChange, "sequenceNumber">> = [
+        { type: "delete", elementId: this.context.elementId, layerName: this.context.layerName, before: this.context.before, timestamp },
+      ];
 
       const ids = new Set(identifiers);
       // A cascade delete stages one handler per element; a row between two deleted
       // elements must not be staged for removal twice.
-      const alreadyStaged = new Set(
-        activeChangeset.changes
-          .filter((change) => change.type === "relationship-delete")
-          .map((change) => change.elementId)
-      );
+      // One removed at this id and then added for the element that took it is there to remove (#2866).
+      const alreadyStaged = new Set<string>();
+      for (const change of activeChangeset.changes) {
+        if (change.type === "relationship-delete") alreadyStaged.add(change.elementId);
+        else if (change.type === "relationship-add") alreadyStaged.delete(change.elementId);
+      }
       const dangling = this.context.model.relationships
         .getAll()
         .filter((rel) => ids.has(rel.source) || ids.has(rel.target))
         .filter((rel) => !alreadyStaged.has(`${rel.source}::${rel.predicate}::${rel.target}`));
       for (const rel of dangling) {
         alreadyStaged.add(`${rel.source}::${rel.predicate}::${rel.target}`);
-        await this.stagingManager.stage(activeChangeset.id, {
+        changes.push({
           type: "relationship-delete",
           elementId: `${rel.source}::${rel.predicate}::${rel.target}`,
           layerName: rel.layer,
@@ -443,9 +441,10 @@ export class MutationHandler {
             ...(rel.targetLayer ? { targetLayer: rel.targetLayer } : {}),
             ...(rel.properties ? { properties: rel.properties } : {}),
           },
-          timestamp: new Date().toISOString(),
+          timestamp,
         });
       }
+      await this.stagingManager.stageMany(activeChangeset.id, changes);
       return;
     }
 

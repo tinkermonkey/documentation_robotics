@@ -276,6 +276,18 @@ export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
 }
 
 /**
+ * The changes without the copy of a staged link that lacks the elements it was made on (`madeOn`), where the copy that
+ * has them is there too: an older version saved the plan on one branch, and a git merge kept both lines (#2866).
+ */
+function withoutUnstampedCopies<T extends Change>(changes: T[]): T[] {
+  const same = ({ type, elementId, before, after, timestamp, ...rest }: T) =>
+    JSON.stringify([(rest as Partial<StagedChange>).sequenceNumber, type, elementId, timestamp, before ?? null, after ?? null]);
+  const isLink = (change: T) => change.type === "relationship-add" || change.type === "relationship-delete";
+  const stamped = new Set(changes.filter((change) => isLink(change) && change.madeOn).map(same));
+  return stamped.size === 0 ? changes : changes.filter((change) => !isLink(change) || change.madeOn || !stamped.has(same(change)));
+}
+
+/**
  * Gives a later change that repeats an earlier change's sequence number a new one, so every number
  * names one change (#1705). Two branches that each stage into one changeset number their changes
  * from the same point, and git's union merge of `changes.yaml` keeps both sides' entries: the
@@ -285,7 +297,8 @@ export function dedupeTombstones(unstaged: UnstagedChange[]): UnstagedChange[] {
  * change used is not reused). The result depends only on the file's order, so both checkouts of a
  * merged changeset renumber it the same way. Changes with no number are left alone.
  */
-export function renumberDuplicateSequences<T extends Change>(changes: T[], floor = 0): T[] {
+export function renumberDuplicateSequences<T extends Change>(all: T[], floor = 0): T[] {
+  const changes = withoutUnstampedCopies(all);
   const seen = new Set<number>();
   let duplicates = false;
   let max = floor - 1;

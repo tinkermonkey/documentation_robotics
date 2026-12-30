@@ -24,7 +24,7 @@ import { recordChangesetWrite } from "./changeset-write-activity.js";
 import path from "path";
 import yaml from "yaml";
 import ansis from "ansis";
-import type { StagedChangesetData, StagedChange, UnstagedChange, LandedPart } from "./changeset.js";
+import type { Change, StagedChangesetData, StagedChange, UnstagedChange, LandedPart } from "./changeset.js";
 import {
   Changeset,
   compactChange,
@@ -451,6 +451,36 @@ export async function changesetFilesStamp(changesetPath: string): Promise<string
     parts.push("-");
   }
   return parts.join("|");
+}
+
+/**
+ * Which staged changes a removal takes: every one with this `elementId`, or one change. A link can have several under
+ * one key: the removal of one element's, then the add of the same link for the element that took its id (#2866).
+ */
+export type StagedKey = string | (Pick<Change, "elementId" | "type"> & Partial<Pick<StagedChange, "sequenceNumber">>);
+
+/** What stays staged of `changes` once a write has made these removals and rewrites. */
+export function stagedAfter(changes: ReadonlyArray<Change>, rewrites: ReadonlyArray<{ elementId: string; change: Change }>, removals: ReadonlyArray<StagedKey>): Change[] {
+  const goes = matchesKeys(removals);
+  const left = changes.filter((change) => !goes(change));
+  for (const { elementId, change } of rewrites) {
+    const at = left.findIndex((c) => c.elementId === elementId);
+    if (at >= 0) left[at] = { ...left[at], ...change };
+  }
+  return left;
+}
+
+function matchesKeys(keys: ReadonlyArray<StagedKey>): (change: Change) => boolean {
+  const whole = new Set(keys.filter((key) => typeof key === "string"));
+  const single = keys.flatMap((key) => (typeof key === "string" ? [] : [key]));
+  return (change) =>
+    whole.has(change.elementId) ||
+    single.some(
+      (key) =>
+        key.elementId === change.elementId &&
+        key.type === change.type &&
+        (key.sequenceNumber === undefined || key.sequenceNumber === (change as Partial<StagedChange>).sequenceNumber)
+    );
 }
 
 /**
@@ -1094,7 +1124,7 @@ export class StagedChangesetStorage {
     id: string,
     changes: Array<Omit<StagedChange, "sequenceNumber">>,
     rewrites: Array<{ elementId: string; change: Omit<StagedChange, "sequenceNumber"> }> = [],
-    removals: string[] = [],
+    removals: StagedKey[] = [],
     base?: LandingBase
   ): Promise<number[]> {
     if (changes.length === 0 && rewrites.length === 0 && removals.length === 0) return [];
@@ -1105,12 +1135,12 @@ export class StagedChangesetStorage {
         const changeset = await this.loadStaged(id);
         changeset.changes = withSequenceNumbers(changeset.changes, nextSequenceNumber(changeset));
         if (removals.length > 0) {
-          const keys = new Set(removals);
-          const removed = (changeset.changes as StagedChange[]).filter((c) => keys.has(c.elementId));
+          const goes = matchesKeys(removals);
+          const removed = (changeset.changes as StagedChange[]).filter(goes);
           if (removed.length > 0) {
             const revision = nextSequenceNumber(changeset);
             changeset.lastSequence = revision;
-            changeset.changes = changeset.changes.filter((c) => !keys.has(c.elementId));
+            changeset.changes = changeset.changes.filter((c) => !goes(c));
             addTombstones(
               changeset,
               removed.map((c) => ({ sequence: c.sequenceNumber, removedAt: revision, change: compactChange(c) }))
@@ -1209,7 +1239,7 @@ export class StagedChangesetStorage {
    *
    * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
    */
-  async removeChange(id: string, elementId: string): Promise<void> {
+  async removeChange(id: string, elementId: StagedKey): Promise<void> {
     await this.removeChanges(id, [elementId]);
   }
 
@@ -1221,9 +1251,8 @@ export class StagedChangesetStorage {
    *
    * @throws {Error} If lock acquisition, changeset load, save, or lock release fails
    */
-  async removeChanges(id: string, elementIds: string[]): Promise<void> {
-    const keys = new Set(elementIds);
-    await this.removeMatching(id, (change) => keys.has(change.elementId));
+  async removeChanges(id: string, elementIds: StagedKey[]): Promise<void> {
+    await this.removeMatching(id, matchesKeys(elementIds));
   }
 
   /**

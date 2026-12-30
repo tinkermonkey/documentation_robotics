@@ -20,6 +20,7 @@ import { readStagedSourceReference, stagedSourceReference } from "./staged-sourc
 import { readAcceptedGaps, type AcceptedGap } from "./accepted-gaps.js";
 import { fieldsOf, mergeStagedChange, takeFields, takerOf } from "./landing-merge.js";
 import { foldStackedUpdates } from "./staged-snapshot-fold.js";
+import { ElementsById, type LinkEnds, linkEnds, madeOnEnds } from "./link-ends.js";
 import { loadDependencyChain, type MissingDependency } from "./changeset-dependencies.js";
 import { StagedChangesetStorage } from "./staged-changeset-storage.js";
 
@@ -194,6 +195,13 @@ export class ChangesetGraph {
   /** UUID → dotted path, so relationship rows that name elements by UUID still resolve. */
   private readonly uuidToPath = new Map<string, string>();
   private adjacency: Map<string, Neighbor[]> | null = null;
+  /** The base's record of each element, by path and stored id, for {@link ends}. */
+  private readonly baseRecords = new Map<string, Record<string, unknown>>();
+  /** Which element is at each id as the changes leave it. */
+  private readonly ends = new ElementsById((id) => this.baseRecords.get(id));
+  /** The deletion each deleted link was last staged with, and the deleted link one added for another element covers (#2866). */
+  private readonly deletedBy = new Map<string, StagedChange>();
+  private readonly covered = new Map<string, GraphRelationship>();
   /** The staged changes this projection applied, in sequence order. */
   private appliedChanges: StagedChange[] = [];
   /** Elements the changeset adds and then deletes (see `netZeroElements`). */
@@ -233,6 +241,7 @@ export class ChangesetGraph {
       for (const element of layer.listElements()) {
         const record = element.toJSON() as unknown as Record<string, unknown>;
         graph.putElement(fromRecord(record, layerName, "unchanged"), record);
+        for (const id of [record.path, record.id]) if (typeof id === "string") graph.baseRecords.set(id, record);
       }
     }
 
@@ -308,6 +317,8 @@ export class ChangesetGraph {
     }
     // A pair a dependency staged is the dependency's, not this changeset's to unstage (#2278).
     this.addedThenDeleted.clear();
+    this.deletedBy.clear();
+    this.covered.clear();
   }
 
   /** Maps a UUID to its dotted path; returns any other identifier unchanged. */
@@ -322,6 +333,12 @@ export class ChangesetGraph {
   /** An element's stored record as the changeset leaves it (the shape of its `toJSON`). */
   getRecord(id: string): Record<string, unknown> | undefined {
     return this.records.get(this.resolve(id));
+  }
+
+  /** The elements at a link's ends in the projection, as a staged link records them. */
+  linkEnds(link: { source: string; target: string }): LinkEnds {
+    const [source, target] = [this.ends.endAt(link.source), this.ends.endAt(link.target)];
+    return { ...(source ? { source } : {}), ...(target ? { target } : {}) };
   }
 
   /** Every relationship in the projection, including the ones the changeset deletes. */
@@ -426,6 +443,7 @@ export class ChangesetGraph {
   }
 
   private apply(change: StagedChange): void {
+    this.ends.apply(change);
     switch (change.type) {
       case "add": {
         if (!change.after) return;
@@ -491,6 +509,10 @@ export class ChangesetGraph {
           existing.alreadyInBase = true;
           return;
         }
+        // Of another element than the one whose link this changeset deleted here: a link of its own (#2866).
+        const deletion = existing?.status === "deleted" ? this.deletedBy.get(key) : undefined;
+        const another = !!deletion && !madeOnEnds(deletion, linkEnds(change), rel);
+        if (another) this.covered.set(key, existing!);
         this.relationshipsByKey.set(key, {
           ...rel,
           layer: data.layer ?? change.layerName,
@@ -498,8 +520,8 @@ export class ChangesetGraph {
           ...(data.properties ? { properties: data.properties } : {}),
           // Re-adding a relationship this changeset deleted restores it. A committed changeset's add
           // is in the base because the changeset landed it, so it stays an add.
-          status: existing?.status === "deleted" ? "unchanged" : "added",
-          ...(existing?.raw ? { raw: existing.raw } : {}),
+          status: existing?.status === "deleted" && !another ? "unchanged" : "added",
+          ...(existing?.raw && !another ? { raw: existing.raw } : {}),
         });
         return;
       }
@@ -516,8 +538,14 @@ export class ChangesetGraph {
         });
         const existing = this.relationshipsByKey.get(key);
         if (!existing) return;
-        if (existing.status === "added") this.relationshipsByKey.delete(key);
-        else existing.status = "deleted";
+        if (existing.status === "added") {
+          const covered = this.covered.get(key);
+          if (covered) this.relationshipsByKey.set(key, covered);
+          else this.relationshipsByKey.delete(key);
+        } else {
+          existing.status = "deleted";
+          this.deletedBy.set(key, change);
+        }
         return;
       }
     }

@@ -20,7 +20,7 @@ const plainPath = (file: string | null | undefined) => (file ? file.replace(/\\/
 export class StagedEdits {
   /** The changeset as the edits leave it. */
   readonly changeset: Changeset;
-  private readonly removals = new Set<string>();
+  private readonly removals = new Set<StagedChange>();
   private readonly rewrites = new Map<string, Unnumbered>();
   private readonly adds = new Map<string, Unnumbered>();
 
@@ -41,7 +41,7 @@ export class StagedEdits {
     return () => {
       this.changeset.changes = changes;
       for (const held of [this.removals, this.rewrites, this.adds]) held.clear();
-      for (const id of removals) this.removals.add(id);
+      for (const change of removals) this.removals.add(change);
       for (const [id, change] of rewrites) this.rewrites.set(id, change);
       for (const [id, change] of adds) this.adds.set(id, change);
     };
@@ -52,7 +52,7 @@ export class StagedEdits {
     const add = this.addOf(id);
     if (!add) return [];
     const links = this.linksAt(id);
-    for (const c of [add, ...links]) this.remove(c.elementId);
+    for (const c of [add, ...links]) this.remove(c);
     return links.map((l) => l.elementId);
   }
 
@@ -94,7 +94,7 @@ export class StagedEdits {
     }
     after.path = to.id;
     const links = this.linksAt(id);
-    for (const c of [add, ...links]) this.remove(c.elementId);
+    for (const c of [add, ...links]) this.remove(c);
     this.add({ ...unnumbered(add), elementId: to.id, after });
     const moved = (end: string) => (this.graph.resolve(end) === id ? to.id! : end);
     for (const link of links) {
@@ -105,7 +105,7 @@ export class StagedEdits {
   }
 
   /** The arguments of one `stageMany` that writes these edits with a run's own changes over them. */
-  with(changes: readonly Unnumbered[], rewrites: readonly Rewrite[]): { changes: Unnumbered[]; rewrites: Rewrite[]; removals: string[] } {
+  with(changes: readonly Unnumbered[], rewrites: readonly Rewrite[]): { changes: Unnumbered[]; rewrites: Rewrite[]; removals: StagedChange[] } {
     const adds = new Map(this.adds);
     const over = new Map(this.rewrites);
     // The run planned over the edits, so its rewrite of an element they touched holds theirs.
@@ -122,10 +122,10 @@ export class StagedEdits {
     return [...new Set(at)].filter((c) => c.type === "relationship-add");
   }
 
-  private remove(key: string): void {
-    this.changeset.changes = this.changeset.changes.filter((c) => c.elementId !== key);
-    this.rewrites.delete(key);
-    if (!this.adds.delete(key)) this.removals.add(key);
+  private remove(change: StagedChange): void {
+    this.changeset.changes = this.changeset.changes.filter((c) => c !== change);
+    this.rewrites.delete(change.elementId);
+    if (!this.adds.delete(change.elementId)) this.removals.add(change);
   }
 
   private add(change: Unnumbered): void {

@@ -19,6 +19,8 @@ import { ChangesetGraph } from "../../core/changeset-graph.js";
 import { changedFields } from "../../core/changeset-summary.js";
 import type { Changeset, StagedChange } from "../../core/changeset.js";
 import { Element } from "../../core/element.js";
+import { type LinkEnds, linkEnds, madeOnEnds } from "../../core/link-ends.js";
+import type { StagedKey } from "../../core/staged-changeset-storage.js";
 import { asItLands, landedId, createdAt, fieldsOf, isElementRecord, landingConflicts, mergeStagedChange, takeFields, readLandingMerges, unsentFields, isUnclear, UNCLEAR_HINT, takerOf } from "../../core/landing-merge.js";
 import { Layer } from "../../core/layer.js";
 import type { Model } from "../../core/model.js";
@@ -183,10 +185,10 @@ export async function renameElementId(model: Model, layerName: string, element: 
   let keptFromBase: string[] = [];
   if (active) {
     // The model as the landing will meet it: with the changesets this one depends on landed (#2732).
-    const base = { getBaseLayer: (name: string) => model.getVirtualProjectionEngine().projectDependencies(model, active, name) };
+    const base = await model.getVirtualProjectionEngine().landingBase(model, active);
     await assertNoConflict(base, active, ids, oldId, newId);
     const staged = active.changes as StagedChange[];
-    const removals: string[] = own.map((c) => c.elementId);
+    const removals: StagedKey[] = own.map((c) => c.elementId);
     const baseLayer = await base.getBaseLayer(layerName);
     const baseElement = baseLayer?.getElement(oldId);
     // The id being taken is one this changeset deleted, by any of its ids: take the delete back.
@@ -240,10 +242,14 @@ export async function renameElementId(model: Model, layerName: string, element: 
     for (const rel of touching) {
       // Who staged the link goes with it under its new ids: an accepted suggestion doesn't become the agent's own edit.
       let origin: (typeof staged)[number]["origin"];
+      // The element at its other end stays the one the link was made on, whatever the base has there by now (#2866).
+      let madeOn: LinkEnds | undefined;
       if (rel.status === "added" && !rel.alreadyInBase) {
-        const keys = stagedRelationshipKeys(graph, active, "relationship-add", rel);
-        removals.push(...keys);
-        origin = staged.find((c) => c.type === "relationship-add" && keys.includes(c.elementId))?.origin;
+        const own = stagedRelationshipKeys(graph, active, "relationship-add", rel);
+        removals.push(...own);
+        origin = own[0]?.origin;
+        const { source, target } = own[0] ? linkEnds(own[0]) : {};
+        madeOn = { ...(source && rel.source !== oldId ? { source } : {}), ...(target && rel.target !== oldId ? { target } : {}) };
       } else {
         const source = rel.raw?.source ?? rel.source;
         const target = rel.raw?.target ?? rel.target;
@@ -256,13 +262,12 @@ export async function renameElementId(model: Model, layerName: string, element: 
       }
       const after = row(rel, moved(rel.source), moved(rel.target));
       // A relationship the changeset removes and this puts back as it was: unstage the removal.
-      const removed = stagedRelationshipKeys(graph, active, "relationship-delete", after).filter((key) =>
-        staged.some(
-          (c) =>
-            c.type === "relationship-delete" &&
-            c.elementId === key &&
-            stableJson((c.before as { properties?: unknown } | undefined)?.properties ?? null) === stableJson(rel.properties ?? null)
-        )
+      // One of the element that had the id before is that element's, and stays (#2866).
+      const ends = graph.linkEnds(rel);
+      const removed = stagedRelationshipKeys(graph, active, "relationship-delete", after).filter(
+        (c) =>
+          madeOnEnds(c, ends, after) &&
+          stableJson((c.before as { properties?: unknown } | undefined)?.properties ?? null) === stableJson(rel.properties ?? null)
       );
       if (removed.length > 0) {
         removals.push(...removed);
@@ -274,6 +279,7 @@ export async function renameElementId(model: Model, layerName: string, element: 
         layerName: rel.layer,
         after: { ...after, category: "structural" },
         ...(origin ? { origin } : {}),
+        ...(madeOn ? { madeOn: { ...madeOn } } : {}),
       });
     }
     await manager.stageMany(active.id!, [...changes, ...adds], [], removals);
