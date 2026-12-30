@@ -270,11 +270,12 @@ function programElement(index: ExistingIndex, program: string) {
 /**
  * The elements the changed code uses ({@link ChangedUse}), one lead each: those under a changed condition first, then
  * the calls made for what they do, then the other calls on changed lines, and the common helpers last. `notComputed`
- * says why there is no reading, when git gave no changed lines: an empty list would read as none.
+ * says why there is no reading, when git could not give the changed lines: an empty list would read as none.
  */
 export function usedByChanged(input: ChangedUsesInput): { uses: ChangedUse[]; notComputed?: string } {
   const { changes, extraction, exclude } = input;
-  if (!changes.hunks || changes.hunksError) return { uses: [], notComputed: changes.hunksError ?? "git gave no changed lines for the range" };
+  if (changes.hunksError) return { uses: [], notComputed: changes.hunksError };
+  if (!changes.hunks) return { uses: [] };
   const index = indexExisting(input.graph, { renames: input.renames });
   const layers = input.layers?.length ? new Set(input.layers) : null;
   const weak = weakCallKeys(extraction);

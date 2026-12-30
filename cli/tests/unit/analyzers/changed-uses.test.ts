@@ -186,8 +186,8 @@ describe("usedByChanged (#2721)", () => {
     expect(found).toEqual([["send", "changedLine"]]);
   });
 
-  it("says it has no reading when git gave no changed lines", () => {
-    const input = { changes: { changed: new Set(["src/run.ts"]) }, textOf: () => "", extraction: { project: P, edges: [], config: { rules: [], edgeMappings: [] } as never }, graph: { elements: new Map() } as never, exclude: new Set<string>() };
-    expect(usedByChanged(input)).toEqual({ uses: [], notComputed: "git gave no changed lines for the range" });
+  it("says it has no reading when git could not give the changed lines", () => {
+    const input = { changes: { changed: new Set(["src/run.ts"]), hunks: new Map(), hunksError: "fatal: bad object abc123" }, textOf: () => "", extraction: { project: P, edges: [], config: { rules: [], edgeMappings: [] } as never }, graph: { elements: new Map() } as never, exclude: new Set<string>() };
+    expect(usedByChanged(input)).toEqual({ uses: [], notComputed: "fatal: bad object abc123" });
   });
 });

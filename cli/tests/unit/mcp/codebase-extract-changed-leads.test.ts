@@ -1,0 +1,161 @@
+/**
+ * What a `since` run names of its range through the tool, in a real git repository: the model's elements
+ * sourced to the changed files, read against the changed lines (#2835), and the unchanged ones the changed
+ * code calls or runs (#2721). Counted, listed, read back with list:, and never staged.
+ */
+
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
+import { execFileSync } from "node:child_process";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { Model } from "../../../src/core/model.js";
+import { clearModelCache } from "../../../src/mcp/tools/shared.js";
+import { createCodebaseExtractHandler } from "../../../src/mcp/tools/codebase-extract.js";
+import { modelAddHandler } from "../../../src/mcp/tools/model-add.js";
+import type { CodebaseToolDeps } from "../../../src/mcp/tools/codebase-shared.js";
+import { writeIndexMeta, writeSession } from "../../../src/analyzers/session-state.js";
+import type { AnalyzerBackend } from "../../../src/analyzers/base-analyzer.js";
+import { collectExtraction } from "../../../src/analyzers/cards/extract.js";
+import { CONFIG, P, fakeGraph, type FakeProject } from "../../helpers/fake-cbm-graph.js";
+
+const SLOW = 60_000;
+const fn = (name: string) => `application.applicationfunction.${name}`;
+const GIT = "technology.systemsoftware.git";
+
+const STATE = "export function ready() {\n  return true;\n}\nexport function idle() {\n  return false;\n}\n";
+const HELPERS = "export function announce() {}\nexport function send(s: string) {}\nexport function format(s: string) { return s; }\n";
+const RUN = `import { announce, format, send } from "./helpers.js";
+export function run(name: string) {
+  send(format(name));
+  if (name) {
+    announce();
+  }
+}
+`;
+const BASE: Record<string, string> = { "src/run.ts": RUN, "src/state.ts": STATE, "src/helpers.ts": HELPERS };
+/** `run` announces only when ready, which changed, and now runs git. */
+const BUILT: Record<string, string> = {
+  "src/run.ts": RUN.replace("if (name) {", 'execFileSync("git", ["status"]);\n  if (ready()) {'),
+  "src/state.ts": STATE.replace("return true;", "return Date.now() > 0;"),
+};
+
+const node = (name: string, file: string, start: number, end: number) => ({
+  label: "Function",
+  name,
+  qualified_name: `${P}.${file.replace(/\.ts$/, "").replace(/\//g, ".")}.${name}`,
+  file_path: file,
+  start_line: start,
+  end_line: end,
+  source: `export function ${name}() {}`,
+});
+const nodes = [
+  node("run", "src/run.ts", 2, 8),
+  node("ready", "src/state.ts", 1, 3),
+  node("idle", "src/state.ts", 4, 6),
+  node("announce", "src/helpers.ts", 1, 1),
+  node("send", "src/helpers.ts", 2, 2),
+  node("format", "src/helpers.ts", 3, 3),
+];
+const qnOf = (name: string) => nodes.find((n) => n.name === name)!.qualified_name;
+const project: FakeProject = {
+  nodes,
+  edges: ["send", "format", "ready", "announce"].map((to) => ({ type: "CALLS", from: qnOf("run"), to: qnOf(to) })),
+};
+
+let root: string;
+const git = (...args: string[]) => execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { encoding: "utf-8" }).trim();
+const analyzer = {
+  name: "cbm",
+  detect: async () => ({ installed: true, binary_path: "/bin/cbm" }),
+  extract: async (_root: string, options: any) => collectExtraction(fakeGraph(project), CONFIG, "cbm", options),
+  withCodeGraph: async (_root: string, ask: (graph: any) => Promise<unknown>) => ask(fakeGraph(project)),
+} as unknown as AnalyzerBackend;
+const deps = { getAnalyzer: async () => analyzer, discover: async () => ({ found: [], selected: "cbm" }), isAlive: () => true } as unknown as CodebaseToolDeps;
+
+function ok(result: any): any {
+  if (result.isError) throw new Error(result.content[0].text);
+  return JSON.parse(result.content[0].text);
+}
+const call = async (args: Record<string, unknown>) => (clearModelCache(), ok(await createCodebaseExtractHandler(deps)({ rootPath: root, ...args } as any)));
+const run = (args: Record<string, unknown> = {}) => call({ since: "base", detail: "full", ...args });
+
+const code = async (files: Record<string, string>) => {
+  for (const [file, text] of Object.entries(files)) {
+    await mkdir(dirname(join(root, file)), { recursive: true });
+    await writeFile(join(root, file), text);
+  }
+};
+const commit = async (message: string) => {
+  git("add", "-A");
+  git("commit", "-qm", message);
+  await writeIndexMeta({ git_head: git("rev-parse", "HEAD"), timestamp: new Date(Date.now() + 1000).toISOString(), node_count: 6, edge_count: 4 } as any, root, "cbm");
+};
+
+beforeEach(async () => {
+  clearModelCache();
+  root = await realpath(await mkdtemp(join(tmpdir(), "dr-leads-")));
+  git("init", "-q", "-b", "main");
+  await writeFile(join(root, ".gitignore"), ".dr/\n");
+  await Model.init(root, { name: "Leads Test Model", version: "0.1.0" });
+  await writeSession({ active_analyzer: "cbm", selected_at: new Date().toISOString() }, root);
+  await code(BASE);
+  for (const [name, file] of [["run", "src/run.ts"], ["ready", "src/state.ts"], ["idle", "src/state.ts"], ["announce", "src/helpers.ts"], ["send", "src/helpers.ts"], ["format", "src/helpers.ts"]]) {
+    clearModelCache();
+    ok(await modelAddHandler({ layer: "application", type: "applicationfunction", name, sourceFile: file, sourceSymbol: name, sourceProvenance: "manual", rootPath: root } as any));
+  }
+  ok(await modelAddHandler({ layer: "technology", type: "systemsoftware", name: "git", attributes: { softwareType: "developer-tool" }, rootPath: root } as any));
+  await commit("base");
+  git("tag", "base");
+  await code(BUILT);
+  await commit("build");
+}, SLOW);
+
+afterEach(async () => {
+  clearModelCache();
+  await rm(root, { recursive: true, force: true });
+});
+
+describe("what a since run names of its range (#2835, #2721)", () => {
+  it("names the elements whose code changed, apart from those whose file did, and the ones the changed code calls or runs", async () => {
+    const r = await run();
+    expect(r.onChangedFiles).toMatchObject({ total: 3, changed: 2, unplaced: 0, unchanged: 1 });
+    expect(r.onChangedFiles.items.map((l: any) => [l.id, l.reading])).toEqual([
+      [fn("ready"), "changed"],
+      [fn("run"), "changed"],
+      [fn("idle"), "unchanged"],
+    ]);
+    // `announce` is under a condition the range changed; `send` and `format` are called as before; `ready` changed itself.
+    expect(r.usedByChanged).toMatchObject({ total: 2, condition: 1, changedLine: 1 });
+    expect(r.usedByChanged.items).toEqual([
+      { id: fn("announce"), symbol: "announce", via: "run", viaFile: "src/run.ts", line: 6, why: "condition" },
+      { id: GIT, program: "git", via: "run", viaFile: "src/run.ts", line: 4, why: "changedLine" },
+    ]);
+    expect(r.next.join(" ")).toContain("Leads to read, nothing staged: 2 element(s) whose own code this range changed");
+    expect(r.staged).toMatchObject({ adds: 0, updates: 0, relationships: 0 });
+    expect(r.changeset).toBeNull();
+  }, SLOW);
+
+  it("counts a list the run already gave, reads it with list:, and keeps a preview's pointers on the preview", async () => {
+    const preview = await run({ preview: true });
+    expect(preview.onChangedFiles).toMatchObject({ total: 3, items: [] });
+    expect(preview.usedByChanged.more).toContain('preview: true, list: "usedByChanged"');
+
+    await run();
+    const again = await run();
+    expect(again.onChangedFiles.items).toBeUndefined();
+    expect(again.usedByChanged).toMatchObject({ total: 2 });
+    expect(again.usedByChanged.same).toContain('list: "usedByChanged"');
+    expect(again.next.join(" ")).not.toContain("Leads to read");
+    expect((await call({ list: "usedByChanged" })).items.map((u: any) => u.id)).toEqual([fn("announce"), GIT]);
+    expect((await call({ list: "onChangedFiles" })).total).toBe(3);
+  }, SLOW);
+
+  it("answers counts and the list calls in a compact answer", async () => {
+    const r = await run({ detail: "compact" });
+    expect(r.onChangedFiles).toMatchObject({ total: 3, changed: 2, items: [] });
+    expect(r.onChangedFiles.more).toContain('list: "onChangedFiles"');
+    expect(r.usedByChanged).toMatchObject({ total: 2, items: [] });
+    expect(r.onChangedFiles.note).toBeUndefined();
+  }, SLOW);
+});

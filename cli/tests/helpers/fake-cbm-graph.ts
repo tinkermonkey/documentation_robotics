@@ -114,6 +114,9 @@ export function fakeGraph(project: FakeProject): CardGraph {
       if (/^MATCH \(a\)-\[r:IMPORTS\]->\(b\) RETURN a\.file_path, r\.local_name, b\.file_path$/.test(cypher)) {
         return (project.imports ?? []).map((i) => [i.file, i.name, i.to]);
       }
+      // One file's nodes with their lines, as a call path and a range's symbol lines read them (call-path.ts).
+      const oneFile = /^MATCH \(n\) WHERE n\.file_path = '((?:[^'\\]|\\.)*)' RETURN n\.qualified_name, n\.file_path, n\.name, n\.start_line, n\.end_line$/.exec(cypher);
+      if (oneFile) return project.nodes.filter((n) => n.file_path === oneFile[1]).map((n) => [n.qualified_name, n.file_path, n.name, n.start_line ?? "", n.end_line ?? ""]);
       const inFiles = /WHERE n\.file_path IN \[(.*)\]/.exec(cypher);
       if (inFiles) {
         const files = [...inFiles[1].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]);
