@@ -89,6 +89,23 @@ function deps(): CodebaseToolDeps {
 const status = () => git("status", "--porcelain", "--untracked-files=all");
 
 describe("the index path end to end", () => {
+  it("says which analyzer built the index and which it runs, before rebuilding with an older one (#2688)", async () => {
+    await runDr(["analyzer", "index"], { cwd: project, env, throwOnError: true });
+    const meta = (await readIndexMeta(project, "cbm"))!;
+    expect(meta.analyzer_path).toBe(path.join(scratch, "bin", "codebase-memory-mcp"));
+    await writeIndexMeta({ ...meta, analyzer_version: "0.99.0", analyzer_path: "/opt/newer/codebase-memory-mcp" }, project, "cbm");
+
+    const shown = (await runDr(["analyzer", "status"], { cwd: project, env, throwOnError: true })).stdout;
+    expect(shown).toContain("Indexed with: 0.99.0 (/opt/newer/codebase-memory-mcp)");
+    expect(shown).toContain(`This dr runs: 0.12.1 (${meta.analyzer_path}), an older version`);
+
+    const run = await runDr(["analyzer", "index"], { cwd: project, env, throwOnError: true });
+    expect(run.stdout + run.stderr).toContain(
+      `it was built by analyzer version 0.99.0 (/opt/newer/codebase-memory-mcp), and this dr runs 0.12.1 (${meta.analyzer_path})`
+    );
+    expect((await readIndexMeta(project, "cbm"))!.analyzer_version).toBe("0.12.1");
+  }, 90000);
+
   it("records the counts, and keeps DR's .cbmignore out of git's view (#1300)", async () => {
     const result = (await createCodebaseIndexHandler(deps())({ rootPath: project, wait: 40 })) as any;
     const body = JSON.parse(result.content[0].text);

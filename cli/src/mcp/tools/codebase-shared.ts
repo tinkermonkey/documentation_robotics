@@ -191,7 +191,7 @@ export async function installSuggestions(name: string): Promise<string[]> {
 export async function notInstalledError(name: string, detail?: string): Promise<CLIError> {
   if (detail) {
     return new CLIError(`The code analyzer ${name} could not be started: ${detail}`, ErrorCategory.USER, [
-      ...startFailureSuggestions(detail, { mcp: true }),
+      ...startFailureSuggestions(detail),
       "Then call codebase_index again",
     ]);
   }

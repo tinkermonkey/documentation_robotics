@@ -240,7 +240,7 @@ export function detectionFallbackNotice(fallback: string | undefined): Detection
   } else if (/is not a commit/i.test(fallback)) {
     // dr read both commits from git in this checkout, so it is the analyzer's own git call that failed, and it
     // has answered on a later run (#2689): a re-index changes nothing.
-    next = "dr's git resolved this range, so the analyzer's own git call failed, which a later run can pass: run the same call again. No re-index is needed; the cards don't depend on it.";
+    next = "dr's git resolved this range, so the analyzer's own git call failed, which a later run can pass: run the same call again. No re-index is needed, and the cards don't depend on it: if it fails again, go on with them.";
   } else if (/diffed from/i.test(fallback)) {
     next = "Run codebase_index with force: true so the analyzer diffs from this range's merge base, then run again; the cards don't depend on it.";
   } else {

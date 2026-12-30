@@ -55,6 +55,9 @@ export function startDeadlineMs(initTimeoutMs: number): number {
   return Math.max(1000, initTimeoutMs - Math.min(10_000, Math.floor(initTimeoutMs / 4)));
 }
 
+/** The analyzer telling its reader to stop, retire or close something. */
+const STOP_ADVICE = /\b(stop|kill|terminate|retires?|close (it|all|the))\b/i;
+
 /**
  * The analyzer's words without its advice to stop, retire or close something: dr reports, and
  * another session may be using what the analyzer names (#2786).
@@ -65,11 +68,22 @@ export function withoutStopAdvice(message: string): string {
     .map((sentence) =>
       sentence
         .split(/;\s+|\s+\u2014\s+/)
-        .filter((part) => !/\b(stop|kill|terminate|retires?|close (it|all|the))\b/i.test(part))
+        .filter((part) => !STOP_ADVICE.test(part))
         .join("; ")
     )
     .filter(Boolean)
     .join(" ");
+}
+
+/**
+ * What the analyzer wrote to stderr as dr repeats it, into a terminal or an index run's log: the same
+ * words without that advice. Its own log lines (`level=…`) are kept whole.
+ */
+function repeatedStderr(chunk: string): string {
+  return chunk
+    .split("\n")
+    .map((line) => (line.startsWith("level=") || !STOP_ADVICE.test(line) ? line : withoutStopAdvice(line)))
+    .join("\n");
 }
 
 /** The stderr kept for the message when the analyzer exits, and the most of it that message says. */
@@ -236,7 +250,7 @@ export class StdioClient {
       this.proc.stderr.setEncoding("utf-8");
       this.proc.stderr.on("data", (chunk: string) => {
         this.stderrTail = (this.stderrTail + chunk).slice(-STDERR_KEPT);
-        console.error(`[Analyzer stderr] ${chunk}`);
+        console.error(`[Analyzer stderr] ${repeatedStderr(chunk)}`);
       });
     }
 
@@ -498,7 +512,7 @@ export class StdioClient {
     // it can't start (codebase-memory-mcp does, then exits), so the waiting handshake fails with it.
     if (!this.started && msg.id === null && msg.error !== null && typeof msg.error === "object") {
       const said = (msg.error as { message?: unknown }).message;
-      const why = typeof said === "string" && said ? withoutStopAdvice(said) : "it gave no reason";
+      const why = (typeof said === "string" && withoutStopAdvice(said)) || "it gave no reason";
       this.rejectPending(new Error(`the analyzer refused to start: ${why}`));
       return;
     }

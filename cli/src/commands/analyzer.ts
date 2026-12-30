@@ -18,6 +18,7 @@
 
 import { Command, Option } from "commander";
 import { analyzerChanged } from "../analyzers/version.js";
+import { compareSpecVersions } from "../utils/spec-version.js";
 import { intro, outro, select, isCancel } from "@clack/prompts";
 import ansis from "ansis";
 import { promises as fs } from "fs";
@@ -413,7 +414,13 @@ Examples:
               console.log(`Indexed with: ${ansis.dim(builtAt ? `${builtBy} (${builtAt})` : builtBy)}`);
             }
             if (status.detected.installed && analyzerChanged(status.index_meta, status.detected)) {
-              console.log(ansis.yellow(`This dr runs: ${status.detected.version} (${status.detected.binary_path}), so indexing rebuilds with it`));
+              const older = builtBy && compareSpecVersions(status.detected.version!, builtBy) < 0;
+              console.log(
+                ansis.yellow(
+                  `This dr runs: ${status.detected.version} (${status.detected.binary_path})` +
+                    (older ? ", an older version: indexing would rebuild with it, so check your PATH first" : ", so indexing rebuilds with it")
+                )
+              );
             }
           } else {
             if (status.reason) {

@@ -30,8 +30,8 @@ const BUILD =
 /** Nothing here may tell the reader to stop what another session may be using. */
 const STOP_ADVICE = /stop that process|daemon stop|close all|\bkill\b/i;
 
-const DAEMON: AnalyzerProcess = { pid: 4242, age: "3h 12m", kind: "daemon" };
-const RUN: AnalyzerProcess = { pid: 5151, age: "4m 10s", kind: "index", folder: "/work/other" };
+const DAEMON: AnalyzerProcess = { pid: 4242, age: "3h 12m", seconds: 11_525, kind: "daemon" };
+const RUN: AnalyzerProcess = { pid: 5151, age: "4m 10s", seconds: 250, kind: "index", folder: "/work/other" };
 
 let read: typeof analyzerProcesses.read;
 beforeEach(() => {
@@ -45,16 +45,15 @@ afterEach(() => {
 describe("the analyzer's running processes", () => {
   it("reads the daemon and index runs from ps, and nothing that only mentions them", () => {
     const ps = [
-      "  4242    03:12:05 /Users/a b/.local/bin/codebase-memory-mcp --cbm-daemon-internal",
-      `  5151       04:10 /usr/local/bin/codebase-memory-mcp cli --index-worker --index-worker-build abc index_repository {"repo_path":"/work/other","mode":"full"} --response-out /tmp/r`,
-      "  6000       00:02 /bin/zsh -c ps | grep codebase-memory-mcp --cbm-daemon-internal",
-      "  6001       00:02 grep codebase-memory-mcp cli --index-worker x",
-      "  7000    1-02:00:00 /usr/local/bin/codebase-memory-mcp",
+      "  501  4242    03:12:05 /Users/a b/.local/bin/codebase-memory-mcp --cbm-daemon-internal",
+      `  501  5151       04:10 /usr/local/bin/codebase-memory-mcp cli --index-worker --index-worker-build abc index_repository {"repo_path":"/work/other","mode":"full"} --response-out /tmp/r`,
+      "  502  4343    03:12:05 /usr/local/bin/codebase-memory-mcp --cbm-daemon-internal",
+      "  501  6000       00:02 /bin/zsh -c ps | grep codebase-memory-mcp --cbm-daemon-internal",
+      "  501  6001       00:02 grep codebase-memory-mcp cli --index-worker x",
+      "  501  7000    1-02:00:00 /usr/local/bin/codebase-memory-mcp",
     ].join("\n");
-    expect(parseAnalyzerProcesses(ps)).toEqual([
-      { pid: 4242, age: "3h 12m", kind: "daemon" },
-      { pid: 5151, age: "4m 10s", kind: "index", folder: "/work/other" },
-    ]);
+    // Another account's daemon (uid 502) serves none of this one's clients and isn't repeated.
+    expect(parseAnalyzerProcesses(ps, 501)).toEqual([DAEMON, RUN]);
   });
 
   it("gives an age in its two largest units", () => {
@@ -89,9 +88,26 @@ describe("startFailureSuggestions", () => {
     expect(said).not.toMatch(STOP_ADVICE);
   });
 
-  it("says a daemon with no index run may be hung", () => {
+  it("says a daemon older than the wait, with no index run, may be hung, and that its cache folder may differ", () => {
     analyzerProcesses.read = () => [DAEMON];
-    expect(startFailureSuggestions(timeout).join("\n")).toContain("may be hung");
+    const said = startFailureSuggestions(timeout).join("\n");
+    expect(said).toContain("may be hung");
+    expect(said).toContain("another CBM_CACHE_DIR");
+  });
+
+  it("does not call a daemon hung that is younger than the wait, or one that answered with a refusal", () => {
+    analyzerProcesses.read = () => [{ ...DAEMON, age: "1s", seconds: 1 }];
+    expect(startFailureSuggestions(timeout).join("\n")).not.toContain("may be hung");
+    analyzerProcesses.read = () => [DAEMON];
+    const refused = startFailureSuggestions(`the analyzer refused to start: ${CACHE}`).join("\n");
+    expect(refused).toContain("pid 4242");
+    expect(refused).not.toContain("may be hung");
+    expect(refused).not.toContain("DR_CBM_INIT_TIMEOUT_MS");
+  });
+
+  it("does not name the daemon for a refusal that says nothing of it", () => {
+    analyzerProcesses.read = () => [DAEMON];
+    expect(startFailureSuggestions("the analyzer refused to start: cache folder is not writable").join("\n")).not.toContain("4242");
   });
 
   it("does not look for processes when the binary itself failed", () => {
@@ -175,6 +191,26 @@ describe("StdioClient with an analyzer that can't start", () => {
   it("says what it last wrote to stderr when it exits without an answer", async () => {
     const message = await failure(`read line\necho 'level=info msg=starting' >&2\necho 'codebase-memory-mcp: cache folder is not writable' >&2\nexit 3`);
     expect(message).toBe("Process exited with code 3 (signal: null): codebase-memory-mcp: cache folder is not writable");
+  });
+
+  it("repeats its stderr without the advice to stop something, its log lines whole", async () => {
+    const said: string[] = [];
+    const error = console.error;
+    console.error = (...parts: unknown[]) => void said.push(parts.join(" "));
+    try {
+      await failure(`read line\necho 'level=info msg=daemon.stop' >&2\necho 'Terminate pid 4242, then run the daemon again. The log is in /tmp.' >&2\nexit 3`);
+    } finally {
+      console.error = error;
+    }
+    const repeated = said.join("\n");
+    expect(repeated).toContain("level=info msg=daemon.stop");
+    expect(repeated).toContain("The log is in /tmp.");
+    expect(repeated).not.toContain("Terminate pid");
+  });
+
+  it("says the analyzer gave no reason when its answer was only advice", async () => {
+    const reply = JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Close all CBM sessions, then retry." } });
+    expect(await failure(`read line\ncat <<'EOF'\n${reply}\nEOF\nexit 1`)).toBe("the analyzer refused to start: it gave no reason");
   });
 
   it("gives the analyzer a start deadline inside its own, unless one is set", async () => {
